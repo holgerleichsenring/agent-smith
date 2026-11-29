@@ -1,0 +1,118 @@
+# 2026-11-29-c7c2g: the MCP tools of both servers. A row per tool (endpoint, tool, sha256), then a row per
+# binding (endpoint, tool, value, method, route, arguments). Regenerate with AGENTSMITH_WRITE_MCP_PINS=1.
+/api/mcp	needs_me	482cc1f30cf96f834c6956c53a131f334f58cfe0037daf76eb3053ba6905fdb4
+/api/mcp	needs_me	-	GET	/api/tickets	query:bucket=needs_you project>query:project cursor>query:cursor limit>query:limit include_admin_holds?query:holds=admin
+/api/mcp	find	36c60a2a06f48b295d9f0ff3510da4d633edb7bb3e762bae7c258949cc851f6d
+/api/mcp	find	project	GET	/api/projects	paged:offset
+/api/mcp	find	series	GET	/api/series-runs	project>query:project paged:offset
+/api/mcp	find	ticket	GET	/api/tickets	project>query:project bucket>query:bucket cursor>query:cursor limit>query:limit
+/api/mcp	find	run	GET	/api/runs	before>query:before limit>query:limit include_system>query:includeSystem
+/api/mcp	find	conversation	GET	/api/spec-dialog/conversations	limit>query:limit
+/api/mcp	find	pull_request	GET	/api/pull-requests	paged:offset
+/api/mcp	find	deployment	GET	/api/deployments	days>query:days
+/api/mcp	find	delivery	GET	/api/delivery	period>query:period period_offset>query:offset project>query:project
+/api/mcp	find	tracker_ticket	GET	/api/spec-dialog/tickets/search	query>query:q
+/api/mcp	read_project	f333d2c2be763eb3fc0168b2c54dbbe2bbc9593356b7034ad3b202c5d78f58b4
+/api/mcp	read_project	init	GET	/api/projects/{name}/init	project>path:name
+/api/mcp	read_project	bootstrap	GET	/api/projects/{name}/bootstrap	project>path:name
+/api/mcp	read_project	memories	GET	/api/projects/{name}/memories	project>path:name paged:offset
+/api/mcp	read_project	deployments	GET	/api/projects/{project}/deployments	project>path:project paged:offset
+/api/mcp	read_series	bfc137cdd6dd5a1fe97a09170a7649efa6322805d33a37838998a0d6c0d39f14
+/api/mcp	read_series	overview	GET	/api/series-runs/{id}	series_id>path:id
+/api/mcp	read_series	changes	GET	/api/series-runs/{id}/changes	series_id>path:id
+/api/mcp	read_series	measurement	GET	/api/series-runs/{id}/measurement	series_id>path:id
+/api/mcp	read_ticket	209cc7310edf2c3a9cff46dc1cac2c4e00900a9282b44174e4a924b2276ca7b8
+/api/mcp	read_ticket	overview	GET	/api/tickets/{project}/{ticketId}	project>path:project ticket_id>path:ticketId
+/api/mcp	read_ticket	text	GET	/api/tickets/{project}/{ticketId}/text	project>path:project ticket_id>path:ticketId fresh>query:fresh
+/api/mcp	read_ticket	series	GET	/api/tickets/{project}/{ticketId}/series	project>path:project ticket_id>path:ticketId run_id>query:runId
+/api/mcp	read_ticket	requires	GET	/api/tickets/{project}/{ticketId}/requires	project>path:project ticket_id>path:ticketId
+/api/mcp	read_ticket	reviews	GET	/api/tickets/{project}/{ticketId}/reviews	project>path:project ticket_id>path:ticketId
+/api/mcp	read_ticket	defaults	GET	/api/tickets/{project}/{ticketId}/defaults	project>path:project ticket_id>path:ticketId
+/api/mcp	read_ticket	conversation	GET	/api/tickets/{project}/{ticketId}/conversation	project>path:project ticket_id>path:ticketId
+/api/mcp	read_ticket	approval_preview	GET	/api/tickets/{project}/{ticketId}/approval-preview	project>path:project ticket_id>path:ticketId
+/api/mcp	read_ticket	design_dialog	GET	/api/spec-dialog/tickets/{project}/{ticketId}	project>path:project ticket_id>path:ticketId
+/api/mcp	read_run	18719e3aff0c89fd2b31237c1b73d9a0b537af6166f9a9a64570ce56eda81e8e
+/api/mcp	read_run	overview	GET	/api/runs/{runId}	run_id>path:runId
+/api/mcp	read_run	trail	GET	/api/runs/{runId}/trail	run_id>path:runId since_seq>query:sinceSeq
+/api/mcp	read_run	steps	GET	/api/runs/{runId}/steps	run_id>path:runId
+/api/mcp	read_run	step_events	GET	/api/runs/{runId}/steps/{stepIndex:int}/events	run_id>path:runId step_index>path:stepIndex since_seq>query:sinceSeq before_seq>query:beforeSeq limit>query:limit
+/api/mcp	read_run	decisions	GET	/api/runs/{runId}/decisions	run_id>path:runId limit>query:limit
+/api/mcp	read_run	specs	GET	/api/runs/{runId}/specs	run_id>path:runId
+/api/mcp	read_run	spec	GET	/api/runs/{runId}/specs/{specId}	run_id>path:runId spec_id>path:specId
+/api/mcp	read_run	passes	GET	/api/runs/{runId}/passes	run_id>path:runId
+/api/mcp	read_run	compute	GET	/api/runs/{runId}/compute	run_id>path:runId
+/api/mcp	read_run	acceptance	GET	/api/runs/{runId}/acceptance	run_id>path:runId
+/api/mcp	read_run	statistics	GET	/api/runs/{runId}/statistics	run_id>path:runId
+/api/mcp	read_run	trace	GET	/api/runs/{runId}/trace	run_id>path:runId
+/api/mcp	read_run	trace_entry	GET	/api/runs/{runId}/trace/{sequence:int}/{label}	run_id>path:runId sequence>path:sequence label>path:label
+/api/mcp	read_run	prompt	GET	/api/runs/{runId}/prompts/{promptId}	run_id>path:runId prompt_id>path:promptId
+/api/mcp	read_run	prompt_digest	GET	/api/runs/{runId}/prompts/digest	run_id>path:runId ids>query:ids
+/api/mcp	read_run	deployment	GET	/api/runs/{runId}/deployment	run_id>path:runId
+/api/mcp	read_run	measurement	GET	/api/runs/{runId}/measurement	run_id>path:runId
+/api/mcp	read_run	dialog_activity	GET	/api/runs/{runId}/dialog-activity	run_id>path:runId after_seq>query:afterSeq limit>query:limit
+/api/mcp	read_run	document	GET	/api/runs/{runId}/documents/{name}	run_id>path:runId name>path:name
+/api/mcp	read_conversation	f66fce06c5c7212534afa71c855216feed4ea8c09860ee3e58d3bbfe96d1fcb4
+/api/mcp	read_conversation	view	GET	/api/spec-dialog/{dialogId}	dialog_id>path:dialogId
+/api/mcp	read_conversation	series	GET	/api/spec-dialog/{dialogId}/series	dialog_id>path:dialogId
+/api/mcp	read_conversation	filed_work	GET	/api/spec-dialog/{dialogId}/filed-work	dialog_id>path:dialogId
+/api/mcp	send_message	ed581bf28990ebb127dd573c4a6d7394fd547ea6d1b511ec38ecd21020543ca1
+/api/mcp	send_message	-	POST	/api/spec-dialog/messages	dialog_id>body:dialogId text>body:text
+/api/mcp	answer	75503fbef6b91e087ead2cc96895e9ac586df27d9b23c385b996d2d738fd5964
+/api/mcp	answer	run_question	POST	/api/runs/{runId}/answer	run_id>path:runId text>body:answer comment>body:comment
+/api/mcp	answer	proposal	POST	/api/spec-dialog/messages	dialog_id>body:dialogId text>body:text proposal_id>body:proposalId
+/api/mcp	answer	series_question	POST	/api/spec-dialog/messages	dialog_id>body:dialogId text>body:text
+/api/mcp	work_it_out	5842b1d2b9ce87d974b5b911551ac4a3e3a3e5d0ea1b84c69f51754c87050a52
+/api/mcp	work_it_out	open	POST	/api/spec-dialog/messages	dialog_id>body:dialogId text>body:text project>body:project ticket_id>body:ticketId
+/api/mcp	work_it_out	resume	POST	/api/spec-dialog/conversations/{sessionId}/resume	session_id>path:sessionId dialog_id>body:dialogId
+/api/mcp	work_it_out	delete	DELETE	/api/spec-dialog/conversations/{sessionId}	session_id>path:sessionId
+/api/mcp	work_it_out	ratify_mock	POST	/api/spec-dialog/conversations/{sessionId}/mocks/{specId}/ratify	session_id>path:sessionId spec_id>path:specId version>body:version
+/api/mcp	control_run	de778b9ed407eadbf181e43c8595e12448c073660f822054bfac8801e9bbbfcd
+/api/mcp	control_run	cancel	POST	/api/runs/{runId}/cancel	run_id>path:runId
+/api/mcp	control_run	retry	POST	/api/runs/{runId}/retry	run_id>path:runId
+/api/mcp	control_run	judge	POST	/api/runs/{runId}/judgements	run_id>path:runId criterion>body:criterion machine_status>body:machineStatus human_status>body:humanStatus reason>body:reason
+/api/mcp	control_run	withdraw_judgement	DELETE	/api/runs/{runId}/judgements	run_id>path:runId criterion>query:criterion
+/api/mcp	control_series	c9a01e8f97d663fceebf14da53685d8e45b2778e5fd98dcac3f926f0dd7e25b0
+/api/mcp	control_series	pause	POST	/api/spec-dialog/{dialogId}/series/pause	dialog_id>path:dialogId
+/api/mcp	control_series	resume	POST	/api/spec-dialog/{dialogId}/series/resume	dialog_id>path:dialogId
+/api/mcp	control_series	start_ticket	POST	/api/series-runs/{id}/tickets/{ticketId}/start	series_id>path:id ticket_id>path:ticketId
+/api/mcp	merge	9dfe28bf1456cb2c88a337108dd1fdd0fc73e5e073163839b0b489b9f2243b06
+/api/mcp	merge	-	POST	/api/series-runs/{id}/tickets/{ticketId}/merge	series_id>path:id ticket_id>path:ticketId
+/api/mcp	control_ticket	4c001e69e872b4c1b88f757b89810fa5426971724851b84421a62be2dc48d2bb
+/api/mcp	control_ticket	close	POST	/api/tickets/{project}/{ticketId}/close	project>path:project ticket_id>path:ticketId note>body:note close_pull_requests>body:closePullRequests close_on_tracker>body:closeOnTracker
+/api/mcp	control_ticket	reopen	POST	/api/tickets/{project}/{ticketId}/reopen	project>path:project ticket_id>path:ticketId
+/api/mcp	control_ticket	derive_specs	POST	/api/tickets/{project}/{ticketId}/derive-specs	project>path:project ticket_id>path:ticketId mode>body:mode
+/api/mcp	control_ticket	refresh_base	POST	/api/tickets/{project}/{ticketId}/refresh-base	project>path:project ticket_id>path:ticketId url>body:url
+/api/mcp	control_ticket	follow_up	POST	/api/tickets/{project}/{ticketId}/follow-ups	project>path:project ticket_id>path:ticketId run_id>body:runId spec_id>body:specId index>body:index
+/api/mcp	control_ticket	landed_by_hand	POST	/api/tickets/{project}/{ticketId}/landed-by-hand	project>path:project ticket_id>path:ticketId note>body:note
+/api/mcp	control_ticket	default_verdicts	POST	/api/tickets/{project}/{ticketId}/defaults/verdicts	project>path:project ticket_id>path:ticketId verdicts>wholebody:verdicts
+/api/mcp	control_project	0cc5ceef47eb44e40a49ea1504973edfef948c2f095e784a67c9797324fb70a5
+/api/mcp	control_project	init	POST	/api/projects/{name}/init	project>path:name refresh_principles>body:refreshPrinciples
+/api/mcp	control_project	deploy	POST	/api/projects/{project}/deployments	project>path:project context>body:context environment>body:environment version>body:version context_repo>body:contextRepo ticket_id>body:ticketId
+/api/mcp	control_project	delete_memory	DELETE	/api/projects/{name}/memories/{slug}	project>path:name slug>path:slug
+/api/mcp/admin	inspect_run	aedea904620994fb8652b133652d85727fb26ebe8670e775f7ab2b51aa8e6012
+/api/mcp/admin	inspect_run	raw	GET	/api/admin/runs/{runId}	run_id>path:runId
+/api/mcp/admin	inspect_run	calls	GET	/api/admin/runs/{runId}/calls	run_id>path:runId after_id>query:after_id limit>query:limit
+/api/mcp/admin	inspect_run	events	GET	/api/admin/runs/{runId}/events	run_id>path:runId type>query:type step>query:step after_seq>query:after_seq limit>query:limit
+/api/mcp/admin	read_state	fbef9c808c1ccbbf6c485b62442e5e7efa19136b22aa5ec4cbcf931fce210b6c
+/api/mcp/admin	read_state	runs	GET	/api/admin/runs	project>query:project status>query:status before_id>query:before_id limit>query:limit
+/api/mcp/admin	read_state	active_runs	GET	/api/admin/active-runs	-
+/api/mcp/admin	read_state	capacity_queue	GET	/api/admin/capacity-queue	-
+/api/mcp/admin	read_state	health	GET	/api/admin/health	-
+/api/mcp/admin	read_state	admin_holds	GET	/api/holds/admin	-
+/api/mcp/admin	read_state	config	GET	/api/config	-
+/api/mcp/admin	read_state	settings_types	GET	/api/config/settings	-
+/api/mcp/admin	read_state	settings	GET	/api/config/settings/{type}	type>path:type
+/api/mcp/admin	read_state	secret_names	GET	/api/config/secret-values	-
+/api/mcp/admin	read_series_record	c402059a1b4005d2b48aabbd1c53464f2470e7ad194d6aaa99801b2eb625a208
+/api/mcp/admin	read_series_record	-	GET	/api/admin/series-runs/{id}/record	series_id>path:id
+/api/mcp/admin	read_transcript	bd3e4691d7932b737f434615a0e0f65da9a9c8bbdf837498627d7e54acfb562d
+/api/mcp/admin	read_transcript	-	GET	/api/admin/conversations/{sessionId}/transcript	session_id>path:sessionId
+/api/mcp/admin	read_live_pull_request	15e4fd1d950c6d42d72005badf2d330af262bddfbed3ffaaf1ef7f5dfbdeb579
+/api/mcp/admin	read_live_pull_request	-	GET	/api/admin/pull-requests/live	project>query:project repo>query:repo url>query:url
+/api/mcp/admin	repair	f554bd55132666811f148a74b3228bc48032d9d03ec573f02a15b906d419480f
+/api/mcp/admin	repair	queue_drop	POST	/api/admin/repairs/queue-drop	project>body:project ticket_id>body:ticketId reason>body:reason digest>body:digest
+/api/mcp/admin	repair	queue_requeue	POST	/api/admin/repairs/queue-requeue	project>body:project ticket_id>body:ticketId reason>body:reason digest>body:digest
+/api/mcp/admin	repair	series_stop	POST	/api/admin/repairs/series-stop	series_id>body:seriesId reason>body:reason digest>body:digest
+/api/mcp/admin	repair	series_delete	POST	/api/admin/repairs/series-delete	series_id>body:seriesId reason>body:reason digest>body:digest
+/api/mcp/admin	repair	transcript_clean	POST	/api/admin/repairs/transcript-clean	series_id>body:seriesId session_id>body:sessionId entries>body:entries reason>body:reason digest>body:digest
+/api/mcp/admin	repair	change_config	POST	/api/admin/config-changes	changes>body:changes digest>body:digest

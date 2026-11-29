@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-11-29-c7c2f
+goal: "An admin drops or requeues a queue entry, stops or deletes a series, cleans a transcript or changes config as a confirmed run, through one admin MCP tool, repair; a cancel names who cancelled."
+
+applies_to: "default (repair preset, ApplyRepair handler, IRepairRun, /api/admin/repairs and /api/admin/config-changes routes, admin.repair, SeriesStop, ISeriesRunStore, ICapacityQueue, Run.CancelledBy, Server/Mcp admin catalog)"
+
+requires: [2026-11-29-c7c2e]
+
+facts:
+  - claim: "The server starts a run that acts for a person through IActRun; the secret and config runs are the pattern: an installation preset, a request carrying the person, a slot the step fills, a route answering the report."
+    evidence: "src/backend/AgentSmith.Server/Services/Acts/IActRun.cs:5-20; src/backend/AgentSmith.Server/Services/Admin/Secrets/SecretWriteRun.cs:9-26; src/backend/AgentSmith.Server/Services/Admin/Config/ConfigApplyRun.cs:13-24; src/backend/AgentSmith.Server/Extensions/SecretValueEndpoints.cs:16-41; src/backend/AgentSmith.Contracts/Commands/PipelinePresets.Installation.cs:17-46; src/backend/AgentSmith.Application/Services/Handlers/WriteSecretHandler.cs:16"
+  - claim: "The admin assistant applies configuration through the config run, not the Studio routes."
+    evidence: "src/backend/AgentSmith.Server/Services/Admin/AdminAssistantExtensions.cs:24; src/backend/AgentSmith.Server/Services/Admin/Config/ConfigOutcomeSink.cs:17-29"
+  - claim: "A series is stopped by the series master's stop_series tool and by the budget question, each a store update to Stopped; no route stops one, the series act route takes pause or resume only, and the store has no delete."
+    evidence: "src/backend/AgentSmith.Application/Services/Series/SeriesActTools.cs:22; src/backend/AgentSmith.Application/Services/Series/SeriesActTools.cs:88-95; src/backend/AgentSmith.Application/Services/Series/SeriesBudgetQuestion.cs:53; src/backend/AgentSmith.Server/Extensions/SpecDialogSeriesEndpoints.cs:25-37; src/backend/AgentSmith.Contracts/Series/ISeriesRunStore.cs:7-47; tests/AgentSmith.Tests/Series/InMemorySeriesRunStore.cs:6"
+  - claim: "The pump drops a queue head through CapacityQueueDrop — finalize the reserved run, remove the entry, announce — when its reserved run is cancelled or finished, and waits on a head with no stored start context."
+    evidence: "src/backend/AgentSmith.Server/Services/CapacityQueuePump.cs:55-75; src/backend/AgentSmith.Server/Services/CapacityQueueDrop.cs:46-69"
+  - claim: "A cancel records the reason code 'operator', which the narration and the enforcer match; who cancelled is recorded nowhere."
+    evidence: "src/backend/AgentSmith.Server/Extensions/RunControlEndpoints.cs:93-97; src/backend/AgentSmith.Server/Extensions/QueuedRunCancel.cs:26-30; src/backend/AgentSmith.Infrastructure.Persistence/Entities/Run.cs:40"
+  - claim: "A conversation mid-turn is refused by the resume route; the series thread is rewritten by CompactSeriesThreadHandler."
+    evidence: "src/backend/AgentSmith.Server/Extensions/SpecDialogResumeEndpoints.cs:31-34; src/backend/AgentSmith.Application/Services/Series/CompactSeriesThreadHandler.cs:20-47"
+  - claim: "Server files that write to a tracker or repository are held as shrinking debt; the cancel files and CapacityQueueDrop are on it."
+    evidence: "tests/AgentSmith.Tests/Architecture/ServerWritesRatchetTests.cs:10-25; tests/AgentSmith.Tests/Architecture/server-writes-baseline.txt"
+  - claim: "The admin role holds the whole permission catalog, so a permission added to it reaches admins and no other built-in role."
+    evidence: "src/backend/AgentSmith.Server/Security/BuiltInRoles.cs:49-55; src/backend/AgentSmith.Server/Security/Permissions.cs:82-95"
+  - claim: "Destructive routes confirm with a 409 until called again with consent, as the config import does."
+    evidence: "src/backend/AgentSmith.Server/Extensions/ConfigTransferEndpoints.cs:30-45"
+
+scope:
+  in: >
+    REPAIR RUN: installation preset repair with one command, ApplyRepair, started through IRepairRun over IActRun as
+    the secret run is. A RepairRequest names the kind, the target, the reason, the person and the confirmation. The
+    run is the audit entry: who, what, why, the state it acted on and the outcome, listed with the installation's runs
+    and read by inspect_run raw.
+    CONFIRMATION in the route: POST /api/admin/repairs/{kind} without a confirmation answers 409 with the preview —
+    what would change — and a digest of the state it was computed from; the same call carrying that digest starts the
+    run, whose step recomputes the digest and acts only on a match, otherwise answering the new preview. The config
+    import's 409-until-consent is the same shape; the digest adds that consent goes stale when the state moves.
+    KINDS: queue-drop (an entry whose reserved run is missing, finished or cancelled, or which has no stored start
+    context, dropped by CapacityQueueDrop.DropAsync reached through an ICapacityQueueDrop contract — the pump's own
+    drop; an entry whose run still queues is answered with control_run cancel, the act that owns it), queue-requeue
+    (the entry moves behind every other entry, keeping its reserved run), series-stop (SeriesStop, extracted from the master's stop_series and
+    used by both), series-delete (a stopped or finished series; ISeriesRunStore.DeleteAsync; its tickets keep their
+    runs), transcript-clean (named entries removed from a series thread or a conversation transcript, the preview
+    listing each entry's role and size; refused while the conversation is mid-turn or the series master is in a beat,
+    as the resume route refuses).
+    PERMISSION: repair routes need admin.repair, a new global-only permission in the catalog, held by the admin role
+    and never by a project binding, so reading the installation (admin.assistant) and changing it are separable.
+    CONFIG: POST /api/admin/config-changes takes a ConfigChangeOutcome — the shape the admin assistant drafts and
+    IConfigApplyRun.RunAsync takes, its JSON schema the tool's changes argument — previews the diff with
+    a digest, and on the confirmed call starts the config run (IConfigApplyRun) the assistant's Apply starts; it needs
+    admin.repair and config.write, and secrets.write for a change touching a secret.
+    CANCEL stays the operator server's control_run cancel over POST /api/runs/{runId}/cancel. Run gains CancelledBy
+    (migrations for SQLite, PostgreSQL and SQL Server), set to the caller's actor (ConfigStudioWriteGuard.Attribution,
+    naming a personal access token's label) on both cancel paths beside the
+    unchanged reason code, and shown on the run page.
+    ADMIN MCP TOOL on /api/mcp/admin: repair(action) — queue_drop, queue_requeue, series_stop, series_delete,
+    transcript_clean: POST /api/admin/repairs/{kind}; change_config: POST /api/admin/config-changes. Annotated
+    destructive; its description (at most 300 characters) says the first call answers the preview and digest and the
+    same call with the digest acts. The admin coverage test of 2026-11-29-c7c2e extends to these routes; the admin
+    size ceiling holds the six tools.
+    EVERYTHING IS A PIPELINE: repairs and config changes are steps of a run with a run id; the repair handler lives in
+    Application and reaches the queue, series and transcript stores and the pump's drop through contracts, so
+    ServerWritesRatchetTests sees no new Server writer and its baseline does not grow.
+  out: "Run deletion; a dashboard page for repairs; repairs on the tracker or a repository; secret values (the secret run has its own route)."
+
+steps:
+  - id: contracts
+    action: "Permissions.AdminRepair in the catalog (admin role only, not project-scopable); RepairRequest, RepairKinds, RepairPreview, RepairReport, ICapacityQueueDrop; CommandNames.ApplyRepair with its rows in the command maps (on existing lines where a map stands at its length ceiling); PipelinePresets.RepairName in InstallationSteps."
+  - id: stores
+    action: "ICapacityQueue.RequeueAsync and ISeriesRunStore.DeleteAsync as default members with DB implementations and the in-memory test store; a transcript contract over SpecDialogSession; SeriesStop shared by SeriesActTools and the repair; CapacityQueueDrop implements ICapacityQueueDrop."
+  - id: handler
+    action: "ApplyRepairHandler: one preview and one act per kind behind IRepairKind, digest compared before acting."
+  - id: routes
+    action: "IRepairRun over IActRun; AdminRepairEndpoints maps POST /api/admin/repairs/{kind} and POST /api/admin/config-changes."
+  - id: cancel
+    action: "Run.CancelledBy with its migrations; RunControlEndpoints and QueuedRunCancel set it; the run page shows it."
+  - id: tools
+    action: "repair in McpAdminCatalog with a binding per action."
+  - id: tests
+    action: "Per kind preview, act and stale digest; config change through the config run; CancelledBy on both paths; the ratchet baseline unchanged; the route golden list regenerated."
+
+tests:
+  - "Repair_WithoutAdminRepair_IsRefusedThoughAdminAssistantIsHeld"
+  - "Repair_WithoutConfirmation_Answers409WithPreviewAndDigest"
+  - "Repair_AStaleDigest_ActsOnNothingAndAnswersTheNewPreview"
+  - "Repair_QueueDrop_AnEntryWithoutStartContext_IsDroppedByThePumpsDrop"
+  - "Repair_QueueDrop_AnEntryWhoseRunStillQueues_NamesControlRunCancel"
+  - "Repair_QueueRequeue_MovesTheEntryBehindTheOthersKeepingItsRun"
+  - "Repair_SeriesDelete_ARunningSeries_AsksToStopFirst"
+  - "Repair_TranscriptClean_MidTurn_IsRefused"
+  - "Repair_TranscriptClean_RemovesOnlyTheNamedEntries"
+  - "Repair_TheRun_RecordsPersonKindTargetReasonAndOutcome"
+  - "ConfigChange_Confirmed_RunsTheConfigRun"
+  - "Cancel_RecordsCancelledByBesideTheReasonCode"
+  - "ServerWrites_BaselineUnchangedByRepairs"
+
+done:
+  - "A stuck queue entry and a stuck series are cleared by an admin's agent with two calls each, and the run list shows who did it and why."
+  - "No repair or config change writes outside its run (the route only previews and starts the run)."

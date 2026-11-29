@@ -55,6 +55,19 @@ public sealed class ProjectAccessTests
         access.Enforcing.Should().BeTrue();
     }
 
+    [Fact]
+    public void ProjectAccess_Admits_AProjectScopablePermissionHeldAnywhere_OnlyWhereTheRouteNamesAProject()
+    {
+        var access = Access(Mapping(Binding("alpha", groups: ["alpha-team"], roles: [BuiltInRoles.Operator])), "alpha");
+        var caller = Caller(("groups", "alpha-team"));
+
+        access.Admits(caller, [Permissions.RunsRead, Permissions.RunsControl], namesProject: true).Should().BeTrue();
+        access.Admits(caller, [Permissions.RunsRead], namesProject: false).Should().BeFalse("a route naming no project needs a global hold");
+        access.Admits(caller, [Permissions.RunsRead, Permissions.ConfigRead], namesProject: true).Should().BeFalse(
+            "config.read is global-only, and every permission is required");
+        access.Admits(caller, [Permissions.IdentityRead], namesProject: false).Should().BeTrue("identity.read is everyone's");
+    }
+
     private static ProjectAccess Access(RoleMappingConfig mapping, params string[] configured) =>
         ProjectScopeUnderTest.Access(Auth, ResolverUnderTest.Over(Auth, new StoredMappingStub(mapping)), configured);
 

@@ -22,6 +22,7 @@ internal static class StartupProbeExtensions
         // the state of when it comes back empty.
         services.AddSingleton<IStartupProbe, ConfigurationProbe>();
         services.AddSingleton<IStartupProbe, PinnedAgentProbe>();
+        services.AddSingleton<IStartupProbe, PersonalTokenKeyProbe>(); // 2026-11-29-6a82
         services.AddSingleton<IStartupAnnouncer, StartupAnnouncer>();
         services.AddSingleton<IStartupProbeRunner, StartupProbeRunner>();
         services.AddSingleton<StartupProbePass>(); // 2026-10-29-7f2d

@@ -115,7 +115,7 @@ public sealed class HubPermissionTests
     [Fact]
     public void HubPermissions_EveryMethodWhoseFirstParameterIsRunId_IsRunArgument() =>
         FirstParameterNamed("runId")
-            .Should().HaveCount(9)
+            .Should().HaveCount(5, "2026-11-29-c7c2a: the four run-document reads left the hub for the documents route")
             .And.OnlyContain(name => HubMethodPermissions.SourceOf(name) == HubProjectSource.RunArgument);
 
     [Fact]

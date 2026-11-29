@@ -28,6 +28,11 @@ public static class AdminPipelineExtensions
             .AddTransient<ICommandHandler<WritePocVariablesContext>, WritePocVariablesHandler>();
         // 2026-11-23-c81ee: the poc-upload-purge run deletes a deleted PoC's secrets through the same SecretWrite.
         services.AddTransient<ICommandHandler<PurgePocUploadsContext>, PurgePocUploadsHandler>();
+        // 2026-11-29-c7c2f: the repair run — one handler over the repair kinds, previewed by the same planner the route uses.
+        services.AddScoped<Repairs.IRepairKind, Repairs.QueueDropRepair>().AddScoped<Repairs.IRepairKind, Repairs.QueueRequeueRepair>()
+            .AddScoped<Repairs.IRepairKind, Repairs.SeriesStopRepair>().AddScoped<Repairs.IRepairKind, Repairs.SeriesDeleteRepair>()
+            .AddScoped<Repairs.IRepairKind, Repairs.TranscriptCleanRepair>().AddScoped<Repairs.RepairPlanner>()
+            .AddTransient<ICommandHandler<ApplyRepairContext>, ApplyRepairHandler>();
         return services;
     }
 }

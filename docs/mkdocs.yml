@@ -129,6 +129,7 @@ nav:
     - 'Repos: mono-repo':         connect-your-stuff/repos-mono.md
     - 'Repos: multi-repo':        connect-your-stuff/repos-multi.md
     - AI providers:               connect-your-stuff/ai-providers.md
+    - 'Agents over MCP':          connect-your-stuff/mcp.md
 
   - Trigger it:
     - Webhooks: trigger-it/webhooks.md

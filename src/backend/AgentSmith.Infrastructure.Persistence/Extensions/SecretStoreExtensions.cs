@@ -23,6 +23,7 @@ public static class SecretStoreExtensions
         services.AddSingleton<PocSecretValues>().AddSingleton<IPocMaskValues>(sp => sp.GetRequiredService<PocSecretValues>())
             .AddSingleton<IPocVariableValues>(sp => sp.GetRequiredService<PocSecretValues>())
             .AddSingleton<IPocSealFingerprint, PocSealFingerprint>();
+        services.AddSingleton<PersonalTokenHasher>(); // 2026-11-29-6a82
         return services;
     }
 }

@@ -38,7 +38,8 @@ internal static class ServerEndpointExtensions
     internal static WebApplication MapDashboardApi(this WebApplication app)
     {
         app.UseCors(DashboardConstants.CorsPolicy);
-        app.MapHub<JobsHub>("/hub/jobs").Needs(Permissions.RunsRead).InProject(ProjectFrom.Hub);
+        // 2026-11-29-6a82: a connection closes when its ticket expires — a personal token's, at the token's expiry.
+        app.MapHub<JobsHub>("/hub/jobs", o => o.CloseOnAuthenticationExpiration = true).Needs(Permissions.RunsRead).InProject(ProjectFrom.Hub);
         app.MapRunControlEndpoints(); // p0506: cancel / answer
         app.MapRetryEndpoints(); // 2026-10-13-9a59n: retry after an infrastructure end
         app.MapSpecDialogEndpoints(); // 2026-09-15-9033: the dashboard's spec-dialog channel
@@ -57,6 +58,9 @@ internal static class ServerEndpointExtensions
         app.MapTicketQueryEndpoints(); // 2026-10-13-9a59a: the ticket page read surface
         app.MapSeriesRunEndpoints(); // 2026-11-23-31dcb: the series list and page
         app.MapAdminHoldEndpoints(); // 2026-11-23-31dci: System → Needs attention
+        app.MapAdminReadEndpoints(); // 2026-11-29-c7c2d: the admin's raw and state reads
+        app.MapAdminRepairEndpoints(); // 2026-11-29-c7c2f: repairs and config changes, previewed then confirmed
+        app.MapMcpEndpoints(); // 2026-11-29-c7c2b: an agent reads what the dashboard shows
         app.MapPocEndpoints(); // 2026-11-23-933da: the PoCs list behind the pocs switch
         app.MapTicketApprovalPreviewEndpoints(); // 2026-10-13-9a59l: what approving would do
         app.MapTicketDeriveSpecsEndpoints(); // 2026-10-26-bdd0e: derive a ticket's specs without an attempt
@@ -72,6 +76,7 @@ internal static class ServerEndpointExtensions
         app.MapProjectBootstrapEndpoints(); // 2026-10-13-0b82c: is each repository bootstrapped
         app.MapDiagnosticsEndpoints();
         app.MapIdentityEndpoints(); // p0503d: what this caller's token carried
+        app.MapPersonalTokenEndpoints(); // 2026-11-29-6a82: own tokens on the identity page, every token under Access
         app.MapAccessEndpoints(); // 2026-08-26-7a51: who may do what — people, groups, roles, claims
         app.MapDataArchiveEndpoints(); // 2026-08-28-3793: the whole database, out and back in
         app.UseSwagger(o => o.RouteTemplate = "api/openapi/{documentName}.json");

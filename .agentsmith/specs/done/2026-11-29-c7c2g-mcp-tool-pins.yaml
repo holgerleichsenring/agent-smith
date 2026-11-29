@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-11-29-c7c2g
+goal: "Each MCP tool's name, description, schema and route carry a published hash, pinned in the repository, so a changed tool text is a reviewed diff and a client can verify what it was offered."
+
+applies_to: "default (Server/Mcp catalogs, manifest route, pin file and test) + docs (trust posture)"
+
+requires: [2026-11-29-c7c2c, 2026-11-29-c7c2f]
+
+supersedes: [p0166d, p0306]
+
+facts:
+  - claim: "p0306 named tool descriptions as prompt attack surface (CVE-2025-54136 class) and asked for per-tool content hashes published by this server."
+    evidence: ".agentsmith/specs/done/p0306-mcp-governance.yaml:1-30"
+  - claim: "The route table is pinned in a golden file that a flagged run regenerates deliberately; the same shape fits a tool pin file."
+    evidence: "tests/AgentSmith.Tests/Server/RoutePermissionGuardTests.cs:38-39; tests/AgentSmith.Tests/Server/RoutePermissionGuardTests.cs:57-71"
+  - claim: "The server's build identity is stamped and readable at runtime."
+    evidence: ".agentsmith/specs/done/2026-08-25-8c97-build-identity-stamping.yaml"
+
+scope:
+  in: >
+    HASH: sha256 over the tool's name, description, canonical input schema (its aspect, kind or action enum
+    included), annotations, and every binding — enum value, method, route template, each argument's binding (path,
+    query or body field) and each fixed value — in enum order.
+    Published in each tool's _meta in tools/list, and at GET /api/mcp/manifest and /api/mcp/admin/manifest — the
+    endpoint's permission, the tools the caller sees, as tools/list lists them — with the server's build identity.
+    PIN: tests/AgentSmith.Tests/Server/mcp-tool-pins.tsv holds a row per tool of both catalogs (endpoint, tool, hash)
+    and a row per binding (endpoint, tool, enum value, method, route with its fixed values filled in, argument
+    bindings), so a rebound aspect — or two repairs swapping their {kind} — shows as its own diff line;
+    a test fails when a row differs, until the file is regenerated with AGENTSMITH_WRITE_MCP_PINS=1. The git history
+    of that file is the audit of every tool text and binding change.
+    SOURCE: descriptions are constants in the catalogs; a test fails on a description read from configuration, the
+    database, a skill or a prompt resource, so nothing at runtime changes what a client is offered.
+    DOCS: the trust posture in docs/connect-your-stuff/mcp.md — what each server reads and changes, that every call
+    is the caller's own route call under their permissions (a personal access token's scope narrowing them), that
+    repairs are confirmed runs, that an installation without an authority answers both endpoints, as every route, to
+    anyone who reaches it, and how to compare the manifest against the release's pin file.
+  out: "Verifying the tools of external MCP servers that agent-smith consumes (2026-11-29-8070, over p0342); a public registry listing; signing the manifest."
+
+steps:
+  - id: hash
+    action: "McpToolHash over the catalog record; tools/list puts it in _meta."
+  - id: manifest
+    action: "GET /api/mcp/manifest and /api/mcp/admin/manifest answer build identity and the caller's tool hashes; the route golden list regenerated."
+  - id: pins
+    action: "mcp-tool-pins.tsv, McpToolPinTests with the write flag, the description-source test."
+  - id: docs
+    action: "Trust posture section."
+
+tests:
+  - "McpToolPins_EveryToolHash_MatchesItsRow"
+  - "McpToolPins_AChangedDescription_FailsUntilRegenerated"
+  - "McpToolPins_ARebindingOfOneAspect_FailsOnItsBindingRow"
+  - "McpToolPins_TwoActionsSwappingAFixedValue_FailOnTheirRows"
+  - "McpToolDescriptions_AreCatalogConstants"
+  - "McpManifest_AnswersTheHashesToolsListPublishes"
+
+done:
+  - "Changing one word of a tool description fails the build until mcp-tool-pins.tsv is regenerated, and the regenerated row shows in the PR."

@@ -1,6 +1,7 @@
 using AgentSmith.Application.Services.Admin;
 using AgentSmith.Contracts.Models.ConfigStudio;
 using AgentSmith.Domain.Exceptions;
+using AgentSmith.Server.Security;
 
 namespace AgentSmith.Server.Services.Config;
 
@@ -20,10 +21,11 @@ internal static class ConfigStudioWriteGuard
     /// the default and the header was pure forgery surface. Deleting the read closes it for
     /// every caller at once rather than only for authenticated ones, and changes nothing
     /// for anyone. <c>Identity.Name</c> is the claim the auth block configures.
+    /// <para>2026-11-29-6a82: a personal token's act reads "&lt;name&gt; (token &lt;label&gt;)", apart from a click.</para>
     /// </summary>
     internal static ChangeAttribution Attribution(HttpContext ctx) =>
         new(ctx.User.Identity is { IsAuthenticated: true, Name: { Length: > 0 } name }
-            ? name
+            ? ctx.User.PersonalTokenLabel() is { } label ? $"{name} (token {label})" : name
             : "dashboard");
 
     // p0353: run a config WRITE, and on success bump the config epoch + publish a

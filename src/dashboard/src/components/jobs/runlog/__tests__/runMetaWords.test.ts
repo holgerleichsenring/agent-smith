@@ -32,6 +32,11 @@ describe("runMetaWords", () => {
       .toBe("running · step 4 of 12 · 1h 18m so far · $4.50 of $30.00 · 3 pods · 3Gi · shape mixed");
   });
 
+  it("metaParts_ACancelledRun_SaysWhoCancelled", () => {
+    expect(text(snap({ status: "cancelled", finishedAt: "2026-10-13T07:36:00Z", cancelledBy: "ada (token agent)" })))
+      .toContain("cancelled by ada (token agent)");
+  });
+
   it("metaParts_FinishedRun_SaysStepsReachedAndTheSpan", () => {
     expect(text(snap({ status: "success", finishedAt: "2026-10-13T07:36:00Z" }))).toBe("done · 36 steps · 1h 36m · $4.50");
   });

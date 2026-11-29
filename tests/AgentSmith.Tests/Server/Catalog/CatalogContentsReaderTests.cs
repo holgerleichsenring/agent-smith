@@ -104,6 +104,49 @@ public sealed class CatalogContentsReaderTests
         Directory.Delete(dir, recursive: true);
     }
 
+    // 2026-11-29-2615: a client skill is no role the loader reads; it is served from the resolved catalog's
+    // skills/_clients, so a client fetches the skill matching its server's catalog.
+    [Fact]
+    public async Task CatalogSkillBody_AClientSkill_IsServedFromTheResolvedCatalog()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "catalog-client-" + Guid.NewGuid().ToString("N"));
+        var dir = Path.Combine(root, "skills", "_clients", "codeably-operator");
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(Path.Combine(dir, "SKILL.md"), "# codeably operator");
+        var reader = Reader(
+            new[] { Role("coding-agent-master", "master", "desc") },
+            Vocabulary(),
+            new CatalogResolution(root, "v5.49.0", SkillsSourceMode.Embedded, "", true));
+
+        var body = await reader.GetSkillBodyAsync("codeably-operator", CancellationToken.None);
+
+        body.Should().BeEquivalentTo(new CatalogSkillBody("codeably-operator", "# codeably operator"));
+        Directory.Delete(root, recursive: true);
+    }
+
+    [Theory]
+    [InlineData("..")]
+    [InlineData("../_masters/coding-agent-master")]
+    [InlineData("Codeably-Operator")]
+    [InlineData("codeably-operator\n")]
+    [InlineData("no-such-skill")]
+    public async Task CatalogSkillBody_ANameThatIsNoClientSkill_IsNotServed(string name)
+    {
+        var root = Path.Combine(Path.GetTempPath(), "catalog-client-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Path.Combine(root, "skills", "_clients", "codeably-operator"));
+        File.WriteAllText(Path.Combine(root, "skills", "_clients", "codeably-operator", "SKILL.md"), "# operator");
+        File.WriteAllText(Path.Combine(root, "skills", "SKILL.md"), "# outside any client skill");
+        var reader = Reader(
+            Array.Empty<RoleSkillDefinition>(),
+            Vocabulary(),
+            new CatalogResolution(root, "v5.49.0", SkillsSourceMode.Embedded, "", true));
+
+        var body = await reader.GetSkillBodyAsync(name, CancellationToken.None);
+
+        body.Should().BeNull();
+        Directory.Delete(root, recursive: true);
+    }
+
     [Fact]
     public async Task CatalogContentsEndpoint_ReturnsConcepts_WithTypeAndDescription()
     {

@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-29-8070
+
+decisions:
+  - category: Security
+    chose: "A pin per (server, tool) on the mcp-servers studio entity, approved by an admin; an unpinned or drifted tool is withheld from the run and the change shown for approval"
+    over: "p0342's per-server allow-lists alone"
+    reason: "decider: operator (p0306's tool-poisoning defence carried over, c7c2a), claude (where the pin lives) — an allow-list names a tool but not what it says, so a changed description reaches the model unseen; the studio entity is versioned and attributed like every entity."

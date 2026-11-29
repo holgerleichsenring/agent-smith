@@ -1,4 +1,5 @@
 using AgentSmith.Application.Services.Admin;
+using AgentSmith.Server.Services.Admin.Repairs;
 using AgentSmith.Server.Services.SpecDialog;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -18,6 +19,7 @@ public static class AdminAssistantExtensions
         services.AddScoped<Read.AdminReadSettings>().AddScoped<Read.AdminRunTools>().AddScoped<Read.AdminCallTools>()
             .AddScoped<Read.AdminEventTools>().AddScoped<Read.AdminPromptTools>()
             .AddScoped<Read.AdminConfigReadTools>().AddScoped<Read.AdminHealthTools>();
+        services.AddSingleton<Read.AdminReadMask>(); // 2026-11-29-c7c2d: the one mask over the tools and the admin read routes
         services.AddScoped<IAdminToolSurface, AdminToolSurface>();
         // 2026-11-17-f3a8c: a turn proposes what it drafted; Apply is a config run.
         services.AddSingleton<IAdminTurnOutcome, ConfigDraftOutcome>();
@@ -25,6 +27,7 @@ public static class AdminAssistantExtensions
         services.AddScoped<DialogDeciderGrants>(); // 2026-11-18-78efa: set by the dashboard dispatch of the decider's message
         // 2026-11-17-f3a8d: the secret values, written by a secret run and read without their values.
         services.AddScoped<Secrets.ISecretWriteRun, Secrets.SecretWriteRun>().AddScoped<Secrets.SecretValuesReader>();
+        services.AddAdminRepairs(); // 2026-11-29-c7c2f: the repair run, its preview and the contracts it reaches
         return services.AddAdminPipelines();
     }
 }

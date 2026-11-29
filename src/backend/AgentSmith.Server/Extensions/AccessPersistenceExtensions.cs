@@ -33,6 +33,10 @@ internal static class AccessPersistenceExtensions
         services.AddScoped<ObservedCallerRepository>();
         services.RemoveAll<IObservedCallerStore>();
         services.AddSingleton<IObservedCallerStore, EfObservedCallerStore>();
+        // 2026-11-29-6a82: the personal access tokens, hashed under the secret store's master key.
+        services.AddScoped<PersonalTokenRepository>();
+        services.RemoveAll<IPersonalTokenStore>();
+        services.AddSingleton<IPersonalTokenStore, EfPersonalTokenStore>();
         return services;
     }
 }

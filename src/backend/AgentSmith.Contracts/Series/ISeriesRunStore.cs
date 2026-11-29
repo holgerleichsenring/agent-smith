@@ -44,4 +44,7 @@ public interface ISeriesRunStore
     /// <summary>Applies the change to the stored record and saves it; null when there is no such series.</summary>
     Task<SeriesRunRecord?> UpdateAsync(
         string id, Func<SeriesRunRecord, SeriesRunRecord> change, CancellationToken cancellationToken);
+
+    /// <summary>2026-11-29-c7c2f: removes the series run's record; its tickets keep their runs. False when there was none.</summary>
+    Task<bool> DeleteAsync(string id, CancellationToken cancellationToken) => Task.FromResult(false);
 }

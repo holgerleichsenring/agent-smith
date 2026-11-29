@@ -17,15 +17,12 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/",
 }));
 
+// 2026-11-29-c7c2a: the markdown hooks read the documents route — null (no document) so panels render their empty states.
+vi.mock("@/lib/runDocumentsApi", () => ({ fetchRunDocument: () => Promise.resolve(null) }));
 const overviewRef: { current: OverviewSnapshot | null } = { current: null };
 vi.mock("@/hooks/useJobsHub", () => ({
   useJobsHub: () => ({
-    client: {
-      getResultMarkdown: () => Promise.resolve(null),
-      getPlanMarkdown: () => Promise.resolve(null),
-      getAnalyzeMarkdown: () => Promise.resolve(null),
-      getSpecMarkdown: () => Promise.resolve(null),
-    },
+    client: {},
     connectionState: 1,
     overview: overviewRef.current,
     systemActivity: null,

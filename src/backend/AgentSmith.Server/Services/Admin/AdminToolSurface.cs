@@ -1,7 +1,6 @@
 using AgentSmith.Application.Services.Admin;
 using AgentSmith.Application.Services.Tools;
 using AgentSmith.Contracts.Commands;
-using AgentSmith.Contracts.Runs;
 using AgentSmith.Server.Services.Admin.Read;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,7 +13,7 @@ namespace AgentSmith.Server.Services.Admin;
 /// configured credential and cut at dialogue.admin_result_max_chars, in that order, so a cut never splits a value the
 /// masker would have caught.
 /// </summary>
-public sealed class AdminToolSurface(IServiceScopeFactory scopes, SecretMasker masker, AdminReadSettings settings)
+public sealed class AdminToolSurface(IServiceScopeFactory scopes, AdminReadMask mask, AdminReadSettings settings)
     : IAdminToolSurface, IAsyncDisposable
 {
     private AsyncServiceScope? _scope;
@@ -24,7 +23,7 @@ public sealed class AdminToolSurface(IServiceScopeFactory scopes, SecretMasker m
         _scope ??= scopes.CreateAsyncScope();
         var services = _scope.Value.ServiceProvider;
         var tools = Read(services).Concat(Config.AdminConfigTools.For(pipeline, services));
-        return [.. tools.Select(tool => new BoundedResultTool(new MaskedResultTool(tool, masker), settings.Chars))];
+        return [.. tools.Select(tool => new BoundedResultTool(new MaskedResultTool(tool, mask), settings.Chars))];
     }
 
     public ValueTask DisposeAsync() => _scope?.DisposeAsync() ?? ValueTask.CompletedTask;

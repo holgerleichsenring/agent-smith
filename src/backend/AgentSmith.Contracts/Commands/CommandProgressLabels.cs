@@ -49,7 +49,7 @@ public static partial class CommandNames
         ["PlanOpenQuestionsCommand"] = "Posting Plan open questions",
         ["ApprovalCommand"] = "Awaiting approval", // retired 2026-11-28-34d9c; old records still read
         [AgenticExecute] = "Executing plan",
-        [AgenticMaster] = "Running master skill", [AdminAssistantTurn] = "Running the admin assistant", [ApplyConfigChanges] = "Applying configuration changes", [WriteSecret] = "Writing a secret value", // f3a8a, c, d
+        [AgenticMaster] = "Running master skill", [AdminAssistantTurn] = "Running the admin assistant", [ApplyConfigChanges] = "Applying configuration changes", [WriteSecret] = "Writing a secret value", [ApplyRepair] = "Applying an admin repair", // f3a8a, c, d, c7c2f
         [LoadCachedCodeMap] = "Loading cached code map", [GroundSpecDialog] = "Grounding the design conversation",
         [CollectSpecDialogReply] = "Collecting design reply", [PlanFiling] = "Planning the filing", [FileTickets] = "Filing the tickets", [OpenSeriesRun] = "Opening the series run", [ReadSeries] = "Reading the series", [SeriesMaster] = "Judging the series", [PostSeriesStatus] = "Reporting the series", [CompactSeriesThread] = "Compacting the master's thread", /* 433fb */ [DeliverSeries] = "Delivering the series", [VerifySeries] = "Checking the series", // 2026-11-17-0207a
         [CloseTicket] = "Closing the ticket", [ReopenTicket] = "Reopening the ticket", [StartTicket] = "Starting the ticket",

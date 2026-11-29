@@ -1,5 +1,4 @@
 using AgentSmith.Application.Services.Tools;
-using AgentSmith.Contracts.Runs;
 using AgentSmith.Server.Services.Admin.Read;
 using AgentSmith.Server.Services.Tickets;
 using Microsoft.Extensions.AI;
@@ -14,7 +13,7 @@ namespace AgentSmith.Server.Services.SpecDialog;
 /// runs in a project sharing its tracker, and the configuration is the bound project's. Each read opens its own scope.
 /// </summary>
 public sealed class TicketRecordReads(
-    IServiceScopeFactory scopes, SecretMasker masker, string project, string ticketId) : ITicketRecordReads
+    IServiceScopeFactory scopes, AdminReadMask mask, string project, string ticketId) : ITicketRecordReads
 {
     public IList<AITool> Tools()
     {
@@ -31,7 +30,7 @@ public sealed class TicketRecordReads(
                 "Reads this ticket's project configuration as runs resolve it — repositories, tracker statuses (trigger, "
                 + "done, failed), agent and every resolved setting with where it came from. It carries no secret value."),
         ];
-        return [.. reads.Select(tool => new BoundedResultTool(new MaskedResultTool(tool, masker), chars))];
+        return [.. reads.Select(tool => new BoundedResultTool(new MaskedResultTool(tool, mask), chars))];
     }
 
     private async Task<string> ReadRunEventsAsync(string runId, string? type = null, int? step = null,

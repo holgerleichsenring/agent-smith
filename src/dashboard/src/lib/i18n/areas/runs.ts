@@ -31,6 +31,7 @@ export const runsMessages = {
   "runs.log.podsSpawned": { en: "The pods this run spawned", de: "Die Pods, die dieser Run gestartet hat" },
   "runs.log.podsReserved": { en: "Reserved at admission, live pods pending", de: "Bei der Zulassung reserviert, laufende Pods stehen noch aus" },
   "runs.log.shape": { en: "shape {shape}", de: "Form {shape}" },
+  "runs.log.cancelledBy": { en: "cancelled by {name}", de: "abgebrochen von {name}" },
   "runs.log.split.model": { en: "{time} model", de: "{time} Modell" },
   "runs.log.split.sandbox": { en: "{time} sandbox", de: "{time} Sandbox" },
   "runs.log.split.scaffolding": { en: "{time} scaffolding", de: "{time} Gerüst" },

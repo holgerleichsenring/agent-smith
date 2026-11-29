@@ -73,6 +73,9 @@ public sealed record SpecDialogSessionView(
     /// draft, oldest first; null with none. Each is still running (a live run row) or stopped before it finished. Not
     /// transcript turns — such a turn said nothing yet.</summary>
     public IReadOnlyList<SpecDialogInterruptedTurnView>? InterruptedTurns { get; init; }
+
+    /// <summary>2026-11-29-c7c2d: who read this transcript as an admin, and when, oldest first; null when nobody did.</summary>
+    public IReadOnlyList<Infrastructure.Persistence.Models.TranscriptRead>? TranscriptReads { get; init; }
 }
 
 /// <summary>2026-11-11-205ff: a turn no kept turn carries — its run, when its draft was kept, the draft. Review fix:

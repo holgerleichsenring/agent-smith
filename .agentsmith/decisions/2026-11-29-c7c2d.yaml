@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-29-c7c2d
+
+decisions:
+  - category: Security
+    chose: "Admin read routes need admin.assistant; the live pull-request read needs diagnostics.probe as well"
+    over: "A new admin.read permission; config.write as the admin holds route uses"
+    reason: "decider: claude — admin.assistant already is the grant to read every run, prompt and setting of the installation, global-only and held by the admin role. A live host read calls a customer system with the installation's credentials, which the catalog names diagnostics.probe."
+  - category: Security
+    chose: "An admin reads any conversation's transcript, open or closed"
+    over: "Keeping transcripts owner-only"
+    reason: >
+      decider: operator — the admin read views asked for name transcripts, and the plan's routes were approved.
+      SpecDialogViewEndpoints keeps its owner boundary for everyone else; the admin route is a separate grant
+      (admin.assistant).
+  - category: Architecture
+    chose: "Routes only where none exists: raw runs, calls, events, health, leases, queue, series record, transcript, live PR; the admin tools bind to the existing config, secret-name, prompt, holds, ticket and PR-review routes"
+    over: "Admin copies of the routes the dashboard already has"
+    reason: "decider: claude, from the review — a second route over the same reader is a second path."
+  - category: Implementation
+    chose: "Routes are masked but not cut; the cut stays on the model-facing tools"
+    over: "Applying dialogue.admin_result_max_chars to the routes"
+    reason: "decider: claude, from the review — the cut appends a marker and leaves invalid JSON. What bounds an answer is the readers' own paging (before_id, after_id, after_seq, limit, under the admin read settings' row count), bound as query parameters and as the admin tools' arguments, so an agent reads a page at a time without a character cap."
+  - category: Scope
+    chose: "Logs where available means the startup findings and the answering replica's recent system events"
+    over: "A log sink or pod-log read"
+    reason: "decider: claude — the server keeps no log of its own; reading the pod log is the platform's."
+  - category: Security
+    chose: "Every admin transcript read writes a SpecDialogTranscriptRead row before answering, and the owner's conversation view lists who read it"
+    over: "No record; a log line; a run per read"
+    reason: >
+      decider: operator (transcripts read by an admin are audited), claude (how). A durable row on the session is
+      the smallest record that survives a restart, and showing it to the owner makes the boundary change visible to
+      the person it concerns. A failed write refuses the read, so no read goes unrecorded. A read writes no tracker
+      or repository, so it is not a run.
+  - category: Scope
+    chose: "Routes only, no dashboard pages over them for now"
+    reason: "decider: operator."
+  - category: Implementation
+    chose: "AdminReadMask renders a route's JSON with relaxed escaping (only what JSON must escape) and then masks it"
+    over: "The tools' AdminToolJson encoder for the routes too"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — the default encoder writes '+', '<', '&' and quotes as \\u escapes, so a credential carrying one would no longer be the literal text SecretMasker replaces. The tools keep their encoder because their text is pinned unchanged (AdminRead_TheAssistantsToolText_IsUnchanged); a stored payload that already escaped such a character is masked no better than before."
+  - category: Implementation
+    chose: "The run, call and event readers return a page or null; the routes answer 404 for an unknown run through AdminRunTools.ExistsAsync, the tools keep their text"
+    over: "A null page for an unknown run inside the call and event readers"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — the spec keeps the assistant's tool tests unchanged, and read_run_events answers [] for a run without a row. Deviation: read_llm_calls on a run without calls used to throw inside the totals fold (Single on nothing); it now answers the empty page without a total, which the route needs to answer at all."
+  - category: Implementation
+    chose: "Admin routes answer masked application/json, a 404 with a sentence naming what was not found, and the live read a 400 sentence for a foreign URL"
+    over: "Empty 404 bodies as the project-scoped routes answer"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — an admin route hides nothing behind a project scope, so a 404 may say what it looked for; an agent reading it learns which id was wrong."
+  - category: Security
+    chose: "A live read URL must share the repository's scheme, host and port, start with its path and end in the shape its provider builds (GitHub /pull/N, GitLab /-/merge_requests/N, Azure Repos /pullrequest/N), compared escaped as written, with no user info, query, fragment, dot segment or backslash; the refusal names the repository, not its URL"
+    over: "Matching by RepoKey alone; one shape for every provider; comparing the unescaped, normalized path"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29, from the review — RepoKey drops the port and user info; a URL the parser rewrote is not the URL the provider reads its number from; a configured URL may carry a credential. A repository configured under a legacy host spelling (visualstudio.com beside dev.azure.com) is refused rather than guessed."
+  - category: Implementation
+    chose: "The transcript read records the reader's principal (the stable subject) and, beside it, the display name the token carried; the admin answer is the stored session (owner, platform, project, open, subject, ticket key, turns as stored) with the earlier reads"
+    over: "The display name alone; the subject alone"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29, from the review — a display name can be re-issued while the subject is what the directory keeps stable, and an opaque subject names nobody to the owner who reads the list. Neither column is indexed, so neither is bounded: a long name never refuses the read it records."
+  - category: Scope
+    chose: "The owner's view carries the reads as SpecDialogSessionView.TranscriptReads (null when none); the dashboard renders nothing new"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — the spec names the GET /api/spec-dialog/{dialogId} answer and the operator approved routes only, no dashboard page. Rendering the reads on the conversation page is a follow-up the operator names."
+  - category: Implementation
+    chose: "The live read passes no HeadSettled to the CI read, and a host failure is not caught (the route answers 500)"
+    over: "Vouching for a settled head; mapping host failures to a status of their own"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — the live read has no stored head to judge settling by, so 'nothing reported' stays pending or none as the host reads it; the spec names no failure answer."

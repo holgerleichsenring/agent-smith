@@ -39,7 +39,13 @@ export type TokenRefusal =
   | "issuer"
   | "signature"
   | "malformed"
-  | "rejected";
+  | "rejected"
+  // 2026-11-29-6a82: a personal access token's refusals.
+  | "personal_token_unknown"
+  | "personal_token_secret"
+  | "personal_token_revoked"
+  | "personal_token_expired"
+  | "personal_token_retired_key";
 
 export async function fetchAuthRequirements(signal?: AbortSignal): Promise<AuthRequirements> {
   return getJson<AuthRequirements>("/api/auth/requirements", signal);

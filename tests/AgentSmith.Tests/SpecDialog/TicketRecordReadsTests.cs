@@ -60,7 +60,8 @@ public sealed class TicketRecordReadsTests : IDisposable
     }
 
     private TicketRecordReads Sut() => new(
-        _services.GetRequiredService<IServiceScopeFactory>(), new SecretMasker(Mock.Of<ISecretValues>(s => s.All() == Array.Empty<string>())), "p", "42");
+        _services.GetRequiredService<IServiceScopeFactory>(),
+        new AgentSmith.Server.Services.Admin.Read.AdminReadMask(new SecretMasker(Mock.Of<ISecretValues>(s => s.All() == Array.Empty<string>()))), "p", "42");
 
     private static Run Run(string id, string project, string ticket) =>
         new() { Id = id, Project = project, TicketId = ticket, Pipeline = "code", Status = "failed", StartedAt = DateTimeOffset.UtcNow };

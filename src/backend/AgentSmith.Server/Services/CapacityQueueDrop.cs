@@ -31,7 +31,7 @@ public sealed class CapacityQueueDrop(
     CancelTerminalWriter terminalWriter,
     IEventPublisher events,
     IRunListNudge runListNudge,
-    ILogger<CapacityQueueDrop> logger)
+    ILogger<CapacityQueueDrop> logger) : ICapacityQueueDrop
 {
     /// <summary>2026-11-19-1b72a: drops a head the claim refused, its refusal as the reason. A paused series' hold is not
     /// permanent, but must not wedge the FIFO either: its drop is marked <see cref="RunEndKinds.SeriesPaused"/>, which the

@@ -34,6 +34,7 @@ internal static class DashboardReadersExtensions
         services.AddSingleton<PlanMarkdownReader>();
         services.AddSingleton<SpecMarkdownReader>(); // p0390
         services.AddSingleton<AnalyzeMarkdownReader>();
+        services.AddSingleton<RunDocumentReader>(); // 2026-11-29-c7c2a: the documents route
         // 2026-09-18-84be: the catalog reader stamps WHEN it read the catalog, so the page
         // cannot print a version beside contents of unknown age.
         services.TryAddSingleton(TimeProvider.System);

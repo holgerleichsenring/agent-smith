@@ -3,7 +3,7 @@ spec: p0170a
 goal: |
   Ship a thin VS Code extension that triggers Agent Smith pipelines
   against the currently-open workspace. Extension is a launcher, not a
-  re-implementation — it POSTs to the MCP-server endpoint (p0166b) of
+  re-implementation — it calls the MCP endpoint /api/mcp (2026-11-29-c7c2b, acts in 2026-11-29-c7c2c) of
   a locally-running Agent Smith server and surfaces run status / link
   to PR.
 
@@ -13,10 +13,19 @@ goal: |
   agents (Cline et al.) — operators keep those for line-level edits +
   use Agent Smith for ticket-scoped, audit-tracked, multi-repo runs.
 
-requires: ["p0166b"]
+requires: ["2026-11-29-c7c2c"]
 
 scope:
   in: |
+    (0) RE-CUT BEFORE BUILDING (2026-11-29): the p0166 surface this was
+        written against — presets as tools, /mcp/resources/read, SSE
+        subscriptions, an unauthenticated localhost endpoint — was retired.
+        The commands below map onto the 2026-11-29-c7c2 tools (work_it_out,
+        control_series, control_run, read_run) and the extension
+        authenticates with a personal access token (2026-11-29-6a82); a
+        preset-per-command trigger has no tool, so (2), (3) and (5) are
+        rewritten when this spec is picked up.
+
     (1) New repo `vscode-agent-smith` (separate from agent-smith core).
         TypeScript, vsce-built, published to VS Code Marketplace under
         `holgerleichsenring` publisher id.
@@ -68,8 +77,9 @@ decisions:
       no extension (rejected: distribution gap).
 
   - key: |
-      MCP endpoint over a custom RPC — Reason: p0166b ships exactly
-      the surface needed (tools/call + run-status). Building a parallel
+      MCP endpoint over a custom RPC — Reason: 2026-11-29-c7c2b/c ship
+      the surface (route-bound tools; run status through read_run; p0166b
+      was retired into them). Building a parallel
       protocol would duplicate auth + schema + maintenance. alternatives:
       custom HTTP API (rejected: drift); CLI invocation via shell
       (rejected: hostile on Windows, ties to filesystem locations).

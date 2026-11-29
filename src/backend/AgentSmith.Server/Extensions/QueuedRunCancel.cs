@@ -19,7 +19,8 @@ internal static class QueuedRunCancel
     internal static async Task<bool> TryAsync(
         string runId, RunRepository runs, ICapacityQueue capacityQueue,
         IEventPublisher events, CancelledTicketFinalizer ticketFinalizer,
-        CancelTerminalWriter terminalWriter, CancellationToken cancellationToken, IReworkWatermark? watermark = null)
+        CancelTerminalWriter terminalWriter, CancellationToken cancellationToken, IReworkWatermark? watermark = null,
+        string? cancelledBy = null)
     {
         var run = await runs.GetRunDetailAsync(runId, cancellationToken);
         if (run is not { Status: "queued", FinishedAt: null }) return false;
@@ -27,7 +28,7 @@ internal static class QueuedRunCancel
         // 2026-10-02-5f89d: the cancel is stamped first, so the row says WHO ended it. An
         // init's request sits in the job queue, not the capacity queue; the consumer's
         // pre-start gate refuses the finished row there.
-        await runs.MarkCancelRequestedAsync(runId, "operator", DateTimeOffset.UtcNow, cancellationToken);
+        await runs.MarkCancelRequestedAsync(runId, "operator", DateTimeOffset.UtcNow, cancellationToken, cancelledBy); // c7c2f: and by whom
         // 2026-10-08-0781: cancel means stop — the ticket's acts up to now are withheld.
         if (watermark is not null) await watermark.WithholdRunAsync(runId, DateTimeOffset.UtcNow, cancellationToken);
         // 2026-10-26-bdd0b: a derivation is never queued for capacity, so the entry by ticket is an attempt's.

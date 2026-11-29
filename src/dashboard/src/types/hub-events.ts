@@ -1207,6 +1207,9 @@ export interface RunSnapshot {
   /** 2026-10-13-9a59a: the run row's project and tracker platform (REST paths only). */
   project?: string | null;
   platform?: string | null;
+  /** 2026-11-29-c7c2f: who cancelled the run (a personal token's label included), beside the reason code. Absent when
+   *  nobody did and on older rows. */
+  cancelledBy?: string | null;
   /** 2026-11-24-35ff: true when the server started the run itself (a series beat, a landing's follow-up, a sweep), from
    *  the pipeline's declared origin. The runs list hides these unless the viewer asks. Absent on older servers. */
   system?: boolean;

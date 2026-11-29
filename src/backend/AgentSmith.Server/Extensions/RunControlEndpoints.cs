@@ -46,7 +46,7 @@ internal static class RunControlEndpoints
         AnswerRequest body,
         IRunCheckpointStore checkpoints,
         IDialogueTransport dialogueTransport,
-        Services.Series.SeriesLedRun led,
+        Services.Series.SeriesLedRun led, HttpContext ctx,
         CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(body.Answer)) return Results.BadRequest("answer is required");
@@ -62,14 +62,13 @@ internal static class RunControlEndpoints
             checkpoint.DialogueJobId,
             new DialogAnswer(
                 checkpoint.QuestionId, body.Answer.Trim(), body.Comment,
-                DateTimeOffset.UtcNow, "dashboard-operator"),
+                DateTimeOffset.UtcNow, Services.Config.ConfigStudioWriteGuard.Attribution(ctx).Actor), // c7c2c: the caller
             cancellationToken);
         return Results.Accepted();
     }
 
     // Internal for the p0330 unit test (synchronous persistence contract).
-    internal static async Task<IResult> CancelAsync(
-        string runId,
+    internal static async Task<IResult> CancelAsync(string runId,
         IRunCancellationRegistry registry,
         AgentSmith.Server.Services.Events.JobsBroadcaster broadcaster,
         IEventPublisher events,
@@ -79,20 +78,21 @@ internal static class RunControlEndpoints
         TimeProvider timeProvider,
         CancelTerminalWriter terminalWriter,
         CancellationToken cancellationToken,
-        IReworkWatermark? watermark = null)
+        IReworkWatermark? watermark = null, HttpContext? http = null) // 2026-11-29-c7c2f: http names who cancelled
     {
+        var cancelledBy = http is null ? null : Services.Config.ConfigStudioWriteGuard.Attribution(http).Actor;
         // p0320c: a QUEUED run has no executor and holds no lease — cancelling it
         // is a pure bookkeeping move: delete the queue entry and finish the row
         // 'cancelled' via the terminal event (no registry roundtrip).
         if (await QueuedRunCancel.TryAsync(runId, runs, capacityQueue, events, ticketFinalizer,
-                terminalWriter, cancellationToken, watermark))
+                terminalWriter, cancellationToken, watermark, cancelledBy))
             return Results.Accepted();
 
         // p0330: SYNCHRONOUS persistence — the flag + kill deadline land on the
         // row before this request returns, so navigate-away-and-back still shows
         // the cancel, and the enforcer's guarantee survives a restart.
         var persisted = await runs.MarkCancelRequestedAsync(
-            runId, "operator", timeProvider.GetUtcNow() + CancelEnforcer.KillGrace, cancellationToken);
+            runId, "operator", timeProvider.GetUtcNow() + CancelEnforcer.KillGrace, cancellationToken, cancelledBy);
         // 2026-10-08-0781: cancel means stop — the ticket's acts up to the request are withheld.
         if (persisted && watermark is not null) await watermark.WithholdRunAsync(runId, timeProvider.GetUtcNow(), cancellationToken);
 

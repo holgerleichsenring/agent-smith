@@ -71,6 +71,10 @@ internal static class Permissions
     // configuration changes, so holding its conversation is its own grant — the admin role's, never a project's.
     internal const string AdminAssistant = "admin.assistant";
 
+    // 2026-11-29-c7c2f: changing the installation's state as a repair run — a queue entry, a series, a transcript, the
+    // configuration — is its own grant beside reading it (admin.assistant): global-only, the admin role's.
+    internal const string AdminRepair = "admin.repair";
+
     // 2026-11-23-933da: PoCs — feature grants, all global-only. Which PoC a caller sees and acts on is its project's
     // business (runs.read in the owner's poc- project); these say whether the caller uses the PoCs area at all.
     // runs.control is not reused: a project-level runs.control unlocks deploy, memory, derive-specs and close routes.
@@ -84,7 +88,7 @@ internal static class Permissions
         RunsRead, RunsWatch, RunsControl, RunsDelete, ProjectsInit, CatalogRead,
         DiagnosticsRead, DiagnosticsProbe, ConfigRead, ConfigWrite, ConfigExport,
         ConfigImport, SecretsRead, SecretsWrite, IdentityRead, AccessRead, AccessWrite,
-        ArchiveExport, ArchiveImport, DialogWrite, AdminAssistant,
+        ArchiveExport, ArchiveImport, DialogWrite, AdminAssistant, AdminRepair,
         PocsRead, PocsWrite, PocsOverrule, PocsAdmin,
     ];
 

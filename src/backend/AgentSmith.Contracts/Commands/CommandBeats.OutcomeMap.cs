@@ -38,7 +38,7 @@ public static partial class CommandBeats
         [CommandNames.DeliverSeries] = RunBeat.Outcome, // 2026-11-24-f9c5e
         [CommandNames.SeriesMaster] = RunBeat.Building, [CommandNames.PostSeriesStatus] = RunBeat.Outcome, [CommandNames.CompactSeriesThread] = RunBeat.Outcome, /* 433fb */ [CommandNames.VerifySeries] = RunBeat.Verify, // 0207d
         [CommandNames.CloseTicket] = RunBeat.Outcome, // 2026-11-17-e061a
-        [CommandNames.ApplyConfigChanges] = RunBeat.Outcome, [CommandNames.WriteSecret] = RunBeat.Outcome, // f3a8c, f3a8d
+        [CommandNames.ApplyConfigChanges] = RunBeat.Outcome, [CommandNames.WriteSecret] = RunBeat.Outcome, [CommandNames.ApplyRepair] = RunBeat.Outcome, // f3a8c, f3a8d, c7c2f
         [CommandNames.ReopenTicket] = RunBeat.Outcome, [CommandNames.StartTicket] = RunBeat.Outcome,
         [CommandNames.AmendTicket] = RunBeat.Outcome, [CommandNames.PostTicketComments] = RunBeat.Outcome, // e061c
         [CommandNames.RetargetPullRequests] = RunBeat.Outcome, // 2026-11-17-9a39c

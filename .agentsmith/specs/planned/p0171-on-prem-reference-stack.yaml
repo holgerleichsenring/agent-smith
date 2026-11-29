@@ -13,7 +13,7 @@ goal: |
   Workspace (all cloud-only) and the entry point for EU customers who
   cannot send code to a US-hosted LLM API.
 
-requires: ["p0166a"]
+requires: ["2026-11-29-c7c2b"]
 
 scope:
   in: |

@@ -29,6 +29,7 @@ internal static class DashboardApiExtensions
         // for. Registered unconditionally and silent while the enforce switch is off, so
         // it READS that switch rather than owning a second copy of it.
         services.AddSingleton<HubPermissionFilter>();
+        services.AddSingleton<PersonalTokenHubFilter>(); // 2026-11-29-6a82: a revoked token's socket stops invoking
         // 2026-10-15-4a4dc: the hub's project scope, and who an overview nudge and subscription reach.
         services.AddSingleton<RunProjectIndex>().AddSingleton<OverviewAudience>().AddSingleton<HubProjectScope>();
         services.AddTransient(sp => new OverviewSubscription(sp.GetRequiredService<TokenAuthorityConfig>(),
@@ -42,6 +43,7 @@ internal static class DashboardApiExtensions
             // ExpandSandbox); the default of 1 serialised them, so a slow trail read blocked
             // the next subscribe on the same connection and read as a hung connection.
             o.MaximumParallelInvocationsPerClient = 4;
+            o.AddFilter<PersonalTokenHubFilter>();
             o.AddFilter<HubPermissionFilter>();
             o.AddFilter<FiledWorkDisconnectFilter>();
         });
@@ -52,6 +54,8 @@ internal static class DashboardApiExtensions
         services.AddDashboardReaders();
         services.AddTicketReaders(); // 2026-10-13-9a59a: GET /api/tickets
         services.AddDeliveryReads(); // 2026-10-25-0099b: GET /api/delivery
+        services.AddAdminReads(); // 2026-11-29-c7c2d: GET /api/admin/...
+        services.AddMcpHost(); // 2026-11-29-c7c2b: POST /api/mcp
         services.AddRunRetry(); // 2026-10-13-9a59n: POST /api/runs/{runId}/retry
         services.AddTicketDefaults(); // 2026-10-13-8762p: GET/POST /api/tickets/{project}/{ticketId}/defaults
         services.AddProjectInit(); // p0489: POST /api/projects/{name}/init

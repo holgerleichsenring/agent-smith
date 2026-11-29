@@ -43,10 +43,6 @@ internal static class HubMethodPermissions
 
             ["GetTrail"] = (new(Permissions.RunsRead), HubProjectSource.RunArgument),
             ["GetTrailPage"] = (new(Permissions.RunsRead), HubProjectSource.RunArgument),
-            ["GetResultMarkdown"] = (new(Permissions.RunsRead), HubProjectSource.RunArgument),
-            ["GetPlanMarkdown"] = (new(Permissions.RunsRead), HubProjectSource.RunArgument),
-            ["GetSpecMarkdown"] = (new(Permissions.RunsRead), HubProjectSource.RunArgument),
-            ["GetAnalyzeMarkdown"] = (new(Permissions.RunsRead), HubProjectSource.RunArgument),
         };
 
     internal static IReadOnlyCollection<string> MethodNames => ByMethod.Keys;

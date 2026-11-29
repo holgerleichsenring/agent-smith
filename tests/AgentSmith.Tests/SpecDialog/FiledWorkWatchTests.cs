@@ -351,7 +351,7 @@ public sealed class FiledWorkWatchTests : IDisposable
 
     private static HubLifetimeContext Lifetime(string connectionId) =>
         new(new FakeConnection(connectionId, Principal(Owner)), null!, new JobsHub(
-            null!, null!, null!, null!, null!, null!, null!, null!, null!, null!));
+            null!, null!, null!, null!, null!, null!));
 
     /// <summary>What the nudge addressed and what it sent — the two claims, without a mock DSL.</summary>
     private sealed class RecordingClients : IHubClients

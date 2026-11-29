@@ -9,6 +9,7 @@ import { GroupsPane } from "./GroupsPane";
 import { PeoplePane } from "./PeoplePane";
 import { ProjectsPane } from "./ProjectsPane";
 import { RolesPane } from "./RolesPane";
+import { TokensPane } from "./TokensPane";
 import { groupsOf, peopleOf } from "./derive";
 import { projectsOf } from "./projectBindings";
 import { useAccess } from "./useAccess";
@@ -20,7 +21,7 @@ import { useT } from "@/hooks/useT";
 // idiom and also the only correct shape: the server binds a settings body onto a fresh
 // model, so anything the surface does not send reverts to a default.
 
-type Pane = "people" | "groups" | "roles" | "projects" | "claims";
+type Pane = "people" | "groups" | "roles" | "projects" | "claims" | "tokens";
 
 export function AccessStudio() {
   const t = useT();
@@ -96,6 +97,7 @@ export function AccessStudio() {
           <Tab id="roles" pane={pane} onSelect={setPane} label={t("access.tab.roles")} count={view.roles.length} />
           <Tab id="projects" pane={pane} onSelect={setPane} label={t("access.tab.projects")} count={bound} />
           <Tab id="claims" pane={pane} onSelect={setPane} label={t("access.tab.claims")} />
+          <Tab id="tokens" pane={pane} onSelect={setPane} label={t("access.tab.tokens")} />
         </div>
 
         {pane === "people" && (
@@ -123,6 +125,8 @@ export function AccessStudio() {
         {pane === "claims" && (
           <ClaimsPane draft={draft} nameClaim={view.nameClaim} onChange={setDraft} />
         )}
+        {/* 2026-11-29-6a82: every personal token, and the longest lifetime one may ask for */}
+        {pane === "tokens" && <TokensPane draft={draft} onChange={setDraft} />}
       </main>
     </div>
   );

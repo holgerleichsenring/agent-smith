@@ -110,7 +110,7 @@ public sealed partial record RunSnapshot(
     string? WorkShapeReason = null,
     // 2026-10-13-9a59a: the run row's project and platform; 2026-10-15-4a4dc: the live fold carries Project.
     string? Project = null,
-    string? Platform = null)
+    string? Platform = null, string? CancelledBy = null) // 2026-11-29-c7c2f: who cancelled, beside the reason code
 {
     /// <summary>
     /// p0211: explicit, stable run title for the dashboard. Resolves to the

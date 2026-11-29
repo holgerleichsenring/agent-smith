@@ -53,9 +53,10 @@ public sealed class CatalogContentsReader(
 
         var binding = _origin!.Phrase;
         var role = _roles!.FirstOrDefault(r => string.Equals(r.Name, name, StringComparison.Ordinal));
-        if (role?.SkillDirectory is null) return null;
+        var directory = role?.SkillDirectory ?? CatalogClientSkill.Directory(catalogPath.Root, name);
+        if (directory is null) return null;
 
-        var path = Path.Combine(role.SkillDirectory, "SKILL.md");
+        var path = Path.Combine(directory, "SKILL.md");
         if (!File.Exists(path)) return null;
 
         var markdown = await File.ReadAllTextAsync(path, cancellationToken);

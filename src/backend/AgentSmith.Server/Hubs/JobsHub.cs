@@ -15,10 +15,6 @@ public sealed class JobsHub(
     OverviewSubscription overview, // 2026-10-15-4a4dc: which overview groups, and the rollup
     SandboxExpansionRegistry expansionRegistry,
     TrailReader trailReader,
-    ResultMarkdownReader resultReader,
-    PlanMarkdownReader planReader,
-    SpecMarkdownReader specReader, // p0390
-    AnalyzeMarkdownReader analyzeReader,
     SystemBacklogReader systemBacklog,
     SpecDialogOwnership dialogOwnership, FiledWorkWatch filedWork) : Hub
 {
@@ -26,8 +22,8 @@ public sealed class JobsHub(
     // REST (GET /api/runs, RunQueryEndpoints) — survives a process restart AND a
     // Redis flush. This hub now carries only the live transport: the per-run
     // event stream, the system feed, sandbox expansion, and the RunsChanged nudge
-    // that tells the dashboard to refetch. result.md/plan.md still come from the
-    // DB-backed artifact store (p0246e) via the markdown readers below.
+    // that tells the dashboard to refetch. 2026-11-29-c7c2a: result, plan, spec and
+    // analysis markdown are read over GET /api/runs/{runId}/documents/{name}.
     public Task SubscribeOverview() => overview.JoinAsync(Context, Groups, Clients.Caller);
 
     /// <summary>
@@ -100,40 +96,4 @@ public sealed class JobsHub(
     /// </summary>
     public Task<TrailPage> GetTrailPage(string runId, string? fromId, int? count) =>
         trailReader.ReadPageAsync(runId, fromId, count);
-
-    /// <summary>
-    /// p0169j-c: returns the rendered result.md for a run from the artifact
-    /// store cache (24h TTL). Returns null for unknown runs, mid-run runs
-    /// before WriteRunResult, or runs whose cache has expired. Dashboard
-    /// falls back to the PR URL when null.
-    /// </summary>
-    public Task<string?> GetResultMarkdown(string runId) =>
-        resultReader.ReadAsync(runId, Context.ConnectionAborted);
-
-    /// <summary>
-    /// p0235: returns the run's plan.md from the artifact-store cache (24h TTL).
-    /// For coding presets this is the agent's own plan; null when the run is
-    /// unknown, the cache has expired, or no plan was written — the dashboard
-    /// then hides the plan panel.
-    /// </summary>
-    public Task<string?> GetPlanMarkdown(string runId) =>
-        planReader.ReadAsync(runId, Context.ConnectionAborted);
-
-    /// <summary>
-    /// p0390: returns the run's work spec — the current revision plus its revision
-    /// list — from the artifact-store cache. The content of record is spec.yaml on
-    /// the ticket branch; this is the run detail's copy. Null when the run derived
-    /// no spec, and the dashboard then shows only the plan.
-    /// </summary>
-    public Task<string?> GetSpecMarkdown(string runId) =>
-        specReader.ReadAsync(runId, Context.ConnectionAborted);
-
-    /// <summary>
-    /// p0243: returns the run's analyze.md from the artifact-store cache (24h TTL)
-    /// — the analyzer's ProjectMap rendered as markdown, so the dashboard can show
-    /// what the Analyze step understood. Null when the run is unknown, the cache
-    /// has expired, or no analysis was cached; the dashboard hides the panel.
-    /// </summary>
-    public Task<string?> GetAnalyzeMarkdown(string runId) =>
-        analyzeReader.ReadAsync(runId, Context.ConnectionAborted);
 }

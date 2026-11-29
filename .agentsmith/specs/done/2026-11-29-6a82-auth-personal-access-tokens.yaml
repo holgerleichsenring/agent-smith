@@ -1,0 +1,127 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-11-29-6a82
+goal: "A person creates an expiring, revocable personal access token that authenticates as them on the REST API, the hub and both MCP endpoints, its scope only narrowing what they hold."
+
+applies_to: "default (Server Security: a policy scheme, the PAT handler, CallerIdentityResolver; a token store with migrations; identity and access routes) + dashboard (identity page tokens, Access tokens pane)"
+
+requires: []
+
+facts:
+  - claim: "Authentication is registered only when an authority is configured: one JwtBearer scheme, which the fallback policy names by its scheme name; with Enforce off a token is validated and nothing is refused."
+    evidence: "src/backend/AgentSmith.Server/Extensions/ServerAuthenticationExtensions.cs:31-41; src/backend/AgentSmith.Server/Extensions/ServerAuthenticationExtensions.cs:81-87"
+  - claim: "The hub's token arrives as the access_token query parameter, read and stripped from the query in JwtBearer's OnMessageReceived."
+    evidence: "src/backend/AgentSmith.Server/Security/JwtBearerSetup.cs:22-25; src/backend/AgentSmith.Server/Security/HubHandshakeToken.cs:35-45; src/backend/AgentSmith.Server/Security/HubHandshakeAuthentication.cs:25-30"
+  - claim: "CallerIdentityResolver is the one place a principal becomes permissions — roles and groups through the mapping, person grants, the environment admin grant, a token's permission claims, identity.read — and notes the caller for the access surface; ProjectAccess and the hub filter ask it."
+    evidence: "src/backend/AgentSmith.Server/Security/CallerIdentityResolver.cs:35-54; src/backend/AgentSmith.Server/Security/CallerIdentityResolver.cs:68-102; src/backend/AgentSmith.Server/Security/ProjectAccess.cs:13-29; src/backend/AgentSmith.Server/Security/HubPermissionFilter.cs:59-63"
+  - claim: "The master key ring holds the current key and the one before a rotation, each with an id; a keyed digest is an HMAC-SHA256 under an HKDF-derived key, as the PoC seal fingerprint does."
+    evidence: "src/backend/AgentSmith.Infrastructure.Persistence/Services/Secrets/MasterKeyRing.cs:6-53; src/backend/AgentSmith.Infrastructure.Persistence/Services/Secrets/PocSealFingerprint.cs:8-37"
+  - claim: "A refused token's reason is classified from a SecurityToken exception, recorded on the request and read back by the anonymous requirements route; the 401 challenge is JwtBearer's, rewritten by AuthorityAwareChallenge only while the authority is unreachable."
+    evidence: "src/backend/AgentSmith.Server/Security/RefusedToken.cs:13-55; src/backend/AgentSmith.Server/Security/JwtBearerSetup.cs:36-43; src/backend/AgentSmith.Server/Security/AuthorityAwareChallenge.cs:20-38"
+  - claim: "The hub is mapped with runs.read, and its filter resolves the connection's captured principal on each invocation."
+    evidence: "src/backend/AgentSmith.Server/Extensions/ServerEndpointExtensions.cs:41; src/backend/AgentSmith.Server/Security/HubPermissionFilter.cs:32-63"
+  - claim: "A restore clears the rows a server writes about itself, observed callers among them, before the archive's own copy of those tables lands."
+    evidence: "src/backend/AgentSmith.Server/Services/Archive/ServerBookkeepingReset.cs:6-30; src/backend/AgentSmith.Server/Services/Archive/ServerRestorePolicy.cs:7-25"
+  - claim: "A write is attributed to the principal's name."
+    evidence: "src/backend/AgentSmith.Server/Services/Config/ConfigStudioWriteGuard.cs:24-27"
+  - claim: "The Access studio needs access.read, held by admin alone; the identity page is the surface every signed-in caller has."
+    evidence: "src/backend/AgentSmith.Server/Extensions/AccessEndpoints.cs:12-28; src/dashboard/src/app/config/[[...slug]]/page.tsx:49-51; src/dashboard/src/app/identity/page.tsx:1-8; src/backend/AgentSmith.Server/Extensions/IdentityEndpoints.cs:27-29"
+  - claim: "Removing a person withdraws their grants and their observation in one action; the access document carries the observation retention as a setting with a dashboard field."
+    evidence: "src/backend/AgentSmith.Server/Services/Access/PersonRemover.cs:35-43; src/backend/AgentSmith.Contracts/Models/Configuration/RoleMappingConfig.cs:47-60; src/dashboard/src/components/access/ClaimsPane.tsx:56-60"
+  - claim: "The permission catalog is closed; project bindings may grant only runs.*, projects.init and dialog.write; the built-in reader, operator and admin roles are bundles over it, admin holding the whole catalog."
+    evidence: "src/backend/AgentSmith.Server/Security/Permissions.cs:82-95; src/backend/AgentSmith.Server/Security/BuiltInRoles.cs:25-55"
+  - claim: "The database has SQLite, PostgreSQL and SQL Server migrations."
+    evidence: "observed: Migrations folders under AgentSmith.Infrastructure.Persistence, .Postgresql and .SqlServer, 2026-11-29"
+
+scope:
+  in: >
+    TOKEN: codeably_pat_{id}_{secret} — id 16 random base32 characters (the row key, not secret), secret 32 random
+    bytes base64url. Stored: id, owner subject and name, label, scope, created, expires (required), last used,
+    revoked (when, by whom), the master key id, and HMAC-SHA256 of the secret under HKDF(master key,
+    'as-pat/v1'). Shown once, at creation. Compared with CryptographicOperations.FixedTimeEquals.
+    SCHEME: a policy scheme is the default. Its selector reads the presented token ONCE per request — the
+    Authorization header, or the hub's access_token, read and stripped by HubHandshakeToken.Read — and keeps the token
+    and its choice in HttpContext.Items; every later authenticate pass on the request (the fallback policy names the
+    policy scheme, so the evaluator authenticates again) re-reads that choice. A token starting with codeably_pat_ goes
+    to the PAT handler, anything else to JwtBearer, whose OnMessageReceived takes the kept token. ForwardChallenge is
+    JwtBearer, so every 401 is the one challenge: AuthorityAwareChallenge, and on /api/mcp* the resource_metadata of
+    2026-11-29-c7c2b. So the REST API, /hub and both MCP endpoints accept a PAT through the one pipeline.
+    HANDLER: looks the row up by id on every request (no cache, so a revocation holds on the next request on every
+    replica); refuses unknown, revoked, expired, wrong secret and a key id the ring no longer holds, each a new reason
+    in TokenRefusals recorded through a RefusedToken.Record(context, reason) overload, so GET /api/auth/requirements
+    names it. A row hashed under the previous key is re-hashed under the current one on use. Last used is written
+    when older than five minutes. The principal carries the owner's sub, name, role, group and permission claim
+    values snapshotted from the creating bearer, built under the claim names in force, plus the token id, label and
+    scope; its authentication properties expire with the token.
+    HUB: a SignalR connection authenticates once, so /hub/jobs sets CloseOnAuthenticationExpiration (the connection
+    closes at the token's expiry) and HubPermissionFilter re-reads a PAT principal's row on each invocation, refusing
+    and closing the connection once the token is revoked.
+    AUTHORIZATION stays one path: CallerIdentityResolver resolves the snapshot as for any bearer — current role
+    mapping, person grants, project bindings, admin grant — then, for a PAT principal, intersects global and
+    per-project permissions with the scope's set, identity.read kept. Every permission read (ProjectAccess, the
+    requirement handler, the scope middleware, CallerProjectScope, the hub filter) goes through the resolver, so all
+    narrow alike. A PAT principal is not noted as an observation.
+    SCOPES are the built-in role bundles, read from BuiltInRoles rather than listed again: read = the reader bundle
+    (no dialog.write: no conversation tools), act = the operator bundle (with runs.delete and diagnostics.probe, without
+    pocs.write), admin = the whole catalog (the admin role's). The create form and the docs say so.
+    ATTRIBUTION: ConfigStudioWriteGuard.Attribution names a PAT principal "<name> (token <label>)", so an act through a
+    token reads apart from a click; the answerer (2026-11-29-c7c2c) and CancelledBy (2026-11-29-c7c2f) take it.
+    EXPIRY: required, 1 to role_mapping.personal_token_max_days (RoleMappingConfig.PersonalTokenMaxDays, default 90)
+    — the longest a directory group removal goes unseen by a token; the refusal names value, reason and key.
+    ROUTES: GET/POST /api/identity/tokens and DELETE /api/identity/tokens/{id} (identity.read; own tokens only;
+    create and revoke refuse a PAT-authenticated caller); GET /api/access/tokens (access.read) and DELETE
+    /api/access/tokens/{id} (access.write). PersonRemover revokes the tokens whose owner subject or name is in the set
+    it withdraws grants for.
+    NO MASTER KEY: create answers 409 naming AGENTSMITH_SECRET_MASTER_KEY. NO AUTHORITY: nothing authenticates and no
+    route refuses, so a client connects without a header; the token routes answer 409 saying so.
+    ROTATION: a startup finding counts tokens hashed under the previous key (they stop working once _PREVIOUS is
+    removed unless used first) and under a retired one; the token lists mark the latter "issued under a retired
+    master key".
+    ARCHIVE: token rows travel in the whole-database archive like the secret store's sealed values;
+    ServerBookkeepingReset clears the target's rows first; on another installation they verify only under the same
+    master key, otherwise they are refused as issued under a retired key.
+    DASHBOARD: the identity page lists, creates (label, scope, days; secret shown once with copy) and revokes the
+    caller's tokens; the Access studio gains a Tokens pane listing every token with revoke and the max-days field.
+  out: "Tokens for service principals without a person (an identity-provider app registration through the role mapping); tokens in a config export (they are not configuration); OAuth token issuance by this server; binding the token routes as MCP tools (a PAT cannot create tokens)."
+
+steps:
+  - id: store
+    action: "PersonalAccessToken entity, IPersonalTokenStore and repository; migrations for SQLite, PostgreSQL and SQL Server."
+  - id: hash
+    action: "PersonalTokenHasher over MasterKeyRing (HKDF info as-pat/v1), constant-time verify, re-hash under the current key."
+  - id: scheme
+    action: "Policy scheme with the once-per-request selector and ForwardChallenge; PersonalTokenHandler; TokenRefusals reasons and the RefusedToken overload; the fallback policy names the policy scheme; the hub's expiry close and per-invocation PAT check."
+  - id: narrow
+    action: "PersonalTokenScopes over BuiltInRoles; CallerIdentityResolver intersects a PAT principal's permissions and project permissions with its scope and skips noting it."
+  - id: routes
+    action: "Identity and access token routes; PersonalTokenMaxDays on RoleMappingConfig; PersonRemover revokes; the attribution suffix; the rotation finding; ServerBookkeepingReset clears token rows; the route golden list regenerated."
+  - id: dashboard
+    action: "Tokens section on the identity page; Tokens pane and max-days field in the Access studio; i18n rows."
+  - id: tests
+    action: "Handler, hasher, scope, routes, hub handshake and dashboard tests."
+
+tests:
+  - "PersonalToken_Valid_AuthenticatesAsTheOwnerOnRestHubAndMcp"
+  - "PersonalToken_Revoked_IsRefusedOnTheNextRequest"
+  - "PersonalToken_Expired_IsRefusedWithItsReason"
+  - "PersonalToken_WrongSecret_IsRefusedAndComparedInConstantTime"
+  - "PersonalToken_HashedUnderThePreviousKey_VerifiesAndIsRehashed"
+  - "PersonalToken_AKeyNoLongerInTheRing_IsRefusedAndMarkedInTheList"
+  - "PersonalToken_ReadScope_HoldsNoRunsControlThoughTheOwnerDoes"
+  - "PersonalToken_AdminScope_NeverExceedsTheOwnersPermissions"
+  - "PersonalToken_ProjectBinding_IsNarrowedToo"
+  - "PersonalToken_HubAccessToken_IsStrippedFromTheQuery"
+  - "PersonalToken_OnTheHub_UnderTheEnforcingFallbackPolicy_StaysAuthenticated"
+  - "PersonalToken_RevokedWhileAHubConnectionIsOpen_RefusesTheNextInvocation"
+  - "PersonalToken_ARefusal_IsNamedByAuthRequirementsAndChallengedOnce"
+  - "PersonalToken_Attribution_NamesTheTokenLabel"
+  - "PersonalToken_ReadScope_SeesNoConversationRoute"
+  - "PersonalToken_CannotCreateAnotherToken"
+  - "PersonalToken_ExpiryOverTheMax_IsRefusedNamingTheKey"
+  - "PersonalToken_NoMasterKey_CreateAnswers409NamingTheVariable"
+  - "PersonRemover_RevokesThePersonsTokens"
+  - "PersonalTokenScopes_AreTheBuiltInRoleBundles"
+  - "identity page creates a token and shows the secret once"
+
+done:
+  - "curl -H 'Authorization: Bearer codeably_pat_…' /api/tickets answers what the owner's dashboard shows, narrowed to the token's scope."
+  - "A token revoked in the dashboard is refused on the next request or hub invocation on any replica."

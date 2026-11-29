@@ -1,0 +1,112 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-29-c7c2b
+
+decisions:
+  - category: Architecture
+    chose: "A tool executes by sending its bound request to 127.0.0.1 on the listening port with the caller's Authorization header, with no timeout of its own"
+    over: "Calling the endpoint's reader or service in process"
+    reason: >
+      decider: claude. Permissions, the project-scope 404 and model binding live in middleware and the route, not in the
+      readers; calling a reader would need a second copy of those checks for MCP. The request through the server's own
+      pipeline is the dashboard's path by construction, and an architecture test keeps persistence, store and provider
+      types out of Server/Mcp.
+    alternatives:
+      - "Invoking the endpoint's RequestDelegate on a synthetic HttpContext — skips the authorization and scope middleware"
+      - "A SignalR client inside the server for hub-only reads — c7c2a moves those reads to a route instead"
+  - category: Architecture
+    chose: "Stateless Streamable HTTP"
+    over: "Stateful sessions"
+    reason: "decider: claude — several replicas run side by side; a stateless call is answered by any of them. No server-to-client requests or progress streams follow from it."
+  - category: Tooling
+    chose: "ModelContextProtocol.AspNetCore pinned exact at 1.1.0"
+    over: "The current 1.4.x"
+    reason: "decider: claude — 1.1.0 is the last line depending on Microsoft.Extensions.AI.Abstractions 10.3.0, the exact version the M.E.AI pin holds (p0185, Anthropic.SDK 5.10.0); it ships Stateless and the resource-metadata handler. Bumped with the M.E.AI pin, as p0342 records for Core."
+  - category: Implementation
+    chose: "MCP code is a folder of the Server project, mapped in MapDashboardApi"
+    over: "A new AgentSmith.McpServer project (p0166a)"
+    reason: "decider: claude — it holds only a catalog and an invoker over the server's own routes; inside MapDashboardApi it shares the dashboard switch, CORS and the auth middleware."
+  - category: Security
+    chose: "tools/list shows a tool when the caller holds its route's permissions, through one ProjectAccess predicate that PermissionRequirementHandler calls too"
+    over: "Listing every tool; a copy of the handler's rule in Server/Mcp"
+    reason: "decider: claude, from the review — one predicate, so the list cannot disagree with the route; the route still decides each call."
+  - category: Architecture
+    chose: "The endpoints live under /api (/api/mcp, /api/mcp/admin) and the resource metadata at /api/mcp/oauth-protected-resource, named in the existing JwtBearer challenge"
+    over: "/mcp with the SDK's authentication scheme"
+    reason: "decider: claude, from the review — the ingress, the dashboard's rewrites and the entrypoint route /api to the server already; a second scheme or policy would take /mcp off the fallback policy that carries the permission checks."
+  - category: Scope
+    chose: "Every dashboard route of the run, ticket, series, conversation and project areas is bound to a tool and enum value, or carries a named reason, held by a coverage test over the golden route list"
+    over: "A hand-picked set of tools"
+    reason: "decider: operator (an agent does everything the UI allows), claude (the test) — the route list is the inventory, so a new route without a binding or a named reason fails."
+  - category: Architecture
+    chose: "A small cut: seven read tools here and eight acts in c7c2c (fifteen on /api/mcp), each with an aspect, kind or action enum whose every value is bound to exactly one route"
+    over: "One tool per route (about forty read tools)"
+    reason: >
+      decider: operator. Forty tools cost a client's context on every tools/list and blur which one answers a
+      question. An enum value bound to one route keeps one path, the coverage test and per-tool pins (c7c2g hashes
+      the bindings). The operator's sketch of about eleven grew to fifteen where the routes need it: read_project
+      for the project sub-routes, control_ticket and control_project for the ticket and project acts.
+  - category: Implementation
+    chose: "The serialized tools/list of /api/mcp is pinned under 12000 characters and /api/mcp/admin under 5000, as test constants"
+    over: "The operator's suggested 6000 for each; a runtime limit"
+    reason: >
+      decider: claude, from the operator's ask for a size pin. A mock catalog of the fifteen operator tools serializes
+      to about 9100 characters with 200-character descriptions and about 10600 at the 300-character cap; the six admin
+      tools to about 3300 and 3900. 6000 cannot hold the operator cut. The ceiling is a test constant over code constants (the descriptions and schemas
+      are code), not a runtime limit: nothing is refused at runtime, a change that outgrows it fails the build and is
+      a reviewed choice. The operator may lower it by trimming descriptions.
+  - category: Implementation
+    chose: "Descriptions at most 300 characters: what the tool answers and which tool yields the ids it takes; workflow knowledge in the skill of 2026-11-29-2615"
+    reason: "decider: operator."
+  - category: Implementation
+    chose: "Results compact: the route's JSON minified, null and empty members dropped; the route's own paging bound where it pages, the renderer paging a one-array answer by offset and page_size (default 25)"
+    over: "The route body verbatim; summaries written by MCP code"
+    reason: >
+      decider: operator (compact, paged, no raw dumps on the operator surface), claude (how). Rendering drops nothing
+      a reader needs and adds no logic of its own, so the result is still the route's answer; page_size is a schema
+      default the caller sets, not a limit, since nothing is refused. Raw records are the admin endpoint's.
+  - category: Scope
+    chose: "Config Studio, Access, PoCs, archive and config export/import, uploads, run deletion, the installation charts and the picker lookups go to a later series, named in out: and as the coverage test's reasons"
+    reason: "decider: operator — final coverage of everything the UI does is wanted, import/export explicitly; it follows once this series has landed."
+  - category: Security
+    chose: "MCP OAuth metadata names the authority and {dashboard_url}/api/mcp and is omitted without either; the token it yields is validated against the configured audience"
+    over: "Publishing scopes_supported or a resource the server does not validate"
+    reason: "decider: claude, from the review — the server validates one audience; a provider that issues it to the client works over MCP OAuth, any other client uses a personal access token, which the docs say."
+  - category: Implementation
+    chose: "A binding carries fixed values (McpArgument.Fixed) and refuses arguments it does not take"
+    over: "Deriving route values in MCP code from the caller's permissions"
+    reason: "decider: claude, from the review — needs_you, {act}, {kind} and {name} are part of what an enum value means; deciding holds=admin by permission in MCP code would be MCP-only logic, so it is the caller's include_admin_holds argument and the route decides."
+  - category: Implementation
+    chose: "AddMcpServer and the MCP services are registered in AddDashboardApi, beside MapMcp in MapDashboardApi"
+    over: "ServerCompositionBuilder, as the spec's package step said"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — the route table enumerates both, and the host exists only where the dashboard API is mapped; registered in the shared composition it would add the SDK's idle-tracking worker to the pipeline harness and to a server with the dashboard API off."
+  - category: Scope
+    chose: "The coverage test covers the GET routes of the eight areas; their POST and DELETE routes join with 2026-11-29-c7c2c, which binds them"
+    over: "Naming every act route as a reason here"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — c7c2c's scope says the coverage test extends to the act routes; a reason row per act route here would be deleted again by the next spec."
+  - category: Implementation
+    chose: "find kind=deployment takes days and is not paged by offset; read_project memories and deployments are paged by offset"
+    over: "Offset paging on GET /api/deployments, as the spec's fact listed"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — GET /api/deployments answers one object (merged pull requests and deploy records over a window of days), not one array; the two project routes answer arrays. Deviation from the spec's fact, logged here."
+  - category: Implementation
+    chose: "Tool arguments are snake_case and each binding maps them to the route's own key (run_id -> {runId}, query -> q, period_offset -> offset)"
+    over: "The routes' parameter spelling"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — one spelling per tool schema; delivery's period offset is period_offset so offset keeps one meaning, the renderer's page start."
+  - category: Security
+    chose: "A path argument that is blank, '.' or '..' is refused before the call"
+    over: "Escaping it like any other value"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — a dot segment is normalised away by the URI, so read_run run_id='..' would reach another route than the one bound; the binding is the contract."
+  - category: Security
+    chose: "resource_metadata is added in the existing JwtBearer OnChallenge, after AuthorityAwareChallenge, for /api/mcp only; a refused personal token's challenge there carries it too"
+    over: "The SDK's McpAuthenticationHandler scheme"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — every 401 is JwtBearer's challenge through the policy scheme; the bearer's error and description stay beside resource_metadata, and every other path keeps its header byte for byte."
+  - category: Implementation
+    chose: "The MCP route is listed in the golden route table as POST /api/mcp/ (identity.read)"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — MapMcp maps a route group, whose empty child pattern renders with the trailing slash; POST /api/mcp reaches it."
+  - category: Security
+    chose: "A call whose path values match a sibling route's literal segment (read_run run_id=spend reaching GET /api/runs/spend) is refused naming that route"
+    over: "Relying on the caller's permissions at whatever route answers"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29, from the review — routing ranks a literal above a parameter, so the filled path could land on an unbound route; McpRouteShadow checks the mapped templates of the method, so a binding reaches its own route or none."
+  - category: Security
+    chose: "While the authority is unreachable, an /api/mcp 401 keeps AuthorityAwareChallenge's temporarily_unavailable challenge without resource_metadata"
+    over: "Adding resource_metadata to that challenge too"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29, from the review — that challenge tells the client the server cannot validate any token; pointing it at sign-in then would start a sign-in the server cannot honour."

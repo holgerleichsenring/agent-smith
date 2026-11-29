@@ -50,6 +50,13 @@ public sealed class RoleMappingConfig
     /// </summary>
     public int ObservationRetentionDays { get; set; } = DefaultObservationRetentionDays;
 
+    /// <summary>
+    /// 2026-11-29-6a82: the longest a personal access token may live, in days. A token carries the directory's roles
+    /// and groups as they were when it was created, so this is the longest a directory group removal goes unseen by a
+    /// token; every token expires within it.
+    /// </summary>
+    public int PersonalTokenMaxDays { get; set; } = DefaultPersonalTokenMaxDays;
+
     /// <summary>The claim name an installation that has configured nothing reads roles from.</summary>
     public const string DefaultRoleClaim = "roles";
 
@@ -58,6 +65,9 @@ public sealed class RoleMappingConfig
 
     /// <summary>Ninety days of observations is a directory's worth of joiners and leavers.</summary>
     public const int DefaultObservationRetentionDays = 90;
+
+    /// <summary>2026-11-29-6a82: ninety days bounds how long a token outlives a directory change.</summary>
+    public const int DefaultPersonalTokenMaxDays = 90; // not a limit: the default of role_mapping.personal_token_max_days
 
     /// <summary>
     /// Whether this mapping says anything an installation would miss. It is what the

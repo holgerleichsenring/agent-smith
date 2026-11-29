@@ -29,7 +29,7 @@ namespace AgentSmith.Server.Services.Rework;
 /// </summary>
 public sealed class PrReviewRecordRefresh(
     IServiceScopeFactory scopes,
-    ISourceProviderFactory sources,
+    PrHostReaders hosts, // 2026-11-29-c7c2d: the one resolution of a repo's pull-request readers
     IPrReviewAuthorTrust trust,
     PrReviewEntryBuilder builder,
     PrRecordCiRead ci, AgentSmith.Contracts.Series.ISeriesRunStore series, AgentSmith.Contracts.Series.ISeriesWakes wakes, // 3435a, 9992e/g
@@ -81,9 +81,9 @@ public sealed class PrReviewRecordRefresh(
         PrReviewRecordWriter writer, PrReviewAuthorTrustOnce once, bool held, CancellationToken ct)
     {
         var start = clock.GetUtcNow().UtcTicks;
-        var repo = project.Repos.FirstOrDefault(r => r.Name == pr.Repo);
-        var host = repo is null ? null : sources.Create(repo);
-        if (repo is null || host is not (IPrReviewStateReader states and IPrReviewThreadReader threads))
+        var host = hosts.For(project, pr.Repo);
+        var repo = host?.Repo;
+        if (host is not { States: { } states, Threads: { } threads })
             return await writer.WriteAsync(Record(pr, repo, PrReviewStates.Unsupported, null, null), [], start, ct);
         try
         {

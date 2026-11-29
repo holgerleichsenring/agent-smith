@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-29-6a82
+
+decisions:
+  - category: Security
+    chose: "Personal access tokens as a second AUTHENTICATION source beside the OIDC bearer"
+    over: "OIDC bearers only (the plan's first answer, c7c2a)"
+    reason: >
+      decider: operator — the operator's approval the "no second path" rule asks for. An agent outside the browser
+      needs a credential a person can hand it; an identity-provider app registration stays possible for agents
+      without a person. Authorization stays one path: the token resolves to its owner and CallerIdentityResolver,
+      ProjectAccess, the route handler, the scope middleware and the hub filter decide as for any caller.
+  - category: Architecture
+    chose: "One policy scheme as the default, forwarding by token prefix to JwtBearer or the PAT handler, named by the fallback policy"
+    over: "A second scheme listed beside JwtBearer on every policy; PAT checks in a middleware"
+    reason: "decider: claude — one selector reaches the REST API, /hub and both MCP endpoints, and the fallback policy keeps naming one scheme. A prefix is unambiguous: a JWT carries dots and no codeably_pat_ prefix."
+  - category: Security
+    chose: "Token = public id + 32-byte secret; stored HMAC-SHA256 under HKDF(master key, 'as-pat/v1') with the key id; looked up by id, compared with FixedTimeEquals"
+    over: "Plain sha256 of the token; lookup by hash; bcrypt"
+    reason: >
+      decider: claude — the PoC seal fingerprint's keyed-digest pattern: a stolen table reveals nothing without the
+      master key. A 256-bit random secret needs no slow hash. Lookup by the non-secret id keeps the secret
+      comparison constant-time and the row index independent of the key.
+  - category: Security
+    chose: "Master-key rotation: a row hashed under _PREVIOUS verifies and is re-hashed under the current key on use; a key id the ring no longer holds is refused with the reason 'issued under a retired master key' and marked so in both token lists"
+    over: "Silently invalidating every token on rotation"
+    reason: "decider: claude — the ring already carries the previous key for the secret store's re-wrap; tokens used during that window survive. A rotation without _PREVIOUS invalidates all tokens, which the refusal reason (via RefusedToken and /api/auth/requirements) and the lists say."
+  - category: Security
+    chose: "The principal carries the owner's sub, name, role, group and permission claim values snapshotted from the creating bearer; mapping, person grants, bindings and the admin grant are applied live per request"
+    over: "Rebuilding from the observed-caller row; storing the resolved permissions"
+    reason: >
+      decider: claude — the server cannot ask the directory, so the directory's part is a snapshot. The observed-caller
+      row is coalesced and swept by the retention setting, which would tie a token's rights to an unrelated setting;
+      stored permissions would ignore a role change. A directory group removal reaches a token only at expiry or
+      revocation, which is why expiry is required.
+  - category: Security
+    chose: "Required expiry, at most role_mapping.personal_token_max_days (default 90), edited in the Access studio"
+    reason: "decider: claude — a new limit with its reason: it bounds how long a directory removal goes unseen by a token. It lives in config beside the observation retention, and the refusal names value, reason and key."
+  - category: Security
+    chose: "Scopes read, act, admin are the reader, operator and admin role bundles, intersected with the owner's resolved permissions, global and per project"
+    over: "A hand-listed permission set per scope; scopes that add permissions"
+    reason: "decider: claude — reusing the bundles keeps one meaning of 'reader' and 'operator'; the intersection happens in CallerIdentityResolver, the one place a principal becomes permissions, so every enforcement site narrows alike and a scope never widens."
+  - category: Security
+    chose: "No cache: the row is read on every request; last used written at most every five minutes"
+    over: "An in-memory token cache"
+    reason: "decider: claude — several replicas run side by side; a per-process cache would keep a revoked token alive on the others. One indexed read per agent call is cheap. Five minutes is the observation buffer's existing window."
+  - category: Security
+    chose: "Creating and revoking own tokens needs a signed-in bearer, never a PAT; PersonRemover revokes a removed person's tokens"
+    reason: "decider: claude — a token minting tokens would outlive its own expiry; removal is the access surface's one action for 'this person is gone'."
+  - category: Scope
+    chose: "No authority configured: tokens are not created (409 saying every route answers without a token); authority with Enforce off: tokens identify and attribute, nothing is refused"
+    over: "Registering the PAT scheme without an authority"
+    reason: >
+      decider: claude, from the operator's ask that it also work without OIDC — an installation without an authority
+      authenticates nobody and refuses nothing, so an MCP client connects with no header and every call works; a
+      token there would have no owner to resolve to. With an authority and Enforce off the creator is the signed-in
+      person, so the token works as on an enforcing install minus refusals.
+  - category: Implementation
+    chose: "Own tokens on the identity page; every token and the max-days field in a Tokens pane of the Access studio"
+    over: "One page under Access for everyone"
+    reason: "decider: claude — the Access studio needs access.read, held by admin alone; the identity page is the one surface every signed-in caller holds, so a non-admin can manage their own tokens. Both are dashboard fields, as every setting is."
+  - category: Security
+    chose: "The selector reads the presented token once per request and keeps it and its choice in HttpContext.Items; ForwardChallenge is JwtBearer"
+    over: "A selector that peeks the header and query on every authenticate pass"
+    reason: "decider: claude, from the review — the fallback policy names a scheme, so the request is authenticated twice; the hub token is stripped from the query on the first pass, and a selector peeking again would send the second pass to JwtBearer and leave a hub PAT anonymous. One challenge keeps AuthorityAwareChallenge and the MCP resource_metadata on every 401."
+  - category: Security
+    chose: "A hub connection closes at its token's expiry (CloseOnAuthenticationExpiration) and HubPermissionFilter re-reads a PAT's row per invocation"
+    over: "Checking the token only at the handshake"
+    reason: "decider: claude, from the review — SignalR authenticates once per connection, so a revoked token would keep invoking for the life of the socket."
+  - category: Implementation
+    chose: "Attribution names a PAT principal '<name> (token <label>)'"
+    reason: "decider: claude, from the review — an act through a token reads apart from the person's click in every attributed record."
+  - category: Scope
+    chose: "Token rows travel in the whole-database archive; the restore clears the target's rows first"
+    over: "Excluding them from the archive"
+    reason: "decider: claude — the archive carries the secret store's sealed values the same way; a restored backup of the same installation keeps working tokens, and another installation refuses them as issued under a retired key."
+  - category: Security
+    chose: "The hub closes on ticket expiry (CloseOnAuthenticationExpiration), and JwtBearer's OnTokenValidated clears the JWT ticket's ExpiresUtc so a JWT hub connection keeps the lifetime it had"
+    over: "Letting the option close JWT sockets at the JWT's expiry too"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — the operator asked that existing Entra/JWT authentication behave exactly as before; JwtBearer sets ExpiresUtc, so the option alone would have closed every dashboard socket at its token's expiry. The JWT's own lifetime is still validated at the handshake."
+  - category: Architecture
+    chose: "The per-invocation PAT row check is its own hub filter (PersonalTokenHubFilter), registered before HubPermissionFilter"
+    over: "Adding the store to HubPermissionFilter"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — one responsibility per filter, and the existing filter, its constructor and its tests stay as they were. Silent while enforce is off, like the permission filter."
+  - category: Scope
+    chose: "The REST and hub halves are proven now; the MCP endpoints authenticate through the same default scheme when 2026-11-29-c7c2b maps them"
+    over: "Waiting for the MCP endpoints"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — /api/mcp does not exist yet (c7c2b requires this spec); the policy scheme is the default for every route, so nothing MCP-specific is needed here. The test PersonalToken_Valid_AuthenticatesAsTheOwnerOnRestHubAndMcp covers REST and the hub."
+  - category: Security
+    chose: "The secret is verified before revocation and expiry are said; an id unknown, a wrong secret and a retired key are separate reasons"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — the id is not secret, so naming an unknown id leaks nothing; a revoked or expired state is only told to whoever holds the secret."
+  - category: Implementation
+    chose: "A create by an anonymous caller (authority set, enforce off) answers 401; a create or own revoke by a personal token 403; no authority 409 on all five token routes"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — a token is issued to a signed-in person, whose snapshot it carries; with enforce off nothing else refuses that caller."
+  - category: Security
+    chose: "From the review: a personal token is refused on DELETE /api/access/tokens/{id} too, and a refused personal token gets the plain challenge rather than AuthorityAwareChallenge's authority-unreachable text"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — 'a token cannot create or revoke tokens' holds on every token route, so a stolen admin-scope token cannot revoke everyone else's; a personal token never depended on the authority, so blaming it would be false. A JWT's challenge is unchanged."
+  - category: Scope
+    chose: "From the review, accepted as specified: a hub connection that only listens after its token is revoked keeps receiving pushes until its next invocation or the token's expiry; a restore brings back the archive's token rows as they were; a snapshot keeps a role the directory granted only at creation; during a rolling master-key change an old-ring replica refuses a token re-hashed under the new key"
+    over: "A server-side sweep closing revoked tokens' sockets; keeping revocations across a restore"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — the spec bounds the socket by the per-invocation check and the expiry close, and the archive carries the tokens like the sealed secrets; each is now said in the access-control docs. A sweep or a restore-time revocation would be a new mechanism the spec does not ask for; it is the follow-up to name if the operator wants a passive socket cut at revocation."
