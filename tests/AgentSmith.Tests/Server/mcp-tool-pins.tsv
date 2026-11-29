@@ -107,7 +107,7 @@
 /api/mcp/admin	read_series_record	-	GET	/api/admin/series-runs/{id}/record	series_id>path:id
 /api/mcp/admin	read_transcript	bd3e4691d7932b737f434615a0e0f65da9a9c8bbdf837498627d7e54acfb562d
 /api/mcp/admin	read_transcript	-	GET	/api/admin/conversations/{sessionId}/transcript	session_id>path:sessionId
-/api/mcp/admin	read_live_pull_request	950a5954c6de8b8c00733842410f94cdb0a596a6b2bffe26f8419e51786dccbe
+/api/mcp/admin	read_live_pull_request	15e4fd1d950c6d42d72005badf2d330af262bddfbed3ffaaf1ef7f5dfbdeb579
 /api/mcp/admin	read_live_pull_request	-	GET	/api/admin/pull-requests/live	project>query:project repo>query:repo url>query:url
 /api/mcp/admin	repair	f554bd55132666811f148a74b3228bc48032d9d03ec573f02a15b906d419480f
 /api/mcp/admin	repair	queue_drop	POST	/api/admin/repairs/queue-drop	project>body:project ticket_id>body:ticketId reason>body:reason digest>body:digest

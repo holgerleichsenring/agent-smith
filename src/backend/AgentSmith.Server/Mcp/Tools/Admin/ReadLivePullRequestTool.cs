@@ -6,7 +6,7 @@ internal sealed class ReadLivePullRequestTool : IMcpToolDefinition
     public McpTool Tool { get; } = new(
         "read_live_pull_request",
         "Reads a pull request's state from its host now (its state and CI checks), with the installation's "
-        + "credentials. The operator server's find kind=pull_request gives the project, repository and url.",
+        + "credentials. The operator server's find kind=pull_request gives repository and url; read_run overview of its run gives the project.",
         Selector: null,
         [
             new("project", McpParameterType.String, "Project name of the pull request."),
