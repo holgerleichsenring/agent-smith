@@ -159,6 +159,7 @@ POST	/api/config/trackers/validate	config.write	-
 POST	/api/diagnostics/connections/{name}/probe	diagnostics.probe	-
 POST	/api/identity/tokens	identity.read	-
 POST	/api/mcp/	identity.read	-
+POST	/api/mcp/admin/	admin.assistant	-
 POST	/api/pocs/targets/{name}/install	pocs.admin	-
 POST	/api/pocs/uploads	pocs.write	-
 POST	/api/pocs/uploads/{uploadId}/import	pocs.write	-

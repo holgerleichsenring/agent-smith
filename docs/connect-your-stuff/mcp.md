@@ -62,10 +62,37 @@ Results are the route's JSON, minified, with null and empty members left out. Li
 and `page_size` (25 unless you ask for another), with `total` and `next_offset`. Every row the route answered
 can be reached by paging.
 
+## The admin server
+
+An admin adds a second server at `/api/mcp/admin` to diagnose the installation without a database
+connection:
+
+```bash
+claude mcp add --transport http codeably-admin https://<server>/api/mcp/admin \
+  --header 'Authorization: Bearer codeably_pat_…'
+```
+
+The endpoint needs `admin.assistant`, which of the built-in roles only admin holds, so an operator's agent
+never lists an admin tool. A personal access token reaches it only with the `admin` scope. The admin tools
+read raw records, masked where they come from `/api/admin`; the shaped views (tickets, a ticket's reviews,
+prompts) stay on `/api/mcp`, so an admin adds both servers.
+
+A `401` from `/api/mcp/admin` names the same protected-resource document as `/api/mcp`, whose resource is
+`{dialogue.dashboard_url}/api/mcp`. A client that accepts the endpoint under that resource signs in over MCP
+OAuth; one that wants the exact endpoint uses a personal access token.
+
+| Tool | Reads |
+|---|---|
+| `inspect_run` | A run's raw records by `aspect`: `raw` (the stored run, steps, decisions), `calls` (model calls with their prompt ids, which `read_run prompt` opens), `events`. |
+| `read_state` | The installation by `aspect`: `runs`, `active_runs`, `capacity_queue`, `health` (of the replica that answers), `admin_holds`, `config`, `settings_types`, `settings`, `secret_names`. |
+| `read_series_record` | A series run's stored record whole. |
+| `read_transcript` | Any Work it out conversation's transcript. Each read is recorded and shown to the conversation's owner. |
+| `read_live_pull_request` | A pull request's state and CI from its host now, with the installation's credentials (needs `diagnostics.probe` as well). |
+
 ## How it runs
 
 The endpoint is stateless Streamable HTTP. Any server replica answers any call, and no session is kept, so
 there is no server-sent progress: read again to see what changed. The server offers tools only, no MCP
 resources or prompts.
 
-Without an authority configured, `/api/mcp`, like every route, answers anyone who can reach the server.
+Without an authority configured, `/api/mcp` and `/api/mcp/admin`, like every route, answer anyone who can reach the server.

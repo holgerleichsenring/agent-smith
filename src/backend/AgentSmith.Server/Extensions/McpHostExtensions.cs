@@ -27,13 +27,14 @@ internal static class McpHostExtensions
             .AddSingleton<McpArrayPager>().AddSingleton<McpResultRenderer>().AddSingleton<McpToolCaller>()
             .AddSingleton<McpRouteShadow>().AddSingleton<McpSessionSetup>().AddSingleton<McpResourceMetadata>()
             .AddSingleton<McpResourceChallenge>();
-        return services.AddOperatorTools();
+        return services.AddOperatorTools().AddAdminTools();
     }
 
     internal static WebApplication MapMcpEndpoints(this WebApplication app)
     {
         app.MapMcp(McpResourceMetadata.EndpointPath).Needs(Permissions.IdentityRead).ExcludeFromDescription()
             .WithMetadata(new McpCatalogKey(McpCatalogKey.Operator));
+        app.MapMcpAdminEndpoint();
         app.MapGet(McpResourceMetadata.DocumentPath, (McpResourceMetadata metadata) =>
                 metadata.Document() is { } document ? Results.Json(document) : Results.NotFound())
             .ExcludeFromDescription()
