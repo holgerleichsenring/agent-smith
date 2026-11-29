@@ -29,6 +29,7 @@ internal static class DashboardApiExtensions
         // for. Registered unconditionally and silent while the enforce switch is off, so
         // it READS that switch rather than owning a second copy of it.
         services.AddSingleton<HubPermissionFilter>();
+        services.AddSingleton<PersonalTokenHubFilter>(); // 2026-11-29-6a82: a revoked token's socket stops invoking
         // 2026-10-15-4a4dc: the hub's project scope, and who an overview nudge and subscription reach.
         services.AddSingleton<RunProjectIndex>().AddSingleton<OverviewAudience>().AddSingleton<HubProjectScope>();
         services.AddTransient(sp => new OverviewSubscription(sp.GetRequiredService<TokenAuthorityConfig>(),
@@ -42,6 +43,7 @@ internal static class DashboardApiExtensions
             // ExpandSandbox); the default of 1 serialised them, so a slow trail read blocked
             // the next subscribe on the same connection and read as a hung connection.
             o.MaximumParallelInvocationsPerClient = 4;
+            o.AddFilter<PersonalTokenHubFilter>();
             o.AddFilter<HubPermissionFilter>();
             o.AddFilter<FiledWorkDisconnectFilter>();
         });

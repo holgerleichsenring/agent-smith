@@ -23,6 +23,13 @@ internal sealed class RefusedToken
     public void Record(HttpContext context, Exception failure) =>
         context.Items[ItemKey] = new Refusal(Classify(failure), PresentedToken.Read(context));
 
+    /// <summary>
+    /// 2026-11-29-6a82: a refusal the personal token handler classified itself. Nothing is read off the request: a
+    /// personal token is not a JWT, so there is no audience, issuer or version to show beside it.
+    /// </summary>
+    public void Record(HttpContext context, string reason) =>
+        context.Items[ItemKey] = new Refusal(reason, null);
+
     /// <summary>Why this request's token was refused, or null when none was refused.</summary>
     public string? Reason(HttpContext context) => Recorded(context)?.Reason;
 

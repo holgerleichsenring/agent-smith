@@ -4,6 +4,7 @@ One line per finished spec, newest first: `- {id}: {what shipped, in what area} 
 Search it for the area you touch; never read it front to back. Merged with merge=union (.gitattributes):
 add or replace your own line, never reorder the others.
 
+- 2026-11-29-6a82: personal access tokens (Server Security, persistence, identity page, Access studio) — codeably_pat_ tokens authenticate as their owner on REST and the hub via a prefix policy scheme; HMAC under the master key, scope narrows only, revocable, expiring within role_mapping.personal_token_max_days -> .agentsmith/specs/done/2026-11-29-6a82-auth-personal-access-tokens.yaml
 - p0166a: RETIRED (2026-11-29, superseded before it was built by 2026-11-29-c7c2b): an MCP server exposing pipeline presets as tools, written before the operator and admin MCP series 2026-11-29-c7c2. Moved to done/ as historical record, never implemented. -> .agentsmith/specs/done/p0166a-mcp-server-scaffold.yaml
 - p0166b: RETIRED (2026-11-29, superseded before it was built by 2026-11-29-c7c2b): MCP tools/call dispatching runs, written before the operator and admin MCP series 2026-11-29-c7c2. Moved to done/ as historical record, never implemented. -> .agentsmith/specs/done/p0166b-mcp-tools-call.yaml
 - p0166c: RETIRED (2026-11-29, superseded before it was built by 2026-11-29-c7c2b): MCP progress streaming and run artifacts as resources, written before the operator and admin MCP series 2026-11-29-c7c2. Moved to done/ as historical record, never implemented. -> .agentsmith/specs/done/p0166c-mcp-sse-notifications.yaml

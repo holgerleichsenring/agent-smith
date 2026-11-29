@@ -7,7 +7,7 @@ namespace AgentSmith.Server.Services.Access;
 
 /// <summary>
 /// 2026-08-26-7a51: the one action that removes a person — their grant AND the record of
-/// having seen them.
+/// having seen them, and (2026-11-29-6a82) their personal access tokens.
 /// <para>
 /// The two are different kinds of thing: a grant is a decision that travels in a config
 /// export, an observation is not configuration at all and must never reach another
@@ -19,7 +19,9 @@ internal sealed class PersonRemover(
     RoleMappingSource mapping,
     IObservedCallerStore observed,
     CallerObservationBuffer buffer,
-    AccessGrantWriter writer)
+    AccessGrantWriter writer,
+    IPersonalTokenStore tokens,
+    TimeProvider clock)
 {
     /// <summary>
     /// 2026-09-14-2b7c: the in-memory note goes with the two persistent halves. Without it the
@@ -39,7 +41,9 @@ internal sealed class PersonRemover(
         // its subject, a person named by hand by the value the grant was written against.
         var names = new[] { id, record?.NameValue }.OfType<string>().ToHashSet(StringComparer.Ordinal);
         var removed = await ForgetAndDeleteAsync(id, ct);
-        return Withdraw(names, by) || removed;
+        // 2026-11-29-6a82: their personal tokens go with their grants — a token stands for its owner.
+        var revoked = await tokens.RevokeOwnedByAsync(names, by.Actor, clock.GetUtcNow(), ct);
+        return Withdraw(names, by) || removed || revoked > 0;
     }
 
     private async Task<bool> ForgetAndDeleteAsync(string id, CancellationToken ct)
@@ -95,5 +99,6 @@ internal sealed class PersonRemover(
         PersonGrants = kept,
         ProjectBindings = bindings,
         ObservationRetentionDays = current.ObservationRetentionDays,
+        PersonalTokenMaxDays = current.PersonalTokenMaxDays,
     };
 }

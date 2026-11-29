@@ -393,3 +393,50 @@ same shape, naming the method and the permission it needs.
 A config change is attributed to the **principal** — the claim `name_claim` names,
 `sub` by default. A change made with no principal is attributed to `dashboard`. Nothing about the attribution comes from the request, so nothing about it can
 be forged by a client.
+A change made through a personal access token reads `<name> (token <label>)`, so an agent's
+act is told apart from the person's own click.
+
+## Personal access tokens
+
+A signed-in person creates a token for an agent or a script on **Your identity**: a label,
+a scope and a lifetime in days. The token, `codeably_pat_<id>_<secret>`, is shown once, at
+creation; the server keeps only an HMAC-SHA256 of the secret under a key derived from the
+secret store's master key (`AGENTSMITH_SECRET_MASTER_KEY`). Without a master key no token
+can be created. It is sent like any bearer — `Authorization: Bearer codeably_pat_…`, or
+`access_token` on the hub — and works on every route through the one authentication pipeline.
+
+A token stands for its owner. The owner's role, group and permission claim values are taken
+from the sign-in that created it — including a role the directory granted only for that
+moment, such as a time-boxed elevation; the role mapping, person grants, project bindings and the
+admin grant are applied on every request, as for a sign-in. The **scope** then narrows what
+that resolves to and never adds to it:
+
+| Scope   | Reaches                                                                  |
+|---------|--------------------------------------------------------------------------|
+| `read`  | the `reader` bundle — no `dialog.write`, so no conversation              |
+| `act`   | the `operator` bundle                                                    |
+| `admin` | the whole catalog, still no more than the owner holds                    |
+
+Every token expires. The lifetime is at most `role_mapping.personal_token_max_days` (90 by
+default, edited in the Access studio's **Tokens** pane), because a directory change — a group
+removal — reaches a token only at its expiry or its revocation. A token is revoked on Your
+identity by its owner or in the Tokens pane by an administrator, and the next request on any
+replica is refused. An open live-stream connection is refused and closed on its next call;
+one that only listens keeps receiving until it calls again or reaches the token's expiry.
+Removing a person revokes their tokens. A token cannot create or revoke tokens, its own
+or anybody's.
+
+A refused token is named on `GET /api/auth/requirements`: `personal_token_unknown`,
+`personal_token_secret`, `personal_token_revoked`, `personal_token_expired` or
+`personal_token_retired_key` — the last for a token hashed under a master key that is
+neither the current nor the `_PREVIOUS` one. During a rotation a token hashed under the
+previous key keeps working and is re-hashed under the current key on its next use; the
+startup findings count the ones still waiting. While replicas roll onto a new master key, a
+replica still on the old ring refuses a token another replica has already re-hashed or
+created under the new key, until it has rolled too. Tokens travel in the whole-database
+archive and verify on another installation only under the same master key; a restore brings
+back the tokens as the archive holds them, so revoke again a token revoked after the archive
+was taken.
+
+Without a token authority nothing signs in and nothing is refused, so a client connects with
+no header at all and no token can be created.

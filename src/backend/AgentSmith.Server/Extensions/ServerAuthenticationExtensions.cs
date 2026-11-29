@@ -3,7 +3,7 @@ using AgentSmith.Server.Contracts;
 using AgentSmith.Server.Security;
 using AgentSmith.Server.Services.Hosting;
 using AgentSmith.Server.Services.Startup;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -33,8 +33,13 @@ internal static class ServerAuthenticationExtensions
     {
         if (auth is not { IsUsable: true }) return services;
 
-        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-            .AddJwtBearer(new JwtBearerSetup(auth).Apply);
+        // 2026-11-29-6a82: the default is a policy scheme forwarding by the presented token's prefix — a personal
+        // access token to its handler, anything else to JwtBearer exactly as before — and every challenge to JwtBearer.
+        services.AddAuthentication(BearerSchemes.Policy)
+            .AddPolicyScheme(BearerSchemes.Policy, null, BearerSchemes.Select)
+            .AddJwtBearer(new JwtBearerSetup(auth).Apply)
+            .AddScheme<AuthenticationSchemeOptions, PersonalTokenHandler>(PersonalTokenClaims.Scheme, null);
+        services.AddSingleton<PersonalTokenPrincipal>();
         services.AddAuthorization(o =>
         {
             if (auth.Enforce) o.FallbackPolicy = EveryPermissionPolicy();
@@ -81,7 +86,7 @@ internal static class ServerAuthenticationExtensions
     private static AuthorizationPolicy EveryPermissionPolicy() =>
         Permissions.All
             .Aggregate(
-                new AuthorizationPolicyBuilder(JwtBearerDefaults.AuthenticationScheme)
+                new AuthorizationPolicyBuilder(BearerSchemes.Policy)
                     .RequireAuthenticatedUser(),
                 (builder, permission) => builder.AddRequirements(new PermissionRequirement(permission)))
             .Build();

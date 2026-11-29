@@ -1,6 +1,7 @@
 *	/hub/jobs	runs.read	hub
 *	/hub/jobs/negotiate	runs.read	hub
 DELETE	/api/access/people/{id}	access.write	-
+DELETE	/api/access/tokens/{id}	access.write	-
 DELETE	/api/config/agents/{id}	config.write	-
 DELETE	/api/config/connections/{id}	config.write	-
 DELETE	/api/config/design-sources/{id}	config.write	-
@@ -10,6 +11,7 @@ DELETE	/api/config/repos/{id}	config.write	-
 DELETE	/api/config/secret-values/{name}	secrets.write	-
 DELETE	/api/config/secrets/{id}	secrets.write	-
 DELETE	/api/config/trackers/{id}	config.write	-
+DELETE	/api/identity/tokens/{id}	identity.read	-
 DELETE	/api/projects/{name}/memories/{slug}	runs.control	route:name
 DELETE	/api/runs	runs.delete	across
 DELETE	/api/runs/{runId}	runs.delete	run
@@ -19,6 +21,7 @@ DELETE	/api/spec-dialog/images/{imageId:long}	dialog.write	dialog
 DELETE	/api/spec-dialog/references/{setId}	dialog.write	dialog
 DELETE	/api/spec-dialog/references/{setId}/files	dialog.write	dialog
 GET	/api/access	access.read	-
+GET	/api/access/tokens	access.read	-
 GET	/api/archive/export	archive.export	-
 GET	/api/archive/preview	archive.export	-
 GET	/api/auth/requirements	anonymous	-
@@ -53,6 +56,7 @@ GET	/api/diagnostics/connections	diagnostics.read	-
 GET	/api/diagnostics/model-quota	diagnostics.read	-
 GET	/api/holds/admin	config.write	-
 GET	/api/identity	identity.read	-
+GET	/api/identity/tokens	identity.read	-
 GET	/api/openapi.json	anonymous	-
 GET	/api/pocs	pocs.read	-
 GET	/api/pocs/{pocId:long}	pocs.read,runs.read	poc
@@ -141,6 +145,7 @@ POST	/api/config/trackers	config.write	-
 POST	/api/config/trackers/check	config.write,diagnostics.probe	-
 POST	/api/config/trackers/validate	config.write	-
 POST	/api/diagnostics/connections/{name}/probe	diagnostics.probe	-
+POST	/api/identity/tokens	identity.read	-
 POST	/api/pocs/targets/{name}/install	pocs.admin	-
 POST	/api/pocs/uploads	pocs.write	-
 POST	/api/pocs/uploads/{uploadId}/import	pocs.write	-

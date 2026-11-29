@@ -28,6 +28,13 @@ export const accessMessages = {
   "access.tab.projects": { en: "Projects", de: "Projekte" },
   "access.tab.claims": { en: "Claim names", de: "Claim-Namen" },
 
+  "access.tab.tokens": { en: "Tokens", de: "Tokens" },
+  "access.tokens.maxDays": { en: "Longest token lifetime (days)", de: "Längste Token-Lebensdauer (Tage)" },
+  "access.tokens.maxDaysHelp": {
+    en: "every personal access token expires within this; a token carries its owner's directory groups as they were when it was created, so this is the longest a group removal goes unseen by it. Saved with the other access settings.",
+    de: "jedes persönliche Zugriffstoken läuft innerhalb dieser Zeit ab; ein Token trägt die Verzeichnisgruppen seines Besitzers so, wie sie bei der Erstellung waren, also ist das die längste Zeit, in der es eine entfernte Gruppe nicht bemerkt. Wird mit den übrigen Zugriffseinstellungen gespeichert.",
+  },
+
   // --- Access: the paged table ---
   "access.paged.showing": { en: "Showing {shown} of {total}", de: "{shown} von {total} angezeigt" },
   "access.paged.more": { en: "Show {count} more", de: "{count} weitere anzeigen" },
@@ -234,6 +241,74 @@ export const accessMessages = {
   "identity.reason.rejected": {
     en: "Your token was refused, and the check that refused it is not one this server names separately. The server's log carries the detail.",
     de: "Dein Token wurde abgelehnt, und die Prüfung, die es ablehnte, benennt dieser Server nicht einzeln. Die Details stehen im Server-Log.",
+  },
+
+  // --- Your identity: a refused personal access token (2026-11-29-6a82) ---
+  "identity.reason.personalUnknown": {
+    en: "No token here carries this id. It was never issued on this installation, or its row is gone.",
+    de: "Kein Token hier trägt diese Kennung. Es wurde auf dieser Installation nie ausgestellt, oder seine Zeile ist weg.",
+  },
+  "identity.reason.personalSecret": {
+    en: "The token's id is known, but its secret does not match. The token was copied incompletely or altered.",
+    de: "Die Kennung des Tokens ist bekannt, sein Geheimnis passt aber nicht. Das Token wurde unvollständig kopiert oder verändert.",
+  },
+  "identity.reason.personalRevoked": {
+    en: "This token was revoked. Create a new one on Your identity.",
+    de: "Dieses Token wurde widerrufen. Erstell auf Deine Identität ein neues.",
+  },
+  "identity.reason.personalExpired": {
+    en: "This token has expired. Create a new one on Your identity.",
+    de: "Dieses Token ist abgelaufen. Erstell auf Deine Identität ein neues.",
+  },
+  "identity.reason.personalRetiredKey": {
+    en: "This token was issued under a master key this server holds no longer, so it cannot be verified. Create a new one.",
+    de: "Dieses Token wurde unter einem Hauptschlüssel ausgestellt, den dieser Server nicht mehr hat, also lässt es sich nicht prüfen. Erstell ein neues.",
+  },
+
+  // --- Your identity: personal access tokens (2026-11-29-6a82) ---
+  "identity.tokens.title": { en: "Personal access tokens", de: "Persönliche Zugriffstokens" },
+  "identity.tokens.sub": {
+    en: "A token lets an agent or a script act as you, narrowed to its scope. It expires, and you can revoke it at any time.",
+    de: "Mit einem Token handelt ein Agent oder ein Skript als du, beschränkt auf seinen Umfang. Es läuft ab, und du kannst es jederzeit widerrufen.",
+  },
+  "identity.tokens.label": { en: "Label", de: "Bezeichnung" },
+  "identity.tokens.labelHelp": { en: "what the token is for", de: "wofür das Token ist" },
+  "identity.tokens.scope": { en: "Scope", de: "Umfang" },
+  "identity.tokens.scope.read": {
+    en: "read: what a reader sees, no conversations",
+    de: "read: was ein Leser sieht, keine Gespräche",
+  },
+  "identity.tokens.scope.act": { en: "act: what an operator does", de: "act: was ein Operator tut" },
+  "identity.tokens.scope.admin": {
+    en: "admin: everything, never more than you hold",
+    de: "admin: alles, nie mehr als du selbst hast",
+  },
+  "identity.tokens.days": { en: "Days until it expires", de: "Tage bis zum Ablauf" },
+  "identity.tokens.create": { en: "Create token", de: "Token erstellen" },
+  "identity.tokens.creating": { en: "Creating…", de: "Wird erstellt…" },
+  "identity.tokens.shownOnce": {
+    en: "Copy this token now. It is shown once and cannot be read again.",
+    de: "Kopier dieses Token jetzt. Es wird nur einmal angezeigt und lässt sich nicht noch einmal lesen.",
+  },
+  "identity.tokens.copy": { en: "Copy", de: "Kopieren" },
+  "identity.tokens.copied": { en: "Copied", de: "Kopiert" },
+  "identity.tokens.done": { en: "Done", de: "Fertig" },
+  "identity.tokens.loading": { en: "Loading tokens…", de: "Tokens werden geladen…" },
+  "identity.tokens.none": { en: "No tokens yet.", de: "Noch keine Tokens." },
+  "identity.tokens.revoke": { en: "Revoke", de: "Widerrufen" },
+  "identity.tokens.col.label": { en: "Label", de: "Bezeichnung" },
+  "identity.tokens.col.owner": { en: "Owner", de: "Besitzer" },
+  "identity.tokens.col.scope": { en: "Scope", de: "Umfang" },
+  "identity.tokens.col.expires": { en: "Expires", de: "Läuft ab" },
+  "identity.tokens.col.lastUsed": { en: "Last used", de: "Zuletzt benutzt" },
+  "identity.tokens.col.state": { en: "State", de: "Status" },
+  "identity.tokens.never": { en: "never", de: "nie" },
+  "identity.tokens.state.active": { en: "active", de: "aktiv" },
+  "identity.tokens.state.revoked": { en: "revoked", de: "widerrufen" },
+  "identity.tokens.state.expired": { en: "expired", de: "abgelaufen" },
+  "identity.tokens.state.retired": {
+    en: "issued under a retired master key",
+    de: "unter einem ausgemusterten Hauptschlüssel ausgestellt",
   },
 
   // --- Your identity: a recognised token shape ---
