@@ -83,7 +83,8 @@ internal static class RelationalPersistenceExtensions
         services.AddScoped<RunArtifactRepository>();
         // p0315a: volatile Redis must never be the only holder of a design transcript; 8e51c: nor
         services.AddScoped<SpecDialogSessionRepository>().AddReferenceFiles().AddScoped<SpecDialogThreadRepository>().AddScoped<SpecDialogProposalRepository>() // + 283da, d854c
-            .AddScoped<SpecDialogTicketTextRepository>().AddScoped<SpecDialogProposalClaim>().AddScoped<SpecDialogConfirmedSlot>(); // + ticket text, ccd9 claim, 205fe slot
+            .AddScoped<SpecDialogTicketTextRepository>().AddScoped<SpecDialogProposalClaim>().AddScoped<SpecDialogConfirmedSlot>() // + ticket text, ccd9 claim, 205fe slot
+            .AddScoped<Infrastructure.Persistence.Contracts.ISpecDialogTranscriptReads, SpecDialogTranscriptReadRepository>(); // c7c2d
 
         services.RemoveAll<IActiveRunLease>();
         services.AddSingleton<IActiveRunLease, DbActiveRunLease>();

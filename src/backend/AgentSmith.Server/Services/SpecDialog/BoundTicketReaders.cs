@@ -29,7 +29,7 @@ public sealed class BoundTicketReaders(
     BoundSeriesPorts series,
     Microsoft.Extensions.DependencyInjection.IServiceScopeFactory scopes,
     ILoggerFactory loggerFactory,
-    AgentSmith.Contracts.Runs.SecretMasker masker)
+    Admin.Read.AdminReadMask mask) // 2026-11-29-c7c2d: the one admin read mask
 {
     private static FrameworkFacts Facts(ResolvedProject project, string ticketId)
     {
@@ -68,7 +68,7 @@ public sealed class BoundTicketReaders(
             bound)
         {
             // 2026-11-18-d6d2b: and the ticket's own run records and project configuration, for the steward of a worked ticket.
-            Records = bound is null ? null : new TicketRecordReads(scopes, masker, project.Name, held.TicketId),
+            Records = bound is null ? null : new TicketRecordReads(scopes, mask, project.Name, held.TicketId),
             // 2026-10-26-bdd0g: and deriving its specs without an attempt — as the poster, only when the poster could.
             Derive = poster.MayStartRuns
                 ? new ConversationSpecDerivation(scopes, project, held.TicketId, sessionId, poster.Id,

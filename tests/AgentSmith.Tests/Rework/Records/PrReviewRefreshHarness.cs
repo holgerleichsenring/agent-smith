@@ -67,7 +67,7 @@ internal sealed class PrReviewRefreshHarness : IDisposable
         Repos = [new RepoConnection { Name = "api", Type = RepoType.GitHub, Url = "https://github.com/o/api" }],
     };
 
-    public PrReviewRecordRefresh Refresh() => new(Store.ScopeFactory, Sources.Object, Trust.Object, new PrReviewEntryBuilder(), new PrRecordCiRead(NullLogger<PrRecordCiRead>.Instance),
+    public PrReviewRecordRefresh Refresh() => new(Store.ScopeFactory, new AgentSmith.Server.Services.Rework.PrHostReaders(Sources.Object), Trust.Object, new PrReviewEntryBuilder(), new PrRecordCiRead(NullLogger<PrRecordCiRead>.Instance),
         Series, Wakes, // 2026-11-25-9992e, 9992g
         new PrRecordTargetRead(NullLogger<PrRecordTargetRead>.Instance),
         Recorder(), Activity.Object, Clock,

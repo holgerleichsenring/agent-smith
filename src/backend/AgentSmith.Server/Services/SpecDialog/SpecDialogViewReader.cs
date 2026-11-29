@@ -21,7 +21,8 @@ public sealed class SpecDialogViewReader(
     SpecDialogPendingQuestions pendingQuestions, SpecDialogLatestOutcomeStore latestOutcome,
     SpecDialogChatCard cards,
     SpecDialogProposalComposer proposalComposer, SpecDialogTurnGate turns, SpecDialogHoldings holdings,
-    SpecDialogTurnProposals? turnProposals = null) // 2026-11-10-d854c: each turn's own proposal
+    SpecDialogTurnProposals? turnProposals = null, // 2026-11-10-d854c: each turn's own proposal
+    Infrastructure.Persistence.Contracts.ISpecDialogTranscriptReads? transcriptReads = null) // 2026-11-29-c7c2d
 {
     private const string Platform = DispatcherDefaults.PlatformDashboard;
 
@@ -36,6 +37,7 @@ public sealed class SpecDialogViewReader(
         var held = await holdings.UploadsAsync(state, cancellationToken);
         var ticket = await holdings.TicketAsync(state, cancellationToken);
         var session = await holdings.WithAsync(Session(dialogId, state, latest, held.Images, ticket), state, held, cancellationToken);
+        session = session with { TranscriptReads = await ReadsAsync(state.JobId, cancellationToken) };
         return new SpecDialogView(
             dialogId,
             turnProposals is null ? session
@@ -44,6 +46,10 @@ public sealed class SpecDialogViewReader(
             waiting ?? Approval(dialogId, state, latest),
             waiting is not null ? SpecDialogTurnLivenessView.Idle : turns.Liveness(state.JobId));
     }
+
+    // 2026-11-29-c7c2d: the admin reads of this transcript, shown to whoever sees the conversation.
+    private async Task<IReadOnlyList<Infrastructure.Persistence.Models.TranscriptRead>?> ReadsAsync(string sessionId, CancellationToken ct) =>
+        transcriptReads is not null && await transcriptReads.ForSessionAsync(sessionId, ct) is { Count: > 0 } reads ? reads : null;
 
     // A TURN WAITING ON ITS OWN QUESTION IS NOT COMPUTING. A turn blocked on a question waits for the
     // person, so it is reported idle beside the card asking them. An approval card blocks nothing.

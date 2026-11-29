@@ -18,6 +18,7 @@ public static class AdminAssistantExtensions
         services.AddScoped<Read.AdminReadSettings>().AddScoped<Read.AdminRunTools>().AddScoped<Read.AdminCallTools>()
             .AddScoped<Read.AdminEventTools>().AddScoped<Read.AdminPromptTools>()
             .AddScoped<Read.AdminConfigReadTools>().AddScoped<Read.AdminHealthTools>();
+        services.AddSingleton<Read.AdminReadMask>(); // 2026-11-29-c7c2d: the one mask over the tools and the admin read routes
         services.AddScoped<IAdminToolSurface, AdminToolSurface>();
         // 2026-11-17-f3a8c: a turn proposes what it drafted; Apply is a config run.
         services.AddSingleton<IAdminTurnOutcome, ConfigDraftOutcome>();

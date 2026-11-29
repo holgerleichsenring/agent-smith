@@ -39,4 +39,8 @@ public interface ICapacityQueue
 
     /// <summary>2026-11-26-a12ec: rewrites why the ticket waits, on its entry and its queued run row.</summary>
     Task ReasonAsync(string project, string ticketId, string reason, CancellationToken cancellationToken) => Task.CompletedTask;
+
+    /// <summary>2026-11-29-c7c2d: every entry in arrival order, the head first; the DB-free composition queues nothing.</summary>
+    Task<IReadOnlyList<CapacityQueueEntry>> ListAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<CapacityQueueEntry>>([]);
 }

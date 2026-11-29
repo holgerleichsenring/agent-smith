@@ -20,6 +20,7 @@ internal static class ReworkNudgeWorkerExtensions
         services.AddSingleton<ReworkWithheld>();
         services.AddSingleton<ReworkFallbackSpawn>();
         services.AddSingleton<ReworkNudgeHandler>().AddSingleton<ClosedTicketActFollowUp>(); // 2026-10-13-9a59t
+        services.TryAddSingleton<PrHostReaders>(); // 2026-11-29-c7c2d
         services.AddSingleton<PrReviewEntryBuilder>().AddSingleton<PrRecordCiRead>().AddSingleton<PrRecordTargetRead>().AddSingleton<PrReviewRecordRefresh>(); // 2026-10-13-9a59b, 3435a
         services.AddSingleton<IPrRecordRefreshNow, PrRecordRefreshNow>(); // 2026-11-24-a4e7: an act's refresh at once
         services.AddSingleton<IMergeGreenRun, MergeGreenRun>(); // 2026-11-17-3435b; 2026-11-25-96aea: the series master's merge only

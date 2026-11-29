@@ -55,6 +55,8 @@ public sealed class QueuedTicketRepository(
         return head is null ? null : ToEntry(head);
     }
 
+    public async Task<IReadOnlyList<CapacityQueueEntry>> ListAsync(CancellationToken ct) => // 2026-11-29-c7c2d: arrival order
+        [.. (await unitOfWork.Set<QueuedTicket>().AsNoTracking().OrderBy(q => q.Id).ToListAsync(ct)).Select(ToEntry)];
     public Task RemoveAsync(string project, string ticketId, CancellationToken ct) =>
         unitOfWork.Set<QueuedTicket>()
             .Where(q => q.Project == project && q.TicketId == ticketId)

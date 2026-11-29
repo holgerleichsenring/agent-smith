@@ -19,6 +19,16 @@ DELETE	/api/spec-dialog/images/{imageId:long}	dialog.write	dialog
 DELETE	/api/spec-dialog/references/{setId}	dialog.write	dialog
 DELETE	/api/spec-dialog/references/{setId}/files	dialog.write	dialog
 GET	/api/access	access.read	-
+GET	/api/admin/active-runs	admin.assistant	-
+GET	/api/admin/capacity-queue	admin.assistant	-
+GET	/api/admin/conversations/{sessionId}/transcript	admin.assistant	-
+GET	/api/admin/health	admin.assistant	-
+GET	/api/admin/pull-requests/live	admin.assistant,diagnostics.probe	-
+GET	/api/admin/runs	admin.assistant	-
+GET	/api/admin/runs/{runId}	admin.assistant	-
+GET	/api/admin/runs/{runId}/calls	admin.assistant	-
+GET	/api/admin/runs/{runId}/events	admin.assistant	-
+GET	/api/admin/series-runs/{id}/record	admin.assistant	-
 GET	/api/archive/export	archive.export	-
 GET	/api/archive/preview	archive.export	-
 GET	/api/auth/requirements	anonymous	-

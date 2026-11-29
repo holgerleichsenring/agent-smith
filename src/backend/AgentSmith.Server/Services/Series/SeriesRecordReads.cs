@@ -1,6 +1,5 @@
 using AgentSmith.Application.Services.Series;
 using AgentSmith.Application.Services.Tools;
-using AgentSmith.Contracts.Runs;
 using AgentSmith.Server.Services.Admin.Read;
 using Microsoft.Extensions.AI;
 
@@ -11,7 +10,7 @@ namespace AgentSmith.Server.Services.Series;
 /// read_run_events — on a unit of work of their own, masked against every configured credential and cut at
 /// dialogue.admin_result_max_chars exactly as the admin assistant gets them. One reader, two masters.
 /// </summary>
-public sealed class SeriesRecordReads(IServiceScopeFactory scopes, SecretMasker masker) : ISeriesRecordReads, IAsyncDisposable
+public sealed class SeriesRecordReads(IServiceScopeFactory scopes, AdminReadMask mask) : ISeriesRecordReads, IAsyncDisposable
 {
     private AsyncServiceScope? _scope;
 
@@ -27,7 +26,7 @@ public sealed class SeriesRecordReads(IServiceScopeFactory scopes, SecretMasker 
             AIFunctionFactory.Create(services.GetRequiredService<AdminCallTools>().ReadLlmCalls, "read_llm_calls"),
             AIFunctionFactory.Create(services.GetRequiredService<AdminEventTools>().ReadRunEvents, "read_run_events"),
         ];
-        return [.. reads.Select(tool => new BoundedResultTool(new MaskedResultTool(tool, masker), chars))];
+        return [.. reads.Select(tool => new BoundedResultTool(new MaskedResultTool(tool, mask), chars))];
     }
 
     public ValueTask DisposeAsync() => _scope?.DisposeAsync() ?? ValueTask.CompletedTask;

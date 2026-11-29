@@ -36,3 +36,30 @@ decisions:
   - category: Scope
     chose: "Routes only, no dashboard pages over them for now"
     reason: "decider: operator."
+  - category: Implementation
+    chose: "AdminReadMask renders a route's JSON with relaxed escaping (only what JSON must escape) and then masks it"
+    over: "The tools' AdminToolJson encoder for the routes too"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — the default encoder writes '+', '<', '&' and quotes as \\u escapes, so a credential carrying one would no longer be the literal text SecretMasker replaces. The tools keep their encoder because their text is pinned unchanged (AdminRead_TheAssistantsToolText_IsUnchanged); a stored payload that already escaped such a character is masked no better than before."
+  - category: Implementation
+    chose: "The run, call and event readers return a page or null; the routes answer 404 for an unknown run through AdminRunTools.ExistsAsync, the tools keep their text"
+    over: "A null page for an unknown run inside the call and event readers"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — the spec keeps the assistant's tool tests unchanged, and read_run_events answers [] for a run without a row. Deviation: read_llm_calls on a run without calls used to throw inside the totals fold (Single on nothing); it now answers the empty page without a total, which the route needs to answer at all."
+  - category: Implementation
+    chose: "Admin routes answer masked application/json, a 404 with a sentence naming what was not found, and the live read a 400 sentence for a foreign URL"
+    over: "Empty 404 bodies as the project-scoped routes answer"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — an admin route hides nothing behind a project scope, so a 404 may say what it looked for; an agent reading it learns which id was wrong."
+  - category: Security
+    chose: "A live read URL must share the repository's scheme, host and port, start with its path and end in the shape its provider builds (GitHub /pull/N, GitLab /-/merge_requests/N, Azure Repos /pullrequest/N), compared escaped as written, with no user info, query, fragment, dot segment or backslash; the refusal names the repository, not its URL"
+    over: "Matching by RepoKey alone; one shape for every provider; comparing the unescaped, normalized path"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29, from the review — RepoKey drops the port and user info; a URL the parser rewrote is not the URL the provider reads its number from; a configured URL may carry a credential. A repository configured under a legacy host spelling (visualstudio.com beside dev.azure.com) is refused rather than guessed."
+  - category: Implementation
+    chose: "The transcript read records the reader's principal (the stable subject) and, beside it, the display name the token carried; the admin answer is the stored session (owner, platform, project, open, subject, ticket key, turns as stored) with the earlier reads"
+    over: "The display name alone; the subject alone"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29, from the review — a display name can be re-issued while the subject is what the directory keeps stable, and an opaque subject names nobody to the owner who reads the list. Neither column is indexed, so neither is bounded: a long name never refuses the read it records."
+  - category: Scope
+    chose: "The owner's view carries the reads as SpecDialogSessionView.TranscriptReads (null when none); the dashboard renders nothing new"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — the spec names the GET /api/spec-dialog/{dialogId} answer and the operator approved routes only, no dashboard page. Rendering the reads on the conversation page is a follow-up the operator names."
+  - category: Implementation
+    chose: "The live read passes no HeadSettled to the CI read, and a host failure is not caught (the route answers 500)"
+    over: "Vouching for a settled head; mapping host failures to a status of their own"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — the live read has no stored head to judge settling by, so 'nothing reported' stays pending or none as the host reads it; the spec names no failure answer."
