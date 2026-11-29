@@ -171,6 +171,24 @@ release did not pin. The hashes are the server's own report: they tell a client 
 says it serves and catch a tool text that drifted from it, not a server that was altered to report pinned
 hashes over other texts. That trust rests on running the image the release built.
 
+## The operator skill
+
+The tool descriptions say what each tool answers. How a series runs, which tool answers which question, how
+ids pass from one tool to the next and how to work out why a series is stuck live in a skill,
+`codeably-operator`, that the agent loads when a question needs it. Every server serves the skill of its own
+skills catalog at `GET /api/catalog/skills/codeably-operator` (`catalog.read`). With the embedded catalog the
+skill names exactly the tools that server offers; a catalog from another source serves the skill of that
+release, or `404` when it carries none. Install it for Claude Code:
+
+```bash
+mkdir -p ~/.claude/skills/codeably-operator
+curl -fsS -H 'Authorization: Bearer codeably_pat_…' https://<server>/api/catalog/skills/codeably-operator \
+  | jq -r .markdown > ~/.claude/skills/codeably-operator/SKILL.md
+```
+
+Fetch it again after the server is upgraded. The skill is also in the skills release the server pins, under
+`skills/_clients/codeably-operator/SKILL.md`.
+
 ## How it runs
 
 The endpoint is stateless Streamable HTTP. Any server replica answers any call, and no session is kept, so

@@ -17,3 +17,15 @@ decisions:
   - category: Implementation
     chose: "A test fails on a tool or enum value of the skill's Tools table that the named server's catalog does not list"
     reason: "decider: claude — the skill and the catalogs ship from two repositories; the embedded catalog lets this repository's build see both."
+  - category: Implementation
+    chose: "A client skill is found by its path, skills/_clients/{name}/SKILL.md under the resolved catalog root, after the loaded roles; the name must have a skill directory's shape (lower-case words joined by single hyphens)"
+    over: "Teaching the skill loader to read _clients as roles; serving any name the route carries"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — a role is something the loader runs, a client skill is text served to a client; the route name becomes a path, so only the skill-directory shape is looked up."
+  - category: Implementation
+    chose: "The drift test checks one direction, as the spec states: every tool and value of the skill's table is offered by the named server, and every `tool(value)` of its prose is a table row"
+    over: "Also failing when a server offers a tool or value the table leaves out"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — the reverse would make every new tool wait for a skills release; c7c2g's pins already make each tool change a reviewed line."
+  - category: Implementation
+    chose: "ReadLivePullRequestTool's description (find kind=pull_request gives the project) is left as c7c2e shipped it; the skill says the project comes from read_run overview"
+    over: "Correcting the description here"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — the description is a pinned tool text of another spec; changing it here would move a published hash outside this spec's scope. Reported for a follow-up."

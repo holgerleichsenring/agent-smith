@@ -92,7 +92,6 @@ integrations:
 state:
   active: {}
   planned:
-    2026-11-29-2615: "MCP OPERATOR SKILL (agent-smith-skills skills/_clients/codeably-operator, catalog skill route, pin bump). A client skill loaded on demand: how a series runs, which tool answers what, debugging a stuck series. requires c7c2c, c7c2f. -> .agentsmith/specs/planned/2026-11-29-2615-mcp-operator-skill.yaml"
     2026-11-29-8070: "MCP CLIENT TOOL PINS (p0342 client, mcp-servers entity). An external server's tool is used only while its hash matches the admin-approved pin; drift withheld and shown. p0306's client half. requires p0342. -> .agentsmith/specs/planned/2026-11-29-8070-mcp-client-tool-pins.yaml"
     2026-11-28-5e0b: "SPEC SET LEGACY IMPORT RETIRED (StoredSeriesReader, TicketBranchSeries, SeriesReader). Once no TicketSeries row lacks a stored set, the one-time branch import and every manifest-reading class go. requires db88a. -> .agentsmith/specs/planned/2026-11-28-5e0b-spec-set-legacy-import-retired.yaml"
     2026-11-28-c3f1: "VISUAL COMPARISON OFF BRANCH (VisualComparisonRecorder). A run's comparison images are stored with the run, not under .agentsmith/runs/<id>/compare. requires db88b. -> .agentsmith/specs/planned/2026-11-28-c3f1-visual-comparison-off-branch.yaml"
