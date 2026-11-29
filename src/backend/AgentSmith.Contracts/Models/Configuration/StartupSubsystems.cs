@@ -24,4 +24,7 @@ public static class StartupSubsystems
     /// <summary>2026-08-25-0d01: which sandbox-agent build this installation spawns, and
     /// whether the wire it answers on is one this server reads.</summary>
     public const string SandboxAgent = "sandbox-agent";
+
+    /// <summary>2026-11-29-6a82: personal access tokens and the master key they are hashed under.</summary>
+    public const string PersonalTokens = "personal-tokens";
 }

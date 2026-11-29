@@ -24,6 +24,13 @@ internal static class TokenRefusals
     internal const string Signature = "signature";
     internal const string Malformed = "malformed";
 
+    // 2026-11-29-6a82: why a personal access token was refused.
+    internal const string PersonalUnknown = "personal_token_unknown";
+    internal const string PersonalRevoked = "personal_token_revoked";
+    internal const string PersonalExpired = "personal_token_expired";
+    internal const string PersonalSecret = "personal_token_secret";
+    internal const string PersonalRetiredKey = "personal_token_retired_key";
+
     /// <summary>The token was refused and none of the named checks is why.</summary>
     internal const string Rejected = "rejected";
 }

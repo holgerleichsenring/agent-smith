@@ -22,10 +22,16 @@ namespace AgentSmith.Server.Security;
 /// </summary>
 internal static class HubHandshakeAuthentication
 {
+    /// <summary>
+    /// 2026-11-29-6a82: the token is the one <see cref="PresentedCredential"/> kept for the request, because the policy
+    /// scheme's selector may already have read — and stripped — the query. A personal token is not JwtBearer's to
+    /// judge: it reaches here only through the challenge, and is left unread so its own refusal stands.
+    /// </summary>
     internal static Task Receive(MessageReceivedContext context)
     {
-        var token = HubHandshakeToken.Read(context.HttpContext);
-        if (token is not null) context.Token = token;
+        var credential = PresentedCredential.Read(context.HttpContext);
+        if (credential?.IsPersonal == true) context.NoResult();
+        else if (credential is { FromHubQuery: true }) context.Token = credential.Token;
         return Task.CompletedTask;
     }
 }

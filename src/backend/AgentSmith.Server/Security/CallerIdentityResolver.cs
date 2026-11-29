@@ -40,14 +40,16 @@ internal sealed class CallerIdentityResolver(
         var groups = current.Reader.GroupClaimValues(caller);
         var held = Held(current, caller, groups);
         var roleValues = current.Reader.RoleClaimValues(caller);
-        Note(current, caller, roleValues, groups);
+        var scope = caller.PersonalTokenScope(); // 2026-11-29-6a82: its owner, noted at sign-in, narrowed to its scope
+        if (scope is null) Note(current, caller, roleValues, groups);
+        var (permissions, projects) = PersonalTokenScopes.Narrow(
+            scope, Permissions(current, caller, held), current.Projects.Permissions(caller, groups));
         return new CallerIdentity(
             Authenticated: true,
             Subject: caller.Identity.Name ?? caller.FindFirst(SubjectClaim)?.Value,
             Issuer: caller.FindFirst("iss")?.Value ?? caller.Claims.FirstOrDefault()?.Issuer,
             current.Mapping.RoleClaim, current.Mapping.GroupClaim,
-            roleValues, groups,
-            held, Permissions(current, caller, held), current.Projects.Permissions(caller, groups),
+            roleValues, groups, held, permissions, projects,
             [.. current.Catalog.Findings.Concat(grant.Findings).Concat(current.Persons.Findings)
                 .Concat(GroupOverageDetector.Findings(caller))],
             ReadableName.Is(current.NameClaim));

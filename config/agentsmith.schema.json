@@ -701,6 +701,11 @@
         "observation_retention_days": {
           "type": "integer",
           "description": "How long an observed caller is kept. Default 90; 0 or less keeps them forever."
+        },
+        "personal_token_max_days": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The longest a personal access token may live, in days. Default 90. A token carries its owner's directory groups as they were when it was created, so this bounds how long a group removal goes unseen by a token."
         }
       }
     },

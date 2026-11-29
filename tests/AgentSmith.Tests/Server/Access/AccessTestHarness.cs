@@ -8,6 +8,7 @@ using AgentSmith.Infrastructure.Persistence;
 using AgentSmith.Infrastructure.Persistence.Contracts;
 using AgentSmith.Infrastructure.Persistence.Repositories;
 using AgentSmith.Infrastructure.Persistence.Services;
+using AgentSmith.Infrastructure.Persistence.Services.Secrets;
 using AgentSmith.Server.Security;
 using AgentSmith.Server.Services.Access;
 using AgentSmith.Server.Services.Hosting;
@@ -60,6 +61,11 @@ internal sealed class AccessTestHarness : IDisposable
         services.AddSingleton<ConfigChangeReverter>();
         services.AddSingleton<IConfigStore, DbConfigStore>();
         services.AddSingleton<IObservedCallerStore, EfObservedCallerStore>();
+        // 2026-11-29-6a82: the personal tokens a removal revokes, hashed under a master key of the harness's own.
+        services.AddScoped<PersonalTokenRepository>();
+        services.AddSingleton(new MasterKeyRing(name => name == MasterKeyRing.Variable ? MasterKey : null));
+        services.AddSingleton<PersonalTokenHasher>();
+        services.AddSingleton<IPersonalTokenStore, EfPersonalTokenStore>();
         _provider = services.BuildServiceProvider();
 
         using var scope = _provider.CreateScope();
@@ -73,7 +79,7 @@ internal sealed class AccessTestHarness : IDisposable
         // test whose remover and resolver held different buffers could not see the defect
         // this spec exists for, because the note that suppresses a return is in-memory.
         Buffer = new CallerObservationBuffer(TimeProvider.System);
-        Remover = new PersonRemover(Mapping, Observed, Buffer, Writer);
+        Remover = new PersonRemover(Mapping, Observed, Buffer, Writer, Tokens, TimeProvider.System);
         Reader = new AccessSurfaceReader(
             Mapping, Observed, new AccessViewComposer(new AccessPeopleComposer(), new ProjectBindingFindings()),
             ProjectScopeUnderTest.Projects([.. projects ?? []]), NullLogger<AccessSurfaceReader>.Instance);
@@ -89,6 +95,8 @@ internal sealed class AccessTestHarness : IDisposable
     /// </summary>
     public EfConfigDocumentStore RawDocStore => _provider.GetRequiredService<EfConfigDocumentStore>();
     public IObservedCallerStore Observed => _provider.GetRequiredService<IObservedCallerStore>();
+    public IPersonalTokenStore Tokens => _provider.GetRequiredService<IPersonalTokenStore>();
+    private static readonly string MasterKey = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
     public ConfigDocJson Json => _provider.GetRequiredService<ConfigDocJson>();
     public ConfigDocumentAssembler Assembler => _provider.GetRequiredService<ConfigDocumentAssembler>();
     public RoleMappingSource Mapping { get; }

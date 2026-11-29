@@ -18,6 +18,8 @@ internal static class AccessSurfaceExtensions
     {
         // Replaced by the EF store wherever relational persistence is wired in.
         services.TryAddSingleton<IObservedCallerStore, EmptyObservedCallerStore>();
+        services.TryAddSingleton<IPersonalTokenStore, EmptyPersonalTokenStore>(); // 2026-11-29-6a82
+        services.AddSingleton<PersonalTokenIssuer>().AddSingleton<OwnPersonalTokens>();
         services.AddSingleton<AccessPeopleComposer>();
         services.AddSingleton<ProjectBindingFindings>();
         services.AddSingleton<AccessViewComposer>();

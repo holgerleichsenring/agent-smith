@@ -1,7 +1,7 @@
 "use client";
 
 import { useAuthRequirements } from "@/hooks/useAuthRequirements";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useCallerIdentity } from "@/hooks/useCallerIdentity";
 import { resetSharedCallerIdentity } from "@/lib/sharedIdentityRead";
 import { useRuntimeSettings } from "@/lib/runtimeSettings/RuntimeSettingsProvider";
@@ -24,7 +24,8 @@ import { useT } from "@/hooks/useT";
 // 2026-08-25-1806: a token the server REFUSED comes first and alone. It used to read
 // as an accepted token with nothing mapped — the same empty lists, the wrong remedy.
 
-export function IdentityView() {
+// 2026-11-29-6a82: `children` render below the facts of a signed-in caller — the page passes the token section.
+export function IdentityView({ children }: { children?: ReactNode } = {}) {
   const t = useT();
   const { auth } = useRuntimeSettings();
   // With no authority configured nothing signs in, so the read is not attempted:
@@ -56,7 +57,10 @@ export function IdentityView() {
         ) : failure ? (
           <FailedSurface surface={t("identity.failedSurface")} error={failure} />
         ) : identity ? (
-          <ClaimFacts identity={identity} />
+          <>
+            <ClaimFacts identity={identity} />
+            {identity.authenticated && children}
+          </>
         ) : (
           <p className="text-sm text-[var(--color-ink-mid)]">
             {loading ? t("identity.reading") : t("identity.nothingRead")}

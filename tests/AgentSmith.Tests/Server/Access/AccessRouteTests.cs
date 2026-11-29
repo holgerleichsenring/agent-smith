@@ -29,9 +29,9 @@ public sealed class AccessRouteTests
             .Where(fact => fact.Pattern.StartsWith("/api/access", StringComparison.Ordinal))
             .ToList();
 
-        access.Should().HaveCount(3);
+        access.Should().HaveCount(5); // 2026-11-29-6a82: + GET and DELETE /api/access/tokens
         access.Where(fact => fact.Method == "GET").Should()
-            .ContainSingle().Which.Permissions.Should().Equal(Permissions.AccessRead);
+            .HaveCount(2).And.OnlyContain(fact => fact.Permissions.Single() == Permissions.AccessRead);
         access.Where(fact => fact.Method != "GET").Should()
             .OnlyContain(fact => fact.Permissions.Single() == Permissions.AccessWrite);
         access.Should().NotContain(fact => fact.Permissions.Contains(Permissions.ConfigWrite));

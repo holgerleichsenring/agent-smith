@@ -32,6 +32,9 @@ public sealed class ServerBookkeepingReset(ILogger<ServerBookkeepingReset> logge
         var webhooks = await db.Set<WebhookLastSeen>().ExecuteDeleteAsync(cancellationToken);
         // 2026-11-22-747da: which data migrations the store had travels with the rows they changed.
         var dataMigrations = await db.Set<DataMigrationRecord>().ExecuteDeleteAsync(cancellationToken);
+        // 2026-11-29-6a82: the target's personal tokens; the archive carries its own, which verify only under the
+        // same master key.
+        var tokens = await db.Set<PersonalAccessToken>().ExecuteDeleteAsync(cancellationToken);
         // The reference edges point at the entities, so they go first.
         var refs = await db.ConfigRefs.ExecuteDeleteAsync(cancellationToken);
         var versions = await db.ConfigEntityVersions.ExecuteDeleteAsync(cancellationToken);
@@ -39,8 +42,8 @@ public sealed class ServerBookkeepingReset(ILogger<ServerBookkeepingReset> logge
         logger.LogInformation(
             "Cleared this server's own bookkeeping before a restore: {Callers} observed caller(s), "
             + "{Discoveries} connection discovery row(s), {Clarifications} pending clarification(s), "
-            + "{Webhooks} webhook last-seen row(s), {DataMigrations} data migration record(s), {Entities} config "
-            + "entity/entities, {Versions} version(s), {Refs} reference(s).",
-            callers, discoveries, clarifications, webhooks, dataMigrations, entities, versions, refs);
+            + "{Webhooks} webhook last-seen row(s), {DataMigrations} data migration record(s), {Tokens} personal token(s), "
+            + "{Entities} config entity/entities, {Versions} version(s), {Refs} reference(s).",
+            callers, discoveries, clarifications, webhooks, dataMigrations, tokens, entities, versions, refs);
     }
 }

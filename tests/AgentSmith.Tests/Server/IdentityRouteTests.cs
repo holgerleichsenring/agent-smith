@@ -49,7 +49,8 @@ public sealed class IdentityRouteTests
         // live routes and is the stronger check either way.
         golden.Should().HaveCountGreaterThanOrEqualTo(79,
             "the golden may gain routes and must never silently lose the ones it had");
-        golden.Where(row => row.Contains(IdentityRoute, StringComparison.Ordinal))
+        // 2026-11-29-6a82: the path column, exactly — the token routes live under it as rows of their own.
+        golden.Where(row => row.Split('\t')[1] == IdentityRoute)
             .Should().ContainSingle().Which.Should().Be($"GET\t{IdentityRoute}\t{Permissions.IdentityRead}\t-",
                 "2026-10-15-4a4db: the fourth column is the project source, and identity.read is global-only");
     }

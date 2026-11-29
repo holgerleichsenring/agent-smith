@@ -49,6 +49,8 @@ export interface AccessDocument {
   personGrants: PersonGrant[];
   projectBindings: ProjectBinding[];
   observationRetentionDays: number;
+  /** 2026-11-29-6a82: the longest a personal access token may live. Optional: a server before it sends none. */
+  personalTokenMaxDays?: number;
 }
 
 export interface AccessPerson {

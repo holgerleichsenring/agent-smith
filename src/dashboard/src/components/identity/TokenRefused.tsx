@@ -85,6 +85,11 @@ const REASON: Record<TokenRefusal, TextKey> = {
   signature: "identity.reason.signature",
   malformed: "identity.reason.malformed",
   rejected: "identity.reason.rejected",
+  personal_token_unknown: "identity.reason.personalUnknown",
+  personal_token_secret: "identity.reason.personalSecret",
+  personal_token_revoked: "identity.reason.personalRevoked",
+  personal_token_expired: "identity.reason.personalExpired",
+  personal_token_retired_key: "identity.reason.personalRetiredKey",
 };
 
 function Line({
