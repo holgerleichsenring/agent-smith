@@ -7,12 +7,12 @@ applies_to: "default (Server /api/admin read routes over the admin assistant's r
 requires: []
 
 facts:
-  - claim: "The admin assistant reads runs, model calls and events through readers that answer JSON text and say 'No run with id' as text; no route serves them."
+  - claim: "The admin assistant reads runs, model calls and events through readers that answer JSON text, page by beforeId, afterId and afterSeq with a limit, and say 'No run with id' as text; no route serves them."
     evidence: "src/backend/AgentSmith.Server/Services/Admin/AdminToolSurface.cs:33-45; src/backend/AgentSmith.Server/Services/Admin/Read/AdminRunTools.cs:11-48; src/backend/AgentSmith.Server/Services/Admin/Read/AdminCallTools.cs:15-18; src/backend/AgentSmith.Server/Services/Admin/Read/AdminEventTools.cs:10-13; src/backend/AgentSmith.Server/Services/Admin/Read/AdminToolJson.cs:6-17"
   - claim: "Its other reads already have routes: configuration at GET /api/config, secret names at GET /api/config/secret-values, prompts at GET /api/runs/{runId}/prompts/{promptId}, ticket records through the ticket detail."
     evidence: "src/backend/AgentSmith.Server/Services/Admin/Read/AdminConfigReadTools.cs:20-34; src/backend/AgentSmith.Server/Extensions/SecretValueEndpoints.cs:19-20; src/backend/AgentSmith.Server/Extensions/RunStoryEndpoints.cs:26-28; src/backend/AgentSmith.Server/Services/Admin/Read/AdminTicketTools.cs:8-18"
   - claim: "The assistant's and the series master's admin reads are masked against the configured credentials and cut at dialogue.admin_result_max_chars, the cut appending a marker."
-    evidence: "src/backend/AgentSmith.Server/Services/Admin/AdminToolSurface.cs:10-29; src/backend/AgentSmith.Server/Services/Series/SeriesRecordReads.cs:1-34; src/backend/AgentSmith.Application/Services/Tools/BoundedResultTool.cs"
+    evidence: "src/backend/AgentSmith.Server/Services/Admin/AdminToolSurface.cs:10-29; src/backend/AgentSmith.Server/Services/Series/SeriesRecordReads.cs:1-34; src/backend/AgentSmith.Application/Services/Tools/BoundedResultTool.cs:16-20"
   - claim: "admin.assistant is the grant for reading every run, prompt and setting of the installation, held by the admin role and never by a project; an outbound authenticated call into a customer system is diagnostics.probe."
     evidence: "src/backend/AgentSmith.Server/Security/Permissions.cs:30-34; src/backend/AgentSmith.Server/Security/Permissions.cs:70-72; src/backend/AgentSmith.Server/Security/Permissions.cs:91-95"
   - claim: "Leases are ActiveRun rows, the capacity queue is QueuedTicket rows in arrival order with RunCapacity footprints, model places are ModelRunSlot and ModelRunWait rows; the queue contract has no list read and adds members with default bodies."
@@ -34,27 +34,33 @@ scope:
     it calls the host with the installation's credentials. A route answers JSON, a real 404 for an unknown id, and is
     masked by one AdminReadMask that AdminToolSurface, SeriesRecordReads and the routes apply; the character cut stays
     the models' and is not applied to a route.
-    OVER THE ASSISTANT'S READERS, which return a value or nothing and render it for the tool as before:
-    GET /api/admin/runs, /api/admin/runs/{runId}, /api/admin/runs/{runId}/calls, /api/admin/runs/{runId}/events,
+    OVER THE ASSISTANT'S READERS, which return a value or nothing and render it for the tool as before, with their
+    paging as query parameters: GET /api/admin/runs?project&status&before_id&limit, /api/admin/runs/{runId},
+    /api/admin/runs/{runId}/calls?after_id&limit, /api/admin/runs/{runId}/events?type&step&after_seq&limit,
     /api/admin/health (findings and recent system events of the replica that answered — what the server keeps of its
     log).
     NEW READERS: GET /api/admin/active-runs (leases with heartbeat age and the run's status);
     GET /api/admin/capacity-queue (entries in order with reason, enqueued time, whether a start context is stored,
     reserved run and its status, footprint, and the model places and waits) over ICapacityQueue.ListAsync, a default
     member with the DB implementation; GET /api/admin/series-runs/{id}/record (the stored record: state, thread, wakes,
-    raised, acts); GET /api/admin/conversations/{sessionId}/transcript (any owner's, open or closed);
+    raised, acts); GET /api/admin/conversations/{sessionId}/transcript (any owner's, open or closed). A transcript read
+    is AUDITED: each one writes a SpecDialogTranscriptRead row (session, reader's actor, time; migrations for SQLite,
+    PostgreSQL and SQL Server) before the transcript is answered, a failed write refusing the read; the owner's
+    conversation view at GET /api/spec-dialog/{dialogId} lists who read it and when, and the admin answer carries the
+    earlier reads;
     GET /api/admin/pull-requests/live?project=&repo=&url= (state and CI read from the host now through the provider
     the repo resolves to — the resolution PrReviewRecordRefresh uses, moved to one PrHostReaders both call — written
-    nowhere).
+    nowhere; a url that is not a pull request of the named repo's host and repository is refused before the host is
+    called, so the installation's credentials reach only that repository).
     Configuration, secret names, prompts, admin holds, ticket records and PR review records keep the routes they have
     (2026-11-29-c7c2e binds the admin tools to them).
-  out: "Any write; a dashboard page over these routes; new admin assistant tools over the new readers; reading pod logs."
+  out: "Any write beyond the transcript-read audit row; a dashboard page over these routes (approved by the operator as routes only for now); new admin assistant tools over the new readers; reading pod logs."
 
 steps:
   - id: mask
     action: "AdminReadMask over SecretMasker; AdminToolSurface and SeriesRecordReads use it in place of MaskedResultTool's own masking."
   - id: readers
-    action: "AdminRunTools, AdminCallTools, AdminEventTools and AdminHealthTools return values the tool renders; ICapacityQueue.ListAsync; AdminLeaseReader, AdminQueueReader, AdminSeriesRecordReader, AdminTranscriptReader; PrHostReaders shared with PrReviewRecordRefresh; LivePullRequestReader."
+    action: "AdminRunTools, AdminCallTools, AdminEventTools and AdminHealthTools return values the tool renders; ICapacityQueue.ListAsync; AdminLeaseReader, AdminQueueReader, AdminSeriesRecordReader, AdminTranscriptReader with the SpecDialogTranscriptRead entity and its migrations; PrHostReaders shared with PrReviewRecordRefresh; LivePullRequestReader."
   - id: routes
     action: "AdminReadEndpoints maps the routes, in MapDashboardApi."
   - id: tests
@@ -68,9 +74,13 @@ tests:
   - "AdminQueue_ListsEntriesInArrivalOrderWithTheirReservedRunAndStartContext"
   - "AdminSeriesRecord_CarriesThreadWakesAndActs"
   - "AdminTranscript_AnotherOwnersClosedConversation_IsRead"
+  - "AdminTranscript_ARead_IsRecordedAndShownToTheOwner"
+  - "AdminTranscript_AFailedAuditWrite_RefusesTheRead"
   - "LivePullRequest_WithoutDiagnosticsProbe_IsRefused"
   - "LivePullRequest_AnAzureRepo_AnswersStateDecisionsAndCi"
   - "LivePullRequest_AProviderWithoutTheReaders_SaysSo"
+  - "LivePullRequest_AUrlOfAnotherRepository_IsRefusedBeforeTheHostIsCalled"
+  - "AdminRead_RunEvents_PagesByAfterSeq"
 
 done:
   - "Why a ticket does not start is answered from /api/admin/capacity-queue and /api/admin/active-runs, without SQL."

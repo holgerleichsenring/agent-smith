@@ -25,7 +25,7 @@ scope:
     SpecMarkdownReader and AnalyzeMarkdownReader, the readers the hub uses today. The dashboard's four hooks read the route through apiFetch; the four hub
     methods and their permission rows go. The route table golden list gains the row. documents/spec is the run's rendered spec.md as the run page shows it;
     /api/runs/{runId}/specs stays the structured spec set.
-  out: "The hub trail reads (GetTrail, GetTrailPage), which already have GET /api/runs/{runId}/trail beside them; any change to what the readers return or how long the cache keeps it."
+  out: "The hub trail reads (GetTrail, GetTrailPage), which read the live stream window; GET /api/runs/{runId}/trail reads the stored trail since a sequence and is what read_run(trail) binds. Any change to what the readers return or how long the cache keeps it."
 
 steps:
   - id: route

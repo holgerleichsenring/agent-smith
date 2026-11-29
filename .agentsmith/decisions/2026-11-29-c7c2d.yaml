@@ -10,9 +10,9 @@ decisions:
     chose: "An admin reads any conversation's transcript, open or closed"
     over: "Keeping transcripts owner-only"
     reason: >
-      decider: operator — the admin read views asked for name transcripts. SpecDialogViewEndpoints keeps its owner
-      boundary for everyone else; the admin route is a separate grant (admin.assistant), and the plan's pull request
-      states the change of boundary for the operator's review.
+      decider: operator — the admin read views asked for name transcripts, and the plan's routes were approved.
+      SpecDialogViewEndpoints keeps its owner boundary for everyone else; the admin route is a separate grant
+      (admin.assistant).
   - category: Architecture
     chose: "Routes only where none exists: raw runs, calls, events, health, leases, queue, series record, transcript, live PR; the admin tools bind to the existing config, secret-name, prompt, holds, ticket and PR-review routes"
     over: "Admin copies of the routes the dashboard already has"
@@ -20,8 +20,19 @@ decisions:
   - category: Implementation
     chose: "Routes are masked but not cut; the cut stays on the model-facing tools"
     over: "Applying dialogue.admin_result_max_chars to the routes"
-    reason: "decider: claude, from the review — the cut appends a marker and leaves invalid JSON; a route answering a client has no context window to protect, so the cap would be a new limit with no reason."
+    reason: "decider: claude, from the review — the cut appends a marker and leaves invalid JSON. What bounds an answer is the readers' own paging (before_id, after_id, after_seq, limit, under the admin read settings' row count), bound as query parameters and as the admin tools' arguments, so an agent reads a page at a time without a character cap."
   - category: Scope
     chose: "Logs where available means the startup findings and the answering replica's recent system events"
     over: "A log sink or pod-log read"
     reason: "decider: claude — the server keeps no log of its own; reading the pod log is the platform's."
+  - category: Security
+    chose: "Every admin transcript read writes a SpecDialogTranscriptRead row before answering, and the owner's conversation view lists who read it"
+    over: "No record; a log line; a run per read"
+    reason: >
+      decider: operator (transcripts read by an admin are audited), claude (how). A durable row on the session is
+      the smallest record that survives a restart, and showing it to the owner makes the boundary change visible to
+      the person it concerns. A failed write refuses the read, so no read goes unrecorded. A read writes no tracker
+      or repository, so it is not a run.
+  - category: Scope
+    chose: "Routes only, no dashboard pages over them for now"
+    reason: "decider: operator."

@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-11-29-2615
+goal: "An agent connected to the MCP servers loads a codeably-operator skill on demand that teaches how a series runs, which tool answers which question, and how to debug a stuck series."
+
+applies_to: "agent-smith-skills (skills/_clients/codeably-operator, validate-skills.sh) + default (catalog skill route, skills catalog pin, a tool-name test) + docs (installing the skill)"
+
+repos: [agent-smith-skills, agent-smith]
+
+requires: [2026-11-29-c7c2c, 2026-11-29-c7c2f]
+
+facts:
+  - claim: "The skills repository holds every skill under skills/_masters, each with name, description, role and version, the description under the cap declared in skills/description-cap.txt, checked by validate-skills.sh; package.sh ships the whole skills directory."
+    evidence: "agent-smith-skills:README.md:7-46; agent-smith-skills:skills/description-cap.txt:1-10; agent-smith-skills:scripts/validate-skills.sh:22-58; agent-smith-skills:scripts/package.sh:39"
+  - claim: "agent-smith's skill loader reads masters from skills/_masters by an explicit pass and skips other underscore-prefixed directories."
+    evidence: "src/backend/AgentSmith.Infrastructure.Core/Services/YamlSkillLoader.cs:150-157"
+  - claim: "The server embeds a pinned skills catalog tarball and serves one skill's SKILL.md from the resolved catalog at GET /api/catalog/skills/{name}, catalog.read."
+    evidence: "src/backend/AgentSmith.Infrastructure.Core/AgentSmith.Infrastructure.Core.csproj:42-64; src/backend/AgentSmith.Server/Extensions/CatalogEndpoints.cs:13-27; src/backend/AgentSmith.Server/Services/Catalog/CatalogContentsReader.cs:50-66"
+  - claim: "Skill text states what the agent can do, not what it must not."
+    evidence: "observed: the operator's describe-capabilities-not-prohibitions guidance, 2026-11-29"
+
+scope:
+  in: >
+    SKILL (agent-smith-skills): skills/_clients/codeably-operator/SKILL.md in the Agent Skills format a client such as
+    Claude Code loads on demand — frontmatter name, a one-line description under the cap, version; a body in the
+    capability voice: how a series runs (Work it out files tickets, the master leads them in waves, holds and
+    Needs-you, merge); which tool answers which question on /api/mcp and /api/mcp/admin; how to debug a stuck series
+    (needs_me, read_series, read_ticket, read_run trail and steps, then on the admin server read_state
+    capacity_queue and active_runs, read_series_record, and a repair preview before its confirmed call); how ids flow
+    between tools. A "Tools" table (tool, server, values, what it answers) is the skill's one citation of tool names;
+    prose refers to its rows as `tool(value)`. Tool descriptions stay short; this is where the workflow knowledge
+    lives.
+    VALIDATION: validate-skills.sh checks skills/_clients/* — name equals the directory, description single-line under
+    the cap, version present, no {Placeholder} (a client skill is never rendered by agent-smith).
+    SERVING (agent-smith): CatalogContentsReader.GetSkillBodyAsync also answers skills/_clients/{name}/SKILL.md of the
+    resolved catalog, so GET /api/catalog/skills/codeably-operator gives a client the skill matching its server's
+    catalog — the existing route, no new one. The skills catalog pin moves to the release carrying the skill.
+    DRIFT: a test reads the skill's Tools table from the embedded catalog and fails on a tool or enum value that the
+    named server's catalog does not list, and on a `tool(value)` in the prose that is not a table row.
+    DOCS: docs/connect-your-stuff/mcp.md shows fetching the skill into ~/.claude/skills/codeably-operator/.
+  out: "Serving the skill as an MCP prompt or resource (the servers publish tools only); listing client skills in the dashboard's catalog browser."
+
+steps:
+  - id: skill
+    action: "agent-smith-skills: skills/_clients/codeably-operator/SKILL.md and the _clients checks in validate-skills.sh; a release."
+  - id: serve
+    action: "CatalogContentsReader answers a client skill by name; SkillsCatalogVersion and SkillsCatalogSha256 bumped to that release."
+  - id: tests
+    action: "Catalog route answers the client skill; the drift test over the embedded catalog; the validator's _clients cases."
+  - id: docs
+    action: "Installing the skill in docs/connect-your-stuff/mcp.md."
+
+tests:
+  - "CatalogSkillBody_AClientSkill_IsServedFromTheResolvedCatalog"
+  - "CodeablyOperatorSkill_EveryToolAndValueInItsTable_IsInTheNamedCatalog"
+  - "validate-skills.sh: a _clients skill over the cap or without a version fails"
+
+done:
+  - "A Claude Code session with both servers and the skill installed answers \"why is series X stuck?\" by calling the tools the skill names, in order."

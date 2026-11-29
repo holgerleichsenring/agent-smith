@@ -1,10 +1,10 @@
 # yaml-language-server: $schema=../../spec.schema.json
 spec: 2026-11-29-c7c2b
-goal: "An agent connected to the server's /api/mcp endpoint with the caller's own token reads series, tickets, Needs-you, runs, reports, PRs and conversations through the dashboard's routes."
+goal: "An agent on /api/mcp, with its caller's bearer or personal access token, reads Needs-you, projects, series, tickets, runs and conversations through seven tools bound to the dashboard's routes."
 
-applies_to: "default (new Server/Mcp: MCP host, tool catalog, route invoker; ProjectAccess; JwtBearer challenge; ServerEndpointExtensions; Server.csproj) + docs (connect an agent)"
+applies_to: "default (new Server/Mcp: MCP host, tool catalog, route invoker, result renderer; ProjectAccess; JwtBearer challenge; ServerEndpointExtensions; Server.csproj) + docs (connect an agent)"
 
-requires: [2026-11-29-c7c2a]
+requires: [2026-11-29-c7c2a, 2026-11-29-6a82]
 
 supersedes: [p0166a, p0166b, p0166c]
 
@@ -17,18 +17,20 @@ facts:
     evidence: "src/backend/AgentSmith.Server/Extensions/ServerEndpointExtensions.cs:38-82; src/backend/AgentSmith.Server/Extensions/DashboardApiExtensions.cs:17-24; src/backend/AgentSmith.Server/Services/Startup/ServerHostFactory.cs:38-44"
   - claim: "Only /hub, /api, /health, /slack and /webhook reach the server through the ingress and the dashboard's rewrites; every other path goes to the dashboard."
     evidence: "deploy/k8s/9-ingress.yaml:25-63; src/dashboard/next.config.ts:15-30"
-  - claim: "The only authentication is a JWT bearer validated against the one configured authority; its 401 challenge is written by AuthorityAwareChallenge; with no authority nothing is registered and no route refuses."
+  - claim: "The JWT bearer is validated against the one configured authority and its 401 challenge is written by AuthorityAwareChallenge; with no authority nothing is registered and no route refuses."
     evidence: "src/backend/AgentSmith.Server/Extensions/ServerAuthenticationExtensions.cs:30-43; src/backend/AgentSmith.Server/Security/JwtBearerSetup.cs:1-70; src/backend/AgentSmith.Server/Security/AuthorityAwareChallenge.cs:29-38; src/backend/AgentSmith.Contracts/Models/Configuration/TokenAuthorityConfig.cs:28-63"
   - claim: "The dashboard's public address is configured as dialogue.dashboard_url."
     evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/DialogueGlobalConfig.cs:29"
   - claim: "A route declares its permissions and its project source as endpoint metadata; a requirement held in any project passes when the route names a project source — a private rule of PermissionRequirementHandler, applied only on an enforcing server — and the scope middleware then answers a hidden project with an empty 404."
     evidence: "src/backend/AgentSmith.Server/Extensions/RoutePermissionExtensions.cs:15-28; src/backend/AgentSmith.Server/Security/PermissionRequirementHandler.cs:20-52; src/backend/AgentSmith.Server/Extensions/ServerAuthenticationExtensions.cs:38-41; src/backend/AgentSmith.Server/Security/ProjectScopeMiddleware.cs:10-32"
-  - claim: "The server listens on a wildcard address."
-    evidence: "deploy/k8s/8-deployment-server.yaml:75-76"
+  - claim: "The server listens on a wildcard address in the k8s deployment; dialogue.dashboard_url has no default."
+    evidence: "deploy/k8s/8-deployment-server.yaml:75-76; src/backend/AgentSmith.Contracts/Models/Configuration/DialogueGlobalConfig.cs:20-29"
   - claim: "The route-guard tests enumerate routes over the real server composition, so MapMcp's services are registered where that composition is built."
     evidence: "tests/AgentSmith.Tests/TestHelpers/ServerRouteTable.cs:1-60; tests/AgentSmith.Tests/Server/RoutePermissionGuardTests.cs:57-71"
   - claim: "Needs-you is the ticket list's needs_you bucket, and an admin's Your move adds holds=admin."
     evidence: "src/backend/AgentSmith.Server/Extensions/TicketQueryEndpoints.cs:17-38"
+  - claim: "The ticket list pages by cursor and limit, the run list by before and limit, the conversation list by limit; the series, pull-request, deployment and project lists answer one array without paging."
+    evidence: "src/backend/AgentSmith.Server/Extensions/TicketQueryEndpoints.cs:26-38; src/backend/AgentSmith.Server/Extensions/RunQueryEndpoints.cs:61-66; src/backend/AgentSmith.Server/Extensions/SpecDialogViewEndpoints.cs:88-96; src/backend/AgentSmith.Server/Extensions/SeriesRunEndpoints.cs:40-42; src/backend/AgentSmith.Server/Extensions/PullRequestQueryEndpoints.cs:29-42"
   - claim: "The dashboard's read routes for series, tickets, runs, pull requests, delivery, deployments and projects need runs.read; the golden route list names each with its permission."
     evidence: "tests/AgentSmith.Tests/Server/route-permission-baseline.tsv"
   - claim: "A Work it out conversation, the series chat included, is read at GET /api/spec-dialog/{dialogId} for an open session, with dialog.write and the owner check; a past conversation is read by resuming it onto a fresh dialog id."
@@ -37,44 +39,73 @@ facts:
 scope:
   in: >
     HOST: ModelContextProtocol.AspNetCore pinned exact at [1.1.0] in AgentSmith.Server.csproj, with the M.E.AI pin's
-    rationale beside it. MapMcp at /api/mcp inside MapDashboardApi — under /api so the ingress, the dashboard's
-    rewrites and the entrypoint already route it — Streamable HTTP with Stateless = true, so any replica answers any
-    call; excluded from the OpenAPI document. The route declares identity.read, which every signed-in caller holds.
-    AddMcpServer is registered in the server composition the route table enumerates.
-    AUTH: the existing bearer scheme validates the token, the existing fallback policy applies. On /api/mcp the
-    existing JwtBearer challenge adds resource_metadata pointing at GET /api/mcp/oauth-protected-resource (anonymous),
-    which names the configured authority as authorization server and {dialogue.dashboard_url}/api/mcp as the resource,
-    so a client that signs in over MCP OAuth goes to the identity provider the dashboard uses; a client may equally
-    send a bearer it obtained from that provider. With no authority configured the document is not served, as no
-    route refuses. No token kind and no scheme is added.
-    CATALOG: a tool is a record naming the route it calls (method and template), how each argument binds (path, query,
-    body), its description and its annotations (read-only, destructive, idempotent). tools/list lists the tools whose
-    route's permissions the caller holds, through one predicate on ProjectAccess that PermissionRequirementHandler
-    calls too; a server that does not enforce lists every tool.
-    INVOCATION: McpRouteInvoker sends the bound request to 127.0.0.1 on the port the server listens on, carrying the
-    caller's Authorization header, without a timeout of its own: the MCP request's cancellation ends it. The route's
-    status and body become the tool result, a non-2xx one an error result carrying the route's text. Authentication,
-    permissions, project scope, validation and refusals are the route's.
-    READ TOOLS, one per dashboard read route of the run, ticket, series, conversation and project areas: list_projects,
-    list_series, read_series, read_series_changes, read_series_measurement, needs_me (the needs_you bucket; holds=admin
-    for a caller holding config.write), list_tickets, read_ticket, read_ticket_series, read_ticket_requires,
-    read_ticket_text, read_ticket_reviews (the PR review records), read_ticket_defaults, read_ticket_conversation,
-    read_approval_preview, list_runs, read_run (with its pending question), read_run_trail, read_run_steps,
-    read_run_step_events, read_run_decisions, read_run_specs, read_run_passes, read_run_compute, read_run_acceptance,
-    read_run_statistics, read_run_trace, read_run_prompt, read_run_document (2026-11-29-c7c2a), read_run_spend,
-    list_pull_requests, read_delivery, list_deployments, list_project_memories, read_project_init,
-    list_conversations, read_conversation (proposal, question and turn), read_conversation_series, read_filed_work.
-    A coverage test lists every route of those areas in the golden route list and fails on one without a tool or a
-    named reason.
-    DESCRIPTIONS say what a tool does and shows, in the capability voice of the skills; read_conversation says a past
-    conversation opens with resume_conversation (2026-11-29-c7c2c).
-    DOCS: docs/connect-your-stuff/mcp.md — adding the server to Claude Code, a bearer from the identity provider,
-    MCP OAuth where the provider allows the client, a service principal's app role mapped through the role mapping.
+    rationale beside it. MapMcp at /api/mcp inside MapDashboardApi (under /api, so ingress, rewrites and entrypoint
+    already route it), Streamable HTTP, Stateless = true, so any replica answers any call; excluded from OpenAPI;
+    .Needs(identity.read). AddMcpServer is registered in the server composition the route table enumerates.
+    AUTH: the scheme of 2026-11-29-6a82 — an OIDC bearer or a personal access token — and the existing fallback policy.
+    On /api/mcp* the JwtBearer challenge (every 401, a refused PAT's included, through the policy scheme's
+    ForwardChallenge) adds resource_metadata pointing at GET /api/mcp/oauth-protected-resource (anonymous), naming
+    the configured authority as authorization server and {dialogue.dashboard_url}/api/mcp as the resource, so a
+    client signing in over MCP OAuth reaches the dashboard's identity provider; the token it brings is validated
+    against the configured audience like any bearer, so MCP OAuth works where the provider issues that audience to
+    the client, and a personal access token everywhere else. With no authority, or no dialogue.dashboard_url, the
+    document is not served and the challenge names none; the docs say so.
+    CATALOG: a tool is a record: name, description, input schema, annotations, and one binding — or, for a tool with
+    an aspect (or kind, or action) enum, one binding per enum value. A binding names the method, the route template,
+    how each argument binds (path, query or body field) and its FIXED values (McpArgument.Fixed: a path segment such
+    as {name}=result, a query value such as bucket=needs_you, a body field). Each path parameter of a template is a
+    tool argument or fixed. An argument the chosen value's binding does not take is refused naming the ones it takes
+    (find kind=pull_request takes no project). tools/list lists a tool when the caller holds the permissions of at
+    least one of its bindings, through one ProjectAccess predicate that PermissionRequirementHandler calls too; a
+    non-enforcing server lists every tool. A call to a value whose route the caller may not use answers the route's
+    refusal.
+    INVOCATION: McpRouteInvoker sends the bound request to the server's own HTTP address, taken from
+    IServerAddressesFeature (a wildcard host read as loopback), with the caller's Authorization header and
+    HttpClient.Timeout infinite (the MCP request's cancellation ends it). Authentication,
+    permissions, project scope, validation and refusals are the route's; a non-2xx answer is an error result
+    carrying the route's text.
+    RESULT: McpResultRenderer writes the route's JSON minified with null and empty members dropped. Where the route
+    pages, the tool binds its cursor, before and limit; where it answers one array, the renderer pages that array by
+    offset and page_size (default 25, a schema default the caller sets) and adds next_offset and total. Nothing is
+    filtered: every row the route answered is reachable by paging, and no other row appears.
+    READ TOOLS:
+    needs_me — GET /api/tickets with bucket=needs_you fixed; include_admin_holds adds holds=admin, as an admin's Your
+    move reads it (the route decides what that answers).
+    find(kind) — project GET /api/projects; series GET /api/series-runs; ticket GET /api/tickets; run GET /api/runs;
+    conversation GET /api/spec-dialog/conversations; pull_request GET /api/pull-requests; deployment
+    GET /api/deployments; delivery GET /api/delivery; tracker_ticket GET /api/spec-dialog/tickets/search.
+    read_project(aspect) — init, bootstrap, memories, deployments: GET /api/projects/{name}/init, …/bootstrap,
+    …/memories, /api/projects/{project}/deployments.
+    read_series(aspect) — overview, changes, measurement: GET /api/series-runs/{id}, …/changes, …/measurement.
+    read_ticket(aspect) — overview GET /api/tickets/{project}/{ticketId}; text, series, requires, reviews, defaults,
+    conversation, approval_preview at its sub-routes; design_dialog GET /api/spec-dialog/tickets/{project}/{ticketId}.
+    read_run(aspect) — overview GET /api/runs/{runId}; trail, steps, step_events, decisions, specs, spec, passes,
+    compute, acceptance, statistics, trace, trace_entry, prompt, prompt_digest, deployment, measurement,
+    dialog_activity at their sub-routes; document GET /api/runs/{runId}/documents/{name} (2026-11-29-c7c2a).
+    read_conversation(aspect) — view GET /api/spec-dialog/{dialogId}; series …/series; filed_work …/filed-work.
+    Annotated read-only and idempotent.
+    DESCRIPTIONS: at most 300 characters, constants: what the tool answers and which tool yields each id it takes
+    (find gives run, ticket, series and conversation ids; read_run's steps aspect gives step indexes). How a series
+    runs and how to debug one is the skill's (2026-11-29-2615), not a description's.
+    COVERAGE: a test lists every route under /api/runs, /api/tickets, /api/series-runs, /api/spec-dialog,
+    /api/projects, /api/pull-requests, /api/deployments and /api/delivery in the golden route list and fails on one
+    bound to no tool and enum value and carrying no named reason. Reasons here:
+    GET /api/series-runs/count (the rail's badge; find kind=series answers the rows); GET /api/runs/spend and
+    /api/runs/expectations/metrics (installation charts); GET /api/spec-dialog/tickets/{ticketId} and
+    /tickets/resolve (the Work it out picker's id lookups); the mock html and shot routes (a page and an image for a
+    browser; the conversation view names them); the image and reference routes (uploads). Charts, picker lookups and
+    uploads join with the later series below.
+    SIZE: a test pins the serialized tools/list of /api/mcp under 12000 characters (a test constant).
+    DOCS: docs/connect-your-stuff/mcp.md — adding the server to Claude Code with a personal access token, an OIDC
+    bearer, or MCP OAuth where the provider allows the client; a service principal's app role through the role
+    mapping.
   out: >
-    Acts (2026-11-29-c7c2c); the admin surface (2026-11-29-c7c2e); pinned description hashes (2026-11-29-c7c2g).
-    Server-sent progress notifications: a stateless host keeps no stream to push on, and a re-read of the run answers
-    the same question. Personal access tokens or server-issued keys: a second authentication path, asked of the
-    operator. MCP resources and prompts: tools only.
+    Acts (2026-11-29-c7c2c); the admin surface (2026-11-29-c7c2e); pinned hashes (2026-11-29-c7c2g). Everything else
+    the dashboard does — Config Studio, Access, PoCs, archive and config export and import, conversation uploads,
+    run deletion, the installation charts, the picker lookups, the catalog browser, the identity page and
+    diagnostics (connections, model quota, probes) — is bound by a later series, specced when this one has landed;
+    the coverage test names each route's reason until then. The token routes of 2026-11-29-6a82 stay off MCP. Server-sent progress: a stateless host keeps
+    no stream, a re-read answers. MCP resources and prompts: tools only.
 
 steps:
   - id: package
@@ -82,33 +113,41 @@ steps:
   - id: access
     action: "ProjectAccess.Admits(user, permissions, namesProject) holds the rule PermissionRequirementHandler applies; the handler calls it."
   - id: catalog
-    action: "McpTool, McpArgument and McpToolCatalog under Server/Mcp; McpToolVisibility reads RequiresPermission and the project source from the route's endpoint and asks ProjectAccess."
+    action: "McpTool, McpBinding, McpArgument and McpToolCatalog under Server/Mcp; McpToolVisibility reads RequiresPermission and the project source of each binding's endpoint and asks ProjectAccess."
   - id: invoker
-    action: "McpRouteInvoker builds the request from the binding and forwards the Authorization header to 127.0.0.1 on the listening port; status and body become the tool result."
+    action: "McpRouteInvoker builds the request for the chosen binding, fixed values included, and forwards the Authorization header to the server's own address; McpResultRenderer writes the result."
   - id: host
-    action: "MapMcp(\"/api/mcp\").Needs(identity.read).ExcludeFromDescription() in MapDashboardApi; tools/list and tools/call read the catalog; the resource-metadata route; resource_metadata added to the JwtBearer challenge on /api/mcp."
+    action: "MapMcp(\"/api/mcp\").Needs(identity.read).ExcludeFromDescription() in MapDashboardApi; the resource-metadata route; resource_metadata on the JwtBearer challenge for /api/mcp."
   - id: tools
-    action: "The read tools above, each bound to its route, with descriptions; the coverage test over the golden route list."
+    action: "The seven read tools with bindings and descriptions; the coverage and size tests."
   - id: docs
     action: "docs/connect-your-stuff/mcp.md and its mkdocs nav row."
   - id: tests
-    action: "Catalog, visibility, invoker and coverage tests; an integration test over the real composition; architecture tests; the route golden list regenerated."
+    action: "Catalog, visibility, invoker, renderer, coverage and size tests; an integration test over the real composition; the architecture test; the route golden list regenerated."
 
 tests:
-  - "McpCatalog_EveryTool_BindsAMappedRouteAndMethod"
-  - "McpCoverage_EveryOperatorAreaRoute_HasAToolOrANamedReason"
+  - "McpCatalog_EveryBinding_IsAMappedRouteAndMethod"
+  - "McpCatalog_EveryAspectValue_HasExactlyOneBinding"
+  - "McpCatalog_EveryPathParameter_IsAnArgumentOrFixed"
+  - "McpToolsCall_AnArgumentTheBindingDoesNotTake_IsRefusedNamingTheOnesItTakes"
+  - "McpCoverage_EveryOperatorAreaRoute_IsBoundOrHasANamedReason"
+  - "McpToolsList_Operator_StaysUnderItsCeiling"
+  - "McpToolDescriptions_AreAtMost300Characters"
+  - "McpRouteInvoker_ASpecificListenAddress_IsWhereItSends"
   - "McpCode_ReferencesNoPersistenceStoreOrProviderType"
-  - "McpToolsList_AReader_SeesNoRunsControlTool"
   - "McpToolsList_ProjectBoundRunsRead_SeesTheReadTools"
   - "McpToolsList_ANonEnforcingServer_ListsEveryTool"
   - "PermissionRequirementHandler_AndMcpVisibility_AskTheSamePredicate"
-  - "McpToolsCall_ReadTicket_AnswersWhatTheRouteAnswers"
+  - "McpToolsCall_ReadTicketOverview_AnswersWhatTheRouteAnswersCompacted"
+  - "McpToolsCall_FindPullRequests_PagesTheRoutesArray"
+  - "McpToolsCall_FindTickets_PassesTheRoutesCursor"
   - "McpToolsCall_AHiddenProject_AnswersTheRoutes404AsAnError"
+  - "McpToolsCall_APersonalAccessToken_IsForwardedAndNarrowed"
   - "McpToolsCall_NoToken_OnAnEnforcingServer_Answers401WithResourceMetadata"
   - "McpToolsCall_TwoReplicas_EitherAnswersWithoutASession"
   - "ResourceMetadata_NamesTheAuthorityAndTheMcpResource"
 
 done:
-  - "claude mcp add --transport http codeably https://<server>/api/mcp --header 'Authorization: Bearer …' lists the read tools, and needs_me answers what the Needs-you page shows."
-  - "Every MCP tool result equals the bound route's answer for the same caller."
+  - "claude mcp add --transport http codeably https://<server>/api/mcp --header 'Authorization: Bearer codeably_pat_…' lists seven tools, and needs_me answers what the Needs-you page shows."
+  - "Every tool result is its bound route's answer for the same caller, compacted."
   - "No file under Server/Mcp names a store, repository, DbContext or provider (architecture test)."

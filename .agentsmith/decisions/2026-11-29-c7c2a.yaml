@@ -16,7 +16,7 @@ decisions:
     over: "Folding it into this series"
     reason: "decider: operator — it is the client direction, a different surface."
   - category: Scope
-    chose: "Carry over from p0166/p0306: HTTP transport rather than stdio (p0166a); every call goes through the paths that already exist, no MCP executor (p0166b); run artifacts readable by the calling agent (p0166c -> read_run_document); a trust-posture page (p0166d); per-tool content hashes published by this server and a change audit (p0306 server half -> c7c2g)"
+    chose: "Carry over from p0166/p0306: HTTP transport rather than stdio (p0166a); every call goes through the paths that already exist, no MCP executor (p0166b); run artifacts readable by the calling agent (p0166c -> read_run(document)); a trust-posture page (p0166d); per-tool content hashes published by this server and a change audit (p0306 server half -> c7c2g)"
     over: "Carrying the slices whole"
     reason: >
       decider: claude. Not carried: the unauthenticated endpoint and the AGENTSMITH_MCP_ENABLED flag (the endpoints
@@ -40,12 +40,12 @@ decisions:
     chose: "Interventions are an explicit tool each, confirmed and audited; every write is a pipeline run or an existing route"
     reason: "decider: operator. c7c2f: new repairs are runs of one installation preset, the run being the audit entry; cancel and config use their routes; the cancel is attributed to the caller."
   - category: Security
-    chose: "Transport and auth: Streamable HTTP endpoints on the server, authenticated by the existing OIDC bearer; MCP OAuth discovery points at the same authority; agents without a person use an identity-provider app registration mapped through the role mapping"
-    over: "Server-issued personal access tokens"
+    chose: "Transport and auth: Streamable HTTP endpoints on the server, authenticated by the OIDC bearer or a personal access token (2026-11-29-6a82); MCP OAuth discovery points at the same authority; agents without a person use an identity-provider app registration mapped through the role mapping"
+    over: "OIDC bearers only"
     reason: >
-      decider: operator (transport and reuse), claude (no token kind added). The server has one scheme, a JWT from one
-      authority, and no API keys or service accounts. A server-issued token would be a second authentication path,
-      which the rules leave to the operator; it is asked in the plan PR rather than built.
+      decider: operator. The plan first left server-issued tokens out as a second authentication path; asked in the
+      plan PR, the operator approved personal access tokens as that second source, authorization staying one path.
+      2026-11-29-6a82 builds them and c7c2b requires it.
   - category: Implementation
     chose: "Tool descriptions say what a tool does and shows, capabilities rather than rules"
     reason: "decider: operator, memory describe-capabilities-not-prohibitions."

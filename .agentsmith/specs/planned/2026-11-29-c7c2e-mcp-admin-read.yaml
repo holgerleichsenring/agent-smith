@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../../spec.schema.json
 spec: 2026-11-29-c7c2e
-goal: "A second MCP endpoint, /api/mcp/admin, gated by admin.assistant, lets an admin's agent diagnose the installation through the admin and config read routes in place of ad-hoc SQL and scripts."
+goal: "A second MCP endpoint, /api/mcp/admin, gated by admin.assistant, lets an admin's agent diagnose the installation through five read tools over the admin and config routes, without SQL."
 
 applies_to: "default (Server/Mcp: admin catalog and endpoint)"
 
@@ -9,8 +9,8 @@ requires: [2026-11-29-c7c2b, 2026-11-29-c7c2d]
 facts:
   - claim: "admin.assistant is global-only and held by the admin role; reader and operator roles do not hold it."
     evidence: "src/backend/AgentSmith.Server/Security/Permissions.cs:70-72; src/backend/AgentSmith.Server/Security/BuiltInRoles.cs:17-56"
-  - claim: "Admin holds, configuration, settings, secret names, prompts, ticket records and a ticket's PR review records are read at existing routes."
-    evidence: "src/backend/AgentSmith.Server/Extensions/AdminHoldEndpoints.cs:15-19; src/backend/AgentSmith.Server/Extensions/ConfigQueryEndpoints.cs:27; src/backend/AgentSmith.Server/Extensions/ConfigSettingsEndpoints.cs:27-42; src/backend/AgentSmith.Server/Extensions/SecretValueEndpoints.cs:19-20; src/backend/AgentSmith.Server/Extensions/RunStoryEndpoints.cs:26-28; src/backend/AgentSmith.Server/Extensions/TicketQueryEndpoints.cs:20; tests/AgentSmith.Tests/Server/route-permission-baseline.tsv"
+  - claim: "Admin holds, configuration, settings, secret names and prompts are read at existing routes."
+    evidence: "src/backend/AgentSmith.Server/Extensions/AdminHoldEndpoints.cs:15-19; src/backend/AgentSmith.Server/Extensions/ConfigQueryEndpoints.cs:27; src/backend/AgentSmith.Server/Extensions/ConfigSettingsEndpoints.cs:27-42; src/backend/AgentSmith.Server/Extensions/SecretValueEndpoints.cs:19-20; src/backend/AgentSmith.Server/Extensions/RunStoryEndpoints.cs:26-28; tests/AgentSmith.Tests/Server/route-permission-baseline.tsv"
   - claim: "One AddMcpServer serves every mapped MCP endpoint; ConfigureSessionOptions lets a request choose its tool collection."
     evidence: "observed: ModelContextProtocol.AspNetCore 1.1.0 HttpServerTransportOptions.ConfigureSessionOptions, nupkg XML docs, 2026-11-29"
   - claim: "The operator debugs today by reading the server's database with ad-hoc SQL."
@@ -18,36 +18,48 @@ facts:
 
 scope:
   in: >
-    MapMcp at /api/mcp/admin, Stateless, .Needs(admin.assistant), with the invoker, the visibility rule and the
-    auth of 2026-11-29-c7c2b; ConfigureSessionOptions gives a request on /api/mcp/admin the admin catalog and one on
-    /api/mcp the operator catalog, so an operator's agent never lists an admin tool and a client adds the admin server
-    on purpose.
-    READ TOOLS bound to the routes of 2026-11-29-c7c2d: list_runs_raw, read_run_raw, read_llm_calls, read_run_events,
-    read_health (says it answers for the replica that took the call), list_active_runs, read_capacity_queue,
-    read_series_record, read_transcript, read_live_pull_request; bound to existing routes: read_prompt
-    (GET /api/runs/{runId}/prompts/{promptId}), read_config (GET /api/config), read_settings
-    (GET /api/config/settings/{type}), read_secret_names (GET /api/config/secret-values), list_admin_holds
-    (GET /api/holds/admin), read_ticket_records (GET /api/tickets/{project}/{ticketId}), read_pr_review_records
-    (GET /api/tickets/{project}/{ticketId}/reviews).
-    Descriptions name what each answers and which other tool gives the id it takes (read_llm_calls gives prompt ids).
+    MapMcp at /api/mcp/admin, Stateless, .Needs(admin.assistant), with the invoker, renderer, visibility rule and
+    auth of 2026-11-29-c7c2b (a personal access token reaches it only with the admin scope); ConfigureSessionOptions
+    gives /api/mcp/admin the admin catalog and /api/mcp the operator catalog, so an operator's agent never lists an
+    admin tool and a client adds the admin server on purpose.
+    READ TOOLS:
+    inspect_run(aspect) — raw GET /api/admin/runs/{runId}; calls …/calls (after_id, limit); events …/events (type,
+    step, after_seq, limit). calls gives the prompt ids, which the operator server's read_run(prompt) opens.
+    read_state(aspect) — runs GET /api/admin/runs (project, status, before_id, limit); active_runs /api/admin/active-runs; capacity_queue
+    /api/admin/capacity-queue; health /api/admin/health (answers for the replica that took the call); admin_holds
+    GET /api/holds/admin; config GET /api/config; settings_types GET /api/config/settings; settings
+    GET /api/config/settings/{type}; secret_names GET /api/config/secret-values.
+    read_series_record — GET /api/admin/series-runs/{id}/record.
+    read_transcript — GET /api/admin/conversations/{sessionId}/transcript; the description says each read is recorded
+    and shown to the conversation's owner (2026-11-29-c7c2d).
+    read_live_pull_request — GET /api/admin/pull-requests/live (diagnostics.probe as well).
+    Ticket records, a ticket's PR review records and prompts are the operator server's read_ticket and read_run, which
+    an admin adds too. Without an authority, as every route, both endpoints answer anyone who reaches the server.
+    Annotated read-only; descriptions at most 300 characters, saying what each answers and which tool yields the id
+    it takes. Raw records are this endpoint's; the operator surface binds the shaped views only.
+    COVERAGE: a test fails on an /api/admin read route bound to no admin tool and aspect.
+    SIZE: a test pins the serialized tools/list of /api/mcp/admin under 5000 characters (a test constant).
     docs/connect-your-stuff/mcp.md gains the admin server.
-  out: "Interventions (2026-11-29-c7c2f); the operator tools on this endpoint — an admin adds both servers."
+  out: "Repairs (2026-11-29-c7c2f); the operator tools on this endpoint — an admin adds both servers."
 
 steps:
   - id: endpoint
     action: "McpAdminCatalog; MapMcp(\"/api/mcp/admin\").Needs(admin.assistant).ExcludeFromDescription() in MapDashboardApi; catalog chosen per request path in ConfigureSessionOptions."
   - id: tools
-    action: "The read tools above with bindings and descriptions."
+    action: "The five read tools with bindings per aspect and descriptions; coverage and size tests."
   - id: docs
     action: "The admin server's section in docs/connect-your-stuff/mcp.md."
   - id: tests
-    action: "Endpoint refusal for an operator; catalog binding test; one call per new reader; the route golden list regenerated."
+    action: "Endpoint refusal for an operator; binding, coverage and size tests; one call per new reader; the route golden list regenerated."
 
 tests:
   - "McpAdmin_AnOperator_IsRefusedAtTheEndpoint"
-  - "McpAdmin_EveryTool_BindsAMappedRoute"
-  - "McpAdmin_ReadCapacityQueue_AnswersWhatTheRouteAnswers"
+  - "McpAdmin_APersonalAccessTokenWithoutAdminScope_IsRefused"
+  - "McpAdmin_EveryAspect_BindsAMappedRoute"
+  - "McpAdminCoverage_EveryAdminReadRoute_IsBound"
+  - "McpToolsList_Admin_StaysUnderItsCeiling"
+  - "McpAdmin_ReadStateCapacityQueue_AnswersWhatTheRouteAnswers"
   - "McpOperator_ToolsList_ListsNoAdminTool"
 
 done:
-  - "An admin's Claude Code session, with the admin server added, explains a stuck ticket from read_capacity_queue, list_active_runs and read_series_record without a database connection."
+  - "An admin's Claude Code session, with the admin server added, explains a stuck ticket from read_state capacity_queue and active_runs and read_series_record without a database connection."

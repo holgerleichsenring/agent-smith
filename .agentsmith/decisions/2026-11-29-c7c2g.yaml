@@ -10,3 +10,7 @@ decisions:
     chose: "No signing of the manifest and no registry listing"
     over: "p0166d's signed server.json and registry submission"
     reason: "decider: claude — the servers are installation-private behind the installation's sign-in; the release's pin file is what a client compares against."
+  - category: Security
+    chose: "The hash covers every enum value's binding, argument bindings and fixed values included; the pin file holds a row per tool and a row per binding"
+    over: "Hashing the tool text only"
+    reason: "decider: claude — with aspect enums one tool spans many routes; rebinding one aspect changes what a call reaches, so it must be a reviewed diff line of its own."

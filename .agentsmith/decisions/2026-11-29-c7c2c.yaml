@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-29-c7c2c
+
+decisions:
+  - category: Architecture
+    chose: "Eight act tools: send_message, answer, work_it_out, control_run, control_series, merge, control_ticket, control_project"
+    over: "One tool per act route (about twenty-five)"
+    reason: "decider: operator (the cut), claude (control_ticket and control_project, which the ticket and project act routes need). Several enum values may bind one route — POST /api/spec-dialog/messages serves send_message, answer proposal and work_it_out open — while each value binds exactly one."
+  - category: Implementation
+    chose: "Every act tool is annotated destructive"
+    over: "Marking only cancel, close, merge and delete destructive; splitting tools by annotation"
+    reason: "decider: claude, from the review — annotations are per tool in MCP, and every act tool can start runs, file tickets, land code or end work (a message or an approval starts runs too), so a client asks its person before each call. merge stays its own tool because it lands code."
+  - category: Scope
+    chose: "control_series offers pause, resume and start_ticket; stopping a series is the admin repair series_stop"
+    over: "A stop action for the owner"
+    reason: "decider: claude — no route stops a series today; the series act route takes pause and resume only, and c7c2f adds the stop as a confirmed repair run."

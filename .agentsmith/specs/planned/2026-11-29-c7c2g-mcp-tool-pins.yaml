@@ -18,17 +18,22 @@ facts:
 
 scope:
   in: >
-    HASH: sha256 over the tool's name, description, canonical input schema, bound method and route, and annotations.
+    HASH: sha256 over the tool's name, description, canonical input schema (its aspect, kind or action enum
+    included), annotations, and every binding — enum value, method, route template, each argument's binding (path,
+    query or body field) and each fixed value — in enum order.
     Published in each tool's _meta in tools/list, and at GET /api/mcp/manifest and /api/mcp/admin/manifest — the
     endpoint's permission, the tools the caller sees, as tools/list lists them — with the server's build identity.
-    PIN: tests/AgentSmith.Tests/Server/mcp-tool-pins.tsv lists every tool of both catalogs with its hash; a test fails
-    when a tool's hash differs from its row, until the file is regenerated with AGENTSMITH_WRITE_MCP_PINS=1. The git
-    history of that file is the audit of every tool text change.
+    PIN: tests/AgentSmith.Tests/Server/mcp-tool-pins.tsv holds a row per tool of both catalogs (endpoint, tool, hash)
+    and a row per binding (endpoint, tool, enum value, method, route with its fixed values filled in, argument
+    bindings), so a rebound aspect — or two repairs swapping their {kind} — shows as its own diff line;
+    a test fails when a row differs, until the file is regenerated with AGENTSMITH_WRITE_MCP_PINS=1. The git history
+    of that file is the audit of every tool text and binding change.
     SOURCE: descriptions are constants in the catalogs; a test fails on a description read from configuration, the
     database, a skill or a prompt resource, so nothing at runtime changes what a client is offered.
     DOCS: the trust posture in docs/connect-your-stuff/mcp.md — what each server reads and changes, that every call
-    is the caller's own route call under their permissions, that repairs are confirmed runs, and how to compare the
-    manifest against the release's pin file.
+    is the caller's own route call under their permissions (a personal access token's scope narrowing them), that
+    repairs are confirmed runs, that an installation without an authority answers both endpoints, as every route, to
+    anyone who reaches it, and how to compare the manifest against the release's pin file.
   out: "Verifying the tools of external MCP servers that agent-smith consumes (2026-11-29-8070, over p0342); a public registry listing; signing the manifest."
 
 steps:
@@ -44,6 +49,8 @@ steps:
 tests:
   - "McpToolPins_EveryToolHash_MatchesItsRow"
   - "McpToolPins_AChangedDescription_FailsUntilRegenerated"
+  - "McpToolPins_ARebindingOfOneAspect_FailsOnItsBindingRow"
+  - "McpToolPins_TwoActionsSwappingAFixedValue_FailOnTheirRows"
   - "McpToolDescriptions_AreCatalogConstants"
   - "McpManifest_AnswersTheHashesToolsListPublishes"
 

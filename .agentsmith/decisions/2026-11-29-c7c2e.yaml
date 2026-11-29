@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-29-c7c2e
+
+decisions:
+  - category: Architecture
+    chose: "Five admin read tools: inspect_run(raw|calls|events), read_state(runs|active_runs|capacity_queue|health|admin_holds|config|settings_types|settings|secret_names), read_series_record, read_transcript, read_live_pull_request"
+    over: "Seventeen tools, one per route"
+    reason: "decider: operator. Each enum value binds one route, so the admin coverage test and the pins hold as for the operator server."
+  - category: Scope
+    chose: "Ticket records, a ticket's PR review records and prompts are read with the operator server's read_ticket and read_run"
+    over: "Admin copies bound to the same routes"
+    reason: "decider: claude — an admin adds both servers; two tools over one route would be a second entry for the same read."
+  - category: Security
+    chose: "read_transcript's description says each read is recorded and shown to the conversation's owner"
+    reason: "decider: operator (admin transcript reads are audited, c7c2d) — the agent learns the read leaves a trace before it calls."

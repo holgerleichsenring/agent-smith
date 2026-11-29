@@ -34,6 +34,44 @@ decisions:
     over: "/mcp with the SDK's authentication scheme"
     reason: "decider: claude, from the review — the ingress, the dashboard's rewrites and the entrypoint route /api to the server already; a second scheme or policy would take /mcp off the fallback policy that carries the permission checks."
   - category: Scope
-    chose: "Every dashboard route of the run, ticket, series, conversation and project areas gets a tool, held by a coverage test over the golden route list"
+    chose: "Every dashboard route of the run, ticket, series, conversation and project areas is bound to a tool and enum value, or carries a named reason, held by a coverage test over the golden route list"
     over: "A hand-picked set of tools"
-    reason: "decider: operator (an agent does everything the UI allows), claude (the test) — the route list is the inventory, so a new route without a tool or a named reason fails."
+    reason: "decider: operator (an agent does everything the UI allows), claude (the test) — the route list is the inventory, so a new route without a binding or a named reason fails."
+  - category: Architecture
+    chose: "A small cut: seven read tools here and eight acts in c7c2c (fifteen on /api/mcp), each with an aspect, kind or action enum whose every value is bound to exactly one route"
+    over: "One tool per route (about forty read tools)"
+    reason: >
+      decider: operator. Forty tools cost a client's context on every tools/list and blur which one answers a
+      question. An enum value bound to one route keeps one path, the coverage test and per-tool pins (c7c2g hashes
+      the bindings). The operator's sketch of about eleven grew to fifteen where the routes need it: read_project
+      for the project sub-routes, control_ticket and control_project for the ticket and project acts.
+  - category: Implementation
+    chose: "The serialized tools/list of /api/mcp is pinned under 12000 characters and /api/mcp/admin under 5000, as test constants"
+    over: "The operator's suggested 6000 for each; a runtime limit"
+    reason: >
+      decider: claude, from the operator's ask for a size pin. A mock catalog of the fifteen operator tools serializes
+      to about 9100 characters with 200-character descriptions and about 10600 at the 300-character cap; the six admin
+      tools to about 3300 and 3900. 6000 cannot hold the operator cut. The ceiling is a test constant over code constants (the descriptions and schemas
+      are code), not a runtime limit: nothing is refused at runtime, a change that outgrows it fails the build and is
+      a reviewed choice. The operator may lower it by trimming descriptions.
+  - category: Implementation
+    chose: "Descriptions at most 300 characters: what the tool answers and which tool yields the ids it takes; workflow knowledge in the skill of 2026-11-29-2615"
+    reason: "decider: operator."
+  - category: Implementation
+    chose: "Results compact: the route's JSON minified, null and empty members dropped; the route's own paging bound where it pages, the renderer paging a one-array answer by offset and page_size (default 25)"
+    over: "The route body verbatim; summaries written by MCP code"
+    reason: >
+      decider: operator (compact, paged, no raw dumps on the operator surface), claude (how). Rendering drops nothing
+      a reader needs and adds no logic of its own, so the result is still the route's answer; page_size is a schema
+      default the caller sets, not a limit, since nothing is refused. Raw records are the admin endpoint's.
+  - category: Scope
+    chose: "Config Studio, Access, PoCs, archive and config export/import, uploads, run deletion, the installation charts and the picker lookups go to a later series, named in out: and as the coverage test's reasons"
+    reason: "decider: operator — final coverage of everything the UI does is wanted, import/export explicitly; it follows once this series has landed."
+  - category: Security
+    chose: "MCP OAuth metadata names the authority and {dashboard_url}/api/mcp and is omitted without either; the token it yields is validated against the configured audience"
+    over: "Publishing scopes_supported or a resource the server does not validate"
+    reason: "decider: claude, from the review — the server validates one audience; a provider that issues it to the client works over MCP OAuth, any other client uses a personal access token, which the docs say."
+  - category: Implementation
+    chose: "A binding carries fixed values (McpArgument.Fixed) and refuses arguments it does not take"
+    over: "Deriving route values in MCP code from the caller's permissions"
+    reason: "decider: claude, from the review — needs_you, {act}, {kind} and {name} are part of what an enum value means; deciding holds=admin by permission in MCP code would be MCP-only logic, so it is the caller's include_admin_holds argument and the route decides."

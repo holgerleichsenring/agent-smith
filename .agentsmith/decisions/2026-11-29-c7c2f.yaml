@@ -11,7 +11,7 @@ decisions:
     over: "A confirm flag in the MCP tool; MCP elicitation; the import's bare ?force=true"
     reason: "decider: claude — the check is the API's, as the config import's 409 is; a stale digest acts on nothing. Elicitation needs a stateful session."
   - category: Architecture
-    chose: "queue-drop reaches the pump's CapacityQueueDrop.DropAsync through a contract; an entry whose run still queues is cancel_run's"
+    chose: "queue-drop reaches the pump's CapacityQueueDrop.DropAsync through a contract; an entry whose run still queues is control_run cancel's"
     over: "A repair writing the queue itself"
     reason: "decider: claude, from the review — the pump's drop already finalizes, removes and announces in the order that survives a failure; a second drop would be a second path."
   - category: Architecture
@@ -26,3 +26,14 @@ decisions:
     chose: "Run.CancelledBy beside the unchanged reason code"
     over: "Writing the person into CancelReason"
     reason: "decider: claude, from the review — 'operator' is a reason code the narration, the enforcer and the registry match."
+  - category: Security
+    chose: "A separate global-only permission, admin.repair, for the repair routes and the config-change route"
+    over: "admin.assistant and runs.control together"
+    reason: "decider: operator — reading the whole installation and changing it are separable grants; the admin role holds the whole catalog, so admins keep both."
+  - category: Scope
+    chose: "requeue moves the entry behind every other entry and keeps its reserved run; transcript-clean removes only the named entries"
+    reason: "decider: operator — both meanings confirmed in the plan PR."
+  - category: Architecture
+    chose: "One admin tool, repair, with an action enum bound per action; cancel stays the operator server's control_run"
+    over: "A tool per repair kind; a cancel_run tool on the admin server"
+    reason: "decider: operator (the tool cut), claude (cancel) — an admin adds both servers, and one cancel tool over the one cancel route is one path."
