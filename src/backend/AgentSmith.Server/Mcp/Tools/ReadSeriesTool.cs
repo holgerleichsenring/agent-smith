@@ -9,8 +9,8 @@ internal sealed class ReadSeriesTool : IMcpToolDefinition
         + "measurement. find kind=series gives the ids.",
         "aspect",
         [
-            McpToolParameters.Aspect("What to read of the series."),
-            new("series_id", McpParameterType.String, "Series id, as find kind=series lists it."),
+            McpToolParameters.Aspect,
+            McpToolParameters.SeriesId,
         ],
         [
             McpBinding.Get("overview", "/api/series-runs/{id}", McpArgument.Path("series_id", "id")),

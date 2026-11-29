@@ -5,17 +5,17 @@ internal sealed class FindTool : IMcpToolDefinition
 {
     public McpTool Tool { get; } = new(
         "find",
-        "Lists one kind of thing the dashboard lists: projects, series, tickets, runs, conversations, pull requests, "
-        + "deployments, delivery, tracker tickets. Gives the run, ticket, series and conversation ids the read_ tools take.",
+        "Lists one kind of what the dashboard lists, as its list pages do. Gives the run, ticket, series and conversation "
+        + "ids the read_ tools take.",
         "kind",
         [
-            new("kind", McpParameterType.String, "What to list."),
+            McpToolParameters.Kind,
             McpToolParameters.Project,
             new("bucket", McpParameterType.String, "ticket: needs_you, running, done and the other ticket list buckets."),
             new("cursor", McpParameterType.String, "ticket: next_cursor of the previous page."),
             new("before", McpParameterType.String, "run: finished runs older than this ISO timestamp."),
             McpToolParameters.Limit,
-            new("include_system", McpParameterType.Boolean, "run: include the installation's own runs."),
+            new("include_system", McpParameterType.Boolean, "run: the installation runs too."),
             new("days", McpParameterType.Integer, "deployment: how many days back."),
             new("period", McpParameterType.String, "delivery: day, week or month."),
             new("period_offset", McpParameterType.Integer, "delivery: periods back from the current one."),

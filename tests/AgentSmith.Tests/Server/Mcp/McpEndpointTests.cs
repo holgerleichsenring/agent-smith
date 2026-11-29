@@ -23,18 +23,22 @@ public sealed class McpEndpointTests(McpAuthorityFixture fixture) : IClassFixtur
     private static readonly string[] SevenTools =
         ["needs_me", "find", "read_project", "read_series", "read_ticket", "read_run", "read_conversation"];
 
+    // 2026-11-29-c7c2c
+    private static readonly string[] Acts =
+        ["send_message", "answer", "work_it_out", "control_run", "control_series", "merge", "control_ticket", "control_project"];
+
     [Fact]
-    public async Task McpToolsList_AnAdmin_SeesTheSevenReadTools()
+    public async Task McpToolsList_AnAdmin_SeesTheReadToolsAndTheActs()
     {
-        (await McpWire.ToolNamesAsync(await SendAsync(McpWire.ListTools(Bearer(Admins))))).Should().Equal(SevenTools);
+        (await McpWire.ToolNamesAsync(await SendAsync(McpWire.ListTools(Bearer(Admins))))).Should().Equal([.. SevenTools, .. Acts]);
     }
 
     [Fact]
-    public async Task McpToolsList_ProjectBoundRunsRead_SeesTheReadTools()
+    public async Task McpToolsList_ProjectBoundRunsControl_SeesTheActs()
     {
         var names = await McpWire.ToolNamesAsync(await SendAsync(McpWire.ListTools(Bearer(AlphaTeam))));
 
-        names.Should().Equal(SevenTools, "an operator bound to alpha holds runs.read and dialog.write there");
+        names.Should().Equal([.. SevenTools, .. Acts], "an operator bound to alpha holds runs.read, dialog.write and runs.control there");
     }
 
     [Fact]
@@ -131,6 +135,7 @@ public sealed class McpEndpointTests(McpAuthorityFixture fixture) : IClassFixtur
         var conversations = await McpWire.CallResultAsync(await SendAsync(McpWire.CallTool(token, "find", new { kind = "conversation" })));
 
         names.Should().NotContain("read_conversation", "the read scope carries no dialog.write");
+        names.Should().NotIntersectWith(Acts, "the read scope carries no act permission");
         projects.IsError.Should().BeFalse();
         projects.Text.Should().Contain("\"total\":3");
         conversations.IsError.Should().BeTrue();

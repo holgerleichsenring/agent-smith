@@ -19,7 +19,8 @@ internal sealed class McpResultRenderer(McpJsonCompactor compactor, McpArrayPage
     {
         if (!answer.IsSuccess)
             return Text($"The route answered {answer.Status}{(answer.Body.Length == 0 ? "." : $": {answer.Body}")}", isError: true);
-        if (!IsJson(answer) || answer.Body.Length == 0) return Text(answer.Body);
+        if (answer.Body.Length == 0) return Text($"The route answered {answer.Status}."); // c7c2c: an act's 202/204 says so
+        if (!IsJson(answer)) return Text(answer.Body);
         var compacted = compactor.Compact(JsonNode.Parse(answer.Body));
         var shown = call.Binding.Paging == McpPaging.Offset && compacted is JsonArray rows ? pager.Page(rows, call.Arguments) : compacted;
         return Text(shown?.ToJsonString(Written) ?? "null");

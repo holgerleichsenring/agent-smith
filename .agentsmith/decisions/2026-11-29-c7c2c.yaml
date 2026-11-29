@@ -14,3 +14,23 @@ decisions:
     chose: "control_series offers pause, resume and start_ticket; stopping a series is the admin repair series_stop"
     over: "A stop action for the owner"
     reason: "decider: claude — no route stops a series today; the series act route takes pause and resume only, and c7c2f adds the stop as a confirmed repair run."
+  - category: Implementation
+    chose: "A whole-body argument (McpArgumentSource.WholeBody) and an array parameter type, used by control_ticket default_verdicts"
+    over: "Wrapping the verdicts in an object the route does not read; leaving default_verdicts unbound"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — POST /api/tickets/{project}/{ticketId}/defaults/verdicts reads a JSON array as its body, so the binding sends the caller's array as it came and no body when none is passed."
+  - category: Implementation
+    chose: "An empty 2xx answer renders as 'The route answered {status}.'"
+    over: "An empty text result"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — most acts answer 202 or 204 with no body; an empty result tells an agent nothing, the status says the route took the call. It holds for a read route too (read_project init answers 204 when no init runs), which read as empty text before."
+  - category: Implementation
+    chose: "Fit fifteen tools under the 12000-char tools/list ceiling by trimming text: a selector property carries only its enum, read_run and read_ticket descriptions no longer restate their aspects, shared id parameters say less, no apostrophes (each serializes as \\u0027)"
+    over: "Raising the ceiling; splitting the acts onto a second endpoint"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — the ceiling is the operator's decided value; the enum and the tool description already say what a selector value does, so its description was the cheapest cut. Measured 14133 with the first draft, under 12000 after."
+  - category: Implementation
+    chose: "The answer route's answerer is ConfigStudioWriteGuard.Attribution(ctx).Actor, so an unauthenticated caller on a non-enforcing server reads 'dashboard' where it read 'dashboard-operator'"
+    over: "Keeping the literal as a fallback beside the attribution"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — one attribution for every act; nothing reads the literal (searched src and tests), and a second fallback spelling would be a second path. Known and not changed here: a principal whose name is literally system would read as the deadline default to InlineMasterAsk and InlineHandbackAsk — the hazard the Slack, Teams, ticket-comment and conversation answers already carry, each recording the person's id unguarded."
+  - category: Testing
+    chose: "McpAct_AnswerProposal_Approve_DecidesThatProposal proves the request: POST /api/spec-dialog/messages with dialogId, text approve and proposalId — the body the dashboard's Approve posts; the first done criterion (open, read, approve, filed series appears) holds by that construction and was not run live"
+    over: "Driving a design turn to a real proposal in the test suite"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — a proposal needs a design turn with a model; the route and the decision it makes from that body are the dashboard's own and covered where they live. The local smoke ran tools/list and refused acts only, no model."

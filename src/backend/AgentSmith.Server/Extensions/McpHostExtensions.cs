@@ -50,7 +50,16 @@ internal static class McpHostExtensions
             .AddKeyedSingleton<IMcpToolDefinition, ReadSeriesTool>(McpCatalogKey.Operator)
             .AddKeyedSingleton<IMcpToolDefinition, ReadTicketTool>(McpCatalogKey.Operator)
             .AddKeyedSingleton<IMcpToolDefinition, ReadRunTool>(McpCatalogKey.Operator)
-            .AddKeyedSingleton<IMcpToolDefinition, ReadConversationTool>(McpCatalogKey.Operator);
+            .AddKeyedSingleton<IMcpToolDefinition, ReadConversationTool>(McpCatalogKey.Operator)
+            // 2026-11-29-c7c2c: the acts
+            .AddKeyedSingleton<IMcpToolDefinition, SendMessageTool>(McpCatalogKey.Operator)
+            .AddKeyedSingleton<IMcpToolDefinition, AnswerTool>(McpCatalogKey.Operator)
+            .AddKeyedSingleton<IMcpToolDefinition, WorkItOutTool>(McpCatalogKey.Operator)
+            .AddKeyedSingleton<IMcpToolDefinition, ControlRunTool>(McpCatalogKey.Operator)
+            .AddKeyedSingleton<IMcpToolDefinition, ControlSeriesTool>(McpCatalogKey.Operator)
+            .AddKeyedSingleton<IMcpToolDefinition, MergeTool>(McpCatalogKey.Operator)
+            .AddKeyedSingleton<IMcpToolDefinition, ControlTicketTool>(McpCatalogKey.Operator)
+            .AddKeyedSingleton<IMcpToolDefinition, ControlProjectTool>(McpCatalogKey.Operator);
         services.AddKeyedSingleton(McpCatalogKey.Operator, (sp, key) =>
             new McpToolCatalog(sp.GetKeyedServices<IMcpToolDefinition>(key)));
         return services;

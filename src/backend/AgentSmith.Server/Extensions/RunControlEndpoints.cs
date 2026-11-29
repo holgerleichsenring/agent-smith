@@ -46,7 +46,7 @@ internal static class RunControlEndpoints
         AnswerRequest body,
         IRunCheckpointStore checkpoints,
         IDialogueTransport dialogueTransport,
-        Services.Series.SeriesLedRun led,
+        Services.Series.SeriesLedRun led, HttpContext ctx,
         CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(body.Answer)) return Results.BadRequest("answer is required");
@@ -62,7 +62,7 @@ internal static class RunControlEndpoints
             checkpoint.DialogueJobId,
             new DialogAnswer(
                 checkpoint.QuestionId, body.Answer.Trim(), body.Comment,
-                DateTimeOffset.UtcNow, "dashboard-operator"),
+                DateTimeOffset.UtcNow, Services.Config.ConfigStudioWriteGuard.Attribution(ctx).Actor), // c7c2c: the caller
             cancellationToken);
         return Results.Accepted();
     }

@@ -8,7 +8,7 @@ internal sealed class ReadProjectTool : IMcpToolDefinition
         "Reads one project: init state, whether its repositories are bootstrapped, its memories, and the environments "
         + "it deploys to. find kind=project gives the names.",
         "aspect",
-        [McpToolParameters.Aspect("What to read of the project."), McpToolParameters.Project],
+        [McpToolParameters.Aspect, McpToolParameters.Project],
         [
             McpBinding.Get("init", "/api/projects/{name}/init", McpArgument.Path("project", "name")),
             McpBinding.Get("bootstrap", "/api/projects/{name}/bootstrap", McpArgument.Path("project", "name")),

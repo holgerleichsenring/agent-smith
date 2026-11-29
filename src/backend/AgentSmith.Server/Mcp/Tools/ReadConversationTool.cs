@@ -5,11 +5,11 @@ internal sealed class ReadConversationTool : IMcpToolDefinition
 {
     public McpTool Tool { get; } = new(
         "read_conversation",
-        "Reads an open Work it out conversation of yours, a series chat included: the conversation view, the series it "
-        + "leads, and the tickets and runs it filed. find kind=conversation and read_ticket design_dialog give the ids.",
+        "Reads an open Work it out conversation of yours, a series chat included: its view, the series it leads and the "
+        + "work it filed. find kind=conversation and read_ticket design_dialog give the ids.",
         "aspect",
         [
-            McpToolParameters.Aspect("What to read of the conversation."),
+            McpToolParameters.Aspect,
             new("dialog_id", McpParameterType.String, "Dialog id of the open conversation."),
         ],
         [

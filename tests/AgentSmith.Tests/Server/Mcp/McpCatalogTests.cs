@@ -18,11 +18,14 @@ public sealed partial class McpCatalogTests
     private static readonly McpToolCatalog Catalog = OperatorCatalog.Composed();
 
     [Fact]
-    public void McpCatalog_TheOperatorEndpoint_OffersTheSevenReadTools()
+    public void McpCatalog_TheOperatorEndpoint_OffersTheSevenReadToolsAndTheEightActs()
     {
         Catalog.Tools.Select(t => t.Name).Should().Equal(
-            "needs_me", "find", "read_project", "read_series", "read_ticket", "read_run", "read_conversation");
-        Catalog.Tools.Should().OnlyContain(t => t.Effect == McpToolEffect.Read);
+            "needs_me", "find", "read_project", "read_series", "read_ticket", "read_run", "read_conversation",
+            "send_message", "answer", "work_it_out", "control_run", "control_series", "merge", "control_ticket", "control_project");
+        Catalog.Tools.Take(7).Should().OnlyContain(t => t.Effect == McpToolEffect.Read);
+        Catalog.Tools.Skip(7).Should().OnlyContain(t => t.Effect == McpToolEffect.Act, "2026-11-29-c7c2c: the acts");
+        Catalog.Tools.Take(7).SelectMany(t => t.Bindings).Should().OnlyContain(b => b.Method == "GET", "a read tool calls read routes");
     }
 
     [Fact]

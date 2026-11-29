@@ -10,7 +10,7 @@ internal static class McpOffsetPaging
 
     internal static IReadOnlyList<McpParameter> Parameters { get; } =
     [
-        new(Offset, McpParameterType.Integer, "Index of the first row of the page; next_offset gives the next one."),
+        new(Offset, McpParameterType.Integer, "First row; next_offset gives the next page."),
         new(PageSize, McpParameterType.Integer, "Rows per page.", DefaultPageSize),
     ];
 }

@@ -17,6 +17,8 @@ internal sealed record McpArgument(string? Name, McpArgumentSource Source, strin
 
     public static McpArgument Body(string name, string? key = null) => new(name, McpArgumentSource.Body, key ?? name);
 
+    public static McpArgument WholeBody(string name) => new(name, McpArgumentSource.WholeBody, name);
+
     public static McpArgument Fixed(McpArgumentSource source, string key, string value) => new(null, source, key, value);
 
     public static McpArgument Flag(string name, string key, string value) => new(name, McpArgumentSource.Query, key, value);

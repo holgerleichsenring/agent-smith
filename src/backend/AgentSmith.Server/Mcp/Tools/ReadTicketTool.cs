@@ -7,12 +7,11 @@ internal sealed class ReadTicketTool : IMcpToolDefinition
 
     public McpTool Tool { get; } = new(
         "read_ticket",
-        "Reads one ticket as its page shows it: overview, text, series, required tickets, reviews, defaults, "
-        + "conversation, what approving would do, and its Work it out conversation. find kind=ticket and needs_me give "
-        + "the project and ticket ids.",
+        "Reads one ticket as its page shows it, one panel per aspect; design_dialog is its Work it out conversation. "
+        + "find kind=ticket and needs_me give the ids.",
         "aspect",
         [
-            McpToolParameters.Aspect("What to read of the ticket."),
+            McpToolParameters.Aspect,
             McpToolParameters.Project,
             McpToolParameters.TicketId,
             new("fresh", McpParameterType.Boolean, "text: read the tracker now rather than the stored copy."),

@@ -14,6 +14,13 @@ internal sealed record McpBinding(
     public static McpBinding GetPaged(string? value, string template, params McpArgument[] arguments) =>
         new(value, HttpMethods.Get, template, arguments, McpPaging.Offset);
 
+    /// <summary>2026-11-29-c7c2c: an act route's binding.</summary>
+    public static McpBinding Post(string? value, string template, params McpArgument[] arguments) =>
+        new(value, HttpMethods.Post, template, arguments);
+
+    public static McpBinding Delete(string? value, string template, params McpArgument[] arguments) =>
+        new(value, HttpMethods.Delete, template, arguments);
+
     /// <summary>The argument names a caller may pass to this binding.</summary>
     public IReadOnlyList<string> Takes =>
     [

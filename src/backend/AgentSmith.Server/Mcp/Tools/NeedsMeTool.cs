@@ -12,7 +12,7 @@ internal sealed class NeedsMeTool : IMcpToolDefinition
             McpToolParameters.Project,
             new("cursor", McpParameterType.String, "next_cursor of the previous page."),
             McpToolParameters.Limit,
-            new("include_admin_holds", McpParameterType.Boolean, "Add the admin holds, as an admin's Your move reads them."),
+            new("include_admin_holds", McpParameterType.Boolean, "Add the admin holds too."),
         ],
         [
             McpBinding.Get(null, "/api/tickets",
