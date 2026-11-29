@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.236.0](https://github.com/holgerleichsenring/agent-smith/compare/v0.235.1...v0.236.0) (2026-11-29)
+
+
+### Features
+
+* **admin:** admin read routes under /api/admin, masked, paged, transcript reads audited (2026-11-29-c7c2d) ([bd4608f](https://github.com/holgerleichsenring/agent-smith/commit/bd4608feae7c664aa2e2966096503b9280fa6d35))
+* **admin:** an admin repairs queue entries, series, transcripts and config as confirmed runs (2026-11-29-c7c2f) ([66063f1](https://github.com/holgerleichsenring/agent-smith/commit/66063f1d3982a874f3b87a1cce453c646c764765))
+* **auth:** personal access tokens authenticate as their owner, narrowed to their scope (2026-11-29-6a82) ([7cc094d](https://github.com/holgerleichsenring/agent-smith/commit/7cc094d50e3e0c532ca42319707a71795f381ba2))
+* **mcp:** an admin's agent diagnoses the installation over /api/mcp/admin (2026-11-29-c7c2e) ([1b538e5](https://github.com/holgerleichsenring/agent-smith/commit/1b538e5c714911ec683aafb52e3b2c2b041105af))
+* **mcp:** an agent messages, answers, opens Work it out, controls runs, series, tickets and projects, and merges over /api/mcp (2026-11-29-c7c2c) ([68cf813](https://github.com/holgerleichsenring/agent-smith/commit/68cf81343db4256e52fdee314905060816221c9e))
+* **mcp:** an agent reads Needs-you, projects, series, tickets, runs and conversations over /api/mcp (2026-11-29-c7c2b) ([a8a102e](https://github.com/holgerleichsenring/agent-smith/commit/a8a102e361fec2642cebfe9030b684a44877079f))
+* **mcp:** every MCP tool and binding carries a published hash, pinned in mcp-tool-pins.tsv and served by a manifest route (2026-11-29-c7c2g) ([2020693](https://github.com/holgerleichsenring/agent-smith/commit/2020693d2ed4fd987b3ee3f02fd962056f25b32b))
+* **mcp:** operator and admin MCP servers with personal access tokens ([ca5e1fa](https://github.com/holgerleichsenring/agent-smith/commit/ca5e1fa3710bfc3ec139f0240883ca91f56999bb))
+* **mcp:** the codeably-operator client skill, served from the resolved catalog (2026-11-29-2615) ([02d10c8](https://github.com/holgerleichsenring/agent-smith/commit/02d10c86ab954eb8c47572c30ba75269790288f2))
+* **runs:** run documents over GET /api/runs/{runId}/documents/{name} (2026-11-29-c7c2a) ([e2394d4](https://github.com/holgerleichsenring/agent-smith/commit/e2394d4d39ea2273eef7ef5d0f85aa1b843b70d7))
+
+
+### Bug Fixes
+
+* **mcp:** the live pull-request tool names read_run as the project's source ([21b308a](https://github.com/holgerleichsenring/agent-smith/commit/21b308a9531aaee6b8d2fdb32a050dd281f132bd))
+
 ## [0.235.1](https://github.com/holgerleichsenring/agent-smith/compare/v0.235.0...v0.235.1) (2026-11-28)
 
 
