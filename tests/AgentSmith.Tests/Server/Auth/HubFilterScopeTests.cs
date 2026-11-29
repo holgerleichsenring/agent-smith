@@ -79,7 +79,7 @@ public sealed class HubFilterScopeTests : IDisposable
     {
         await _store.SeedAsync(db => ProjectScopeRows.RunAsync(db, "r-gone", "gone"));
 
-        (await InvokeAsync(Caller("alpha-team"), nameof(JobsHub.GetResultMarkdown), ["r-gone"]))
+        (await InvokeAsync(Caller("alpha-team"), nameof(JobsHub.GetTrail), ["r-gone"]))
             .Should().Contain(UnknownRun, "a binding to a project the configuration no longer names reaches nothing");
     }
 

@@ -92,7 +92,6 @@ integrations:
 state:
   active: {}
   planned:
-    2026-11-29-c7c2a: "RUN REPORT ROUTES (run documents, JobsHub, dashboard markdown hooks). result, plan, spec and analysis markdown over GET /api/runs/{runId}/documents/{name}; the four hub-only reads go. -> .agentsmith/specs/planned/2026-11-29-c7c2a-run-report-routes.yaml"
     2026-11-29-c7c2b: "MCP OPERATOR READ (Server/Mcp, ModelContextProtocol.AspNetCore 1.1.0, ProjectAccess). Stateless /api/mcp with the OIDC bearer or a PAT; seven read tools whose aspect enums bind one dashboard route each, invoked through the route; compact paged results; coverage and size tests; supersedes p0166a-c. requires c7c2a, 6a82. -> .agentsmith/specs/planned/2026-11-29-c7c2b-mcp-operator-read.yaml"
     2026-11-29-c7c2c: "MCP OPERATOR ACTS (Server/Mcp catalog, answer attribution). Eight act tools — send_message, answer, work_it_out, control_run, control_series, merge, control_ticket, control_project — each action bound to its dashboard route. requires c7c2b. -> .agentsmith/specs/planned/2026-11-29-c7c2c-mcp-operator-acts.yaml"
     2026-11-29-c7c2d: "ADMIN READ ROUTES (/api/admin, admin assistant readers, ICapacityQueue, PrHostReaders). Raw runs, calls, events, health, leases, capacity queue, raw series record, any transcript (each read audited and shown to the owner), live PR state; admin.assistant. -> .agentsmith/specs/planned/2026-11-29-c7c2d-admin-read-routes.yaml"

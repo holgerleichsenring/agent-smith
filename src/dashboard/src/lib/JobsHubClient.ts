@@ -289,46 +289,6 @@ export class JobsHubClient {
     return this.connection!.invoke<RunEvent[]>("GetTrail", runId);
   }
 
-  /**
-   * p0169j-c: fetches the rendered result.md from the server artifact store
-   * cache (24h TTL). Returns null when the run is unknown, the cache has
-   * expired, or WriteRunResult hasn't fired yet for an in-flight run.
-   */
-  async getResultMarkdown(runId: string): Promise<string | null> {
-    await this.ensureStarted();
-    return this.connection!.invoke<string | null>("GetResultMarkdown", runId);
-  }
-
-  /**
-   * p0235: fetches the run's plan.md from the artifact-store cache (24h TTL).
-   * For coding presets this is the agent's own plan. Null when the run is
-   * unknown, the cache has expired, or no plan was written.
-   */
-  async getPlanMarkdown(runId: string): Promise<string | null> {
-    await this.ensureStarted();
-    return this.connection!.invoke<string | null>("GetPlanMarkdown", runId);
-  }
-
-  /**
-   * p0390: fetches the run's work spec — the current revision plus its revision
-   * list. The content of record is spec.yaml on the ticket branch; this is the
-   * run detail's cached copy. Null when the run derived no spec.
-   */
-  async getSpecMarkdown(runId: string): Promise<string | null> {
-    await this.ensureStarted();
-    return this.connection!.invoke<string | null>("GetSpecMarkdown", runId);
-  }
-
-  /**
-   * p0243: fetches the run's analyze.md from the artifact-store cache (24h TTL)
-   * — the analyzer's ProjectMap rendered as markdown. Null when the run is
-   * unknown, the cache has expired, or no analysis was cached.
-   */
-  async getAnalyzeMarkdown(runId: string): Promise<string | null> {
-    await this.ensureStarted();
-    return this.connection!.invoke<string | null>("GetAnalyzeMarkdown", runId);
-  }
-
   async stop(): Promise<void> {
     this.groups.reset();
     this.rejoiners.clear();

@@ -53,3 +53,11 @@ decisions:
     chose: "The run documents move to one HTTP route and the four hub methods go"
     over: "Adding the route beside the hub methods"
     reason: "decider: claude — two reads of one document would be a second path; the dashboard reads it through the route the MCP tool calls."
+  - category: Implementation
+    chose: "One RunDocumentReader picks the reader by name; the endpoint answers text/markdown or an empty 404 for no document and for a name that is none of the four"
+    over: "Four routes, one per document; a 400 for an unknown name"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — the spec names one route with a name segment and a 404 for an unknown name; the readers are unchanged, so content and cache lifetime stay as before."
+  - category: Implementation
+    chose: "The dashboard reads through fetchRunDocument (apiFetch) behind one useRunDocument hook; the four markdown hooks keep their names and result shape and name their document"
+    over: "Four copies of the fetch effect"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — the components and their tests keep importing the same hooks, so the run page renders as before; a 404 answers null exactly where the hub answered null, any other failure surfaces as the hook's error as a hub failure did."

@@ -75,6 +75,7 @@ GET	/api/runs/{runId}/compute	runs.read	run
 GET	/api/runs/{runId}/decisions	runs.read	run
 GET	/api/runs/{runId}/deployment	runs.read	run
 GET	/api/runs/{runId}/dialog-activity	runs.read	run
+GET	/api/runs/{runId}/documents/{name}	runs.read	run
 GET	/api/runs/{runId}/measurement	runs.read	run
 GET	/api/runs/{runId}/passes	runs.read	run
 GET	/api/runs/{runId}/prompts/digest	runs.read	run
