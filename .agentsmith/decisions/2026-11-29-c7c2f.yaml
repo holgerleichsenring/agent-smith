@@ -37,3 +37,47 @@ decisions:
     chose: "One admin tool, repair, with an action enum bound per action; cancel stays the operator server's control_run"
     over: "A tool per repair kind; a cancel_run tool on the admin server"
     reason: "decider: operator (the tool cut), claude (cancel) — an admin adds both servers, and one cancel tool over the one cancel route is one path."
+  - category: Implementation
+    chose: "A refused repair (no such target, the run still queues, the series is running, mid-turn) answers 422 with the reason; a preview and a stale digest answer 409 with the preview and its digest"
+    over: "409 for every answer that did not act"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — a 409 carries a digest to confirm; a refusal has none, and a client that retries every 409 with its digest would loop on one."
+  - category: Implementation
+    chose: "The digest is the first 16 hex characters of SHA-256 over kind, target and the plan's compact state lines; a transcript entry is in the state by role, length and an 8-character fingerprint of its text"
+    over: "A digest over the whole stored record; the entries' text in the state"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — the state lines are also the run's record of what it acted on, so they stay short and carry no transcript text; a staleness token needs no secret strength."
+  - category: Implementation
+    chose: "The config-change route reads each item's current state (the digest's input) and hands the config run the items with that state as Before, so the run's own per-item check refuses an item changed after the confirmation"
+    over: "Recomputing the config digest inside the config run"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — the config run already refuses an item whose Before no longer holds; a second check in it would change the assistant's Apply path, which the spec keeps."
+  - category: Implementation
+    chose: "The repair tool's changes argument is the JSON schema System.Text.Json exports from ConfigChangeItem; entries is an integer array. McpParameter gains an optional raw Schema for both"
+    over: "A hand-written schema; a comma-separated string"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — the spec names the record's schema; exporting it keeps one copy. Scalar parameters are unchanged."
+  - category: Implementation
+    chose: "The conversation transcript edit holds SpecDialogTurnGate (TryEnter), the gate the resume route takes, and re-reads the row under it; the read reports mid-turn when anything holds the gate (IsHeld)"
+    over: "Checking SpecDialogSession.RunningRunId"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — the spec says refused as the resume route refuses; RunningRunId is never cleared, so it cannot say a turn is running."
+  - category: Implementation
+    chose: "The pump keeps composing its own CapacityQueueDrop; the repair resolves the same class through ICapacityQueueDrop, registered beside the repair services"
+    over: "Rewiring the pump onto the registered drop"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — one class, one drop order; the pump's composition is unchanged, so its behaviour is too."
+  - category: Implementation
+    chose: "Cancel attribution through an optional HttpContext on RunControlEndpoints.CancelAsync, passed on to QueuedRunCancel; the series master's cancel (SeriesRunCancel) passes none and records no person"
+    over: "Attributing the series' cancels to its principal"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — the spec names the two cancel paths; the master's cancel is the series acting, and naming its principal as the canceller would claim an act they did not take."
+  - category: Implementation
+    chose: "The config-change route reads each item through ConfigChangeItemReader, moved out of AdminConfigDraftTools, so an item the assistant could not draft (another operation, an upsert without a document, a stored value set rather than deleted) is refused with 400 before any digest"
+    over: "Reading only Before for whatever the caller posted"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29, from the review — the config applier upserts any operation that is not delete, so the route must take the draft's rules; one reader keeps them in one place and the draft tool behaves as before."
+  - category: Implementation
+    chose: "The repair contracts (ICapacityQueueDrop, IConversationTranscripts) are registered with the admin services, as the admin assistant's database readers beside them are"
+    over: "Registering them in RelationalPersistenceExtensions"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29, from the review — the server always runs over a database and the admin readers already need it there; the relational file is at its length ceiling."
+  - category: Scope
+    chose: "Accepted narrow races: a series that ends between the repair's re-read and SeriesStop is marked stopped (stop_series's behaviour, kept unchanged); a beat starting between the thread clean's beat check and its write; transcript writers that do not take the turn gate (run divert, digest writer)"
+    over: "A concurrency token on SpecDialogSession; a state guard inside SeriesStop"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29, from the review — each window is a single read-to-write gap the digest already narrows; closing them changes the master's stop path and the conversation writers, which the spec keeps."
+  - category: Scope
+    chose: "A config change through the route keeps the config applier's attribution text ('{person} via admin assistant (run …)') and cancelledBy rides the REST run snapshot only"
+    over: "Changing the applier's text; adding cancelledBy to the live hub fold"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — the route starts the assistant's own config run (decision above); the run page reads the snapshot again on the run's end."

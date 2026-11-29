@@ -35,9 +35,11 @@ internal sealed class McpToolSchema
 
     private static JsonObject PropertyOf(McpParameter parameter, IReadOnlyList<string>? values)
     {
-        var property = new JsonObject { ["type"] = parameter.Type.ToString().ToLowerInvariant() };
+        var property = parameter.Schema is { } schema
+            ? JsonNode.Parse(schema)!.AsObject()
+            : new JsonObject { ["type"] = parameter.Type.ToString().ToLowerInvariant() };
         if (parameter.Description.Length > 0) property["description"] = parameter.Description; // c7c2c: a selector has none
-        if (parameter.Type == McpParameterType.Array) property["items"] = new JsonObject { ["type"] = "object" };
+        if (parameter.Schema is null && parameter.Type == McpParameterType.Array) property["items"] = new JsonObject { ["type"] = "object" };
         if (values is not null) property["enum"] = new JsonArray([.. values.Select(v => (JsonNode)v)]);
         if (parameter.Default is { } fallback) property["default"] = fallback;
         return property;

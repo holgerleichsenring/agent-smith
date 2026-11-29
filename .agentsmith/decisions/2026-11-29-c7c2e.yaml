@@ -13,3 +13,15 @@ decisions:
   - category: Security
     chose: "read_transcript's description says each read is recorded and shown to the conversation's owner"
     reason: "decider: operator (admin transcript reads are audited, c7c2d) — the agent learns the read leaves a trace before it calls."
+  - category: Implementation
+    chose: "The admin catalog is registered under McpCatalogKey.Admin and /api/mcp/admin carries that key as endpoint metadata, so c7c2b's McpSessionSetup (the ConfigureSessionOptions hook) picks it per request unchanged"
+    over: "A path switch in ConfigureSessionOptions; a second AddMcpServer"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — c7c2b laid the key as the extension point for this endpoint; the admin wiring lives in McpAdminHostExtensions and the tools under Mcp/Tools/Admin, so the shared host file gains two calls."
+  - category: Security
+    chose: "A 401 on /api/mcp/admin names the same protected-resource document as /api/mcp (resource {dashboard_url}/api/mcp), documented and tested"
+    over: "A second protected-resource document for the admin endpoint"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29, from the review — the server validates one audience, so a second resource would name nothing the server checks; a client that wants the exact endpoint as resource uses a personal access token, which the docs say."
+  - category: Implementation
+    chose: "No admin binding is paged by offset; the routes' own limit, before_id, after_id and after_seq page them"
+    over: "Offset paging on the one-array answers (runs, active_runs, settings_types)"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — raw records are this endpoint's; the admin routes page themselves under dialogue.admin_read_limit and the rest answer small documents."

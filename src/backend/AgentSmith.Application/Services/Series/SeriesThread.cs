@@ -39,6 +39,13 @@ public static class SeriesThread
         JsonSerializer.Serialize<IReadOnlyList<Turn>>(
             [new Turn("user", NotesHead), new Turn("assistant", notes), .. Turns(json).Skip(pairs * 2)]);
 
+    /// <summary>2026-11-29-c7c2f: the thread's entries in order, as a repair previews them.</summary>
+    public static IReadOnlyList<(string Role, string Text)> Entries(string json) => [.. Turns(json).Select(t => (t.Role, t.Text))];
+
+    /// <summary>2026-11-29-c7c2f: the thread without the entries at these positions.</summary>
+    public static string Without(string json, IReadOnlyCollection<int> entries) =>
+        JsonSerializer.Serialize<IReadOnlyList<Turn>>([.. Turns(json).Where((_, i) => !entries.Contains(i))]);
+
     private static IReadOnlyList<ChatMessage> Messages(IReadOnlyList<Turn> turns) =>
         [.. turns.Select(t => new ChatMessage(t.Role == "assistant" ? ChatRole.Assistant : ChatRole.User, t.Text))];
 

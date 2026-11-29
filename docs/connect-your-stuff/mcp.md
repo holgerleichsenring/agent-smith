@@ -62,10 +62,62 @@ Results are the route's JSON, minified, with null and empty members left out. Li
 and `page_size` (25 unless you ask for another), with `total` and `next_offset`. Every row the route answered
 can be reached by paging.
 
+## The admin server
+
+An admin adds a second server at `/api/mcp/admin` to diagnose the installation without a database
+connection:
+
+```bash
+claude mcp add --transport http codeably-admin https://<server>/api/mcp/admin \
+  --header 'Authorization: Bearer codeably_pat_…'
+```
+
+The endpoint needs `admin.assistant`, which of the built-in roles only admin holds, so an operator's agent
+never lists an admin tool. A personal access token reaches it only with the `admin` scope. The admin tools
+read raw records, masked where they come from `/api/admin`; the shaped views (tickets, a ticket's reviews,
+prompts) stay on `/api/mcp`, so an admin adds both servers.
+
+A `401` from `/api/mcp/admin` names the same protected-resource document as `/api/mcp`, whose resource is
+`{dialogue.dashboard_url}/api/mcp`. A client that accepts the endpoint under that resource signs in over MCP
+OAuth; one that wants the exact endpoint uses a personal access token.
+
+| Tool | Reads |
+|---|---|
+| `inspect_run` | A run's raw records by `aspect`: `raw` (the stored run, steps, decisions), `calls` (model calls with their prompt ids, which `read_run prompt` opens), `events`. |
+| `read_state` | The installation by `aspect`: `runs`, `active_runs`, `capacity_queue`, `health` (of the replica that answers), `admin_holds`, `config`, `settings_types`, `settings`, `secret_names`. |
+| `read_series_record` | A series run's stored record whole. |
+| `read_transcript` | Any Work it out conversation's transcript. Each read is recorded and shown to the conversation's owner. |
+| `read_live_pull_request` | A pull request's state and CI from its host now, with the installation's credentials (needs `diagnostics.probe` as well). |
+| `repair` | Changes the installation by `action`: `queue_drop`, `queue_requeue`, `series_stop`, `series_delete`, `transcript_clean`, `change_config`. Needs `admin.repair`. |
+
+### Repairs
+
+Every repair is a run of the `repair` preset on the installation, and the run is the record: who asked,
+which repair on what, why, the state it acted on and how it ended. `inspect_run raw` reads it, and the
+installation's runs list it. A configuration change is a run of the `config` preset, the one the admin
+assistant's Apply starts.
+
+A repair confirms in two calls. The first answers `409` with the preview (what would change) and a digest of
+the state it read. The same call with `digest` set starts the run, which reads the state again and acts
+only when the digest still matches; otherwise it acts on nothing and answers the new preview.
+
+- `queue_drop` drops a capacity-queue entry whose reserved run is missing, finished or cancelled, or which
+  has no stored start context, through the queue pump's own drop. An entry whose run still queues is
+  ended with `control_run cancel` on `/api/mcp`.
+- `queue_requeue` moves an entry behind every other entry and keeps its reserved run.
+- `series_stop` stops a series as its master's `stop_series` does. `series_delete` deletes a stopped or
+  finished series' record. Its tickets keep their runs.
+- `transcript_clean` removes the numbered entries from a series master's thread (`series_id`) or a
+  conversation (`session_id`). It is refused while the conversation is mid-turn or the master is in a beat.
+- `change_config` takes the changes the admin assistant drafts (`operation`, `kind`, `id`, `document`).
+  It needs `config.write` too, and `secrets.write` for a change that touches a secret.
+
+A cancel records who asked for it beside the reason code, and the run page shows it.
+
 ## How it runs
 
 The endpoint is stateless Streamable HTTP. Any server replica answers any call, and no session is kept, so
 there is no server-sent progress: read again to see what changed. The server offers tools only, no MCP
 resources or prompts.
 
-Without an authority configured, `/api/mcp`, like every route, answers anyone who can reach the server.
+Without an authority configured, `/api/mcp` and `/api/mcp/admin`, like every route, answer anyone who can reach the server.

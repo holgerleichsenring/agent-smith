@@ -136,6 +136,8 @@ GET	/api/tickets/{project}/{ticketId}/text	runs.read	route:project
 GET	/health	anonymous	-
 GET	/health/live	anonymous	-
 GET	/health/ready	anonymous	-
+POST	/api/admin/config-changes	admin.repair,config.write	-
+POST	/api/admin/repairs/{kind}	admin.repair	-
 POST	/api/archive/import	archive.import	-
 POST	/api/config/agents	config.write	-
 POST	/api/config/changes/{id}/revert	config.write,secrets.write	-
@@ -159,6 +161,7 @@ POST	/api/config/trackers/validate	config.write	-
 POST	/api/diagnostics/connections/{name}/probe	diagnostics.probe	-
 POST	/api/identity/tokens	identity.read	-
 POST	/api/mcp/	identity.read	-
+POST	/api/mcp/admin/	admin.assistant	-
 POST	/api/pocs/targets/{name}/install	pocs.admin	-
 POST	/api/pocs/uploads	pocs.write	-
 POST	/api/pocs/uploads/{uploadId}/import	pocs.write	-

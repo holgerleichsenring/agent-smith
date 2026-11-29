@@ -38,6 +38,9 @@ public sealed class Run : EntityBase, IProjectOwned
     public long TokensOut { get; set; }
     public bool CancelRequested { get; set; }
     public string? CancelReason { get; set; }
+    // 2026-11-29-c7c2f: who cancelled — the caller's actor (a personal token's label included), beside the unchanged
+    // reason code. Null on older rows and on cancels no person asked for.
+    public string? CancelledBy { get; set; }
     // p0330: the spawner's container/pod handle for a SPAWNED orchestrator run
     // (from RunStartedEvent.JobId). The cancel enforcer force-kills by this id.
     // Null for in-process runs.

@@ -82,6 +82,7 @@ public sealed class ScanFailurePersistGuardTests
     [InlineData(PipelinePresets.AdminTurnName, false)] // 2026-11-17-f3a8a
     [InlineData(PipelinePresets.ConfigName, false)] // 2026-11-17-f3a8c
     [InlineData(PipelinePresets.SecretName, false)] // 2026-11-17-f3a8d
+    [InlineData(PipelinePresets.RepairName, false)] // 2026-11-29-c7c2f
     [InlineData(PipelinePresets.DeployName, false)] // 2026-11-18-3863c: a deploy writes a manifest branch, never WIP
     [InlineData(PipelinePresets.PocDeployName, false)] // 2026-11-23-933db: the intake checks an archive and commits nothing
     [InlineData(PipelinePresets.PocVariablesName, false)] // 2026-11-23-933dg: it writes variables, no code
@@ -107,7 +108,7 @@ public sealed class ScanFailurePersistGuardTests
     private static readonly string[] PocActPresets = [PipelinePresets.PocStopName, PipelinePresets.PocStartName, PipelinePresets.PocRollbackName, PipelinePresets.PocApplyName, PipelinePresets.PocDeleteName, PipelinePresets.PocExtendName];
 
     // 2026-11-17-f3a8a: the runs on the installation, none of which commits work.
-    private static readonly string[] InstallationPresets = [PipelinePresets.AdminTurnName, PipelinePresets.ConfigName, PipelinePresets.SecretName, PipelinePresets.PocTargetInstallName, PipelinePresets.PocUploadPurgeName]; // 933dd, c81ee: the install commits its pipeline itself
+    private static readonly string[] InstallationPresets = [PipelinePresets.AdminTurnName, PipelinePresets.ConfigName, PipelinePresets.SecretName, PipelinePresets.RepairName, PipelinePresets.PocTargetInstallName, PipelinePresets.PocUploadPurgeName]; // 933dd, c81ee, c7c2f: the install commits its pipeline itself
 
     // The webhook path: a PR push routes to the resolver's default pipeline, which must never persist.
     [Fact]

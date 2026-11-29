@@ -7,4 +7,5 @@ namespace AgentSmith.Server.Mcp;
 internal sealed record McpCatalogKey(string Name)
 {
     internal const string Operator = "operator";
+    internal const string Admin = "admin"; // 2026-11-29-c7c2e
 }

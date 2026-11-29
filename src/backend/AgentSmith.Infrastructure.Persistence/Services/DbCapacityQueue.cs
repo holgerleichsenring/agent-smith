@@ -38,6 +38,12 @@ public sealed class DbCapacityQueue(IServiceScopeFactory scopeFactory) : ICapaci
     public Task<IReadOnlyList<CapacityQueueEntry>> ListAsync(CancellationToken ct)
         => InScope(r => r.ListAsync(ct)); // 2026-11-29-c7c2d
 
+    public async Task RequeueAsync(string project, string ticketId, CancellationToken ct)
+    {
+        using var scope = scopeFactory.CreateScope(); // 2026-11-29-c7c2f
+        await new QueuedTicketRequeue(scope.ServiceProvider.GetRequiredService<IUnitOfWork>()).RequeueAsync(project, ticketId, ct);
+    }
+
     // 2026-11-26-a12ec: the entry and its queued run row say why it waits now.
     public async Task ReasonAsync(string project, string ticketId, string reason, CancellationToken ct)
     {

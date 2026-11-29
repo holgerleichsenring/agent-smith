@@ -43,6 +43,8 @@ internal sealed class InMemorySeriesRunStore : ISeriesRunStore
     public Task<SeriesRunRecord?> ForTicketAsync(string project, string ticketId, CancellationToken cancellationToken) =>
         Task.FromResult(Records.Values.LastOrDefault(r => r.Project == project && r.Tickets.Any(t => t.TicketId == ticketId)));
 
+    public Task<bool> DeleteAsync(string id, CancellationToken cancellationToken) => Task.FromResult(Records.Remove(id));
+
     public Task<SeriesRunRecord?> UpdateAsync(string id, Func<SeriesRunRecord, SeriesRunRecord> change, CancellationToken cancellationToken)
     {
         if (!Records.TryGetValue(id, out var record)) return Task.FromResult<SeriesRunRecord?>(null);

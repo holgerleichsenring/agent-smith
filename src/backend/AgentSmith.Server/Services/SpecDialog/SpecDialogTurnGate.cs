@@ -45,6 +45,9 @@ public sealed class SpecDialogTurnGate(TimeProvider time)
 
     public void Exit(string sessionId) => _running.TryRemove(sessionId, out _);
 
+    /// <summary>2026-11-29-c7c2f: whether anything — a turn, a resume, a repair — holds the session's gate on this process.</summary>
+    public bool IsHeld(string sessionId) => _running.ContainsKey(sessionId);
+
     /// <summary>
     /// The session's turn begins computing now. The returned turn is what the steps are
     /// numbered and kept on; a fresh one each time, so every turn's first step is 1 and its

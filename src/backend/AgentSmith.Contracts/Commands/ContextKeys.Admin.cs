@@ -17,4 +17,10 @@ public static partial class ContextKeys
 
     /// <summary>2026-11-17-f3a8d: a secret run's report slot.</summary>
     public const string SecretWriteReport = "SecretWriteReport";
+
+    /// <summary>2026-11-29-c7c2f: a repair run's request — kind, target, reason, person and the confirmed digest.</summary>
+    public const string RepairRequest = "RepairRequest";
+
+    /// <summary>2026-11-29-c7c2f: a repair run's report slot.</summary>
+    public const string RepairReport = "RepairReport";
 }

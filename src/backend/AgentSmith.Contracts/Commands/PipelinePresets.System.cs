@@ -28,7 +28,7 @@ public static partial class PipelinePresets
         [PocDeleteName] = PipelineOrigin.Work, [PocExtendName] = PipelineOrigin.Work,
         [CloseName] = PipelineOrigin.Work, [ReopenName] = PipelineOrigin.Work, [AmendName] = PipelineOrigin.Work,
         [CommentName] = PipelineOrigin.Work,
-        [AdminTurnName] = PipelineOrigin.Work, [ConfigName] = PipelineOrigin.Work, [SecretName] = PipelineOrigin.Work,
+        [AdminTurnName] = PipelineOrigin.Work, [ConfigName] = PipelineOrigin.Work, [SecretName] = PipelineOrigin.Work, [RepairName] = PipelineOrigin.Work,
         [PocTargetInstallName] = PipelineOrigin.Work,
 
         [SeriesRunName] = PipelineOrigin.System, [SeriesVerifyName] = PipelineOrigin.System,

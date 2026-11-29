@@ -93,13 +93,14 @@ public sealed class RunRepository(IUnitOfWork unitOfWork)
     // never re-extends. Returns true when a live (non-terminal) row carries the
     // flag afterwards.
     public async Task<bool> MarkCancelRequestedAsync(
-        string runId, string reason, DateTimeOffset killDeadline, CancellationToken ct)
+        string runId, string reason, DateTimeOffset killDeadline, CancellationToken ct, string? cancelledBy = null)
     {
         var updated = await unitOfWork.Set<Run>()
             .Where(r => r.Id == runId && r.FinishedAt == null && !r.CancelRequested)
             .ExecuteUpdateAsync(s => s
                 .SetProperty(r => r.CancelRequested, true)
                 .SetProperty(r => r.CancelReason, reason)
+                .SetProperty(r => r.CancelledBy, cancelledBy)
                 .SetProperty(r => r.CancelDeadlineAt, killDeadline), ct);
         if (updated > 0) return true;
         // Already flagged (repeat click) still counts as a live cancel target.
