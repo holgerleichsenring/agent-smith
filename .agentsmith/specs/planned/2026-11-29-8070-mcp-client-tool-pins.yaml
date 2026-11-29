@@ -11,8 +11,10 @@ supersedes: [p0306]
 facts:
   - claim: "p0306 asked that every consumed MCP tool's (name, description, schema) be pinned at approval and a runtime mismatch disable the tool with a risk event, as the defence against tool poisoning (CVE-2025-54136 class)."
     evidence: ".agentsmith/specs/done/p0306-mcp-governance.yaml:1-30"
-  - claim: "p0342 lists an external server's tools through McpToolProvider and limits them by a per-server tool allow-list, with no hash of what a tool says."
-    evidence: "observed: p0342-mcp-tool-integration.yaml steps 29-49 list tools through McpToolProvider with per-server allow-lists and no hash, 2026-11-29"
+  - claim: "p0342 PLANS an MCP client (McpToolProvider) that lists an external server's tools with a per-server allow-list and no hash; it is unbuilt — no McpToolProvider and no client package exist, and the mcp-servers entity carries no tool list."
+    evidence: "src/backend/AgentSmith.Contracts/Models/ConfigStudio/McpServerEntity.cs; observed: p0342 is still in specs/planned and no McpToolProvider or MCP client package exists in src/, 2026-11-29"
+  - claim: "This spec is built together with p0342 (or as a step of it), never before it; a partial client just to hang pins on would be a second MCP client."
+    evidence: "observed: build attempt for this series stopped on the missing client, 2026-11-29"
 
 scope:
   in: >
