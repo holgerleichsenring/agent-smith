@@ -41,11 +41,9 @@ internal sealed class PermissionRequirementHandler(ProjectAccess access)
     /// invocation. 2026-10-15-4a4dd: a list filters its rows by <see cref="CallerProjectScope"/>, so it opens on
     /// the same hold; a route that declares no project source keeps the global check.
     /// </summary>
+    // 2026-11-29-c7c2b: the rule is ProjectAccess.Admits, which the MCP tool list asks too.
     private bool Holds(AuthorizationHandlerContext context, PermissionRequirement requirement) =>
-        access.HoldsEverywhere(context.User, [requirement.Permission])
-        || (Permissions.ProjectScopable.Contains(requirement.Permission)
-            && SourceOf(context) is not null
-            && access.HoldsAnywhere(context.User, requirement.Permission));
+        access.Admits(context.User, [requirement.Permission], namesProject: SourceOf(context) is not null);
 
     private static ProjectFrom? SourceOf(AuthorizationHandlerContext context) =>
         (context.Resource as HttpContext)?.GetEndpoint()?.Metadata.GetMetadata<ProjectFrom>();

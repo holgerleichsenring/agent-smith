@@ -59,6 +59,7 @@ internal static class ServerEndpointExtensions
         app.MapSeriesRunEndpoints(); // 2026-11-23-31dcb: the series list and page
         app.MapAdminHoldEndpoints(); // 2026-11-23-31dci: System → Needs attention
         app.MapAdminReadEndpoints(); // 2026-11-29-c7c2d: the admin's raw and state reads
+        app.MapMcpEndpoints(); // 2026-11-29-c7c2b: an agent reads what the dashboard shows
         app.MapPocEndpoints(); // 2026-11-23-933da: the PoCs list behind the pocs switch
         app.MapTicketApprovalPreviewEndpoints(); // 2026-10-13-9a59l: what approving would do
         app.MapTicketDeriveSpecsEndpoints(); // 2026-10-26-bdd0e: derive a ticket's specs without an attempt

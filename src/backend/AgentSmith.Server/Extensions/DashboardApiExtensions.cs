@@ -55,6 +55,7 @@ internal static class DashboardApiExtensions
         services.AddTicketReaders(); // 2026-10-13-9a59a: GET /api/tickets
         services.AddDeliveryReads(); // 2026-10-25-0099b: GET /api/delivery
         services.AddAdminReads(); // 2026-11-29-c7c2d: GET /api/admin/...
+        services.AddMcpHost(); // 2026-11-29-c7c2b: POST /api/mcp
         services.AddRunRetry(); // 2026-10-13-9a59n: POST /api/runs/{runId}/retry
         services.AddTicketDefaults(); // 2026-10-13-8762p: GET/POST /api/tickets/{project}/{ticketId}/defaults
         services.AddProjectInit(); // p0489: POST /api/projects/{name}/init

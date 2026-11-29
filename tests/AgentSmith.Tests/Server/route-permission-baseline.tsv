@@ -67,6 +67,7 @@ GET	/api/diagnostics/model-quota	diagnostics.read	-
 GET	/api/holds/admin	config.write	-
 GET	/api/identity	identity.read	-
 GET	/api/identity/tokens	identity.read	-
+GET	/api/mcp/oauth-protected-resource	anonymous	-
 GET	/api/openapi.json	anonymous	-
 GET	/api/pocs	pocs.read	-
 GET	/api/pocs/{pocId:long}	pocs.read,runs.read	poc
@@ -157,6 +158,7 @@ POST	/api/config/trackers/check	config.write,diagnostics.probe	-
 POST	/api/config/trackers/validate	config.write	-
 POST	/api/diagnostics/connections/{name}/probe	diagnostics.probe	-
 POST	/api/identity/tokens	identity.read	-
+POST	/api/mcp/	identity.read	-
 POST	/api/pocs/targets/{name}/install	pocs.admin	-
 POST	/api/pocs/uploads	pocs.write	-
 POST	/api/pocs/uploads/{uploadId}/import	pocs.write	-

@@ -28,6 +28,15 @@ internal sealed class ProjectAccess(
                || identity.ProjectPermissions.Values.Any(held => held.Contains(permission, StringComparer.Ordinal));
     }
 
+    /// <summary>
+    /// 2026-11-29-c7c2b: whether a route demanding these permissions opens for this caller — each held globally, or, on a
+    /// route that names where its project comes from, a project-scopable one held in any project (the route's resource
+    /// is then scoped by <see cref="ProjectScopeMiddleware"/>). PermissionRequirementHandler and the MCP tool list ask this.
+    /// </summary>
+    public bool Admits(ClaimsPrincipal user, IReadOnlyList<string> permissions, bool namesProject) =>
+        permissions.All(permission => HoldsEverywhere(user, [permission])
+            || (namesProject && Permissions.ProjectScopable.Contains(permission) && HoldsAnywhere(user, permission)));
+
     /// <summary>Every permission held in this project: globally, or through a binding of a configured project.</summary>
     public bool HoldsIn(ClaimsPrincipal user, IReadOnlyList<string> permissions, string project)
     {

@@ -272,6 +272,8 @@ public sealed class RoutePermissionGuardTests
             "/slack/events", "/slack/interact", "/slack/commands", "/slack/options",
             "/api/teams/messages",
             "/webhook", "/webhook/github", "/webhook/gitlab", "/webhook/jira",
+            // 2026-11-29-c7c2b: where an MCP client signs in, read before it holds a token.
+            "/api/mcp/oauth-protected-resource",
         ]);
         anonymous.Should().OnlyContain(fact => fact.AnonymousReason!.Length > 0);
         anonymous.Should().OnlyContain(fact => fact.Permissions.Count == 0);

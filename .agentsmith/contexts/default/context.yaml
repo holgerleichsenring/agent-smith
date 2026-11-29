@@ -92,7 +92,6 @@ integrations:
 state:
   active: {}
   planned:
-    2026-11-29-c7c2b: "MCP OPERATOR READ (Server/Mcp, ModelContextProtocol.AspNetCore 1.1.0, ProjectAccess). Stateless /api/mcp with the OIDC bearer or a PAT; seven read tools whose aspect enums bind one dashboard route each, invoked through the route; compact paged results; coverage and size tests; supersedes p0166a-c. requires c7c2a, 6a82. -> .agentsmith/specs/planned/2026-11-29-c7c2b-mcp-operator-read.yaml"
     2026-11-29-c7c2c: "MCP OPERATOR ACTS (Server/Mcp catalog, answer attribution). Eight act tools — send_message, answer, work_it_out, control_run, control_series, merge, control_ticket, control_project — each action bound to its dashboard route. requires c7c2b. -> .agentsmith/specs/planned/2026-11-29-c7c2c-mcp-operator-acts.yaml"
     2026-11-29-c7c2e: "MCP ADMIN READ (Server/Mcp admin catalog). /api/mcp/admin gated by admin.assistant; five read tools — inspect_run, read_state, read_series_record, read_transcript, read_live_pull_request — over the c7c2d and existing config, settings, secret-name and holds routes. requires c7c2b, c7c2d. -> .agentsmith/specs/planned/2026-11-29-c7c2e-mcp-admin-read.yaml"
     2026-11-29-c7c2f: "ADMIN REPAIR ACTS (repair preset, /api/admin/repairs, config-changes, admin.repair, SeriesStop, Run.CancelledBy). Queue drop/requeue, series stop/delete, transcript clean and config as confirmed runs through one repair tool; cancel attributed. requires c7c2e. -> .agentsmith/specs/planned/2026-11-29-c7c2f-admin-repair-acts.yaml"

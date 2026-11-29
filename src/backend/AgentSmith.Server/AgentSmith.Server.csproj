@@ -25,6 +25,10 @@
          move under a package bump nobody connected to this file. -->
     <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.7.0" />
     <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.7.0" />
+    <!-- 2026-11-29-c7c2b: the MCP host on /api/mcp. Pinned EXACT to 1.1.0: it is the last line whose Core depends on
+         Microsoft.Extensions.AI.Abstractions 10.3.0, the exact version the M.E.AI pin in
+         AgentSmith.Infrastructure.csproj holds for Anthropic.SDK 5.10.0 (p0185). Bumped with that pin, never alone. -->
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="[1.1.0]" />
     <PackageReference Include="StackExchange.Redis" Version="2.8.16" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.8.1" />
     <PackageReference Include="YamlDotNet" Version="16.3.0" />

@@ -75,3 +75,38 @@ decisions:
     chose: "A binding carries fixed values (McpArgument.Fixed) and refuses arguments it does not take"
     over: "Deriving route values in MCP code from the caller's permissions"
     reason: "decider: claude, from the review — needs_you, {act}, {kind} and {name} are part of what an enum value means; deciding holds=admin by permission in MCP code would be MCP-only logic, so it is the caller's include_admin_holds argument and the route decides."
+  - category: Implementation
+    chose: "AddMcpServer and the MCP services are registered in AddDashboardApi, beside MapMcp in MapDashboardApi"
+    over: "ServerCompositionBuilder, as the spec's package step said"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — the route table enumerates both, and the host exists only where the dashboard API is mapped; registered in the shared composition it would add the SDK's idle-tracking worker to the pipeline harness and to a server with the dashboard API off."
+  - category: Scope
+    chose: "The coverage test covers the GET routes of the eight areas; their POST and DELETE routes join with 2026-11-29-c7c2c, which binds them"
+    over: "Naming every act route as a reason here"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — c7c2c's scope says the coverage test extends to the act routes; a reason row per act route here would be deleted again by the next spec."
+  - category: Implementation
+    chose: "find kind=deployment takes days and is not paged by offset; read_project memories and deployments are paged by offset"
+    over: "Offset paging on GET /api/deployments, as the spec's fact listed"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — GET /api/deployments answers one object (merged pull requests and deploy records over a window of days), not one array; the two project routes answer arrays. Deviation from the spec's fact, logged here."
+  - category: Implementation
+    chose: "Tool arguments are snake_case and each binding maps them to the route's own key (run_id -> {runId}, query -> q, period_offset -> offset)"
+    over: "The routes' parameter spelling"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — one spelling per tool schema; delivery's period offset is period_offset so offset keeps one meaning, the renderer's page start."
+  - category: Security
+    chose: "A path argument that is blank, '.' or '..' is refused before the call"
+    over: "Escaping it like any other value"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — a dot segment is normalised away by the URI, so read_run run_id='..' would reach another route than the one bound; the binding is the contract."
+  - category: Security
+    chose: "resource_metadata is added in the existing JwtBearer OnChallenge, after AuthorityAwareChallenge, for /api/mcp only; a refused personal token's challenge there carries it too"
+    over: "The SDK's McpAuthenticationHandler scheme"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — every 401 is JwtBearer's challenge through the policy scheme; the bearer's error and description stay beside resource_metadata, and every other path keeps its header byte for byte."
+  - category: Implementation
+    chose: "The MCP route is listed in the golden route table as POST /api/mcp/ (identity.read)"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — MapMcp maps a route group, whose empty child pattern renders with the trailing slash; POST /api/mcp reaches it."
+  - category: Security
+    chose: "A call whose path values match a sibling route's literal segment (read_run run_id=spend reaching GET /api/runs/spend) is refused naming that route"
+    over: "Relying on the caller's permissions at whatever route answers"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29, from the review — routing ranks a literal above a parameter, so the filled path could land on an unbound route; McpRouteShadow checks the mapped templates of the method, so a binding reaches its own route or none."
+  - category: Security
+    chose: "While the authority is unreachable, an /api/mcp 401 keeps AuthorityAwareChallenge's temporarily_unavailable challenge without resource_metadata"
+    over: "Adding resource_metadata to that challenge too"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29, from the review — that challenge tells the client the server cannot validate any token; pointing it at sign-in then would start a sign-in the server cannot honour."

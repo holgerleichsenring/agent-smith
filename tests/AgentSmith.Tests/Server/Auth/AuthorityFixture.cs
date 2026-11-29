@@ -18,6 +18,9 @@ public abstract class AuthorityFixture : IAsyncLifetime
 
     public BootedServer Server { get; private set; } = null!;
 
+    /// <summary>2026-11-29-c7c2b: the configuration file this boot read, for a second replica booted beside it.</summary>
+    public string ConfigPath { get; private set; } = null!;
+
     /// <summary>The <c>auth:</c> block this configuration writes, or nothing at all.</summary>
     protected abstract string AuthYaml(string authority);
 
@@ -39,7 +42,7 @@ public abstract class AuthorityFixture : IAsyncLifetime
         _tempFiles.Add(dbPath + "-wal");
         _tempFiles.Add(dbPath + "-shm");
         if (MigratesStore) TestSupport.MigratedStoreTemplate.CopyToFile(dbPath);
-        var configPath = Temp("yml");
+        var configPath = ConfigPath = Temp("yml");
         await File.WriteAllTextAsync(configPath, $"""
             persistence:
               provider: sqlite
