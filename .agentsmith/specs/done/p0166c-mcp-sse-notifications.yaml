@@ -1,5 +1,7 @@
 # yaml-language-server: $schema=../../spec.schema.json
 spec: p0166c
+status: superseded
+superseded_by: 2026-11-29-c7c2b
 goal: |
   Add SSE notification streaming so MCP consumers receive live progress for
   long-running pipeline runs triggered via p0166b's tools/call. Also expose

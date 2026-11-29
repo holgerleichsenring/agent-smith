@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-29-c7c2f
+
+decisions:
+  - category: Architecture
+    chose: "One installation preset, repair, with a kind per intervention, started through IActRun"
+    over: "A preset per intervention; direct store writes from the routes"
+    reason: "decider: claude — the secret run is the pattern: a run with a run id records who acted, on what and why, so the run is the audit entry and no audit table is added."
+  - category: Security
+    chose: "Confirmation in the route: a preview with a state digest, then the same call with the digest"
+    over: "A confirm flag in the MCP tool; MCP elicitation; the import's bare ?force=true"
+    reason: "decider: claude — the check is the API's, as the config import's 409 is; a stale digest acts on nothing. Elicitation needs a stateful session."
+  - category: Architecture
+    chose: "queue-drop reaches the pump's CapacityQueueDrop.DropAsync through a contract; an entry whose run still queues is cancel_run's"
+    over: "A repair writing the queue itself"
+    reason: "decider: claude, from the review — the pump's drop already finalizes, removes and announces in the order that survives a failure; a second drop would be a second path."
+  - category: Architecture
+    chose: "change_config goes through the config run the admin assistant's Apply starts, behind a preview route"
+    over: "The Studio's settings and entity routes"
+    reason: "decider: claude, from the review — an agent changing configuration then takes the one agent path the assistant takes, with a run id, a trail and attributed change rows."
+  - category: Architecture
+    chose: "series-stop is a repair kind over SeriesStop, shared with stop_series"
+    over: "Adding stop to the owner's series act route"
+    reason: "decider: claude — an admin stops a series whose conversation is not theirs; the owner route checks ownership. Both entries call one SeriesStop."
+  - category: Implementation
+    chose: "Run.CancelledBy beside the unchanged reason code"
+    over: "Writing the person into CancelReason"
+    reason: "decider: claude, from the review — 'operator' is a reason code the narration, the enforcer and the registry match."

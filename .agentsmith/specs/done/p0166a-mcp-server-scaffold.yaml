@@ -1,5 +1,7 @@
 # yaml-language-server: $schema=../../spec.schema.json
 spec: p0166a
+status: superseded
+superseded_by: 2026-11-29-c7c2b
 goal: |
   Stand up the MCP-server side of Agent Smith. New project AgentSmith.McpServer
   exposes the 10 pipeline presets as MCP tools via the standard JSON-RPC over

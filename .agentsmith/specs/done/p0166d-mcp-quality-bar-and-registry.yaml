@@ -1,5 +1,7 @@
 # yaml-language-server: $schema=../../spec.schema.json
 spec: p0166d
+status: superseded
+superseded_by: 2026-11-29-c7c2g
 goal: |
   Ship the quality-bar manifest + verification path that puts Agent Smith
   into the top 12.9% of "high trust" MCP servers (per May 2026 industry

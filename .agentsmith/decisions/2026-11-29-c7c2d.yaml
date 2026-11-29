@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-29-c7c2d
+
+decisions:
+  - category: Security
+    chose: "Admin read routes need admin.assistant; the live pull-request read needs diagnostics.probe as well"
+    over: "A new admin.read permission; config.write as the admin holds route uses"
+    reason: "decider: claude — admin.assistant already is the grant to read every run, prompt and setting of the installation, global-only and held by the admin role. A live host read calls a customer system with the installation's credentials, which the catalog names diagnostics.probe."
+  - category: Security
+    chose: "An admin reads any conversation's transcript, open or closed"
+    over: "Keeping transcripts owner-only"
+    reason: >
+      decider: operator — the admin read views asked for name transcripts. SpecDialogViewEndpoints keeps its owner
+      boundary for everyone else; the admin route is a separate grant (admin.assistant), and the plan's pull request
+      states the change of boundary for the operator's review.
+  - category: Architecture
+    chose: "Routes only where none exists: raw runs, calls, events, health, leases, queue, series record, transcript, live PR; the admin tools bind to the existing config, secret-name, prompt, holds, ticket and PR-review routes"
+    over: "Admin copies of the routes the dashboard already has"
+    reason: "decider: claude, from the review — a second route over the same reader is a second path."
+  - category: Implementation
+    chose: "Routes are masked but not cut; the cut stays on the model-facing tools"
+    over: "Applying dialogue.admin_result_max_chars to the routes"
+    reason: "decider: claude, from the review — the cut appends a marker and leaves invalid JSON; a route answering a client has no context window to protect, so the cap would be a new limit with no reason."
+  - category: Scope
+    chose: "Logs where available means the startup findings and the answering replica's recent system events"
+    over: "A log sink or pod-log read"
+    reason: "decider: claude — the server keeps no log of its own; reading the pod log is the platform's."

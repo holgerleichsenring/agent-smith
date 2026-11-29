@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-11-29-c7c2d
+goal: "An admin reads raw runs, model calls, events, health, leases, the capacity queue, raw series records, transcripts and a PR's live host state over /api/admin routes."
+
+applies_to: "default (Server /api/admin read routes over the admin assistant's readers and new readers; ICapacityQueue; the admin read mask)"
+
+requires: []
+
+facts:
+  - claim: "The admin assistant reads runs, model calls and events through readers that answer JSON text and say 'No run with id' as text; no route serves them."
+    evidence: "src/backend/AgentSmith.Server/Services/Admin/AdminToolSurface.cs:33-45; src/backend/AgentSmith.Server/Services/Admin/Read/AdminRunTools.cs:11-48; src/backend/AgentSmith.Server/Services/Admin/Read/AdminCallTools.cs:15-18; src/backend/AgentSmith.Server/Services/Admin/Read/AdminEventTools.cs:10-13; src/backend/AgentSmith.Server/Services/Admin/Read/AdminToolJson.cs:6-17"
+  - claim: "Its other reads already have routes: configuration at GET /api/config, secret names at GET /api/config/secret-values, prompts at GET /api/runs/{runId}/prompts/{promptId}, ticket records through the ticket detail."
+    evidence: "src/backend/AgentSmith.Server/Services/Admin/Read/AdminConfigReadTools.cs:20-34; src/backend/AgentSmith.Server/Extensions/SecretValueEndpoints.cs:19-20; src/backend/AgentSmith.Server/Extensions/RunStoryEndpoints.cs:26-28; src/backend/AgentSmith.Server/Services/Admin/Read/AdminTicketTools.cs:8-18"
+  - claim: "The assistant's and the series master's admin reads are masked against the configured credentials and cut at dialogue.admin_result_max_chars, the cut appending a marker."
+    evidence: "src/backend/AgentSmith.Server/Services/Admin/AdminToolSurface.cs:10-29; src/backend/AgentSmith.Server/Services/Series/SeriesRecordReads.cs:1-34; src/backend/AgentSmith.Application/Services/Tools/BoundedResultTool.cs"
+  - claim: "admin.assistant is the grant for reading every run, prompt and setting of the installation, held by the admin role and never by a project; an outbound authenticated call into a customer system is diagnostics.probe."
+    evidence: "src/backend/AgentSmith.Server/Security/Permissions.cs:30-34; src/backend/AgentSmith.Server/Security/Permissions.cs:70-72; src/backend/AgentSmith.Server/Security/Permissions.cs:91-95"
+  - claim: "Leases are ActiveRun rows, the capacity queue is QueuedTicket rows in arrival order with RunCapacity footprints, model places are ModelRunSlot and ModelRunWait rows; the queue contract has no list read and adds members with default bodies."
+    evidence: "src/backend/AgentSmith.Infrastructure.Persistence/Entities/ActiveRun.cs:9; src/backend/AgentSmith.Infrastructure.Persistence/Entities/QueuedTicket.cs:11; src/backend/AgentSmith.Contracts/Services/ICapacityQueue.cs:13-42; src/backend/AgentSmith.Infrastructure.Persistence/Services/DbModelRunSlots.cs:1-117; src/backend/AgentSmith.Infrastructure.Persistence/Repositories/ActiveRunLivenessRepository.cs:18-44"
+  - claim: "The pump drops a head whose reserved run is cancelled or finished and waits on a head that has no stored start context."
+    evidence: "src/backend/AgentSmith.Server/Services/CapacityQueuePump.cs:55-75"
+  - claim: "A series record carries the master's thread, wakes, raised notes and acts inside one document; the series routes answer shaped views only."
+    evidence: "src/backend/AgentSmith.Contracts/Series/SeriesRunRecord.cs:11-23; src/backend/AgentSmith.Contracts/Series/SeriesRunRecord.cs:58-62; src/backend/AgentSmith.Contracts/Series/SeriesRunRecord.cs:94; src/backend/AgentSmith.Contracts/Series/ISeriesRunStore.cs:9; src/backend/AgentSmith.Server/Extensions/SeriesRunEndpoints.cs:26-31"
+  - claim: "A conversation's transcript is stored on its session; no route reads a closed session's transcript and an open one is read only by its owner or, ticket-bound, by anyone."
+    evidence: "src/backend/AgentSmith.Infrastructure.Persistence/Entities/SpecDialogSession.cs:26; src/backend/AgentSmith.Server/Extensions/SpecDialogViewEndpoints.cs:10-16; src/backend/AgentSmith.Server/Services/SpecDialog/SpecDialogOwnership.cs:48-73"
+  - claim: "A pull request's live host state — state, votes, draft, conflicts, auto-complete, required approval — and its CI are read through provider interfaces reached by casting the repo's source provider, as PrReviewRecordRefresh does; no route serves them, and the PR list names the live read as an unbuilt follow-up."
+    evidence: "src/backend/AgentSmith.Contracts/Reviews/IPrReviewStateReader.cs:1-12; src/backend/AgentSmith.Contracts/Reviews/PrReviewState.cs:8-29; src/backend/AgentSmith.Contracts/Reviews/IPullRequestCiReader.cs:1-11; src/backend/AgentSmith.Server/Services/Rework/PrReviewRecordRefresh.cs:80-90; src/backend/AgentSmith.Server/Extensions/PullRequestQueryEndpoints.cs:14-21"
+  - claim: "Server logs are not kept; health reads the startup findings and this replica's recent system events."
+    evidence: "src/backend/AgentSmith.Server/Services/Admin/Read/AdminHealthTools.cs:13-22"
+
+scope:
+  in: >
+    Every route below needs admin.assistant (global); the live pull-request read needs diagnostics.probe as well, since
+    it calls the host with the installation's credentials. A route answers JSON, a real 404 for an unknown id, and is
+    masked by one AdminReadMask that AdminToolSurface, SeriesRecordReads and the routes apply; the character cut stays
+    the models' and is not applied to a route.
+    OVER THE ASSISTANT'S READERS, which return a value or nothing and render it for the tool as before:
+    GET /api/admin/runs, /api/admin/runs/{runId}, /api/admin/runs/{runId}/calls, /api/admin/runs/{runId}/events,
+    /api/admin/health (findings and recent system events of the replica that answered — what the server keeps of its
+    log).
+    NEW READERS: GET /api/admin/active-runs (leases with heartbeat age and the run's status);
+    GET /api/admin/capacity-queue (entries in order with reason, enqueued time, whether a start context is stored,
+    reserved run and its status, footprint, and the model places and waits) over ICapacityQueue.ListAsync, a default
+    member with the DB implementation; GET /api/admin/series-runs/{id}/record (the stored record: state, thread, wakes,
+    raised, acts); GET /api/admin/conversations/{sessionId}/transcript (any owner's, open or closed);
+    GET /api/admin/pull-requests/live?project=&repo=&url= (state and CI read from the host now through the provider
+    the repo resolves to — the resolution PrReviewRecordRefresh uses, moved to one PrHostReaders both call — written
+    nowhere).
+    Configuration, secret names, prompts, admin holds, ticket records and PR review records keep the routes they have
+    (2026-11-29-c7c2e binds the admin tools to them).
+  out: "Any write; a dashboard page over these routes; new admin assistant tools over the new readers; reading pod logs."
+
+steps:
+  - id: mask
+    action: "AdminReadMask over SecretMasker; AdminToolSurface and SeriesRecordReads use it in place of MaskedResultTool's own masking."
+  - id: readers
+    action: "AdminRunTools, AdminCallTools, AdminEventTools and AdminHealthTools return values the tool renders; ICapacityQueue.ListAsync; AdminLeaseReader, AdminQueueReader, AdminSeriesRecordReader, AdminTranscriptReader; PrHostReaders shared with PrReviewRecordRefresh; LivePullRequestReader."
+  - id: routes
+    action: "AdminReadEndpoints maps the routes, in MapDashboardApi."
+  - id: tests
+    action: "Reader tests over the real store; refusal without admin.assistant, and without diagnostics.probe for the live read; masking; 404s; the route golden list regenerated; the assistant's tool tests unchanged."
+
+tests:
+  - "AdminRead_WithoutAdminAssistant_IsRefused"
+  - "AdminRead_AnUnknownRun_Answers404"
+  - "AdminRead_ASecretValueInARunEvent_IsMasked"
+  - "AdminRead_TheAssistantsToolText_IsUnchanged"
+  - "AdminQueue_ListsEntriesInArrivalOrderWithTheirReservedRunAndStartContext"
+  - "AdminSeriesRecord_CarriesThreadWakesAndActs"
+  - "AdminTranscript_AnotherOwnersClosedConversation_IsRead"
+  - "LivePullRequest_WithoutDiagnosticsProbe_IsRefused"
+  - "LivePullRequest_AnAzureRepo_AnswersStateDecisionsAndCi"
+  - "LivePullRequest_AProviderWithoutTheReaders_SaysSo"
+
+done:
+  - "Why a ticket does not start is answered from /api/admin/capacity-queue and /api/admin/active-runs, without SQL."
+  - "A pull request's votes, draft flag, required approval and builds are read live from its host without a script."

@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-11-29-c7c2a
+goal: "A run's result, plan, spec and analysis markdown are read over HTTP routes that the dashboard and the MCP servers share; the four hub-only reads go."
+
+applies_to: "default (Server run read routes, JobsHub, HubMethodPermissions) + dashboard (the four markdown hooks)"
+
+requires: []
+
+facts:
+  - claim: "result.md, plan.md, spec.md and analyze.md are read only through hub methods, each over its own reader."
+    evidence: "src/backend/AgentSmith.Server/Hubs/JobsHub.cs:104-139"
+  - claim: "Each of the four hub methods needs runs.read with the project taken from the run argument."
+    evidence: "src/backend/AgentSmith.Server/Security/HubMethodPermissions.cs:46-49"
+  - claim: "The dashboard pulls each document through its own hook over the hub."
+    evidence: "src/dashboard/src/hooks/useResultMarkdown.ts:1-49; src/dashboard/src/hooks/usePlanMarkdown.ts:1-49; src/dashboard/src/hooks/useSpecMarkdown.ts:1-49; src/dashboard/src/hooks/useAnalyzeMarkdown.ts:1-49"
+  - claim: "The run read routes declare runs.read with the project from the run, so the scope middleware answers a hidden project's run with an empty 404."
+    evidence: "src/backend/AgentSmith.Server/Extensions/RunStoryEndpoints.cs:20-28; src/backend/AgentSmith.Server/Security/ProjectScopeMiddleware.cs:10-32"
+  - claim: "The route table is pinned with each route's permission; a new route regenerates the golden list deliberately."
+    evidence: "tests/AgentSmith.Tests/Server/RoutePermissionGuardTests.cs:57-71"
+
+scope:
+  in: >
+    GET /api/runs/{runId}/documents/{name} with name result, plan, spec or analysis, runs.read in the run's project,
+    answering the markdown as text/markdown or 404 when the reader has none — over ResultMarkdownReader, PlanMarkdownReader,
+    SpecMarkdownReader and AnalyzeMarkdownReader, the readers the hub uses today. The dashboard's four hooks read the route through apiFetch; the four hub
+    methods and their permission rows go. The route table golden list gains the row. documents/spec is the run's rendered spec.md as the run page shows it;
+    /api/runs/{runId}/specs stays the structured spec set.
+  out: "The hub trail reads (GetTrail, GetTrailPage), which already have GET /api/runs/{runId}/trail beside them; any change to what the readers return or how long the cache keeps it."
+
+steps:
+  - id: route
+    action: "RunDocumentEndpoints maps the documents route over the four readers, mapped in MapDashboardApi beside the run read routes."
+  - id: dashboard
+    action: "useResultMarkdown, usePlanMarkdown, useSpecMarkdown and useAnalyzeMarkdown fetch the route; the JobsHubClient invocations go."
+  - id: hub
+    action: "GetResultMarkdown, GetPlanMarkdown, GetSpecMarkdown and GetAnalyzeMarkdown leave JobsHub and HubMethodPermissions."
+  - id: tests
+    action: "Endpoint tests over the real readers; the route-permission golden list regenerated; HubFilterScopeTests and the dashboard tests that mock getResultMarkdown and its siblings (mock-parity among them) read the route."
+
+tests:
+  - "RunDocument_AStoredResult_AnswersTheMarkdown"
+  - "RunDocument_NoDocument_Answers404"
+  - "RunDocument_AnUnknownName_Answers404"
+  - "RunDocument_AHiddenProjectsRun_AnswersAnEmpty404"
+  - "useResultMarkdown reads the documents route"
+
+done:
+  - "The run page shows result, plan, spec and analysis as before, read over HTTP."
+  - "No hub method returns a run document (grep GetResultMarkdown in src/)."
+  - "curl -H 'Authorization: Bearer …' /api/runs/<id>/documents/result answers the run's result.md."

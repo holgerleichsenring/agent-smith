@@ -1,0 +1,114 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-11-29-c7c2b
+goal: "An agent connected to the server's /api/mcp endpoint with the caller's own token reads series, tickets, Needs-you, runs, reports, PRs and conversations through the dashboard's routes."
+
+applies_to: "default (new Server/Mcp: MCP host, tool catalog, route invoker; ProjectAccess; JwtBearer challenge; ServerEndpointExtensions; Server.csproj) + docs (connect an agent)"
+
+requires: [2026-11-29-c7c2a]
+
+supersedes: [p0166a, p0166b, p0166c]
+
+facts:
+  - claim: "The server has no MCP host and no ModelContextProtocol package."
+    evidence: "observed: grep -ri ModelContextProtocol over src/ and tests/ finds nothing, 2026-11-29"
+  - claim: "ModelContextProtocol.AspNetCore 1.1.0 depends on ModelContextProtocol 1.1.0 and Core 1.1.0, which depends on Microsoft.Extensions.AI.Abstractions 10.3.0 — the exact version the M.E.AI pin holds; 1.1.0 ships Stateless transport and ConfigureSessionOptions."
+    evidence: "observed: nuspecs of modelcontextprotocol{,.core,.aspnetcore} 1.1.0 from api.nuget.org, 2026-11-29; src/backend/AgentSmith.Infrastructure/AgentSmith.Infrastructure.csproj:9-17"
+  - claim: "The dashboard API is mapped in one method, behind AGENTSMITH_UI_API_ENABLED, before the authentication middleware is used."
+    evidence: "src/backend/AgentSmith.Server/Extensions/ServerEndpointExtensions.cs:38-82; src/backend/AgentSmith.Server/Extensions/DashboardApiExtensions.cs:17-24; src/backend/AgentSmith.Server/Services/Startup/ServerHostFactory.cs:38-44"
+  - claim: "Only /hub, /api, /health, /slack and /webhook reach the server through the ingress and the dashboard's rewrites; every other path goes to the dashboard."
+    evidence: "deploy/k8s/9-ingress.yaml:25-63; src/dashboard/next.config.ts:15-30"
+  - claim: "The only authentication is a JWT bearer validated against the one configured authority; its 401 challenge is written by AuthorityAwareChallenge; with no authority nothing is registered and no route refuses."
+    evidence: "src/backend/AgentSmith.Server/Extensions/ServerAuthenticationExtensions.cs:30-43; src/backend/AgentSmith.Server/Security/JwtBearerSetup.cs:1-70; src/backend/AgentSmith.Server/Security/AuthorityAwareChallenge.cs:29-38; src/backend/AgentSmith.Contracts/Models/Configuration/TokenAuthorityConfig.cs:28-63"
+  - claim: "The dashboard's public address is configured as dialogue.dashboard_url."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/DialogueGlobalConfig.cs:29"
+  - claim: "A route declares its permissions and its project source as endpoint metadata; a requirement held in any project passes when the route names a project source — a private rule of PermissionRequirementHandler, applied only on an enforcing server — and the scope middleware then answers a hidden project with an empty 404."
+    evidence: "src/backend/AgentSmith.Server/Extensions/RoutePermissionExtensions.cs:15-28; src/backend/AgentSmith.Server/Security/PermissionRequirementHandler.cs:20-52; src/backend/AgentSmith.Server/Extensions/ServerAuthenticationExtensions.cs:38-41; src/backend/AgentSmith.Server/Security/ProjectScopeMiddleware.cs:10-32"
+  - claim: "The server listens on a wildcard address."
+    evidence: "deploy/k8s/8-deployment-server.yaml:75-76"
+  - claim: "The route-guard tests enumerate routes over the real server composition, so MapMcp's services are registered where that composition is built."
+    evidence: "tests/AgentSmith.Tests/TestHelpers/ServerRouteTable.cs:1-60; tests/AgentSmith.Tests/Server/RoutePermissionGuardTests.cs:57-71"
+  - claim: "Needs-you is the ticket list's needs_you bucket, and an admin's Your move adds holds=admin."
+    evidence: "src/backend/AgentSmith.Server/Extensions/TicketQueryEndpoints.cs:17-38"
+  - claim: "The dashboard's read routes for series, tickets, runs, pull requests, delivery, deployments and projects need runs.read; the golden route list names each with its permission."
+    evidence: "tests/AgentSmith.Tests/Server/route-permission-baseline.tsv"
+  - claim: "A Work it out conversation, the series chat included, is read at GET /api/spec-dialog/{dialogId} for an open session, with dialog.write and the owner check; a past conversation is read by resuming it onto a fresh dialog id."
+    evidence: "src/backend/AgentSmith.Server/Extensions/SpecDialogViewEndpoints.cs:10-32; src/backend/AgentSmith.Server/Services/SpecDialog/SpecDialogOwnership.cs:48-73"
+
+scope:
+  in: >
+    HOST: ModelContextProtocol.AspNetCore pinned exact at [1.1.0] in AgentSmith.Server.csproj, with the M.E.AI pin's
+    rationale beside it. MapMcp at /api/mcp inside MapDashboardApi — under /api so the ingress, the dashboard's
+    rewrites and the entrypoint already route it — Streamable HTTP with Stateless = true, so any replica answers any
+    call; excluded from the OpenAPI document. The route declares identity.read, which every signed-in caller holds.
+    AddMcpServer is registered in the server composition the route table enumerates.
+    AUTH: the existing bearer scheme validates the token, the existing fallback policy applies. On /api/mcp the
+    existing JwtBearer challenge adds resource_metadata pointing at GET /api/mcp/oauth-protected-resource (anonymous),
+    which names the configured authority as authorization server and {dialogue.dashboard_url}/api/mcp as the resource,
+    so a client that signs in over MCP OAuth goes to the identity provider the dashboard uses; a client may equally
+    send a bearer it obtained from that provider. With no authority configured the document is not served, as no
+    route refuses. No token kind and no scheme is added.
+    CATALOG: a tool is a record naming the route it calls (method and template), how each argument binds (path, query,
+    body), its description and its annotations (read-only, destructive, idempotent). tools/list lists the tools whose
+    route's permissions the caller holds, through one predicate on ProjectAccess that PermissionRequirementHandler
+    calls too; a server that does not enforce lists every tool.
+    INVOCATION: McpRouteInvoker sends the bound request to 127.0.0.1 on the port the server listens on, carrying the
+    caller's Authorization header, without a timeout of its own: the MCP request's cancellation ends it. The route's
+    status and body become the tool result, a non-2xx one an error result carrying the route's text. Authentication,
+    permissions, project scope, validation and refusals are the route's.
+    READ TOOLS, one per dashboard read route of the run, ticket, series, conversation and project areas: list_projects,
+    list_series, read_series, read_series_changes, read_series_measurement, needs_me (the needs_you bucket; holds=admin
+    for a caller holding config.write), list_tickets, read_ticket, read_ticket_series, read_ticket_requires,
+    read_ticket_text, read_ticket_reviews (the PR review records), read_ticket_defaults, read_ticket_conversation,
+    read_approval_preview, list_runs, read_run (with its pending question), read_run_trail, read_run_steps,
+    read_run_step_events, read_run_decisions, read_run_specs, read_run_passes, read_run_compute, read_run_acceptance,
+    read_run_statistics, read_run_trace, read_run_prompt, read_run_document (2026-11-29-c7c2a), read_run_spend,
+    list_pull_requests, read_delivery, list_deployments, list_project_memories, read_project_init,
+    list_conversations, read_conversation (proposal, question and turn), read_conversation_series, read_filed_work.
+    A coverage test lists every route of those areas in the golden route list and fails on one without a tool or a
+    named reason.
+    DESCRIPTIONS say what a tool does and shows, in the capability voice of the skills; read_conversation says a past
+    conversation opens with resume_conversation (2026-11-29-c7c2c).
+    DOCS: docs/connect-your-stuff/mcp.md — adding the server to Claude Code, a bearer from the identity provider,
+    MCP OAuth where the provider allows the client, a service principal's app role mapped through the role mapping.
+  out: >
+    Acts (2026-11-29-c7c2c); the admin surface (2026-11-29-c7c2e); pinned description hashes (2026-11-29-c7c2g).
+    Server-sent progress notifications: a stateless host keeps no stream to push on, and a re-read of the run answers
+    the same question. Personal access tokens or server-issued keys: a second authentication path, asked of the
+    operator. MCP resources and prompts: tools only.
+
+steps:
+  - id: package
+    action: "Server.csproj references ModelContextProtocol.AspNetCore [1.1.0] with the pin note; AddMcpServer().WithHttpTransport(Stateless) in ServerCompositionBuilder."
+  - id: access
+    action: "ProjectAccess.Admits(user, permissions, namesProject) holds the rule PermissionRequirementHandler applies; the handler calls it."
+  - id: catalog
+    action: "McpTool, McpArgument and McpToolCatalog under Server/Mcp; McpToolVisibility reads RequiresPermission and the project source from the route's endpoint and asks ProjectAccess."
+  - id: invoker
+    action: "McpRouteInvoker builds the request from the binding and forwards the Authorization header to 127.0.0.1 on the listening port; status and body become the tool result."
+  - id: host
+    action: "MapMcp(\"/api/mcp\").Needs(identity.read).ExcludeFromDescription() in MapDashboardApi; tools/list and tools/call read the catalog; the resource-metadata route; resource_metadata added to the JwtBearer challenge on /api/mcp."
+  - id: tools
+    action: "The read tools above, each bound to its route, with descriptions; the coverage test over the golden route list."
+  - id: docs
+    action: "docs/connect-your-stuff/mcp.md and its mkdocs nav row."
+  - id: tests
+    action: "Catalog, visibility, invoker and coverage tests; an integration test over the real composition; architecture tests; the route golden list regenerated."
+
+tests:
+  - "McpCatalog_EveryTool_BindsAMappedRouteAndMethod"
+  - "McpCoverage_EveryOperatorAreaRoute_HasAToolOrANamedReason"
+  - "McpCode_ReferencesNoPersistenceStoreOrProviderType"
+  - "McpToolsList_AReader_SeesNoRunsControlTool"
+  - "McpToolsList_ProjectBoundRunsRead_SeesTheReadTools"
+  - "McpToolsList_ANonEnforcingServer_ListsEveryTool"
+  - "PermissionRequirementHandler_AndMcpVisibility_AskTheSamePredicate"
+  - "McpToolsCall_ReadTicket_AnswersWhatTheRouteAnswers"
+  - "McpToolsCall_AHiddenProject_AnswersTheRoutes404AsAnError"
+  - "McpToolsCall_NoToken_OnAnEnforcingServer_Answers401WithResourceMetadata"
+  - "McpToolsCall_TwoReplicas_EitherAnswersWithoutASession"
+  - "ResourceMetadata_NamesTheAuthorityAndTheMcpResource"
+
+done:
+  - "claude mcp add --transport http codeably https://<server>/api/mcp --header 'Authorization: Bearer …' lists the read tools, and needs_me answers what the Needs-you page shows."
+  - "Every MCP tool result equals the bound route's answer for the same caller."
+  - "No file under Server/Mcp names a store, repository, DbContext or provider (architecture test)."

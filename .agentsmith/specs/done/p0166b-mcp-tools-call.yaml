@@ -1,5 +1,7 @@
 # yaml-language-server: $schema=../../spec.schema.json
 spec: p0166b
+status: superseded
+superseded_by: 2026-11-29-c7c2b
 goal: |
   Implement tools/call so MCP consumers can actually trigger Agent Smith
   pipelines. The handler validates arguments against the schema published

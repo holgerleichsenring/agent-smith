@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-29-c7c2a
+
+decisions:
+  - category: Scope
+    chose: "Retire p0166a-e and p0306 unbuilt: moved to specs/done/ with status superseded and superseded_by, a RETIRED line in done.md, their planned entries removed from the default context"
+    over: "Building on the p0166 slices as written"
+    reason: >
+      decider: operator. p0166 predates the permission model (p0503, 4a4d), the series and ticket surfaces and the
+      external worker CLIs; it planned an unauthenticated endpoint dispatching pipeline presets. The retirement follows
+      the repository's earlier ones (2026-09-09-fd21, 2026-09-20-443a). Successors: p0166a, p0166b and p0166c ->
+      2026-11-29-c7c2b; p0166d -> 2026-11-29-c7c2g; p0306 -> 2026-11-29-c7c2g and 2026-11-29-8070; p0166e has none, its aim (an external client doing the
+      work) shipped as the external worker CLIs.
+  - category: Scope
+    chose: "Leave p0342 (agent-smith calling external MCP servers) as it is"
+    over: "Folding it into this series"
+    reason: "decider: operator — it is the client direction, a different surface."
+  - category: Scope
+    chose: "Carry over from p0166/p0306: HTTP transport rather than stdio (p0166a); every call goes through the paths that already exist, no MCP executor (p0166b); run artifacts readable by the calling agent (p0166c -> read_run_document); a trust-posture page (p0166d); per-tool content hashes published by this server and a change audit (p0306 server half -> c7c2g)"
+    over: "Carrying the slices whole"
+    reason: >
+      decider: claude. Not carried: the unauthenticated endpoint and the AGENTSMITH_MCP_ENABLED flag (the endpoints
+      ride the dashboard API switch and the existing auth); the reflection-generated preset tools and tools/call
+      enqueueing presets (tools bind to routes the dashboard calls instead); the in-memory idempotency cache (each
+      route answers a repeat as it does for the dashboard); SSE progress (a stateless multi-replica host keeps no
+      stream; a re-read answers); skill tarball signing and the public registry listing (not about this surface); the
+      inverted worker tools (p0166e). p0306's client half — pinning the tools agent-smith consumes — becomes
+      2026-11-29-8070, which requires p0342 and leaves p0342 itself unchanged; p0342 already carries the allow-lists.
+  - category: Architecture
+    chose: "Purpose: MCP replaces how an operator-side agent controls and debugs the system — ad-hoc SQL on the production database, scripts reading the host's PR, policy and build state, and deleting stuck queue entries and series by hand — and lets other agents do what the UI allows"
+    reason: "decider: operator."
+  - category: Architecture
+    chose: "Two surfaces with separate permissions: /mcp for what the dashboard offers a user, gated per tool by the bound route's permissions (runs.read, runs.control, dialog.write, project bindings); /mcp/admin for diagnosis and repair, gated by admin.assistant"
+    over: "One server with every tool"
+    reason: "decider: operator. An operator's agent never lists an admin tool; an admin adds both servers."
+  - category: Architecture
+    chose: "One path: every MCP tool calls the route the dashboard calls; no MCP-only logic and no database access from MCP; where the admin needs a read or repair no route offers, the route is added first and serves the UI as well"
+    reason: "decider: operator. Hence c7c2a (run documents over HTTP, the hub reads go), c7c2d (admin read routes) and c7c2f (repair routes) before the tools that use them."
+  - category: Security
+    chose: "Interventions are an explicit tool each, confirmed and audited; every write is a pipeline run or an existing route"
+    reason: "decider: operator. c7c2f: new repairs are runs of one installation preset, the run being the audit entry; cancel and config use their routes; the cancel is attributed to the caller."
+  - category: Security
+    chose: "Transport and auth: Streamable HTTP endpoints on the server, authenticated by the existing OIDC bearer; MCP OAuth discovery points at the same authority; agents without a person use an identity-provider app registration mapped through the role mapping"
+    over: "Server-issued personal access tokens"
+    reason: >
+      decider: operator (transport and reuse), claude (no token kind added). The server has one scheme, a JWT from one
+      authority, and no API keys or service accounts. A server-issued token would be a second authentication path,
+      which the rules leave to the operator; it is asked in the plan PR rather than built.
+  - category: Implementation
+    chose: "Tool descriptions say what a tool does and shows, capabilities rather than rules"
+    reason: "decider: operator, memory describe-capabilities-not-prohibitions."
+  - category: Implementation
+    chose: "The run documents move to one HTTP route and the four hub methods go"
+    over: "Adding the route beside the hub methods"
+    reason: "decider: claude — two reads of one document would be a second path; the dashboard reads it through the route the MCP tool calls."

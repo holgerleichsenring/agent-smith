@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-29-c7c2g
+
+decisions:
+  - category: Security
+    chose: "Tool hashes pinned in a committed file checked by a test, published in tools/list _meta and a manifest route"
+    over: "A runtime pin store with approval (p0306's client design)"
+    reason: "decider: claude — this server's tools are its own code; a test-pinned file makes every text change a reviewed diff and its git history the audit. The approval store belongs to consumed tools, p0342's side."
+  - category: Scope
+    chose: "No signing of the manifest and no registry listing"
+    over: "p0166d's signed server.json and registry submission"
+    reason: "decider: claude — the servers are installation-private behind the installation's sign-in; the release's pin file is what a client compares against."

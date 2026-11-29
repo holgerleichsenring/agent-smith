@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-11-29-c7c2c
+goal: "Through /api/mcp an agent posts in a conversation, answers, approves, starts, stops, retries, merges and closes exactly as the dashboard does, through the same routes and permissions."
+
+applies_to: "default (Server/Mcp tool catalog; the answer route's answerer)"
+
+requires: [2026-11-29-c7c2b]
+
+facts:
+  - claim: "A conversation message — the first one opening Work it out, a series chat line, a series-led answer, or approve/reject with a proposal id — is one route, dialog.write, started runs only for a caller holding runs.control."
+    evidence: "src/backend/AgentSmith.Server/Extensions/SpecDialogEndpoints.cs:15-30; src/backend/AgentSmith.Server/Security/DialogMessageScope.cs:32-36"
+  - claim: "A parked run is answered, cancelled and retried at run routes needing runs.control; the answer route refuses a series-led run and records the answerer as the literal dashboard-operator."
+    evidence: "src/backend/AgentSmith.Server/Extensions/RunControlEndpoints.cs:28-35; src/backend/AgentSmith.Server/Extensions/RunControlEndpoints.cs:60-66; src/backend/AgentSmith.Server/Extensions/RetryEndpoints.cs:14-18"
+  - claim: "A series member ticket is started and merged, and a series paused and resumed, at routes needing runs.control."
+    evidence: "src/backend/AgentSmith.Server/Extensions/SeriesRunEndpoints.cs:32-35; src/backend/AgentSmith.Server/Extensions/SpecDialogSeriesEndpoints.cs:20-37"
+  - claim: "A ticket is closed, reopened, re-derived, re-based, followed up, marked landed by hand and given default verdicts at ticket routes needing runs.control; criteria are judged at run routes."
+    evidence: "src/backend/AgentSmith.Server/Extensions/TicketCloseEndpoints.cs:17-18; src/backend/AgentSmith.Server/Extensions/TicketDeriveSpecsEndpoints.cs:18; src/backend/AgentSmith.Server/Extensions/TicketRefreshBaseEndpoints.cs:17; src/backend/AgentSmith.Server/Extensions/TicketFollowUpEndpoints.cs:14; src/backend/AgentSmith.Server/Extensions/TicketLandedByHandEndpoints.cs:25; src/backend/AgentSmith.Server/Extensions/TicketDefaultsEndpoints.cs:18; src/backend/AgentSmith.Server/Extensions/CriterionJudgementEndpoints.cs:27-28"
+  - claim: "A conversation is resumed, deleted and a mock ratified at conversation routes; a project's init, deployment and memory deletion have routes of their own."
+    evidence: "src/backend/AgentSmith.Server/Extensions/SpecDialogResumeEndpoints.cs:38; tests/AgentSmith.Tests/Server/route-permission-baseline.tsv"
+  - claim: "Some acts run a whole in-process run before the route answers."
+    evidence: "src/backend/AgentSmith.Server/Services/Acts/IActRun.cs:5-20"
+
+scope:
+  in: >
+    ACT TOOLS in the catalog of 2026-11-29-c7c2b, each bound to the route the dashboard's control calls:
+    post_message (POST /api/spec-dialog/messages — a new dialog id with a project opens Work it out; a series' thread id
+    is its chat; approve or reject with a proposal id decides that proposal; a series-led question is answered here),
+    resume_conversation, delete_conversation, ratify_mock, answer_question (POST /api/runs/{runId}/answer), cancel_run,
+    retry_run, start_series_ticket, merge_series_ticket, pause_series, resume_series, derive_specs, refresh_base,
+    close_ticket, reopen_ticket, file_follow_up, mark_landed_by_hand, record_default_verdicts, judge_criterion,
+    withdraw_judgement, init_project, deploy_project, delete_project_memory.
+    Each carries the MCP annotations that fit it (destructive for cancel, close, merge, delete and deploy; idempotent
+    where the route is), so a client asks its person before a call it treats as consequential. A route's refusal (409
+    retry refusal, a merge refusal text, a series-led answer) reaches the agent as the route's words. A call that runs
+    an act's run answers when the route does.
+    The answer route records the caller's actor (ConfigStudioWriteGuard.Attribution) as the answerer in place of
+    dashboard-operator, for the dashboard and an agent alike.
+    A reply to a message arrives over the hub in the dashboard; through MCP it is read back with read_conversation,
+    whose view carries the turn, the question and the proposal.
+    The coverage test of 2026-11-29-c7c2b extends to the act routes of the same areas.
+  out: >
+    The Config Studio, Access, PoCs, archive export and import, conversation uploads, references and images, and run
+    deletion: the operator's purpose names the run, ticket, series and conversation surfaces, and the plan's pull
+    request asks whether these join; the coverage test names them as the reason. Admin interventions
+    (2026-11-29-c7c2f).
+
+steps:
+  - id: tools
+    action: "The act tools above in McpToolCatalog, with bindings, annotations and descriptions."
+  - id: answerer
+    action: "RunControlEndpoints.AnswerAsync passes the caller's actor as the DialogAnswer's answerer."
+  - id: tests
+    action: "Per tool: the call reaches its route with the caller's token; a caller without the route's permission does not see it; a refusal reads as the route's text; the coverage test over the act routes."
+
+tests:
+  - "McpAct_PostMessage_WithANewDialogAndProject_OpensAConversation"
+  - "McpAct_PostMessage_ApproveWithProposalId_DecidesThatProposal"
+  - "McpAct_RetryRun_ARefusal_ReadsAsTheRoutes409Text"
+  - "McpAct_AnswerQuestion_ASeriesLedRun_ReadsAsTheRoutesRefusal"
+  - "McpAct_MergeSeriesTicket_IsAnnotatedDestructive"
+  - "RunAnswer_RecordsTheCallersActor"
+  - "McpToolsList_ProjectBoundRunsControl_SeesTheActs"
+
+done:
+  - "An agent opens a Work it out conversation, reads its proposal, approves it, and the filed series appears on the dashboard as when a person approved it."
+  - "A caller without runs.control in a project gets the route's refusal for that project's tickets, as in the dashboard."

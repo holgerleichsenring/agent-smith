@@ -1,5 +1,7 @@
 # yaml-language-server: $schema=../../spec.schema.json
 spec: p0306
+status: superseded
+superseded_by: [2026-11-29-c7c2g, 2026-11-29-8070]
 goal: "MCP governance: pinned + hashed tool descriptions with change audit, on both the MCP client path and the p0166 server — tool-poisoning defense"
 
 applies_to: backend

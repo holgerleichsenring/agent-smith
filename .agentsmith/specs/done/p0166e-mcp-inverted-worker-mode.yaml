@@ -1,5 +1,7 @@
 # yaml-language-server: $schema=../../spec.schema.json
 spec: p0166e-mcp-inverted-worker-mode
+status: superseded
+superseded_by: "none: retired unbuilt 2026-11-29; an external client as the worker shipped as the external worker CLIs"
 goal: |
   Inverts the p0166a-d MCP-server stack. The earlier slices expose
   "trigger this pipeline" tools — agent-smith remains the agent and runs
