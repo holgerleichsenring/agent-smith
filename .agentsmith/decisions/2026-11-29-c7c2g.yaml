@@ -14,3 +14,23 @@ decisions:
     chose: "The hash covers every enum value's binding, argument bindings and fixed values included; the pin file holds a row per tool and a row per binding"
     over: "Hashing the tool text only"
     reason: "decider: claude — with aspect enums one tool spans many routes; rebinding one aspect changes what a call reaches, so it must be a reviewed diff line of its own."
+  - category: Implementation
+    chose: "The hash is sha256 over the tool exactly as tools/list serializes it without _meta (name, description, inputSchema, annotations), then one line per binding — value, method, route with fixed path values filled in, argument bindings — the same text the pin file's binding rows carry (McpBindingText)"
+    over: "A separate canonical form of the tool record"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — hashing what a client is offered means a schema change from the serializer or the SDK also shows; one binding text for hash and pin rows keeps the two from disagreeing."
+  - category: Implementation
+    chose: "_meta key ai.codeably/sha256, lowercase hex"
+    over: "An unprefixed key or a base64 digest"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — MCP reserves unprefixed and mcp-prefixed _meta names loosely; a reverse-DNS prefix of the product's domain cannot collide, and hex compares by eye against the pin file."
+  - category: Scope
+    chose: "The tools/list ceilings (12000 operator, 5000 admin) measure each tool without its _meta"
+    over: "Trimming about 1400 characters of operator descriptions and 450 of admin ones, or raising the ceilings"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — the ceiling's reason is the client's model context; _meta is protocol metadata for the client and is not tool text handed to the model. Measured: operator 13381 with _meta, 11911 without; admin 5451 and 4863."
+  - category: Implementation
+    chose: "The manifest reads the hashes from the same tools/list result the endpoint answers, behind the endpoint's own permission, and is excluded from the OpenAPI description like the MCP endpoints"
+    over: "A second computation of the visible tools"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — one source, so manifest and tools/list cannot disagree."
+  - category: Implementation
+    chose: "Descriptions are proven constants by construction: every IMcpToolDefinition has only a parameterless constructor and builds the same record wherever it is built"
+    over: "Scanning the catalog sources for configuration, store or skill reads"
+    reason: "decider: agent, under operator's go-ahead 2026-11-29 — a definition that takes no service has nothing to read a text from; a source scan would be a language-specific parser."

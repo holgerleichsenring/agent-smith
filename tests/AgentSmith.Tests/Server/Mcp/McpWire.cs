@@ -53,4 +53,16 @@ internal static class McpWire
         var text = string.Join("", result.GetProperty("content").EnumerateArray().Select(c => c.GetProperty("text").GetString()));
         return (text, result.TryGetProperty("isError", out var error) && error.GetBoolean());
     }
+
+    /// <summary>
+    /// 2026-11-29-c7c2g: the characters of tools/list a client hands its model — each tool without its _meta, which
+    /// carries the published hash for the client and is not tool text.
+    /// </summary>
+    public static int ModelFacingLength(JsonElement tools) =>
+        new JsonArray([.. tools.EnumerateArray().Select(tool =>
+        {
+            var copy = JsonNode.Parse(tool.GetRawText())!.AsObject();
+            copy.Remove("_meta");
+            return (JsonNode)copy;
+        })]).ToJsonString().Length;
 }

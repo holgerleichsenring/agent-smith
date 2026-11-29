@@ -62,6 +62,22 @@ Results are the route's JSON, minified, with null and empty members left out. Li
 and `page_size` (25 unless you ask for another), with `total` and `next_offset`. Every row the route answered
 can be reached by paging.
 
+### The acts
+
+These tools change something, and tools/list marks them destructive. Each calls the dashboard route behind
+the same button.
+
+| Tool | Changes |
+|---|---|
+| `send_message` | Sends a message into a Work it out conversation. |
+| `answer` | Answers by `kind`: a run's question (`run_question`), a proposal, a series master's question. |
+| `work_it_out` | A conversation by `action`: `open`, `resume`, `delete`, `ratify_mock`. |
+| `control_run` | A run by `action`: `cancel`, `retry`, `judge` a criterion, `withdraw_judgement`. |
+| `control_series` | A series by `action`: `pause`, `resume`, `start_ticket`. |
+| `merge` | Merges a series ticket's pull request. |
+| `control_ticket` | A ticket by `action`: `close`, `reopen`, `derive_specs`, `refresh_base`, `follow_up`, `landed_by_hand`, `default_verdicts`. |
+| `control_project` | A project by `action`: `init`, `deploy`, `delete_memory`. |
+
 ## The admin server
 
 An admin adds a second server at `/api/mcp/admin` to diagnose the installation without a database
@@ -113,6 +129,47 @@ only when the digest still matches; otherwise it acts on nothing and answers the
   It needs `config.write` too, and `secrets.write` for a change that touches a secret.
 
 A cancel records who asked for it beside the reason code, and the run page shows it.
+
+## Trust posture
+
+What an agent connected to these servers can do, and how to check what it was offered.
+
+- **What each server reads and changes.** `/api/mcp` reads what the dashboard shows and changes what its
+  buttons change, as the tables above list. `/api/mcp/admin` reads the installation's raw records and runs
+  the repairs. Neither server offers a tool beyond those tables.
+- **Every call is your own route call.** A tool calls one dashboard route with your credential, under your
+  permissions and project scope. A personal access token narrows them to its scope. The route decides each
+  call, and a refusal comes back as the route's own status and text.
+- **Repairs are confirmed runs.** A repair previews first and acts only on a second call carrying the
+  preview's digest, as a run that records who asked, what, the reason given and how it ended.
+- **No authority, no sign-in.** An installation without an authority configured answers both endpoints, like
+  every route, to anyone who can reach the server.
+- **Tool texts are pinned.** A tool's name, description, input schema, annotations and every route its values
+  bind to are constants in the server's code. Nothing at runtime (configuration, the database, a skill)
+  changes what a client is offered. Each tool carries a sha256 of all of that in its `_meta` under
+  `ai.codeably/sha256`, and the repository pins every hash and every binding in
+  `tests/AgentSmith.Tests/Server/mcp-tool-pins.tsv`. The test suite fails while the tools differ from that
+  file, which blocks the commit, so every change to a tool text or binding is a reviewed line in that file's
+  history.
+
+### Compare against the release
+
+`GET /api/mcp/manifest` and `GET /api/mcp/admin/manifest` answer, behind each endpoint's own permission,
+the endpoint, its permission, the server's build revision and version, and the tools you see with their
+hashes, as tools/list lists them:
+
+```bash
+curl -s -H 'Authorization: Bearer codeably_pat_…' https://<server>/api/mcp/manifest \
+  | jq -r '.tools[] | "/api/mcp\t\(.name)\t\(.sha256)"' > offered.tsv
+git show <revision>:tests/AgentSmith.Tests/Server/mcp-tool-pins.tsv > pinned.tsv
+grep -vFxf pinned.tsv offered.tsv
+```
+
+`<revision>` is the manifest's `revision`; a build stamped without one names none. The last command prints
+nothing when every hash the server reports is pinned in that revision, and a line it prints is a tool that
+release did not pin. The hashes are the server's own report: they tell a client which pinned release a server
+says it serves and catch a tool text that drifted from it, not a server that was altered to report pinned
+hashes over other texts. That trust rests on running the image the release built.
 
 ## How it runs
 

@@ -26,7 +26,7 @@ internal static class McpHostExtensions
             .AddSingleton<McpServerAddress>().AddSingleton<McpRouteInvoker>().AddSingleton<McpJsonCompactor>()
             .AddSingleton<McpArrayPager>().AddSingleton<McpResultRenderer>().AddSingleton<McpToolCaller>()
             .AddSingleton<McpRouteShadow>().AddSingleton<McpSessionSetup>().AddSingleton<McpResourceMetadata>()
-            .AddSingleton<McpResourceChallenge>();
+            .AddSingleton<McpResourceChallenge>().AddSingleton<McpBindingText>().AddSingleton<McpToolHash>().AddSingleton<McpManifest>();
         return services.AddOperatorTools().AddAdminTools();
     }
 
@@ -34,6 +34,7 @@ internal static class McpHostExtensions
     {
         app.MapMcp(McpResourceMetadata.EndpointPath).Needs(Permissions.IdentityRead).ExcludeFromDescription()
             .WithMetadata(new McpCatalogKey(McpCatalogKey.Operator));
+        app.MapMcpManifest(McpResourceMetadata.EndpointPath, McpCatalogKey.Operator, Permissions.IdentityRead);
         app.MapMcpAdminEndpoint();
         app.MapGet(McpResourceMetadata.DocumentPath, (McpResourceMetadata metadata) =>
                 metadata.Document() is { } document ? Results.Json(document) : Results.NotFound())
@@ -41,6 +42,15 @@ internal static class McpHostExtensions
             .Anonymous("an MCP client reads where to sign in before it holds a token");
         return app;
     }
+
+    /// <summary>
+    /// 2026-11-29-c7c2g: GET {endpoint}/manifest — the build identity and the hashes tools/list publishes to this
+    /// caller, behind the endpoint's own permission.
+    /// </summary>
+    internal static void MapMcpManifest(this WebApplication app, string endpoint, string catalogKey, string permission) =>
+        app.MapGet(endpoint + "/manifest", (HttpContext http, McpManifest manifest) => Results.Json(manifest.Of(
+                http.User, http.RequestServices.GetRequiredKeyedService<McpToolCatalog>(catalogKey), endpoint, permission)))
+            .Needs(permission).ExcludeFromDescription();
 
     // The operator catalog, in the order tools/list offers it.
     private static IServiceCollection AddOperatorTools(this IServiceCollection services)

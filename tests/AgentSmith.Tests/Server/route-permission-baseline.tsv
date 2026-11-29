@@ -67,6 +67,8 @@ GET	/api/diagnostics/model-quota	diagnostics.read	-
 GET	/api/holds/admin	config.write	-
 GET	/api/identity	identity.read	-
 GET	/api/identity/tokens	identity.read	-
+GET	/api/mcp/admin/manifest	admin.assistant	-
+GET	/api/mcp/manifest	identity.read	-
 GET	/api/mcp/oauth-protected-resource	anonymous	-
 GET	/api/openapi.json	anonymous	-
 GET	/api/pocs	pocs.read	-

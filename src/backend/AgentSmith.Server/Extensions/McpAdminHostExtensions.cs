@@ -32,6 +32,7 @@ internal static class McpAdminHostExtensions
     {
         app.MapMcp(EndpointPath).Needs(Permissions.AdminAssistant).ExcludeFromDescription()
             .WithMetadata(new McpCatalogKey(McpCatalogKey.Admin));
+        app.MapMcpManifest(EndpointPath, McpCatalogKey.Admin, Permissions.AdminAssistant); // 2026-11-29-c7c2g
         return app;
     }
 }

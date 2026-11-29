@@ -187,7 +187,7 @@ public sealed class McpEndpointTests(McpAuthorityFixture fixture) : IClassFixtur
         const int ceiling = 12000;
         var tools = (await McpWire.ResultAsync(await SendAsync(McpWire.ListTools(Bearer(Admins))))).GetProperty("tools");
 
-        JsonSerializer.Serialize(tools).Length.Should().BeLessThan(ceiling,
+        McpWire.ModelFacingLength(tools).Should().BeLessThan(ceiling,
             "every tools/list costs a client's context; trim a description before raising the ceiling");
     }
 
