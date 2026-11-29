@@ -136,6 +136,8 @@ GET	/api/tickets/{project}/{ticketId}/text	runs.read	route:project
 GET	/health	anonymous	-
 GET	/health/live	anonymous	-
 GET	/health/ready	anonymous	-
+POST	/api/admin/config-changes	admin.repair,config.write	-
+POST	/api/admin/repairs/{kind}	admin.repair	-
 POST	/api/archive/import	archive.import	-
 POST	/api/config/agents	config.write	-
 POST	/api/config/changes/{id}/revert	config.write,secrets.write	-

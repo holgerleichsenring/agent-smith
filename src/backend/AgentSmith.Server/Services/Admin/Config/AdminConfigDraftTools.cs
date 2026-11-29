@@ -42,9 +42,7 @@ public sealed class AdminConfigDraftTools(
     {
         try
         {
-            draft.Put(OrphanedSecretValues.Is(kind)
-                ? new ConfigChangeItem(operation, OrphanedSecretValues.Kind, id, null, await orphans.DraftAsync(store, operation, id, cancellationToken))
-                : Item(operation, kind, id, document));
+            draft.Put(await new ConfigChangeItemReader(store, kinds, orphans).ReadAsync(operation, kind, id, document, cancellationToken));
             return Summary();
         }
         catch (Exception ex) when (ex is ConfigurationException or JsonException)
@@ -57,15 +55,6 @@ public sealed class AdminConfigDraftTools(
     [Description("Removes the drafted change of one entity from the draft. Returns the draft so far.")]
     public string DropConfigChange(string kind, string id) =>
         draft.Drop(kind, id) ? Summary() : $"No change of {kind}/{id} is drafted. {Summary()}";
-
-    private ConfigChangeItem Item(string operation, string kind, string id, string? document)
-    {
-        var before = kinds.Read(store, kind, id);
-        if (operation == ConfigChangeItem.Delete) return new ConfigChangeItem(operation, kind, id, null, before);
-        if (operation != ConfigChangeItem.Upsert) throw new ConfigurationException($"operation is 'upsert' or 'delete', not '{operation}'.");
-        using var parsed = JsonDocument.Parse(document ?? throw new ConfigurationException("an upsert carries the entity's document."));
-        return new ConfigChangeItem(operation, kind, id, parsed.RootElement.GetRawText(), before);
-    }
 
     private string Summary() => draft.Items.Count == 0
         ? "The draft is empty."

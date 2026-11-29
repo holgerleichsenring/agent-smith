@@ -13,11 +13,11 @@ internal sealed class ReadStateTool : IMcpToolDefinition
         "aspect",
         [
             McpToolParameters.Aspect("What to read of the installation."),
-            new("project", McpParameterType.String, "runs: only this project's runs."),
-            new("status", McpParameterType.String, "runs: only runs with this status."),
-            new("before_id", McpParameterType.String, "runs: runs older than this id, the last one of the previous page."),
+            new("project", McpParameterType.String, "runs: of this project."),
+            new("status", McpParameterType.String, "runs: with this status."),
+            new("before_id", McpParameterType.String, "runs: older than this run id."),
             McpToolParameters.Limit,
-            new("type", McpParameterType.String, "settings: the settings type, as settings_types lists it."),
+            new("type", McpParameterType.String, "settings: a type settings_types lists."),
         ],
         [
             McpBinding.Get("runs", "/api/admin/runs", McpArgument.Query("project"), McpArgument.Query("status"),

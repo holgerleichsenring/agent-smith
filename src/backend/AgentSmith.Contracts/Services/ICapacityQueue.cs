@@ -43,4 +43,8 @@ public interface ICapacityQueue
     /// <summary>2026-11-29-c7c2d: every entry in arrival order, the head first; the DB-free composition queues nothing.</summary>
     Task<IReadOnlyList<CapacityQueueEntry>> ListAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<CapacityQueueEntry>>([]);
+
+    /// <summary>2026-11-29-c7c2f: moves the ticket's entry behind every other entry, keeping its reserved run and its start
+    /// context; the DB-free composition queues nothing.</summary>
+    Task RequeueAsync(string project, string ticketId, CancellationToken cancellationToken) => Task.CompletedTask;
 }

@@ -1,4 +1,5 @@
 using AgentSmith.Application.Services.Admin;
+using AgentSmith.Server.Services.Admin.Repairs;
 using AgentSmith.Server.Services.SpecDialog;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -26,6 +27,7 @@ public static class AdminAssistantExtensions
         services.AddScoped<DialogDeciderGrants>(); // 2026-11-18-78efa: set by the dashboard dispatch of the decider's message
         // 2026-11-17-f3a8d: the secret values, written by a secret run and read without their values.
         services.AddScoped<Secrets.ISecretWriteRun, Secrets.SecretWriteRun>().AddScoped<Secrets.SecretValuesReader>();
+        services.AddAdminRepairs(); // 2026-11-29-c7c2f: the repair run, its preview and the contracts it reaches
         return services.AddAdminPipelines();
     }
 }

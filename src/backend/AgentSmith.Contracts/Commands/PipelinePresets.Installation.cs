@@ -21,6 +21,11 @@ public static partial class PipelinePresets
 
     public static readonly IReadOnlyList<string> Secret = [CommandNames.WriteSecret];
 
+    /// <summary>2026-11-29-c7c2f: preset name of a repair run — one confirmed admin repair, the audit entry of who did what and why.</summary>
+    public const string RepairName = "repair";
+
+    public static readonly IReadOnlyList<string> Repair = [CommandNames.ApplyRepair];
+
     /// <summary>2026-11-23-933dd: the run on the installation that writes a PoC target's build pipeline definition into
     /// its source repo, started by a pocs.admin holder from the PoC settings. Declared here, above the dictionary that
     /// reads it, because field initialisers run in text order only within one file.</summary>
@@ -38,7 +43,7 @@ public static partial class PipelinePresets
     // The runs on the installation, launched by the server with a transcript or a request only it supplies.
     private static readonly Dictionary<string, IReadOnlyList<string>> InstallationSteps = new(StringComparer.OrdinalIgnoreCase)
     {
-        [AdminTurnName] = AdminTurn, [ConfigName] = Config, [SecretName] = Secret,
+        [AdminTurnName] = AdminTurn, [ConfigName] = Config, [SecretName] = Secret, [RepairName] = Repair, // c7c2f
         [PocTargetInstallName] = PocTargetInstall, [PocUploadPurgeName] = PocUploadPurge, // 2026-11-23-933dd, c81ee
     };
 

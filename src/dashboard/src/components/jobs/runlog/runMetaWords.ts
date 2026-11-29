@@ -63,6 +63,7 @@ export function metaParts(
   // 2026-11-22-7103a: the run page passes the status line's head, so the state word and How it ended say one thing.
   const state = status ?? stateWords(t, snapshot);
   const parts: MetaPart[] = [{ key: "state", text: state.text, tone: state.tone }];
+  if (snapshot.cancelledBy) parts.push({ key: "cancelledBy", text: t("runs.log.cancelledBy", { name: snapshot.cancelledBy }) }); // 2026-11-29-c7c2f
   if (!isTerminal(snapshot) && snapshot.totalSteps > 0) parts.push({ key: "steps", text: t("runs.step.of", { index: snapshot.stepIndex, total: snapshot.totalSteps }) });
   else if (stepCount > 0) parts.push({ key: "steps", text: t("runs.log.steps", { count: stepCount }) });
   const elapsed = elapsedWords(t, snapshot, nowMs);

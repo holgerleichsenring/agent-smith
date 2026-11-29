@@ -88,6 +88,31 @@ OAuth; one that wants the exact endpoint uses a personal access token.
 | `read_series_record` | A series run's stored record whole. |
 | `read_transcript` | Any Work it out conversation's transcript. Each read is recorded and shown to the conversation's owner. |
 | `read_live_pull_request` | A pull request's state and CI from its host now, with the installation's credentials (needs `diagnostics.probe` as well). |
+| `repair` | Changes the installation by `action`: `queue_drop`, `queue_requeue`, `series_stop`, `series_delete`, `transcript_clean`, `change_config`. Needs `admin.repair`. |
+
+### Repairs
+
+Every repair is a run of the `repair` preset on the installation, and the run is the record: who asked,
+which repair on what, why, the state it acted on and how it ended. `inspect_run raw` reads it, and the
+installation's runs list it. A configuration change is a run of the `config` preset, the one the admin
+assistant's Apply starts.
+
+A repair confirms in two calls. The first answers `409` with the preview (what would change) and a digest of
+the state it read. The same call with `digest` set starts the run, which reads the state again and acts
+only when the digest still matches; otherwise it acts on nothing and answers the new preview.
+
+- `queue_drop` drops a capacity-queue entry whose reserved run is missing, finished or cancelled, or which
+  has no stored start context, through the queue pump's own drop. An entry whose run still queues is
+  ended with `control_run cancel` on `/api/mcp`.
+- `queue_requeue` moves an entry behind every other entry and keeps its reserved run.
+- `series_stop` stops a series as its master's `stop_series` does. `series_delete` deletes a stopped or
+  finished series' record. Its tickets keep their runs.
+- `transcript_clean` removes the numbered entries from a series master's thread (`series_id`) or a
+  conversation (`session_id`). It is refused while the conversation is mid-turn or the master is in a beat.
+- `change_config` takes the changes the admin assistant drafts (`operation`, `kind`, `id`, `document`).
+  It needs `config.write` too, and `secrets.write` for a change that touches a secret.
+
+A cancel records who asked for it beside the reason code, and the run page shows it.
 
 ## How it runs
 

@@ -89,7 +89,7 @@ public sealed class SeriesActTools(SeriesBeat beat, ISeriesTicketActs acts, ISer
         + "To hold its tickets instead — 'halt', 'stop', 'wait' — pause_series.")]
     public async Task<string> StopSeriesAsync([Description("Why the series stops, said in the conversation.")] string reason, CancellationToken ct = default)
     {
-        var stopped = await store.UpdateAsync(beat.Record.Id, r => r with { State = SeriesRunStates.Stopped, FinishedAt = beat.Now }, ct);
+        var stopped = await new SeriesStop(store).StopAsync(beat.Record.Id, beat.Now, ct);
         if (stopped is not null) beat.Record = stopped;
         beat.Said.Add($"The series stops: {reason}");
         return "The series is stopped.";

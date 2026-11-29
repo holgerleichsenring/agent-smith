@@ -12,7 +12,7 @@ namespace AgentSmith.Infrastructure.Persistence.Repositories;
 /// stale version — another writer saved in between — is re-read and re-applied until it saves, so neither change is
 /// lost; each round re-reads, so it converges as soon as the other writer is done.
 /// </summary>
-public sealed class SeriesRunRepository(IServiceScopeFactory scopeFactory) : ISeriesRunStore
+public sealed partial class SeriesRunRepository(IServiceScopeFactory scopeFactory) : ISeriesRunStore
 {
     public async Task OpenAsync(SeriesRunRecord record, CancellationToken cancellationToken)
     {

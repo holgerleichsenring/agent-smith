@@ -30,10 +30,12 @@ public sealed class McpAdminEndpointTests(McpAuthorityFixture fixture) : IClassF
     private static readonly string[] FiveTools =
         ["inspect_run", "read_state", "read_series_record", "read_transcript", "read_live_pull_request"];
 
+    private static readonly string[] AdminTools = [.. FiveTools, "repair"]; // 2026-11-29-c7c2f
+
     [Fact]
-    public async Task McpAdmin_AnAdmin_ListsTheFiveReadTools()
+    public async Task McpAdmin_AnAdmin_ListsTheFiveReadToolsAndRepair()
     {
-        (await McpWire.ToolNamesAsync(await SendAsync(ListTools(Bearer(Admins))))).Should().Equal(FiveTools);
+        (await McpWire.ToolNamesAsync(await SendAsync(ListTools(Bearer(Admins))))).Should().Equal(AdminTools);
     }
 
     [Fact]
@@ -51,7 +53,7 @@ public sealed class McpAdminEndpointTests(McpAuthorityFixture fixture) : IClassF
         var admin = await TokenAsync("admin");
 
         (await SendAsync(ListTools(act))).StatusCode.Should().Be(HttpStatusCode.Forbidden);
-        (await McpWire.ToolNamesAsync(await SendAsync(ListTools(admin)))).Should().Equal(FiveTools);
+        (await McpWire.ToolNamesAsync(await SendAsync(ListTools(admin)))).Should().Equal(AdminTools);
     }
 
     [Fact]
@@ -59,7 +61,7 @@ public sealed class McpAdminEndpointTests(McpAuthorityFixture fixture) : IClassF
     {
         var names = await McpWire.ToolNamesAsync(await SendAsync(McpWire.ListTools(Bearer(Admins))));
 
-        names.Should().NotBeEmpty().And.NotIntersectWith(FiveTools, "the admin catalog is served at /api/mcp/admin only");
+        names.Should().NotBeEmpty().And.NotIntersectWith(AdminTools, "the admin catalog is served at /api/mcp/admin only");
     }
 
     [Fact]
@@ -155,6 +157,27 @@ public sealed class McpAdminEndpointTests(McpAuthorityFixture fixture) : IClassF
 
         isError.Should().BeTrue();
         text.Should().Be("The route answered 404: No project 'nowhere' is configured.");
+    }
+
+    [Fact]
+    public async Task McpRepair_AFirstCall_AnswersThePreviewAndItsDigest()
+    {
+        var (text, isError) = await CallAsync("repair", new { action = "series_stop", series_id = "no-such-series", reason = "smoke" });
+
+        isError.Should().BeTrue();
+        text.Should().Be("The route answered 422: {\"error\":\"There is no series no-such-series; find kind=series lists them.\",\"runId\":null}");
+    }
+
+    [Fact]
+    public async Task McpRepair_TheSchema_OffersEntriesAndChangesAsArrays()
+    {
+        var tools = (await McpWire.ResultAsync(await SendAsync(ListTools(Bearer(Admins))))).GetProperty("tools");
+        var repair = tools.EnumerateArray().Single(t => t.GetProperty("name").GetString() == "repair");
+        var properties = repair.GetProperty("inputSchema").GetProperty("properties");
+
+        properties.GetProperty("entries").GetProperty("type").GetString().Should().Be("array");
+        properties.GetProperty("changes").GetProperty("type").GetString().Should().Be("array");
+        repair.GetProperty("annotations").GetProperty("destructiveHint").GetBoolean().Should().BeTrue();
     }
 
     private static HttpRequestMessage ListTools(string? bearer) => McpWire.Request("tools/list", null, bearer, Admin);

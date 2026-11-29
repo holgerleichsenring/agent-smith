@@ -11,4 +11,7 @@ public static partial class CommandNames
 
     /// <summary>2026-11-17-f3a8d: seals, deletes or re-wraps an installation secret value in the secret store.</summary>
     public const string WriteSecret = "WriteSecretCommand";
+
+    /// <summary>2026-11-29-c7c2f: applies one confirmed admin repair — a queue entry, a series or a transcript.</summary>
+    public const string ApplyRepair = "ApplyRepairCommand";
 }

@@ -18,11 +18,12 @@ public sealed partial class McpAdminCatalogTests
     private static readonly McpToolCatalog Catalog = AdminCatalog.Composed();
 
     [Fact]
-    public void McpAdminCatalog_OffersTheFiveReadTools()
+    public void McpAdminCatalog_OffersTheFiveReadToolsAndRepair()
     {
         Catalog.Tools.Select(t => t.Name).Should().Equal(
-            "inspect_run", "read_state", "read_series_record", "read_transcript", "read_live_pull_request");
-        Catalog.Tools.Should().OnlyContain(t => t.Effect == McpToolEffect.Read);
+            "inspect_run", "read_state", "read_series_record", "read_transcript", "read_live_pull_request", "repair");
+        Catalog.Tools.Where(t => t.Name != "repair").Should().OnlyContain(t => t.Effect == McpToolEffect.Read);
+        Catalog.Find("repair")!.Effect.Should().Be(McpToolEffect.Act, "2026-11-29-c7c2f: a repair is annotated destructive");
     }
 
     [Fact]
@@ -62,6 +63,7 @@ public sealed partial class McpAdminCatalogTests
             .Should().BeEmpty("a description says what the tool answers and which tool yields its ids");
     }
 
+    // 2026-11-29-c7c2f: the repair and config-change routes join, so every /api/admin route of any method is bound.
     [Fact]
     public void McpAdminCoverage_EveryAdminReadRoute_IsBound()
     {
@@ -69,12 +71,12 @@ public sealed partial class McpAdminCatalogTests
             .Select(b => $"{b.Binding.Method} {b.Binding.Template}").ToHashSet(StringComparer.Ordinal);
 
         var unbound = OperatorCatalog.Routes()
-            .Where(r => r.Method == "GET" && r.Pattern.StartsWith("/api/admin/", StringComparison.Ordinal))
+            .Where(r => r.Pattern.StartsWith("/api/admin/", StringComparison.Ordinal))
             .Select(r => $"{r.Method} {r.Pattern}")
             .Where(route => !bound.Contains(route))
             .ToList();
 
-        unbound.Should().BeEmpty("every admin read route is bound to an admin tool and aspect");
+        unbound.Should().BeEmpty("every admin route is bound to an admin tool and aspect or action");
     }
 
     [GeneratedRegex(@"\{(?<name>[^}:?]+)(:[^}]*)?\}")]

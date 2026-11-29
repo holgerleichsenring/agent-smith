@@ -48,6 +48,7 @@ The permission catalog is closed. These are all of them:
 | `secrets.read`, `secrets.write` | secret entities | | |
 | `access.read`, `access.write` | the Access surface | | |
 | `archive.export`, `archive.import` | the [whole-database archive](../operations/data-archive.md) | | |
+| `admin.repair` | the admin repairs and configuration changes (`/api/admin/repairs`, `/api/admin/config-changes`), each a run | | |
 
 `admin` holds every row. The same table decides the live stream: a call on the
 dashboard's hub is checked against it like an HTTP route, and the token for the hub is

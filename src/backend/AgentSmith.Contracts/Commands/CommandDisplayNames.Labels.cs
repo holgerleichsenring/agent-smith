@@ -40,7 +40,7 @@ public static partial class CommandDisplayNames
         ["PlanOpenQuestionsCommand"] = "Post Plan open questions",
         ["ApprovalCommand"] = "Await approval", // retired 2026-11-28-34d9c; old records still read
         [CommandNames.AgenticExecute] = "Execute plan",
-        [CommandNames.AgenticMaster] = "Run master skill", [CommandNames.AdminAssistantTurn] = "Run the admin assistant", [CommandNames.ApplyConfigChanges] = "Apply configuration changes", [CommandNames.WriteSecret] = "Write a secret value", // f3a8a, c, d
+        [CommandNames.AgenticMaster] = "Run master skill", [CommandNames.AdminAssistantTurn] = "Run the admin assistant", [CommandNames.ApplyConfigChanges] = "Apply configuration changes", [CommandNames.WriteSecret] = "Write a secret value", [CommandNames.ApplyRepair] = "Apply an admin repair", // f3a8a, c, d, c7c2f
         [CommandNames.LoadCachedCodeMap] = "Load cached code map",
         [CommandNames.GroundSpecDialog] = "Ground the design conversation",
         [CommandNames.CollectSpecDialogReply] = "Collect design reply",

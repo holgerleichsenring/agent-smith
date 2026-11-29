@@ -21,7 +21,8 @@ internal static class McpAdminHostExtensions
             .AddKeyedSingleton<IMcpToolDefinition, ReadStateTool>(McpCatalogKey.Admin)
             .AddKeyedSingleton<IMcpToolDefinition, ReadSeriesRecordTool>(McpCatalogKey.Admin)
             .AddKeyedSingleton<IMcpToolDefinition, ReadTranscriptTool>(McpCatalogKey.Admin)
-            .AddKeyedSingleton<IMcpToolDefinition, ReadLivePullRequestTool>(McpCatalogKey.Admin);
+            .AddKeyedSingleton<IMcpToolDefinition, ReadLivePullRequestTool>(McpCatalogKey.Admin)
+            .AddKeyedSingleton<IMcpToolDefinition, RepairTool>(McpCatalogKey.Admin); // 2026-11-29-c7c2f
         services.AddKeyedSingleton(McpCatalogKey.Admin, (sp, key) =>
             new McpToolCatalog(sp.GetKeyedServices<IMcpToolDefinition>(key)));
         return services;

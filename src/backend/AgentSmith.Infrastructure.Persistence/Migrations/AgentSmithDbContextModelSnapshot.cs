@@ -1841,6 +1841,9 @@ namespace AgentSmith.Infrastructure.Persistence.Migrations
                     b.Property<bool>("CancelRequested")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("CancelledBy")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTimeOffset?>("ClaimedAt")
                         .HasColumnType("TEXT");
 
