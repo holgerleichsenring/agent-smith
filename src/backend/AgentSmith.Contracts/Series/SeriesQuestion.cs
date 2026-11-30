@@ -55,6 +55,10 @@ public sealed record SeriesQuestion(
     /// requests — so its answer reaches the master naming what to merge; null for any other question.</summary>
     public string? MergeOf { get; init; }
 
+    /// <summary>2026-11-30-9f35d: the project secret the question asks for — the master's own, or the carried run question's;
+    /// answered only once the project holds it, with the fixed text, never with what the operator wrote.</summary>
+    public string? SecretName { get; init; }
+
     /// <summary>The recommended choice's label, if any.</summary>
     public string? Recommended =>
         RecommendedIndex is { } at && at >= 0 && at < Choices.Count ? Choices[at] : null;

@@ -31,10 +31,15 @@ public sealed class StoredSecretEnvSandbox(
         if (step.Kind != StepKind.Run || bindings.Count == 0) return step;
         var env = new Dictionary<string, string>(step.Env ?? new Dictionary<string, string>(), StringComparer.Ordinal);
         foreach (var binding in Applying(step.SecretScope))
-            if (!env.ContainsKey(binding.EnvName) && values.ResolveIn(project, binding.SecretName) is { } value)
+            if (!env.ContainsKey(binding.EnvName) && ValueOf(binding) is { } value)
                 env[binding.EnvName] = value;
         return step with { Env = env };
     }
+
+    // 2026-11-30-9f35d: an asked name takes the project's own value only.
+    private string? ValueOf(StoredSecretBinding binding) =>
+        !binding.ProjectOnly || values.SourceIn(project, binding.SecretName).Source == AgentSmith.Contracts.Models.SecretSource.Project
+            ? values.ResolveIn(project, binding.SecretName) : null;
 
     // The step's repository's bindings first, then the project-wide ones a repository's Kubernetes variable does not override.
     private IEnumerable<StoredSecretBinding> Applying(string? scope)

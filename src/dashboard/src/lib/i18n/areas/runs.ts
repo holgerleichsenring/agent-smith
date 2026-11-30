@@ -500,6 +500,19 @@ export const runsMessages = {
   "runs.question.sent": { en: "Answer sent — the run resumes shortly.", de: "Antwort gesendet – der Run geht gleich weiter." },
   "runs.question.placeholder": { en: "Add context for the agent (optional)", de: "Kontext für den Agenten ergänzen (optional)" },
   "runs.question.send": { en: "Send & resume run", de: "Senden & Run fortsetzen" },
+  // 2026-11-30-9f35d: a question that asks for a project secret is answered by storing it.
+  "runs.question.secret.label": { en: "Store as project secret {name}", de: "Als Projekt-Secret {name} speichern" },
+  "runs.question.secret.placeholder": { en: "the value, not shown again", de: "der Wert, wird nicht wieder angezeigt" },
+  "runs.question.secret.store": { en: "Store and answer", de: "Speichern und antworten" },
+  "runs.question.secret.storing": { en: "Storing…", de: "Speichere…" },
+  "runs.question.secret.who": {
+    en: "Someone with secrets.write in {project} stores this value.",
+    de: "Jemand mit secrets.write in {project} speichert diesen Wert.",
+  },
+  "runs.question.secret.note": {
+    en: "The value is stored encrypted in {project}. The run only hears that it is set.",
+    de: "Der Wert wird verschlüsselt in {project} gespeichert. Der Run erfährt nur, dass er gesetzt ist.",
+  },
 
   // --- runs: the result tab ---
   "runs.result.loading": { en: "Loading result…", de: "Ergebnis wird geladen…" },

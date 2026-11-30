@@ -5,6 +5,7 @@ using AgentSmith.Tests.Pocs.Variables;
 using AgentSmith.Tests.TestSupport;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace AgentSmith.Tests.Secrets;
 
@@ -74,6 +75,21 @@ public sealed class ProjectSecretStoreTests : IDisposable
 
         load.ProjectValues.Should().BeEmpty();
         load.ProjectUnreadable["beta"]["DB_URL"].Should().Contain("another project");
+    }
+
+    [Fact]
+    public async Task ProjectSecretStates_State_NamesTheProjectsOwnValueOnly()
+    {
+        var alpha = await _rig.ProjectAsync("alpha");
+        await _rig.SetAsync(SecretScope.Project(alpha), "DB_URL", Value);
+        await _rig.SetAsync(SecretScope.Installation, "OTHER", "installation-value-1");
+        using var services = new ServiceCollection().AddScoped<AgentSmith.Contracts.Services.ISecretVault>(_ => _rig.Vault()).BuildServiceProvider();
+        var states = new AgentSmith.Infrastructure.Persistence.Repositories.ProjectSecretStates(
+            services.GetRequiredService<IServiceScopeFactory>(), _rig.ProjectRows());
+
+        (await states.StateAsync("alpha", "db_url", default))!.Should().Match<StoredSecretState>(s => s.Name == "DB_URL" && s.Readable);
+        (await states.StateAsync("alpha", "OTHER", default)).Should().BeNull();
+        (await states.StateAsync("nope", "DB_URL", default)).Should().BeNull();
     }
 
     [Fact]

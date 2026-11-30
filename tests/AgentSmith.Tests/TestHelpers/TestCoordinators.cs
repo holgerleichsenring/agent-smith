@@ -26,7 +26,8 @@ internal static class TestCoordinators
             new SandboxRelease(EventTestStubs.NoOp, NullLogger<SandboxRelease>.Instance),
             NullLogger<PipelineSandboxCoordinator>.Instance,
             new StoredSecretEnv(secrets ?? new LoadedSecretValues(new AgentSmithConfig())), // 2026-11-30-9f35b
-            new AgentSmith.Contracts.Runs.SecretMasker(secrets ?? new LoadedSecretValues(new AgentSmithConfig())));
+            new AgentSmith.Contracts.Runs.SecretMasker(secrets ?? new LoadedSecretValues(new AgentSmithConfig())),
+            new AgentSmith.Application.Services.Secrets.AskedSecretNames()); // 2026-11-30-9f35d
 
     public static WorkspaceRestart Restart(IRunCancellationRegistry? cancellation = null)
     {

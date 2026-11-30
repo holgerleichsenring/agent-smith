@@ -7,7 +7,7 @@ internal sealed class ReadProjectTool : IMcpToolDefinition
     public McpTool Tool { get; } = new(
         "read_project",
         "Reads one project: init state, whether its repositories are bootstrapped, its memories, the environments "
-        + "it deploys to, and its secrets' names and setters (never a value). find kind=project gives the names.",
+        + "it deploys to, and its secret names (no values). find kind=project gives the names.",
         "aspect",
         [McpToolParameters.Aspect, McpToolParameters.Project],
         [

@@ -27,6 +27,12 @@ public sealed record PendingQuestionInfo(
     /// person answers it on the run and ticket pages.</summary>
     public string? SeriesId { get; init; }
 
+    /// <summary>2026-11-30-9f35d: the project secret the question asks for, stored on its card; null for any other question.</summary>
+    public string? SecretName { get; init; }
+
+    /// <summary>2026-11-30-9f35d: the project the run belongs to — where a secret question's value is stored.</summary>
+    public string? Project { get; init; }
+
     /// <summary>
     /// 2026-09-17-042ej: a stored question that cannot be deserialized is ABSENT, not an
     /// exception. One malformed row used to take down whichever read joined it — and on the
@@ -57,6 +63,9 @@ public sealed record PendingQuestionInfo(
             question.Choices?.Select(c => c.Label).ToList() ?? [],
             question.DefaultAnswer,
             checkpoint.AskedAt,
-            checkpoint.AnswerDeadlineAt) { Answerers = question.AnswerersOrTarget };
+            checkpoint.AnswerDeadlineAt)
+        {
+            Answerers = question.AnswerersOrTarget, SecretName = question.SecretName, Project = checkpoint.Project, // 9f35d
+        };
     }
 }

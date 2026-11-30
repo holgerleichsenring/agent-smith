@@ -77,6 +77,13 @@ public sealed class ProjectSecretEndpointTests(ProjectSecretsFixture fixture) : 
         put.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
 
+    // 2026-11-30-9f35d: every answer path resolves the inbox that answers a secret question only with the fixed text.
+    [Fact]
+    public void AnswerInbox_TheServersComposition_IsTheSecretAnswerInbox() =>
+        Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions
+            .GetRequiredService<AgentSmith.Contracts.Services.IDialogueAnswerInbox>(fixture.Server.Services)
+            .Should().BeOfType<AgentSmith.Server.Services.Dialogue.SecretAnswerInbox>();
+
     [Fact]
     public async Task ProjectSecretsRoute_InstallationSecretRoute_StaysClosedToAProjectBinding()
     {

@@ -25,8 +25,10 @@ public sealed class SeriesTicketAnswer(
             return await messages.SendAsync(tell.Project, tell.TicketId, tell.Text, tell.Principal, tell.MayStartRuns, ct);
         if (tell.QuestionId is { Length: > 0 } asked && asked != checkpoint.QuestionId) return Moved(tell, checkpoint);
         var answer = new DialogAnswer(checkpoint.QuestionId, tell.Text.Trim(), null, clock.GetUtcNow(), tell.Principal);
-        return await inbox.TryDeliverAsync(checkpoint.DialogueJobId, answer, ct)
-            ? $"Answered {tell.TicketKey}'s question {checkpoint.QuestionId}; its run resumes with your answer."
+        if (await inbox.TryDeliverAsync(checkpoint.DialogueJobId, answer, ct))
+            return $"Answered {tell.TicketKey}'s question {checkpoint.QuestionId}; its run resumes with your answer.";
+        return await inbox.GetAsync(checkpoint.DialogueJobId, checkpoint.QuestionId, ct) is null // 9f35d: a secret not stored yet
+            ? $"{tell.TicketKey}'s question {checkpoint.QuestionId} asks for a project secret that is not stored yet; nothing was answered."
             : $"{tell.TicketKey}'s question {checkpoint.QuestionId} was already answered; its run resumes with that answer, not this one.";
     }
 

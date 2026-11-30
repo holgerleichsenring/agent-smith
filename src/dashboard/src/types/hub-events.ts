@@ -1010,6 +1010,10 @@ export interface PendingQuestionInfo {
   answerDeadlineAt: string;
   /** 2026-11-27-3532e: the series whose master holds the question, on the run's own read; absent where a person answers. */
   seriesId?: string | null;
+  /** 2026-11-30-9f35d: the project secret the question asks for — answered by storing it on the card. */
+  secretName?: string | null;
+  /** 2026-11-30-9f35d: the run's project, where such a value is stored. */
+  project?: string | null;
 }
 
 /** p0344b: server-computed state of one story beat. Derived from the typed

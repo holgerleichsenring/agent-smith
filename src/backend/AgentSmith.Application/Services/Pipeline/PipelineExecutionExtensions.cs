@@ -41,7 +41,7 @@ public static class PipelineExecutionExtensions
         services.AddTransient<IPipelineErrorHandler, PipelineErrorHandler>();
         services.TryAddSingleton<IUnmovedTicketStore, Persistence.InMemoryUnmovedTicketStore>();
         services.AddTransient<Lifecycle.UnmovedTicketReport>();
-        services.AddTransient<IPipelineSandboxCoordinator, PipelineSandboxCoordinator>().AddTransient<SandboxRelease>() // 9a59i, 9992b:
+        services.AddTransient<IPipelineSandboxCoordinator, PipelineSandboxCoordinator>().AddTransient<SandboxRelease>().AddSingleton<Secrets.AskedSecretNames>() // 9a59i, 9992b:
             .AddTransient<WorkspaceGroupPlanner>().AddTransient<WorkspaceRestart>().AddTransient<WorkspaceCheckpoint>().AddTransient<WorkspaceRepoRestore>();
         // p0201: liveness supervisor. No-op default; Server overrides in DockerSandboxRegistrations.
         services.AddTransient<ISandboxLivenessSupervisor, NoOpSandboxLivenessSupervisor>();

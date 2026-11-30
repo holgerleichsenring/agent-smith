@@ -35,6 +35,14 @@ The server puts the value into the environment of each command the run sends to 
 
 A value is masked as `***` in everything a run records: its trace, its model calls, the live sandbox drawer and a failed command's last lines. One project's values are never masked in, and never block a file write in, another project's runs.
 
+## When a run asks for a value
+
+A run that needs a value the project lacks can ask for it by name, and so can a series' master. The question shows a password field, **Store as project secret NAME**, in place of the answer box. Storing the value saves it as a project secret and then answers the question. The run only receives the sentence "NAME is set as a project secret of PROJECT (by PERSON)". It never receives the value itself. Whatever else is sent as an answer is replaced by that sentence. Until the value is stored, such a question can't be answered at all: no deadline default, no ticket comment, no Slack or Teams reply, no message.
+
+A run that asked for a value gets it in its commands' environment under that name, with no `sandbox.secrets` declaration needed. The same goes for every run of a series whose master asked. Storing the value needs `secrets.write` in the project. Without it the card names who can store it.
+
+A value typed into a chat message or a ticket comment stays in that conversation or on the tracker. Only the card's field keeps it out.
+
 ## Delete, rename, archive
 
 Deleting a project deletes its secret values with it. A project created again under the same name starts with none. A [data archive](../reference/operations/data-archive.md) carries the values encrypted as they are stored; the target needs the same master key to open them.

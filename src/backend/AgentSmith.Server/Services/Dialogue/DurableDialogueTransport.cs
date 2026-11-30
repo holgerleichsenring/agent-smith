@@ -28,9 +28,11 @@ public sealed class DurableDialogueTransport(
 
     public async Task PublishAnswerAsync(string jobId, DialogAnswer answer, CancellationToken cancellationToken)
     {
-        // Durable first — first answer wins; a losing duplicate still flows to
-        // the hot stream, where a live wait consumes only the first match anyway.
+        // Durable first — first answer wins. 2026-11-30-9f35d: the hot stream carries what the inbox holds, not what was
+        // sent: the first answer (a live wait consumes only the first match anyway), and for a secret question the fixed
+        // text or, while it is refused, nothing.
         await inbox.TryDeliverAsync(jobId, answer, cancellationToken);
-        await inner.PublishAnswerAsync(jobId, answer, cancellationToken);
+        if (await inbox.GetAsync(jobId, answer.QuestionId, cancellationToken) is { } stored)
+            await inner.PublishAnswerAsync(jobId, stored, cancellationToken);
     }
 }

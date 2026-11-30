@@ -51,6 +51,7 @@ public sealed class MasterQuestionCheckpoint(
         }
 
         var question = Compose(questions, MintAskId());
+        if (question.SecretName is { } secret) Secrets.AskedSecretNames.Remember(pipeline, secret); // 9f35d: checkpointed with the ask
         var written = await writer.TryCheckpointAsync(pipeline, question, jobId, ct);
         if (!written)
             logger.LogWarning(
@@ -88,6 +89,7 @@ public sealed class MasterQuestionCheckpoint(
         {
             // 2026-11-23-31dch: who can answer it rides with the checkpoint, where the hold and the series read it.
             Answerers = [.. questions.Select(q => q.Answerer).Distinct(StringComparer.Ordinal)],
+            SecretName = questions.Select(q => q.SecretName).FirstOrDefault(n => n is not null), // 2026-11-30-9f35d
         };
     }
 }
