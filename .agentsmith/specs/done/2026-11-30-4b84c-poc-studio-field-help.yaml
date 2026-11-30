@@ -10,11 +10,11 @@ upgrade_impact: "Dashboard only. Hidden build fields keep their stored values; a
 
 facts:
   - claim: "PocBuildFields renders all six names (Azure pipeline, GitHub and GitLab environment, push user and password secret, Azure service connection) for every target."
-    evidence: "src/dashboard/src/components/config/PocBuildFields.tsx:20-27"
-  - claim: "A source repo is a catalog repo name or connection/name; the connection's type names its host (StudioConnection.type), a catalog StudioRepo carries no connection."
-    evidence: "src/dashboard/src/components/config/SourceRepoPicker.tsx:142-149, src/dashboard/src/lib/configApi.ts:653-670"
-  - claim: "TextField already takes a help string, shown as an always-visible line."
-    evidence: "src/dashboard/src/components/config/formFields.tsx:25-45"
+    evidence: "src/dashboard/src/components/config/PocBuildFields.tsx:21-28, src/dashboard/src/components/config/PocBuildFields.tsx:49-52"
+  - claim: "A source repo is a catalog repo name or connection/name; the connection's type names its host (StudioConnection.type, in config github, gitlab or azure_devops), a catalog StudioRepo carries no connection or type."
+    evidence: "src/dashboard/src/components/config/SourceRepoPicker.tsx:142-149, src/dashboard/src/lib/configApi.ts:653-670, docs/reference/configuration/agentsmith-yml.md:173"
+  - claim: "TextField, SelectField and NumberField already take a help string, shown as an always-visible line inside the label."
+    evidence: "src/dashboard/src/components/config/formFields.tsx:25-52, src/dashboard/src/components/config/formFields.tsx:227, src/dashboard/src/components/config/formFields.tsx:265"
   - claim: "Operator 2026-11-30: 'a lot of black-grey without description'; wants an (i) icon per field and only the fields that fit the host."
     evidence: "observed: 2026-11-30, operator in the design conversation"
 
@@ -25,8 +25,8 @@ scope:
     FIELDS: azuredevops -> pipeline, azureServiceConnection; github -> githubEnvironment, pushUserSecret,
     pushPasswordSecret; gitlab -> gitlabEnvironment, pushUserSecret, pushPasswordSecret; null -> all six, under a line
     saying the host is unknown. INFO: one InfoTip component (an (i) button beside the label; hover, focus or click
-    opens the text, Escape closes; aria-describedby) and an optional `info` prop on TextField, NumberField and the
-    pairs field. Every field of the PoC target sections (target, registry, build, secrets, ingress, auth, network,
+    opens the text, Escape closes; aria-describedby) and an optional `info` prop on TextField, NumberField, SelectField, SourceRepoPicker
+    and the pairs field. Every field of the PoC target sections (target, registry, build, secrets, ingress, auth, network,
     quota, container, argo) gets an info text de/en: what the value is, what reads it, and an example. The build
     section's intro names the pipeline file Install writes and the one-time step the operator does on the host
     (Azure DevOps: create the pipeline from azure-pipelines.poc-build.yml and a Docker registry service connection).

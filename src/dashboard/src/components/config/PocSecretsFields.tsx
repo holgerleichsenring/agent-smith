@@ -6,6 +6,7 @@ import { fetchSealedSecretsCert, type PocSecretsSetting, type SealedSecretsCert 
 import { useT } from "@/hooks/useT";
 import type { T } from "@/lib/i18n/translate";
 import { DrawerSection, SelectField, TextField } from "./formFields";
+import { InfoTip } from "./InfoTip";
 
 // 2026-11-23-933dg: how a PoC target seals its PoCs' secret variables and pull secret — the provider (Sealed Secrets
 // only) and the controller's public certificate. The certificate is public, so it is a plain field: pasted from
@@ -72,18 +73,19 @@ export function PocSecretsFields({ secrets, testId, onChange }: {
   return (
     <DrawerSection title={t("config.pocs.secrets.title")} testId={testId}>
       <span className="help">{t("config.pocs.secrets.help")}</span>
-      <SelectField label={t("config.pocs.secrets.provider")} value={value.provider || POC_SECRETS_PROVIDER}
+      <SelectField label={t("config.pocs.secrets.provider")} info={t("config.pocs.secrets.provider.info")} value={value.provider || POC_SECRETS_PROVIDER}
         options={[{ value: POC_SECRETS_PROVIDER, label: "Sealed Secrets" }]} testId={`${testId}-provider`}
         onChange={() => set({ provider: POC_SECRETS_PROVIDER })} />
       <div className="field">
         <label>
           {t("config.pocs.secrets.cert")}
+          <InfoTip text={t("config.pocs.secrets.cert.info")} label={t("config.pocs.secrets.cert")} />
           <span className="help">{t("config.pocs.secrets.cert.help")}</span>
         </label>
         <textarea className="mono" rows={6} spellCheck={false} data-testid={`${testId}-cert`} value={pem}
           placeholder="-----BEGIN CERTIFICATE-----" onChange={(e) => set({ sealedSecretsCert: e.target.value || null })} />
       </div>
-      <TextField label={t("config.pocs.secrets.certUrl")} value={value.sealedSecretsCertUrl ?? ""} mono testId={`${testId}-cert-url`}
+      <TextField label={t("config.pocs.secrets.certUrl")} info={t("config.pocs.secrets.certUrl.info")} value={value.sealedSecretsCertUrl ?? ""} mono testId={`${testId}-cert-url`}
         placeholder={CERT_URL_PLACEHOLDER} help={t("config.pocs.secrets.certUrl.help")}
         onChange={(v) => set({ sealedSecretsCertUrl: v.trim() || null })} />
       <div className="field">

@@ -31,27 +31,27 @@ export function PocArgoFields({ argo, target, secrets, testId, onChange }: {
   return (
     <DrawerSection title={t("config.pocs.argo.title")} testId={`${testId}-argo`}>
       <span className="help">{t("config.pocs.argo.help")}</span>
-      <TextField label={t("config.pocs.argo.url")} value={value.url} mono testId={`${testId}-argo-url`}
+      <TextField label={t("config.pocs.argo.url")} info={t("config.pocs.argo.url.info")} value={value.url} mono testId={`${testId}-argo-url`}
         placeholder={ARGO_URL_PLACEHOLDER} help={t("config.pocs.argo.url.help")} onChange={(v) => set({ url: v.trim() })} />
-      <SelectField label={t("config.pocs.argo.tokenSecret")} value={value.tokenSecret} options={secrets.map((s) => s.id)}
+      <SelectField label={t("config.pocs.argo.tokenSecret")} info={t("config.pocs.argo.tokenSecret.info")} value={value.tokenSecret} options={secrets.map((s) => s.id)}
         placeholder={t("config.pocs.pick")} testId={`${testId}-argo-token-secret`} help={t("config.pocs.argo.tokenSecret.help")}
         onChange={(v) => set({ tokenSecret: v })} />
-      <TextField label={t("config.pocs.argo.project")} value={value.project} mono testId={`${testId}-argo-project`}
+      <TextField label={t("config.pocs.argo.project")} info={t("config.pocs.argo.project.info")} value={value.project} mono testId={`${testId}-argo-project`}
         help={t("config.pocs.argo.project.help")} onChange={(v) => set({ project: v.trim() })} />
-      <TextField label={t("config.pocs.argo.namespace")} value={value.namespace} mono testId={`${testId}-argo-namespace`}
+      <TextField label={t("config.pocs.argo.namespace")} info={t("config.pocs.argo.namespace.info")} value={value.namespace} mono testId={`${testId}-argo-namespace`}
         help={t("config.pocs.argo.namespace.help")} onChange={(v) => set({ namespace: v.trim() })} />
-      <TextField label={t("config.pocs.argo.destinationServer")} value={value.destinationServer} mono
+      <TextField label={t("config.pocs.argo.destinationServer")} info={t("config.pocs.argo.destinationServer.info")} value={value.destinationServer} mono
         testId={`${testId}-argo-destination-server`} help={t("config.pocs.argo.destinationServer.help")}
         onChange={(v) => set({ destinationServer: v.trim() })} />
-      <TextField label={t("config.pocs.argo.repoUrl")} value={value.repoUrl} mono testId={`${testId}-argo-repo-url`}
+      <TextField label={t("config.pocs.argo.repoUrl")} info={t("config.pocs.argo.repoUrl.info")} value={value.repoUrl} mono testId={`${testId}-argo-repo-url`}
         placeholder={ARGO_REPO_URL_PLACEHOLDER} help={t("config.pocs.argo.repoUrl.help")}
         onChange={(v) => set({ repoUrl: v.trim() })} />
-      <TextField label={t("config.pocs.argo.applicationSet")} value={value.applicationSet ?? ""} mono
+      <TextField label={t("config.pocs.argo.applicationSet")} info={t("config.pocs.argo.applicationSet.info")} value={value.applicationSet ?? ""} mono
         testId={`${testId}-argo-application-set`} placeholder={`pocs-${target || "<target>"}`}
         help={t("config.pocs.argo.applicationSet.help")} onChange={(v) => set({ applicationSet: v.trim() || null })} />
-      <NumberField label={t("config.pocs.argo.tokenWarnDays")} value={value.tokenWarnDays} testId={`${testId}-argo-token-warn-days`}
+      <NumberField label={t("config.pocs.argo.tokenWarnDays")} info={t("config.pocs.argo.tokenWarnDays.info")} value={value.tokenWarnDays} testId={`${testId}-argo-token-warn-days`}
         help={t("config.pocs.argo.tokenWarnDays.help")} onChange={(v) => set({ tokenWarnDays: keep(v, value.tokenWarnDays) })} />
-      <NumberField label={t("config.pocs.argo.generatorRequeueSeconds")} value={value.generatorRequeueSeconds}
+      <NumberField label={t("config.pocs.argo.generatorRequeueSeconds")} info={t("config.pocs.argo.generatorRequeueSeconds.info")} value={value.generatorRequeueSeconds}
         testId={`${testId}-argo-generator-requeue-seconds`} help={t("config.pocs.argo.generatorRequeueSeconds.help")}
         onChange={(v) => set({ generatorRequeueSeconds: keep(v, value.generatorRequeueSeconds) })} />
       <DraftCheckPanel kind="poc-argo" target={target} draft={value} label={t("config.pocs.argo.test")}

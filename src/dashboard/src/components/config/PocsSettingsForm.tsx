@@ -13,6 +13,7 @@ import { newPocSecrets, PocSecretsFields } from "./PocSecretsFields";
 import { newPocDeployBlocks, PocDeployFields, withPocDeployBlocks } from "./PocDeployFields";
 import { newPocArgo, PocArgoFields } from "./PocArgoFields";
 import { SourceRepoPicker } from "./SourceRepoPicker";
+import { pocSourceHost } from "./pocSourceHost";
 import { PocsFieldNotes } from "./PocsFieldNotes";
 import { placePocsProblems } from "./pocsProblems";
 import { MachineIdentityFields } from "./MachineIdentityFields";
@@ -284,30 +285,31 @@ function PocTargetFields({ target, index, catalog, enabled, problems, onChange }
   return (
     <>
       <PocsFieldNotes testId={id} problems={others} />
-      <TextField label={t("config.pocs.target.name")} value={target.name} mono testId={`${id}-name`}
+      <TextField label={t("config.pocs.target.name")} info={t("config.pocs.target.name.info")} value={target.name} mono testId={`${id}-name`}
         help={t("config.pocs.target.name.help")} onChange={(v) => onChange({ name: v })} />
       <PocsFieldNotes testId={`${id}-name`} missing={enabled && !target.name.trim()} problems={problems.name} />
-      <SourceRepoPicker label={t("config.pocs.target.sourceRepo")} help={t("config.pocs.target.sourceRepo.help")}
+      <SourceRepoPicker label={t("config.pocs.target.sourceRepo")} info={t("config.pocs.target.sourceRepo.info")} help={t("config.pocs.target.sourceRepo.help")}
         value={target.sourceRepo} repos={catalog.repos} connections={catalog.connections} testId={`${id}-source`}
         notes={<PocsFieldNotes testId={`${id}-source`} missing={enabled && !target.sourceRepo.trim()} problems={problems.source_repo} />}
         onChange={(v) => onChange({ sourceRepo: v })} />
-      <TextField label={t("config.pocs.target.root")} value={target.root} mono testId={`${id}-root`}
+      <TextField label={t("config.pocs.target.root")} info={t("config.pocs.target.root.info")} value={target.root} mono testId={`${id}-root`}
         help={t("config.pocs.target.root.help")} onChange={(v) => onChange({ root: v })} />
-      <TextField label={t("config.pocs.target.deployRoot")} value={target.deployRoot} mono testId={`${id}-deploy-root`}
+      <TextField label={t("config.pocs.target.deployRoot")} info={t("config.pocs.target.deployRoot.info")} value={target.deployRoot} mono testId={`${id}-deploy-root`}
         help={t("config.pocs.target.deployRoot.help")} onChange={(v) => onChange({ deployRoot: v })} />
-      <TextField label={t("config.pocs.target.templatePath")} value={target.templatePath} mono testId={`${id}-template`}
+      <TextField label={t("config.pocs.target.templatePath")} info={t("config.pocs.target.templatePath.info")} value={target.templatePath} mono testId={`${id}-template`}
         onChange={(v) => onChange({ templatePath: v })} />
-      <TextField label={t("config.pocs.target.domainPattern")} value={target.domainPattern ?? ""} mono testId={`${id}-domain`}
+      <TextField label={t("config.pocs.target.domainPattern")} info={t("config.pocs.target.domainPattern.info")} value={target.domainPattern ?? ""} mono testId={`${id}-domain`}
         placeholder={DOMAIN_PLACEHOLDER} help={t("config.pocs.target.domainPattern.help")}
         onChange={(v) => onChange({ domainPattern: v || null })} />
-      <NumberField label={t("config.pocs.target.lifetime")} value={target.lifetimeDays} testId={`${id}-lifetime`}
+      <NumberField label={t("config.pocs.target.lifetime")} info={t("config.pocs.target.lifetime.info")} value={target.lifetimeDays} testId={`${id}-lifetime`}
         onChange={(v) => onChange({ lifetimeDays: keep(v, target.lifetimeDays) })} />
       <ReminderDaysField value={target.reminderDays} testId={`${id}-reminders`} onChange={(v) => onChange({ reminderDays: v })} />
-      <NumberField label={t("config.pocs.target.limit")} value={target.perPersonLimit} testId={`${id}-limit`}
+      <NumberField label={t("config.pocs.target.limit")} info={t("config.pocs.target.limit.info")} value={target.perPersonLimit} testId={`${id}-limit`}
         help={t("config.pocs.target.limit.help")} onChange={(v) => onChange({ perPersonLimit: keep(v, target.perPersonLimit) })} />
       <PocRegistryFields registry={target.registry} secrets={catalog.secrets} testId={`${id}-registry`}
         onChange={(registry) => onChange({ registry })} />
-      <PocBuildFields target={target} enabled={enabled} testId={`${id}-build`} onChange={(build) => onChange({ build })} />
+      <PocBuildFields target={target} host={pocSourceHost(target.sourceRepo, catalog.connections, catalog.repos)} enabled={enabled}
+        testId={`${id}-build`} onChange={(build) => onChange({ build })} />
       <PocSecretsFields secrets={target.secrets} testId={`${id}-secrets`} onChange={(secrets) => onChange({ secrets })} />
       <PocDeployFields target={target} testId={id} onChange={onChange} />
       <PocArgoFields argo={target.argo} target={target.name} secrets={catalog.secrets} testId={id} onChange={(argo) => onChange({ argo })} />
@@ -320,7 +322,7 @@ function ReminderDaysField({ value, testId, onChange }: { value: number[]; testI
   const t = useT();
   const [raw, setRaw] = useState(value.join(", "));
   return (
-    <TextField label={t("config.pocs.target.reminders")} value={raw} mono testId={testId}
+    <TextField label={t("config.pocs.target.reminders")} info={t("config.pocs.target.reminders.info")} value={raw} mono testId={testId}
       help={t("config.pocs.target.reminders.help")}
       onChange={(text) => {
         setRaw(text);

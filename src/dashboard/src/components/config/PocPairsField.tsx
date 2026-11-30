@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useT } from "@/hooks/useT";
 import { NO_AUTOFILL } from "./formFields";
+import { InfoTip } from "./InfoTip";
 
 // 2026-11-23-c81eb: a name/value map edited as rows (ingress annotations, pod labels). The rows live here, so a row
 // whose name is still empty can be typed into; the map handed back leaves such rows out, and a name typed twice
@@ -20,8 +21,8 @@ function mapOf(rows: Row[]): Record<string, string> {
 
 const same = (a: Record<string, string>, b: Record<string, string>) => JSON.stringify(a) === JSON.stringify(b);
 
-export function PocPairsField({ label, help, value, testId, namePlaceholder, valuePlaceholder, onChange }: {
-  label: string; help?: string; value: Record<string, string>; testId: string;
+export function PocPairsField({ label, help, info, value, testId, namePlaceholder, valuePlaceholder, onChange }: {
+  label: string; help?: string; info?: string; value: Record<string, string>; testId: string;
   namePlaceholder?: string; valuePlaceholder?: string; onChange: (map: Record<string, string>) => void;
 }) {
   const t = useT();
@@ -43,6 +44,7 @@ export function PocPairsField({ label, help, value, testId, namePlaceholder, val
     <div className="field" data-testid={testId}>
       <label>
         {label}
+        {info && <InfoTip text={info} label={label} />}
         {help && <span className="help">{help}</span>}
       </label>
       {rows.length === 0 && <span className="help" data-testid={`${testId}-none`}>{t("config.pocs.pairs.none")}</span>}

@@ -6,6 +6,7 @@ import { isRule } from "@/lib/repoRefs";
 import type { StudioEntity } from "@/lib/configApi";
 import { useT } from "@/hooks/useT";
 import { DiscoveryStatus } from "./DiscoveryStatus";
+import { InfoTip } from "./InfoTip";
 import { DiscoveryNotice, FilterBox, matchesQuery, type AddOffer } from "./RepoPicker";
 import { useConnectionDiscovery } from "./useConnectionDiscovery";
 
@@ -16,8 +17,8 @@ import { useConnectionDiscovery } from "./useConnectionDiscovery";
 
 const WINDOW = 25;
 
-export function SourceRepoPicker({ label, help, value, repos, connections, testId, notes, onChange }: {
-  label: string; help: string; value: string; repos: StudioEntity[]; connections: StudioEntity[]; testId: string;
+export function SourceRepoPicker({ label, help, info, value, repos, connections, testId, notes, onChange }: {
+  label: string; help: string; info?: string; value: string; repos: StudioEntity[]; connections: StudioEntity[]; testId: string;
   /** The field's required hint and the server's sentences, shown under the label. */
   notes?: ReactNode;
   onChange: (v: string) => void;
@@ -57,6 +58,7 @@ export function SourceRepoPicker({ label, help, value, repos, connections, testI
     <div className="field" data-testid={testId}>
       <label>
         {label}
+        {info && <InfoTip text={info} label={label} />}
         <span className="help">{help}</span>
       </label>
       {notes}

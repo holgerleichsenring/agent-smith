@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import type { SettingKey, SettingShapes, SettingValue, StudioEntity } from "@/lib/configApi";
 import { useT } from "@/hooks/useT";
+import { InfoTip } from "./InfoTip";
 
 
 // p0345: form field primitives for the studio drawer. RefSelect / MultiRefSelect
@@ -32,6 +33,7 @@ export function TextField({
   disabled,
   required,
   help,
+  info,
 }: {
   label: string;
   value: string;
@@ -42,12 +44,15 @@ export function TextField({
   disabled?: boolean;
   required?: boolean;
   help?: string;
+  /** 2026-11-30-4b84c: the (i) text beside the label. */
+  info?: string;
 }) {
   const t = useT();
   return (
     <div className="field">
       <label>
         {label}
+        {info && <InfoTip text={info} label={label} />}
         {required && <span className="req">{t("config.required")}</span>}
         {help && <span className="help">{help}</span>}
       </label>
@@ -206,6 +211,7 @@ export function SelectField({
   testId,
   required,
   help,
+  info,
 }: {
   label: string;
   value: string;
@@ -215,6 +221,8 @@ export function SelectField({
   testId?: string;
   required?: boolean;
   help?: string;
+  /** 2026-11-30-4b84c: the (i) text beside the label. */
+  info?: string;
 }) {
   const t = useT();
   const opts: SelectOption[] =
@@ -223,6 +231,7 @@ export function SelectField({
     <div className="field">
       <label>
         {label}
+        {info && <InfoTip text={info} label={label} />}
         {required && <span className="req">{t("config.required")}</span>}
         {help && <span className="help">{help}</span>}
       </label>
@@ -248,6 +257,7 @@ export function NumberField({
   testId,
   help,
   step,
+  info,
 }: {
   label: string;
   value: number | undefined;
@@ -257,11 +267,14 @@ export function NumberField({
   help?: string;
   /** 2026-11-17-b34eb: a ratio field takes fractions (e.g. 0.05). */
   step?: number;
+  /** 2026-11-30-4b84c: the (i) text beside the label. */
+  info?: string;
 }) {
   return (
     <div className="field">
       <label>
         {label}
+        {info && <InfoTip text={info} label={label} />}
         {help && <span className="help">{help}</span>}
       </label>
       <input
