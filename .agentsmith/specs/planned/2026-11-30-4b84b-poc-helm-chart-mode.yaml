@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-11-30-4b84b
+goal: "A PoC target with a chart block deploys each PoC as values for the operator's Helm chart; the chart owns ingress, network and hardening, so those target fields are not required."
+
+applies_to: "default (PocChartConfig on PocTargetConfig, PocTargetExposure/Resources requirements, chart values template + render, PocApplicationSet multi-source, PocTargetInstall, rollout follow names, docs) + dashboard (target form chart section)"
+
+requires: [2026-11-23-c81eb, 2026-11-23-c81ec, 2026-11-30-4b84a]
+
+upgrade_impact: "Behind pocs.enabled. A target without a chart block renders the app template exactly as before. A target with one renders <deploy_root>/<name>/values.yaml + poc-config + sealed files; install again so the ApplicationSet becomes multi-source. Needs Argo CD 2.6+ (multiple sources) and a repository credential for the chart's repo."
+
+facts:
+  - claim: "Today the render needs a Deployment 'app' and an Ingress 'app' in the app template and runs PocManifestPolicy (hardening, NetworkPolicy, ResourceQuota) over every file."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocAppRender.cs:15-29, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocAppRender.cs:46-53, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocManifestPolicy.cs:13-29"
+  - claim: "Placeholders {app} {namespace} {host} {port} are replaced as text before the file is parsed."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocPlaceholders.cs:5-18"
+  - claim: "The planner reads the template, renders and plans the folder; GitOpsCommit commits the plan."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocGitOpsPlanner.cs:8-21, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocGitOpsCommit.cs:19-42"
+  - claim: "The ApplicationSet's template has one directory source on the PoC's folder, destination namespace poc-<name>, automated sync with prune and selfHeal."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Argo/PocApplicationSet.cs:46-56"
+  - claim: "The rollout follow reads the live Deployment 'app', its container 'app' image and the pod annotation agent-smith.io/variables-checksum, and requires the checksum to match."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Rollout/PocRolloutWatch.cs:51, src/backend/AgentSmith.Infrastructure/Services/Providers/Argo/ArgoDeploymentRead.cs:13-32, src/backend/AgentSmith.Application/Services/Pocs/Rollout/PocRolloutVerdict.cs:33-35"
+  - claim: "PocTargetExposure requires ingress.class, network.ingress_controller_namespace and network.egress_proxy.url while pocs are on."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocTargetExposure.cs:20-29"
+  - claim: "Operator 2026-11-30: the cluster's deployments are Argo Applications over one shared git Helm chart (repoURL, path, targetRevision) with valuesObject holding app.name, deployments[] (name, image, replicas, resources, routes, service.ports) and route (enabled, hostname, parentRefs); ingress controller, DNS and network belong into that chart, not into agent smith's settings."
+    evidence: "observed: 2026-11-30, operator in the design conversation (a reference Application in the operator's GitOps repo)"
+
+assumptions:
+  - claim: "Argo CD resolves '$values/<path>' in a helm source's valueFiles from a sibling source that carries ref: values, and a directory source may exclude a file by glob."
+    check: "One manual sync of a rendered PoC on the operator's Argo CD before the done criterion."
+
+scope:
+  in: >
+    CONFIG: optional pocs.targets[].chart (PocChartConfig): repo_url (as Argo CD's repository credential names it,
+    required), path (required), target_revision (required), deployment (the Deployment the chart renders, default
+    '{app}'), container (its container, default '{app}'). Problems() name key, value and reason. With a chart block
+    PocTargetExposure and PocTargetResources skip ingress.*, network.*, quota.* and container.* (the chart owns them);
+    domain_pattern, registry, secrets and argo stay required. TEMPLATE: the chart mode reads ONE file,
+    <template_path>/chart/values.yaml; poc-target-install writes a default there when absent (then it is the
+    operator's) and does not write the app/ files. Default content follows the operator's reference: app.name
+    "{app}", deployments[0] {name "{app}", image "{image}", replicas {replicas}, resources from container.* defaults,
+    routes [{pathType PathPrefix, pathValue /, port {port}}], service.ports [{name http, port {port}}]}, route
+    {enabled true, hostname "{host}"}, plus a comment naming every placeholder. RENDER (PocChartRender, beside
+    PocAppRender, chosen by the planner on target.Chart): placeholders {app} {namespace} {host} {port} {image}
+    {replicas} {variables_checksum}; a template without {image} or {replicas} is refused ('the chart values need
+    {image} and {replicas}, or a deploy, stop or rollback cannot reach the pods'); the filled text must parse as one
+    YAML mapping; written in the stable serialisation as values.yaml; configmap.yaml (poc-config) and the sealed
+    files as in app mode; no PocManifestPolicy. The render tells the follow whether it placed {variables_checksum}
+    (ContextKeys.PocRolloutChecksum = the checksum, or absent). APPLICATIONSET: with a chart block the template has
+    three sources: helm {repoURL chart.repo_url, path chart.path, targetRevision chart.target_revision, helm
+    {releaseName '{{path.basename}}', valueFiles ['$values/{{path}}/values.yaml']}}; {repoURL argo.repo_url,
+    targetRevision branch, ref values}; {repoURL argo.repo_url, targetRevision branch, path '{{path}}', directory
+    {exclude 'values.yaml'}}; syncOptions [CreateNamespace=true] and managedNamespaceMetadata labels
+    agent-smith.io/poc '{{path.basename}}'. Without a chart block it is unchanged. PocApplicationSetMatch compares
+    sources as it compares source. FOLLOW: PocRolloutExpected carries Deployment and Container names: 'app'/'app' in
+    app mode, chart.deployment/chart.container with {app} filled in chart mode; ArgoDeploymentRead takes the
+    container name; the checksum is compared only when the expectation carries one (always in app mode, in chart
+    mode only when the render placed it); the follow's outcome says 'variable changes do not restart the pods: the
+    chart values carry no {variables_checksum}' when it did not. STUDIO: a 'Helm chart' section in the target form
+    (toggle off = no chart block); on, it shows the five fields and hides ingress, network, quota and container.
+    DOCS: chart mode — the block, the values template and its placeholders, the three sources, what the chart must
+    do (envFrom poc-config/poc-secrets, imagePullSecrets poc-pull, the checksum annotation, hardening).
+  out: "Helm repositories (chart by name from an index), OCI charts, rendering the chart inside agent smith, checking the chart's hardening, Kustomize."
+
+steps:
+  - id: config
+    action: "PocChartConfig + Problems; PocTargetConfig.Chart; exposure/resources skip in chart mode; schema, example."
+  - id: render
+    action: "PocChartRender + placeholders {image} {replicas} {variables_checksum}; planner chooses; template read of chart/values.yaml; ContextKeys.PocRolloutChecksum."
+  - id: install
+    action: "Default chart/values.yaml written when absent; ApplicationSet multi-source + match."
+  - id: follow
+    action: "PocRolloutExpected deployment/container names and optional checksum; ArgoDeploymentRead container parameter; outcome note."
+  - id: dashboard
+    action: "Chart section, hidden sections in chart mode, i18n de/en."
+  - id: docs
+    action: "docs: PoC chart mode."
+
+tests:
+  - "PocChartConfig.Problems: missing repo_url, path or target_revision each named"
+  - "PocTargetConfig.Problems: an enabled chart target without ingress.class, network and egress proxy has no problem for them; without a chart block they are still required"
+  - "PocChartRender: fills all placeholders, replicas and port render as integers, image as a string; same input same bytes; a template without {image} or {replicas} is refused; non-mapping YAML refused; folder holds values.yaml, configmap.yaml and the sealed files"
+  - "PocChartRender: with {variables_checksum} the context carries the checksum; without it carries none"
+  - "PocApplicationSet: chart target renders the three sources, CreateNamespace and the namespace label; app target unchanged (existing tests stay green)"
+  - "PocTargetInstall: chart target writes chart/values.yaml when absent, never overwrites it, and writes no app/ files"
+  - "PocRolloutVerdict: chart expectation with deployment '{app}' filled and no checksum settles on image and replicas alone; app mode still requires the checksum"
+  - "ArgoDeploymentRead: reads the image of the named container"
+  - "Dashboard: the chart toggle shows the five fields and hides ingress, network, quota and container"
+
+done:
+  - "A target with a chart block deploys a PoC: the folder holds values.yaml with the digest image, the ApplicationSet has the three sources, and the follow settles on the chart's Deployment without the target naming ingress or network settings."
