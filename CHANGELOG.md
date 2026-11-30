@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.239.0](https://github.com/codeably-ai/codeably/compare/v0.238.0...v0.239.0) (2026-11-30)
+
+
+### Features
+
+* **pocs:** argo.url and sealed_secrets_cert_url accept http to a cluster service (2026-11-30-4b84d) ([d0f4b53](https://github.com/codeably-ai/codeably/commit/d0f4b534ffc792cc6fbd5f57c8a025f59182176f))
+* **pocs:** auth.ingress_annotations is optional; a PoC without them is reachable without auth (2026-11-30-4b84a) ([28156e5](https://github.com/codeably-ai/codeably/commit/28156e5c151e6f486cc1c24af55b1b3ee1639063))
+* **pocs:** PoC settings show the source host's build fields and an (i) on every target field (2026-11-30-4b84c) ([730bac3](https://github.com/codeably-ai/codeably/commit/730bac34b6dd894f68f08d6d5ce7a557a9fb6479))
+* **pocs:** PoC targets fill a template; cluster topics optional (2026-11-30-4b84a/c/d, 2026-11-30-c7d6) ([e607364](https://github.com/codeably-ai/codeably/commit/e607364238c0964599b86e9ec3fa16abfbc789b4))
+* **pocs:** the PoC app template is filled, not checked; ingress, network, proxy and Argo CD are optional (2026-11-30-c7d6) ([42ba3cf](https://github.com/codeably-ai/codeably/commit/42ba3cf26ce5fb36ace6542dbf0bcc6d52b2616c))
+* rename to codeably — display, .codeably/ methodology directory, repository links ([2fce638](https://github.com/codeably-ai/codeably/commit/2fce6385b3b060f987199a7ded23f430248fc3e4))
+* **rename:** new installations write codeably labels, branches and git identity; existing trackers keep theirs by a pin (2026-11-30-de1ed) ([f480bb5](https://github.com/codeably-ai/codeably/commit/f480bb56208b7c97495efb709459bf1c00f7a743))
+* **rename:** the dashboard, CLI, chat and posted texts say codeably; old headings stay recognised (2026-11-30-de1ee) ([ac62004](https://github.com/codeably-ai/codeably/commit/ac620044fea6a1af04a90dc946dd421ae775c9db))
+* **rename:** the product reads and writes .codeably/; re-running init moves .agentsmith/ there (2026-11-30-de1eb) ([298afaa](https://github.com/codeably-ai/codeably/commit/298afaa394b8a7e2428e0af93970c9674a1c8d22))
+* **rename:** this repository keeps its methodology files in .codeably/ (2026-11-30-de1ec) ([886cce5](https://github.com/codeably-ai/codeably/commit/886cce5c642d326a2cdde7924a05215fe05f1dc7))
+
+
+### Bug Fixes
+
+* **pocs:** install writes the default app template only into an empty folder (2026-11-30-6917) ([3186c68](https://github.com/codeably-ai/codeably/commit/3186c68bcf00ce5e4502a7fe09caaa6d8ebc8d73))
+* **pocs:** install writes the default app template only into an empty folder (2026-11-30-6917) ([518bb2d](https://github.com/codeably-ai/codeably/commit/518bb2d026eb97fa0a02e8ff3a76a91f73676124))
+* **pocs:** the AppProject field stays visible without the ApplicationSet (2026-11-30-c7d6) ([d8e60bf](https://github.com/codeably-ai/codeably/commit/d8e60bfbec70907a77e0b9f36ac34ccf6dc82dc4))
+
 ## [0.238.0](https://github.com/codeably-ai/codeably/compare/v0.237.0...v0.238.0) (2026-11-30)
 
 
