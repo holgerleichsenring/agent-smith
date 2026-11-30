@@ -47,6 +47,10 @@ public static partial class ContextKeys
     /// <summary>2026-11-23-c81eb: the GitOps commit's sha; absent when the branch already held the render.</summary>
     public const string PocCommitSha = "PocCommitSha";
 
+    /// <summary>2026-11-30-c7d6: false when the GitOps commit's render placed no variables checksum (the template holds no
+    /// Deployment 'app' and no {variables_checksum}); the follow then does not wait for it.</summary>
+    public const string PocChecksumPlaced = "PocChecksumPlaced";
+
     /// <summary>2026-11-23-c81ec: true when a run's rollout follow expects the PoC's Application gone (poc-delete,
     /// 2026-11-23-c81ed); absent, it expects the desired state the GitOps commit recorded.</summary>
     public const string PocRolloutAbsent = "PocRolloutAbsent";

@@ -11,14 +11,25 @@ public sealed class PocArgoConfigTests
     public void Sound_HasNoProblems() => PocsConfigTests.Sound().Problems().Should().BeEmpty();
 
     [Fact]
-    public void Problems_AnEnabledTargetWithoutArgo_NamesTheKey()
+    public void Problems_AnEnabledTargetWithoutArgo_HasNoProblem()
     {
         var pocs = PocsConfigTests.Sound();
         pocs.Targets[0].Argo = null;
 
-        pocs.Problems().Should().ContainSingle().Which.Should().Contain("pocs.targets[].argo of target 'main' is missing");
-        pocs.Enabled = false;
-        pocs.Problems().Should().BeEmpty("the form may be filled in before the switch");
+        pocs.Problems().Should().BeEmpty("2026-11-30-c7d6: argo is optional; without it no rollout is followed");
+    }
+
+    [Fact]
+    public void Problems_InstallApplicationSetFalse_NeedsOnlyUrlAndTokenSecret()
+    {
+        var argo = new PocArgoConfig { InstallApplicationSet = false, Namespace = "", DestinationServer = "" };
+
+        argo.Problems("main").Should().HaveCount(2).And.Contain(p => p.Contains(".url of target")).And.Contain(p => p.Contains(".token_secret"));
+        argo.Url = "https://argocd.example.internal";
+        argo.TokenSecret = "poc_argo_token";
+        argo.Problems("main").Should().BeEmpty();
+        argo.InstallApplicationSet = true;
+        argo.Problems("main").Should().HaveCount(4, "project, namespace, destination_server and repo_url render the ApplicationSet");
     }
 
     [Fact]

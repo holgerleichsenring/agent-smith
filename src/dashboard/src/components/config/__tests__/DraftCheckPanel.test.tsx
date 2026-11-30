@@ -65,7 +65,7 @@ describe("DraftCheckPanel", () => {
     const argo = {
       url: "https://argocd.example.internal", tokenSecret: "argo_role_token", project: "pocs", namespace: "argocd",
       destinationServer: "https://kubernetes.default.svc", repoUrl: "https://git.example.internal/poc-source.git",
-      applicationSet: null, tokenWarnDays: 14, generatorRequeueSeconds: 30,
+      installApplicationSet: true, applicationSet: null, tokenWarnDays: 14, generatorRequeueSeconds: 30,
     };
     render(<DraftCheckPanel kind="poc-argo" target="main" draft={argo} label="Test connection" help="checks it" testId="argo-check" />);
 

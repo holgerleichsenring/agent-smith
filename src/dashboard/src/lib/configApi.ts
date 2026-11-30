@@ -1201,7 +1201,8 @@ export interface PocTargetSetting {
   network?: PocNetworkSetting | null;
   quota?: PocQuotaSetting | null;
   container?: PocContainerSetting | null;
-  /** 2026-11-23-c81ec: the Argo CD that deploys its PoC folders; absent reads as the defaults and is always sent back. */
+  /** 2026-11-23-c81ec: the Argo CD that deploys its PoC folders. 2026-11-30-c7d6: optional — null when the form's Argo
+   *  section is untouched; without it no rollout is followed. */
   argo?: PocArgoSetting | null;
 }
 
@@ -1214,6 +1215,8 @@ export interface PocArgoSetting {
   namespace: string;
   destinationServer: string;
   repoUrl: string;
+  /** 2026-11-30-c7d6: false when the cluster's own app-of-apps deploys the folders; Install then writes no ApplicationSet. */
+  installApplicationSet: boolean;
   applicationSet: string | null;
   tokenWarnDays: number;
   generatorRequeueSeconds: number;

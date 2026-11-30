@@ -9,6 +9,7 @@ namespace AgentSmith.Application.Services.Pocs.Argo;
 /// 2026-11-23-c81ec: the ApplicationSet part of poc-target-install — renders the target's ApplicationSet at the source
 /// repo's default branch, reads the stored one, and writes nothing when the compared subset is equal ('unchanged'),
 /// else upserts it through the Argo CD API (create with upsert=true, Argo CD 2.8). Its sentence says which.
+/// 2026-11-30-c7d6: a target without argo, or with argo.install_application_set false, installs none and says why.
 /// </summary>
 public sealed class PocApplicationSetInstall(
     IArgoCdClientFactory argos, ISourceProviderFactory sources, PocApplicationSet render, PocApplicationSetMatch match,
@@ -19,7 +20,10 @@ public sealed class PocApplicationSetInstall(
         ArgumentNullException.ThrowIfNull(repo);
         ArgumentNullException.ThrowIfNull(target);
         if (target.Argo is not { } argo)
-            return (false, $"{PocArgoConfig.Key} of target '{target.Name}' is missing; the ApplicationSet was not installed.");
+            return (true, $"No ApplicationSet was installed: {PocArgoConfig.Key} of target '{target.Name}' is not set.");
+        if (!argo.InstallApplicationSet)
+            return (true, $"No ApplicationSet was installed: {PocArgoConfig.Key}.install_application_set of target '{target.Name}' is "
+                + $"false, so the deploy folders under {target.DeployRoot}/ are deployed by the cluster's own Applications.");
         var name = argo.ApplicationSetName(target.Name);
         try
         {

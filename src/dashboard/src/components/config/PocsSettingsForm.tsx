@@ -11,7 +11,7 @@ import { newPocRegistry, PocRegistryFields } from "./PocRegistryFields";
 import { POC_BUILD_DEFAULTS, PocBuildFields } from "./PocBuildFields";
 import { newPocSecrets, PocSecretsFields } from "./PocSecretsFields";
 import { newPocDeployBlocks, PocDeployFields, withPocDeployBlocks } from "./PocDeployFields";
-import { newPocArgo, PocArgoFields } from "./PocArgoFields";
+import { PocArgoFields } from "./PocArgoFields";
 import { SourceRepoPicker } from "./SourceRepoPicker";
 import { pocSourceHost } from "./pocSourceHost";
 import { PocsFieldNotes } from "./PocsFieldNotes";
@@ -85,7 +85,7 @@ export function newPocTarget(): PocTargetSetting {
   return {
     name: "", sourceRepo: "", root: "pocs", deployRoot: "deploy", templatePath: "poc-template",
     domainPattern: null, lifetimeDays: 90, reminderDays: [14, 7, 1], perPersonLimit: 3, registry: newPocRegistry(),
-    build: { ...POC_BUILD_DEFAULTS }, secrets: newPocSecrets(), ...newPocDeployBlocks(), argo: newPocArgo(),
+    build: { ...POC_BUILD_DEFAULTS }, secrets: newPocSecrets(), ...newPocDeployBlocks(), argo: null,
   };
 }
 
@@ -105,9 +105,10 @@ export function PocsSettingsForm({ value, onChange, catalog, saveError = null }:
   const readinessPathMaxChars = value.readinessPathMaxChars ?? POC_READINESS_PATH_MAX_CHARS_DEFAULT;
   const lifetime = value.lifetime ?? POC_LIFETIME_DEFAULTS;
   // 2026-11-23-933dg: a target read without a secrets block is given the defaults and sends them back;
-  // 2026-11-23-c81eb: so is one without an ingress, auth, network, quota or container block; 2026-11-23-c81ec: or argo.
+  // 2026-11-23-c81eb: so is one without an ingress, auth, network, quota or container block. 2026-11-30-c7d6: argo is
+  // optional, so a target without it stays without it until its Argo section is edited.
   const targets = (value.targets ?? []).map((target) => withPocDeployBlocks({
-    ...target, secrets: target.secrets ?? newPocSecrets(), argo: target.argo ?? newPocArgo(),
+    ...target, secrets: target.secrets ?? newPocSecrets(), argo: target.argo ?? null,
   }));
   const set = (patch: Partial<PocsSetting>) =>
     onChange({

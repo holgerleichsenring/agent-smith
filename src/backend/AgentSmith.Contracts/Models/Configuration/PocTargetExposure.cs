@@ -3,31 +3,18 @@ using System.Net;
 namespace AgentSmith.Contracts.Models.Configuration;
 
 /// <summary>
-/// 2026-11-23-c81eb: the problems of how a PoC target exposes and confines its PoCs — ingress and network. While PoCs
-/// are on, a target names its ingress class, the ingress controller's namespace and its egress proxy; values that are set
-/// are checked always, so the form may be filled in before the switch. 2026-11-30-4b84a: auth annotations are optional.
+/// 2026-11-23-c81eb: the problems of how a PoC target exposes and confines its PoCs — ingress and network. Values that
+/// are set are checked always, so the form may be filled in before the switch. 2026-11-30-4b84a: auth annotations are
+/// optional. 2026-11-30-c7d6: nothing is required — ingress class, ingress controller namespace and egress proxy fill
+/// the default template, and a target whose cluster owns routing and network leaves them empty.
 /// </summary>
 public sealed class PocTargetExposure(PocTargetConfig target)
 {
-    public IEnumerable<string> Problems(bool pocsEnabled) =>
-        [.. pocsEnabled ? Required() : [], .. ProxyProblems(pocsEnabled), .. DnsProblems()];
+    public IEnumerable<string> Problems() => [.. ProxyProblems(), .. DnsProblems()];
 
     private string Key(string field) => $"pocs.targets[].{field} of target '{target.Name}'";
 
-    private IEnumerable<string> Required()
-    {
-        if (string.IsNullOrWhiteSpace(target.Ingress.Class))
-            yield return $"{Key("ingress.class")} is empty while pocs.enabled is true; name the ingress class the target's "
-                + "controller answers to, because every PoC is reached through an Ingress of that class";
-        if (string.IsNullOrWhiteSpace(target.Network.IngressControllerNamespace))
-            yield return $"{Key("network.ingress_controller_namespace")} is empty while pocs.enabled is true; name the "
-                + "namespace the ingress controller runs in, because each PoC's NetworkPolicy admits traffic from it alone";
-        if (string.IsNullOrWhiteSpace(target.Network.EgressProxy.Url))
-            yield return $"{Key("network.egress_proxy.url")} is empty while pocs.enabled is true; name the egress proxy, "
-                + "because a PoC reaches the outside only through it";
-    }
-
-    private IEnumerable<string> ProxyProblems(bool pocsEnabled)
+    private IEnumerable<string> ProxyProblems()
     {
         var proxy = target.Network.EgressProxy;
         if (!string.IsNullOrWhiteSpace(proxy.Url)
@@ -38,10 +25,9 @@ public sealed class PocTargetExposure(PocTargetConfig target)
             yield return $"{Key("network.egress_proxy.port")} is {proxy.Port}; it must be 1 to 65535, because the "
                 + "NetworkPolicy opens that port of the proxy's pods";
         var cidr = !string.IsNullOrWhiteSpace(proxy.Cidr);
-        if (proxy.BySelector == cidr && (cidr || pocsEnabled))
-            yield return $"{Key("network.egress_proxy")} names the proxy {(cidr ? "both" : "neither")} by namespace and "
-                + $"pod_labels {(cidr ? "and" : "nor")} by cidr; use exactly one form, because the NetworkPolicy's egress rule "
-                + "takes one";
+        if (proxy.BySelector && cidr)
+            yield return $"{Key("network.egress_proxy")} names the proxy both by namespace and pod_labels and by cidr; use "
+                + "one form, because the NetworkPolicy's egress rule takes one";
         if (proxy.BySelector && (string.IsNullOrWhiteSpace(proxy.Namespace) || proxy.PodLabels.Count == 0))
             yield return $"{Key("network.egress_proxy")} names a namespace or pod_labels without the other; give both, "
                 + "because the NetworkPolicy selects the proxy's pods by namespace and labels together";

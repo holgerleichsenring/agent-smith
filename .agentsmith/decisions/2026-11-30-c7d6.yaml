@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-30-c7d6
+
+decisions:
+  - category: Security
+    chose: "PocManifestPolicy and PocPodPolicy are deleted with their tests; the render checks no hardening, namespace placement, NetworkPolicy or ResourceQuota"
+    over: "Keeping the hardening check as a ruling over every template, or making it a per-target switch"
+    reason: "decider: operator — operator 2026-11-30: \"hardening is left to Helm or Kubernetes itself\"; the cluster enforces pod security by namespace label (enforce: baseline) and the chart owns the pod spec."
+  - category: Implementation
+    chose: "The render returns PocRendered (files + ChecksumPlaced); the planner passes it on, and the GitOps commit sets ContextKeys.PocChecksumPlaced and adds the 'variable changes do not restart the pods' sentence to its own outcome"
+    over: "Saying it in the follow's outcome, or re-reading the template in the follow"
+    reason: "decider: agent — the commit is the step that rendered and knows; the follow reads the context key only to drop the checksum from what it waits for, and a target without argo still gets the sentence."
+  - category: Implementation
+    chose: "A target without argo: the follow step records the committed state (ready or stopped, deleted for a delete) with no rollout state, and ends Ok saying 'the rollout is not followed: pocs.targets[].argo is not set'"
+    over: "Recording nothing, which leaves a deployed PoC in importing and a deleted one holding its name forever"
+    reason: "decider: agent — the spec says no follow runs; the PoC row still needs a state the lifecycle acts and the per-person limit read, and the sentence says it is unverified. No revision is marked healthy."
+  - category: Implementation
+    chose: "IArgoCdClient.GetLiveDeploymentAsync(application, ns, name) is replaced by GetLiveDeploymentsAsync(application): the Application's status.resources of kind Deployment (group apps), each read through the resource endpoint; ArgoLiveDeployment carries the name and every container's image"
+    over: "Keeping the 'app' read beside a second chart read"
+    reason: "decider: agent — one read path (no second path); the verdict settles on the Deployment whose pod template runs the expected image in any container, which covers the default template's Deployment 'app' too."
+  - category: Implementation
+    chose: "PocRolloutExpected drops Namespace; a null Checksum means 'not compared'"
+    over: "Keeping an unused field and a separate flag"
+    reason: "decider: agent — the namespace of each Deployment now comes from status.resources, and the null checksum carries the 'render placed none' case in one value."
+  - category: Implementation
+    chose: "ArgoCdClient names project=<project> only when argo.project is set"
+    over: "Always sending project=, empty when unset"
+    reason: "decider: agent — with install_application_set false the project is optional and hidden; an empty project parameter is no project. Caveat in the docs: without a project a scoped token answers a missing Application with a refusal, so a delete's follow cannot see it gone."
+  - category: Implementation
+    chose: "Install without argo or with install_application_set false succeeds and says no ApplicationSet was installed; the Argo draft check skips its ApplicationSet step while install_application_set is false"
+    over: "Failing Install without argo as before"
+    reason: "decider: agent — argo is optional now, and the draft check would otherwise tell the operator to 'run Install' for an ApplicationSet that is never written."
+  - category: Implementation
+    chose: "The proxy-form rule refuses only both forms at once; neither form is fine"
+    over: "Refusing neither form while pocs are on"
+    reason: "decider: agent — the spec keeps 'one proxy form' as a check of set values; requiring a form would make the egress proxy required again."
+  - category: Implementation
+    chose: "Dashboard: an Argo block holding only the defaults is sent as null, and a target without one stays null; with Install the ApplicationSet off the ApplicationSet name and generator requeue are hidden too, beside project, repo_url, namespace and destination"
+    over: "Sending the defaults always (the server then refuses the empty url), or nulling the block whenever url and token are empty (which drops a project typed first)"
+    reason: "decider: agent — untouched means no block; the two extra fields only render the ApplicationSet, so they mean nothing while it is off."
+  - category: Implementation
+    chose: "The quota and container values stay checked as values and required as before; their help and (i) texts say they fill the default template only"
+    over: "Making quota and container optional blocks"
+    reason: "decider: agent — they carry defaults and fill the default template, as the spec says; nothing in a filled template reads them otherwise."

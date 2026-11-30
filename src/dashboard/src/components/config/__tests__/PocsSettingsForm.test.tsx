@@ -78,10 +78,7 @@ describe("PocsSettingsForm", () => {
         },
         quota: { cpu: "1", memory: "1Gi", pods: 4, ephemeralStorage: "2Gi" },
         container: { cpuRequest: "50m", cpuLimit: "500m", memoryRequest: "128Mi", memoryLimit: "512Mi", ephemeralLimit: "256Mi" },
-        argo: {
-          url: "", tokenSecret: "", project: "", namespace: "argocd", destinationServer: "https://kubernetes.default.svc",
-          repoUrl: "", applicationSet: null, tokenWarnDays: 14, generatorRequeueSeconds: 30,
-        },
+        argo: null,
       }],
       archive: POC_ARCHIVE_DEFAULTS,
       scan: POC_SCAN_DEFAULTS,
@@ -448,7 +445,7 @@ describe("PocsSettingsForm", () => {
       expect(sent.network).toEqual(defaults.network);
       expect(sent.quota).toEqual(defaults.quota);
       expect(sent.container).toEqual(defaults.container);
-      expect(sent.argo).toEqual(newPocArgo());
+      expect(sent.argo).toBeNull();
     }
     expect(saved.rollout).toEqual(POC_ROLLOUT_DEFAULTS);
     expect(saved.runWallTimeSeconds).toBe(2700);

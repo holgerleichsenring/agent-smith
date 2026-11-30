@@ -31,8 +31,7 @@ public sealed class PocAppTemplateDefaults(PocYamlFill fill)
         var (quota, container, network) = (target.Quota, target.Container, target.Network);
         return new Dictionary<string, string>
         {
-            ["MARKER"] = $"agent-smith: poc app template of target {target.Name}, written once by poc-target-install; yours to edit "
-                + "(the hardening must stay)",
+            ["MARKER"] = $"agent-smith: poc app template of target {target.Name}, written once by poc-target-install; yours to edit",
             ["QUOTA_CPU"] = Json(quota.Cpu), ["QUOTA_MEMORY"] = Json(quota.Memory),
             ["QUOTA_EPHEMERAL_STORAGE"] = Json(quota.EphemeralStorage), ["QUOTA_PODS"] = Json(quota.Pods.ToString(CultureInfo.InvariantCulture)),
             ["CPU_REQUEST"] = Json(container.CpuRequest), ["MEMORY_REQUEST"] = Json(container.MemoryRequest),

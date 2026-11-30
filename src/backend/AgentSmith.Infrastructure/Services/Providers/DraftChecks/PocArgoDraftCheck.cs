@@ -12,7 +12,7 @@ namespace AgentSmith.Infrastructure.Services.Providers.DraftChecks;
 /// 2026-11-23-c81ec: the Test action of a PoC target's Argo CD section. The draft's own problems refuse it before any
 /// request; token_secret is read from the secrets catalog ONLY (never environment first, as a run reads it), so a draft
 /// can never send a server environment variable to a URL it names. Then the token's expiry, the probe, and the
-/// ApplicationSet's presence — the state the last poc-target-install left.
+/// ApplicationSet's presence — the state the last poc-target-install left; 2026-11-30-c7d6: only while Install writes one.
 /// </summary>
 public sealed class PocArgoDraftCheck(
     ISecretValues secrets, IArgoCdClientFactory argos, DraftCheckCollector collector, TimeProvider clock, ILogger<PocArgoDraftCheck> logger)
@@ -48,7 +48,8 @@ public sealed class PocArgoDraftCheck(
         var (probe, refusal) = await ProbeAsync(client, ct);
         yield return probe is null ? DraftCheckStep.Fail(DraftCheckStep.Host, refusal!)
             : probe.Reached ? DraftCheckStep.Pass(DraftCheckStep.Scope, probe.Sentence) : DraftCheckStep.Fail(DraftCheckStep.Scope, probe.Sentence);
-        yield return await ApplicationSetStepAsync(client, request.Argo.ApplicationSetName(request.Target), ct);
+        if (request.Argo.InstallApplicationSet)
+            yield return await ApplicationSetStepAsync(client, request.Argo.ApplicationSetName(request.Target), ct);
     }
 
     private DraftCheckStep TokenStep(PocArgoConfig argo, string token)

@@ -47,17 +47,27 @@ public sealed class ArgoCdClientTests
     public async Task GetApplication_NotFound_AnswersNull() =>
         (await Client().GetApplicationAsync("poc-gone", default)).Should().BeNull();
 
+    // 2026-11-30-c7d6: every Deployment the Application's status.resources lists, with every container's image.
     [Fact]
-    public async Task GetLiveDeployment_SendsGroupVersionKind_ReadsTemplateImageChecksumGenerationsReplicas()
+    public async Task GetLiveDeployments_ReadsTheApplicationsDeployments_SendsGroupVersionKind()
     {
+        _host.Answers["/api/v1/applications/poc-todo"] = (HttpStatusCode.OK, """
+            {"status":{"resources":[{"group":"","kind":"Service","namespace":"poc-todo","name":"app"},
+             {"group":"apps","kind":"Deployment","namespace":"poc-todo","name":"app"}]}}
+            """);
         _host.Answers["/api/v1/applications/poc-todo/resource"] = (HttpStatusCode.OK, Resource);
 
-        var live = await Client().GetLiveDeploymentAsync("poc-todo", "poc-todo", "app", default);
+        var live = await Client().GetLiveDeploymentsAsync("poc-todo", default);
 
-        live.Should().Be(new ArgoLiveDeployment("pocregistry.azurecr.io/pocs/todo:abc@sha256:bb", "sha256:c1", 1, 4, 3, 1, 1));
-        _host.Requests.Single().Url.Query.Should().Contain("namespace=poc-todo").And.Contain("resourceName=app")
+        live.Should().ContainSingle().Which.Should().BeEquivalentTo(new ArgoLiveDeployment(
+            "app", ["x", "pocregistry.azurecr.io/pocs/todo:abc@sha256:bb"], "sha256:c1", 1, 4, 3, 1, 1));
+        _host.Requests.Last().Url.Query.Should().Contain("namespace=poc-todo").And.Contain("resourceName=app")
             .And.Contain("group=apps").And.Contain("version=v1").And.Contain("kind=Deployment");
     }
+
+    [Fact]
+    public async Task GetLiveDeployments_UnknownApplication_IsEmpty() =>
+        (await Client().GetLiveDeploymentsAsync("poc-gone", default)).Should().BeEmpty();
 
     [Fact]
     public async Task Refresh_AsksForANormalRefresh()
@@ -77,6 +87,20 @@ public sealed class ArgoCdClientTests
         await Client().GetApplicationAsync("poc-gone", default);
 
         _host.Requests.Single().Url.Query.Should().Be("?project=pocs");
+    }
+
+    // 2026-11-30-c7d6: a target whose Install writes no ApplicationSet may leave the project empty.
+    [Fact]
+    public async Task GetApplication_NoProject_NamesNone()
+    {
+        var argo = PocsConfigTests.SoundArgo();
+        argo.Project = string.Empty;
+        var client = new ArgoCdClient(new ArgoCdHttp(_host.Client(), new Uri("https://argocd.poc.example.internal/"), _token,
+            NullLogger.Instance), argo, _token, TimeProvider.System);
+
+        await client.GetApplicationAsync("poc-gone", default);
+
+        _host.Requests.Single().Url.Query.Should().BeEmpty();
     }
 
     [Fact]

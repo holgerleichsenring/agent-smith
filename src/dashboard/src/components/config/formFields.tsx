@@ -300,6 +300,7 @@ export function CheckField({
   onChange,
   testId,
   help,
+  info,
 }: {
   label: string;
   value: boolean;
@@ -307,12 +308,15 @@ export function CheckField({
   testId?: string;
   /** 2026-11-17-b34eb: what turning it on does. */
   help?: string;
+  /** 2026-11-30-c7d6: the (i) text beside the label. */
+  info?: string;
 }) {
   const t = useT();
   return (
     <div className="field">
       <label>
         {label}
+        {info && <InfoTip text={info} label={label} />}
         {help && <span className="help">{help}</span>}
       </label>
       <div className="picks">

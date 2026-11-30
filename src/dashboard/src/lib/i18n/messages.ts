@@ -1776,13 +1776,13 @@ export const coreMessages = {
   },
   "config.pocs.ingress.title": { en: "Ingress", de: "Ingress" },
   "config.pocs.ingress.help": {
-    en: "How each PoC is reached: one Ingress per PoC on the address above.",
-    de: "Wie jeder PoC erreicht wird: ein Ingress pro PoC unter der Adresse oben.",
+    en: "Optional. How an Ingress named app in the template is served, on the address above. Leave it empty when your cluster owns routing.",
+    de: "Optional. Wie ein Ingress namens app in der Vorlage bedient wird, unter der Adresse oben. Leer lassen, wenn dein Cluster das Routing übernimmt.",
   },
   "config.pocs.ingress.class": { en: "Ingress class", de: "Ingress-Klasse" },
   "config.pocs.ingress.class.help": {
-    en: "the class your ingress controller answers to; required while PoCs are on",
-    de: "die Klasse, auf die dein Ingress-Controller hört; Pflicht, solange PoCs an sind",
+    en: "the class your ingress controller answers to; empty keeps the template's own",
+    de: "die Klasse, auf die dein Ingress-Controller hört; leer bleibt die der Vorlage",
   },
   "config.pocs.ingress.tlsIssuer": { en: "TLS issuer (optional)", de: "TLS-Aussteller (optional)" },
   "config.pocs.ingress.tlsIssuer.help": {
@@ -1925,8 +1925,8 @@ export const coreMessages = {
     de: "Wo Abrufen das Zertifikat liest; zur Laufzeit liest niemand diese Adresse. https, oder http zu einem Cluster-Service. Beispiel: http://sealed-secrets.sealed-secrets.svc:8080/v1/cert.pem",
   },
   "config.pocs.ingress.class.info": {
-    en: "The ingressClassName set on every PoC's Ingress; your ingress controller serves only Ingresses of its class. Example: nginx",
-    de: "Der ingressClassName am Ingress jedes PoC; dein Ingress-Controller bedient nur Ingresses seiner Klasse. Beispiel: nginx",
+    en: "The ingressClassName set on an Ingress named app in the template; your ingress controller serves only Ingresses of its class. Empty, the template's own class stays. Example: nginx",
+    de: "Der ingressClassName an einem Ingress namens app in der Vorlage; dein Ingress-Controller bedient nur Ingresses seiner Klasse. Leer, bleibt die Klasse der Vorlage. Beispiel: nginx",
   },
   "config.pocs.ingress.tlsIssuer.info": {
     en: "A cert-manager ClusterIssuer. Set, each PoC's Ingress gets a certificate in the secret app-tls; empty, the template's own tls block stays. Example: letsencrypt",
@@ -1937,76 +1937,76 @@ export const coreMessages = {
     de: "Annotationen, die so, wie sie hier stehen, an den Ingress jedes PoC gesetzt werden; bei ingress-nginx fragt der Controller damit zuerst deinen Auth-Proxy. Leer, ist jeder PoC ohne Anmeldung erreichbar. Beispiel: nginx.ingress.kubernetes.io/auth-url = https://auth.example.internal/oauth2/auth",
   },
   "config.pocs.network.ingressControllerNamespace.info": {
-    en: "The namespace your ingress controller runs in; each PoC's NetworkPolicy accepts requests only from there. Example: ingress-nginx",
-    de: "Der Namespace, in dem dein Ingress-Controller läuft; die NetworkPolicy jedes PoC nimmt nur von dort Anfragen an. Beispiel: ingress-nginx",
+    en: "The namespace your ingress controller runs in; each PoC's NetworkPolicy accepts requests only from there. Fills the default template only. Example: ingress-nginx",
+    de: "Der Namespace, in dem dein Ingress-Controller läuft; die NetworkPolicy jedes PoC nimmt nur von dort Anfragen an. Füllt nur die Standard-Vorlage. Beispiel: ingress-nginx",
   },
   "config.pocs.network.dnsNamespace.info": {
-    en: "The namespace of the cluster DNS; the NetworkPolicy lets a PoC ask it on port 53. Example: kube-system",
-    de: "Der Namespace des Cluster-DNS; die NetworkPolicy lässt einen PoC ihn auf Port 53 fragen. Beispiel: kube-system",
+    en: "The namespace of the cluster DNS; the NetworkPolicy lets a PoC ask it on port 53. Fills the default template only. Example: kube-system",
+    de: "Der Namespace des Cluster-DNS; die NetworkPolicy lässt einen PoC ihn auf Port 53 fragen. Füllt nur die Standard-Vorlage. Beispiel: kube-system",
   },
   "config.pocs.network.dnsPodLabels.info": {
-    en: "The labels of the DNS pods in that namespace, for the NetworkPolicy's selector. Example: k8s-app = kube-dns",
-    de: "Die Labels der DNS-Pods in diesem Namespace, für den Selektor der NetworkPolicy. Beispiel: k8s-app = kube-dns",
+    en: "The labels of the DNS pods in that namespace, for the NetworkPolicy's selector. Fills the default template only. Example: k8s-app = kube-dns",
+    de: "Die Labels der DNS-Pods in diesem Namespace, für den Selektor der NetworkPolicy. Füllt nur die Standard-Vorlage. Beispiel: k8s-app = kube-dns",
   },
   "config.pocs.network.egressProxy.url.info": {
-    en: "The proxy every PoC container gets as HTTP_PROXY and HTTPS_PROXY; a PoC reaches the outside only through it. Example: http://egress-proxy.egress.svc.cluster.local:3128",
-    de: "Der Proxy, den jeder PoC-Container als HTTP_PROXY und HTTPS_PROXY bekommt; ein PoC erreicht die Außenwelt nur über ihn. Beispiel: http://egress-proxy.egress.svc.cluster.local:3128",
+    en: "The proxy the container app of a Deployment named app gets as HTTP_PROXY and HTTPS_PROXY. Empty, no proxy variable is set. Example: http://egress-proxy.egress.svc.cluster.local:3128",
+    de: "Der Proxy, den der Container app eines Deployments namens app als HTTP_PROXY und HTTPS_PROXY bekommt. Leer, wird keine Proxy-Variable gesetzt. Beispiel: http://egress-proxy.egress.svc.cluster.local:3128",
   },
   "config.pocs.network.egressProxy.port.info": {
-    en: "The proxy pod's port, not its Service's; the NetworkPolicy opens it. Example: 3128",
-    de: "Der Port des Proxy-Pods, nicht seines Service; die NetworkPolicy öffnet ihn. Beispiel: 3128",
+    en: "The proxy pod's port, not its Service's; the NetworkPolicy opens it. Fills the default template only. Example: 3128",
+    de: "Der Port des Proxy-Pods, nicht seines Service; die NetworkPolicy öffnet ihn. Füllt nur die Standard-Vorlage. Beispiel: 3128",
   },
   "config.pocs.network.egressProxy.namespace.info": {
-    en: "The namespace the proxy pods run in, together with their labels below; leave it empty when you give a CIDR. Example: egress",
-    de: "Der Namespace, in dem die Proxy-Pods laufen, zusammen mit ihren Labels unten; leer lassen, wenn du einen CIDR angibst. Beispiel: egress",
+    en: "The namespace the proxy pods run in, together with their labels below; leave it empty when you give a CIDR. Fills the default template only. Example: egress",
+    de: "Der Namespace, in dem die Proxy-Pods laufen, zusammen mit ihren Labels unten; leer lassen, wenn du einen CIDR angibst. Füllt nur die Standard-Vorlage. Beispiel: egress",
   },
   "config.pocs.network.egressProxy.podLabels.info": {
-    en: "The labels of the proxy pods, for the NetworkPolicy's selector. Example: app = egress-proxy",
-    de: "Die Labels der Proxy-Pods, für den Selektor der NetworkPolicy. Beispiel: app = egress-proxy",
+    en: "The labels of the proxy pods, for the NetworkPolicy's selector. Fills the default template only. Example: app = egress-proxy",
+    de: "Die Labels der Proxy-Pods, für den Selektor der NetworkPolicy. Füllt nur die Standard-Vorlage. Beispiel: app = egress-proxy",
   },
   "config.pocs.network.egressProxy.cidr.info": {
-    en: "The address range of a proxy outside the cluster, for the NetworkPolicy's ipBlock; leave it empty when you name namespace and labels. Example: 10.0.42.0/24",
-    de: "Der Adressbereich eines Proxys außerhalb des Clusters, für den ipBlock der NetworkPolicy; leer lassen, wenn du Namespace und Labels angibst. Beispiel: 10.0.42.0/24",
+    en: "The address range of a proxy outside the cluster, for the NetworkPolicy's ipBlock; leave it empty when you name namespace and labels. Fills the default template only. Example: 10.0.42.0/24",
+    de: "Der Adressbereich eines Proxys außerhalb des Clusters, für den ipBlock der NetworkPolicy; leer lassen, wenn du Namespace und Labels angibst. Füllt nur die Standard-Vorlage. Beispiel: 10.0.42.0/24",
   },
   "config.pocs.network.egressProxy.noProxy.info": {
     en: "The hosts every PoC container reaches without the proxy, given as NO_PROXY. Example: localhost,127.0.0.1,.svc,.cluster.local",
     de: "Die Hosts, die jeder PoC-Container ohne Proxy erreicht, als NO_PROXY. Beispiel: localhost,127.0.0.1,.svc,.cluster.local",
   },
   "config.pocs.quota.cpu.info": {
-    en: "The CPU the whole PoC namespace may use (ResourceQuota); at least twice the container's CPU limit. Example: 1",
-    de: "Die CPU, die der ganze PoC-Namespace nutzen darf (ResourceQuota); mindestens das Doppelte des CPU-Limits des Containers. Beispiel: 1",
+    en: "The CPU the whole PoC namespace may use (ResourceQuota); at least twice the container's CPU limit. Fills the default template only. Example: 1",
+    de: "Die CPU, die der ganze PoC-Namespace nutzen darf (ResourceQuota); mindestens das Doppelte des CPU-Limits des Containers. Füllt nur die Standard-Vorlage. Beispiel: 1",
   },
   "config.pocs.quota.memory.info": {
-    en: "The memory the whole PoC namespace may use; at least twice the container's memory limit. Example: 1Gi",
-    de: "Der Speicher, den der ganze PoC-Namespace nutzen darf; mindestens das Doppelte des Speicherlimits des Containers. Beispiel: 1Gi",
+    en: "The memory the whole PoC namespace may use; at least twice the container's memory limit. Fills the default template only. Example: 1Gi",
+    de: "Der Speicher, den der ganze PoC-Namespace nutzen darf; mindestens das Doppelte des Speicherlimits des Containers. Füllt nur die Standard-Vorlage. Beispiel: 1Gi",
   },
   "config.pocs.quota.ephemeralStorage.info": {
-    en: "The ephemeral storage the PoC namespace may use; at least twice the container's limit. Example: 2Gi",
-    de: "Der flüchtige Speicher, den der PoC-Namespace nutzen darf; mindestens das Doppelte des Container-Limits. Beispiel: 2Gi",
+    en: "The ephemeral storage the PoC namespace may use; at least twice the container's limit. Fills the default template only. Example: 2Gi",
+    de: "Der flüchtige Speicher, den der PoC-Namespace nutzen darf; mindestens das Doppelte des Container-Limits. Füllt nur die Standard-Vorlage. Beispiel: 2Gi",
   },
   "config.pocs.quota.pods.info": {
-    en: "The pods the PoC namespace may run; at least 2, because a rolling update runs the old and the new pod side by side. Example: 4",
-    de: "Die Pods, die der PoC-Namespace laufen lassen darf; mindestens 2, weil ein Rolling Update den alten und den neuen Pod nebeneinander laufen lässt. Beispiel: 4",
+    en: "The pods the PoC namespace may run; at least 2, because a rolling update runs the old and the new pod side by side. Fills the default template only. Example: 4",
+    de: "Die Pods, die der PoC-Namespace laufen lassen darf; mindestens 2, weil ein Rolling Update den alten und den neuen Pod nebeneinander laufen lässt. Füllt nur die Standard-Vorlage. Beispiel: 4",
   },
   "config.pocs.container.cpuRequest.info": {
-    en: "The CPU the scheduler reserves for each PoC container. Example: 50m",
-    de: "Die CPU, die der Scheduler für jeden PoC-Container reserviert. Beispiel: 50m",
+    en: "The CPU the scheduler reserves for each PoC container. Fills the default template only. Example: 50m",
+    de: "Die CPU, die der Scheduler für jeden PoC-Container reserviert. Füllt nur die Standard-Vorlage. Beispiel: 50m",
   },
   "config.pocs.container.cpuLimit.info": {
-    en: "The most CPU a PoC container may use. Example: 500m",
-    de: "Die meiste CPU, die ein PoC-Container nutzen darf. Beispiel: 500m",
+    en: "The most CPU a PoC container may use. Fills the default template only. Example: 500m",
+    de: "Die meiste CPU, die ein PoC-Container nutzen darf. Füllt nur die Standard-Vorlage. Beispiel: 500m",
   },
   "config.pocs.container.memoryRequest.info": {
-    en: "The memory reserved for each PoC container. Example: 128Mi",
-    de: "Der Speicher, der für jeden PoC-Container reserviert wird. Beispiel: 128Mi",
+    en: "The memory reserved for each PoC container. Fills the default template only. Example: 128Mi",
+    de: "Der Speicher, der für jeden PoC-Container reserviert wird. Füllt nur die Standard-Vorlage. Beispiel: 128Mi",
   },
   "config.pocs.container.memoryLimit.info": {
-    en: "The most memory a PoC container may use; above it the container is restarted. Example: 512Mi",
-    de: "Der meiste Speicher, den ein PoC-Container nutzen darf; darüber wird der Container neu gestartet. Beispiel: 512Mi",
+    en: "The most memory a PoC container may use; above it the container is restarted. Fills the default template only. Example: 512Mi",
+    de: "Der meiste Speicher, den ein PoC-Container nutzen darf; darüber wird der Container neu gestartet. Füllt nur die Standard-Vorlage. Beispiel: 512Mi",
   },
   "config.pocs.container.ephemeralLimit.info": {
-    en: "The most scratch disk (/tmp and logs) a PoC container may use. Example: 256Mi",
-    de: "Der meiste flüchtige Speicher (/tmp und Logs), den ein PoC-Container nutzen darf. Beispiel: 256Mi",
+    en: "The most scratch disk (/tmp and logs) a PoC container may use. Fills the default template only. Example: 256Mi",
+    de: "Der meiste flüchtige Speicher (/tmp und Logs), den ein PoC-Container nutzen darf. Füllt nur die Standard-Vorlage. Beispiel: 256Mi",
   },
   "config.pocs.argo.url.info": {
     en: "The Argo CD server agent smith reads rollouts from and Install writes the ApplicationSet to; the role token is sent there. https, or http to a cluster service. Example: http://argocd-server.argocd.svc",
@@ -2067,16 +2067,16 @@ export const coreMessages = {
   "config.pocs.pairs.none": { en: "None yet.", de: "Noch keine." },
   "config.pocs.network.title": { en: "Network", de: "Netzwerk" },
   "config.pocs.network.help": {
-    en: "What each PoC's NetworkPolicy lets through: requests from the ingress controller, and out only to the cluster DNS and the egress proxy. The NetworkPolicy rules are written into the app template at Install (edit them there afterwards); the proxy URL and no_proxy apply at every commit.",
-    de: "Was die NetworkPolicy jedes PoC durchlässt: Anfragen vom Ingress-Controller, und nach außen nur zum Cluster-DNS und zum Egress-Proxy. Die NetworkPolicy-Regeln werden beim Installieren in die App-Vorlage geschrieben (danach dort ändern); Proxy-URL und no_proxy gelten bei jedem Commit.",
+    en: "Optional. What the default template's NetworkPolicy lets through: requests from the ingress controller, and out only to the cluster DNS and the egress proxy. The NetworkPolicy rules are written into the app template at Install (edit them there afterwards); the proxy URL and no_proxy apply at every commit. Leave it empty when your cluster owns the network.",
+    de: "Optional. Was die NetworkPolicy der Standard-Vorlage durchlässt: Anfragen vom Ingress-Controller, und nach außen nur zum Cluster-DNS und zum Egress-Proxy. Die NetworkPolicy-Regeln werden beim Installieren in die App-Vorlage geschrieben (danach dort ändern); Proxy-URL und no_proxy gelten bei jedem Commit. Leer lassen, wenn dein Cluster das Netzwerk übernimmt.",
   },
   "config.pocs.network.ingressControllerNamespace": {
     en: "Ingress controller namespace",
     de: "Namespace des Ingress-Controllers",
   },
   "config.pocs.network.ingressControllerNamespace.help": {
-    en: "the only namespace a PoC accepts requests from; required while PoCs are on",
-    de: "der einzige Namespace, von dem ein PoC Anfragen annimmt; Pflicht, solange PoCs an sind",
+    en: "the only namespace a PoC accepts requests from",
+    de: "der einzige Namespace, von dem ein PoC Anfragen annimmt",
   },
   "config.pocs.network.dnsNamespace": { en: "DNS namespace", de: "DNS-Namespace" },
   "config.pocs.network.dnsNamespace.help": { en: "where the cluster DNS runs", de: "wo das Cluster-DNS läuft" },
@@ -2086,13 +2086,13 @@ export const coreMessages = {
     de: "die Labels der DNS-Pods, die ein PoC auf Port 53 fragen darf",
   },
   "config.pocs.network.egressProxy.help": {
-    en: "A PoC reaches the outside only through the egress proxy. Name where it runs either by namespace and pod labels or by CIDR, exactly one of the two.",
-    de: "Ein PoC erreicht die Außenwelt nur über den Egress-Proxy. Gib an, wo er läuft, entweder über Namespace und Pod-Labels oder über einen CIDR, genau eins von beiden.",
+    en: "Optional. With the default template a PoC reaches the outside only through the egress proxy. Name where it runs either by namespace and pod labels or by CIDR, not both.",
+    de: "Optional. Mit der Standard-Vorlage erreicht ein PoC die Außenwelt nur über den Egress-Proxy. Gib an, wo er läuft, entweder über Namespace und Pod-Labels oder über einen CIDR, nicht beides.",
   },
   "config.pocs.network.egressProxy.url": { en: "Egress proxy URL", de: "URL des Egress-Proxys" },
   "config.pocs.network.egressProxy.url.help": {
-    en: "an http(s) URL every PoC container gets as HTTP_PROXY and HTTPS_PROXY; required while PoCs are on",
-    de: "eine http(s)-URL, die jeder PoC-Container als HTTP_PROXY und HTTPS_PROXY bekommt; Pflicht, solange PoCs an sind",
+    en: "an http(s) URL the container app gets as HTTP_PROXY and HTTPS_PROXY; empty sets no proxy variable",
+    de: "eine http(s)-URL, die der Container app als HTTP_PROXY und HTTPS_PROXY bekommt; leer wird keine Proxy-Variable gesetzt",
   },
   "config.pocs.network.egressProxy.port": { en: "Egress proxy pod port", de: "Pod-Port des Egress-Proxys" },
   "config.pocs.network.egressProxy.port.help": {
@@ -2121,8 +2121,8 @@ export const coreMessages = {
   },
   "config.pocs.quota.title": { en: "Namespace quota", de: "Namespace-Kontingent" },
   "config.pocs.quota.help": {
-    en: "The ResourceQuota of each PoC's namespace, as Kubernetes quantities. It must hold at least twice each container limit below, because a rolling update runs the old and the new pod side by side. Written into the app template at Install; once the template exists, edit it there.",
-    de: "Die ResourceQuota im Namespace jedes PoC, als Kubernetes-Mengenangaben. Sie muss mindestens das Doppelte jedes Container-Limits unten fassen, weil bei einem Rolling Update der alte und der neue Pod nebeneinander laufen. Wird beim Installieren in die App-Vorlage geschrieben; danach dort ändern.",
+    en: "The ResourceQuota of each PoC's namespace, as Kubernetes quantities. It must hold at least twice each container limit below, because a rolling update runs the old and the new pod side by side. Written into the app template at Install, so it fills the default template only; once the template exists, edit it there.",
+    de: "Die ResourceQuota im Namespace jedes PoC, als Kubernetes-Mengenangaben. Sie muss mindestens das Doppelte jedes Container-Limits unten fassen, weil bei einem Rolling Update der alte und der neue Pod nebeneinander laufen. Wird beim Installieren in die App-Vorlage geschrieben und füllt nur die Standard-Vorlage; danach dort ändern.",
   },
   "config.pocs.quota.cpu": { en: "CPU", de: "CPU" },
   "config.pocs.quota.memory": { en: "Memory", de: "Arbeitsspeicher" },
@@ -2131,8 +2131,8 @@ export const coreMessages = {
   "config.pocs.quota.pods.help": { en: "at least 2, for the same reason", de: "mindestens 2, aus demselben Grund" },
   "config.pocs.container.title": { en: "Container resources", de: "Container-Ressourcen" },
   "config.pocs.container.help": {
-    en: "The requests and limits of each PoC's container, as Kubernetes quantities such as 500m or 512Mi. Written into the app template at Install; once the template exists, edit it there.",
-    de: "Die Requests und Limits des Containers jedes PoC, als Kubernetes-Mengenangaben wie 500m oder 512Mi. Wird beim Installieren in die App-Vorlage geschrieben; danach dort ändern.",
+    en: "The requests and limits of each PoC's container, as Kubernetes quantities such as 500m or 512Mi. Written into the app template at Install, so they fill the default template only; once the template exists, edit it there.",
+    de: "Die Requests und Limits des Containers jedes PoC, als Kubernetes-Mengenangaben wie 500m oder 512Mi. Wird beim Installieren in die App-Vorlage geschrieben und füllt nur die Standard-Vorlage; danach dort ändern.",
   },
   "config.pocs.container.cpuRequest": { en: "CPU request", de: "CPU-Request" },
   "config.pocs.container.cpuLimit": { en: "CPU limit", de: "CPU-Limit" },
@@ -2142,8 +2142,8 @@ export const coreMessages = {
   // --- PoC Argo CD and rollout (2026-11-23-c81ec) ---
   "config.pocs.argo.title": { en: "Argo CD", de: "Argo CD" },
   "config.pocs.argo.help": {
-    en: "Argo CD deploys every PoC folder of this target through one ApplicationSet, which Install writes; agent smith only reads Argo CD and never syncs, rolls back or deletes.",
-    de: "Argo CD deployt jeden PoC-Ordner dieses Targets über ein ApplicationSet, das Install schreibt; agent smith liest Argo CD nur und synchronisiert, rollt nie zurück und löscht nie.",
+    en: "Optional. Argo CD deploys every PoC folder of this target, through one ApplicationSet Install writes or through your cluster's own app-of-apps; agent smith only reads Argo CD to follow each rollout and never syncs, rolls back or deletes. Left empty, no rollout is followed.",
+    de: "Optional. Argo CD deployt jeden PoC-Ordner dieses Targets, über ein ApplicationSet, das Install schreibt, oder über das eigene App-of-Apps deines Clusters; agent smith liest Argo CD nur, um jedem Rollout zu folgen, und synchronisiert, rollt nie zurück und löscht nie. Leer, wird keinem Rollout gefolgt.",
   },
   "config.pocs.argo.url": { en: "Argo CD URL", de: "Argo-CD-URL" },
   "config.pocs.argo.url.help": {
@@ -2154,6 +2154,15 @@ export const coreMessages = {
   "config.pocs.argo.tokenSecret.help": {
     en: "the secret holding the AppProject role's JWT (argocd proj role create-token); the dashboard never shows it",
     de: "das Secret mit dem JWT der AppProject-Rolle (argocd proj role create-token); das Dashboard zeigt es nie",
+  },
+  "config.pocs.argo.installApplicationSet": { en: "Install the ApplicationSet", de: "ApplicationSet installieren" },
+  "config.pocs.argo.installApplicationSet.help": {
+    en: "off when your cluster's own app-of-apps watches the deploy folder; then only the URL and the token are needed",
+    de: "aus, wenn das eigene App-of-Apps deines Clusters den Deploy-Ordner beobachtet; dann braucht es nur URL und Token",
+  },
+  "config.pocs.argo.installApplicationSet.info": {
+    en: "On, Install writes one ApplicationSet that makes an Application per PoC folder. Off, Install writes none: an Application of your own over the deploy root (app-of-apps) applies the folders, and the template holds each PoC's Application, named poc-{app}. Example: off",
+    de: "An, schreibt Install ein ApplicationSet, das pro PoC-Ordner eine Application anlegt. Aus, schreibt Install keines: eine eigene Application über dem Deploy-Ordner (App-of-Apps) wendet die Ordner an, und die Vorlage enthält die Application jedes PoC, benannt poc-{app}. Beispiel: aus",
   },
   "config.pocs.argo.project": { en: "AppProject", de: "AppProject" },
   "config.pocs.argo.project.help": {
