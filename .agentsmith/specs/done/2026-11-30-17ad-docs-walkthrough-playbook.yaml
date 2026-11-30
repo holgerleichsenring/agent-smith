@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-11-30-17ad
+goal: "The docs carry one end-to-end walkthrough, an operator playbook for everything that waits on a person, and an Upgrading page kept per release from 0.236.0."
+
+applies_to: "default (docs/, docs/mkdocs.yml, CLAUDE.md)"
+
+requires: ["2026-11-30-c834"]
+
+facts:
+  - claim: "Holds are read once on the server, one addressee per ticket: admin, decide, plan, merge, nobody; a series-led ticket's parked question is its master's."
+    evidence: "src/backend/AgentSmith.Application/Services/Holds/TicketHoldReader.cs, TicketHold.cs, TicketQuestionHold.cs"
+  - claim: "A series question with a recommendation is taken after dialogue.question_default_minutes unless dialogue.question_default_enabled is off; merge, budget and person-or-environment questions never default."
+    evidence: "src/backend/AgentSmith.Application/Services/Series/SeriesQuestions.cs, SeriesAskTool.cs, SeriesMergeQuestion.cs, SeriesBudgetQuestion.cs"
+  - claim: "0.236.0 adds three migrations (AddPersonalAccessTokens, AddSpecDialogTranscriptRead, AddRunCancelledBy), the admin.repair permission, role_mapping.personal_token_max_days and the MCP endpoints; 0.236.1 adds none."
+    evidence: "git log v0.235.1..v0.236.0 -- '**/Migrations/*'; src/backend/AgentSmith.Server/Security/Permissions.cs; CHANGELOG.md"
+
+scope:
+  in: "docs/how-it-works/walkthrough.md, docs/how-it-works/operator-playbook.md, docs/host-it/upgrading.md, nav entries, one line in CLAUDE.md's workflow."
+  out: "Code changes; screenshots; edits to the existing pages beyond links."
+
+steps:
+  - id: walkthrough
+    action: "One story with a generic running example from Work it out to done, linking the detail pages."
+  - id: playbook
+    action: "Per kind of thing waiting on a person: what it means, what to do (UI and MCP), what happens if nobody acts; every claim checked against code."
+  - id: upgrading
+    action: "Upgrading page with 0.236.0 and 0.236.1 sections, and the CLAUDE.md rule that a spec adding a migration, permission, config key or breaking default adds its line there."
+  - id: review
+    action: "A fresh sub-agent checks claims against code and links; findings fixed."
+  - id: build
+    action: "mkdocs build --strict -f docs/mkdocs.yml green."
+
+tests:
+  - "mkdocs build --strict -f docs/mkdocs.yml green"
+
+done:
+  - "The three pages exist, are in the nav, and link the detailed pages instead of repeating them."
+  - "Every playbook entry names its UI act, its MCP tool and what happens without an answer, matching the code."
+  - "CLAUDE.md's workflow names the Upgrading page for migrations, permissions, config keys and breaking defaults."
+  - "The strict docs build is green and the reviewer's findings are fixed."
