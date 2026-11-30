@@ -60,6 +60,9 @@ These are the framework's lifecycle labels. Other labels, including other `agent
 | InProgress → Pending | `StaleJobDetector` | No Redis heartbeat for the ticket and the consumer pod is gone — pipeline is presumed crashed |
 | Enqueued → Enqueued (re-push) | `EnqueuedReconciler` | Ticket is Enqueued but the queue has no entry and no in-flight pipeline owns it |
 
+!!! info "Code tickets are started by their series master"
+    A webhook or poll that would start the `code` pipeline on a ticket claims nothing. It opens the ticket's series of one, or finds the series that holds it, and wakes the series master, which starts the run through the same claim. A start by name, a retry, a request in the ticket's conversation and a resume claim directly. See [Series run](../../how-it-works/series-run.md).
+
 !!! info "Single ClaimRequest per ticket"
     `ClaimRequest` and `PipelineRequest` carry no `RepoName` field. For a multi-repo project, one claim → one pipeline run → N sandboxes routed by path-prefix → N pull requests. See [Multi-repo](../../how-it-works/multi-repo.md) for the run-side flow.
 

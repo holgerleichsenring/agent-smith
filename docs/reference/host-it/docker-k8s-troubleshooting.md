@@ -117,6 +117,24 @@ Check that `SANDBOX_PACKAGE_CACHE` isn't `false` on the server, and that the
 `agentsmith-pkgcache-*` volumes exist (`docker volume ls`). A corrupted cache for one
 ecosystem is cleared with `docker volume rm agentsmith-pkgcache-<ecosystem>`.
 
+## The workspace pod is refused or never becomes ready
+
+A run's repositories share one workspace pod with a container per toolchain image, so the pod
+is as large as all of them together.
+
+- **A ResourceQuota is full.** The create is refused with `exceeded quota`, and the run is
+  queued as waiting for capacity, not failed.
+- **A LimitRange refuses it.** A per-Pod `max` must fit the sum of the run's toolchain
+  containers; a per-Container `max` the largest one. Raise the limit, or make the pod
+  smaller with `projects.<name>.sandbox.toolchain_image` (one container for the whole
+  project) or `projects.<name>.sandbox.resources`.
+- **No node fits it.** The pod stays Pending until the readiness wait runs out. The error
+  reads `Sandbox pod <name> did not become ready within …` with the pod's last state, and
+  the pod is left in place: `kubectl describe pod <name>` shows the scheduler's reason.
+
+One container's output: `kubectl logs <pod> -c toolchain-0` (then `toolchain-1`, …). See
+[The run's workspace](../../connect-your-stuff/repos-multi.md#the-runs-workspace).
+
 ## The server keeps restarting on Kubernetes
 
 Usually an OOMKill. Give the server pod a request of at least 512Mi and a limit of

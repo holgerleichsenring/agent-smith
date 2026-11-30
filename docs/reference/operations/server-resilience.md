@@ -74,9 +74,15 @@ Liveness. It answers `200` whenever the listener is alive, needs no token, and c
 
 `GET /health/ready` answers `503` until the first startup probe pass has finished, or 15 seconds have passed since the server started, and `200` from then on, degraded or not. This server is the only pod that can report the fault, so it is never taken out of the service for having one.
 
-The server binds its port before anything else happens. Starting it changes no data: schema and data migrations belong to `database migrate`, which runs before it (the init container, the compose `migrate` service). Background workers are built and started once the listener is up, and the startup probes run after that. The shipped manifests use both endpoints (`deploy/k8s/8-deployment-server.yaml`: a startup and a liveness probe on `/health/live`, a readiness probe on `/health/ready` every 2 seconds from 0; the compose healthcheck on `/health/live`).
+The server binds its port before anything else happens. Starting it changes no data: schema and data migrations belong to `database migrate`, which runs before it (the init container, the compose `migrate` service). `database migrate` applies each data migration once and records it, so running it again on every deploy repeats nothing. Background workers are built and started once the listener is up, and the startup probes run after that. The shipped manifests use both endpoints (`deploy/k8s/8-deployment-server.yaml`: a startup and a liveness probe on `/health/live`, a readiness probe on `/health/ready` every 2 seconds from 0; the compose healthcheck on `/health/live`).
 
 For alerting, watch `degraded` on `/api/config/findings`, and `status` and `preflight.status` on `/health`.
+
+## Runs a server stop broke off
+
+When the server stops under a running run (a deploy, a node drain, a crash the liveness reaper finds), the run ends **cancelled** with the reason *interrupted*, not failed. Its run page offers Retry unchanged, and in a series its ticket reads *restarting*.
+
+A code run interrupted this way is retried unchanged once by itself, through the same Retry a person's button takes. It is retried when it ended at most `preconditions.interrupted_restart_window_minutes` (default 60) before this server started; `0` turns the automatic restart off, and a person's Retry still works. The setting is **Restart interrupted runs (minutes before start)** in Settings > **Preconditions**. An attempt the restart itself started is not restarted again, and a ticket that already has a newer code attempt is left alone. The pass runs beside the precondition recheck, on its leader and its interval (`preconditions.recheck_interval_seconds`).
 
 ## The Redis-backed subsystems
 

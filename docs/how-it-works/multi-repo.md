@@ -30,23 +30,21 @@ The first segment of every file path is the repo's name in the project. Unknown 
 
 ## One series across repositories
 
-The specs of a ticket share one series id, and each repository holds its own part of the series: the specs that name it, plus a manifest under the same base id. For a ticket cut into a database change in `todolist-api` and a screen in `todolist-web`:
+The specs of a ticket share one series id. The whole set, with the repositories it spans, is stored in the database once per ticket, and each repository's branch carries the written record of its own part: the specs that name it. For a ticket cut into a database change in `todolist-api` and a screen in `todolist-web`:
 
 ```
 todolist-api (branch agent-smith/54)
 └── .agentsmith/
-    ├── series/2026-10-15-3f2a.yaml
     └── specs/planned/2026-10-15-3f2aa-todo-due-date-column.yaml   (+ .md)
 
 todolist-web (branch agent-smith/54)
 └── .agentsmith/
-    ├── series/2026-10-15-3f2a.yaml
     └── specs/planned/2026-10-15-3f2ab-todo-due-date-picker.yaml   (+ .md)
 ```
 
-Every manifest lists all members of the series and the repositories it spans, so the next run reads the parts back as one set, in id order. A revision of the series is written to every member repository in one go, all stamped with the same revision time. When a spec has run, it moves to `specs/done/` in its own repository only, together with its line in that repository's context `done.md`.
+The next run reads the stored set, so it gets every part as one set, in id order. No series manifest is written to any repository any more; manifests older runs committed stay where they are. A revision of the series is written to every member repository in one go, all stamped with the same revision time. When a spec has run, it moves to `specs/done/` in its own repository only, together with its line in that repository's context `done.md`.
 
-When that write fails in one repository (a push refused, say), it is rolled back in the others and the run stops with the reason, so the series stays on its previous revision everywhere. If a run still finds the repositories carrying different revisions, nothing is derived and nothing is built. The ticket is handed back with "the series is out of step between its repositories", naming the repositories that lag. Two ways out: a comment whose first line is `cut this specification again` plus a move back to a trigger status, which cuts the series again over every repository and keeps the specs that already ran; or a new approval of the specification in the design conversation, filed again.
+When that write fails in one repository (a push refused, say), it is rolled back in the others and the run stops with the reason; the stored set keeps its previous revision. A ticket that was in flight when stored sets were introduced has its set imported once from its branches. If that import finds the repositories carrying different revisions, nothing is derived and nothing is built. The ticket is handed back with "the series is out of step between its repositories", naming the repositories that lag. Two ways out: a comment whose first line is `cut this specification again` plus a move back to a trigger status, which cuts the series again over every repository and keeps the specs that already ran; or a new approval of the specification in the design conversation, filed again.
 
 ## Pull requests per repository
 
@@ -74,7 +72,7 @@ Each repository keeps its own [experiential memory](../reference/concepts/memory
 
 ## Single-repo as the N=1 case
 
-Single-repo projects use the same code paths. `Sandboxes` is a dict with one entry. The path-prefix router short-circuits (one entry → pass through). `PrCrossLinkHandler` is a no-op when fewer than 2 PRs were opened. A one-repository series is one manifest and its specs in that repository. No special-casing, on purpose: two code paths for one and for many repos is two code paths that drift apart.
+Single-repo projects use the same code paths. `Sandboxes` is a dict with one entry. The path-prefix router short-circuits (one entry → pass through). `PrCrossLinkHandler` is a no-op when fewer than 2 PRs were opened. A one-repository series is one stored set and its spec files in that repository. No special-casing, on purpose: two code paths for one and for many repos is two code paths that drift apart.
 
 ## Mixed toolchains across repos
 

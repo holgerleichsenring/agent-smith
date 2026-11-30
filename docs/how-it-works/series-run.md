@@ -32,7 +32,7 @@ In a beat the series master reads the facts of every ticket (state, requires, sp
 
 ### One state per ticket
 
-Every surface reads one state per ticket, worked out once on the server. That covers the master's `series_status` and `read_ticket`, the **Series** tab, the series page's Overview and Tickets, and the series list. The state starts from the ticket's hold, the same one its ticket page and the ticket list show. A ticket's CI is its open pull requests' CI on their current heads. A pull request that is closed or merged doesn't count. A CI read on an older head counts as running from the moment the head moved. Each ticket has one kind:
+Every surface reads one state per ticket, worked out once on the server. That covers the master's `series_status` and `read_ticket`, the **Series** tab in Work it out, the series page's graph and rail, and the series list. The state starts from the ticket's hold, the same one its ticket page and the ticket list show. A ticket's CI is its open pull requests' CI on their current heads. A pull request that is closed or merged doesn't count. A CI read on an older head counts as running from the moment the head moved. Each ticket has one kind:
 
 | Kind | Meaning |
 |---|---|
@@ -40,6 +40,8 @@ Every surface reads one state per ticket, worked out once on the server. That co
 | now | its pull request is the series' next merge |
 | needed | other tickets start once its pull request merges |
 | question | a question or a plan change waits on a person |
+| approval | the host still needs a person's approval on its pull request |
+| draft | its pull request is still a draft |
 | failed | a failure, red CI, a conflict or a stop that a person decides |
 | running | a run is working on it: coding, queued, resuming, restarting, waiting for its model place, or bringing its branch up to date |
 | pr | its pull request waits: CI running, or behind another merge |
@@ -47,7 +49,7 @@ Every surface reads one state per ticket, worked out once on the server. That co
 
 A wait that runs past `holds.escalate_after_minutes` keeps its kind, and its state says it is overdue. The tickets a run is working on are what the series is working on now (`workingOn`).
 
-Tickets still start and merge by the project's own rules: [stacked start](stacked-start.md) for dependents, the [merge policy and CI loop](ci-loop.md) for merging. The series doesn't watch CI itself; it reads what the CI loop recorded.
+The server starts, merges, refreshes and retargets nothing on a series ticket by itself: each of these is an act of the master, or of a person. A label, a poll or a status move on a series ticket wakes the master instead of starting a run. The master's starts still pass the project's start gate ([stacked start](stacked-start.md)), and its merges follow the project's `review` setting ([CI loop and merge policy](ci-loop.md)). The server reads each pull request's CI and records it; the master reads that record.
 
 The master's own spend has a budget, `dialogue.series_master_budget_usd` (default 20 USD). The ticket runs keep their own caps. Once no more than `dialogue.series_master_budget_ask_usd` (default 2 USD) is left, the series asks once in the conversation: raise the budget by `dialogue.series_master_budget_usd`, or stop the series. Raising is the recommended choice, but the question has no deadline, so nothing is raised or stopped until a person answers with one of the choices (a button, or just "raise" or "stop"). Any other answer goes to the master, and the question comes back in a later beat. A raise adds to the setting, so changing the setting later still counts. While the budget question waits, a ticket's question waits behind it and is passed on once it is answered.
 
@@ -57,7 +59,7 @@ Events on the series' tickets wake the master: a pull request's CI reaching a ve
 
 The series posts an opening line saying what it filed, what started, what waits and how it will merge. After that the conversation holds only what a person reads: a question and the answer passed on, what the master did (a retry, a rework, a pause), its reply when you write to it, and the series check's summary. It also gets one sentence when tickets merge ("#4 and #7 merged; 9 of 25 are in."), when one gets stuck and waits for your decision, when the final pull request opens and when the series is done. It posts no status: the series page shows every ticket's state and what waits on you.
 
-On the series page, one line sits at the top of the chat and stays there while you scroll, for example "9 of 25 merged · 3 in progress: #4, #7, #9 · 1 needs you · next: #12 · about a third done". The server computes it from the same state the master reads. Progress is merged tickets over all tickets. The line updates whenever a ticket of the project changes.
+On the series page, one status line sits above the chat and stays there while you scroll, for example "9 of 25 merged · 3 in progress: #4, #7, #9 · 1 needs you · next: #12 · about a third done". The server computes it from the same state the master reads. Progress is merged tickets over all tickets. The line updates whenever a ticket of the project changes.
 
 The master runs in short beats and keeps a thread between them. Each beat keeps its reasons and the master's answer, not the ticket table, which it reads fresh every beat. Once the thread passes `dialogue.series_master_thread_max_chars` (default 60000 characters), the master writes notes in place of its older beats: what it decided and why, what is still open, the acts it took and its plan. The latest `dialogue.series_master_thread_keep_turns` beats (default 4) stay word for word.
 
@@ -71,7 +73,27 @@ The head of the conversation reads **series running**, **· 1 question for you**
 
 Write in the same conversation. A message from someone holding `runs.control` goes to the master of the running beat, or the next one.
 
-When the master asks a question with a recommended answer, or a ticket's run parks on a question with one, the question appears in the conversation. Answer it there. If nobody answers within `dialogue.question_default_minutes` (default 120), the series takes the recommendation, posts *Taken by default at HH:mm: …* and hands the answer on: to the master, or to the parked run, which resumes. A question without a recommendation waits for you. With `dialogue.question_default_enabled` off (it is on by default), no question is taken by default: every one waits for you, and a question already waiting loses its deadline at the next beat.
+### Questions
+
+A ticket's run in a series asks its series master, never you. The master answers it with `tell_ticket`, and the parked run resumes. When the master can't answer, it asks you itself, in its own words, naming the ticket, and answers the run once you reply. There is no copy of the run's question in the chat, no answer box on the run and no tracker comment: the run page shows the question read-only with a link to the series chat. One exception: a series of one asks on its ticket's page, and so does a series whose master can't act right now (its loop failed, or its budget is spent).
+
+Every question names who can answer it: the target code, the plan, or the environment. A question about the plan goes to the series chat. A question about the environment (an unreachable repository, a missing credential, image or service) is reported to the admin.
+
+The master's question is a plain chat message. When it gives choices, they appear as quick-reply buttons under the messages, the recommended one highlighted; a click sends that choice as your answer. You can also just write the answer. Only someone holding `runs.control` sees the buttons.
+
+If a question names a recommended answer and nobody answers within `dialogue.question_default_minutes` (default 120), the series takes the recommendation, posts *Taken by default at HH:mm UTC: …* and hands the answer to the master. A question without a recommendation waits for you. So does a question only a person or the environment can act on: it keeps its recommendation for you to read, but is never taken by default, and the parked run is told nothing until you reply. Merge and budget questions never default either. With `dialogue.question_default_enabled` off (it is on by default), no question is taken by default: every one waits for you, and a question already waiting loses its deadline at the next beat.
+
+## The series page
+
+**Series** in the sidebar, right below Work it out, counts the running series. It opens `/series`, the list of your series, newest activity first, each with its state, its next step, its progress, how many of its tickets are held and when it last moved. A row opens the series, at its question when one waits. A project filter is kept per browser. Done and stopped series are hidden behind **Show ended**, which says how many it hides. A ticket's page and the conversation link to their series.
+
+A series page is one pane:
+
+- **The rail** on the left: the series' name, a meter by ticket state, counts, and the ticket list with **Open**, **All** and **Merged**. Pointing at a row lights that ticket's course in the graph; a click opens its details.
+- **The graph** on top: the tickets in repository lanes by depth, an arrow to what each requires, each node coloured by its kind, with a mark while a run works on it and its CI or conflict. Each node carries a chip per pull request, filled for code and outlined for a spec record only. Each node and its details link the ticket in its tracker and its pull request on the host, in a new tab. A click opens the ticket's details to read: its state and hold, each pull request with its CI, its cost, the master's last act on it with why, and the way to its page. A ticket no run worked yet has one act there, **Start**, which shows the answer as is (started, queued or refused, and why). Drag the divider below the graph, or use the arrow keys on it, to set its height; it starts at 40% of the pane and is remembered per browser. **Hide graph** folds it to one line.
+- **The chat** below: the series conversation, the page's only input. Its status line sits in the title row. Each master beat is one entry, with its acts as a `↳` line under the sentence. Above the input, under **Needs you**, each ticket that waits on a person gets one line with its one link: an approval, a draft or a failure that waits on you. Quick replies for the master's question sit there too.
+
+Merging, retrying and stopping are not buttons on the page. You ask the master in the chat, or answer its question.
 
 ## When you look: review
 
@@ -89,7 +111,7 @@ Whatever the review, the master's merge is checked first. A ticket whose prerequ
 
 A series under `review: end` works on its own branch in every repository it touches, `agent-smith/series/<id>`, cut from the default branch by its first ticket there. Each ticket starts from that branch once the tickets it requires have landed on it, opens its pull request against it, and the series master merges it there. What else lands on the default branch meanwhile does not reach the series until its end. A ticket outside the series that requires one of its tickets waits until the series has reached the default branch. If a series pull request reports no CI, agent-smith starts its repository's pull-request CI ([CI loop](ci-loop.md#series-branches)).
 
-When every ticket has landed on the series branch, one pull request per repository takes it into the default branch. Its description has a section per ticket: the ticket's title and pull request, what the master did on it and why, and what it could not verify, such as a CI on the ticket's last head that wasn't green or was never read. After the check passes, the series asks in the chat, once: *The series is ready. Shall I merge it, or do you want to look at the pull request first?*, with the two answers as quick replies. A person reviews and merges it, or answers *Merge it* and the master merges it; nothing merges into the default branch by itself. The series page says *final pull request waits for your review* with a link to it; a conflict with the default branch is the master's to refresh. The series is done once every one has merged. A closed one is said, and the branch is kept: only its final merge removes it.
+When every ticket has landed on the series branch, one pull request per repository takes it into the default branch. Its description has a section per ticket: the ticket's title and pull request, what the master did on it and why, and what it could not verify, such as a CI on the ticket's last head that wasn't green or was never read. After the check passes, the series asks in the chat, once, as the last entry: *The series is ready. Shall I merge it, or do you want to look at the pull request first?*, with the two answers as quick replies. A person reviews and merges it, or answers *Merge it* and the master merges it; nothing merges into the default branch by itself. The series page says *final pull request waits for your review* with a link to it; a conflict with the default branch is the master's to refresh. The series is done once every one has merged. A closed one is said, and the branch is kept: only its final merge removes it.
 
 A series opened before series branches existed keeps working ticket by ticket into the default branch. A series opened before the `review` setting keeps its branch or its lack of one, and runs as `end` with a branch, as `each` without.
 
@@ -114,7 +136,7 @@ Once every ticket has landed, a `series-verify` run checks out the series branch
 | `dialogue.series_master_thread_max_chars` | 60000 | Past this size the master's older beats become its notes; 0 turns it off |
 | `dialogue.series_master_thread_keep_turns` | 4 | The latest beats a compaction keeps word for word |
 
-They are under **Dialogue** in [Settings](../configure-it/settings.md). The full list is in the [agentsmith.yml reference](../reference/configuration/agentsmith-yml.md).
+They are under Workflow > **Dialogue** in [Settings](../configure-it/settings.md#dialogue). The full list is in the [agentsmith.yml reference](../reference/configuration/agentsmith-yml.md).
 
 ## Next
 

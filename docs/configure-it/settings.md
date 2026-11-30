@@ -1,36 +1,31 @@
 # Settings
 
-Below the catalogs in the studio rail sit fourteen global settings groups. Each one is a typed form over a top level block of `agentsmith.yml`, and each one applies to every project unless a project overrides it.
+Below the catalogs in the studio rail sit the global settings. Each setting is a typed form over a top level block of `agentsmith.yml`, and each one applies to every project unless a project overrides it.
 
-They save the same way the catalogs do: one **Save changes**, a row in the change feed, and a live pickup by the running server, except where a field says it applies after a restart. A value the server would refuse at run time (a negative round count, a series cap above 26) is refused on save instead, and the reason shows under the Save button.
+The rail lists eight entries, in this order:
 
-## What each group changes
+| Rail entry | What it holds |
+|---|---|
+| **Runs & limits** | Orchestrator, Primary provider, Limits, Pipeline cost cap, Queue, Deployment |
+| **Workflow** | Dialogue, Spec review, Preconditions, Holds, Branch cleanup |
+| **Sandbox** | its own page |
+| **Series** | its own page |
+| **Ticket limits** | its own page |
+| **PoCs** | its own page |
+| **Skills** | its own page |
+| **Diagnostics** | Pipeline data flow, Trace |
+
+A group page (Runs & limits, Workflow, Diagnostics) shows each member as a section with its own title, one-line description and form. A section's header counts how many of its values differ from the default ("3 changed"), and a section with changes opens by itself. **Show only changed values** hides the sections that are all defaults; a section with an unsaved edit always stays visible. An old link to a member's own page (`/config/settings/limits`, say) opens its group with that section open.
+
+Settings save the same way the catalogs do: one **Save changes**, a row in the change feed, and a live pickup by the running server, except where a field says it applies after a restart. On a group page, Save writes every section with an unsaved edit. A value the server would refuse at run time (a negative round count, a series cap above 26) is refused on save instead, and the reason shows under the Save button.
+
+## Runs & limits
+
+How long a run may take, what it may spend and call, the queue it waits in and the image it runs.
 
 ### Orchestrator
 
 `MaxRunWallTimeSeconds`, the ceiling on how long one run may take before it gets cancelled. It defaults to 1800, so a run that is still going after thirty minutes is stopped. Raise it for a codebase where a legitimate run genuinely takes longer, and lower it if you would rather find out early. A design turn in a conversation is not stopped by it: only its cost cap or a person ends one, and every model call it makes is bounded by the agent's network timeout instead.
-
-### Sandbox
-
-The sandbox agent image (registry and version) plus two timeouts, `StepTimeoutSeconds` at 900 and `RunCommandTimeoutSeconds` at 300. The two are one rule: a `run_command` gets the command timeout when it asks for none, may ask for more, and is killed at the step cap. So the step cap is the ceiling a command may request, and raising it raises what a command may ask for; the command timeout can't be set above it. A repo whose test suite runs longer than five minutes needs the command timeout raised, and the symptom when you haven't is a command that reports it timed out at the same second every time.
-
-Leave the agent version empty and the sandbox agent tag is derived from the release the running server is, so the two can't drift apart by being forgotten. Set it only to pin a different published tag on purpose (an air-gapped mirror carrying one release, say); a pin is reported as an advisory finding, never refused.
-
-The image pin and the two timeouts are read from an instance built at startup, so they need the server restarted; each of those fields says so. The rest of the group applies without one:
-
-- `MaxConcurrentSandboxes`: the Docker capacity probe reads it each time it decides whether a run fits. The field is optional (the same key is `max_concurrent_sandboxes` in `agentsmith.yml`), and left empty it falls back to the `SANDBOX_MAX_CONCURRENT` environment variable, then to the built-in default of 2. `0` means unbounded. It bounds the **Docker** backend only: a Kubernetes installation bounds sandboxes through its namespace `ResourceQuota` and the in-process backend is unbounded. The full story is on the [capacity page](../reference/operations/capacity.md#where-the-concurrent-sandbox-bound-is-set).
-- Sandbox hold (seconds): how long a design conversation keeps the source sandboxes it opened after a turn, so the next question doesn't pay for the clone again. Empty falls back to `SANDBOX_HOLD_SECONDS`, then 180; `0` holds nothing. A project can override it on its own sandbox tab.
-- **Trusted image registries**: where a context's `stack.image` may come from (`allowed_registries` in `agentsmith.yml`). Each entry is a prefix of the image reference as Docker reads it, so an image with no registry host counts as `docker.io`: `sbtscala/` and `docker.io/sbtscala/` are the same entry, `docker.io/library/` is the Docker Hub official images (`node:22-bookworm`), and `docker.io/` alone trusts all of Docker Hub. With no entry the built-in default applies (`mcr.microsoft.com/`, `ghcr.io/` and `docker.io/library/`), and adding the first entry starts from those three as visible, removable rows, so naming one registry doesn't silently drop the others. **Allow new registries** (`allow_new_registries`) lets a ticket's code run add the registry of an image the list refuses, as a change attributed to that run and recorded in its decisions; a pull-request review or a security scan never adds one. Below it, **In force now** shows the boundary the next decision is judged against, as the server reads it, and says when the form has unsaved changes. A save applies to the next image decision. The boundary judges the `stack.image` a context declares, and a refused one falls back to the language default. An image you name yourself in a project's sandbox tab is your choice and passes as written, and so do the built-in fallbacks.
-
-**Harden sandboxes** (`hardening_enabled` in `agentsmith.yml`, off by default) runs Docker and Kubernetes sandboxes as uid 1000 with no Linux capabilities and no privilege escalation. It needs a server restart. Before turning it on, find the projects whose prerequisites install system packages (`apt-get`, `npm install -g`): they fail until their sandbox tab turns on **run sandboxes as root**, which then shows a warning on each of their runs. [Kubernetes](../host-it/kubernetes.md#what-a-sandbox-pod-runs-as) has the details.
-
-Every one of these except `MaxConcurrentSandboxes`, hardening and the registry boundary can be overridden per project in the project drawer's sandbox tab (see [The Config studio](config-studio.md#the-project-drawer)). Image pull secrets and what the hold does to capacity live with the rest of the sandbox model on [Sandbox architecture](../reference/concepts/sandbox-architecture.md), and the registry boundary from the cluster side on [Kubernetes](../host-it/kubernetes.md#which-registries-a-toolchain-image-may-come-from).
-
-### Deployment
-
-A single registry plus version for the sandbox agent image, used when the Sandbox group leaves its own unset. Left empty, the tag is derived from the running server's release, so there is nothing to bump on upgrade; set it only to pin a tag on purpose.
-
-Private package feeds are not a setting: each project names its own, on the sandbox tab of the project drawer (`projects.<name>.registries`). See [The Config studio](config-studio.md#the-project-drawer).
 
 ### Primary provider
 
@@ -48,11 +43,29 @@ The money one. A default cap in USD and tokens, five tier caps (trivial, small, 
 
 Consumer backpressure, and how often the queue retries against Redis.
 
+### Deployment
+
+A single registry plus version for the sandbox agent image, used when the Sandbox page leaves its own unset. Left empty, the tag is derived from the running server's release, so there is nothing to bump on upgrade; set it only to pin a tag on purpose.
+
+Private package feeds are not a setting: each project names its own, on the sandbox tab of the project drawer (`projects.<name>.registries`). See [The Config studio](config-studio.md#the-project-drawer).
+
+## Workflow
+
+The waits, re-checks and sweeps around a ticket's work.
+
 ### Dialogue
 
-How long a run waits for you. `HotWaitSeconds` is the window it holds the sandbox open expecting a fast answer. `ApprovalTimeoutSeconds` is how long the question stays answerable before the run gives up. The defaults are ten minutes and three days.
+How long a run waits for you. **Hot-wait window** (`hot_wait_seconds`, 600) is how long a run holds its sandbox open expecting a fast answer before it checkpoints and parks. **Approval timeout** (`approval_timeout_seconds`, 259200, three days) is how long a parked run's question stays open; when it runs out, the default answer stored with the question applies.
 
-The same block carries `dashboard_url`, your dashboard's address, so the ticket comment that asks a question links to the run's page. Without it the comment carries no link. It also carries `admin_agent`, the configured agent the admin assistant runs on (Work it out > Agent Smith, admins only). `admin_read_limit` and `admin_result_max_chars` bound what one of its reads returns. All of them have a field in the form.
+The same block carries:
+
+- **Dashboard address** (`dashboard_url`): your dashboard's address, so the ticket comment that asks a question links to the run's page. Without it the comment carries no link.
+- **Admin assistant agent** (`admin_agent`): the configured agent the admin assistant runs on (Work it out > Agent Smith, admins only). **Admin read limit** (`admin_read_limit`, 50 rows) and **Admin result size** (`admin_result_max_chars`, 40000) bound what one of its reads returns.
+- **Mock size** (`mock_max_chars`, 90000) and the mock versions kept per spec (20) and per conversation (100): the HTML mocks a design conversation keeps.
+- The series master's own budget and thread. **Series master budget** (`series_master_budget_usd`, 20) is what a series master's own judging may spend over one series; the tickets' runs have their own caps. Once no more than **Ask about the budget below** (`series_master_budget_ask_usd`, 2) is left, the series asks in its chat whether to raise the budget or stop. **Series master thread limit** (`series_master_thread_max_chars`, 60000) is the size past which the master writes notes on its decisions, open questions, acts and plan in place of its older beats, keeping the latest **Series master beats kept verbatim** (`series_master_thread_keep_turns`, 4) word for word.
+- **Retry a failed series master after** (`series_status_minutes`, 15): after a master turn failed, its events wait this long before it is tried again.
+- **Gather series events for** (`series_wake_settle_seconds`, 60): the master wakes once the oldest event has waited this long, so events that arrive together cost one turn. `0` wakes it at once. Your own messages reach it at once either way.
+- **Take recommended answers by default** (`question_default_enabled`, on) and **Question default after** (`question_default_minutes`, 120). On, a series question that names a recommendation is taken after the minutes, so a choice nobody answers does not hold the series up. Off, every series question waits for your answer. A question without a recommendation always waits, and so do merge questions, the series budget question and anything only a person or the environment can act on. See [Series run](../how-it-works/series-run.md#questions).
 
 ### Spec review
 
@@ -62,7 +75,36 @@ No step of a run reviews a spec any more: a coding run builds the spec it has, `
 
 The block is `spec_review:` (`reground_read_budget`), and every run reads it fresh. An invalid value is refused at validation: saving it, importing a file with it, and the startup check all name the problem (`spec_review.reground_read_budget is 0; it must be 1 or more`). `design_turn`, `rounds`, `reviewers`, `max_concurrent`, `budget_share_percent`, `attack_look_floor` and `series_contract_max_chars` are retired: a file or a stored setting that still names one gets an advisory, and saving the settings page once clears a stored one.
 
-### Series
+### Preconditions
+
+- **Recheck interval** (`preconditions.recheck_interval_seconds`, 300, at least 60): the seconds between two passes over the tickets stuck on a precondition. Each pass probes their repositories over the host API, which rate-limits.
+- **Restart interrupted runs** (`preconditions.interrupted_restart_window_minutes`, 60): an attempt a stopped server left unfinished is retried once by itself if it ended at most this many minutes before the server started. `0` turns it off.
+
+### Holds
+
+**Report a wait to the admin after** (`holds.escalate_after_minutes`, 60): a ticket that has waited this long for the model, sandbox capacity or a restart is listed under System > Needs attention. `0` turns it off. See [Tickets](../reference/operations/dashboard.md#tickets).
+
+### Branch cleanup
+
+**Run branch cleanup** (`branch_cleanup.enabled`, on) and its **Interval** (`branch_cleanup.interval_seconds`, 86400): the sweep that deletes finished agent-smith branches of a project, and the seconds between two runs of it. Each run spends host API calls.
+
+## Sandbox
+
+The sandbox agent image (registry and version) plus two timeouts, `StepTimeoutSeconds` at 900 and `RunCommandTimeoutSeconds` at 300. The two are one rule: a `run_command` gets the command timeout when it asks for none, may ask for more, and is killed at the step cap. So the step cap is the ceiling a command may request, and raising it raises what a command may ask for; the command timeout can't be set above it. A repo whose test suite runs longer than five minutes needs the command timeout raised, and the symptom when you haven't is a command that reports it timed out at the same second every time.
+
+Leave the agent version empty and the sandbox agent tag is derived from the release the running server is, so the two can't drift apart by being forgotten. Set it only to pin a different published tag on purpose (an air-gapped mirror carrying one release, say); a pin is reported as an advisory finding, never refused.
+
+The image pin and the two timeouts are read from an instance built at startup, so they need the server restarted; each of those fields says so. The rest of the group applies without one:
+
+- `MaxConcurrentSandboxes`: the Docker capacity probe reads it each time it decides whether a run fits. It counts toolchain containers, not runs: a run whose repos need two images takes two. The field is optional (the same key is `max_concurrent_sandboxes` in `agentsmith.yml`), and left empty it falls back to the `SANDBOX_MAX_CONCURRENT` environment variable, then to the built-in default of 2. `0` means unbounded. It bounds the **Docker** backend only: a Kubernetes installation bounds sandboxes through its namespace `ResourceQuota` and the in-process backend is unbounded. The full story is on the [capacity page](../reference/operations/capacity.md#where-the-concurrent-sandbox-bound-is-set).
+- Sandbox hold (seconds): how long a design conversation keeps the source sandboxes it opened after a turn, so the next question doesn't pay for the clone again. Empty falls back to `SANDBOX_HOLD_SECONDS`, then 180; `0` holds nothing. A project can override it on its own sandbox tab.
+- **Trusted image registries**: where a context's `stack.image` may come from (`allowed_registries` in `agentsmith.yml`). Each entry is a prefix of the image reference as Docker reads it, so an image with no registry host counts as `docker.io`: `sbtscala/` and `docker.io/sbtscala/` are the same entry, `docker.io/library/` is the Docker Hub official images (`node:22-bookworm`), and `docker.io/` alone trusts all of Docker Hub. With no entry the built-in default applies (`mcr.microsoft.com/`, `ghcr.io/` and `docker.io/library/`), and adding the first entry starts from those three as visible, removable rows, so naming one registry doesn't silently drop the others. **Allow new registries** (`allow_new_registries`) lets a ticket's code run add the registry of an image the list refuses, as a change attributed to that run and recorded in its decisions; a pull-request review or a security scan never adds one. Below it, **In force now** shows the boundary the next decision is judged against, as the server reads it, and says when the form has unsaved changes. A save applies to the next image decision. The boundary judges the `stack.image` a context declares, and a refused one falls back to the language default. An image you name yourself in a project's sandbox tab is your choice and passes as written, and so do the built-in fallbacks.
+
+**Harden sandboxes** (`hardening_enabled` in `agentsmith.yml`, off by default) runs Docker and Kubernetes sandboxes as uid 1000 with no Linux capabilities and no privilege escalation. It needs a server restart. Before turning it on, find the projects whose prerequisites install system packages (`apt-get`, `npm install -g`): they fail until their sandbox tab turns on **run sandboxes as root**, which then shows a warning on each of their runs. [Kubernetes](../host-it/kubernetes.md#what-a-sandbox-pod-runs-as) has the details.
+
+Every one of these except `MaxConcurrentSandboxes`, hardening and the registry boundary can be overridden per project in the project drawer's sandbox tab (see [The Config studio](config-studio.md#the-project-drawer)). Image pull secrets and what the hold does to capacity live with the rest of the sandbox model on [Sandbox architecture](../reference/concepts/sandbox-architecture.md), and the registry boundary from the cluster side on [Kubernetes](../host-it/kubernetes.md#which-registries-a-toolchain-image-may-come-from).
+
+## Series
 
 How big a ticket's series of specs may get, how much of it one attempt runs, and how far a chain of attempts may go on by itself:
 
@@ -72,24 +114,21 @@ How big a ticket's series of specs may get, how much of it one attempt runs, and
 - Budget (USD), 150: what one chain of attempts may spend before the next attempt is held for a person. `0` turns automatic continuation off, so no attempt starts by itself.
 - Wall clock (hours of run time), 12: the summed run time of one chain before the next attempt is held. Time spent waiting between attempts doesn't count.
 - Continue after a wall-time cancel, on: whether an attempt the wall clock cancelled after a finished spec goes on with the next attempt.
+- Build note characters, 8000: how much of the earlier specs' build notes the next spec's master and premise check are shown. Past it the oldest notes are dropped first and named.
 
-The block is `series:` (`max_specs`, `specs_per_attempt`, `seconds_per_spec`, `budget_usd`, `wall_clock_hours`, `continue_after_wall_time`), read fresh by every run.
+The block is `series:` (`max_specs`, `specs_per_attempt`, `seconds_per_spec`, `budget_usd`, `wall_clock_hours`, `continue_after_wall_time`, `build_note_max_chars`), read fresh by every run.
 
-### Skills
+## Ticket limits
 
-Where the skill catalog is resolved from. Every release ships with its catalog embedded, so there is nothing to pin here. It exists as an override for skills development and for air gapped mirrors.
+The waits and caps around a ticket's links and pull requests. Every value is at least 1.
 
-### Pipeline data flow
+- **Requires link deadline** (`tickets.requires_link_deadline_seconds`, 60): how long one filing waits for its tracker to show the requires links it wrote.
+- **Dependents wake window** (`tickets.dependents_wake_window_hours`, 24) and **Dependents wake cap** (`tickets.dependents_wake_cap`, 50): how far back the recovery looks for landings whose waiting tickets it wakes again, and the most waiting tickets one recovery pass reads.
+- **Re-read interval** (`tickets.pr_reread_interval_seconds`, 300), **Re-read staleness** (`tickets.pr_reread_stale_seconds`, 900), **Re-read open cap** (`tickets.pr_reread_open_cap`, 50) and **Re-read merged cap** (`tickets.pr_reread_merged_cap`, 50): the pass that re-reads pull-request records. It runs at the interval, names a record that has gone unchecked longer than the staleness, and names at most the open cap of open or unread records and the merged cap of merged records without a landing per pass.
 
-Whether the data flow gate warns or enforces.
+## PoCs
 
-### Trace
-
-Whether a run records its conversation (every prompt as sent, every answer, every tool result as the model received it), not only its numbers. Off by default, because a traced run's record grows fast. The `AGENTSMITH_TRACE` environment variable, when it is set, wins over this switch in both directions, so a deployment that sets it in its manifest keeps what the manifest says. See [Recording what the model was told](../connect-your-stuff/ai-providers.md#recording-what-the-model-was-told).
-
-### PoCs
-
-PoCs are small apps people upload to have them hosted. The feature is off until you switch it on. While it's off there is no PoCs item in the sidebar and every PoC route answers 404.
+PoCs are small apps people upload to have them hosted. The feature is off until you switch it on. While it's off there is no PoCs item in the sidebar and every PoC route answers 404. What a PoC is and what its owner sees is on [PoCs](../how-it-works/pocs.md); this section is the settings.
 
 - On: the switch. The other fields can be filled in while it's off.
 - Project agent and project tracker: every person gets their own `poc-<person>` project, and a project needs an agent and a tracker to resolve. Both are required while PoCs are on.
@@ -135,7 +174,7 @@ Who sees what: `pocs.read` opens the PoCs area, `pocs.write` imports and acts on
 
 A PoC's detail page starts its lifecycle acts, each a run in the PoC's `poc-` project that changes only the desired state on the PoC's row and commits it to the deploy folder: Stop (0 replicas, from ready or failed), Start (1 replica, from stopped), Roll back (to an earlier revision that rolled out healthy and whose image is still in the registry), Apply (the current state again, with a new readiness path or TCP) and Delete (the deploy folder is removed, Argo CD prunes the PoC, the source stays; you confirm by typing the name). A settled delete frees the PoC's name and host, so a new PoC may take them; its namespace may still be terminating for a moment, which Argo CD's self-heal retries. A variable changed on a deployed PoC is applied at once by an Apply run. Acting needs `pocs.write` and `runs.read` by a binding of the PoC's project (or `pocs.admin`).
 
-#### The app template
+### The app template
 
 Each PoC is deployed from one app template in the source repo. The target's Install writes the default files once, into `<template_path>/app/`: `namespace.yaml`, `resourcequota.yaml`, `deployment.yaml`, `service.yaml`, `ingress.yaml` and `networkpolicy.yaml`. A file the branch already holds is never overwritten, so from then on they are yours to edit. The Install fills the target's quota, container resources and network keys into these files; after that, a change to those keys reaches an installed target only when you edit the template (or delete a file and install again).
 
@@ -192,7 +231,7 @@ The default NetworkPolicy `app` selects the PoC's pod by its labels (not `{}`, s
 
 Namespaces are matched by their `kubernetes.io/metadata.name` label. What the cluster needs: Kubernetes 1.22 or later, an ingress controller of the class the target names, the auth proxy it calls, and the Sealed Secrets controller.
 
-#### PoC targets on Argo CD
+### PoC targets on Argo CD
 
 Argo CD deploys every PoC. Agent smith commits a PoC's folder, then only reads Argo CD until the live Deployment matches that commit. It never calls Argo CD's sync, rollback or delete.
 
@@ -258,6 +297,22 @@ The target's Install upserts the ApplicationSet (`argo.application_set`, by defa
 - automated sync with prune and selfHeal, and the resources finalizer, so deleting a PoC's folder removes its namespace.
 
 Two targets on one Argo CD with the same `argo.namespace` or `destination_server` are a blocking load finding, because their ApplicationSets would manage the same Applications.
+
+## Skills
+
+Where the skill catalog is resolved from. Every release ships with its catalog embedded, so there is nothing to pin here. It exists as an override for skills development and for air gapped mirrors.
+
+## Diagnostics
+
+What a run records about itself.
+
+### Pipeline data flow
+
+Whether the data flow gate warns or enforces.
+
+### Trace
+
+Whether a run records its conversation (every prompt as sent, every answer, every tool result as the model received it), not only its numbers. Off by default, because a traced run's record grows fast. The `AGENTSMITH_TRACE` environment variable, when it is set, wins over this switch in both directions, so a deployment that sets it in its manifest keeps what the manifest says. See [Recording what the model was told](../connect-your-stuff/ai-providers.md#recording-what-the-model-was-told).
 
 ## What the settings rail leaves out
 

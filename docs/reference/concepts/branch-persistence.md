@@ -1,6 +1,6 @@
 # Branch Persistence
 
-Every ticket gets one work branch on the source remote, and everything about the ticket lives there: the approved specification, the code the runs write, and the partial work of a run that failed. A pod that restarts mid-run loses its `/tmp` working tree, and a second run on the same ticket starts in a fresh sandbox. The branch is how the second run sees what the first one did, instead of re-running every analyzer call from scratch — which is both expensive (tokens) and non-idempotent for any LLM round.
+Every ticket gets one work branch on the source remote. It carries the written record of the ticket's specification, the code the runs write, and the partial work of a run that failed. The specification itself, the ticket's spec set, is stored in the database. A pod that restarts mid-run loses its `/tmp` working tree, and a second run on the same ticket starts in a fresh sandbox. The branch is how the second run sees what the first one did, instead of re-running every analyzer call from scratch — which is both expensive (tokens) and non-idempotent for any LLM round.
 
 ## Branch naming
 
@@ -10,9 +10,9 @@ A run that is handed a branch instead of composing one from its ticket (a pull-r
 
 ## The specification on the ticket branch
 
-When a [spec dialogue](../../how-it-works/spec-dialogue.md) files a spec or an epic, the approved specification is written to the ticket's branch before any run starts, as a series: each spec under `.agentsmith/specs/planned/{id}-{label}.yaml`, and one manifest per series at `.agentsmith/series/{base}.yaml` that names the ticket. The layout is described on [Fix and feature](../pipelines/fix-and-feature.md#the-specification). If the branch doesn't exist yet, it is created at the head of the default branch. The write is an ordinary commit and never forces.
+When a [spec dialogue](../../how-it-works/spec-dialogue.md) files a spec or an epic, the approved spec set is stored against the ticket, and its specs are written to the ticket's branch before any run starts: each spec under `.agentsmith/specs/planned/{id}-{label}.yaml`. No series manifest is written; manifests older runs committed stay on their branches. The layout is described on [Fix and feature](../pipelines/fix-and-feature.md#the-specification). If the branch doesn't exist yet, it is created at the head of the default branch. The write is an ordinary commit and never forces.
 
-The run that claims the ticket reads its specification from there. If the branch carries nothing (the write failed at filing time, say) and the server holds the approval record, the run publishes the set to the branch from that record. With neither, or when the branch holds a series the run can't read back, the ticket is parked, and the comment says which of the two happened.
+The run that claims the ticket reads its specification from the stored set, not from the branch, so an edit of a spec file on the branch is no input. If the branch write failed at filing time, the run publishes the set to the branch from the stored record. With no stored set, the ticket is parked, and the comment says whether an approval exists. A ticket that was in flight when stored sets were introduced has its set imported once from the series on its branch; after that only the stored set is read.
 
 ## Cutting and reusing the branch
 

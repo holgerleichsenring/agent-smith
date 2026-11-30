@@ -72,7 +72,7 @@ agent-smith code --ticket 54 --project todolist
 
 `doctor` probes every configured dependency for real (it calls the LLM, authenticates against the tracker, spawns a throwaway sandbox) and prints one named check per known silent-failure class, each with a fix hint. Exit 0 means green; `--json` gives you a CI-gateable report. Run it after every config change — it's much cheaper than finding out twenty minutes into a run.
 
-The CLI runs its sandbox in-process: no Docker required, no isolation between repos, and the toolchain a repo needs has to be installed on your machine. Per-repo toolchain containers come with the server, on Docker or Kubernetes.
+The CLI runs its sandbox in-process: no Docker required, no isolation between repos, and the toolchain a repo needs has to be installed on your machine. Toolchain containers come with the server, on Docker or Kubernetes: each run gets one workspace with a container per toolchain image, and the repos side by side at `/work/<repo>` ([The run's workspace](../connect-your-stuff/repos-multi.md#the-runs-workspace)).
 
 ## Docker / docker-compose
 
@@ -96,7 +96,7 @@ The full compose walkthrough is on the [docker-compose host page](../host-it/doc
 
 ## Kubernetes
 
-For shared use and production. The server runs as a Deployment, gets its config from a ConfigMap and its secrets from a Secret, and is reachable on a Service so your tracker webhooks have something to POST to. The sandbox pods are created on demand and disposed at end-of-run, so you don't pre-provision them. The manifests are in the repo under `deploy/k8s/` — numbered, apply them in order. Details on the [kubernetes host page](../host-it/kubernetes.md); it runs on a stock cluster, no operators, no CRDs.
+For shared use and production. The server runs as a Deployment, gets its config from a ConfigMap and its secrets from a Secret, and is reachable on a Service so your tracker webhooks have something to POST to. The sandbox pods (one workspace pod per run) are created on demand and disposed at end-of-run, so you don't pre-provision them. The manifests are in the repo under `deploy/k8s/` — numbered, apply them in order. Details on the [kubernetes host page](../host-it/kubernetes.md); it runs on a stock cluster, no operators, no CRDs.
 
 The server needs:
 - A `ServiceAccount` with permission to create / delete pods in the same namespace (the sandbox pods).

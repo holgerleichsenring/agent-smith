@@ -103,6 +103,7 @@ nav:
     - Ticket dependencies: how-it-works/ticket-dependencies.md
     - Stacked start:  how-it-works/stacked-start.md
     - Series run:     how-it-works/series-run.md
+    - PoCs:           how-it-works/pocs.md
     - Admin assistant: how-it-works/admin-assistant.md
     - Expectations & durable dialogue: how-it-works/expectations.md
     - Multi-repo:     how-it-works/multi-repo.md

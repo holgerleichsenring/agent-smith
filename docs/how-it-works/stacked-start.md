@@ -13,7 +13,7 @@ Each project picks one rule, `requires_start`:
 
 A prerequisite counts as green only if its newest attempt finished successfully, did not stop at a series boundary, opened a pull request itself, and the ticket isn't closed. Set it under **requires start** on the project's merge tab in the [Config studio](../configure-it/config-studio.md), or as `requires_start:` on the project.
 
-Whatever triggers the dependent (its label, a poll, a person, the [series run](series-run.md)), the same check decides. A refused start says which prerequisite isn't green yet.
+The server doesn't start the dependent itself. When a prerequisite turns green (or lands, under `on_merge`), it tells the dependent's series master, and the master starts it. Whatever starts the dependent (the master, a person's retry or request, a start by name), the same check decides. A refused start says which prerequisite isn't green yet. A label or a poll on a series ticket doesn't start it either: it wakes the master.
 
 ## What a stacked run does
 
@@ -30,7 +30,7 @@ After a squash merge the moved pull request still shows the prerequisite's commi
 
 ## On the ticket list
 
-A never-run dependent reads **ready** as soon as its prerequisites are green under `on_green_push`, and stays **blocked** under `on_merge` until they land. The graph view (`/tickets?view=graph`) draws the same state. How `requires` links are filed, and how to mark a ticket done by hand, is on [Ticket dependencies](ticket-dependencies.md).
+A never-run dependent sits under **Waits on another** until its prerequisites allow a start (green under `on_green_push`, landed under `on_merge`), and then under **Filed, no run on record** until its master starts it. The [series page](series-run.md#the-series-page) draws the same order as a graph. How `requires` links are filed, and how to mark a ticket done by hand, is on [Ticket dependencies](ticket-dependencies.md).
 
 ## Next
 
