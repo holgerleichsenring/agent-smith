@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-30-eef1
+
+decisions:
+  - category: Architecture
+    chose: "One read rule, SeriesWaitingQuestion.Of(record) in Contracts/Series: an unanswered question counts only while the series is active; SeriesRunQuestion.Waiting and SeriesPanel read it"
+    over: "Clearing Question at the delivery's Done transition; clearing it at every finishing write (SeriesProgress, SeriesStop, SeriesMembership's absorb, the budget question)"
+    reason: "decider: claude — a series finishes in five places, and the record seen live is already done: a write at the transition would leave it stuck without a migration, which startup may not run. The rule covers every finish, past and future, in one place and keeps the asked question on the record."
+  - category: Implementation
+    chose: "The delivery's done line adds 'Its open question needs no answer any more.' when a question waited; a no-branch check that ends the series leaves the question out of 'Waiting on you'"
+    over: "Saying nothing in the chat, which keeps the question and its choices line as the last word before 'it is done'"
+    reason: "decider: claude — the page drops the question by the rule; the chat is history, so it says why the question went."
+  - category: Implementation
+    chose: "SeriesQuestionText.Asked bolds the question's first line only; a first line that is already markdown (a list item, heading, quote, or carrying **) stays as it is"
+    over: "Dropping the bold; changing the merge question's text"
+    reason: "decider: claude — ** around a text with a blank line and a list crosses a paragraph and renders literally; the first line is the question itself, the rest its links."

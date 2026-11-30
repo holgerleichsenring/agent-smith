@@ -6,13 +6,16 @@ using AgentSmith.Contracts.Series;
 using AgentSmith.Domain.Entities;
 using AgentSmith.Domain.Models;
 using AgentSmith.PipelineHarness.Composition;
+using AgentSmith.Server.Extensions;
 using AgentSmith.Server.Models;
 using AgentSmith.Server.Services.Acts;
+using AgentSmith.Server.Services.Series;
 using AgentSmith.Server.Services.SpecDialog;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moq;
+using SandboxBackend = AgentSmith.PipelineHarness.Composition.SandboxBackend;
 
 namespace AgentSmith.PipelineHarness.Presets;
 
@@ -75,13 +78,70 @@ public sealed class SeriesFinalQuestionCompositionTests
         (await TextsAsync(sp)).Count(t => t.Contains(SeriesMergeQuestion.FinalText)).Should().Be(1, "it is asked once");
     }
 
-    private static ISourceProviderFactory Host(Func<string?> open, Action<string> opened)
+    // 2026-11-30-eef1: seen live — the operator merged the final pull request by hand while the merge question waited. The beat
+    // ends the series, says the question needs no answer any more after it, and the series page reads no question, no quick
+    // replies and nothing that needs you.
+    [Fact]
+    public async Task FinalMergedByHand_EndsTheSeries_AndThePageReadsNoQuestion()
+    {
+        var rig = new SeriesRig(new DateTimeOffset(2026, 11, 28, 12, 0, 0, TimeSpan.Zero));
+        string? open = null, branch = null;
+        var merged = false;
+        await using var harness = RealCompositionHarness.Build(
+            FixturePaths.For(FixturePaths.Filing), SandboxBackend.Stub, session: null, SkillsBackend.Fixture, services =>
+            {
+                rig.Bind(services);
+                services.RemoveAll<ISourceProviderFactory>().AddSingleton(Host(() => open, url => open = url, () => merged));
+                services.RemoveAll<IPrReviewRecordReader>().AddSingleton(Landings(() => branch));
+                services.AddTicketReaders().AddTicketDefaults(); // the series page's read, as the dashboard API registers it
+            });
+        await using var scope = harness.Services.CreateAsyncScope();
+        var sp = scope.ServiceProvider;
+        var store = sp.GetRequiredService<ISeriesRunStore>();
+        var series = await DeliveringAsync(sp, rig);
+        branch = series.IntegrationBranch;
+        await BeatAsync(sp, series.Id);
+        var detail = sp.GetRequiredService<SeriesRunDetailReader>();
+        (await detail.ReadAsync(series.Id, default))!.Question.Should().Contain(SeriesMergeQuestion.FinalText, "the question waits while delivering");
+
+        merged = true;
+        rig.Clock.Advance(TimeSpan.FromMinutes(5));
+        await BeatAsync(sp, series.Id);
+
+        (await store.GetAsync(series.Id, default))!.State.Should().Be(SeriesRunStates.Done);
+        var texts = await TextsAsync(sp);
+        texts[^1].Should().Contain("it is done").And.EndWith("Its open question needs no answer any more.", "the done line follows the question");
+        var view = (await detail.ReadAsync(series.Id, default))!;
+        view.Question.Should().BeNull("a done series waits on no question");
+        view.QuestionChoices.Should().BeEmpty("no quick replies are drawn");
+    }
+
+    // A filed series of two whose tickets landed and whose series check passed — the next beat delivers.
+    private static async Task<SeriesRunRecord> DeliveringAsync(IServiceProvider sp, SeriesRig rig)
+    {
+        var store = sp.GetRequiredService<ISeriesRunStore>();
+        var state = await sp.GetRequiredService<SpecDialogSessionManager>().OpenAsync(
+            "dashboard", "d-final", "d-final", "sample.user", new ActiveScope { Project = Project }, default);
+        await sp.GetRequiredService<IFilingRun>().RunAsync(state, new Contracts.Models.TicketGraphOutcome(
+            [FilePipelineCompositionTests.Ticket("api", []), FilePipelineCompositionTests.Ticket("ui", ["api"])]), true, "prop-1");
+        var series = (await store.ActiveForConversationAsync(state.JobId, default))!;
+        foreach (var ticket in series.Tickets) rig.Facts.Land(ticket.TicketId);
+        return (await store.UpdateAsync(series.Id, r => r with
+        {
+            State = SeriesRunStates.Verifying, VerifyRunId = "run-check",
+            Verdicts = [new SeriesVerdict("run-check", rig.Clock.GetUtcNow(), [new("#1 · api-spec: api works", true, "dotnet test passed")])],
+        }, default))!;
+    }
+
+    private static ISourceProviderFactory Host(Func<string?> open, Action<string> opened, Func<bool>? merged = null)
     {
         var host = new Mock<ISourceProvider>();
         host.As<IWorkBranchCleanup>().Setup(h => h.ListWorkBranchesAsync(It.IsAny<CancellationToken>())).ReturnsAsync([]);
         host.As<IWorkBranchCleanup>().Setup(h => h.PullRequestsOfAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(() => new BranchPullRequests(open() is null ? [] : [new BranchPullRequest(BranchPullRequestState.Open, "h1")], 0));
-        host.Setup(h => h.FindOpenPullRequestAsync(It.IsAny<Repository>(), It.IsAny<CancellationToken>())).ReturnsAsync(open);
+            .ReturnsAsync(() => new BranchPullRequests(open() is null ? []
+                : [new BranchPullRequest(merged?.Invoke() == true ? BranchPullRequestState.Merged : BranchPullRequestState.Open, "h1")], 0));
+        host.Setup(h => h.FindOpenPullRequestAsync(It.IsAny<Repository>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => merged?.Invoke() == true ? null : open());
         host.Setup(h => h.CreatePullRequestAsync(It.IsAny<Repository>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>(),
                 It.IsAny<PullRequestTicket?>(), It.IsAny<bool>(), It.IsAny<BranchName?>()))
             .ReturnsAsync(() => { opened(Final); return Final; });
