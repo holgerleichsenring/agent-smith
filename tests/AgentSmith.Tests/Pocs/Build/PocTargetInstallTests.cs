@@ -31,6 +31,8 @@ public sealed class PocTargetInstallTests
 
     private IArgoCdClient? _argoOverride;
 
+    private Action<PocTargetConfig>? _edit;
+
     public PocTargetInstallTests()
     {
         _provider.Setup(p => p.GetDefaultBranchAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new BranchName("main"));
@@ -86,7 +88,19 @@ public sealed class PocTargetInstallTests
 
         result.IsSuccess.Should().BeTrue(result.Message);
         _held["poc-template/app/deployment.yaml"].Should().Be("# mine\n");
-        _writes[1].Should().HaveCount(5).And.NotContain(f => f.Path.EndsWith("deployment.yaml"));
+    }
+
+    // 2026-11-30-6917: a folder holding the operator's own template is never topped up with the defaults it replaced.
+    [Fact]
+    public async Task Execute_TemplateFolderHoldingOnlyAnApplication_GetsNoDefaultFile()
+    {
+        _held["poc-template/app/application.yaml"] = "kind: Application\n";
+
+        var result = await Handler().ExecuteAsync(new PocTargetInstallContext(new PipelineContext(), "main"), default);
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        _held.Keys.Where(k => k.StartsWith("poc-template/app/", StringComparison.Ordinal)).Should().Equal("poc-template/app/application.yaml");
+        result.Message.Should().Contain("already holds the app template");
     }
 
     [Fact]
@@ -136,6 +150,31 @@ public sealed class PocTargetInstallTests
         result.Message.Should().Contain("The ApplicationSet pocs-main was not installed").And.Contain("403");
     }
 
+    // 2026-11-30-c7d6: an operator's app-of-apps deploys the folders; Install writes no ApplicationSet.
+    [Fact]
+    public async Task Execute_InstallApplicationSetFalse_WritesPipelineAndTemplate_AndNoApplicationSet()
+    {
+        _edit = target => target.Argo!.InstallApplicationSet = false;
+
+        var result = await Handler().ExecuteAsync(new PocTargetInstallContext(new PipelineContext(), "main"), default);
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        _writes.Should().HaveCount(2, "the pipeline, then the app template");
+        Argo.Upserts.Should().BeEmpty();
+        result.Message.Should().Contain("No ApplicationSet was installed").And.Contain("install_application_set");
+    }
+
+    [Fact]
+    public async Task Execute_NoArgo_Succeeds_AndSaysNoApplicationSetWasInstalled()
+    {
+        _edit = target => target.Argo = null;
+
+        var result = await Handler().ExecuteAsync(new PocTargetInstallContext(new PipelineContext(), "main"), default);
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        result.Message.Should().Contain("No ApplicationSet was installed: pocs.targets[].argo of target 'main' is not set.");
+    }
+
     [Fact]
     public async Task Execute_AnUnknownTarget_Fails() =>
         (await Handler().ExecuteAsync(new PocTargetInstallContext(new PipelineContext(), "other"), default)).IsSuccess.Should().BeFalse();
@@ -168,10 +207,11 @@ public sealed class PocTargetInstallTests
                 Microsoft.Extensions.Logging.Abstractions.NullLogger<PocApplicationSetInstall>.Instance));
     }
 
-    private static IConfigurationLoader Loader()
+    private IConfigurationLoader Loader()
     {
         var pocs = PocsConfigTests.Sound();
         pocs.Targets[0].SourceRepo = "poc-src";
+        _edit?.Invoke(pocs.Targets[0]);
         var config = new AgentSmithConfig
         {
             Pocs = pocs,

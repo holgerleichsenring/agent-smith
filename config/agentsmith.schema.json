@@ -440,9 +440,9 @@
               "ingress": {
                 "type": "object",
                 "additionalProperties": false,
-                "description": "How each PoC's Ingress is served.",
+                "description": "How an Ingress 'app' of the app template is served. Optional: a cluster that owns routing leaves it empty.",
                 "properties": {
-                  "class": { "type": ["string", "null"], "description": "The ingressClassName the target's ingress controller answers to; required while PoCs are on." },
+                  "class": { "type": ["string", "null"], "description": "The ingressClassName set on an Ingress 'app' of the app template. Optional: empty leaves the template's own class." },
                   "tls_issuer": { "type": ["string", "null"], "description": "A cert-manager ClusterIssuer; set, each Ingress carries TLS secret app-tls and the cert-manager.io/cluster-issuer annotation. Optional." }
                 }
               },
@@ -451,23 +451,23 @@
                 "additionalProperties": false,
                 "description": "Every PoC is behind auth: the annotations that make the ingress controller call the auth proxy before it forwards a request (forward auth in annotation mode; ingress-nginx's auth-url and auth-signin are one example).",
                 "properties": {
-                  "ingress_annotations": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Annotation name -> value, set on each PoC's Ingress as given; required non-empty while PoCs are on." }
+                  "ingress_annotations": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Annotation name -> value, set on an Ingress 'app' as given. Optional: empty, every PoC is reachable without auth." }
                 }
               },
               "network": {
                 "type": "object",
                 "additionalProperties": false,
-                "description": "What each PoC's NetworkPolicy admits: ingress only from the ingress controller's namespace, egress only to the cluster DNS and the egress proxy. Needs Kubernetes 1.22 or later (namespaces are selected by kubernetes.io/metadata.name).",
+                "description": "What the default template's NetworkPolicy admits: ingress only from the ingress controller's namespace, egress only to the cluster DNS and the egress proxy. Fills the default template only; a cluster that owns the network leaves it empty. Needs Kubernetes 1.22 or later (namespaces are selected by kubernetes.io/metadata.name).",
                 "properties": {
-                  "ingress_controller_namespace": { "type": ["string", "null"], "description": "The namespace the ingress controller runs in; required while PoCs are on." },
+                  "ingress_controller_namespace": { "type": ["string", "null"], "description": "The namespace the ingress controller runs in; fills the default template's NetworkPolicy. Optional." },
                   "dns_namespace": { "type": "string", "description": "The cluster DNS's namespace. Default kube-system." },
                   "dns_pod_labels": { "type": "object", "additionalProperties": { "type": "string" }, "description": "The cluster DNS pods' labels. Default {k8s-app: kube-dns}." },
                   "egress_proxy": {
                     "type": "object",
                     "additionalProperties": false,
-                    "description": "The proxy a PoC reaches the outside through: named by namespace + pod_labels, or by cidr (exactly one form).",
+                    "description": "The proxy a PoC reaches the outside through: named by namespace + pod_labels, or by cidr (not both). Optional.",
                     "properties": {
-                      "url": { "type": ["string", "null"], "description": "The http(s) URL every PoC container gets as HTTP_PROXY, HTTPS_PROXY, http_proxy and https_proxy; required while PoCs are on." },
+                      "url": { "type": ["string", "null"], "description": "The http(s) URL the container 'app' of a Deployment 'app' gets as HTTP_PROXY, HTTPS_PROXY, http_proxy and https_proxy. Optional: empty, no proxy variable is set." },
                       "port": { "type": "integer", "minimum": 1, "maximum": 65535, "description": "The proxy POD's port the NetworkPolicy opens. Default 3128." },
                       "namespace": { "type": ["string", "null"], "description": "The proxy's namespace (with pod_labels)." },
                       "pod_labels": { "type": "object", "additionalProperties": { "type": "string" }, "description": "The proxy pods' labels (with namespace)." },
@@ -491,7 +491,7 @@
               "argo": {
                 "type": "object",
                 "additionalProperties": false,
-                "description": "The Argo CD that deploys this target's PoCs, read through its API with an AppProject role token; required while pocs.enabled is true. poc-target-install upserts the target's ApplicationSet there (Argo CD 2.8 or later).",
+                "description": "The Argo CD that deploys this target's PoCs, read through its API with an AppProject role token. Optional: without it no rollout is followed. poc-target-install upserts the target's ApplicationSet there (Argo CD 2.8 or later) unless install_application_set is false.",
                 "properties": {
                   "url": { "type": "string", "description": "The Argo CD server's https URL." },
                   "token_secret": { "type": "string", "description": "The catalog secret holding the AppProject role JWT (argocd proj role create-token)." },
@@ -499,6 +499,7 @@
                   "namespace": { "type": "string", "description": "The namespace Argo CD runs in, where the ApplicationSet lives. Default argocd." },
                   "destination_server": { "type": "string", "description": "The target cluster as Argo CD names it. Default https://kubernetes.default.svc." },
                   "repo_url": { "type": "string", "description": "The source repo's URL as Argo CD's repository credential names it." },
+                  "install_application_set": { "type": "boolean", "description": "Whether poc-target-install upserts the ApplicationSet. False when an app-of-apps over deploy_root deploys the folders (each folder holding its own Application); project, namespace, destination_server and repo_url are then not required. Default true." },
                   "application_set": { "type": ["string", "null"], "description": "The ApplicationSet's name; empty reads pocs-<target name>." },
                   "token_warn_days": { "type": "integer", "minimum": 0, "description": "How many days before the token expires the probe and the studio warn: a role token expires silently and every PoC run then fails; two weeks leaves time to mint and store a new one. Default 14." },
                   "generator_requeue_seconds": { "type": "integer", "minimum": 10, "maximum": 180, "description": "The git generator's requeueAfterSeconds: it creates and deletes Applications only when it requeues; its default 180 s would spend a third of the rollout deadline before a first deploy or a delete is seen. Default 30." }

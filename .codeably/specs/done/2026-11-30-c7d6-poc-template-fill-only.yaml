@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-11-30-c7d6
+goal: "A PoC's deploy folder is the target's app template with placeholders filled: no required resources, no hardening check, and ingress, network, proxy, quota and Argo CD all optional."
+
+applies_to: "default (PocAppRender, PocPlaceholders, PocManifestPolicy/PocPodPolicy removed, PocTargetExposure/PocTargetConfig requirements, PocArgoConfig install switch, PocTargetInstall, rollout follow by image, docs) + dashboard (PoC target form required marks, Argo section)"
+
+requires: [2026-11-23-c81eb, 2026-11-23-c81ec, 2026-11-30-4b84a, 2026-11-30-4b84c]
+
+upgrade_impact: "Behind pocs.enabled. The default template still renders as before. A target without ingress, network, proxy or argo now loads. argo.install_application_set defaults to true, so an existing target keeps its ApplicationSet. Replaces 2026-11-30-4b84b (Helm chart mode), which was dropped before merging."
+
+facts:
+  - claim: "The render requires a Deployment 'app' and an Ingress 'app' and runs PocManifestPolicy (pod hardening, namespace placement, NetworkPolicy and ResourceQuota present) before it writes."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocAppRender.cs:15-29, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocAppRender.cs:48-55, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocManifestPolicy.cs:12-27"
+  - claim: "Placeholders are text replacements before parsing: {app} {namespace} {host} {port}."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocPlaceholders.cs:5-18"
+  - claim: "PocTargetExposure requires ingress.class, network.ingress_controller_namespace and network.egress_proxy.url while pocs are on; PocTargetConfig requires an argo block while pocs are on."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocTargetExposure.cs:17-28, src/backend/AgentSmith.Contracts/Models/Configuration/PocTargetConfig.cs:109-110"
+  - claim: "The container setter writes the proxy variables from network.egress_proxy.url unconditionally."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocContainerFields.cs:23, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocContainerFields.cs:34-46"
+  - claim: "The follow reads the live Deployment 'app' and its container 'app' and requires the variables checksum to match."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Rollout/PocRolloutWatch.cs:51, src/backend/AgentSmith.Infrastructure/Services/Providers/Argo/ArgoDeploymentRead.cs:13-32, src/backend/AgentSmith.Application/Services/Pocs/Rollout/PocRolloutVerdict.cs:33-35"
+  - claim: "Operator 2026-11-30: the cluster runs app-of-apps — one Argo Application watches a folder of Application YAMLs, each a git Helm chart with valuesObject; routing (Gateway API), TLS, pod security (namespace label enforce: baseline) and namespaces are the cluster's. Hardening is left to the chart and Kubernetes; the chart takes envFrom on existing ConfigMaps and Secrets; the template's Application is named poc-{app}; make every topic optional rather than a Helm mode."
+    evidence: "observed: 2026-11-30, operator in the design conversation (the operator's cluster config repo)"
+
+scope:
+  in: >
+    RENDER: the template under <template_path>/app/ is any YAML; placeholders {app} {namespace} {host} {port} {image}
+    (933de's ImageReference with the digest) {replicas} {variables_checksum} are filled as text, unquoted where the
+    template does not quote them, and each file must parse. The typed setters run only on what exists: a Deployment
+    'app' gets replicas, image, probe, envFrom, pull secret, checksum annotation and, only when
+    network.egress_proxy.url is set, the proxy variables; an Ingress 'app' gets host, class when ingress.class is
+    set, TLS when tls_issuer is set, and the auth annotations. Neither is required. PocManifestPolicy and
+    PocPodPolicy are deleted with their tests; nothing checks hardening, namespace placement, NetworkPolicy or
+    ResourceQuota. poc-config and the sealed files are written as before. The render reports whether the checksum
+    reached the folder (the Deployment 'app' setter or a {variables_checksum} placeholder). CONFIG: PocTargetExposure
+    requires nothing; set values are still checked (proxy URL form, one proxy form, DNS keys). Quota and container
+    values stay checked as values (they fill the default template). argo is optional: without it no follow runs and
+    the run's outcome says 'the rollout is not followed: pocs.targets[].argo is not set'. New
+    argo.install_application_set (bool, default true): false skips the ApplicationSet at install (an operator
+    app-of-apps over deploy_root deploys the folders) and makes project, repo_url, namespace and destination_server
+    not required; url and token_secret stay required whenever argo is set. FOLLOW: the Application stays
+    poc-<name>; the follow reads the Application's Deployments (status.resources kind Deployment) and settles on the
+    one whose pod template runs the expected image (any container), replicas as desired, synced and healthy; the
+    checksum is compared only when the render placed it, else the outcome adds 'variable changes do not restart the
+    pods: the template carries no {variables_checksum}'. Delete waits for the Application's absence as before.
+    STUDIO: ingress, network and egress proxy fields lose their required marks; the Argo section gets the
+    install_application_set checkbox (de/en with an (i)) and repo_url/namespace/destination are hidden while
+    it is off; the info texts of the template-related fields say they fill the default template only. DOCS: the
+    template is filled, not checked; the placeholders; an app-of-apps example with a Helm Application named
+    poc-{app}; argo optional.
+  out: "A Helm mode (2026-11-30-4b84b, dropped). Rendering charts in agent smith. Re-rendering existing PoCs after a template edit."
+
+steps:
+  - id: render
+    action: "Placeholders {image} {replicas} {variables_checksum}; setters conditional; proxy only when set; policy classes and tests removed; render reports checksum placement."
+  - id: config
+    action: "PocTargetExposure without requirements; argo optional; argo.install_application_set; schema, example."
+  - id: install
+    action: "PocTargetInstall skips the ApplicationSet when install_application_set is false and says so."
+  - id: follow
+    action: "IArgoCdClient: the Application's Deployments; follow by image; checksum optional; no follow without argo."
+  - id: dashboard
+    action: "Required marks, Argo checkbox and hidden fields, info texts de/en."
+  - id: docs
+    action: "docs: template fill, placeholders, app-of-apps example, argo optional."
+
+tests:
+  - "PocAppRender: a template holding only an Argo Application with {image} {replicas} {host} renders it filled, replicas as an integer, no refusal"
+  - "PocAppRender: the default template renders as before (existing tests stay green, minus the policy tests)"
+  - "PocAppRender: proxy variables absent when network.egress_proxy.url is empty; Ingress class untouched when ingress.class is empty"
+  - "PocAppRender: checksum placed by {variables_checksum} or by the Deployment 'app' setter; neither -> reported absent"
+  - "PocTargetConfig.Problems: an enabled target with no ingress, network, proxy or argo has no problem for them; install_application_set false needs only url and token_secret"
+  - "PocTargetInstall: install_application_set false writes the template and pipeline and no ApplicationSet, saying so"
+  - "PocRolloutVerdict: settles on a Deployment of another name whose second container runs the image; without a placed checksum ignores it; an Application with no matching Deployment waits"
+  - "GitOpsCommit / follow: a target without argo ends after the commit, the outcome saying the rollout is not followed"
+  - "Dashboard: install_application_set off hides repo_url, namespace and destination and keeps project; ingress and network show no required note"
+
+done:
+  - "A target with no ingress, network, proxy or quota settings and a template holding one Argo Application named poc-{app} deploys a PoC: the folder holds the filled Application, poc-config and the sealed files, no ApplicationSet is installed, and the follow settles on the Deployment running the built image."

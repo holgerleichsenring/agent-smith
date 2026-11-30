@@ -136,6 +136,40 @@ public sealed class PocRolloutFollowHandlerTests
         _store.Outcomes.Should().BeEmpty();
     }
 
+    // 2026-11-30-c7d6: a target without argo follows nothing; the PoC takes the committed state.
+    [Fact]
+    public async Task Execute_NoArgo_EndsSayingTheRolloutIsNotFollowed_AndTheStateIsTheCommittedOne()
+    {
+        var result = await Handler(argo: false).ExecuteAsync(Context(), default);
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        result.Message.Should().Contain("the rollout is not followed: pocs.targets[].argo is not set");
+        _store.Outcomes.Single().Should().Match<PocRolloutOutcome>(o => o.RolloutState == null && o.PocState == PocStates.Ready);
+        _argo.Polls.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Execute_NoArgo_ADelete_RecordsThePocDeleted()
+    {
+        var context = Context();
+        context.Pipeline.Set(ContextKeys.PocRolloutAbsent, true);
+
+        var result = await Handler(argo: false).ExecuteAsync(context, default);
+
+        result.Message.Should().Contain("not followed").And.Contain("is deleted");
+        _store.Deleted.Should().Equal(7L);
+    }
+
+    [Fact]
+    public async Task Execute_NoChecksumPlaced_SettlesWhateverTheAnnotation()
+    {
+        var context = Context();
+        context.Pipeline.Set(ContextKeys.PocChecksumPlaced, false);
+        _argo.Readings.Add((Healthy, PocRolloutVerdictTests.Live(checksum: "other")));
+
+        (await Handler().ExecuteAsync(context, default)).IsSuccess.Should().BeTrue();
+    }
+
     private PocRolloutFollowContext Context()
     {
         var pipeline = new PipelineContext();
@@ -146,9 +180,10 @@ public sealed class PocRolloutFollowHandlerTests
         return new PocRolloutFollowContext(pipeline, new ResolvedProject { Name = "poc-ann" }, PocSeeds.From(pipeline));
     }
 
-    private PocRolloutFollowHandler Handler(IModelRunSlots? slots = null)
+    private PocRolloutFollowHandler Handler(IModelRunSlots? slots = null, bool argo = true)
     {
         var config = new AgentSmithConfig { Pocs = PocsConfigTests.Sound() };
+        if (!argo) config.Pocs.Targets[0].Argo = null;
         var source = new PocsConfigSource(Mock.Of<IConfigurationLoader>(l => l.LoadConfig(It.IsAny<string>()) == config), new ServerContext("c.yml"));
         var events = new Mock<IEventPublisher>();
         events.Setup(e => e.PublishAsync(It.IsAny<RunEvent>(), It.IsAny<CancellationToken>()))

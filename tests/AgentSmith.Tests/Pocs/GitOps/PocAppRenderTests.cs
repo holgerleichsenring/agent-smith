@@ -8,7 +8,7 @@ using YamlDotNet.RepresentationModel;
 namespace AgentSmith.Tests.Pocs.GitOps;
 
 /// <summary>2026-11-23-c81eb: the render of the default template — typed fields, hardening, quoting, scope and the
-/// fields agent smith owns.</summary>
+/// fields codeably owns.</summary>
 public sealed class PocAppRenderTests
 {
     private static string Deployment(PocRenderInput input) => PocRenderRig.File(PocRenderRig.Files(input), "deployment.yaml");
@@ -182,5 +182,86 @@ public sealed class PocAppRenderTests
         stream.Load(new StringReader(yaml));
         var map = PocYamlTree.MapOf((YamlMappingNode)stream.Documents[0].RootNode, path)!;
         return map.Children.ToDictionary(c => ((YamlScalarNode)c.Key).Value!, c => ((YamlScalarNode)c.Value).Value!);
+    }
+
+    // 2026-11-30-c7d6: the template is filled, not checked.
+    private const string Application = """
+        apiVersion: argoproj.io/v1alpha1
+        kind: Application
+        metadata:
+          name: poc-{app}
+          namespace: argocd
+        spec:
+          project: default
+          source:
+            repoURL: https://git.example.internal/platform/charts.git
+            path: platform-chart
+            helm:
+              valuesObject:
+                app:
+                  name: "{app}"
+                deployments:
+                  - name: web
+                    image: {image}
+                    replicas: {replicas}
+                    service:
+                      ports: [{port}]
+                route:
+                  enabled: true
+                  hostname: {host}
+          destination:
+            server: https://kubernetes.default.svc
+            namespace: "{namespace}"
+        """;
+
+    private static (PocRendered? Rendered, string? Refusal) RenderOnly(string name, string text, PocRenderInput? input = null) =>
+        PocRenderRig.Render().Render(new PocTemplate([new PocTemplateFile(name, text)], []), input ?? PocRenderRig.Input(replicas: 2));
+
+    [Fact]
+    public void Render_AnArgoApplicationOnly_IsFilled_ReplicasAnInteger_NoRefusal()
+    {
+        var (rendered, refused) = RenderOnly("application.yaml", Application);
+
+        refused.Should().BeNull();
+        var application = PocRenderRig.File(rendered!.Files, "application.yaml");
+        application.Should().Contain("name: poc-shop").And.Contain($"image: pocregistry.azurecr.io/pocs/shop:abc@{PocRenderRig.Digest}")
+            .And.Contain("replicas: 2\n").And.Contain("hostname: shop.poc.example.internal").And.NotContain("{");
+        rendered.Files.Select(f => f.Name).Should().BeEquivalentTo(["application.yaml", "configmap.yaml"]);
+        rendered.ChecksumPlaced.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Render_TheChecksumPlaceholder_PlacesTheChecksum()
+    {
+        var (rendered, _) = RenderOnly("application.yaml", Application.Replace("replicas: {replicas}", "replicas: {replicas}\n            checksum: \"{variables_checksum}\""));
+
+        rendered!.ChecksumPlaced.Should().BeTrue();
+        PocRenderRig.File(rendered.Files, "application.yaml").Should().Contain("checksum: \"checksum-1\"");
+    }
+
+    [Fact]
+    public void Render_TheDefaultTemplate_PlacesTheChecksumByTheDeploymentSetter() =>
+        PocRenderRig.Render().Render(PocRenderRig.DefaultTemplate(), PocRenderRig.Input()).Rendered!.ChecksumPlaced.Should().BeTrue();
+
+    [Fact]
+    public void Render_NoProxyUrl_NoProxyVariables()
+    {
+        var target = PocRenderRig.Target();
+        target.Network.EgressProxy.Url = null;
+
+        Deployment(PocRenderRig.Input(target: target)).Should().NotContain("HTTP_PROXY").And.NotContain("no_proxy");
+    }
+
+    [Fact]
+    public void Render_NoIngressClass_TheTemplatesClassStays()
+    {
+        var target = PocRenderRig.Target();
+        target.Ingress.Class = null;
+        var template = PocRenderRig.DefaultTemplate(target);
+        var own = new PocTemplate(template.Files.Select(f => f.Name == "ingress.yaml"
+            ? f with { Text = f.Text.Replace("spec:\n", "spec:\n  ingressClassName: traefik\n") } : f).ToList(), []);
+
+        PocRenderRig.File(PocRenderRig.Files(PocRenderRig.Input(target: target), own), "ingress.yaml")
+            .Should().Contain("ingressClassName: traefik").And.NotContain("ingressClassName: nginx");
     }
 }

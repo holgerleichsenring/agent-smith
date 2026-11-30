@@ -78,10 +78,7 @@ describe("PocsSettingsForm", () => {
         },
         quota: { cpu: "1", memory: "1Gi", pods: 4, ephemeralStorage: "2Gi" },
         container: { cpuRequest: "50m", cpuLimit: "500m", memoryRequest: "128Mi", memoryLimit: "512Mi", ephemeralLimit: "256Mi" },
-        argo: {
-          url: "", tokenSecret: "", project: "", namespace: "argocd", destinationServer: "https://kubernetes.default.svc",
-          repoUrl: "", applicationSet: null, tokenWarnDays: 14, generatorRequeueSeconds: 30,
-        },
+        argo: null,
       }],
       archive: POC_ARCHIVE_DEFAULTS,
       scan: POC_SCAN_DEFAULTS,
@@ -413,6 +410,20 @@ describe("PocsSettingsForm", () => {
     expect(saved.targets[0].ingress).toEqual({ class: null, tlsIssuer: null });
   });
 
+  // 2026-11-30-4b84a: auth is optional; with no annotation the section says the PoC is open.
+  it("PocsSettingsForm_AuthWithoutAnnotations_ShowsTheOpenAccessLineAndNoRequiredNote", () => {
+    render(<Harness seen={[]} />);
+    fireEvent.click(screen.getByTestId("setting-pocs-target-add"));
+    const id = "setting-pocs-target-0";
+    fireEvent.click(screen.getByTestId(`${id}-auth-toggle`));
+
+    expect(screen.getByTestId(`${id}-auth-open`)).toHaveTextContent("Without annotations every PoC is reachable without sign-in.");
+    expect(screen.getByTestId(`${id}-auth`)).not.toHaveTextContent(/at least one/i);
+    fireEvent.click(screen.getByTestId(`${id}-auth-annotation-add`));
+    fireEvent.change(screen.getByTestId(`${id}-auth-annotation-0-name`), { target: { value: "nginx.ingress.kubernetes.io/auth-url" } });
+    expect(screen.queryByTestId(`${id}-auth-open`)).toBeNull();
+  });
+
   it("PocsSettingsForm_UntouchedLegacyValue_SendsGitOpsAndEveryTargetsDeployBlocksWithDefaults", () => {
     const seen: SettingValue[] = [];
     const target = { name: "main", sourceRepo: "poc-source", root: "pocs", deployRoot: "deploy", templatePath: "poc-template",
@@ -434,7 +445,7 @@ describe("PocsSettingsForm", () => {
       expect(sent.network).toEqual(defaults.network);
       expect(sent.quota).toEqual(defaults.quota);
       expect(sent.container).toEqual(defaults.container);
-      expect(sent.argo).toEqual(newPocArgo());
+      expect(sent.argo).toBeNull();
     }
     expect(saved.rollout).toEqual(POC_ROLLOUT_DEFAULTS);
     expect(saved.runWallTimeSeconds).toBe(2700);

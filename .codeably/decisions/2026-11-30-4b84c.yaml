@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-30-4b84c
+
+decisions:
+  - category: Implementation
+    chose: "pocSourceHost normalises the connection type by dropping separators (azure_devops, azure-devops and azuredevops all give azuredevops)"
+    over: "Matching only the config spelling azure_devops"
+    reason: "decider: agent — the config writes azure_devops while studio fixtures use azure-devops; the host is the same either way, and an unknown type still gives null, which shows all six names."
+  - category: Implementation
+    chose: "Each info text is a message key '<label key>.info'; the mapped lists (build names and numbers, quota, container) derive it from the label key"
+    over: "A separate key table per section"
+    reason: "decider: agent — one naming rule ties a field's (i) to its label, and the walking test fails on any PoC target field without one."
+  - category: Implementation
+    chose: "info is also added to SelectField and SourceRepoPicker, and the secrets certificate and pull-mode fields place an InfoTip in their own labels"
+    over: "Only TextField, NumberField and the pairs field, as the spec first listed"
+    reason: "decider: agent — the spec's done criterion is an (i) on every PoC field, and the registry type, pull token, provider, role token, source repo, certificate and pull mode are not text, number or pairs fields; the spec's scope line was corrected to say so."
+  - category: Implementation
+    chose: "The existing always-visible help lines stay beside the new (i)"
+    over: "Moving every help line into the (i)"
+    reason: "decider: agent — the help lines carry the short rules (required while on, empty means default) the operator needs without a click; the (i) adds what the value is, what reads it and an example."

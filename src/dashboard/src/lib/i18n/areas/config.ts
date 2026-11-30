@@ -528,6 +528,8 @@ export const configMessages = {
     de: "die Unterhaltung jedes Runs aufzeichnen, nicht nur seine Zahlen — AGENTSMITH_TRACE überschreibt das",
   },
   "config.required": { en: "required", de: "Pflicht" },
+  // 2026-11-30-4b84c: the (i) button beside a field label.
+  "config.info.aria": { en: "About {label}", de: "Info zu {label}" },
   "config.needsAttention": { en: "needs attention", de: "braucht Aufmerksamkeit" },
   "config.capabilitiesUnavailable": { en: "capabilities unavailable", de: "Fähigkeiten nicht verfügbar" },
   "config.removeRow": { en: "Remove {label} row {n}", de: "{label} Zeile {n} entfernen" },

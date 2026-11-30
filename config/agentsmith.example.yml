@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=agentsmith.schema.json
 #
-# Agent Smith — Example Configuration (p0139 catalog-first schema)
+# codeably — Example Configuration (p0139 catalog-first schema)
 #
 # ── p0349: what the SERVER reads from this file ─────────────────────────
 # At BOOT the server reads ONLY `persistence:`, `secrets:`, `auth:` and
@@ -746,7 +746,7 @@ pocs:
   #    reminder_days: [14, 7, 1]
   #    per_person_limit: 3
   #    # 2026-11-23-933de: the CONTAINER registry PoC images are read from (required; a project's
-  #    # registries: list is for package feeds). Agent smith holds one pull-only token: on ACR a
+  #    # registries: list is for package feeds). codeably holds one pull-only token: on ACR a
   #    # repository-scoped token whose scope map grants pull on '<repository>/*'. Old images are the
   #    # operator's scheduled purge (on ACR an ACR Task running acr purge); see Settings > PoCs.
   #    registry:
@@ -775,7 +775,7 @@ pocs:
   #      poll_seconds: 15
   #      report_kb: 1024
   #    # 2026-11-23-933dg: how the PoCs' secret variables and the pull secret reach the target. Each
-  #    # value is sealed in agent smith to the Sealed Secrets controller's PUBLIC certificate (strict
+  #    # value is sealed in codeably to the Sealed Secrets controller's PUBLIC certificate (strict
   #    # scope, namespace poc-<name>), so plaintext never lands in git. Get it with
   #    # 'kubeseal --fetch-cert' (or Fetch from the controller's URL in Settings > PoCs). Needed before
   #    # a PoC with a secret variable or with pull_mode pull_secret deploys.
@@ -786,12 +786,13 @@ pocs:
   #        ...
   #        -----END CERTIFICATE-----
   #      sealed_secrets_cert_url: https://sealed-secrets.poc.example.internal/v1/cert.pem
-  #    # 2026-11-23-c81eb: how each PoC is reached, put behind auth and confined. Every deploy renders
+  #    # 2026-11-23-c81eb: how each PoC is reached, put behind auth and confined. Every deploy fills
   #    # <template_path>/app/ (written once by the target's Install, then yours to edit) into
-  #    # <deploy_root>/<poc>/ and commits it straight onto the default branch. ingress.class,
-  #    # auth.ingress_annotations, network.ingress_controller_namespace and network.egress_proxy are
-  #    # required while pocs.enabled is true. Forward auth in annotation mode: the ingress controller
-  #    # calls the auth proxy itself (ingress-nginx's auth-url/auth-signin shown as one example).
+  #    # <deploy_root>/<poc>/ and commits it straight onto the default branch. 2026-11-30-c7d6: every
+  #    # block below is optional and fills the default template only; a cluster that owns routing,
+  #    # network and hardening leaves them empty and keeps e.g. one Argo Application per PoC in the
+  #    # template. Forward auth in annotation mode: the ingress controller calls the auth proxy itself
+  #    # (ingress-nginx's auth-url/auth-signin shown as one example).
   #    ingress:
   #      class: nginx
   #      tls_issuer: letsencrypt        # optional cert-manager ClusterIssuer
@@ -820,9 +821,11 @@ pocs:
   #      memory_request: 128Mi
   #      memory_limit: 512Mi
   #      ephemeral_limit: 256Mi
-  #    # 2026-11-23-c81ec: the Argo CD that deploys the target's PoCs (required while enabled), read
-  #    # through its API with an AppProject role token stored as an installation secret; Install
-  #    # upserts the target's ApplicationSet there (Argo CD 2.8 or later).
+  #    # 2026-11-23-c81ec: the Argo CD that deploys the target's PoCs (optional: without it no rollout
+  #    # is followed), read through its API with an AppProject role token stored as an installation
+  #    # secret; Install upserts the target's ApplicationSet there (Argo CD 2.8 or later). With
+  #    # install_application_set: false an app-of-apps over deploy_root deploys the folders, and
+  #    # only url and token_secret are required.
   #    argo:
   #      url: https://argocd.poc.example.internal
   #      token_secret: poc_argo_token
@@ -830,6 +833,7 @@ pocs:
   #      namespace: argocd
   #      destination_server: https://kubernetes.default.svc
   #      repo_url: https://git.example.internal/platform/poc-src.git
+  #      # install_application_set: true      # false: the cluster's app-of-apps deploys the folders
   #      # application_set: pocs-main         # empty reads pocs-<target name>
   #      token_warn_days: 14
   #      generator_requeue_seconds: 30

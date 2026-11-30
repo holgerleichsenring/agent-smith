@@ -11,18 +11,38 @@ public sealed class PocArgoConfigTests
     public void Sound_HasNoProblems() => PocsConfigTests.Sound().Problems().Should().BeEmpty();
 
     [Fact]
-    public void Problems_AnEnabledTargetWithoutArgo_NamesTheKey()
+    public void Problems_AnEnabledTargetWithoutArgo_HasNoProblem()
     {
         var pocs = PocsConfigTests.Sound();
         pocs.Targets[0].Argo = null;
 
-        pocs.Problems().Should().ContainSingle().Which.Should().Contain("pocs.targets[].argo of target 'main' is missing");
-        pocs.Enabled = false;
-        pocs.Problems().Should().BeEmpty("the form may be filled in before the switch");
+        pocs.Problems().Should().BeEmpty("2026-11-30-c7d6: argo is optional; without it no rollout is followed");
+    }
+
+    [Fact]
+    public void Problems_InstallApplicationSetFalse_NeedsOnlyUrlAndTokenSecret()
+    {
+        var argo = new PocArgoConfig { InstallApplicationSet = false, Namespace = "", DestinationServer = "" };
+
+        argo.Problems("main").Should().HaveCount(2).And.Contain(p => p.Contains(".url of target")).And.Contain(p => p.Contains(".token_secret"));
+        argo.Url = "https://argocd.example.internal";
+        argo.TokenSecret = "poc_argo_token";
+        argo.Problems("main").Should().BeEmpty();
+        argo.InstallApplicationSet = true;
+        argo.Problems("main").Should().HaveCount(4, "project, namespace, destination_server and repo_url render the ApplicationSet");
+    }
+
+    [Fact]
+    public void Problems_AnHttpClusterServiceUrl_HasNoUrlProblem()
+    {
+        var pocs = PocsConfigTests.Sound();
+        pocs.Targets[0].Argo!.Url = "http://argocd-server.argocd.svc";
+
+        pocs.Problems().Should().BeEmpty("2026-11-30-4b84d: in-cluster traffic may be plain http");
     }
 
     [Theory]
-    [InlineData("url", "http://argocd.example.internal", "it must be an https URL")]
+    [InlineData("url", "http://argocd.example.internal", "or http to a cluster service (<name>.<namespace>.svc)")]
     [InlineData("token_warn_days", "-1", "two weeks leaves time")]
     [InlineData("generator_requeue_seconds", "181", "a third of the rollout deadline")]
     [InlineData("generator_requeue_seconds", "5", "must be 10 to 180")]

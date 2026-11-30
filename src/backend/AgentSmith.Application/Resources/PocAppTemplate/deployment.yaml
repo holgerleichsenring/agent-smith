@@ -1,6 +1,6 @@
 # @@MARKER@@
 # codeably sets replicas, the image (by digest), the readiness probe, envFrom, the proxy variables, the pull
-# secret, the pod labels, the sync wave and the variables checksum at every commit; the hardening below must stay.
+# secret, the pod labels, the sync wave and the variables checksum at every commit.
 apiVersion: apps/v1
 kind: Deployment
 metadata:

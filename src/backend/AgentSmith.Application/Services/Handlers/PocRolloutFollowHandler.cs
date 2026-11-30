@@ -16,7 +16,8 @@ namespace AgentSmith.Application.Services.Handlers;
 /// (<see cref="PocRolloutWatch"/>) until the live Deployment carries this render and Argo reports it Synced and Healthy,
 /// or it fails, or its budget (<see cref="PocRolloutDeadline"/>) ends; then <see cref="PocRolloutRecord"/> writes the
 /// revision's rollout state and the PoC state. A refusal by Argo CD (token, permission) fails the run and records
-/// nothing: whether the pods serve is then unknown, and a retry reads again.
+/// nothing: whether the pods serve is then unknown, and a retry reads again. 2026-11-30-c7d6: a target without argo
+/// follows nothing (<see cref="PocRolloutRecord.UnfollowedAsync"/>).
 /// </summary>
 public sealed class PocRolloutFollowHandler(
     IPocGitOpsStore pocs, IPocRolloutStore store, PocsConfigSource config, IArgoCdClientFactory argos, PocRolloutExpectation expectation,
@@ -33,10 +34,9 @@ public sealed class PocRolloutFollowHandler(
         var all = config.Current();
         if (all.Targets.FirstOrDefault(t => string.Equals(t.Name, poc.Target, StringComparison.OrdinalIgnoreCase)) is not { } target)
             return CommandResult.Fail($"'{poc.Name}' names the target '{poc.Target}', which pocs.targets no longer holds.");
-        if (target.Argo is not { } argo)
-            return CommandResult.Fail($"{PocArgoConfig.Key} of target '{target.Name}' is missing; the rollout of '{poc.Name}' cannot be followed.");
         var (expected, refused) = expectation.Of(context.Pipeline, poc, target);
         if (expected is null) return CommandResult.Fail($"The rollout of '{poc.Name}' cannot be followed: {refused}.");
+        if (target.Argo is not { } argo) return await record.UnfollowedAsync(poc.PocId, poc.Name, poc.Revision ?? 0, expected, cancellationToken);
         if (!expected.Absent && context.Pipeline.TryGet<string>(ContextKeys.PocCommitSha, out var sha) && !string.IsNullOrEmpty(sha))
             await store.RecordCommitAsync(poc.PocId, poc.Revision!.Value, sha, cancellationToken);
         var budget = await deadlines.OfAsync(context.Pipeline, all, cancellationToken);

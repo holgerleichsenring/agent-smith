@@ -14,7 +14,7 @@ public static class PocGitOpsExtensions
     {
         services.TryAddSingleton<IPocGitOpsStore, NoPocGitOpsStore>();
         return services.AddTransient<PocContainerFields>().AddTransient<PocDeploymentFields>().AddTransient<PocIngressFields>()
-            .AddTransient<PocConfigMapRender>().AddTransient<PocPodPolicy>().AddTransient<PocManifestPolicy>()
+            .AddTransient<PocConfigMapRender>()
             .AddTransient<PocAppRender>().AddTransient<PocTemplateRead>().AddTransient<PocFolderPlan>()
             .AddTransient<PocGitOpsPlanner>().AddTransient<PocDesiredStates>().AddTransient<PocRenderInputs>()
             .AddTransient<PocDeployedPublisher>().AddTransient<PocGitOpsCommit>()

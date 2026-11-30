@@ -30,6 +30,18 @@ public sealed class SealingCertificateFetchTests
     }
 
     [Fact]
+    public async Task Read_AnHttpClusterServiceUrl_IsFetched()
+    {
+        var pem = KubeSealerTests.Fixture("kubeseal-cert.pem");
+
+        var (answer, refusal) = await Fetch(HttpStatusCode.OK, pem)
+            .ReadAsync(new SealingCertificateRequest("http://sealed-secrets.sealed-secrets.svc:8080/v1/cert.pem", null), default);
+
+        refusal.Should().BeNull();
+        answer!.Pem.Should().Be(pem);
+    }
+
+    [Fact]
     public async Task Read_AFetchedCertificate_IsAnswered_ABodyThatIsNoneIsRefusedUnechoed()
     {
         var pem = KubeSealerTests.Fixture("kubeseal-cert.pem");

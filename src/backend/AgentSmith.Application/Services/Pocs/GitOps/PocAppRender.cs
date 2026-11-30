@@ -5,14 +5,16 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 
 /// <summary>
 /// 2026-11-23-c81eb: renders a PoC's deploy folder from the app template — placeholders filled, each file parsed as a
-/// YAML stream (one resource per document, kept in file order), the fields codeably owns set as typed nodes on the
-/// Deployment and the Ingress 'app', string fields quoted, configmap.yaml generated, then <see cref="PocManifestPolicy"/>.
-/// Every file is written in one stable serialisation, so equal input renders equal bytes.
+/// YAML stream (one resource per document, kept in file order), string fields quoted, configmap.yaml generated. Every
+/// file is written in one stable serialisation, so equal input renders equal bytes.
+/// <para>2026-11-30-c7d6: the template is filled, not checked — any YAML the target's tooling deploys (an Argo
+/// Application over a chart, plain manifests). The typed setters run only on what exists: a Deployment 'app' and an
+/// Ingress 'app' get the fields codeably owns; neither is required, and nothing checks hardening, placement, a
+/// NetworkPolicy or a ResourceQuota.</para>
 /// </summary>
-public sealed class PocAppRender(
-    PocDeploymentFields deployment, PocIngressFields ingress, PocConfigMapRender configMap, PocManifestPolicy policy)
+public sealed class PocAppRender(PocDeploymentFields deployment, PocIngressFields ingress, PocConfigMapRender configMap)
 {
-    public (IReadOnlyList<PocRenderedFile>? Files, string? Refusal) Render(PocTemplate template, PocRenderInput input)
+    public (PocRendered? Rendered, string? Refusal) Render(PocTemplate template, PocRenderInput input)
     {
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(input);
@@ -21,12 +23,12 @@ public sealed class PocAppRender(
             return (null, $"the app template's {taken.Name} has the name of a file codeably writes into the deploy folder; rename it");
         var (files, unreadable) = Parse(template, input);
         if (files is null) return (null, unreadable);
-        if (Owned(files, input) is { } refused) return (null, refused);
+        var (setDeployment, refused) = Owned(files, input);
+        if (refused is not null) return (null, refused);
         files.Add(configMap.Render(input.Namespace, input.Plain));
         foreach (var document in files.SelectMany(f => f.Documents)) PocStringFields.Requote(document);
-        var refusals = policy.Check(files, input.Namespace);
-        if (refusals.Count > 0) return (null, $"the render breaks the PoC hardening: {string.Join("; ", refusals)}");
-        return (files.Select(f => new PocRenderedFile(f.Name, PocYamlWriter.Write(f.Documents))).ToList(), null);
+        var placed = setDeployment || template.Files.Any(f => f.Text.Contains(PocPlaceholders.Checksum, StringComparison.Ordinal));
+        return (new PocRendered(files.Select(f => new PocRenderedFile(f.Name, PocYamlWriter.Write(f.Documents))).ToList(), placed), null);
     }
 
     private static (List<PocManifestFile>?, string?) Parse(PocTemplate template, PocRenderInput input)
@@ -45,13 +47,15 @@ public sealed class PocAppRender(
         return (files, null);
     }
 
-    private string? Owned(List<PocManifestFile> files, PocRenderInput input)
+    /// <summary>Sets the Deployment and the Ingress 'app' where the template holds them; whether the Deployment was set,
+    /// or why one cannot carry the fields.</summary>
+    private (bool Deployment, string? Refusal) Owned(List<PocManifestFile> files, PocRenderInput input)
     {
-        var app = PocManifestNames.App;
-        if (Find(files, "Deployment") is not { } deploy) return $"the app template has no Deployment '{app}'";
-        if (deployment.Apply(deploy.Document, input) is { } badDeployment) return $"{deploy.File}: {badDeployment}";
-        if (Find(files, "Ingress") is not { } route) return $"the app template has no Ingress '{app}'; every PoC is reached through it";
-        return ingress.Apply(route.Document, input) is { } badIngress ? $"{route.File}: {badIngress}" : null;
+        var deploy = Find(files, "Deployment");
+        if (deploy is { } d && deployment.Apply(d.Document, input) is { } badDeployment) return (false, $"{d.File}: {badDeployment}");
+        if (Find(files, "Ingress") is { } route && ingress.Apply(route.Document, input) is { } badIngress)
+            return (false, $"{route.File}: {badIngress}");
+        return (deploy is not null, null);
     }
 
     private static (string File, YamlMappingNode Document)? Find(List<PocManifestFile> files, string kind) =>

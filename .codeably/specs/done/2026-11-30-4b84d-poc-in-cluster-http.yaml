@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-11-30-4b84d
+goal: "argo.url and secrets.sealed_secrets_cert_url accept http when the host is a Kubernetes service name (*.svc or *.svc.cluster.local); every other host still needs https."
+
+applies_to: "default (PocArgoConfig, PocSecretsConfig, ArgoCdClientFactory, SealingCertificateFetch, docs) + dashboard (field help)"
+
+requires: [2026-11-23-c81ec, 2026-11-23-933dg]
+
+upgrade_impact: "Only widens what loads: a value accepted before is accepted now."
+
+facts:
+  - claim: "argo.url must be https because the role token is sent to it; the factory checks it again."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocArgoConfig.cs:50-51, src/backend/AgentSmith.Infrastructure/Services/Factories/ArgoCdClientFactory.cs:38-39"
+  - claim: "sealed_secrets_cert_url must be https; only the dashboard's Fetch reads it, through SealingCertificateFetch, which checks the scheme again."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocSecretsConfig.cs:33-36, src/backend/AgentSmith.Server/Services/Pocs/Targets/SealingCertificateFetch.cs:20"
+  - claim: "Operator 2026-11-30: inside the cluster TLS is often off (handshake cost); server, Argo CD and the Sealed Secrets controller run in one cluster."
+    evidence: "observed: 2026-11-30, operator in the design conversation"
+
+scope:
+  in: >
+    ONE RULE, one class PocServiceUrl in Contracts: Accepts(value) = an absolute URL whose scheme is https, or http
+    with a host ending in '.svc' or '.svc.cluster.local' (case-insensitive) — traffic that stays on the cluster
+    network. PocArgoConfig.Problems (url only; destination_server is Argo's cluster name and stays as is),
+    PocSecretsConfig.Problems, ArgoCdClientFactory and SealingCertificateFetch all ask it. The refusal names the value
+    and says 'it must be https, or http to a cluster service (<name>.<namespace>.svc), because the role token / the
+    certificate must not cross a network anyone can change'. A short form like 'sealed-secrets.sealed-secrets' is
+    refused by the same sentence, which names the .svc form to write. STUDIO: the help of both fields names the
+    in-cluster form.
+  out: "A switch that allows plain http to any host. TLS settings for Argo CD (self-signed certificates)."
+
+steps:
+  - id: rule
+    action: "PocServiceUrl.Accepts; four callers; messages."
+  - id: dashboard
+    action: "Field help de/en for argo url and cert url."
+
+tests:
+  - "PocServiceUrl: https://argocd.example -> yes; http://argocd-server.argocd.svc -> yes; http://x.y.svc.cluster.local:8080 -> yes; http://argocd.example -> no; http://sealed-secrets.sealed-secrets:8080 -> no"
+  - "PocArgoConfig.Problems: http://argocd-server.argocd.svc has no url problem; http://argocd.example names the .svc form"
+  - "PocSecretsConfig.Problems and SealingCertificateFetch accept an http .svc URL"
+  - "ArgoCdClientFactory creates a client for http://argocd-server.argocd.svc"
+
+done:
+  - "A target with argo.url http://argocd-server.argocd.svc and a cert URL http://sealed-secrets.sealed-secrets.svc:8080/v1/cert.pem saves without a problem; an http URL to any other host is still refused naming the .svc form."

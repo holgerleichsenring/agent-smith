@@ -13,7 +13,7 @@ internal sealed class FakeArgoCd : IArgoCdClient, IArgoCdClientFactory
 
     internal List<JsonObject> Upserts { get; } = [];
 
-    internal List<(ArgoApplicationState? App, ArgoLiveDeployment? Live)> Readings { get; } = [];
+    internal List<(ArgoApplicationState? App, IReadOnlyList<ArgoLiveDeployment> Live)> Readings { get; } = [];
 
     internal List<string> Refreshed { get; } = [];
 
@@ -43,8 +43,8 @@ internal sealed class FakeArgoCd : IArgoCdClient, IArgoCdClientFactory
         return Task.FromResult<ArgoApplicationState?>(null);
     }
 
-    public Task<ArgoLiveDeployment?> GetLiveDeploymentAsync(string application, string ns, string name, CancellationToken cancellationToken) =>
-        Task.FromResult(Readings.Count == 0 ? null : Readings[Math.Min(_polls - 1, Readings.Count - 1)].Live);
+    public Task<IReadOnlyList<ArgoLiveDeployment>> GetLiveDeploymentsAsync(string application, CancellationToken cancellationToken) =>
+        Task.FromResult(Readings.Count == 0 ? [] : Readings[Math.Min(_polls - 1, Readings.Count - 1)].Live);
 
     public Task<JsonObject?> GetApplicationSetAsync(string name, CancellationToken cancellationToken) =>
         Task.FromResult(StoredSet?.DeepClone() as JsonObject);

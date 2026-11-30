@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import "@/styles/pocs.css";
 import { DraftCheckPanel } from "./DraftCheckPanel";
 import { DrawerSection, SelectField, TextField } from "./formFields";
+import { InfoTip } from "./InfoTip";
 
 // 2026-11-23-933de: a PoC target's container registry — where its images are read from with one pull-only token. Test
 // connection checks the values in the form (PoCs on or off); the server refuses what PocRegistryConfig.Problems() names.
@@ -29,16 +30,16 @@ export function PocRegistryFields({ registry, secrets, testId, onChange }: {
   return (
     <DrawerSection title={t("config.pocs.registry.title")} defaultOpen testId={testId}>
       <span className="help">{t("config.pocs.registry.help")}</span>
-      <SelectField label={t("config.pocs.registry.type")} value={value.type} options={[{ value: "acr", label: "Azure Container Registry" }]}
+      <SelectField label={t("config.pocs.registry.type")} info={t("config.pocs.registry.type.info")} value={value.type} options={[{ value: "acr", label: "Azure Container Registry" }]}
         testId={`${testId}-type`} onChange={() => set({ type: "acr" })} />
-      <TextField label={t("config.pocs.registry.loginServer")} value={value.loginServer} mono testId={`${testId}-login-server`}
+      <TextField label={t("config.pocs.registry.loginServer")} info={t("config.pocs.registry.loginServer.info")} value={value.loginServer} mono testId={`${testId}-login-server`}
         placeholder={LOGIN_SERVER_PLACEHOLDER} help={t("config.pocs.registry.loginServer.help")}
         onChange={(v) => set({ loginServer: v.trim() })} />
-      <TextField label={t("config.pocs.registry.repository")} value={value.repository} mono testId={`${testId}-repository`}
+      <TextField label={t("config.pocs.registry.repository")} info={t("config.pocs.registry.repository.info")} value={value.repository} mono testId={`${testId}-repository`}
         help={t("config.pocs.registry.repository.help")} onChange={(v) => set({ repository: v.trim() })} />
-      <TextField label={t("config.pocs.registry.pullUser")} value={value.pullUser} mono testId={`${testId}-pull-user`}
+      <TextField label={t("config.pocs.registry.pullUser")} info={t("config.pocs.registry.pullUser.info")} value={value.pullUser} mono testId={`${testId}-pull-user`}
         help={t("config.pocs.registry.pullUser.help")} onChange={(v) => set({ pullUser: v.trim() })} />
-      <SelectField label={t("config.pocs.registry.pullAuth")} value={value.pullAuth} options={secrets.map((s) => s.id)}
+      <SelectField label={t("config.pocs.registry.pullAuth")} info={t("config.pocs.registry.pullAuth.info")} value={value.pullAuth} options={secrets.map((s) => s.id)}
         placeholder={t("config.pocs.pick")} testId={`${testId}-pull-auth`} help={t("config.pocs.registry.pullAuth.help")}
         onChange={(v) => set({ pullAuth: v })} />
       <PullModeField value={value.pullMode} testId={`${testId}-pull-mode`} onChange={(pullMode) => set({ pullMode })} />
@@ -54,7 +55,7 @@ function PullModeField({ value, testId, onChange }: { value: PocPullMode; testId
   const title = t("config.pocs.registry.pullMode");
   return (
     <div className="field" data-testid={testId}>
-      <label>{title}</label>
+      <label>{title}<InfoTip text={t("config.pocs.registry.pullMode.info")} label={title} /></label>
       <div className="poc-choices" role="radiogroup" aria-label={title}>
         {PULL_MODES.map((mode) => (
           <label key={mode} className={cn("poc-choice", value === mode && "on")} data-testid={`${testId}-${mode}-choice`}>

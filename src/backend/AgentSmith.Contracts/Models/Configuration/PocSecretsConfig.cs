@@ -19,7 +19,8 @@ public sealed class PocSecretsConfig
     /// <summary>The Sealed Secrets controller's public certificate, PEM (kubeseal --fetch-cert).</summary>
     public string? SealedSecretsCert { get; set; }
 
-    /// <summary>Where the dashboard's Fetch reads the certificate from (https); nothing reads it at run time.</summary>
+    /// <summary>Where the dashboard's Fetch reads the certificate from (https, or http to a cluster service:
+    /// 2026-11-30-4b84d); nothing reads it at run time.</summary>
     public string? SealedSecretsCertUrl { get; set; }
 
     /// <summary>What is wrong with these values, one sentence each naming the key, the value and the reason.</summary>
@@ -30,9 +31,8 @@ public sealed class PocSecretsConfig
                 + "provider codeably writes so far";
         if (!string.IsNullOrWhiteSpace(SealedSecretsCert) && SealingCertificate.Problem(SealedSecretsCert) is { } problem)
             yield return $"{CertKey} of target '{target}' {problem}";
-        if (!string.IsNullOrWhiteSpace(SealedSecretsCertUrl)
-            && !(Uri.TryCreate(SealedSecretsCertUrl, UriKind.Absolute, out var url) && url.Scheme == Uri.UriSchemeHttps))
-            yield return $"{Key}.sealed_secrets_cert_url of target '{target}' is '{SealedSecretsCertUrl}'; it must be an https "
-                + "URL, because the certificate the PoCs are sealed with must not be read over a channel anyone can change";
+        if (!string.IsNullOrWhiteSpace(SealedSecretsCertUrl) && !PocServiceUrl.Accepts(SealedSecretsCertUrl))
+            yield return $"{Key}.sealed_secrets_cert_url of target '{target}' is '{SealedSecretsCertUrl}'; {PocServiceUrl.Rule}, "
+                + "because the certificate the PoCs are sealed with must not cross a network anyone can change";
     }
 }

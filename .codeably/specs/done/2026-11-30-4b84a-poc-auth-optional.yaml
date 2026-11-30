@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-11-30-4b84a
+goal: "A PoC target may leave auth.ingress_annotations empty: its PoCs are then reachable without auth, and the studio and the deploy outcome say so instead of refusing the target."
+
+applies_to: "default (PocTargetExposure, PocIngressFields, docs) + dashboard (PoCs settings form auth section)"
+
+requires: [2026-11-23-c81eb]
+
+upgrade_impact: "Behind pocs.enabled. A target that already sets annotations renders as before. A target without them now loads and deploys; its PoCs answer without auth."
+
+facts:
+  - claim: "PocTargetExposure refuses an enabled target whose auth.ingress_annotations is empty, with the reason 'every PoC is behind auth'."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocTargetExposure.cs:22-24"
+  - claim: "PocIngressFields copies every auth annotation onto the Ingress 'app'; an empty map adds none."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocIngressFields.cs:22-24"
+  - claim: "Operator 2026-11-30: auth becomes optional for now; the cluster is internal."
+    evidence: "observed: 2026-11-30, operator in the design conversation"
+
+scope:
+  in: >
+    CONFIG: drop the auth.ingress_annotations requirement from PocTargetExposure. RENDER: unchanged (no annotations,
+    none set). SAY: GitOpsCommit's outcome sentence of a target without annotations ends 'The PoC is reachable without
+    auth (pocs.targets[].auth.ingress_annotations is empty).'. STUDIO: the auth section's field is no longer marked
+    required; with no annotations the section shows one line 'Ohne Annotations ist jeder PoC ohne Anmeldung
+    erreichbar.' / 'Without annotations every PoC is reachable without sign-in.'. DOCS: the PoC target page says auth
+    is optional and what leaving it empty means.
+  out: "An auth mode switch, an auth proxy shipped by agent smith, per-PoC auth."
+
+steps:
+  - id: config
+    action: "PocTargetExposure: remove the auth check; PocGitOpsCommit outcome sentence names the missing auth."
+  - id: dashboard
+    action: "Auth section: not required, the open-access line; i18n de/en."
+  - id: docs
+    action: "docs: auth.ingress_annotations optional."
+
+tests:
+  - "PocTargetConfig.Problems: an enabled target without auth annotations has no auth problem"
+  - "PocGitOpsCommit: a target without annotations says the PoC is reachable without auth; one with annotations does not"
+  - "Dashboard: the auth section shows the open-access line when the map is empty and no required note"
+
+done:
+  - "An enabled target with empty auth.ingress_annotations saves without a problem, deploys, and its outcome says the PoC is reachable without auth."

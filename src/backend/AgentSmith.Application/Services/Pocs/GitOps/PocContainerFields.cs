@@ -8,6 +8,7 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 /// 2026-11-23-c81eb: sets container 'app' — the image by digest; readiness by httpGet on the PoC's path or tcpSocket on
 /// the port; envFrom poc-config and, only when the PoC has a secret variable, poc-secrets (never optional, so a pod
 /// never starts without its secrets); and the proxy variables directly on the container, so a proxy change restarts it.
+/// 2026-11-30-c7d6: the proxy variables only when network.egress_proxy.url is set.
 /// </summary>
 public sealed class PocContainerFields
 {
@@ -20,7 +21,7 @@ public sealed class PocContainerFields
         var from = new YamlSequenceNode(Ref("configMapRef", PocSecretNames.Config));
         if (input.Seal.HasSecrets) from.Add(Ref("secretRef", PocSecretNames.Secrets));
         Set(container, "envFrom", from);
-        Proxy(container, input.Target.Network.EgressProxy.Url ?? string.Empty, input.Target.Network.EgressProxy.NoProxy);
+        if (input.Target.Network.EgressProxy.Url is { Length: > 0 } url) Proxy(container, url, input.Target.Network.EgressProxy.NoProxy);
         return null;
     }
 

@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-30-4b84d
+
+decisions:
+  - category: Implementation
+    chose: "PocServiceUrl is a static class in Contracts/Pocs with Accepts and a Rule sentence fragment, called by the two config classes, the Argo CD factory and the certificate fetch"
+    over: "An injected service; four copies of the check"
+    reason: "decider: agent — the config classes' Problems() run without DI (like SealingCertificate.Problem beside it), and one rule must not drift between four callers; Rule keeps the refusal wording identical."
+  - category: Implementation
+    chose: "Only the host suffix decides (.svc or .svc.cluster.local, case-insensitive); a short form like name.namespace is refused"
+    over: "Accepting any host without a dot-separated public domain"
+    reason: "decider: agent — the spec names the two suffixes; a suffix is checkable, a guess at 'internal' is not, and the refusal names the .svc form to write."

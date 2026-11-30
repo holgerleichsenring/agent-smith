@@ -145,17 +145,18 @@ PoCs are small apps people upload to have them hosted. The feature is off until 
   - GitLab: the token needs `api`, the token's role must be allowed to set pipeline variables (a project restricting them answers 400/403), and the push variables `POC_REGISTRY_USER` and `POC_REGISTRY_PASSWORD` are protected and scoped to the environment `poc-push`, which only the push job declares. Build and push use a `docker:dind` service, so the runner needs `privileged = true` (gitlab.com's hosted runners have it). Self-managed GitLab limits artifacts to 100 MB by default; a larger image tar fails the build job with GitLab's words.
   - The pipeline runs uploaded Dockerfiles: run it on the host's ephemeral hosted agents. A self-hosted pool is your risk.
 - Old images: codeably deletes nothing in the registry. Schedule a purge there yourself. On ACR that is an ACR Task running `acr purge --filter '<repository>/.*:.*' --ago <N>d` (add `--untagged` to drop untagged manifests too), see Microsoft's [acr purge](https://learn.microsoft.com/azure/container-registry/container-registry-auto-purge) page. ACR's [retention policy](https://learn.microsoft.com/azure/container-registry/container-registry-retention-policy) deletes untagged manifests only, and every PoC image is tagged `<poc>:<sha>`, so it would delete nothing. Make `<N>` longer than the longest PoC lifetime including extensions: a shorter purge removes a running PoC's image, so the next pod restart fails to pull, or the image a rollback needs. Try it with `--dry-run` first.
-- Secrets (each target): how a PoC's secret variables and its pull secret reach the cluster. The provider is Sealed Secrets (Bitnami), the one so far. Paste the controller's public certificate, which `kubeseal --fetch-cert` prints (it is public, so it is a plain field), or name an https URL where the controller serves it (for example its `/v1/cert.pem` behind an ingress) and press Fetch; the form then shows the certificate's SHA-256 fingerprint, when it expires and how old it is. codeably seals every value in process to that certificate, in strict scope for the PoC's namespace `poc-<name>`, the way `kubeseal` does, so plaintext never lands in git and only the controller in that cluster can open it. A PoC with a secret variable, or a target with pull mode "deliver a pull secret", needs the certificate before it deploys; the deploy run refuses without it, naming the field. When the controller's key is renewed, paste the new certificate: each PoC is sealed again at its next deploy.
+- Secrets (each target): how a PoC's secret variables and its pull secret reach the cluster. The provider is Sealed Secrets (Bitnami), the one so far. Paste the controller's public certificate, which `kubeseal --fetch-cert` prints (it is public, so it is a plain field), or name an https URL where the controller serves it (for example its `/v1/cert.pem` behind an ingress), or an http URL to its cluster service such as `http://sealed-secrets.sealed-secrets.svc:8080/v1/cert.pem` (plain http only for a `*.svc` or `*.svc.cluster.local` host, traffic that stays on the cluster network), and press Fetch; the form then shows the certificate's SHA-256 fingerprint, when it expires and how old it is. codeably seals every value in process to that certificate, in strict scope for the PoC's namespace `poc-<name>`, the way `kubeseal` does, so plaintext never lands in git and only the controller in that cluster can open it. A PoC with a secret variable, or a target with pull mode "deliver a pull secret", needs the certificate before it deploys; the deploy run refuses without it, naming the field. When the controller's key is renewed, paste the new certificate: each PoC is sealed again at its next deploy.
 - Pull secret: with pull mode "deliver a pull secret", each deploy seals the pull-only token as a `kubernetes.io/dockerconfigjson` secret `poc-pull` (entry `.dockerconfigjson`, for the login server and pull user) into the PoC's namespace; the pod names it under `imagePullSecrets`. Whether anything changed is told by a fingerprint keyed from the secret store's master key, so this mode needs a master key (`AGENTSMITH_SECRET_MASTER_KEY`): without one, a target in this mode is a blocking finding and every deploy of it is refused. Use "cluster can already pull" where the cluster has its own access.
 - PoC variables: entered on the import page (and later on the PoC). A secret variable is stored encrypted in the secret store under the PoC's own scope (never in the catalog, never shown again, not even to its owner), must be at least 6 characters so it can be masked, and is masked in every run of the PoC's `poc-<person>` project — no other project's run sees it. A plain variable has no minimum, is shown back, and is committed in plain text as the ConfigMap `poc-config`, so never put a secret there. Names are environment-variable names (`^[A-Z_][A-Z0-9_]*$`, at most 200 characters); both kinds reach the container as environment variables, and a change applies at the PoC's next deploy, restarting the pod. A PoC holds at most 64 variables of at most 4 KB each (both fields), because a Kubernetes Secret or ConfigMap holds at most 1 MiB. A secret variable needs a master key; writing one without it is refused.
 - Source repo: a passed upload is one commit into `<root>/<project>/<poc>/` on the source repo's default branch. The repo's token needs push to that branch; a protected default branch refuses the commit, and the run names the host's reason.
-- Ingress (each target): the ingress class your controller answers to (required while PoCs are on) and, optionally, a cert-manager ClusterIssuer; with an issuer every PoC's Ingress gets a TLS certificate in the secret `app-tls`.
-- Auth (each target): every PoC is behind auth. The ingress annotations are set on every PoC's Ingress as written, and at least one is required while PoCs are on. They tell your ingress controller to ask your auth proxy before it forwards a request (forward auth in annotation mode). See [The app template](#the-app-template) for an example.
-- Network (each target): what each PoC's NetworkPolicy lets through. Requests come only from the ingress controller's namespace (required while on). Traffic goes out only to the cluster DNS (`kube-system`, pods labelled `k8s-app: kube-dns`, port 53) and to the egress proxy. The egress proxy has a URL (required, http or https), which every PoC container gets as `HTTP_PROXY` and `HTTPS_PROXY`, and a pod port (3128, the proxy pod's port, not its Service's, because a NetworkPolicy sees the pod port). Name where it runs either by namespace and pod labels or by a CIDR, exactly one of the two. `no_proxy` (`localhost,127.0.0.1,.svc,.cluster.local`) becomes `NO_PROXY`.
-- Quota and container (each target): the ResourceQuota of each PoC's namespace (cpu 1, memory 1Gi, ephemeral storage 2Gi, 4 pods) and the container's requests and limits (cpu 50m/500m, memory 128Mi/512Mi, ephemeral storage limit 256Mi), as Kubernetes quantities. The quota must hold at least twice each container limit, and at least 2 pods, because a rolling update runs the old and the new pod side by side. A quantity that doesn't parse is refused.
+- Ingress (each target, optional): the ingress class your controller answers to and a cert-manager ClusterIssuer; with an issuer an Ingress `app` gets a TLS certificate in the secret `app-tls`. Both fill an Ingress `app` of the template only; a cluster that owns routing leaves them empty.
+- Auth (each target): optional. The ingress annotations are set on every PoC's Ingress as written. Left empty, every PoC is reachable without sign-in, and each deploy's outcome says so. They tell your ingress controller to ask your auth proxy before it forwards a request (forward auth in annotation mode). See [The app template](#the-app-template) for an example.
+- Network (each target, optional): what the default template's NetworkPolicy lets through. Requests come only from the ingress controller's namespace. Traffic goes out only to the cluster DNS (`kube-system`, pods labelled `k8s-app: kube-dns`, port 53) and to the egress proxy. The egress proxy has a URL (http or https); when it is set, the container `app` of a Deployment `app` gets it as `HTTP_PROXY` and `HTTPS_PROXY`, and with no URL no proxy variable is set. Its pod port is 3128 (the proxy pod's port, not its Service's, because a NetworkPolicy sees the pod port). Name where it runs either by namespace and pod labels or by a CIDR, not both. `no_proxy` (`localhost,127.0.0.1,.svc,.cluster.local`) becomes `NO_PROXY`. A cluster that owns its network leaves the block empty.
+- Quota and container (each target): they fill the default template only. The ResourceQuota of each PoC's namespace (cpu 1, memory 1Gi, ephemeral storage 2Gi, 4 pods) and the container's requests and limits (cpu 50m/500m, memory 128Mi/512Mi, ephemeral storage limit 256Mi), as Kubernetes quantities. The quota must hold at least twice each container limit, and at least 2 pods, because a rolling update runs the old and the new pod side by side. A quantity that doesn't parse is refused.
 - GitOps commit: how often one commit is written again when other commits moved the branch in between (3), and the most files a deploy folder or the app template may hold (500); a folder with more is refused rather than cleaned up in one huge commit.
-- Argo CD (each target, required while PoCs are on): the Argo CD that deploys the target's PoC folders. See [PoC targets on Argo CD](#poc-targets-on-argo-cd) for what it needs.
-  - URL: the Argo CD server, https only, because the role token is sent to it.
+- Argo CD (each target, optional): the Argo CD that deploys the target's PoC folders. Without it no rollout is followed: the run ends after the GitOps commit, saying so, and the PoC takes the state it committed. See [PoC targets on Argo CD](#poc-targets-on-argo-cd) for what it needs.
+  - Install the ApplicationSet (on): off when your own app-of-apps watches the deploy root, each folder holding its own Application (see [Without an ApplicationSet](#without-an-applicationset)). Off, the AppProject, namespace, destination server and repository URL are hidden and not required.
+  - URL: the Argo CD server, https, or http to a cluster service such as `http://argocd-server.argocd.svc` (only a `*.svc` or `*.svc.cluster.local` host; codeably runs in the same cluster), because the role token is sent to it. Any other host needs https.
   - Role token: the secret holding the JWT of a role on the AppProject. The dashboard never shows it; Test connection reads its expiry on the server.
   - AppProject, namespace (`argocd`) and destination server (`https://kubernetes.default.svc`): the project the ApplicationSet and every PoC Application belong to, the namespace Argo CD keeps them in, and the cluster the PoC namespaces are created on.
   - Repository URL: the source repo as Argo CD's repository credential names it.
@@ -176,11 +177,13 @@ A PoC's detail page starts its lifecycle acts, each a run in the PoC's `poc-` pr
 
 ### The app template
 
-Each PoC is deployed from one app template in the source repo. The target's Install writes the default files once, into `<template_path>/app/`: `namespace.yaml`, `resourcequota.yaml`, `deployment.yaml`, `service.yaml`, `ingress.yaml` and `networkpolicy.yaml`. A file the branch already holds is never overwritten, so from then on they are yours to edit. The Install fills the target's quota, container resources and network keys into these files; after that, a change to those keys reaches an installed target only when you edit the template (or delete a file and install again).
+Each PoC is deployed from one app template in the source repo. The target's Install writes the default files once, into `<template_path>/app/`: `namespace.yaml`, `resourcequota.yaml`, `deployment.yaml`, `service.yaml`, `ingress.yaml` and `networkpolicy.yaml`. It writes them only while that folder is empty, so from then on they are yours to edit, or to replace by any YAML your cluster deploys: one Argo CD Application over your platform chart is enough (see [Without an ApplicationSet](#without-an-applicationset)). The Install fills the target's quota, container resources and network keys into the default files; after that, a change to those keys reaches an installed target only when you edit the template (or empty the folder and install again).
 
-Every GitOps commit of a PoC reads the template at the branch head, renders it into `<deploy_root>/<poc>/` and commits the result straight onto the source repo's default branch, with no pull request. Only `*.yaml` and `*.yml` files are rendered; anything else is skipped and the step says so. A file may hold several documents, each one resource. A template edit reaches each PoC at its next GitOps commit; codeably does not re-render every PoC when the template changes. Argo CD applies the folder through the target's ApplicationSet, see [PoC targets on Argo CD](#poc-targets-on-argo-cd).
+Every GitOps commit of a PoC reads the template at the branch head, fills it into `<deploy_root>/<poc>/` and commits the result straight onto the source repo's default branch, with no pull request. Only `*.yaml` and `*.yml` files are filled; anything else is skipped and the step says so. A file may hold several documents, each one resource; each file must still read as YAML once filled. A template edit reaches each PoC at its next GitOps commit; codeably does not re-render every PoC when the template changes.
 
-Placeholders are plain string substitution:
+The template is filled, not checked. Hardening, the namespace a resource lands in, a NetworkPolicy and a ResourceQuota are the template's and the cluster's business (for example a namespace label `pod-security.kubernetes.io/enforce`); codeably refuses nothing for them.
+
+Placeholders are plain text substitution, made before the file is read:
 
 | Placeholder | Becomes |
 |---|---|
@@ -188,30 +191,28 @@ Placeholders are plain string substitution:
 | `{namespace}` | `poc-<name>` |
 | `{host}` | the target's `domain_pattern` with the name for `{app}` |
 | `{port}` | the port of the revision being deployed (a rollback renders that revision's port) |
+| `{image}` | the image by digest, `<login server>/<repository>/<name>:<commit>@sha256:…` |
+| `{replicas}` | the desired replica count: 1, or 0 for a stopped PoC |
+| `{variables_checksum}` | a checksum of the PoC's variables; put it into a pod annotation so a variable change restarts the pods |
 
-The default template double-quotes every placeholder (`"{app}"`), so a PoC named `123` stays a string. Keep that when you edit it.
+The default template double-quotes the string placeholders (`"{app}"`), so a PoC named `123` stays a string. Leave `{replicas}` and `{port}` unquoted where the field takes an integer.
 
-codeably sets some fields itself, whatever the template says. On the Deployment named `app`:
+codeably sets some fields itself, whatever the template says, when the template holds the resource. On a Deployment named `app`:
 
 - `replicas`, as an integer.
 - pod labels `app.kubernetes.io/name: app` and `agent-smith.io/poc: <name>` (the Service selector and the NetworkPolicy's pod selector match them).
 - the Deployment's annotation `argocd.argoproj.io/sync-wave: "1"`. Everything else, the sealed secrets included, stays in wave 0, so they are applied and healthy before the pod starts.
-- container `app`: the image by digest; a readiness probe, `httpGet` on the PoC's readiness path or `tcpSocket` on the port when it has none; `envFrom` the ConfigMap `poc-config`, plus the Secret `poc-secrets` only when the PoC has a secret variable; `HTTP_PROXY`, `HTTPS_PROXY`, `http_proxy` and `https_proxy` from `network.egress_proxy.url`, and `NO_PROXY` and `no_proxy` from its `no_proxy`.
+- container `app`: the image by digest; a readiness probe, `httpGet` on the PoC's readiness path or `tcpSocket` on the port when it has none; `envFrom` the ConfigMap `poc-config`, plus the Secret `poc-secrets` only when the PoC has a secret variable; and, when `network.egress_proxy.url` is set, `HTTP_PROXY`, `HTTPS_PROXY`, `http_proxy` and `https_proxy` from it, and `NO_PROXY` and `no_proxy` from its `no_proxy`.
 - `imagePullSecrets: [poc-pull]` when the pull mode is "deliver a pull secret".
 - the pod annotation `agent-smith.io/variables-checksum`, so a variable change restarts the pod.
 
-On the Ingress named `app`: `ingressClassName`, the host, the TLS secret `app-tls` with the annotation `cert-manager.io/cluster-issuer` when `ingress.tls_issuer` is set, and every entry of `auth.ingress_annotations`.
+On an Ingress named `app`: `ingressClassName` when `ingress.class` is set, the host, the TLS secret `app-tls` with the annotation `cert-manager.io/cluster-issuer` when `ingress.tls_issuer` is set, and every entry of `auth.ingress_annotations`. A template without them is filled as it is.
 
-codeably also writes `configmap.yaml`: the ConfigMap `poc-config` with one entry per plain variable. The sealed `poc-secrets.sealed.yaml` and `poc-pull.sealed.yaml` come from the seal step; when nothing is left to seal they are removed from the folder.
+codeably also writes `configmap.yaml`: the ConfigMap `poc-config` in `poc-<name>` with one entry per plain variable. The sealed `poc-secrets.sealed.yaml` and `poc-pull.sealed.yaml` come from the seal step; when nothing is left to seal they are removed from the folder. A chart can take them with `envFrom` on `poc-config` and `poc-secrets`.
+
+When neither a Deployment `app` nor `{variables_checksum}` carries the checksum, a variable change does not restart the pods, and each deploy's outcome says so.
 
 Quoting: every string value codeably writes (labels, annotations, ConfigMap data, env values) is double-quoted whenever it would otherwise read as a number, a boolean or null. A variable `DEBUG=true` or `PORT=8080` reaches the pod as a string.
-
-A render must pass this policy, or the deploy is refused naming the file and the field. You can edit the template; the hardening is not optional.
-
-- Every container and initContainer: `runAsNonRoot: true`, `runAsUser: 10001`, `readOnlyRootFilesystem: true`, `allowPrivilegeEscalation: false`, `capabilities.drop: [ALL]`, and cpu and memory limits.
-- The pod spec: `automountServiceAccountToken: false` and an `emptyDir` mounted at `/tmp`; no `hostNetwork`, `hostPID` or `hostIPC`, and no `hostPath` volume.
-- Every resource sits in the PoC's namespace.
-- A NetworkPolicy and a ResourceQuota are present.
 
 Auth works through the ingress controller (forward auth in annotation mode): the controller calls your auth proxy before it forwards each request, so the proxy needs no route to the PoC pod. With ingress-nginx and an oauth2-proxy, for example:
 
@@ -229,7 +230,7 @@ The default NetworkPolicy `app` selects the PoC's pod by its labels (not `{}`, s
 - in: from the namespace `network.ingress_controller_namespace` on `{port}`.
 - out: to the namespace `network.dns_namespace` with the pods `network.dns_pod_labels` on 53, UDP and TCP; and to the egress proxy on `network.egress_proxy.port`, either `network.egress_proxy.namespace` with `pod_labels`, or `network.egress_proxy.cidr`.
 
-Namespaces are matched by their `kubernetes.io/metadata.name` label. What the cluster needs: Kubernetes 1.22 or later, an ingress controller of the class the target names, the auth proxy it calls, and the Sealed Secrets controller.
+Namespaces are matched by their `kubernetes.io/metadata.name` label. What the cluster needs: Kubernetes 1.22 or later, an ingress controller of the class the target names, the auth proxy it calls when the target sets auth annotations, and the Sealed Secrets controller.
 
 ### PoC targets on Argo CD
 
@@ -297,6 +298,58 @@ The target's Install upserts the ApplicationSet (`argo.application_set`, by defa
 - automated sync with prune and selfHeal, and the resources finalizer, so deleting a PoC's folder removes its namespace.
 
 Two targets on one Argo CD with the same `argo.namespace` or `destination_server` are a blocking load finding, because their ApplicationSets would manage the same Applications.
+
+The follow reads the Application `poc-<name>` and the Deployments it lists (its `status.resources`), and settles on the one whose pod template runs the built image in any container, at the desired replicas, Synced and Healthy. The checksum is compared only when the render placed it.
+
+#### Without an ApplicationSet
+
+When your cluster runs app-of-apps (one Argo CD Application watching a folder of Application files), point it at `<deploy_root>/`, recursing into the PoC folders, and turn off Install the ApplicationSet (`argo.install_application_set: false`). Install then writes the build pipeline and the app template only. Argo CD needs `url` and `token_secret`; the role's token must be able to get the Applications. Leave `project` empty unless the token is scoped to one; with a project, a delete's follow sees the Application gone (404) instead of a refusal.
+
+Replace the default files under `<template_path>/app/` by one Application named `poc-{app}` over your chart, for example:
+
+```yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: poc-{app}
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://git.example.internal/platform/charts.git
+    path: platform-chart
+    targetRevision: main
+    helm:
+      valuesObject:
+        app:
+          name: "{app}"
+        deployments:
+          - name: web
+            image: {image}
+            replicas: {replicas}
+            configMap: poc-config
+            podAnnotations:
+              agent-smith.io/variables-checksum: "{variables_checksum}"
+            service:
+              ports: [{port}]
+        route:
+          enabled: true
+          hostname: {host}
+          parentRefs:
+            - name: shared-gateway
+              namespace: gateway
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: "{namespace}"
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]
+    managedNamespaceMetadata:
+      labels:
+        pod-security.kubernetes.io/enforce: baseline
+```
+
+The value names are your chart's; codeably only fills the placeholders. Routing, TLS, hardening and network stay with the chart and the cluster, so the target's ingress, network and egress proxy fields stay empty. `poc-config` and the sealed files land in the same folder; the app-of-apps applies them beside the Application, so the namespace must exist before them (here `CreateNamespace` creates it on the Application's first sync, and a retry settles the rest).
 
 ## Skills
 
