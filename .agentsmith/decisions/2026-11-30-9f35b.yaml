@@ -29,3 +29,14 @@ decisions:
     chose: "References for the sources view are read from the raw project document"
     over: "The resolved project"
     reason: "decider: claude, from the review — the load overwrites a registry token's ${NAME} with its value, so the resolved project no longer says which name it referenced."
+  - category: Security
+    chose: "A stored value reaches a command only once declared (sandbox.secrets.env.X: '${X}'), with one exception: a name a run's or the series master's secret question asked for (2026-11-30-9f35d) is delivered to the runs of that ticket or series without a declaration"
+    over: "Declaration always; or every project value to every command"
+    reason: >
+      decider: operator, 2026-11-30 (answer 4) — the run explicitly requested the value, so the answer delivers it. The
+      exception uses the same delivery as a declared value: StoredSecretEnvSandbox stamps the step's Env, with the asked
+      name as the variable name. No second delivery path.
+  - category: Architecture
+    chose: "Values are delivered in each step's environment, through Redis, as git tokens are"
+    over: "A Kubernetes Secret per pod or a file mount"
+    reason: "decider: operator, 2026-11-30 (answer 5) — confirmed as specced."

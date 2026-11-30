@@ -20,6 +20,12 @@ public sealed class AgentSmithConfig
     public IReadOnlyDictionary<string, string> Secrets { get; init; } = new Dictionary<string, string>();
     /// <summary>2026-11-18-78efb: secrets with no environment value whose stored value cannot be opened, with why.</summary>
     public IReadOnlyDictionary<string, string> UnreadableSecrets { get; init; } = new Dictionary<string, string>();
+    /// <summary>2026-11-30-9f35a: each project's own stored values, project -> NAME -> value; never in Secrets.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> ProjectSecrets { get; init; } =
+        new Dictionary<string, IReadOnlyDictionary<string, string>>();
+    /// <summary>2026-11-30-9f35a: project -> NAME -> why its stored value cannot be opened, naming no value.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> ProjectUnreadableSecrets { get; init; } =
+        new Dictionary<string, IReadOnlyDictionary<string, string>>();
 
     public QueueConfig Queue { get; init; } = new();
     public SkillsConfig Skills { get; init; } = new();

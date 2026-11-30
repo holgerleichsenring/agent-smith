@@ -46,6 +46,7 @@ public sealed class McpCoverageTests
         ["DELETE /api/spec-dialog/references/{setId}/files"] = Upload,
         ["DELETE /api/runs"] = Deletion,
         ["DELETE /api/runs/{runId}"] = Deletion,
+        ["PUT /api/projects/{name}/secrets"] = "a secret value is typed in the dashboard only; no MCP tool carries one", // 9f35a
     };
 
     [Fact]

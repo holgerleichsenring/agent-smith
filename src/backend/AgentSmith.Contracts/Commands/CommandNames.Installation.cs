@@ -12,6 +12,9 @@ public static partial class CommandNames
     /// <summary>2026-11-17-f3a8d: seals, deletes or re-wraps an installation secret value in the secret store.</summary>
     public const string WriteSecret = "WriteSecretCommand";
 
+    /// <summary>2026-11-30-9f35a: writes a project's own secret values under its scope, for the person the route let write them.</summary>
+    public const string WriteProjectSecrets = "WriteProjectSecretsCommand";
+
     /// <summary>2026-11-29-c7c2f: applies one confirmed admin repair — a queue entry, a series or a transcript.</summary>
     public const string ApplyRepair = "ApplyRepairCommand";
 }

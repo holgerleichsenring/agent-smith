@@ -21,6 +21,12 @@ public static partial class PipelinePresets
 
     public static readonly IReadOnlyList<string> Secret = [CommandNames.WriteSecret];
 
+    /// <summary>2026-11-30-9f35a: the run that writes a project's own secret values, in that project, started only through
+    /// IActRun by the project secrets route — never queued, because a value is in its seed.</summary>
+    public const string ProjectSecretsName = "project-secrets";
+
+    public static readonly IReadOnlyList<string> ProjectSecrets = [CommandNames.WriteProjectSecrets];
+
     /// <summary>2026-11-29-c7c2f: preset name of a repair run — one confirmed admin repair, the audit entry of who did what and why.</summary>
     public const string RepairName = "repair";
 

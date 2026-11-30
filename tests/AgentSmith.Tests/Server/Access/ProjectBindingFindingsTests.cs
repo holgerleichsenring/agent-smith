@@ -18,10 +18,10 @@ public sealed class ProjectBindingFindingsTests
     public void ProjectBindingFindings_RolesCarryingNoScopablePermission_GrantNothing()
     {
         var mapping = With(Binding("auditor"));
-        mapping.Roles["auditor"] = ["config.read", "secrets.read"];
+        mapping.Roles["auditor"] = ["config.read", "catalog.read"];
 
         _findings.Of(ResolvedRoleMapping.From(mapping, "sub"), ["billing"]).Should().Equal(
-            "The project binding for 'billing' grants nothing: none of its roles carries a run, init or dialog permission.");
+            "The project binding for 'billing' grants nothing: none of its roles carries a run, init, dialog or secrets permission.");
     }
 
     [Fact]

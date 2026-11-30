@@ -9,6 +9,16 @@ description: What each release from 0.236.0 on changes for the person who upgrad
 
 How you upgrade depends on where the server runs: see Updating on [Docker Compose](docker-compose.md#updating) and [Kubernetes](kubernetes.md#updating). Migrations are applied by `database migrate`: the migrate service in Docker Compose, or the init-container on Kubernetes. The server never migrates its own database on startup. Releases before 0.236.0 are not covered here; their notes, where there are any, are in the Updating sections linked above and in the [changelog](https://github.com/holgerleichsenring/agent-smith/blob/main/CHANGELOG.md).
 
+## Unreleased
+
+**Migrations.** One, applied by `database migrate` like any other:
+
+| Migration | What it adds |
+|---|---|
+| `AddProjectSecrets` | `StoredSecrets.ProjectEntityId`, a foreign key to the project's config row, so a project's own secret values are deleted with the project. Existing rows keep it empty and read as before. |
+
+**Permissions.** `secrets.read` and `secrets.write` now apply inside a project. A project binding whose role carries them can read and write that project's own secrets (`GET` and `PUT /api/projects/{name}/secrets`) without any global grant. The built-in `admin` role carries both, so an existing binding with the `admin` role gains them in its project when you upgrade. The same goes for a custom role you gave them to. The installation's secret routes (`/api/config/secrets`, `/api/config/secret-values` and the config export, import and changes) still need the global permission. See [Access control](../reference/security/access-control.md#project-bindings).
+
 ## 0.236.1
 
 - **Migrations:** none.

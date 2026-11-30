@@ -22,3 +22,11 @@ decisions:
     chose: "A non-series secret question is a Decide hold in its project"
     over: "The environment answerer's admin hold"
     reason: "decider: claude, from the review — the people who may store a project value are the project's, not only the installation admin."
+  - category: Security
+    chose: "A name asked by a secret question is delivered, once set, to the runs of the ticket or series that asked, without a sandbox.secrets declaration"
+    over: "Requiring the declaration for asked values too"
+    reason: >
+      decider: operator, 2026-11-30 (answer 4's exception) — the run explicitly requested the value. Narrow: only the
+      asked name, only in the project's scope, only to runs of the asking ticket (its checkpointed question) or the
+      asking series (its record lists the names its master asked for). The delivery is 9f35b's StoredSecretEnvSandbox
+      stamping the step's Env, with the name as the variable — the same path as a declared value.

@@ -21,6 +21,10 @@ public sealed class CurrentSecretValues(CurrentConfigSnapshot snapshot) : ISecre
 
     public IReadOnlyList<string> All() => Current().All();
 
+    public IReadOnlyList<string> ProjectValues(string project) => Current().ProjectValues(project); // 2026-11-30-9f35a
+
+    public IReadOnlyList<string> AllProjectValues() => Current().AllProjectValues();
+
     private LoadedSecretValues Current()
     {
         var config = snapshot.Value;

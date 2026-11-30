@@ -39,6 +39,7 @@ public sealed class ConfigSecretResolver(ConfigSecretReferences references, ISto
         }
         raw.Secrets = resolved;
         raw.UnreadableSecrets = unreadable;
+        (raw.ProjectSecrets, raw.ProjectUnreadableSecrets) = (load.ProjectValues, load.ProjectUnreadable); // 2026-11-30-9f35a
     }
 
     // p0191: registry tokens reference secrets via ${name}; substitute them after

@@ -45,3 +45,31 @@ decisions:
     chose: "The operator MCP reads names, setters and times through read_project; no tool writes a value"
     over: "A write tool, or no binding at all"
     reason: "decider: operator (no secret value on MCP; names and sources at most), claude (bind the GET, name a reason for the PUT)."
+  - category: Architecture
+    chose: "The project scope is keyed by the project's config row id (ConfigEntities.Id), not its name"
+    over: "Keying by project name"
+    reason: "decider: operator, 2026-11-30 (answer 1 of the series' open questions) — confirmed as specced."
+  - category: Security
+    chose: "From the upgrade on, a project binding whose role includes secrets.read or secrets.write grants it in that project"
+    over: "A separate opt-in before existing bindings carry it"
+    reason: "decider: operator, 2026-11-30 (answer 2) — the admin role and any custom role bundling secrets.* now reach the project's secrets through a binding; the Upgrading page says so."
+  - category: Implementation
+    chose: "GET answers {secrets: [{name, setBy, setAt}]} and PUT {runId, line}, in the server's camelCase"
+    over: "The spec's [{name, set_by, set_at}] list and {run_id, line}"
+    reason: "decider: agent, under operator's go-ahead 2026-11-30 — every dashboard route answers camelCase, and 9f35b adds a references array beside the names, which a bare list could not carry."
+  - category: Implementation
+    chose: "IProjectConfigRows (Contracts) resolves a project's config row id; the route resolves the configured spelling first"
+    over: "Reusing IProjectMemoryRepository.ResolveProjectAsync"
+    reason: "decider: agent, under operator's go-ahead 2026-11-30 — the memory repository's name would mislead at a secrets call site; the row is keyed by the configured spelling while the route compares case-insensitively, so ALPHA finds alpha's row on every provider."
+  - category: Security
+    chose: "A project row opens only when its Scope text and its ProjectEntityId name the same project"
+    over: "Trusting the foreign key alone at load"
+    reason: "decider: agent, from the review — the envelope binds the Scope text, the load joins on the key; a row whose two disagree (tampering, a hand fix) is unreadable rather than filed under the key's project."
+  - category: Security
+    chose: "Flows outside a run frame, and the installation's own runs (@agent-smith), mask every project's values, as specced"
+    over: "Masking no project value there"
+    reason: >
+      decider: agent, under operator's go-ahead 2026-11-30, following the spec. Accepted trade-off named by the review: a
+      holder of secrets.write in one project can store a common word of six or more characters and see it masked in admin
+      reads and the admin assistant's model calls. Admin flows read every project, so leaving project values unmasked
+      there is the larger risk; raised with the operator in the series PR.

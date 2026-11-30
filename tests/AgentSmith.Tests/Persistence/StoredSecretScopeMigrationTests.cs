@@ -39,8 +39,9 @@ public sealed class StoredSecretScopeMigrationTests : IDisposable
 
         await migrator.MigrateAsync(Migration);
 
+        await migrator.MigrateAsync(); // 2026-11-30-9f35a: read through today's model, which has ProjectEntityId
         var row = await db.Set<StoredSecret>().AsNoTracking().SingleAsync();
-        (row.Scope, row.Name, row.KeyId, row.SetBy).Should().Be(("installation", "github_token", "k1", "ada"));
+        (row.Scope, row.Name, row.KeyId, row.SetBy, row.ProjectEntityId).Should().Be(("installation", "github_token", "k1", "ada", (long?)null));
         row.Ciphertext.Should().Equal(1, 2);
     }
 

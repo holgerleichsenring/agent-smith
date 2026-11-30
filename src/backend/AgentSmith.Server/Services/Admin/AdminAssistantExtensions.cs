@@ -27,6 +27,9 @@ public static class AdminAssistantExtensions
         services.AddScoped<DialogDeciderGrants>(); // 2026-11-18-78efa: set by the dashboard dispatch of the decider's message
         // 2026-11-17-f3a8d: the secret values, written by a secret run and read without their values.
         services.AddScoped<Secrets.ISecretWriteRun, Secrets.SecretWriteRun>().AddScoped<Secrets.SecretValuesReader>();
+        // 2026-11-30-9f35a: a project's own values, written by a project-secrets run and read without their values.
+        services.AddScoped<ProjectSecrets.ProjectSecretLauncher>().AddScoped<ProjectSecrets.ProjectSecretReader>().AddScoped<ProjectSecrets.ProjectSpelling>()
+            .AddSingleton<ProjectSecrets.ProjectSecretEntries>();
         services.AddAdminRepairs(); // 2026-11-29-c7c2f: the repair run, its preview and the contracts it reaches
         return services.AddAdminPipelines();
     }

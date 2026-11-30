@@ -18,6 +18,12 @@ public static partial class ContextKeys
     /// <summary>2026-11-17-f3a8d: a secret run's report slot.</summary>
     public const string SecretWriteReport = "SecretWriteReport";
 
+    /// <summary>2026-11-30-9f35a: a project-secrets run's seed (ProjectSecretWrite) — in memory only, never checkpointed.</summary>
+    public const string ProjectSecretWrite = "ProjectSecretWrite";
+
+    /// <summary>2026-11-30-9f35a: a project-secrets run's report slot.</summary>
+    public const string ProjectSecretReport = "ProjectSecretReport";
+
     /// <summary>2026-11-29-c7c2f: a repair run's request — kind, target, reason, person and the confirmed digest.</summary>
     public const string RepairRequest = "RepairRequest";
 

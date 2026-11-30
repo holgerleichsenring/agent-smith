@@ -10,3 +10,10 @@ decisions:
     chose: "References first, each with its source and shadowing, then unused stored names"
     over: "Stored names only"
     reason: "decider: operator — the UI shows per reference where the value comes from (project, installation, missing)."
+  - category: Scope
+    chose: "The secrets tab lives only in the config studio's Edit Project dialog for now (needs global config.read)"
+    over: "A project page reachable through a project binding alone"
+    reason: >
+      decider: operator, 2026-11-30 (answer 3). A person holding secrets.write only through a binding uses the routes and
+      the question card; a project page outside the config studio that shows the tab to binding holders is a later spec,
+      named here in prose.

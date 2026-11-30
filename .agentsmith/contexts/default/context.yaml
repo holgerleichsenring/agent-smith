@@ -92,7 +92,6 @@ integrations:
 state:
   active: {}
   planned:
-    2026-11-30-9f35a: "PROJECT SECRET SCOPE (SecretScope project:<id>, StoredSecrets FK cascade, project-secrets run, /api/projects/{name}/secrets). A project holds its own encrypted values, set by holders of secrets.write in it. requires 933dg. -> .agentsmith/specs/planned/2026-11-30-9f35a-secrets-project-scope.yaml"
     2026-11-30-9f35b: "PROJECT SECRET RESOLUTION (registry tokens, machine auth, sandbox ${NAME} via Step.Env). Project value first, then installation; the route names each reference's source. requires 9f35a. -> .agentsmith/specs/planned/2026-11-30-9f35b-secrets-project-resolution.yaml"
     2026-11-30-9f35c: "PROJECT SECRETS TAB (dashboard ProjectForm). Ninth tab: names, sources, set/replace/delete, write-only. requires 9f35b. -> .agentsmith/specs/planned/2026-11-30-9f35c-secrets-project-tab.yaml"
     2026-11-30-9f35d: "SECRET AS A QUESTION ANSWER (ask_human secret_name, SecretAnswer, question card). Stored as a project secret; the asker hears only that it is set. requires 9f35b. -> .agentsmith/specs/planned/2026-11-30-9f35d-secrets-question-answer.yaml"

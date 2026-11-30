@@ -12,11 +12,12 @@
 /api/mcp	find	deployment	GET	/api/deployments	days>query:days
 /api/mcp	find	delivery	GET	/api/delivery	period>query:period period_offset>query:offset project>query:project
 /api/mcp	find	tracker_ticket	GET	/api/spec-dialog/tickets/search	query>query:q
-/api/mcp	read_project	f333d2c2be763eb3fc0168b2c54dbbe2bbc9593356b7034ad3b202c5d78f58b4
+/api/mcp	read_project	b9a4f6db543a9ff02fca2e6efd95069c2058303263ae903f63e899f7904227fa
 /api/mcp	read_project	init	GET	/api/projects/{name}/init	project>path:name
 /api/mcp	read_project	bootstrap	GET	/api/projects/{name}/bootstrap	project>path:name
 /api/mcp	read_project	memories	GET	/api/projects/{name}/memories	project>path:name paged:offset
 /api/mcp	read_project	deployments	GET	/api/projects/{project}/deployments	project>path:project paged:offset
+/api/mcp	read_project	secrets	GET	/api/projects/{name}/secrets	project>path:name
 /api/mcp	read_series	bfc137cdd6dd5a1fe97a09170a7649efa6322805d33a37838998a0d6c0d39f14
 /api/mcp	read_series	overview	GET	/api/series-runs/{id}	series_id>path:id
 /api/mcp	read_series	changes	GET	/api/series-runs/{id}/changes	series_id>path:id
