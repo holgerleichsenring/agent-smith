@@ -32,6 +32,7 @@ public sealed class PipelinePresetsConsistencyTests
         if (PipelinePresets.RunsOnInstallation(presetName)) return;
         // 2026-11-23-933dg: a PoC variable write reads no skill either; the server starts it in memory.
         if (presetName == PipelinePresets.PocVariablesName || presetName == PipelinePresets.PocExtendName) return; // c81ee: no catalog either
+        if (presetName == PipelinePresets.ProjectSecretsName) return; // 2026-11-30-9f35a: a project secret write, likewise
         preset[0].Should().Be(CommandNames.LoadCatalog,
             $"preset '{presetName}' must bind the skill catalog as its first visible step (p0205)");
     }

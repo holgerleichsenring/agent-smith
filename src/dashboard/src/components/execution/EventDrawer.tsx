@@ -126,7 +126,7 @@ export function EventDrawer({ events, defaultCap = 8 }: EventDrawerProps) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("execution.filterPlaceholder")}
-            className="w-40 rounded-full border border-stone-200 px-3 py-1 dsh-mono text-stone-700 outline-none focus:border-emerald-500"
+            className="w-40 rounded-full border border-stone-200 px-3 py-1 dsh-mono text-stone-700 outline-none focus:border-primary"
           />
         </span>
       </div>
@@ -162,7 +162,7 @@ export function EventDrawer({ events, defaultCap = 8 }: EventDrawerProps) {
           type="button"
           data-testid="event-drawer-show-all"
           onClick={() => setShowAll((s) => !s)}
-          className="mt-1 inline-flex items-center gap-1.5 py-1 dsh-mono font-medium text-emerald-700 hover:underline"
+          className="mt-1 inline-flex items-center gap-1.5 py-1 dsh-mono font-medium text-link"
         >
           {showAll ? t("execution.showFewer") : t("execution.showAll", { count: filtered.length })}
         </button>

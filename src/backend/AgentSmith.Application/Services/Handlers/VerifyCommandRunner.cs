@@ -14,7 +14,7 @@ namespace AgentSmith.Application.Services.Handlers;
 /// silently: run 354b reported two red builds whose reason was blank everywhere.
 /// </para>
 /// </summary>
-public sealed class VerifyCommandRunner(ILogger<VerifyCommandRunner> logger)
+public sealed class VerifyCommandRunner(ILogger<VerifyCommandRunner> logger, Contracts.Runs.SecretMasker? masker = null) // 9f35b
 {
     /// <summary>
     /// Build and test on a cold sandbox are the slowest deterministic steps in the run.
@@ -74,7 +74,7 @@ public sealed class VerifyCommandRunner(ILogger<VerifyCommandRunner> logger)
             // the only way to learn what broke is to reproduce the whole run.
             logger.LogError("{Key}: {Stage} '{Command}' failed (exit {Exit}) at {Cwd}:\n{Output}",
                 key, stage, rawCommand, result.ExitCode, workingDirectory,
-                Tail(output, OutputTailChars));
+                Masked(Tail(output, OutputTailChars))); // 2026-11-30-9f35b: a stored value a command prints stays out of the log
 
         return new VerifyOutcome(
             key, stage, rawCommand, result.ExitCode, Skipped: false, Output: output,
@@ -90,6 +90,8 @@ public sealed class VerifyCommandRunner(ILogger<VerifyCommandRunner> logger)
     /// last. 2026-09-20-9c74: shared as a METHOD rather than copied as one expression beside
     /// a shared constant, which would be the worse half of both options.
     /// </summary>
+    private string Masked(string text) => masker?.Apply(text) ?? text;
+
     public static string Tail(string text, int maxChars)
     {
         ArgumentNullException.ThrowIfNull(text);

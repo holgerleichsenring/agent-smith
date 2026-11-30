@@ -1,5 +1,4 @@
-using System.Text.RegularExpressions;
-using AgentSmith.Contracts.Models;
+using AgentSmith.Application.Services.Secrets;
 using AgentSmith.Contracts.Models.Configuration;
 using AgentSmith.Contracts.Pocs;
 using AgentSmith.Contracts.Runs;
@@ -10,9 +9,10 @@ namespace AgentSmith.Application.Services.Pocs.Variables;
 /// 2026-11-23-933dg: the ONE rule a PoC variable write is held to, checked by the route and the import before anything
 /// is written and again by the run: an environment-variable name of at most the stored name's width, a secret value as
 /// long as the masker masks, a value under pocs.variables.max_value_kb, and at most pocs.variables.max_names names once
-/// written. Each problem names the value, the reason and the key; none names a value.
+/// written. Each problem names the value, the reason and the key; none names a value. 2026-11-30-9f35a: the name rule
+/// is <see cref="SecretNameRule"/>, shared with project secrets.
 /// </summary>
-public sealed partial class PocVariableRules
+public sealed class PocVariableRules(SecretNameRule names)
 {
     public IReadOnlyList<string> Problems(
         IReadOnlyList<PocVariableEntry> entries, IEnumerable<string> existing, PocVariablesConfig limits)
@@ -29,9 +29,9 @@ public sealed partial class PocVariableRules
         return problems;
     }
 
-    private static IEnumerable<string> EntryProblems(PocVariableEntry entry, PocVariablesConfig limits)
+    private IEnumerable<string> EntryProblems(PocVariableEntry entry, PocVariablesConfig limits)
     {
-        if (NameProblem(entry.Name) is { } name) yield return name;
+        if (names.Problem(entry.Name, "PoC variable") is { } name) yield return name;
         if (entry.Kind is not (PocVariableKinds.Secret or PocVariableKinds.Plain or PocVariableKinds.Delete))
             yield return $"'{entry.Kind}' is no PoC variable kind (secret, plain, delete).";
         if (entry.Kind == PocVariableKinds.Secret && (entry.Secret?.Length ?? 0) < SecretMasker.MinimumMaskedLength)
@@ -44,15 +44,6 @@ public sealed partial class PocVariableRules
                 + $"allows {limits.MaxValueKb} KB, because {PocVariablesConfig.Reason}.";
     }
 
-    private static string? NameProblem(string name)
-    {
-        if (name.Length > SecretScope.NameMaxLength)
-            return $"The PoC variable name {name[..20]}… is {name.Length} characters; at most {SecretScope.NameMaxLength} fit, "
-                + "the width of the stored secret's name column (StoredSecrets.Name).";
-        return VariableName().IsMatch(name) ? null : $"'{name}' is no PoC variable name: it must match ^[A-Z_][A-Z0-9_]*$ "
-            + "(upper-case letters, digits and '_', not starting with a digit), because the container reads it as an environment variable.";
-    }
-
     private static int Resulting(IReadOnlyList<PocVariableEntry> entries, IEnumerable<string> existing)
     {
         var names = new HashSet<string>(existing, StringComparer.Ordinal);
@@ -61,7 +52,4 @@ public sealed partial class PocVariableRules
             else names.Add(entry.Name);
         return names.Count;
     }
-
-    [GeneratedRegex("^[A-Z_][A-Z0-9_]*$")]
-    private static partial Regex VariableName();
 }

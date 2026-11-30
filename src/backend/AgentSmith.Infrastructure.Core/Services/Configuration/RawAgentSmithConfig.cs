@@ -24,6 +24,13 @@ public sealed class RawAgentSmithConfig
     // 2026-11-18-78efb: filled by ConfigSecretResolver, never read from a file.
     [YamlDotNet.Serialization.YamlIgnore] [System.Text.Json.Serialization.JsonIgnore]
     public Dictionary<string, string> UnreadableSecrets { get; set; } = new();
+    // 2026-11-30-9f35a: filled by ConfigSecretResolver from the store, never read from a file.
+    [YamlDotNet.Serialization.YamlIgnore] [System.Text.Json.Serialization.JsonIgnore]
+    public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> ProjectSecrets { get; set; } =
+        new Dictionary<string, IReadOnlyDictionary<string, string>>();
+    [YamlDotNet.Serialization.YamlIgnore] [System.Text.Json.Serialization.JsonIgnore]
+    public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> ProjectUnreadableSecrets { get; set; } =
+        new Dictionary<string, IReadOnlyDictionary<string, string>>();
 
     public QueueConfig Queue { get; set; } = new();
     public SkillsConfig Skills { get; set; } = new();

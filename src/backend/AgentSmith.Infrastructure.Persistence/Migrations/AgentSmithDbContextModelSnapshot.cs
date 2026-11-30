@@ -3526,6 +3526,9 @@ namespace AgentSmith.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("BLOB");
 
+                    b.Property<long?>("ProjectEntityId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTimeOffset>("SetAt")
                         .HasColumnType("TEXT");
 
@@ -3549,6 +3552,8 @@ namespace AgentSmith.Infrastructure.Persistence.Migrations
                         .HasColumnType("BLOB");
 
                     b.HasKey("Scope", "Name");
+
+                    b.HasIndex("ProjectEntityId");
 
                     b.ToTable("StoredSecrets", (string)null);
                 });
@@ -3874,6 +3879,14 @@ namespace AgentSmith.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ProjectId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("AgentSmith.Infrastructure.Persistence.Entities.StoredSecret", b =>
+                {
+                    b.HasOne("AgentSmith.Infrastructure.Persistence.Entities.ConfigEntity", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectEntityId")
+                        .OnDelete(DeleteBehavior.Cascade);
                 });
 #pragma warning restore 612, 618
         }

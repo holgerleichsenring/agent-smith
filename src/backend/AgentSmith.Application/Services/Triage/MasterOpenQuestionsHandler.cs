@@ -50,6 +50,8 @@ public sealed class MasterOpenQuestionsHandler(
 
         if (await answerIntake.TryDeliverAsync(context.Pipeline, questions) is { } answer)
             return Reengage(context.Step, answer);
+        if (context.Pipeline.Has(ContextKeys.InlineTicket) && questions.Any(q => q.SecretName is not null)) // 2026-11-30-9f35d
+            return CommandResult.Fail("A question asking for a project secret is answered on its card in the dashboard; an inline run has none.");
         if (context.Pipeline.Has(ContextKeys.InlineTicket))
             return await inline.AskAsync(context.Pipeline, context.Step, questions, cancellationToken);
 

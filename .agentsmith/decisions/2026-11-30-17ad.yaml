@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-30-17ad
+
+decisions:
+  - category: Scope
+    chose: "A new walkthrough page beside end-to-end.md, told as one story with a made-up project, linking the detail pages"
+    over: "Rewriting end-to-end.md into the story"
+    reason: "end-to-end.md is the stage reference with screenshots; a story with a running example reads differently and would lose those stages. The two link each other."
+  - category: Architecture
+    chose: "The playbook is organised by what lands on a person (questions, approvals, conflicts, CI, merges, series state, held tickets), each with meaning, act, MCP tool and what happens without an answer"
+    over: "One row per hold case from TicketHoldCases"
+    reason: "An operator meets a situation, not a case key; several cases share one act and the series chat questions have no hold case at all."
+  - category: Implementation
+    chose: "Where the code and an existing page disagree, the new pages state the code (a plan question goes to the series master, not to a plan hold; a series of one with a ticket conversation asks there; a parked run question has no deadline)"
+    over: "Repeating the existing pages' wording"
+    reason: "question_plan is defined but no hold source returns it; SeriesLeads.Questions leads a series of one that has a conversation; dialogue.approval_timeout_seconds is stored but never read. The stale settings.md and interactive-dialogue.md lines are reported to the operator."
+  - category: Implementation
+    chose: "Upgrading lives under Host it, with a section per release from 0.236.0; a spec adds its line under '## Unreleased', which the release renames"
+    over: "The spec naming its release version"
+    reason: "release-please assigns the version after the spec commit, so a spec cannot know it."

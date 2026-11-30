@@ -27,16 +27,18 @@ describe("DialogApprovedPanel", () => {
     ],
   };
 
-  it("names whose approval it shows and says the specs are the branch's", () => {
+  // 2026-11-30-a950: the set is stored for the ticket (2026-11-28-db88a), not read off its branch.
+  it("names whose approval it shows and says the specs are stored for the ticket", () => {
     render(<DialogApprovedPanel approved={approved} />);
 
     const line = screen.getByTestId("dialog-approved-approval").textContent ?? "";
     expect(line).toContain("someone");
-    expect(line).toContain("on the ticket branch, where a run reads them");
+    expect(line).toContain("stored for the ticket, and a run reads them from there");
+    expect(line).not.toContain("ticket branch");
     expect(screen.queryByTestId("dialog-approved-branch-unread")).toBeNull();
   });
 
-  it("says when the ticket branch could not be read", () => {
+  it("says when the ticket's specs could not be read", () => {
     render(<DialogApprovedPanel approved={{ ...approved, specs: [], branchUnread: "503 from the host" }} />);
 
     expect(screen.getByTestId("dialog-approved-branch-unread").textContent).toContain("503 from the host");

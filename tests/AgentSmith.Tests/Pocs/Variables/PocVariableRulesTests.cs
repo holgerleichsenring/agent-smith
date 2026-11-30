@@ -9,7 +9,7 @@ namespace AgentSmith.Tests.Pocs.Variables;
 /// <summary>2026-11-23-933dg: the one rule of a variable write — each refusal names the value, the reason and the key.</summary>
 public sealed class PocVariableRulesTests
 {
-    private readonly PocVariableRules _rules = new();
+    private readonly PocVariableRules _rules = new(new AgentSmith.Application.Services.Secrets.SecretNameRule());
     private readonly PocVariablesConfig _limits = new();
 
     [Fact]

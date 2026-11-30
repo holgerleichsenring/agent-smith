@@ -41,7 +41,7 @@ public static class PipelineExecutionExtensions
         services.AddTransient<IPipelineErrorHandler, PipelineErrorHandler>();
         services.TryAddSingleton<IUnmovedTicketStore, Persistence.InMemoryUnmovedTicketStore>();
         services.AddTransient<Lifecycle.UnmovedTicketReport>();
-        services.AddTransient<IPipelineSandboxCoordinator, PipelineSandboxCoordinator>().AddTransient<SandboxRelease>() // 9a59i, 9992b:
+        services.AddTransient<IPipelineSandboxCoordinator, PipelineSandboxCoordinator>().AddTransient<SandboxRelease>().AddSingleton<Secrets.AskedSecretNames>() // 9a59i, 9992b:
             .AddTransient<WorkspaceGroupPlanner>().AddTransient<WorkspaceRestart>().AddTransient<WorkspaceCheckpoint>().AddTransient<WorkspaceRepoRestore>();
         // p0201: liveness supervisor. No-op default; Server overrides in DockerSandboxRegistrations.
         services.AddTransient<ISandboxLivenessSupervisor, NoOpSandboxLivenessSupervisor>();
@@ -56,7 +56,7 @@ public static class PipelineExecutionExtensions
         services.AddSingleton<IStepDataFlow, ApiSecurityScanDataFlow>();
         services.AddSingleton<IStepDataFlow, MadDiscussionDataFlow>().AddSingleton<IStepDataFlow, LegalAnalysisDataFlow>().AddSingleton<IStepDataFlow, PrReviewDataFlow>();
         services.AddSingleton<IStepDataFlow, SpecDialogDataFlow>().AddSingleton<IStepDataFlow, SpecDeriveDataFlow>().AddSingleton<IStepDataFlow, FileDataFlow>().AddSingleton<IStepDataFlow, SeriesRunDataFlow>().AddSingleton<IStepDataFlow, SeriesVerifyDataFlow>() // bdd0a, 5701b
-            .AddSingleton<IStepDataFlow, AdminTurnDataFlow>().AddSingleton<IStepDataFlow, ConfigDataFlow>().AddSingleton<IStepDataFlow, SecretDataFlow>().AddSingleton<IStepDataFlow, RepairDataFlow>().AddSingleton<IStepDataFlow, CloseDataFlow>().AddSingleton<IStepDataFlow, ReopenDataFlow>().AddSingleton<IStepDataFlow, StartDataFlow>() // e061a-b
+            .AddSingleton<IStepDataFlow, AdminTurnDataFlow>().AddSingleton<IStepDataFlow, ConfigDataFlow>().AddSingleton<IStepDataFlow, SecretDataFlow>().AddSingleton<IStepDataFlow, ProjectSecretsDataFlow>().AddSingleton<IStepDataFlow, RepairDataFlow>().AddSingleton<IStepDataFlow, CloseDataFlow>().AddSingleton<IStepDataFlow, ReopenDataFlow>().AddSingleton<IStepDataFlow, StartDataFlow>() // e061a-b
             .AddSingleton<IStepDataFlow, AmendDataFlow>().AddSingleton<IStepDataFlow, CommentDataFlow>().AddSingleton<IStepDataFlow, RetargetDataFlow>().AddSingleton<IStepDataFlow, MergeGreenDataFlow>(); // e061c, 9a39c, 3435b
         services.AddSingleton<IStepDataFlowResolver, StepDataFlowResolver>();
         services.AddOptions<PipelineDataFlowConfig>().Configure<AgentSmithConfig>(

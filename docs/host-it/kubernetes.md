@@ -194,6 +194,8 @@ The Secret lives in the namespace sandbox pods run in: `agentsmith` by default, 
 
 ## Updating
 
+What each release changes for you (migrations, permissions, configuration keys, defaults) is on [Upgrading](upgrading.md).
+
 An update changes no infrastructure: sandbox pods stay in the namespace they run in, and the sandbox namespace and network policy are only created when you apply `deploy/k8s/sandbox-isolation/` yourself. If you turned isolation on, keep the two server variables in your copy of the Deployment; the shipped `8-deployment-server.yaml` does not carry them.
 
 A run that used to get several sandbox pods (one per repo and toolchain image) now gets one larger workspace pod. No RBAC change is needed, but check what your namespace already enforces:

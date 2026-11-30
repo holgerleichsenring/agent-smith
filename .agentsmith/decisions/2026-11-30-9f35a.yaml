@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-30-9f35a
+
+decisions:
+  - category: Architecture
+    chose: "Project values in StoredSecrets under a third scope, written through a project run like PoC variables"
+    over: "A second table or store for project secrets"
+    reason: "decider: operator — same table, same envelope encryption, same pattern as PoC variables; no second path."
+  - category: Architecture
+    chose: "Scope 'project:<ConfigEntities.Id>' plus a cascading ProjectEntityId FK"
+    over: "'project:<name>' with a wider Scope column; cleanup code in the delete paths"
+    reason: >
+      decider: claude. A project name runs to 191 characters and does not fit the 32-character Scope; widening fits SQL
+      Server's key but leaves rename and delete to code. The config row's id fits, the FK cascades the rows away on every
+      delete path (Studio, admin change, forced import) as project memories do, a re-created project starts with no
+      secrets, and the envelope binds the id so a row opens under no other project. The FK column repeats the scope's id
+      on purpose; the repository sets both from one SecretScope.
+    alternatives:
+      - "'project:<name>' and Scope widened to 199 — rename and delete need code; a re-created project inherits the old values"
+      - "A delete hook writing from the server — a new server write the ratchet forbids"
+  - category: Security
+    chose: "secrets.read and secrets.write become project-scopable; the routes name the project in their route"
+    over: "A new project-only permission"
+    reason: >
+      decider: operator (holders of secrets.write on the project manage its secrets), claude (the mechanism). Every
+      existing secrets route names no project source, so they stay global; only a binding whose role bundles secrets.*
+      grants it, and only in its project. A second permission name for the same act would be a second path.
+  - category: Security
+    chose: "Project values join the configuration load for resolution, but are masked only in their own project's runs, read live through the run's mask frame"
+    over: "Adding project values to ISecretValues.All(); a frame filled once at run start"
+    reason: >
+      decider: claude, from the adversarial review. All() masks in every run and refuses writes carrying the
+      placeholder, so a person bound to one project could store a common word and disturb every project's runs, and
+      could test another project's value by watching it come back masked. Masking per project closes both; reading the
+      project's values at each mask call keeps a value set while a run waits masked from its next call on.
+  - category: Implementation
+    chose: "Project secret names follow the PoC rule ^[A-Z_][A-Z0-9_]*$, one shared SecretNameRule, stored as written"
+    over: "Any case, lower-cased in the key like installation names"
+    reason: "decider: claude — references resolve case-insensitively by upper-casing; names show as written; one rule instead of two."
+  - category: Scope
+    chose: "No count or size limit on project secrets"
+    over: "Copying pocs.variables.max_names and max_value_kb"
+    reason: "decider: claude — the PoC limits exist because a Kubernetes Secret holds 1 MiB; no such reason applies here, and a new limit must earn its place."
+  - category: Scope
+    chose: "The operator MCP reads names, setters and times through read_project; no tool writes a value"
+    over: "A write tool, or no binding at all"
+    reason: "decider: operator (no secret value on MCP; names and sources at most), claude (bind the GET, name a reason for the PUT)."
+  - category: Architecture
+    chose: "The project scope is keyed by the project's config row id (ConfigEntities.Id), not its name"
+    over: "Keying by project name"
+    reason: "decider: operator, 2026-11-30 (answer 1 of the series' open questions) — confirmed as specced."
+  - category: Security
+    chose: "From the upgrade on, a project binding whose role includes secrets.read or secrets.write grants it in that project"
+    over: "A separate opt-in before existing bindings carry it"
+    reason: "decider: operator, 2026-11-30 (answer 2) — the admin role and any custom role bundling secrets.* now reach the project's secrets through a binding; the Upgrading page says so."
+  - category: Implementation
+    chose: "GET answers {secrets: [{name, setBy, setAt}]} and PUT {runId, line}, in the server's camelCase"
+    over: "The spec's [{name, set_by, set_at}] list and {run_id, line}"
+    reason: "decider: agent, under operator's go-ahead 2026-11-30 — every dashboard route answers camelCase, and 9f35b adds a references array beside the names, which a bare list could not carry."
+  - category: Implementation
+    chose: "IProjectConfigRows (Contracts) resolves a project's config row id; the route resolves the configured spelling first"
+    over: "Reusing IProjectMemoryRepository.ResolveProjectAsync"
+    reason: "decider: agent, under operator's go-ahead 2026-11-30 — the memory repository's name would mislead at a secrets call site; the row is keyed by the configured spelling while the route compares case-insensitively, so ALPHA finds alpha's row on every provider."
+  - category: Security
+    chose: "A project row opens only when its Scope text and its ProjectEntityId name the same project"
+    over: "Trusting the foreign key alone at load"
+    reason: "decider: agent, from the review — the envelope binds the Scope text, the load joins on the key; a row whose two disagree (tampering, a hand fix) is unreadable rather than filed under the key's project."
+  - category: Security
+    chose: "Flows outside a run frame, and the installation's own runs (@agent-smith), mask every project's values, as specced"
+    over: "Masking no project value there"
+    reason: >
+      decider: agent, under operator's go-ahead 2026-11-30, following the spec. Accepted trade-off named by the review: a
+      holder of secrets.write in one project can store a common word of six or more characters and see it masked in admin
+      reads and the admin assistant's model calls. Admin flows read every project, so leaving project values unmasked
+      there is the larger risk; raised with the operator in the series PR.

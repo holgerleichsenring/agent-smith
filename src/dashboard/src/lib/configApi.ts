@@ -335,7 +335,8 @@ function parseCapabilityField(field: CapabilityField): CapabilityField {
 
 export interface ConfigFinding {
   subsystem: string;
-  severity: "blocking" | "advisory";
+  /** 2026-11-30-a950: "info" names a working choice, not a fault (a project with no machine identity) — shown quietly. */
+  severity: "blocking" | "advisory" | "info";
   reason: string;
   project?: string | null;
   trigger?: string | null;
@@ -664,6 +665,8 @@ export interface StudioRepo {
   id: string;
   name: string;
   branch: string;
+  /** 2026-11-30-a950: the secret the stored entry authenticates with; read only, a save keeps the stored value. */
+  authSecret?: string | null;
 }
 
 /** p0345c: how a ticket resolves to THIS project — a strategy from the
@@ -1457,4 +1460,70 @@ export async function revertChange(id: string, signal?: AbortSignal): Promise<vo
   const path = `/api/config/changes/${encodeURIComponent(id)}/revert`;
   const res = await apiFetch(path, { method: "POST", signal });
   if (!res.ok) throw await refused(res, path);
+}
+
+// 2026-11-30-9f35a/b: a project's own secrets. Write-only: a value goes to the server in the PUT's body and nothing the
+// server answers carries one back — GET names the stored names (who set each, when) and every place of the project that
+// references a secret, with where its value comes from. A write runs as a project-secrets run, whose line comes back.
+
+export type ProjectSecretSource = "project" | "installation" | "unreadable" | "missing";
+
+export interface ProjectSecretState {
+  name: string;
+  setBy: string;
+  setAt: string;
+  /** The running master keys can open the stored value. */
+  readable: boolean;
+}
+
+export interface ProjectSecretReferenceView {
+  field: string;
+  name: string;
+  source: ProjectSecretSource;
+  /** A project value overrides an installation value of the same name. */
+  shadows: boolean;
+}
+
+export interface ProjectSecretsView {
+  secrets: ProjectSecretState[];
+  references: ProjectSecretReferenceView[];
+}
+
+export interface ProjectSecretsChange {
+  set?: { name: string; value: string }[];
+  delete?: string[];
+}
+
+export interface ProjectSecretsWritten {
+  runId: string;
+  line: string;
+}
+
+function projectSecretsPath(project: string): string {
+  return `/api/projects/${encodeURIComponent(project)}/secrets`;
+}
+
+/** The refusal the route words (text/plain) is kept as the error's reason, so the tab shows the server's sentence. */
+async function projectSecretsRefusal(res: Response, path: string): Promise<Error> {
+  if (res.status === 401 || res.status === 403) return refused(res, path);
+  const text = (await res.text().catch(() => "")).trim();
+  return new ApiResponseError(path, res.status, `HTTP ${res.status}${text ? ` — ${text}` : ""}`, text || null);
+}
+
+export async function getProjectSecrets(project: string, signal?: AbortSignal): Promise<ProjectSecretsView> {
+  const path = projectSecretsPath(project);
+  const res = await apiFetch(path, { signal });
+  if (!res.ok) throw await projectSecretsRefusal(res, path);
+  return readJson<ProjectSecretsView>(res, path);
+}
+
+export async function putProjectSecrets(
+  project: string, change: ProjectSecretsChange, signal?: AbortSignal,
+): Promise<ProjectSecretsWritten> {
+  const path = projectSecretsPath(project);
+  const res = await apiFetch(path, {
+    method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(change), signal,
+  });
+  if (!res.ok) throw await projectSecretsRefusal(res, path);
+  return readJson<ProjectSecretsWritten>(res, path);
 }

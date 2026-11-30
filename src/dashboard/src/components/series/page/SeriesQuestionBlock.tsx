@@ -12,6 +12,7 @@ import { holdSentence } from "@/components/tickets/holds/holdWords";
 import type { SeriesNodeKind } from "./seriesNodeKind";
 import { SeriesQuestionLine } from "./SeriesQuestionLine";
 import { SeriesQuickReplies } from "./SeriesQuickReplies";
+import { SecretAnswerField } from "@/components/jobs/SecretAnswerField";
 
 // 2026-11-26-5201c: what waits for a person, directly above the chat's input. 2026-11-26-f511a: every ticket that needs a
 // person gets its line under a "Needs you" label, each with its one link — an approval, a draft and a failure too, the
@@ -55,11 +56,16 @@ export function SeriesQuestionBlock({ detail, onAnswer, failed = false, withText
   const held = heldTickets(detail);
   // The same rule as openQuestionCount: the block stands while the series' question or a person's ticket waits.
   if (detail.question === null && held.length === 0) return null;
-  const replying = detail.question !== null && !withText && !lacks && onAnswer !== null && detail.questionChoices.length > 0
-    && !(sent === detail.question && !failed);
+  // 2026-11-30-9f35d: a question asking for a project secret is answered by storing it, never by quick replies or a message.
+  const secret = detail.question !== null && detail.questionSecretName ? detail.questionSecretName : null;
+  const open = detail.question !== null && !withText && onAnswer !== null && !(sent === detail.question && !failed);
+  const replying = open && secret === null && !lacks && detail.questionChoices.length > 0;
   return (
     <div id={SERIES_QUESTION_ID} className="sr-questions" data-testid="series-questions">
       {detail.question !== null && !replying && <SeriesQuestionLine detail={detail} full={withText} />}
+      {open && secret !== null && onAnswer && (
+        <SecretAnswerField project={detail.project} secretName={secret} onStored={() => { setSent(detail.question); onAnswer("set"); }} />
+      )}
       {replying && onAnswer && <SeriesQuickReplies detail={detail} onAnswer={(answer) => { setSent(detail.question); onAnswer(answer); }} />}
       {held.length > 0 && <HeldLines tickets={held} project={detail.project} />}
     </div>

@@ -32,7 +32,11 @@ public sealed class SandboxSecretPresenceProbe : ISandboxSecretPresenceProbe
         string.Join("\n", secrets.Env
             .Concat(secrets.RepoEnv.Where(e => repository is not null
                 && string.Equals(e.Repository, repository, StringComparison.Ordinal)))
-            .Select(e => $"[ -n \"${{{e.EnvName}:-}}\" ] || echo {e.EnvName}")
+            .Select(e => e.EnvName)
+            // 2026-11-30-9f35b: the stored-secret variables, which the step this probe sends is stamped with.
+            .Concat(secrets.Stored.Where(s => s.Repository is null || string.Equals(s.Repository, repository, StringComparison.Ordinal))
+                .Select(s => s.EnvName))
+            .Select(name => $"[ -n \"${{{name}:-}}\" ] || echo {name}")
             .Concat(secrets.Files.Select(f => $"[ -s '{f.MountPath}' ] || echo '{f.MountPath}'")));
 
     internal static IReadOnlyList<string> Names(string? output) =>

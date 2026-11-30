@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-11-30-a950
+goal: "The dashboard carries the brand orange only on the wordmark, the one primary button, the active nav item and focus; state reads as a muted coloured word and edge, never a coloured outline."
+
+applies_to: "dashboard (globals.css, mock-parity/app-shell/series CSS, AppSidebar, SeriesGraph, ProjectForm, EntityCard, i18n) + default (StartupFindingSeverity, ProjectMachineFindings, TrackerMachineFindings, RepoEntity, SpecHandbackComment) + DESIGN.md"
+
+requires: [2026-11-16-0440a, 2026-11-16-0440c, 2026-11-23-f562, 2026-11-25-9992h, 2026-11-25-0873, 2026-11-28-db88a]
+
+facts:
+  - claim: "The dashboard's one filled button and its focus rings read --accent, which is app-bright (#ececec); the sidebar top says 'Agent Smith' beside a terminal icon."
+    evidence: "src/dashboard/src/styles/mock-parity.css:62-63; src/dashboard/src/styles/app-shell.css:29-42; src/dashboard/src/components/shell/AppSidebar.tsx:94-99"
+  - claim: "A series graph node carries its state as a full coloured border (and a wash), and only in colour."
+    evidence: "src/dashboard/src/styles/series.css:110-119; src/dashboard/src/components/series/page/SeriesGraph.tsx:96-111"
+  - claim: "A missing machine identity for a hoster or a tracker is an Advisory finding with field 'machine', rendered in the project dialog's findings box beside real ones; a tracker written under several identities is also Advisory on 'machine'."
+    evidence: "src/backend/AgentSmith.Infrastructure.Core/Services/Configuration/ProjectMachineFindings.cs:36-41; src/backend/AgentSmith.Infrastructure.Core/Services/Configuration/TrackerMachineFindings.cs:15-46; src/dashboard/src/components/config/ProjectForm.tsx:297-320"
+  - claim: "A ticket's spec set is the one its row stores; the ticket branch is read once, only for a ticket in flight at that deploy. The missing-spec hand-back and three dashboard strings still send the reader to the ticket branch."
+    evidence: "src/backend/AgentSmith.Application/Services/Specs/TicketBranchSeries.cs:16-20; src/backend/AgentSmith.Application/Services/Specs/SpecHandbackComment.cs:81-85; src/dashboard/src/lib/i18n/messages.ts:653-660; src/dashboard/src/lib/i18n/areas/tickets.ts:759-762"
+  - claim: "The PoC import run scans, commits, builds, seals, commits the manifests and follows the rollout; the import page says that comes in later releases."
+    evidence: "src/backend/AgentSmith.Contracts/Commands/PipelinePresets.Poc.cs:10-19; src/dashboard/src/lib/i18n/messages.ts:1383-1390"
+  - claim: "A secret card's 'used by' reads agents, trackers, connections, MCP servers, design sources, feeds and PoC targets, not a project's or the PoCs' machine identity nor a catalog repository's auth, which the studio's RepoEntity does not carry."
+    evidence: "src/dashboard/src/components/config/EntityCard.tsx:252-268; src/backend/AgentSmith.Infrastructure.Core/Services/Configuration/Studio/ConfigCatalogMapper.cs:107"
+  - claim: "No light theme exists in the dashboard: html is color-scheme dark and no prefers-color-scheme rule is defined."
+    evidence: "src/dashboard/src/app/globals.css:160-165"
+
+upgrade_impact: "Visual: orange primary buttons, focus rings, active nav edge and wordmark; muted green; graph nodes with neutral borders and a state word. The missing-machine findings now serialise with severity 'info' (counted as non-blocking, as before). Hand-back text changes for new comments; old comments still fold."
+
+scope:
+  in: |
+    Tokens app-brand #ff7a3d, app-on-brand #090c12, app-proven #5fbf8a in DESIGN.md and globals.css; --brand/--brand-ink/--focus in
+    mock-parity.css. Every filled primary button and every focus ring/focus border reads the brand; the active sidebar item gets a 2px
+    brand left edge; the sidebar top is the codeably.ai wordmark (collapsed: the icon). Series graph nodes: neutral border, a
+    "● word" state line in the state colour and a 2px bottom edge in it. Links in running text: text colour, subtle underline.
+    StartupFindingSeverity.Info for the two missing-machine findings; the project dialog renders info findings on 'machine' as one quiet
+    line linking to the machine tab, which carries the explanation and the info findings' reasons. Stale texts: missing-spec
+    hand-back, three spec strings, the PoC import's next steps. Secret users: project and PoC machine identities, catalog repo auth.
+  out: "Lists (series list, ticket lists) beyond the muted green; the website and docs palette; a light dashboard theme (none exists); editing a catalog repo's auth in the studio."
+
+steps:
+  - id: tokens
+    action: "DESIGN.md frontmatter + Dashboard section + Don'ts; globals.css mirror; theme-tokens test gains the brand button pair."
+  - id: brand
+    action: "mock-parity/app-shell/home/series CSS: primary buttons and focus on the brand; active nav edge; wordmark in AppSidebar."
+  - id: graph
+    action: "SeriesGraph node: state line; series.css node rules to neutral border + bottom edge; layout NODE_H grows for the line."
+  - id: info
+    action: "StartupFindingSeverity.Info; ProjectMachineFindings.Missing and TrackerMachineFindings.Missing emit it; dashboard ConfigFinding type, quiet line, machine tab explanation."
+  - id: texts
+    action: "SpecHandbackComment.Missing, ConversationAssembly keeps the old heading for posted comments; i18n strings for specs and PoC import."
+  - id: secrets
+    action: "RepoEntity.AuthSecret (read from the stored entry); secretUsers reads project machine, PoC machine and repo auth."
+
+tests:
+  - "theme-tokens.test.ts: ThemeTokens_BrandButton_MeetsAa"
+  - "AppSidebar.test.tsx: the wordmark expanded, the icon collapsed"
+  - "SeriesOverviewSection.test.tsx: a node shows its state word; seriesNodeStyle.test.ts: every kind sets --tone and no kind rule colours the whole border"
+  - "ProjectForm tests: an info 'machine' finding is one quiet line whose link opens the machine tab; a blocking finding stays in the box"
+  - "ProjectMachineFindingsTests / TrackerMachineFindingsTests: missing identity is Info; the shared-identity finding stays Advisory"
+  - "SpecHandbackTests: the missing-spec comment names the stored set, not the branch; ReviewObjectionThreadTests: the new and the old heading fold"
+  - "ConfigValidatorTests.Print_EachFinding_CarriesItsSeverityWord: the CLI prints [info]"
+  - "SecretCardUsers.test.tsx: machine identities and a repo's auth are users"
+
+done:
+  - "Orange appears only on the wordmark, primary buttons, the active nav edge and focus; no state dot, badge or state text uses it."
+  - "Series graph nodes carry a neutral border, a coloured state word and a 2px bottom edge."
+  - "A missing machine identity is one quiet info line in the project dialog; real errors look as before."
+  - "No dashboard or hand-back text says the specs live on the ticket branch; the PoC import page lists what the run does."
+  - "A secret used only by a machine identity or a repository reads 'used by …'."
+  - "DESIGN.md states the brand rule; dotnet build, the full suite and the dashboard tests and build are green; the spec gate passes."

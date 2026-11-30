@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-30-e911
+
+decisions:
+  - category: Design
+    chose: "Reuse the website's favicon (orange c on the stage ground) unchanged as the dashboard's icon"
+    over: "A new mark drawn for the dashboard; an orange c on the dashboard's own ground #0f0f10"
+    reason: "decider: operator (2026-11-30, 'ein orangenes c'); one brand mark across site, docs and dashboard — the stage ground differs from the app ground by too little to matter at 16 px."

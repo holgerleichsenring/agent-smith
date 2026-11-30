@@ -30,7 +30,8 @@ public sealed class PipelineSandboxCoordinator(
     IRunContextAccessor runContext,
     ISandboxLivenessSupervisor livenessSupervisor,
     SandboxRelease release,
-    ILogger<PipelineSandboxCoordinator> logger) : IPipelineSandboxCoordinator
+    ILogger<PipelineSandboxCoordinator> logger,
+    StoredSecretEnv storedEnv, Contracts.Runs.SecretMasker masker, Secrets.AskedSecretNames asked) : IPipelineSandboxCoordinator // 9f35b, 9f35d
 {
     private readonly Dictionary<string, ISandbox> _sandboxes = new(StringComparer.Ordinal);
     private readonly Dictionary<string, RemoteContextDiscovery> _discoveries = new(StringComparer.Ordinal);
@@ -46,6 +47,8 @@ public sealed class PipelineSandboxCoordinator(
     private readonly HashSet<string> _announcedImages = new(StringComparer.Ordinal);
     private RunWorkspace? _workspace;
     private string? _runId;
+    private string _project = string.Empty; // 2026-11-30-9f35b: whose stored secrets the steps carry
+    private IReadOnlyList<string> _asked = []; // 2026-11-30-9f35d: and the names the run asked for
     // p0320a: read once from the PipelineContext so every spec build sizes pipeline-aware.
     private string? _pipelineName;
     private bool _disposed;
@@ -60,6 +63,7 @@ public sealed class PipelineSandboxCoordinator(
         ResolvedProject projectConfig, PipelineContext context, CancellationToken cancellationToken)
     {
         _runId ??= context.TryGet<string>(ContextKeys.RunId, out var rid) ? rid : null;
+        (_project, _asked) = (projectConfig.Name, await asked.OfAsync(context, projectConfig.Name, cancellationToken));
         _pipelineName ??= context.TryGet<string>(ContextKeys.PipelineName, out var pn) ? pn : null;
         var repos = context.Get<IReadOnlyList<RepoConnection>>(ContextKeys.Repos);
         var fresh = new List<WorkspaceGroup>();
@@ -123,8 +127,9 @@ public sealed class PipelineSandboxCoordinator(
         if (container.Backend() is ISandboxToolchainImage named && !string.IsNullOrEmpty(named.ToolchainImage))
             _sandboxImages[key] = named.ToolchainImage;
         // 2026-11-25-9992c: the repository's own root outermost, so every caller of this key speaks to /work/<repo>.
-        var sandbox = new RepoSandbox(
-            new SandboxEventProjector(container, eventPublisher, runContext, key, logger), group.Repo.Name);
+        // 2026-11-30-9f35b: stored secrets stamped innermost, below the projector, whose output lines the masker cleans.
+        var sandbox = new RepoSandbox(new SandboxEventProjector(
+            storedEnv.Wrap(container, group.Spec.Secrets, _project, _asked), eventPublisher, runContext, key, logger, masker), group.Repo.Name);
         _sandboxes[key] = sandbox;
         _discoveries[key] = representative;
         _contextsBySandbox[key] = [.. group.Discoveries];

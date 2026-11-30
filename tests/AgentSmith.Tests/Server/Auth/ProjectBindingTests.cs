@@ -13,11 +13,12 @@ public sealed class ProjectBindingTests
     private static readonly TokenAuthorityConfig Auth = new() { NameClaim = "preferred_username" };
 
     [Fact]
-    public void Permissions_ProjectScopable_IsTheSixRunAndDialogNamesAndASubsetOfTheCatalog()
+    public void Permissions_ProjectScopable_IsTheRunDialogAndSecretNamesAndASubsetOfTheCatalog()
     {
         Permissions.ProjectScopable.Should().BeEquivalentTo(
             Permissions.RunsRead, Permissions.RunsWatch, Permissions.RunsControl,
-            Permissions.RunsDelete, Permissions.ProjectsInit, Permissions.DialogWrite);
+            Permissions.RunsDelete, Permissions.ProjectsInit, Permissions.DialogWrite,
+            Permissions.SecretsRead, Permissions.SecretsWrite); // 2026-11-30-9f35a
         Permissions.All.Should().Contain(Permissions.ProjectScopable);
     }
 

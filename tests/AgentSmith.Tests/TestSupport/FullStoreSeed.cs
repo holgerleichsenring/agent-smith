@@ -64,7 +64,7 @@ internal sealed class FullStoreSeed
     };
 
     // The enforced foreign keys in the model: a config reference points at a config entity by
-    // (EntityType, EntityId), and 2026-11-10-fcd7a's project memory at one by its Id, so the
+    // (EntityType, EntityId), and 2026-11-10-fcd7a's project memory (and 9f35a's project secret) at one by its Id, so the
     // seeded rows point at a seeded entity.
     private static void LinkConfigRefs(List<object> rows)
     {
@@ -75,6 +75,8 @@ internal sealed class FullStoreSeed
             reference.ToId = entity.EntityId;
         }
         foreach (var memory in rows.OfType<ProjectMemory>()) memory.ProjectId = entity.Id;
+        // 2026-11-30-9f35a: a project secret's row points at its project's config row.
+        foreach (var secret in rows.OfType<StoredSecret>().Where(s => s.ProjectEntityId is not null)) secret.ProjectEntityId = entity.Id;
     }
 
     private static object Row(IEntityType type, int index, bool nullNullables)

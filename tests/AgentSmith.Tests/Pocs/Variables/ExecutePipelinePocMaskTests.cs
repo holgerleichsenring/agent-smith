@@ -2,6 +2,7 @@ using AgentSmith.Application.Services;
 using AgentSmith.Application.Services.Lifecycle;
 using AgentSmith.Application.Services.Pocs;
 using AgentSmith.Application.Services.Resume;
+using AgentSmith.Application.Services.Secrets;
 using AgentSmith.Contracts.Commands;
 using AgentSmith.Contracts.Models;
 using AgentSmith.Contracts.Models.Configuration;
@@ -59,7 +60,7 @@ public sealed class ExecutePipelinePocMaskTests
         var values = new Mock<IPocMaskValues>();
         values.Setup(v => v.ForProjectAsync("poc-ann", It.IsAny<CancellationToken>())).ReturnsAsync([PocValue]);
         values.Setup(v => v.ForProjectAsync("payments", It.IsAny<CancellationToken>())).ReturnsAsync([]);
-        var masking = new PocRunMasking(_frame, values.Object);
+        var masking = new RunMasking(_frame, values.Object);
 
         await Task.WhenAll(Run("poc-ann", "run-a", masking), Run("payments", "run-b", masking));
 
@@ -68,10 +69,10 @@ public sealed class ExecutePipelinePocMaskTests
         _frame.Current.Should().BeEmpty("the frame ends with the run");
     }
 
-    private Task<CommandResult> Run(string project, string runId, PocRunMasking masking) =>
+    private Task<CommandResult> Run(string project, string runId, RunMasking masking) =>
         Task.Run(() => UseCase(masking).ExecuteAsync(new PipelineRequest(project, "code", RunId: runId), "config.yml", CancellationToken.None));
 
-    private ExecutePipelineUseCase UseCase(PocRunMasking masking)
+    private ExecutePipelineUseCase UseCase(RunMasking masking)
     {
         var skills = new Mock<ISkillLoader>();
         skills.Setup(s => s.LoadVocabulary(It.IsAny<string>())).Returns(ConceptVocabulary.Empty);
@@ -88,6 +89,6 @@ public sealed class ExecutePipelinePocMaskTests
             new RunCancellationRegistry(NullLogger<RunCancellationRegistry>.Instance), lease.Object,
             new RunHeartbeatPump(lease.Object, new NoOpRunHeartbeat(), TimeProvider.System, NullLogger<RunHeartbeatPump>.Instance),
             new StubConfigResolver(), Mock.Of<IProgressReporter>(), Mock.Of<IPipelineErrorHandler>(),
-            NullLogger<ExecutePipelineUseCase>.Instance, pocMasks: masking);
+            NullLogger<ExecutePipelineUseCase>.Instance, runMasks: masking);
     }
 }

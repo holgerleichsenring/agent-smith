@@ -48,7 +48,7 @@ public sealed class ChatRunQuestionRelay(
     }
 
     private Task PostAsync(ChatThread thread, DialogQuestion question, CancellationToken ct) =>
-        question.Type == QuestionType.Info
+        question.Type == QuestionType.Info || question.SecretName is not null // 2026-11-30-9f35d: stored on its card, never typed
             ? adapters.PostAsync(thread, $":information_source: {question.Text}", ct)
             : adapters.PostQuestionAsync(thread, question, ct);
 }

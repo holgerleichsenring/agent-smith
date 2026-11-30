@@ -17,6 +17,8 @@ import { ProjectSandboxSection } from "./ProjectSandboxSection";
 import { ProjectMergeSection } from "./ProjectMergeSection";
 import { RegistryFeedsField } from "./RegistryFeedsField";
 import { ProjectMachineSection } from "./ProjectMachineSection";
+import { ProjectSecretsSection } from "./ProjectSecretsSection";
+import { useProjectSecretNames, withProjectSecrets } from "./useProjectSecretNames";
 import { camelCase } from "./capabilityFields";
 import { projectIntegrity, unfinishedTemplates } from "./integrity";
 import type { ConfigCatalog } from "./useConfigCatalog";
@@ -38,7 +40,8 @@ import type { T, TextKey } from "@/lib/i18n/translate";
 // 2026-11-17-b34eb: the seventh, "merge" — when a ticket starts behind another and what happens to a green run's
 // pull requests. Both are about delivery, which none of the six sections is.
 // 2026-11-25-9992h: the eighth, "machine" — the identity agent-smith acts under on each hoster.
-const TABS = ["identity", "repos", "pipeline", "templates", "routing", "sandbox", "merge", "machine"] as const;
+// 2026-11-30-9f35c: the ninth, "secrets" — the project's own secret values, written at once, never with Save.
+const TABS = ["identity", "repos", "pipeline", "templates", "routing", "sandbox", "merge", "machine", "secrets"] as const;
 export type ProjectTab = (typeof TABS)[number];
 
 const TAB_TITLE = {
@@ -50,6 +53,7 @@ const TAB_TITLE = {
   sandbox: "config.project.tab.sandbox",
   merge: "config.project.tab.merge",
   machine: "config.project.tab.machine",
+  secrets: "config.project.tab.secrets",
 } as const satisfies Record<ProjectTab, TextKey>;
 
 // Per-strategy value hints for the routing section. The STRATEGY LIST itself comes from
@@ -70,6 +74,7 @@ export function ProjectForm({
   inheritedSandbox = null,
   findings,
   idField,
+  isNew = false,
 }: {
   project: StudioProject;
   onChange: (next: StudioProject) => void;
@@ -80,9 +85,12 @@ export function ProjectForm({
   inheritedSandbox?: InheritedSandboxProjection | null;
   findings: ConfigFinding[];
   idField: ReactNode;
+  /** 2026-11-30-9f35c: a project not saved yet has no secrets to show or write. */
+  isNew?: boolean;
 }) {
   const t = useT();
   const [tab, setTab] = useState<ProjectTab>("identity");
+  const projectSecretNames = useProjectSecretNames(project.id, !isNew && tab === "machine");
   // p0345b: a project's repo refs come in two forms — plain catalog ids (toggled from
   // the repos catalog) and connection-scoped discovery refs "conn/RepoName" (managed by
   // the RepoPicker). Both live in the one `repos` array; the split here is presentational.
@@ -90,6 +98,10 @@ export function ProjectForm({
   const connRefs = project.repos.filter((r) => r.includes("/"));
   const tracker = catalog.trackers.find((entry) => entry.id === project.tracker) as StudioTracker | undefined;
   const marked = markedTabs(findings, project);
+  // 2026-11-30-a950: a missing machine identity is information, not a fault: one quiet line here, the explanation on the
+  // machine tab. The server says which findings these are (severity info on the machine field).
+  const machineInfo = findings.filter(isMachineInfo);
+  const reported = findings.filter((f) => !isMachineInfo(f));
 
   return (
     <div className="flex flex-col gap-4">
@@ -211,11 +223,19 @@ export function ProjectForm({
 
         {tab === "merge" && <ProjectMergeSection project={project} onChange={onChange} capabilities={capabilities} />}
 
-        {tab === "machine" && <ProjectMachineSection project={project} onChange={onChange} secrets={catalog.secrets} />}
+        {tab === "machine" && (
+          <ProjectMachineSection project={project} onChange={onChange} missing={machineInfo}
+            secrets={withProjectSecrets(catalog.secrets, projectSecretNames)} />
+        )}
+
+        {tab === "secrets" && <ProjectSecretsSection project={project.id} isNew={isNew} />}
       </div>
 
-      <DraftFindings findings={findings} />
+      <DraftFindings findings={reported} />
       <ProjectVerdict project={project} catalog={catalog} />
+      {tab !== "machine" && machineInfo.length > 0 && (
+        <MachineInfoLine partial={hasAnyHoster(project.machine)} onSetUp={() => setTab("machine")} />
+      )}
     </div>
   );
 }
@@ -316,6 +336,29 @@ function DraftFindings({ findings }: { findings: ConfigFinding[] }) {
         ))}
       </ul>
     </div>
+  );
+}
+
+function isMachineInfo(finding: ConfigFinding): boolean {
+  return finding.severity === "info" && finding.field === "machine";
+}
+
+// The findings are per hoster, so a block that names one hoster and misses another says "some hosts".
+function hasAnyHoster(machine: StudioProject["machine"]): boolean {
+  return !!(machine?.github || machine?.gitlab || machine?.azureDevops);
+}
+
+// 2026-11-30-a950: one muted line, no box; its link opens the machine tab, where the explanation lives.
+function MachineInfoLine({ partial, onSetUp }: { partial: boolean; onSetUp: () => void }) {
+  const t = useT();
+  return (
+    <p className="finding-info" data-testid="form-machine-info">
+      <span aria-hidden="true">ⓘ</span>
+      <span>{t(partial ? "config.project.machineInfo.linePartial" : "config.project.machineInfo.line")}</span>
+      <button type="button" className="finding-info-link" onClick={onSetUp} data-testid="form-machine-info-setup">
+        {t("config.project.machineInfo.setUp")}
+      </button>
+    </p>
   );
 }
 

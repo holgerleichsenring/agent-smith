@@ -78,7 +78,10 @@ public sealed class StoredSecretRepository(IUnitOfWork unitOfWork, MasterKeyRing
 
     private StoredSecret Added(SecretScope scope, string name)
     {
-        var row = new StoredSecret { Scope = scope.Text, Name = StoredSecretNames.Key(scope, name) };
+        var row = new StoredSecret
+        {
+            Scope = scope.Text, Name = StoredSecretNames.Key(scope, name), ProjectEntityId = scope.ProjectEntityId, // 9f35a
+        };
         unitOfWork.Add(row);
         return row;
     }

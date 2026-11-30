@@ -33,7 +33,7 @@ internal sealed class ProjectBindingFindings
                 + "and applies if the project is configured again.";
         if (!current.Catalog.Permissions(binding.Roles).Any(Permissions.ProjectScopable.Contains))
             yield return $"The project binding for '{project}' grants nothing: none of its roles carries "
-                + "a run, init or dialog permission.";
+                + "a run, init, dialog or secrets permission.";
         foreach (var claim in binding.People.Select(p => p.Claim).Where(c => c != current.NameClaim))
             yield return $"A person in the project binding for '{project}' is written against the claim "
                 + $"'{claim}', but callers are named by '{current.NameClaim}'; it grants nothing until "

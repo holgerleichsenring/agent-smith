@@ -22,5 +22,7 @@ public sealed class StoredSecretConfiguration : IEntityTypeConfiguration<StoredS
         builder.Property(e => e.Nonce).IsRequired();
         builder.Property(e => e.WrappedKey).IsRequired();
         builder.Property(e => e.WrapNonce).IsRequired();
+        // 2026-11-30-9f35a: a project's values go with its config row, as its memories do.
+        builder.HasOne<ConfigEntity>().WithMany().HasForeignKey(e => e.ProjectEntityId).OnDelete(DeleteBehavior.Cascade);
     }
 }

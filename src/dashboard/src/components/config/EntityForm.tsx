@@ -153,6 +153,7 @@ export function EntityForm({
           inheritedSandbox={inheritedSandbox}
           findings={findings}
           idField={idField}
+          isNew={isNew}
         />
       );
     case "mcp-servers": {

@@ -93,8 +93,10 @@ internal static class Permissions
     ];
 
     // 2026-10-15-4a4da: what a project binding may grant — the acts on a run, a project's
-    // init and a dialog. Everything else is global-only: config and secrets stay admin
-    // business, and a project's member must not read the installation through one project.
+    // init and a dialog. Everything else is global-only: config stays admin business, and a
+    // project's member must not read the installation through one project. 2026-11-30-9f35a:
+    // and the project's own secrets — secrets.* held in a project reaches only routes that
+    // name it (/api/projects/{name}/secrets); the installation's secret routes stay global.
     internal static IReadOnlySet<string> ProjectScopable { get; } = new HashSet<string>(
-        [RunsRead, RunsWatch, RunsControl, RunsDelete, ProjectsInit, DialogWrite], StringComparer.Ordinal);
+        [RunsRead, RunsWatch, RunsControl, RunsDelete, ProjectsInit, DialogWrite, SecretsRead, SecretsWrite], StringComparer.Ordinal);
 }

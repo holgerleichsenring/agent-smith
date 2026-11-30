@@ -31,19 +31,15 @@ public sealed class SeriesAskTool(SeriesBeat beat, ISeriesRunStore store, int? d
         [Description("For a merge question: the ticket's key or id, or 'final'.")] string? mergeOf = null,
         [Description("For a ticket's run question you carry to the operator: the ticket's key or id.")] string? forTicket = null,
         [Description("True when only a person or the environment can carry out the answer (a secret, a database, quota, a credential, access, a host approval): it is never taken by default.")] bool onlyAPerson = false,
+        [Description("The environment-variable name of a value the series' runs need and the project lacks (e.g. DISPOSABLE_SQLSERVER_CONNECTION_STRING). The operator stores it as a project secret on the question card; every run of the series then reads it under that name, and the answer says only that it is set. No choices, no default. A carried run question that asks for one keeps its name.")] string? secret_name = null,
         CancellationToken ct = default)
     {
         if (string.IsNullOrEmpty(beat.Record.Conversation))
             return "This series has no conversation to ask in; its ticket's page shows what waits on a person (its merge too).";
         if (beat.Record.Question is { Answer: null } waiting)
             return $"A question already waits for the operator: \"{waiting.Text}\". Its answer comes first.";
-        var carried = string.IsNullOrWhiteSpace(forTicket) ? null : SeriesTicketLookup.Find(beat, forTicket);
-        var environment = carried?.PendingQuestion?.AnswerersOrTarget.Contains(QuestionAnswerers.Environment) == true;
-        var asked = string.IsNullOrWhiteSpace(mergeOf)
-            ? SeriesQuestions.Ask(question, choices?.Select(c => c.label).ToList() ?? [], recommended_index, beat.Now, defaultMinutes,
-                onlyAPerson || environment) // 2026-11-28-b1db
-            : SeriesMergeQuestion.Of(beat, question, mergeOf);
-        if (!string.IsNullOrWhiteSpace(forTicket)) asked = Carrying(asked, carried, forTicket);
+        if (SeriesSecretAsk.Refusal(secret_name, choices, mergeOf) is { } refused) return refused; // 2026-11-30-9f35d
+        var asked = Question(question, choices, recommended_index, mergeOf, forTicket, onlyAPerson, secret_name);
         if (await store.UpdateAsync(beat.Record.Id,
                 r => r with
                 {
@@ -56,6 +52,20 @@ public sealed class SeriesAskTool(SeriesBeat beat, ISeriesRunStore store, int? d
         return asked.DeadlineAt is { } at
             ? $"Asked. Without an answer the series takes \"{asked.Recommended}\" at {at:u}."
             : "Asked. It waits for the operator's answer.";
+    }
+
+    // 2026-11-30-9f35d: a secret question — the master's own, or the carried run question's — has no choices and no default.
+    private SeriesQuestion Question(string question, IReadOnlyList<HumanToolHost.AskHumanChoice>? choices, int? recommended,
+        string? mergeOf, string? forTicket, bool onlyAPerson, string? secretName)
+    {
+        var carried = string.IsNullOrWhiteSpace(forTicket) ? null : SeriesTicketLookup.Find(beat, forTicket);
+        var environment = carried?.PendingQuestion?.AnswerersOrTarget.Contains(QuestionAnswerers.Environment) == true;
+        var secret = string.IsNullOrWhiteSpace(mergeOf) ? secretName ?? carried?.PendingQuestion?.SecretName : null;
+        var asked = string.IsNullOrWhiteSpace(mergeOf)
+            ? SeriesQuestions.Ask(SeriesSecretAsk.Text(question, secret), secret is null ? choices?.Select(c => c.label).ToList() ?? [] : [],
+                recommended, beat.Now, defaultMinutes, onlyAPerson || environment || secret is not null) // 2026-11-28-b1db
+            : SeriesMergeQuestion.Of(beat, question, mergeOf);
+        return (string.IsNullOrWhiteSpace(forTicket) ? asked : Carrying(asked, carried, forTicket)) with { SecretName = secret };
     }
 
     private static IReadOnlyList<string> FinalAsked(SeriesQuestion asked, IReadOnlyList<string> raised) =>

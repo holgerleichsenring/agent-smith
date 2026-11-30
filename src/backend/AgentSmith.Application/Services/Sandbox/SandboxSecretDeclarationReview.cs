@@ -48,8 +48,8 @@ public static partial class SandboxSecretDeclarationReview
     {
         if (!EnvNameRegex().IsMatch(name ?? string.Empty))
             yield return $"sandbox.secrets.{field}['{name}'] is not a usable environment variable name";
-        if (!SandboxSecretReference.TryParse(value, out _))
-            yield return $"sandbox.secrets.{field}['{name}'] is not a 'secretName:key' reference";
+        if (!SandboxSecretReference.TryParseStored(value, out _) && !SandboxSecretReference.TryParse(value, out _))
+            yield return $"sandbox.secrets.{field}['{name}'] is neither a 'secretName:key' reference nor a '${{NAME}}' stored secret";
     }
 
     private static IEnumerable<string> FileProblems(List<SandboxSecretFile>? files)

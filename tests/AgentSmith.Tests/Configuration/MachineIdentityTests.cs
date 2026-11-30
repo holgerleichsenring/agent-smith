@@ -47,7 +47,7 @@ public sealed class MachineIdentityTests
         project.Machine!.Name.Should().Be("agent-smith-bot");
         project.ActorName.Should().Be("agent-smith-bot");
         project.Repos.Single(r => r.Name == "app").Machine.Should().Be(
-            new MachineIdentity("agent-smith-bot", "1+app[bot]@users.noreply.github.com", "bot", "123", "987"));
+            new MachineIdentity("agent-smith-bot", "1+app[bot]@users.noreply.github.com", "bot", "123", "987") { Project = "app" });
         project.Repos.Single(r => r.Name == "lab").Machine.Should().BeNull("the block names no GitLab identity");
     }
 
@@ -57,7 +57,7 @@ public sealed class MachineIdentityTests
         var project = Load(Head + "    machine:\n      name: bot\n      email: bot@example.com\n      gitlab: { auth: bot }\n"
             + "      azure_devops: { auth: token, email: azdo-bot@example.com }\n");
 
-        project.Repos.Single(r => r.Name == "lab").Machine.Should().Be(new MachineIdentity("bot", "bot@example.com", "bot"));
+        project.Repos.Single(r => r.Name == "lab").Machine.Should().Be(new MachineIdentity("bot", "bot@example.com", "bot") { Project = "app" });
         project.Machine!.AzureDevops!.Email.Should().Be("azdo-bot@example.com");
     }
 
@@ -80,7 +80,7 @@ public sealed class MachineIdentityTests
     }
 
     [Fact]
-    public void Findings_AHosterWithoutIdentity_IsAdvisory_NamingHosterReposAndKey()
+    public void Findings_AHosterWithoutIdentity_IsInfo_NamingHosterReposAndKey()
     {
         var machine = new MachineIdentityConfig { Name = "bot", Email = "bot@example.com", Github = new MachineHosterConfig { Auth = "bot" } };
 
@@ -88,7 +88,8 @@ public sealed class MachineIdentityTests
             [("app", RepoType.GitHub), ("lab", RepoType.GitLab), ("lab2", RepoType.GitLab), ("local", RepoType.Local)]).ToList();
 
         var finding = findings.Should().ContainSingle().Which;
-        finding.Severity.Should().Be(StartupFindingSeverity.Advisory);
+        finding.Severity.Should().Be(StartupFindingSeverity.Info, "2026-11-30-a950: acting with the connections' own tokens is a working configuration");
+        finding.IsBlocking.Should().BeFalse();
         finding.Reason.Should().Contain("no machine identity for GitLab").And.Contain("lab, lab2").And.Contain("machine.gitlab");
         ProjectMachineFindings.Missing("app", null, [("app", RepoType.GitHub)]).Should().ContainSingle();
         ProjectMachineFindings.Missing([new ResolvedProject { Name = "p", Repos = [new RepoConnection { Name = "r", Type = RepoType.GitLab }] }])
@@ -205,7 +206,7 @@ public sealed class MachineIdentityTests
             + "      azure_devops: { auth: bot, tenant_id: tenant-1, client_id: client-1 }\n");
 
         var machine = project.Repos.Single(r => r.Name == "lab").Machine!;
-        machine.Should().Be(new MachineIdentity("bot", "bot@example.com", "bot", TenantId: "tenant-1", ClientId: "client-1"));
+        machine.Should().Be(new MachineIdentity("bot", "bot@example.com", "bot", TenantId: "tenant-1", ClientId: "client-1") { Project = "app" });
         machine.IsAzurePrincipal.Should().BeTrue();
     }
 
@@ -256,7 +257,7 @@ public sealed class MachineIdentityTests
     {
         var project = Load(Head + "    machine:\n      name: bot\n      email: bot@example.com\n      github: { auth: bot }\n");
 
-        project.Tracker.Machine.Should().Be(new MachineIdentity("bot", "bot@example.com", "bot"));
+        project.Tracker.Machine.Should().Be(new MachineIdentity("bot", "bot@example.com", "bot") { Project = "app" }); // 9f35b: stamped with its project
         Load(Head).Tracker.Machine.Should().BeNull("a project without a block writes with the tracker's own token");
     }
 

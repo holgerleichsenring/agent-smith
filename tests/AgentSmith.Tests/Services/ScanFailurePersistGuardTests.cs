@@ -86,6 +86,7 @@ public sealed class ScanFailurePersistGuardTests
     [InlineData(PipelinePresets.DeployName, false)] // 2026-11-18-3863c: a deploy writes a manifest branch, never WIP
     [InlineData(PipelinePresets.PocDeployName, false)] // 2026-11-23-933db: the intake checks an archive and commits nothing
     [InlineData(PipelinePresets.PocVariablesName, false)] // 2026-11-23-933dg: it writes variables, no code
+    [InlineData(PipelinePresets.ProjectSecretsName, false)] // 2026-11-30-9f35a: it writes secret values, no code
     [InlineData(PipelinePresets.PocStopName, false)] // 2026-11-23-c81ed: the acts commit manifests through GitOpsCommit, no code
     [InlineData(PipelinePresets.PocStartName, false)]
     [InlineData(PipelinePresets.PocRollbackName, false)]
@@ -102,7 +103,7 @@ public sealed class ScanFailurePersistGuardTests
             "api-security-scan", "legal-analysis", PipelinePresets.SpecDialogName, "init-project", PipelinePresets.SpecDeriveName,
             PipelinePresets.FileName, PipelinePresets.BranchCleanupName, PipelinePresets.RefreshBaseName, PipelinePresets.CloseName, PipelinePresets.ReopenName,
             PipelinePresets.StartName, PipelinePresets.AmendName, PipelinePresets.CommentName,
-            PipelinePresets.RetargetName, PipelinePresets.MergeGreenName, PipelinePresets.DeployName, PipelinePresets.SeriesRunName, PipelinePresets.SeriesVerifyName, PipelinePresets.PocDeployName, PipelinePresets.PocVariablesName, .. PocActPresets, .. InstallationPresets]);
+            PipelinePresets.RetargetName, PipelinePresets.MergeGreenName, PipelinePresets.DeployName, PipelinePresets.SeriesRunName, PipelinePresets.SeriesVerifyName, PipelinePresets.PocDeployName, PipelinePresets.PocVariablesName, PipelinePresets.ProjectSecretsName, .. PocActPresets, .. InstallationPresets]);
 
     // 2026-11-23-c81ed: the PoC lifecycle acts.
     private static readonly string[] PocActPresets = [PipelinePresets.PocStopName, PipelinePresets.PocStartName, PipelinePresets.PocRollbackName, PipelinePresets.PocApplyName, PipelinePresets.PocDeleteName, PipelinePresets.PocExtendName];

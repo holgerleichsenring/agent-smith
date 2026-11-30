@@ -54,6 +54,26 @@ internal sealed class SecretStoreRig : IDisposable
 
     public PocSealFingerprint Fingerprint() => new(Keys);
 
+    /// <summary>2026-11-30-9f35a: the config rows a project's secrets are scoped by.</summary>
+    public ProjectConfigRows ProjectRows() => new(_services.GetRequiredService<IServiceScopeFactory>());
+
+    /// <summary>2026-11-30-9f35a: a project's config row, as the config store writes it; its id.</summary>
+    public async Task<long> ProjectAsync(string name)
+    {
+        await using var db = Db();
+        var row = new ConfigEntity { EntityType = "project", EntityId = name, Doc = "{}", UpdatedBy = "operator" };
+        db.Add(row);
+        await db.SaveChangesAsync();
+        return row.Id;
+    }
+
+    /// <summary>2026-11-30-9f35a: deletes a project's config row, as every delete path does.</summary>
+    public async Task DeleteProjectAsync(long id)
+    {
+        await using var db = Db();
+        await db.Set<ConfigEntity>().Where(e => e.Id == id).ExecuteDeleteAsync();
+    }
+
     public async Task<Poc> PocAsync(string name, string project)
     {
         await using var db = Db();

@@ -90,5 +90,6 @@ The key's source is part of the deployment and not a setting, because anyone who
 ## Next
 
 - [The Config studio](config-studio.md): the rest of the catalog.
+- [Project secrets](project-secrets.md): values one project keeps for itself, used before the installation's.
 - [Admin assistant](../how-it-works/admin-assistant.md): reads secret presence, never values.
 - [Access control](../reference/security/access-control.md): who holds `secrets.read` and `secrets.write`.

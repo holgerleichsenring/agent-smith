@@ -97,14 +97,17 @@ public sealed class MachineTrackerPocTests
         ResolvedProject Project(string name, MachineIdentityConfig? block) =>
             new() { Name = name, Machine = block, Tracker = Tracker with { Machine = block?.IdentityFor(TrackerType.GitHub) } };
 
-        TrackerMachineFindings.Missing("a", null, "issues", TrackerType.GitHub).Single().Reason.Should()
-            .Contain("tracker 'issues'").And.Contain("machine.github");
+        var missing = TrackerMachineFindings.Missing("a", null, "issues", TrackerType.GitHub).Single();
+        missing.Reason.Should().Contain("tracker 'issues'").And.Contain("machine.github");
+        missing.Severity.Should().Be(StartupFindingSeverity.Info, "2026-11-30-a950: the tracker's own token is a working configuration");
         TrackerMachineFindings.Missing("a", null, "jira", TrackerType.Jira).Should().BeEmpty("Jira has no machine identity");
         TrackerMachineFindings.For([Project("a", machine), Project("b", machine)]).Should().BeEmpty();
 
         var mixed = TrackerMachineFindings.For([Project("a", machine), Project("b", null)]).ToList();
         mixed.Where(f => f.Reason.Contains("different identities")).Select(f => f.Project).Should().BeEquivalentTo(["a", "b"]);
         mixed.Should().OnlyContain(f => !f.IsBlocking);
+        mixed.Where(f => f.Reason.Contains("different identities")).Should()
+            .OnlyContain(f => f.Severity == StartupFindingSeverity.Advisory, "a tracker written under several identities is a fault to fix");
     }
 
     [Fact]

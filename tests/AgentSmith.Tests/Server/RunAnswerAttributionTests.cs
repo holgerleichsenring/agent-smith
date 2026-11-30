@@ -31,7 +31,8 @@ public sealed class RunAnswerAttributionTests
         var ctx = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(claims, scheme, "sub", "roles")) };
 
         await RunControlEndpoints.AnswerAsync("r-1", new RunControlEndpoints.AnswerRequest("yes"), checkpoints.Object,
-            transport.Object, new SeriesLedRun(Mock.Of<ISeriesRunStore>(), new AgentSmithConfig()), ctx, default);
+            transport.Object, new SeriesLedRun(Mock.Of<ISeriesRunStore>(), new AgentSmithConfig()), ctx,
+            new AgentSmith.Application.Services.Secrets.SecretAnswer(new AgentSmith.Application.Services.Secrets.NoProjectSecretStates()), default);
 
         transport.Verify(t => t.PublishAnswerAsync("job-1",
             It.Is<DialogAnswer>(a => a.AnsweredBy == expected && a.Answer == "yes"), It.IsAny<CancellationToken>()), Times.Once);

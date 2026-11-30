@@ -2,6 +2,7 @@ using AgentSmith.Application.Services.Preflight.Run;
 using AgentSmith.Contracts.Commands;
 using AgentSmith.Contracts.Models.Configuration;
 using AgentSmith.Contracts.Models.Preflight;
+using AgentSmith.Contracts.Services;
 using FluentAssertions;
 
 namespace AgentSmith.Tests.Services.Preflight.Run;
@@ -70,6 +71,6 @@ public sealed class DeclaredSecretCheckTests
         var pipeline = new PipelineContext();
         pipeline.Set(ContextKeys.ProjectConfig,
             new ResolvedProject { Sandbox = new SandboxConfig { Secrets = secrets } });
-        return await new DeclaredSecretCheck().RunAsync(pipeline, CancellationToken.None);
+        return await new DeclaredSecretCheck(new LoadedSecretValues(new AgentSmithConfig())).RunAsync(pipeline, CancellationToken.None);
     }
 }

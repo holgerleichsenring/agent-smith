@@ -47,15 +47,18 @@ public sealed class TicketClarificationToolHost : IToolHost
         [Description("Required. Who can answer: 'target' — what the code this ticket changes should do, answered on the ticket; 'plan' — the plan across tickets (a contract between tickets, their order or scope), answered in the series conversation; 'environment' — the environment the run works in (an unreachable repository, a missing credential, image or service), reported to the admin.")] string? answerer = null,
         [Description("Optional context block shown alongside the question.")] string? context = null,
         [Description("Optional list of choices. Each entry is {label, description?}.")] IReadOnlyList<HumanToolHost.AskHumanChoice>? choices = null,
-        [Description("Optional 0-based index into choices identifying the recommended option.")] int? recommended_index = null)
+        [Description("Optional 0-based index into choices identifying the recommended option.")] int? recommended_index = null,
+        [Description("Optional, with answerer 'environment': the environment-variable name of a value this run needs and the project lacks (e.g. DISPOSABLE_SQLSERVER_CONNECTION_STRING). The person stores it as a project secret on the question card; your commands then read it under that name, and the answer you get says only that it is set. Asked on its own, without choices.")] string? secret_name = null)
     {
         if (QuestionAnswerers.Parse(answerer) is not { } who) return QuestionAnswerers.Refusal(answerer);
+        if (SecretRefusal(secret_name, who, choices) is { } refused) return refused; // 2026-11-30-9f35d
         // 2026-11-22-96c8a: a derivation hands back one question and ends; a second would never reach anyone.
         if (Derivation && HasAsked) return "A question is already handed back and this derivation ends. Stop now — end your reply.";
         if (_asked.Any(q => q.Answerer == who))
             return $"A question to '{who}' is already posted and this run is pausing for its answer. "
                 + "Stop now — end your reply.";
-        _asked.Add(Question(question, who, context, choices, recommended_index));
+        _asked.Add(Question(question, who, context, choices, recommended_index) is var asked && secret_name is { } name
+            ? asked with { SecretName = name, Question = $"{asked.Question}\n\n{StoreHint(name)}" } : asked);
         return Derivation
             // 2026-11-22-96c8a: a spec derivation ends on the question; the answer starts a new run.
             ? "Your question will be posted to the ticket and this derivation ends; it resumes with the answer as a "
@@ -65,6 +68,24 @@ public sealed class TicketClarificationToolHost : IToolHost
               + "else, ask that now with its own answerer. Then STOP: make no further changes, "
               + "and end your reply with a one-line note that you are waiting for the answer.";
     }
+
+    // 2026-11-30-9f35d: a secret question is the environment's, asked alone and without choices, under a valid variable name.
+    private string? SecretRefusal(string? secretName, string who, IReadOnlyList<HumanToolHost.AskHumanChoice>? choices)
+    {
+        if (_asked.Any(q => q.SecretName is not null))
+            return "A secret question is already posted and this run is pausing for it; it is asked on its own. Stop now — end your reply.";
+        if (secretName is null) return null;
+        if (Derivation) return "Not asked: a spec derivation hands its question back and ends; it cannot ask for a project secret.";
+        if (Names.Problem(secretName, "project secret") is { } problem) return $"Not asked: {problem}";
+        if (who != QuestionAnswerers.Environment) return "Not asked: a question with secret_name is the environment's; ask it with answerer 'environment'.";
+        if (choices is { Count: > 0 }) return "Not asked: a question with secret_name takes no choices; the answer is the stored value.";
+        return _asked.Count > 0 ? "Not asked: a question with secret_name is asked on its own; this run already asked another." : null;
+    }
+
+    private static string StoreHint(string name) =>
+        $"Store {name} as a project secret on this question's card in the dashboard. Don't paste the value here: an answer is never the value.";
+
+    private static readonly Secrets.SecretNameRule Names = new();
 
     private PlanOpenQuestion Question(
         string question, string answerer, string? context,
