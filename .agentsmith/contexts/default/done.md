@@ -4,6 +4,7 @@ One line per finished spec, newest first: `- {id}: {what shipped, in what area} 
 Search it for the area you touch; never read it front to back. Merged with merge=union (.gitattributes):
 add or replace your own line, never reorder the others.
 
+- 2026-11-30-e911: DASHBOARD FAVICON (src/app/icon.svg). The tab icon is the codeably mark, the website's orange c on the stage ground, replacing the green a. -> .agentsmith/specs/done/2026-11-30-e911-dashboard-favicon-brand-mark.yaml
 - 2026-11-30-a950: DASHBOARD BRAND AND STATE MARKS (globals.css, AppSidebar, SeriesGraph, ProjectForm, StartupFindingSeverity.Info). Orange only on wordmark, primary button, nav edge and focus; muted green; graph tiles show a state word and edge; missing machine identity is a quiet info line; stale spec/PoC texts fixed -> .agentsmith/specs/done/2026-11-30-a950-dashboard-brand-state-marks.yaml
 - 2026-11-30-17ad: docs: a walkthrough of one change from Work it out to the final merge, an operator playbook for everything that waits on a person (UI act, MCP tool, what happens without an answer), and an Upgrading page per release from 0.236.0 -> .agentsmith/specs/done/2026-11-30-17ad-docs-walkthrough-playbook.yaml
 - 2026-11-30-c834: DOCS CURRENT AT 0.236 (docs/, mkdocs nav). Inventory since 2026-10-01 checked against code: spec set in the DB, the run's shared workspace, machine identity, private feeds, series page and questions, settings groups, models and quotas, PoCs page, MCP linked from the overview; strict build green. -> .agentsmith/specs/done/2026-11-30-c834-docs-current-pass.yaml

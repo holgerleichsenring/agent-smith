@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-11-30-e911
+goal: "The dashboard's browser-tab icon is the codeably mark — an orange c on the stage ground — the same icon the website serves."
+
+applies_to: "dashboard (src/app/icon.svg)"
+
+requires: [2026-11-30-a950]
+
+facts:
+  - claim: "The dashboard's tab icon is a white 'a' on Smith green, from before the rename."
+    evidence: "observed: src/dashboard/src/app/icon.svg on origin/main, 2026-11-30"
+  - claim: "The website's favicon is an orange (#ff7a3d) c stroke on the stage ground #090c12, 32x32, rx 7."
+    evidence: "observed: https://www.codeably.ai/favicon.svg, 2026-11-30"
+
+scope:
+  in: "Replace src/dashboard/src/app/icon.svg with the website's mark, byte for byte the same drawing."
+  out: "The collapsed sidebar's terminal icon; an apple-touch icon or manifest (none exists)."
+
+steps:
+  - id: icon
+    action: "Write the website's favicon SVG to src/dashboard/src/app/icon.svg."
+
+tests: []
+
+done:
+  - "The browser tab of the dashboard shows the orange c."
