@@ -126,6 +126,7 @@ A project whose context is bound to a [deployment template](../configure-it/depl
 
 ## Where to go next
 
+- [A walkthrough](walkthrough.md): one change told as a story, and the [operator playbook](operator-playbook.md) for everything that waits on you.
 - [Install](../get-it-running/install.md) and [first run](../get-it-running/first-run.md), if you haven't got it running yet.
 - [Work it out](work-it-out.md) for the conversation in detail.
 - [Lifecycle](lifecycle.md) for what happens inside a coding run, step by step.
