@@ -27,7 +27,7 @@ public sealed class MemoryRelianceTests
     {
         var files = new InMemorySandboxFileReader();
         foreach (var slug in slugs)
-            files.Files[$"{Root}/.agentsmith/memory/{slug}.md"] =
+            files.Files[$"{Root}/.codeably/memory/{slug}.md"] =
                 $"---\nname: {slug}\ndescription: d\nmetadata:\n  type: project\n---\n\nbody\n";
         return _repos[name] = files;
     }

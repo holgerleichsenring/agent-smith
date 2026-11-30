@@ -16,7 +16,7 @@ public sealed record PipelineCommand
     public string? RepoName { get; init; }
 
     /// <summary>p0161d: names which discovered context (sub-tree under
-    /// <c>.agentsmith/contexts/</c>) this round writes into. Set by
+    /// <c>.codeably/contexts/</c>) this round writes into. Set by
     /// BootstrapDispatch when fanning out per (repo, component). null on
     /// pre-p0161d single-context rounds.</summary>
     public string? ContextName { get; init; }

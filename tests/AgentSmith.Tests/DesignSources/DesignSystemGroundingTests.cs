@@ -109,7 +109,7 @@ public sealed class DesignSystemGroundingTests
     {
         var files = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            [".agentsmith/contexts/default/principles.md"] = "# Principles\n",
+            [".codeably/contexts/default/principles.md"] = "# Principles\n",
         };
         if (design is not null) files["DESIGN.md"] = design;
         return new ScriptedSourceProvider(["default"], files, new HashSet<string>(refused ?? [], StringComparer.Ordinal));

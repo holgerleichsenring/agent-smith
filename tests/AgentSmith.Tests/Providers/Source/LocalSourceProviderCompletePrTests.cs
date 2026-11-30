@@ -42,7 +42,7 @@ public sealed class LocalSourceProviderCompletePrTests : IDisposable
     public async Task LocalSourceProvider_CompletePullRequest_FastForwardsTheDefaultBranch()
     {
         Git("checkout", "-b", WorkBranch);
-        Commit(".agentsmith/context.yaml", "stack: csharp");
+        Commit(".codeably/context.yaml", "stack: csharp");
         var initHead = Rev(WorkBranch);
         Rev("main").Should().NotBe(initHead, "the default branch has not moved yet");
 
@@ -57,7 +57,7 @@ public sealed class LocalSourceProviderCompletePrTests : IDisposable
     public async Task LocalSourceProvider_CompletePullRequest_DefaultBranchMovedOn_IsRefused_NotForced()
     {
         Git("checkout", "-b", WorkBranch);
-        Commit(".agentsmith/context.yaml", "stack: csharp");
+        Commit(".codeably/context.yaml", "stack: csharp");
         Git("checkout", "main");
         Commit("other.txt", "someone else committed here");
         var mainHead = Rev("main");
@@ -76,7 +76,7 @@ public sealed class LocalSourceProviderCompletePrTests : IDisposable
     {
         Git("branch", "trunk");
         Git("checkout", "-b", WorkBranch);
-        Commit(".agentsmith/context.yaml", "stack: csharp");
+        Commit(".codeably/context.yaml", "stack: csharp");
 
         var completion = await new LocalSourceProvider(_repoPath, "trunk").CompletePullRequestAsync(
             "Local repository - no PR created", new BranchName(WorkBranch), CancellationToken.None);

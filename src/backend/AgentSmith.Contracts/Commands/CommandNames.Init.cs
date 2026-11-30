@@ -20,4 +20,9 @@ public static partial class CommandNames
     /// the pipeline before it and retires nothing. Never a finalizer, for the same
     /// reason.</summary>
     public const string BootstrapRetire = "BootstrapRetireCommand";
+
+    /// <summary>2026-11-30-de1eb: moves each repository's retired methodology directory to the current one as its own
+    /// commit, right after CheckoutSource — re-running init is the migration. A repository carrying both directories
+    /// fails the run before anything is written.</summary>
+    public const string MoveMetaDirectory = "MoveMetaDirectoryCommand";
 }

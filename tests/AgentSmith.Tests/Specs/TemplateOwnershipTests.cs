@@ -137,7 +137,7 @@ public sealed class TemplateOwnershipTests
     // ---- composition -------------------------------------------------------
 
     private static string PathOf(string templateContext) =>
-        $"/work/.agentsmith/contexts/{templateContext}/context.yaml";
+        $"/work/.codeably/contexts/{templateContext}/context.yaml";
 
     private static ProjectTemplate Declared(
         string templateContext, string? contextRepo = null, string context = Context) =>

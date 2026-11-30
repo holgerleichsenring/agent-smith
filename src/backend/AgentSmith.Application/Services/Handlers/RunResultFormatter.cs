@@ -71,7 +71,7 @@ public static partial class RunResultFormatter
             sb.AppendLine();
         }
 
-        // p0253: run-record artifacts (.agentsmith/...) are NOT deliverables —
+        // p0253: run-record artifacts (.codeably/...) are NOT deliverables —
         // listing them made result.md claim "2 change(s)" + result:success for a
         // run that changed no real source. Same exclusion the keystone + commit use.
         var realChanges = changes

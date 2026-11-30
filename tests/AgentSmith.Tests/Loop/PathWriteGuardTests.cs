@@ -44,7 +44,7 @@ public sealed class PathWriteGuardTests
     {
         var guard = Build();
 
-        var result = guard.AssertWritable("/work/.agentsmith/context.yaml", RepoRoot, SkillExecutionPhase.Bootstrap, contextName: null);
+        var result = guard.AssertWritable("/work/.codeably/context.yaml", RepoRoot, SkillExecutionPhase.Bootstrap, contextName: null);
 
         result.IsSuccess.Should().BeTrue();
     }
@@ -75,13 +75,13 @@ public sealed class PathWriteGuardTests
     public void BootstrapPathWriteGuard_PerContext_AcceptsTargetContextMetaDir()
     {
         // p0161d: a Bootstrap-phase guard scoped to context "server" must accept
-        // .agentsmith/contexts/server/{context.yaml, principles.md} and
+        // .codeably/contexts/server/{context.yaml, principles.md} and
         // nothing else.
         var guard = Build();
 
-        guard.AssertWritable("/work/.agentsmith/contexts/server/context.yaml", RepoRoot, SkillExecutionPhase.Bootstrap, "server")
+        guard.AssertWritable("/work/.codeably/contexts/server/context.yaml", RepoRoot, SkillExecutionPhase.Bootstrap, "server")
             .IsSuccess.Should().BeTrue();
-        guard.AssertWritable("/work/.agentsmith/contexts/server/principles.md", RepoRoot, SkillExecutionPhase.Bootstrap, "server")
+        guard.AssertWritable("/work/.codeably/contexts/server/principles.md", RepoRoot, SkillExecutionPhase.Bootstrap, "server")
             .IsSuccess.Should().BeTrue();
     }
 
@@ -92,7 +92,7 @@ public sealed class PathWriteGuardTests
         // into context "client" must be rejected by the per-context guard.
         var guard = Build();
 
-        var result = guard.AssertWritable("/work/.agentsmith/contexts/client/context.yaml", RepoRoot, SkillExecutionPhase.Bootstrap, "server");
+        var result = guard.AssertWritable("/work/.codeably/contexts/client/context.yaml", RepoRoot, SkillExecutionPhase.Bootstrap, "server");
 
         result.IsSuccess.Should().BeFalse();
         result.Error!.Kind.Should().Be(GuardErrorKind.NotInBootstrapFiles);
@@ -101,11 +101,11 @@ public sealed class PathWriteGuardTests
     [Fact]
     public void BootstrapPathWriteGuard_RejectsFlatRootPath()
     {
-        // p0161d: the flat .agentsmith/context.yaml legacy path is rejected for
+        // p0161d: the flat .codeably/context.yaml legacy path is rejected for
         // per-context rounds — the only legal writes live under MetaDirFor(name).
         var guard = Build();
 
-        var result = guard.AssertWritable("/work/.agentsmith/context.yaml", RepoRoot, SkillExecutionPhase.Bootstrap, "server");
+        var result = guard.AssertWritable("/work/.codeably/context.yaml", RepoRoot, SkillExecutionPhase.Bootstrap, "server");
 
         result.IsSuccess.Should().BeFalse();
         result.Error!.Kind.Should().Be(GuardErrorKind.NotInBootstrapFiles);

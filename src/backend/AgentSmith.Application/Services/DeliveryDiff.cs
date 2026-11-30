@@ -82,7 +82,7 @@ public sealed class DeliveryDiff(
 
     /// <summary>
     /// Does this diff change SOURCE, or only the run's own record? A branch whose entire
-    /// diff is .agentsmith/ bookkeeping has delivered nothing a build can be green about
+    /// diff is .codeably/ bookkeeping has delivered nothing a build can be green about
     /// and nothing a criterion can be satisfied by.
     /// </summary>
     public static bool CarriesSource(string diff) =>

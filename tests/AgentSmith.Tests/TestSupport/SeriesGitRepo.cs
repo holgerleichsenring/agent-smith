@@ -73,7 +73,7 @@ internal sealed class SeriesGitRepo : IAsyncDisposable
     }
 
     internal async Task<IReadOnlyList<string>> TrackedAsync() =>
-        (await GitAsync("ls-files", ".agentsmith"))
+        (await GitAsync("ls-files", ".codeably"))
             .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
     internal async Task<string> HeadAsync() => (await GitAsync("rev-parse", "HEAD")).Trim();

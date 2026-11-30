@@ -1,7 +1,7 @@
 namespace AgentSmith.Contracts.Models.Configuration;
 
 /// <summary>
-/// Project-level skill configuration loaded from .agentsmith/skill.yaml.
+/// Project-level skill configuration loaded from .codeably/skill.yaml.
 /// </summary>
 public sealed class SkillConfig
 {
@@ -30,7 +30,7 @@ public sealed class SkillOutputConfig
 }
 
 /// <summary>
-/// References to domain context files (relative to .agentsmith/).
+/// References to domain context files (relative to .codeably/).
 /// </summary>
 public sealed class SkillContextConfig
 {

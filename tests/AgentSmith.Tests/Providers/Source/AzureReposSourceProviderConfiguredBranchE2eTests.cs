@@ -38,7 +38,7 @@ public sealed class AzureReposSourceProviderConfiguredBranchE2eTests
         var (sut, gitClientMock, captured) = BuildSut();
         CaptureVersionDescriptor(gitClientMock, captured);
 
-        await sut.TryReadFileAsync(".agentsmith/contexts/api/context.yaml", CancellationToken.None);
+        await sut.TryReadFileAsync(".codeably/contexts/api/context.yaml", CancellationToken.None);
 
         captured.VersionDescriptor.Should().NotBeNull();
         captured.VersionDescriptor!.Version.Should().Be(ConfiguredBranch);
@@ -55,7 +55,7 @@ public sealed class AzureReposSourceProviderConfiguredBranchE2eTests
         // find the GitVersionDescriptor argument by type.
         var (sut, gitClientMock, _) = BuildSut();
 
-        try { await sut.ListDirectoryAsync(".agentsmith/contexts", CancellationToken.None); }
+        try { await sut.ListDirectoryAsync(".codeably/contexts", CancellationToken.None); }
         catch { /* GetItemsAsync default null result throws downstream; that's fine — we only need the invocation captured */ }
 
         var descriptor = gitClientMock.Invocations
@@ -81,7 +81,7 @@ public sealed class AzureReposSourceProviderConfiguredBranchE2eTests
             .ReturnsAsync(new GitRepository { DefaultBranch = "refs/heads/main" });
         CaptureVersionDescriptor(gitClientMock, captured);
 
-        await sut.TryReadFileAsync(".agentsmith/contexts/api/context.yaml", CancellationToken.None);
+        await sut.TryReadFileAsync(".codeably/contexts/api/context.yaml", CancellationToken.None);
 
         captured.VersionDescriptor!.Version.Should().Be("main");
     }

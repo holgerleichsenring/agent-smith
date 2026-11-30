@@ -1,6 +1,7 @@
 using AgentSmith.Application.Models;
 using AgentSmith.Contracts.Models.Configuration;
 using AgentSmith.Contracts.Providers;
+using AgentSmith.Contracts.Sandbox;
 using AgentSmith.Contracts.Services;
 using AgentSmith.Domain.Models;
 using Microsoft.Extensions.Logging;
@@ -13,6 +14,8 @@ namespace AgentSmith.Application.Services.Sandbox;
 /// none being the synthetic 'default'); each is then read for the same files
 /// <c>BootstrapContextProbe</c> reads in the sandbox, on the probed branch, so this answer and a run's
 /// refusal never disagree. Paths are repository-relative — the sandbox paths start at the sandbox's root.
+/// <para>2026-11-30-de1eb: a repository whose listing reports the retired methodology directory is refused as a
+/// whole, with re-init named as the remedy (<see cref="MetaRootTexts"/>).</para>
 /// </summary>
 public sealed class RemoteBootstrapProbe(
     ISourceProviderFactory sources, ISandboxLanguageResolver contexts, ILogger<RemoteBootstrapProbe> logger)
@@ -31,6 +34,7 @@ public sealed class RemoteBootstrapProbe(
                 return RemoteBootstrapVerdict.Unknown($"branch '{branch.Value}' is not on the remote");
             var listing = await contexts.ListContextsAsync(repo, Candidates(branch), ct);
             if (listing.UnreadableReason is { } unreadable) return RemoteBootstrapVerdict.Unknown(unreadable);
+            if (MetaRootTexts.For(listing.Presence, repo.Name) is { } unmoved) return RemoteBootstrapVerdict.Refused(unmoved);
             var names = listing.Contexts.Count == 0 ? [SyntheticContext] : listing.Contexts.Select(c => c.ContextName).ToList();
             var results = new List<ContextProbeResult>(names.Count);
             foreach (var name in names) results.Add(await ProbeOneAsync(provider, branch, name, ct));

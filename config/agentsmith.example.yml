@@ -58,7 +58,7 @@
 # Inject credentials into the sandbox pod from operator-created k8s Secrets. The
 # VALUES live in the Secret (never in this file or context.yaml); only the
 # references are sent to the pod. The consuming auth command lives in the repo's
-# .agentsmith/contexts/<name>/context.yaml `prerequisites` as an `sh -c "…"` line, e.g. a
+# .codeably/contexts/<name>/context.yaml `prerequisites` as an `sh -c "…"` line, e.g. a
 # Salesforce JWT login. Create the Secret first:
 #   kubectl create secret generic sf-creds \
 #     --from-literal=client-id=... --from-literal=username=... \
@@ -80,7 +80,7 @@
 #         repo_env:
 #           my-salesforce-app:
 #             SF_INSTANCE_URL: "sf-creds:instance-url"
-# .agentsmith/contexts/<name>/context.yaml prerequisites (in the repo, not here):
+# .codeably/contexts/<name>/context.yaml prerequisites (in the repo, not here):
 #   prerequisites: 'sh -c "sf org login jwt --client-id $SF_CLIENT_ID --jwt-key-file /secrets/server.key --username $SF_USERNAME --alias devhub"'
 
 # --- Private package feeds per project (p0191, per project since 2026-11-25-9992d) ---
@@ -550,7 +550,7 @@ projects:
     tracker: acme-github
     repos: [acme-app]
     pipeline: code
-    coding_principles_path: .agentsmith/contexts/default/principles.md
+    coding_principles_path: .codeably/contexts/default/principles.md
     # Per-pipeline overrides. Each entry: name + optional agent / skills_path /
     # coding_principles_path.
     # pipelines:
@@ -647,7 +647,7 @@ tool_runner:
 # docs/reference/configuration/skills.md.
 # skills:
 #   source: default
-#   version: v5.41.0
+#   version: v5.50.0
 #   # cache_dir defaults to $XDG_CACHE_HOME/agentsmith/skills, then ~/.cache/agentsmith/skills.
 #   cache_dir: /var/lib/agentsmith/skills
 

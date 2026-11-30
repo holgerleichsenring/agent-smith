@@ -113,10 +113,10 @@ public sealed class SpecExecutionTests
             .SelectMany(s => s.Sandbox.RanSteps)
             .Any(s => s.Kind == AgentSmith.Sandbox.Wire.StepKind.WriteFile
                 && s.Path is { } p
-                && p.Contains(".agentsmith/specs/done/", StringComparison.Ordinal)
+                && p.Contains(".codeably/specs/done/", StringComparison.Ordinal)
                 && p.EndsWith("2026-10-06-5e5ea-add-a-widget-endpoint-to-the-sample-service.yaml", StringComparison.Ordinal));
         wroteRecord.Should().BeTrue(
-            "the spec yaml must be written to .agentsmith/specs/done/ in the sandbox tree");
+            "the spec yaml must be written to .codeably/specs/done/ in the sandbox tree");
 
         harness.ChatClient.ToolCalls.ShouldHaveCalledInOrder("write_file", "run_command", "update_progress");
 
@@ -152,7 +152,7 @@ public sealed class SpecExecutionTests
         harness.StubSandboxFactory!.Spawned
             .SelectMany(s => s.Sandbox.RanSteps)
             .Should().NotContain(s => s.Kind == AgentSmith.Sandbox.Wire.StepKind.WriteFile
-                && s.Path != null && s.Path.Contains(".agentsmith/specs/done/", StringComparison.Ordinal),
+                && s.Path != null && s.Path.Contains(".codeably/specs/done/", StringComparison.Ordinal),
                 "a run parked for clarification must not record the spec as done");
     }
 
@@ -176,9 +176,9 @@ public sealed class SpecExecutionTests
         steps.Should().NotContain(s => IsWrite(s, $"{SeriesPaths.Done}/{Second}-"), "b did not pass, so it stays planned");
         Removed(steps).Should().Contain(p => p.StartsWith($"{SeriesPaths.Planned}/{First}-", StringComparison.Ordinal))
             .And.NotContain(p => p.Contains(Second, StringComparison.Ordinal));
-        steps.Count(s => IsWrite(s, ".agentsmith/contexts/") && s.Content!.Contains(First, StringComparison.Ordinal))
+        steps.Count(s => IsWrite(s, ".codeably/contexts/") && s.Content!.Contains(First, StringComparison.Ordinal))
             .Should().Be(1, "one index line, written once, in the carrying repository");
-        steps.Should().NotContain(s => IsWrite(s, ".agentsmith/contexts/") && s.Content!.Contains($"{Second}:", StringComparison.Ordinal));
+        steps.Should().NotContain(s => IsWrite(s, ".codeably/contexts/") && s.Content!.Contains($"{Second}:", StringComparison.Ordinal));
         runner.LastContext!.Get<SpecSequenceProgress>(ContextKeys.SpecSequenceProgress).Specs
             .Select(p => p.State).Should().Equal(SpecRunState.Done, SpecRunState.Failed);
     }

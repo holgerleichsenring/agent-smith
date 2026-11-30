@@ -28,7 +28,7 @@ internal sealed class MultiContextSourceProvider(
     public string ProviderType => _inner.ProviderType;
 
     public Task<IReadOnlyList<string>> ListDirectoryAsync(string path, CancellationToken cancellationToken) =>
-        path == ".agentsmith/contexts"
+        path == ".codeably/contexts"
             ? Task.FromResult(contexts)
             : _inner.ListDirectoryAsync(path, cancellationToken);
 

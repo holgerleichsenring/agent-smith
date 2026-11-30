@@ -15,7 +15,7 @@ namespace AgentSmith.PipelineHarness.Presets;
 /// of docker so it runs everywhere.
 ///
 /// Source-mode (SourcePathOverride at the per-test working copy) lands as
-/// a follow-up (p0199g). The CsharpFixture binds .agentsmith/ on the host
+/// a follow-up (p0199g). The CsharpFixture binds .codeably/ on the host
 /// but DockerSandbox's /work is a docker-managed volume; binding a second
 /// host path on the same mount fails with "Duplicate mount point: /work".
 /// Closing that needs either (1) docker cp the working copy into /work

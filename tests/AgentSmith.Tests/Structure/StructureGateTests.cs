@@ -65,7 +65,7 @@ public sealed class StructureGateTests
     public async Task StructureGate_NoLimitsBlock_ReturnsNothing()
     {
         var repo = Changed(Repo(), "src/Api/A.cs", Long);
-        repo.BaseFiles[".agentsmith/contexts/api/principles.md"] = "## Additions\n";
+        repo.BaseFiles[".codeably/contexts/api/principles.md"] = "## Additions\n";
 
         (await Judge(repo)).Passed.Should().BeTrue();
     }
@@ -74,8 +74,8 @@ public sealed class StructureGateTests
     public async Task StructureGate_BaselineRaisedInWorkingTree_JudgesAgainstTheBase()
     {
         var repo = Changed(Repo(), "src/Api/A.cs", Long);
-        repo.Files[".agentsmith/contexts/api/structure-baseline.tsv"] = "src/Api/A.cs\tA.Long()\tfunction_lines\t99\n";
-        repo.Files[".agentsmith/contexts/api/principles.md"] = "## Limits\n\n```yaml\nfunction_lines: 99\n```\n";
+        repo.Files[".codeably/contexts/api/structure-baseline.tsv"] = "src/Api/A.cs\tA.Long()\tfunction_lines\t99\n";
+        repo.Files[".codeably/contexts/api/principles.md"] = "## Limits\n\n```yaml\nfunction_lines: 99\n```\n";
 
         (await Judge(repo)).Findings.Should().ContainSingle("the master cannot raise its own ceiling");
     }
@@ -84,7 +84,7 @@ public sealed class StructureGateTests
     public async Task StructureGate_NoBaseline_Passes()
     {
         var repo = Changed(Repo(), "src/Api/A.cs", Long);
-        repo.BaseFiles.Remove(".agentsmith/contexts/api/structure-baseline.tsv");
+        repo.BaseFiles.Remove(".codeably/contexts/api/structure-baseline.tsv");
 
         (await Judge(repo)).Passed.Should().BeTrue();
     }
@@ -128,7 +128,7 @@ public sealed class StructureGateTests
     public async Task StructureGate_NoContextWithLimits_SaysWhyNothingWasJudged()
     {
         var repo = Changed(Repo(), "src/Api/A.cs", Long);
-        repo.BaseFiles[".agentsmith/contexts/api/principles.md"] = "## Additions\n";
+        repo.BaseFiles[".codeably/contexts/api/principles.md"] = "## Additions\n";
 
         var verdict = await Judge(repo);
 

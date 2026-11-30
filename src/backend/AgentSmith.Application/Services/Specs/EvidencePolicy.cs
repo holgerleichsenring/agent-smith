@@ -1,3 +1,5 @@
+using AgentSmith.Contracts.Specs;
+
 namespace AgentSmith.Application.Services.Specs;
 
 /// <summary>
@@ -26,7 +28,7 @@ public sealed record EvidencePolicy(
         NoReferenceIsProblem: true,
         UnknownQualifierIsProblem: true,
         UncheckedQualifiers: ["agent-smith-skills", "spec-first"],
-        RefusedPathPrefixes: [".agentsmith/specs/planned/", ".agentsmith/specs/active/"],
+        RefusedPathPrefixes: [SeriesPaths.Planned + "/", SeriesPaths.Active + "/"],
         ObservedNeedsDate: true);
 
     /// <summary>

@@ -55,7 +55,7 @@ public sealed class InitCommitHandlerLifecycleTests
         _sut = new InitCommitHandler(
             _sourceFactoryMock.Object,
             _ticketFactoryMock.Object,
-            new SandboxGitOperations(AgentSmith.Tests.TestSupport.TestPushers.Plain(), AgentSmith.Tests.TestSupport.TestGitCredentials.Resolver, NullLogger<SandboxGitOperations>.Instance, new StubSandboxFileReaderFactory(), new SandboxGitIdentity(NullLogger<SandboxGitIdentity>.Instance)),
+            new InitBranchCommit(new SandboxGitOperations(AgentSmith.Tests.TestSupport.TestPushers.Plain(), AgentSmith.Tests.TestSupport.TestGitCredentials.Resolver, NullLogger<SandboxGitOperations>.Instance, new StubSandboxFileReaderFactory(), new SandboxGitIdentity(NullLogger<SandboxGitIdentity>.Instance)), NullLogger<InitBranchCommit>.Instance),
             new TicketLifecycle(), new SandboxTargets(), NullLogger<InitCommitHandler>.Instance);
     }
 
@@ -312,7 +312,7 @@ public sealed class InitCommitHandlerLifecycleTests
         _ticketFactoryMock.Verify(f => f.Create(It.IsAny<TrackerConnection>()), Times.Never);
     }
 
-    // p0322c: WriteRunResult seeds .agentsmith/runs/ into EVERY repo's sandbox, so
+    // p0322c: WriteRunResult seeds .codeably/runs/ into EVERY repo's sandbox, so
     // the tree is never clean — the ghost PR #8780 committed+pushed+PR'd a diff
     // whose only content was the run-record. A record-only stage must route to
     // SkippedNoChanges (no commit, no push, no PR) and — p0321 — still finalize
@@ -324,7 +324,7 @@ public sealed class InitCommitHandlerLifecycleTests
         pipeline.Set(ContextKeys.TicketId, new TicketId("42"));
         var context = CreateContext(pipeline, "closed");
         SetupStagedNameOnlyDiff(
-            ".agentsmith/runs/run-1-init/plan.md\n.agentsmith/runs/run-1-init/result.md\n");
+            ".codeably/runs/run-1-init/plan.md\n.codeably/runs/run-1-init/result.md\n");
 
         var result = await _sut.ExecuteAsync(context, CancellationToken.None);
 
@@ -352,7 +352,7 @@ public sealed class InitCommitHandlerLifecycleTests
     {
         var context = CreateContext(NewPipelineWithSandbox());
         SetupStagedNameOnlyDiff(
-            ".agentsmith/runs/run-1-init/result.md\n.agentsmith/context.yaml\n.agentsmith/principles.md\n");
+            ".codeably/runs/run-1-init/result.md\n.codeably/context.yaml\n.codeably/principles.md\n");
 
         var result = await _sut.ExecuteAsync(context, CancellationToken.None);
 
@@ -401,7 +401,7 @@ public sealed class InitCommitHandlerLifecycleTests
         var pipeline = NewPipelineWithSandbox();
         pipeline.Set(ContextKeys.TicketId, new TicketId("42"));
         var context = CreateContext(pipeline, "closed");
-        SetupStagedNameOnlyDiff(".agentsmith/context.yaml\n");
+        SetupStagedNameOnlyDiff(".codeably/context.yaml\n");
         _sandboxMock.Setup(s => s.RunStepAsync(
                 It.Is<Step>(st => st.Command == "git" && st.Args != null && st.Args.Contains("commit")),
                 It.IsAny<IProgress<StepEvent>?>(), It.IsAny<CancellationToken>()))

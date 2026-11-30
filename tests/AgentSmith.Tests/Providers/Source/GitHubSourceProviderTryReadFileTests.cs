@@ -19,7 +19,7 @@ public sealed class GitHubSourceProviderTryReadFileTests
     private const string RepoUrl = "https://github.com/example/repo";
     private const string Token = "ghp-test";
     private const string DefaultBranch = "main";
-    private const string Path = ".agentsmith/context.yaml";
+    private const string Path = ".codeably/context.yaml";
 
     [Fact]
     public async Task TryReadFileAsync_FileExists_ReturnsDecodedContent()

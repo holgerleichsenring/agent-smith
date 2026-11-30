@@ -66,8 +66,8 @@ internal static class StructureGateFixture
     public static RepoSandbox Repo(string baseline = "")
     {
         var repo = new RepoSandbox();
-        repo.BaseFiles[".agentsmith/contexts/api/principles.md"] = Limits;
-        repo.BaseFiles[".agentsmith/contexts/api/structure-baseline.tsv"] = baseline;
+        repo.BaseFiles[".codeably/contexts/api/principles.md"] = Limits;
+        repo.BaseFiles[".codeably/contexts/api/structure-baseline.tsv"] = baseline;
         return repo;
     }
 }

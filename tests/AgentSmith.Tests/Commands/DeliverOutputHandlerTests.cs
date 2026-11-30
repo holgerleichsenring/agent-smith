@@ -41,7 +41,7 @@ public sealed class DeliverOutputHandlerTests : IDisposable
     public async Task DeliverOutput_LegalRun_ConsoleRendersMasterAnalysis()
     {
         var pipeline = PipelineWith(
-            new CodeChange(new FilePath(".agentsmith/runs/r1/plan.md"), "the plan", "create"),
+            new CodeChange(new FilePath(".codeably/runs/r1/plan.md"), "the plan", "create"),
             new CodeChange(new FilePath("analysis.md"), Analysis, "create"));
 
         var result = await _sut.ExecuteAsync(
@@ -68,7 +68,7 @@ public sealed class DeliverOutputHandlerTests : IDisposable
     public async Task DeliverOutput_NoMasterDocument_FailsNamingTheMissingReport()
     {
         var pipeline = PipelineWith(
-            new CodeChange(new FilePath(".agentsmith/runs/r1/decisions.md"), "decisions", "create"));
+            new CodeChange(new FilePath(".codeably/runs/r1/decisions.md"), "decisions", "create"));
 
         var result = await _sut.ExecuteAsync(
             new DeliverOutputContext("legal", "console", null, pipeline), CancellationToken.None);

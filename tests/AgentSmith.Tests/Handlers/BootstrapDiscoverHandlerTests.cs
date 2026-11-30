@@ -129,7 +129,7 @@ public sealed class BootstrapDiscoverHandlerTests
     [Fact]
     public async Task BootstrapDiscover_ReInitWithExistingContexts_RunsTheRound()
     {
-        // 2026-09-23-9bb2: a repository that already carries .agentsmith/contexts/ used to
+        // 2026-09-23-9bb2: a repository that already carries .codeably/contexts/ used to
         // have its declaration returned as the answer, so a workdir derived wrongly once was
         // re-confirmed by every run of the command that produced it. The round runs, and the
         // components it publishes are the ones it derived.

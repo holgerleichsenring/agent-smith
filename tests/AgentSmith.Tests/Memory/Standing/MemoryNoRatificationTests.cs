@@ -17,8 +17,8 @@ namespace AgentSmith.Tests.Memory.Standing;
 /// </summary>
 public sealed class MemoryNoRatificationTests
 {
-    private const string EntryPath = "/work/.agentsmith/memory/ask-first.md";
-    private const string IndexPath = "/work/.agentsmith/memory/MEMORY.md";
+    private const string EntryPath = "/work/.codeably/memory/ask-first.md";
+    private const string IndexPath = "/work/.codeably/memory/MEMORY.md";
 
     [Fact]
     public async Task Remember_Feedback_WritesNoProposedStatus()

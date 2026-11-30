@@ -77,10 +77,10 @@ public sealed class SpecSetDeliveryCompositionTests
             "An empty body is answered with 400.", "The client shows the 400 message.", "A rejected payload is logged once.");
         var delivered = Delivered(harness, branches);
         delivered.Should().Contain(["sample-server/src/Guard.cs", "sample-client/src/GuardError.ts", "sample-server/src/RejectLog.cs"]);
-        delivered.Should().Contain(p => p.Contains("/.agentsmith/specs/done/2026-11-28-01a0a-", StringComparison.Ordinal));
-        delivered.Should().Contain(p => p.Contains("/.agentsmith/specs/done/2026-11-28-02a0a-", StringComparison.Ordinal));
-        delivered.Should().NotContain(p => p.Contains(".agentsmith/series/", StringComparison.Ordinal), "no manifest is written");
-        delivered.Should().NotContain(p => p.Contains(".agentsmith/runs/", StringComparison.Ordinal), "no run record is written");
+        delivered.Should().Contain(p => p.Contains("/.codeably/specs/done/2026-11-28-01a0a-", StringComparison.Ordinal));
+        delivered.Should().Contain(p => p.Contains("/.codeably/specs/done/2026-11-28-02a0a-", StringComparison.Ordinal));
+        delivered.Should().NotContain(p => p.Contains(".codeably/series/", StringComparison.Ordinal), "no manifest is written");
+        delivered.Should().NotContain(p => p.Contains(".codeably/runs/", StringComparison.Ordinal), "no run record is written");
         delivered.Where(p => !IsDeliverable(p)).Should().BeEmpty("the delivery is code, specs, decisions, memory and done.md");
     }
 
@@ -97,10 +97,10 @@ public sealed class SpecSetDeliveryCompositionTests
     {
         var inRepo = path[(path.IndexOf('/') + 1)..];
         return inRepo.StartsWith("src/", StringComparison.Ordinal)
-            || inRepo.StartsWith(".agentsmith/specs/", StringComparison.Ordinal)
-            || inRepo.StartsWith(".agentsmith/decisions/", StringComparison.Ordinal)
-            || inRepo.StartsWith(".agentsmith/memory/", StringComparison.Ordinal)
-            || (inRepo.StartsWith(".agentsmith/contexts/", StringComparison.Ordinal) && inRepo.EndsWith("/done.md", StringComparison.Ordinal))
+            || inRepo.StartsWith(".codeably/specs/", StringComparison.Ordinal)
+            || inRepo.StartsWith(".codeably/decisions/", StringComparison.Ordinal)
+            || inRepo.StartsWith(".codeably/memory/", StringComparison.Ordinal)
+            || (inRepo.StartsWith(".codeably/contexts/", StringComparison.Ordinal) && inRepo.EndsWith("/done.md", StringComparison.Ordinal))
             || inRepo == ".gitattributes"; // 2026-11-26-462aa: done.md merges with merge=union
     }
 

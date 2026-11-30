@@ -355,7 +355,7 @@ public sealed class RefreshBranchBaseTests
     public async Task AUnitedMemoryIndexBesideACodeConflict_NamesOnlyTheCodePath()
     {
         if (!SandboxToolAvailability.IsAvailable("git")) return;
-        const string memory = ".agentsmith/memory/MEMORY.md";
+        const string memory = ".codeably/memory/MEMORY.md";
         const string header = "# Memory index\n\n- [a](a.md) (feedback) — first\n";
         await using var fixture = GitRemoteFixture.Create(workBranch: null);
         fixture.CommitOn(GitRemoteFixture.BaseBranch, memory, header);

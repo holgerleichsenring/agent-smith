@@ -63,7 +63,7 @@ public sealed class ReviseSpecCompositionTests
             && r.Cause.EndsWith(": the operator asked to also answer a whitespace-only body", StringComparison.Ordinal));
         var steps = harness.StubSandboxFactory!.Spawned.SelectMany(s => s.Sandbox.RanSteps).ToList();
         steps.Should().Contain(s => s.Kind == AgentSmith.Sandbox.Wire.StepKind.WriteFile && s.Path != null
-            && s.Path.Contains(".agentsmith/specs/planned/", StringComparison.Ordinal) && s.Content != null && s.Content.Contains(Added));
+            && s.Path.Contains(".codeably/specs/planned/", StringComparison.Ordinal) && s.Content != null && s.Content.Contains(Added));
         steps.Should().Contain(s => s.Command == "git" && s.Args != null && s.Args.Contains("commit")
             && s.Args.Any(a => a.Contains("(revised in run ", StringComparison.Ordinal)));
     }

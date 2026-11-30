@@ -99,7 +99,7 @@ public sealed class ApprovedSetWordingTests
     {
         var body = ApprovedSetKept.Notice(Set(approved: true), SpecRevisionCause.Comment)!;
 
-        body.Should().Contain(".agentsmith/specs/").And.Contain("pull request");
+        body.Should().Contain(".codeably/specs/").And.Contain("pull request");
         body.Should().Contain("session-77", "the conversation is the provenance of the approval");
     }
 

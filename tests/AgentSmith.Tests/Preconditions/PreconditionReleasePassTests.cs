@@ -67,14 +67,14 @@ public sealed class PreconditionReleasePassTests
     {
         var provider = new Mock<ISourceProvider>();
         provider.Setup(p => p.BranchExistsAsync(It.IsAny<BranchName>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
-        provider.Setup(p => p.ListDirectoryAsync(It.IsAny<string>(), It.IsAny<BranchName>(), It.IsAny<CancellationToken>()))
+        provider.Setup(p => p.ListDirectoryAsync(ProjectMetaPaths.Contexts, It.IsAny<BranchName>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(["api"]);
         provider.Setup(p => p.ListDirectoryAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         provider.Setup(p => p.TryReadFileAsync(It.IsAny<string>(), It.IsAny<BranchName>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((string path, BranchName _, CancellationToken _) => path switch
             {
-                ".agentsmith/contexts/api/context.yaml" => "meta:\n  project: api\n  workdir: .\nstack:\n  lang: csharp\n",
-                ".agentsmith/contexts/api/principles.md" when complete => "# principles",
+                ".codeably/contexts/api/context.yaml" => "meta:\n  project: api\n  workdir: .\nstack:\n  lang: csharp\n",
+                ".codeably/contexts/api/principles.md" when complete => "# principles",
                 _ => null,
             });
         _repos[name] = provider;
@@ -90,8 +90,8 @@ public sealed class PreconditionReleasePassTests
         provider.Setup(p => p.TryReadFileAsync(It.IsAny<string>(), It.IsAny<BranchName>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((string path, BranchName b, CancellationToken _) => path switch
             {
-                ".agentsmith/contexts/api/context.yaml" when branches.ContainsKey(b.Value) => "meta:\n  project: api\n  workdir: .\nstack:\n  lang: csharp\n",
-                ".agentsmith/contexts/api/principles.md" when branches.GetValueOrDefault(b.Value) => "# principles",
+                ".codeably/contexts/api/context.yaml" when branches.ContainsKey(b.Value) => "meta:\n  project: api\n  workdir: .\nstack:\n  lang: csharp\n",
+                ".codeably/contexts/api/principles.md" when branches.GetValueOrDefault(b.Value) => "# principles",
                 _ => null,
             });
     }
@@ -258,7 +258,7 @@ public sealed class PreconditionReleasePassTests
         await PassAsync();
 
         Nudged().Should().Equal("2", "3");
-        api.Verify(p => p.TryReadFileAsync(".agentsmith/contexts/api/principles.md", It.IsAny<BranchName>(), It.IsAny<CancellationToken>()),
+        api.Verify(p => p.TryReadFileAsync(".codeably/contexts/api/principles.md", It.IsAny<BranchName>(), It.IsAny<CancellationToken>()),
             Times.Once, "one probe per repository per pass");
     }
 

@@ -173,9 +173,9 @@ public sealed class DeriveSpecCommentRecutTests
     private static SeededFileReader SeededFiles()
     {
         var files = new SeededFileReader();
-        files.Seed($".agentsmith/series/{Series}.yaml", SetYaml(TicketTextFingerprint.Of(Ticket())));
-        files.Seed($".agentsmith/specs/done/{HeadId}-first.yaml", SpecYaml(HeadId));
-        files.Seed($".agentsmith/specs/planned/{TailId}-second.yaml", SpecYaml(TailId));
+        files.Seed($".codeably/series/{Series}.yaml", SetYaml(TicketTextFingerprint.Of(Ticket())));
+        files.Seed($".codeably/specs/done/{HeadId}-first.yaml", SpecYaml(HeadId));
+        files.Seed($".codeably/specs/planned/{TailId}-second.yaml", SpecYaml(TailId));
         return files;
     }
 

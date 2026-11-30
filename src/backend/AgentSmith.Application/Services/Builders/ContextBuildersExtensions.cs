@@ -101,6 +101,7 @@ public static class ContextBuildersExtensions
         AddBuilder<BootstrapDiscoverContextBuilder>(services, CommandNames.BootstrapDiscover);
         AddBuilder<BootstrapRoundContextBuilder>(services, CommandNames.BootstrapRound);
         AddBuilder<BootstrapRetireContextBuilder>(services, CommandNames.BootstrapRetire);
+        AddBuilder<MoveMetaDirectoryContextBuilder>(services, CommandNames.MoveMetaDirectory); // 2026-11-30-de1eb
         return services;
     }
 

@@ -4,6 +4,7 @@ using AgentSmith.Contracts.Commands;
 using AgentSmith.Contracts.Models.Configuration;
 using AgentSmith.Contracts.Providers;
 using AgentSmith.Contracts.Sandbox;
+using AgentSmith.Contracts.Services;
 using AgentSmith.Domain.Entities;
 using AgentSmith.Domain.Models;
 using AgentSmith.Sandbox.Wire;
@@ -12,7 +13,7 @@ using Microsoft.Extensions.Logging;
 namespace AgentSmith.Application.Services.Handlers;
 
 /// <summary>
-/// Commits generated .agentsmith/ files per repo and creates an init pull
+/// Commits generated .codeably/ files per repo and creates an init pull
 /// request per repo. Iterates Configs: per repo detect staged changes (skip
 /// if none — bootstrap on an already-initialized repo is a no-op), commit,
 /// push, open PR with a sibling-PR marker in the body that p0158c later
@@ -24,7 +25,7 @@ namespace AgentSmith.Application.Services.Handlers;
 public sealed class InitCommitHandler(
     ISourceProviderFactory sourceFactory,
     ITicketProviderFactory ticketFactory,
-    SandboxGitOperations gitOps,
+    InitBranchCommit branchCommit,
     TicketLifecycle ticketLifecycle,
     SandboxTargets sandboxTargets,
     ILogger<InitCommitHandler> logger)
@@ -32,12 +33,16 @@ public sealed class InitCommitHandler(
 {
     private const string SiblingMarker = "<!-- agentsmith:sibling-prs -->";
 
+    // 2026-11-30-de1eb: the move is its own commit, reviewable apart from what init regenerated.
+    private const string MovedLine = "`" + ProjectMetaPaths.RetiredRoot + "/` moved to `" + ProjectMetaPaths.Root
+        + "/` in its own commit (`" + MetaDirectoryMove.CommitSubject + "`).\n\n";
+
     public async Task<CommandResult> ExecuteAsync(
         InitCommitContext context, CancellationToken cancellationToken)
     {
         logger.LogInformation(
-            "Committing .agentsmith/ files across {Repos} repo(s)...",
-            context.Configs.Count);
+            "Committing {Root}/ files across {Repos} repo(s)...",
+            ProjectMetaPaths.Root, context.Configs.Count);
 
         context.Pipeline.TryGet<TicketId>(ContextKeys.TicketId, out var ticketId);
 
@@ -80,27 +85,13 @@ public sealed class InitCommitHandler(
         InitCommitContext context, ISandbox sandbox, RepoConnection repo,
         TicketId? ticketId, CancellationToken ct)
     {
+        InitBranchCommitted? committed;
         try
         {
-            await gitOps.StageAllAsync(sandbox, ct);
-            // p0322c: WriteRunResult seeds .agentsmith/runs/ into EVERY repo's
-            // sandbox, so the tree is never clean and the empty-commit escape
-            // below can never fire on its own — a repo with zero bootstrap
-            // output still committed, pushed and opened a "ghost PR" whose only
-            // content was the run-record. A record-only stage IS the no-change
-            // re-init: the record lives in the DB and dashboard anyway, so skip
-            // without committing. Mixed diffs (record + context.yaml /
-            // principles.md) proceed unchanged, record included.
-            var staged = await gitOps.GetStagedFileNamesAsync(sandbox, ct);
-            if (staged.Count > 0 && staged.All(RunRecordPaths.IsUnderRunsDir))
-            {
-                logger.LogInformation(
-                    "{Repo}: staged diff is run-record only, skipping PR", repo.Name);
+            committed = await branchCommit.CommitAsync(sandbox, context.Repository.CurrentBranch.Value,
+                PullRequestTargets.For(context.Pipeline, repo.Name), repo, ct);
+            if (committed is null)
                 return (new OpenedPullRequest(repo.Name, Url: null, OpenStatus.SkippedNoChanges), null);
-            }
-            await gitOps.CommitAndPushStagedAsync(
-                sandbox, context.Repository.CurrentBranch.Value,
-                "chore: initialize .agentsmith/ directory", repo, ct);
         }
         catch (Exception ex) when (EmptyCommit.Explains(ex))
         {
@@ -113,7 +104,8 @@ public sealed class InitCommitHandler(
             return (new OpenedPullRequest(repo.Name, Url: null, OpenStatus.Failed, Reason: ex.Message), null);
         }
 
-        var body = InitPullRequestBody.Compose(context.Pipeline, repo.Name, SiblingMarker);
+        var body = (committed.Moved ? MovedLine : string.Empty)
+            + InitPullRequestBody.Compose(context.Pipeline, repo.Name, SiblingMarker);
         try
         {
             var provider = sourceFactory.Create(repo);
@@ -132,7 +124,7 @@ public sealed class InitCommitHandler(
             // exactly as before. A bootstrap filed under an epic gets the epic's branch.
             var prUrl = await provider.CreatePullRequestAsync(
                 branchRepo,
-                "Initialize .agentsmith/ directory", body, ct, PullRequestTicket.Of(ticketId, context.TrackerConnection.Type),
+                $"Initialize {ProjectMetaPaths.Root}/ directory", body, ct, PullRequestTicket.Of(ticketId, context.TrackerConnection.Type),
                 targetBranch: PullRequestTargets.For(context.Pipeline, repo.Name));
             logger.LogInformation("{Repo}: init PR opened {Url}", repo.Name, prUrl);
             return (new OpenedPullRequest(repo.Name, prUrl, OpenStatus.Opened), body);

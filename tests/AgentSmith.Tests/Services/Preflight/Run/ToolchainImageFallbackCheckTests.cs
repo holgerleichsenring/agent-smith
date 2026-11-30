@@ -18,7 +18,7 @@ public sealed class ToolchainImageFallbackCheckTests
 {
     private const string Fallback = SandboxImageChain.GenericFallbackImage;
     private const string Searched =
-        "no context.yaml under .agentsmith/contexts/ (the default branch; branch 'agent-smith/4711' is not on the remote)";
+        "no context.yaml under .codeably/contexts/ (the default branch; branch 'agent-smith/4711' is not on the remote)";
 
     [Fact]
     public async Task FallbackImage_WarnsWithReasonAndLever()

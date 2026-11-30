@@ -14,7 +14,7 @@ namespace AgentSmith.Tests.Browser;
 /// </summary>
 public sealed class RepoRenderReferenceTests
 {
-    private const string Dir = ".agentsmith/specs/azdo-7";
+    private const string Dir = ".codeably/specs/azdo-7";
     private readonly BrowserRenderFixture _fixture = new();
     private readonly InMemoryFileSandbox _repo = new();
 

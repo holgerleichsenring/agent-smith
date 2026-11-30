@@ -89,7 +89,7 @@ public sealed class ProjectMemoryDesignTurnTests
     {
         var rows = new ProjectRows();
         rows.Rows.Add(Said("never-drop-features"));
-        var repo = new ContextDocument("api", null, null, "/work/.agentsmith/memory/MEMORY.md", "- [no-shims](no-shims.md) (feedback) — Migrate callers");
+        var repo = new ContextDocument("api", null, null, "/work/.codeably/memory/MEMORY.md", "- [no-shims](no-shims.md) (feedback) — Migrate callers");
 
         var index = await new DesignMemoryIndex(MemoryStandings.Reader(), new MemoryIndexComposer(), Index(rows))
             .ComposeAsync(Turn(), [repo], default);

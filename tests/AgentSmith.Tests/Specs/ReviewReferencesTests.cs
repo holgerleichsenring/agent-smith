@@ -19,7 +19,7 @@ public sealed class ReviewReferencesTests
     {
         var repository = new EvidenceTreeSandbox(new Dictionary<string, string>
         {
-            [".agentsmith/references/s1/spec-doc/prd.md"] = "1\n2\n3\n",
+            [".codeably/references/s1/spec-doc/prd.md"] = "1\n2\n3\n",
         });
         var pipeline = new PipelineContext();
         pipeline.Set(ContextKeys.Sandboxes, (IReadOnlyDictionary<string, ISandbox>)new Dictionary<string, ISandbox>
@@ -27,7 +27,7 @@ public sealed class ReviewReferencesTests
             ["repo-a"] = repository,
         });
         pipeline.Set<IReadOnlyList<CarriedReferenceSet>>(ContextKeys.ReferenceSets,
-            [new CarriedReferenceSet("s1", "requirements", "reference:requirements", "repo-a", ".agentsmith/references/s1", "c1", 1)]);
+            [new CarriedReferenceSet("s1", "requirements", "reference:requirements", "repo-a", ".codeably/references/s1", "c1", 1)]);
 
         var references = ReviewReferences.For(pipeline);
         var probe = new SandboxEvidenceProbe(new Dictionary<string, ISandbox> { ["repo-a"] = repository },
@@ -37,6 +37,6 @@ public sealed class ReviewReferencesTests
 
         references.Keys.Should().Equal(["reference:requirements"]);
         problems.Should().BeEmpty("the citation resolves in the carried copy");
-        repository.Ran.Should().Contain(step => step.Path == "/work/.agentsmith/references/s1/spec-doc/prd.md");
+        repository.Ran.Should().Contain(step => step.Path == "/work/.codeably/references/s1/spec-doc/prd.md");
     }
 }

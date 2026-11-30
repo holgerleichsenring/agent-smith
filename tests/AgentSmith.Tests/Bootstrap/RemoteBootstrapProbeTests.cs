@@ -1,3 +1,4 @@
+using AgentSmith.Contracts.Services;
 using AgentSmith.Application.Models;
 using AgentSmith.Application.Services.Sandbox;
 using AgentSmith.Contracts.Models.Configuration;
@@ -32,7 +33,7 @@ public sealed class RemoteBootstrapProbeTests
             .ReturnsAsync((string path, BranchName b, CancellationToken _) => Read(b.Value, path));
         _provider.Setup(p => p.TryReadFileAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((string path, CancellationToken _) => Read(null, path));
-        _provider.Setup(p => p.ListDirectoryAsync(It.IsAny<string>(), It.IsAny<BranchName>(), It.IsAny<CancellationToken>()))
+        _provider.Setup(p => p.ListDirectoryAsync(ProjectMetaPaths.Contexts, It.IsAny<BranchName>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((string path, BranchName b, CancellationToken _) => List(b.Value, path));
         _provider.Setup(p => p.ListDirectoryAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((string path, CancellationToken _) => List(null, path));
@@ -48,9 +49,9 @@ public sealed class RemoteBootstrapProbeTests
 
     private void Context(string? branch, string name, bool contextYaml = true, bool principles = true, bool retired = false)
     {
-        var dir = $".agentsmith/contexts/{name}";
-        if (!_dirs.TryGetValue((branch, ".agentsmith/contexts"), out var children))
-            _dirs[(branch, ".agentsmith/contexts")] = children = [];
+        var dir = $".codeably/contexts/{name}";
+        if (!_dirs.TryGetValue((branch, ".codeably/contexts"), out var children))
+            _dirs[(branch, ".codeably/contexts")] = children = [];
         children.Add(name);
         if (contextYaml) _files[(branch, $"{dir}/context.yaml")] = Yaml;
         if (principles) _files[(branch, $"{dir}/principles.md")] = "# principles";
@@ -99,7 +100,7 @@ public sealed class RemoteBootstrapProbeTests
     public async Task RemoteBootstrapProbe_StrayFileUnderContexts_IsNoContext()
     {
         Context(Branch, "api");
-        _dirs[(Branch, ".agentsmith/contexts")].Add("README.md");
+        _dirs[(Branch, ".codeably/contexts")].Add("README.md");
 
         (await ProbeAsync()).State.Should().Be(RemoteBootstrapState.Complete);
     }
@@ -143,7 +144,7 @@ public sealed class RemoteBootstrapProbeTests
 
         await ProbeAsync();
 
-        _read.Should().Contain((Branch, ".agentsmith/contexts/api/principles.md"));
+        _read.Should().Contain((Branch, ".codeably/contexts/api/principles.md"));
         _read.Should().NotContain(r => r.Path.StartsWith('/'));
     }
 

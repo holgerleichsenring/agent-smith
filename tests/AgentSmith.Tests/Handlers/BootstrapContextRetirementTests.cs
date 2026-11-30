@@ -29,8 +29,8 @@ namespace AgentSmith.Tests.Handlers;
 public sealed class BootstrapContextRetirementTests
 {
     private const string Repo = "primary";
-    private const string ContextsRoot = "/work/.agentsmith/contexts";
-    private const string RetiredRoot = "/work/.agentsmith/contexts-retired";
+    private const string ContextsRoot = "/work/.codeably/contexts";
+    private const string RetiredRoot = "/work/.codeably/contexts-retired";
     private const string Ratified = "# Principles\nthe operator's ratified rules\n";
 
     [Fact]
@@ -129,7 +129,7 @@ public sealed class BootstrapContextRetirementTests
         rendered.Should().Contain("legacy",
             "a person reading the pull request is TOLD a context was set aside, rather than "
             + "having to notice it by its absence");
-        rendered.Should().Contain(".agentsmith/contexts-retired/legacy");
+        rendered.Should().Contain(".codeably/contexts-retired/legacy");
         rendered.Should().NotContain("| api |", "the kept context is not reported as retired");
     }
 

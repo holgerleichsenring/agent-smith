@@ -72,10 +72,10 @@ public sealed class RetireSpecCompositionTests
             (Retired, SpecRunState.Superseded), (Replacement, SpecRunState.Done), (Next, SpecRunState.Done));
         var writes = harness.StubSandboxFactory!.Spawned.SelectMany(s => s.Sandbox.RanSteps)
             .Where(s => s.Kind == AgentSmith.Sandbox.Wire.StepKind.WriteFile && s.Path is not null).Select(s => s.Path!).ToList();
-        writes.Should().Contain(p => p.Contains($".agentsmith/specs/done/{Replacement}", StringComparison.Ordinal));
-        writes.Should().NotContain(p => p.Contains($".agentsmith/specs/done/{Retired}", StringComparison.Ordinal),
+        writes.Should().Contain(p => p.Contains($".codeably/specs/done/{Replacement}", StringComparison.Ordinal));
+        writes.Should().NotContain(p => p.Contains($".codeably/specs/done/{Retired}", StringComparison.Ordinal),
             "a retired spec never ran, so it is never recorded done");
-        writes.Should().Contain(p => p.Contains($".agentsmith/specs/planned/{Retired}", StringComparison.Ordinal));
+        writes.Should().Contain(p => p.Contains($".codeably/specs/planned/{Retired}", StringComparison.Ordinal));
     }
 
     private static ChatResponse RetireCall()

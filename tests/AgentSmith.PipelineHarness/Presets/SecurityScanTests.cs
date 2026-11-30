@@ -26,7 +26,7 @@ public sealed class SecurityScanTests
         // the chain's DeliverFindings handler tolerates either shape.
         harness.ChatClient
             .EnqueueToolCall("write_file",
-                """{"path":"primary/.agentsmith/security/scan.md","content":"# Findings"}""")
+                """{"path":"primary/.codeably/security/scan.md","content":"# Findings"}""")
             .EnqueueText("Scan synthesised.");
 
         var runner = new PipelineRunner(harness.Services);

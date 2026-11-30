@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 namespace AgentSmith.Application.Services.Handlers;
 
 /// <summary>
-/// Reads previously committed security snapshots from .agentsmith/security/,
+/// Reads previously committed security snapshots from .codeably/security/,
 /// compares with the current scan results, and stores a SecurityTrend in the pipeline.
 /// </summary>
 public sealed class SecurityTrendHandler(
@@ -19,7 +19,7 @@ public sealed class SecurityTrendHandler(
     ILogger<SecurityTrendHandler> logger)
     : ICommandHandler<SecurityTrendContext>
 {
-    private const string SecurityDir = ".agentsmith/security";
+    private const string SecurityDir = ProjectMetaPaths.Security;
 
     public async Task<CommandResult> ExecuteAsync(
         SecurityTrendContext context, CancellationToken cancellationToken)

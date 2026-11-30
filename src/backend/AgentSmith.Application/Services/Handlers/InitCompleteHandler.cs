@@ -10,7 +10,7 @@ namespace AgentSmith.Application.Services.Handlers;
 /// p0490: finishes the pull requests InitCommit opened, one repo at a time.
 /// 2026-11-17-713ea: always — auto-complete is on for every init, whichever door started it,
 /// so the bootstrap lands and a run parked on it restarts by itself. Nobody reviews an init pull request —
-/// it is generated .agentsmith/ context on a repo that had none — so completing it
+/// it is generated .codeably/ context on a repo that had none — so completing it
 /// skips a step that was not happening anyway. A repo whose pull request was skipped
 /// or failed is never completed, and a completion a branch policy, a required reviewer
 /// or a required build refuses leaves the pull request OPEN with the reason recorded

@@ -45,5 +45,5 @@ public sealed class ProjectBriefBuilderTests
     }
 
     private static ContextDocument Doc(string context, string yaml) =>
-        new("primary", context, context, $"/work/.agentsmith/contexts/{context}/context.yaml", yaml);
+        new("primary", context, context, $"/work/.codeably/contexts/{context}/context.yaml", yaml);
 }

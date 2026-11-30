@@ -30,7 +30,7 @@ public sealed class RunDefaultDecision : EntityBase
     /// <summary><c>decision</c> or <c>memory-proposal</c>.</summary>
     public string Kind { get; set; } = string.Empty;
 
-    /// <summary>The memory file a memory proposal points at, <c>{repository}/.agentsmith/memory/{slug}.md</c>.</summary>
+    /// <summary>The memory file a memory proposal points at, <c>{repository}/.codeably/memory/{slug}.md</c>.</summary>
     public string? PointerPath { get; set; }
 
     public DateTimeOffset TakenAt { get; set; }

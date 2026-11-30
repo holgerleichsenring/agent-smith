@@ -4,7 +4,7 @@ namespace DemoSeed;
 
 /// <summary>
 /// The demo's two local repositories (type: local in demo-config.yml). A ticket branch carries the
-/// approved series the way filing leaves it: a manifest under .agentsmith/series and one YAML per spec.
+/// approved series the way filing leaves it: a manifest under .codeably/series and one YAML per spec.
 /// </summary>
 internal static class DemoRepos
 {
@@ -18,13 +18,13 @@ internal static class DemoRepos
             ["src/Shop.Api/Pricing/PriceCalculator.cs"] = "namespace Shop.Api.Pricing;\n\npublic sealed class PriceCalculator { }\n",
             ["src/Shop.Api/Pricing/PriceList.cs"] = "namespace Shop.Api.Pricing;\n\npublic sealed class PriceList { }\n",
             ["src/Shop.Api/Cart/CartTotals.cs"] = "namespace Shop.Api.Cart;\n\npublic sealed class CartTotals { }\n",
-            [".agentsmith/contexts/default/context.yaml"] = "name: shop-api\nstack: dotnet\n",
+            [".codeably/contexts/default/context.yaml"] = "name: shop-api\nstack: dotnet\n",
         });
         Init(Path.Combine(Root(demoRoot), "shop-web"), new Dictionary<string, string>
         {
             ["README.md"] = "# shop-web\n\nThe storefront of the acme sample shop.\n",
             ["src/cart/CartPage.tsx"] = "export function CartPage() { return null; }\n",
-            [".agentsmith/contexts/default/context.yaml"] = "name: shop-web\nstack: node\n",
+            [".codeably/contexts/default/context.yaml"] = "name: shop-web\nstack: node\n",
         });
     }
 
@@ -36,12 +36,12 @@ internal static class DemoRepos
         var branch = $"agent-smith/{ticketId}";
         Git(dir, "checkout", "-q", "-B", branch, "main");
         var at = approvedAt.ToString("O");
-        Write(dir, $".agentsmith/series/{seriesBase}.yaml",
+        Write(dir, $".codeably/series/{seriesBase}.yaml",
             $"ticket: github-{ticketId}\ngoal: \"{goal}\"\nspecs:\n{string.Join("\n", specs.Select(s => $"- {s.Id}"))}\n"
             + $"revisions:\n- number: 1\n  cause: initial\n  at: {at}\n"
             + $"approved_at: {at}\napproved_in_conversation: {conversation}\napproved_by: {approvedBy}\n");
         foreach (var spec in specs)
-            Write(dir, $".agentsmith/specs/planned/{spec.Id}-{spec.Label}.yaml", Story.SpecYaml(spec, ticketId));
+            Write(dir, $".codeably/specs/planned/{spec.Id}-{spec.Label}.yaml", Story.SpecYaml(spec, ticketId));
         Git(dir, "add", "-A");
         Git(dir, "commit", "-q", "-m", $"specs: approved series {seriesBase} for #{ticketId}");
         var sha = Git(dir, "rev-parse", "HEAD").Trim();

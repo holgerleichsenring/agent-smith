@@ -16,8 +16,8 @@ public class LoadCodingPrinciplesHandlerTests
     [Fact]
     public async Task ExecuteAsync_FileExists_LoadsContent()
     {
-        var relativePath = ".agentsmith/principles.md";
-        var fullPath = "/work/.agentsmith/principles.md";
+        var relativePath = ".codeably/principles.md";
+        var fullPath = "/work/.codeably/principles.md";
 
         var reader = new Mock<ISandboxFileReader>();
         reader.Setup(r => r.ExistsAsync(fullPath, It.IsAny<CancellationToken>())).ReturnsAsync(true);
@@ -54,8 +54,8 @@ public class LoadCodingPrinciplesHandlerTests
     [Fact]
     public async Task ExecuteAsync_DefaultPathInContextsSubdir_ResolvesViaDiscovery()
     {
-        var defaultPath = "/work/.agentsmith/principles.md";
-        var nestedFile = "/work/.agentsmith/contexts/default/principles.md";
+        var defaultPath = "/work/.codeably/principles.md";
+        var nestedFile = "/work/.codeably/contexts/default/principles.md";
 
         var reader = new Mock<ISandboxFileReader>();
         reader.Setup(r => r.ExistsAsync(defaultPath, It.IsAny<CancellationToken>())).ReturnsAsync(false);
@@ -64,7 +64,7 @@ public class LoadCodingPrinciplesHandlerTests
         var handler = MakeHandler(reader.Object);
         var repo = new Repository(new BranchName("main"), "https://example.com");
         var pipeline = MakePipeline();
-        var context = new LoadCodingPrinciplesContext(".agentsmith/principles.md", repo, pipeline);
+        var context = new LoadCodingPrinciplesContext(".codeably/principles.md", repo, pipeline);
 
         var result = await handler.ExecuteAsync(context, CancellationToken.None);
 
@@ -75,8 +75,8 @@ public class LoadCodingPrinciplesHandlerTests
     [Fact]
     public async Task ExecuteAsync_ContentAccessibleViaCodingPrinciplesAlias()
     {
-        var relativePath = ".agentsmith/principles.md";
-        var fullPath = "/work/.agentsmith/principles.md";
+        var relativePath = ".codeably/principles.md";
+        var fullPath = "/work/.codeably/principles.md";
 
         var reader = new Mock<ISandboxFileReader>();
         reader.Setup(r => r.ExistsAsync(fullPath, It.IsAny<CancellationToken>())).ReturnsAsync(true);
@@ -98,13 +98,13 @@ public class LoadCodingPrinciplesHandlerTests
     public async Task ExecuteAsync_TwoContextsInOneSandbox_LoadsBothLabelledByContext()
     {
         var reader = new Mock<ISandboxFileReader>();
-        reader.Setup(r => r.ExistsAsync("/work/.agentsmith/principles.md", It.IsAny<CancellationToken>())).ReturnsAsync(false);
+        reader.Setup(r => r.ExistsAsync("/work/.codeably/principles.md", It.IsAny<CancellationToken>())).ReturnsAsync(false);
         ServeNested(reader, "backend", "# Backend rules");
         ServeNested(reader, "frontend", "# Frontend rules");
         var handler = MakeHandler(reader.Object);
         var pipeline = MakePipeline();
         WithTwoContexts(pipeline);
-        var context = new LoadCodingPrinciplesContext(".agentsmith/principles.md", new Repository(new BranchName("main"), "https://example.com"), pipeline);
+        var context = new LoadCodingPrinciplesContext(".codeably/principles.md", new Repository(new BranchName("main"), "https://example.com"), pipeline);
 
         var result = await handler.ExecuteAsync(context, CancellationToken.None);
 
@@ -122,12 +122,12 @@ public class LoadCodingPrinciplesHandlerTests
     public async Task ExecuteAsync_TwoContextsButAFlatFile_LoadsTheFlatFileForTheSandbox()
     {
         var reader = new Mock<ISandboxFileReader>();
-        reader.Setup(r => r.ExistsAsync("/work/.agentsmith/principles.md", It.IsAny<CancellationToken>())).ReturnsAsync(true);
-        reader.Setup(r => r.ReadRequiredAsync("/work/.agentsmith/principles.md", It.IsAny<CancellationToken>())).ReturnsAsync("# Repo rules");
+        reader.Setup(r => r.ExistsAsync("/work/.codeably/principles.md", It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        reader.Setup(r => r.ReadRequiredAsync("/work/.codeably/principles.md", It.IsAny<CancellationToken>())).ReturnsAsync("# Repo rules");
         var handler = MakeHandler(reader.Object);
         var pipeline = MakePipeline();
         WithTwoContexts(pipeline);
-        var context = new LoadCodingPrinciplesContext(".agentsmith/principles.md", new Repository(new BranchName("main"), "https://example.com"), pipeline);
+        var context = new LoadCodingPrinciplesContext(".codeably/principles.md", new Repository(new BranchName("main"), "https://example.com"), pipeline);
 
         await handler.ExecuteAsync(context, CancellationToken.None);
 
@@ -137,7 +137,7 @@ public class LoadCodingPrinciplesHandlerTests
 
     private static void ServeNested(Mock<ISandboxFileReader> reader, string contextName, string content)
     {
-        var path = $"/work/.agentsmith/contexts/{contextName}/principles.md";
+        var path = $"/work/.codeably/contexts/{contextName}/principles.md";
         reader.Setup(r => r.TryReadAsync(path, It.IsAny<CancellationToken>())).ReturnsAsync(content);
     }
 

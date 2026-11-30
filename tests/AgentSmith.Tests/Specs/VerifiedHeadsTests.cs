@@ -46,7 +46,7 @@ public sealed class VerifiedHeadsTests
     {
         var pipeline = new PipelineContext();
         var sandbox = new GitAnsweringSandbox(
-            status: "?? .agentsmith/runs/r1/plan.md\nR  .agentsmith/a.md -> .agentsmith/b.md\n", head: "abc123");
+            status: "?? .codeably/runs/r1/plan.md\nR  .codeably/a.md -> .codeably/b.md\n", head: "abc123");
 
         await _sut.RecordAsync(pipeline, Sandboxes(sandbox), CancellationToken.None);
 

@@ -125,7 +125,7 @@ public sealed class SeriesIdentityTests
     [Fact]
     public void SeriesFiles_Series_WritesNoManifest()
     {
-        new SeriesFiles().Render(Set("2026-10-06-0001")).Should().NotContain(f => f.Path.StartsWith(".agentsmith/series/"),
+        new SeriesFiles().Render(Set("2026-10-06-0001")).Should().NotContain(f => f.Path.StartsWith(".codeably/series/"),
             "2026-11-28-db88a: the set lives on the ticket's row; no manifest is written");
     }
 

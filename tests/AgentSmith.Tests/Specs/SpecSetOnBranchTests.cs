@@ -42,7 +42,7 @@ public sealed class SpecSetOnBranchTests
     public async Task SeriesReader_AManifestNamingTheTicketThatDoesNotParse_IsUnreadableRatherThanAbsent()
     {
         var branch = new SpecBranchFiles { Key = Key };
-        branch.Seed($".agentsmith/series/{Base}.yaml", $"ticket: {Key}\nspecs: [this is not\n  a document");
+        branch.Seed($".codeably/series/{Base}.yaml", $"ticket: {Key}\nspecs: [this is not\n  a document");
 
         var result = await ReadAsync(branch);
 
@@ -118,7 +118,7 @@ public sealed class SpecSetOnBranchTests
     public async Task SeriesReader_AnOldSetUnderTheTicketDirectory_IsReadAsAbsent()
     {
         var branch = new SpecBranchFiles { Key = Key };
-        branch.Seed($".agentsmith/specs/{Key}/set.yaml", $"key: {Key}\nseries: {Base}\nphases:\n- p19106a-first\n");
+        branch.Seed($".codeably/specs/{Key}/set.yaml", $"key: {Key}\nseries: {Base}\nphases:\n- p19106a-first\n");
 
         var result = await ReadAsync(branch);
 

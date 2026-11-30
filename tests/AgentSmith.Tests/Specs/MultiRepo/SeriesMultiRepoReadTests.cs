@@ -160,7 +160,7 @@ public sealed class SeriesMultiRepoReadTests
     public async Task SeriesReader_BrokenManifestInAnotherRunRepo_IsUnreadable()
     {
         _branches.SubSeries("Server", SeriesRepoBranches.T2, ["Server"], [Id('a')]);
-        _branches.Repo("Client").Seed($".agentsmith/series/{SeriesRepoBranches.Base}.yaml",
+        _branches.Repo("Client").Seed($".codeably/series/{SeriesRepoBranches.Base}.yaml",
             $"ticket: {SeriesRepoBranches.Key}\nspecs: [this is not\n  a document");
 
         var result = await _branches.ReadAsync("Server", Both);

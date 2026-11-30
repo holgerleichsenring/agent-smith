@@ -10,7 +10,7 @@ using Microsoft.Extensions.AI;
 namespace AgentSmith.Application.Services.Tools;
 
 /// <summary>
-/// p0193: typed write path for .agentsmith/contexts/&lt;name&gt;/context.yaml.
+/// p0193: typed write path for .codeably/contexts/&lt;name&gt;/context.yaml.
 /// The agent supplies a JSON document; the host deserializes to the typed
 /// ContextYamlDocument and emits YAML through IContextYamlSerializer (the
 /// same builder the parser uses on read). Parse-failure from LLM output
@@ -86,14 +86,14 @@ public sealed class WriteContextYamlToolHost : IToolHost
     }
 
     [Description(
-        "Writes .agentsmith/contexts/{context_name}/context.yaml in the named repo. " +
+        "Writes " + ProjectMetaPaths.Contexts + "/{context_name}/context.yaml in the named repo. " +
         "Pass a structured JSON document — the framework serialises to YAML with " +
         "correct quoting, so values like '@scope/pkg' or 'key: value' never break " +
         "the YAML scanner. Always use this instead of write_file for context.yaml.")]
     public async Task<string> WriteContextYaml(
         [Description("Repository name (must be one of the run's repos). Use the empty string for single-repo runs.")]
         string repo,
-        [Description("Context name, e.g. 'default' or 'api'. Becomes the directory under .agentsmith/contexts/.")]
+        [Description("Context name, e.g. 'default' or 'api'. Becomes the directory under " + ProjectMetaPaths.Contexts + "/.")]
         string context_name,
         // 2026-08-26-04b6: the description asks for JUDGEMENT and MECHANISM only. A reading —
         // a value the repository still states for itself — is accepted and then discarded, so a

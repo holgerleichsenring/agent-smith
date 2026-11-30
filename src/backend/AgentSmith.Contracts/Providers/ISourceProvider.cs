@@ -59,7 +59,7 @@ public partial interface ISourceProvider : ITypedProvider
     /// the four implementations). Auth + server errors propagate so the caller
     /// can distinguish "no bootstrap yet" from "I can't talk to the remote".
     /// Used by SandboxLanguageResolver (p0135) to peek at
-    /// .agentsmith/context.yaml before the sandbox is created.
+    /// .codeably/context.yaml before the sandbox is created.
     /// </summary>
     Task<string?> TryReadFileAsync(string path, CancellationToken cancellationToken);
 
@@ -69,7 +69,7 @@ public partial interface ISourceProvider : ITypedProvider
     /// Returns names only — caller composes full paths. Returns empty list
     /// when the path does not exist on the remote; auth + transport errors
     /// propagate. Used by SandboxLanguageResolver (p0161) to discover
-    /// .agentsmith/contexts/* sub-dirs before the sandbox is created so the
+    /// .codeably/contexts/* sub-dirs before the sandbox is created so the
     /// orchestrator can spawn one sandbox per discovered context with the
     /// right toolchain image per context.
     /// </summary>

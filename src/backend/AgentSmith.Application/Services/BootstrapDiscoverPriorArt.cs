@@ -1,9 +1,10 @@
 using AgentSmith.Contracts.Models;
+using AgentSmith.Contracts.Services;
 
 namespace AgentSmith.Application.Services;
 
 /// <summary>
-/// 2026-09-23-9bb2: what the repository already declares under <c>.agentsmith/contexts/</c>,
+/// 2026-09-23-9bb2: what the repository already declares under <c>.codeably/contexts/</c>,
 /// stated to the discovery round as PRIOR ART — the components the LAST derivation concluded,
 /// not facts about the tree being read now.
 /// <para>
@@ -23,7 +24,7 @@ internal static class BootstrapDiscoverPriorArt
         return $"""
 
 
-            ## Previously derived (already written into `.agentsmith/contexts/`)
+            ## Previously derived (already written into `{ProjectMetaPaths.Contexts}/`)
 
             A previous run of this command concluded the components below and wrote them into
             this repository. They are what that derivation CONCLUDED — not ground truth, and not

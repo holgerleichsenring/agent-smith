@@ -14,7 +14,7 @@ public class PipelineConfigResolverTests
         var project = new ResolvedProject
         {
             Agent = new AgentConfig { Type = "Claude", Model = "sonnet" },
-            CodingPrinciplesPath = ".agentsmith/principles.md",
+            CodingPrinciplesPath = ".codeably/principles.md",
             Pipelines = [new PipelineDefinition { Name = "code" }],
         };
 
@@ -23,7 +23,7 @@ public class PipelineConfigResolverTests
         resolved.PipelineName.Should().Be("code");
         resolved.Agent.Type.Should().Be("Claude");
         resolved.SkillsPath.Should().Be("skills");
-        resolved.CodingPrinciplesPath.Should().Be(".agentsmith/principles.md");
+        resolved.CodingPrinciplesPath.Should().Be(".codeably/principles.md");
     }
 
     [Fact]

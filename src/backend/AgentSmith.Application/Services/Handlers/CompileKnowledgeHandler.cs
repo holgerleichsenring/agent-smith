@@ -12,8 +12,8 @@ using Microsoft.Extensions.Logging;
 namespace AgentSmith.Application.Services.Handlers;
 
 /// <summary>
-/// Compiles run history from .agentsmith/runs/ into a wiki knowledge base
-/// stored in .agentsmith/wiki/. Tracks last compiled run to avoid reprocessing.
+/// Compiles run history from .codeably/runs/ into a wiki knowledge base
+/// stored in .codeably/wiki/. Tracks last compiled run to avoid reprocessing.
 /// </summary>
 public sealed class CompileKnowledgeHandler(
     IChatClientFactory chatClientFactory,
@@ -25,7 +25,7 @@ public sealed class CompileKnowledgeHandler(
     ILogger<CompileKnowledgeHandler> logger)
     : ICommandHandler<CompileKnowledgeContext>
 {
-    private const string AgentSmithDir = ".agentsmith";
+    private const string AgentSmithDir = ProjectMetaPaths.Root;
     private const string WikiDir = "wiki";
     private const string RunsDir = "runs";
 

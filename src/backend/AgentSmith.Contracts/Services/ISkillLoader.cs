@@ -9,7 +9,7 @@ namespace AgentSmith.Contracts.Services;
 public interface ISkillLoader
 {
     /// <summary>
-    /// Loads the project-level skill.yaml from the .agentsmith/ directory.
+    /// Loads the project-level skill.yaml from the .codeably/ directory.
     /// Returns null if no skill.yaml exists (backward compatibility).
     /// </summary>
     SkillConfig? LoadProjectSkills(string agentSmithDirectory);

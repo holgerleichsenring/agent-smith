@@ -75,9 +75,9 @@ public sealed class LoadContextHandlerTests
     public async Task ExecuteAsync_TwoContextsInOneSandbox_LoadsBothLabelledByContext()
     {
         var reader = new Mock<ISandboxFileReader>();
-        reader.Setup(r => r.TryReadAsync("/work/.agentsmith/contexts/backend/context.yaml", It.IsAny<CancellationToken>()))
+        reader.Setup(r => r.TryReadAsync("/work/.codeably/contexts/backend/context.yaml", It.IsAny<CancellationToken>()))
             .ReturnsAsync("meta:\n  purpose: backend api");
-        reader.Setup(r => r.TryReadAsync("/work/.agentsmith/contexts/frontend/context.yaml", It.IsAny<CancellationToken>()))
+        reader.Setup(r => r.TryReadAsync("/work/.codeably/contexts/frontend/context.yaml", It.IsAny<CancellationToken>()))
             .ReturnsAsync("meta:\n  purpose: frontend app");
         var sut = MakeHandler(reader.Object);
         var context = CreateContext();
@@ -99,9 +99,9 @@ public sealed class LoadContextHandlerTests
     public async Task ExecuteAsync_TwoContextsOneMissingItsFile_LoadsTheOtherVerbatim()
     {
         var reader = new Mock<ISandboxFileReader>();
-        reader.Setup(r => r.TryReadAsync("/work/.agentsmith/contexts/backend/context.yaml", It.IsAny<CancellationToken>()))
+        reader.Setup(r => r.TryReadAsync("/work/.codeably/contexts/backend/context.yaml", It.IsAny<CancellationToken>()))
             .ReturnsAsync("meta:\n  purpose: backend api");
-        reader.Setup(r => r.TryReadAsync("/work/.agentsmith/contexts/frontend/context.yaml", It.IsAny<CancellationToken>()))
+        reader.Setup(r => r.TryReadAsync("/work/.codeably/contexts/frontend/context.yaml", It.IsAny<CancellationToken>()))
             .ReturnsAsync((string?)null);
         var sut = MakeHandler(reader.Object);
         var context = CreateContext();
@@ -131,7 +131,7 @@ public sealed class LoadContextHandlerTests
     private static Mock<ISandboxFileReader> NewReaderWithMeta(string contextYaml)
     {
         var reader = new Mock<ISandboxFileReader>();
-        reader.Setup(r => r.TryReadAsync("/work/.agentsmith/contexts/default/context.yaml", It.IsAny<CancellationToken>()))
+        reader.Setup(r => r.TryReadAsync("/work/.codeably/contexts/default/context.yaml", It.IsAny<CancellationToken>()))
             .ReturnsAsync(contextYaml);
         return reader;
     }

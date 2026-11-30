@@ -8,10 +8,10 @@ namespace AgentSmith.Sandbox.Wire;
 public static class ReferenceDirectory
 {
     /// <summary>The directory, relative to the repository root.</summary>
-    public const string Path = ".agentsmith/reference";
+    public const string Path = ".codeably/reference";
 
     /// <summary>The line <c>.git/info/exclude</c> carries — anchored, so a nested project's own
-    /// <c>.agentsmith/reference</c> is not excluded with it.</summary>
+    /// <c>.codeably/reference</c> is not excluded with it.</summary>
     public const string ExcludeLine = "/" + Path + "/";
 
     /// <summary>A pathspec that keeps the directory out of a force-stage, which ignores excludes.</summary>

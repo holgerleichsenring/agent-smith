@@ -20,7 +20,7 @@ internal sealed class TicketBranchContextSourceProviderFactory(string ticketBran
 
 internal sealed class TicketBranchContextSourceProvider(string ticketBranch, string contextYaml) : ISourceProvider
 {
-    private const string Contexts = ".agentsmith/contexts";
+    private const string Contexts = ".codeably/contexts";
     private readonly ISourceProvider _inner = new StubSourceProviderFactory().Create(new RepoConnection());
 
     public string ProviderType => _inner.ProviderType;

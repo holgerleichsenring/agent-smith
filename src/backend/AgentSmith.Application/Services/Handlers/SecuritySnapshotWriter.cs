@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 namespace AgentSmith.Application.Services.Handlers;
 
 /// <summary>
-/// Writes a SecurityRunSnapshot as YAML to .agentsmith/security/{date}-{branch}.yaml.
+/// Writes a SecurityRunSnapshot as YAML to .codeably/security/{date}-{branch}.yaml.
 /// Called after CompileFindings to persist the current scan's snapshot for trend analysis.
 /// </summary>
 public sealed class SecuritySnapshotWriter(
@@ -20,7 +20,7 @@ public sealed class SecuritySnapshotWriter(
     ILogger<SecuritySnapshotWriter> logger)
     : ICommandHandler<SecuritySnapshotWriteContext>
 {
-    private const string SecurityDir = ".agentsmith/security";
+    private const string SecurityDir = ProjectMetaPaths.Security;
 
     public async Task<CommandResult> ExecuteAsync(
         SecuritySnapshotWriteContext context, CancellationToken cancellationToken)

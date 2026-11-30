@@ -1,3 +1,4 @@
+using AgentSmith.Application.Services.Sandbox;
 using AgentSmith.Contracts.Models.Configuration;
 using AgentSmith.Contracts.Providers;
 using AgentSmith.Contracts.Sandbox;
@@ -41,7 +42,7 @@ public sealed class FiledSpecBranch(
     FiledSeriesWrite writes,
     ISpecSetPointerStore stored,
     SeriesRepos placer,
-    SpecSetPointerRecorder pointers,
+    SpecSetPointerRecorder pointers, MetaRootGuard metaRoot, // 2026-11-30-de1eb
     ILogger<FiledSpecBranch> logger,
     IConversationMockReader? mocks = null)
 {
@@ -68,7 +69,8 @@ public sealed class FiledSpecBranch(
         var placement = placer.Place(Published(record, ticket, pointer?.ExecutedIdsOf(record.Set.Specs) ?? []),
             new SeriesScope(project.Repos, SeriesScope.LegacyOf(pointer, record.CarryingRepo, project.Repos), [],
                 pointer?.CarryingRepo));
-        if (placement.Refusal is { } refused) return BranchWriteResult.Failed(refused);
+        if ((placement.Refusal ?? await metaRoot.RefusalAsync(placement.Members, cancellationToken)) is { } refused)
+            return BranchWriteResult.Failed(refused); // 2026-11-30-de1eb: and never .codeably/ beside .agentsmith/
         try
         {
             var ratified = await new RatifiedMockFiles(mocks).ReadAsync(record, sources, cancellationToken);

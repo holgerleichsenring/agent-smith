@@ -35,7 +35,7 @@ internal static class SecurityTrendCommand
                 Console.WriteLine($"  Command:  security-trend");
                 Console.WriteLine($"  Project:  {projectPath}");
                 Console.WriteLine("  Steps:");
-                Console.WriteLine("    - Load security snapshots from .agentsmith/security/");
+                Console.WriteLine($"    - Load security snapshots from {ProjectMetaPaths.Security}/");
                 Console.WriteLine("    - Compute trend analysis (critical/high history, costs)");
                 Console.WriteLine("    - Print trend report to console");
                 return;
@@ -53,7 +53,7 @@ internal static class SecurityTrendCommand
             var sandbox = new InProcessSandbox(Guid.NewGuid().ToString("N"), projectPath,
                 ownsWorkDir: false, InProcessStepEnvironment.For(null, []), NullLogger<InProcessSandbox>.Instance);
             var reader = new SandboxFileReaderFactory().Create(sandbox);
-            var sandboxSecurityDir = sandbox.PathUnderRoot(".agentsmith/security");
+            var sandboxSecurityDir = sandbox.PathUnderRoot(ProjectMetaPaths.Security);
             var snapshots = await new SnapshotYamlParser()
                 .LoadSnapshotsAsync(reader, sandboxSecurityDir, ctx.GetCancellationToken());
 

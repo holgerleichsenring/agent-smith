@@ -153,10 +153,10 @@ public sealed class ContextYamlProbeBlockTests
     private static SandboxLanguageResolver Resolver()
     {
         var source = new Mock<ISourceProvider>();
-        source.Setup(p => p.ListDirectoryAsync(".agentsmith/contexts", It.IsAny<CancellationToken>()))
+        source.Setup(p => p.ListDirectoryAsync(".codeably/contexts", It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { "warehouse" });
         source.Setup(p => p.TryReadFileAsync(
-                ".agentsmith/contexts/warehouse/context.yaml", It.IsAny<CancellationToken>()))
+                ".codeably/contexts/warehouse/context.yaml", It.IsAny<CancellationToken>()))
             .ReturnsAsync(Yaml);
         var factory = new Mock<ISourceProviderFactory>();
         factory.Setup(f => f.Create(It.IsAny<RepoConnection>())).Returns(source.Object);

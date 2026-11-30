@@ -19,7 +19,7 @@ namespace AgentSmith.Application.Services;
 /// accumulated.
 ///
 /// p0161d: <c>contextName</c> scopes the write guard to
-/// <c>.agentsmith/contexts/&lt;contextName&gt;/{context.yaml,principles.md}</c>
+/// <c>.codeably/contexts/&lt;contextName&gt;/{context.yaml,principles.md}</c>
 /// — never the flat root path, never a foreign context's path. Empty string
 /// falls back to the legacy flat layout for pre-p0161d test fixtures.
 /// </summary>
@@ -55,7 +55,7 @@ public sealed class BootstrapToolHostFactory(
         // was silently unproducible from p0193 until this wiring.
         // 2026-09-23-cd28: the round's own discovered set reaches the ContextNameGuard the
         // write host already builds. Handed nothing it admits any name, so a round could
-        // author a stray .agentsmith/contexts/<invented>/ beside the one it was dispatched
+        // author a stray .codeably/contexts/<invented>/ beside the one it was dispatched
         // for — and nothing deletes a context directory afterwards.
         var writeContextYaml = new WriteContextYamlToolHost(
             new Dictionary<string, ISandbox> { [repoName] = sandbox },

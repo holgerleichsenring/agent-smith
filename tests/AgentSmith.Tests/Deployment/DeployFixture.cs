@@ -41,7 +41,7 @@ internal sealed class DeployFixture
     public Mock<ISourceProvider> Ops { get; } = Provider(Manifest("v0"), "https://stub.test/gitops/pull/2");
     public InMemorySandboxFileReader Template { get; } = new();
 
-    public const string DeclarationPath = "/work/.agentsmith/contexts/k8s-gitops/deployment.yaml";
+    public const string DeclarationPath = "/work/.codeably/contexts/k8s-gitops/deployment.yaml";
 
     public DeployFixture() => Template.Files[DeclarationPath] = Declaration;
 

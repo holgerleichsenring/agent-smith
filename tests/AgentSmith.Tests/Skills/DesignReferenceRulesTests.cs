@@ -119,7 +119,7 @@ public sealed class DesignReferenceRulesTests
 
         // 2026-11-18-4f3e: coding-agent-master 3.0.0 names where uploads sit, reads the order from the shared
         // reference and looks at a page through render_reference; the compare_reference paragraph left with 2.1.0.
-        coding.Should().Contain("uploaded material sits under `<repo>/.agentsmith/reference/<setId>/`",
+        coding.Should().Contain("uploaded material sits under `<repo>/.codeably/reference/<setId>/`",
             Because("the coding master builds against the reference the approval carries"));
         coding.Should().Contain("{{ref:source-precedence}}", "the look-is-the-WHAT order reaches it from one home");
         coding.Should().Contain("a page through `render_reference`", "the master looks at what was built");

@@ -3,7 +3,7 @@ using AgentSmith.Contracts.Models.Configuration;
 namespace AgentSmith.Contracts.Services;
 
 /// <summary>
-/// Parses a `.agentsmith/contexts/&lt;name&gt;/context.yaml` string into the
+/// Parses a `.codeably/contexts/&lt;name&gt;/context.yaml` string into the
 /// minimal summary the orchestrator needs (workdir + language). Implementation
 /// uses YamlDotNet — lives in Infrastructure so Contracts stays YAML-library
 /// independent.

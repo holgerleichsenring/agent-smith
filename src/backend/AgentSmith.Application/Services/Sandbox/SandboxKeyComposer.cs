@@ -41,7 +41,7 @@ public static class SandboxKeyComposer
     /// "sample-server" for five csharp contexts).
     ///
     /// p0322b: multi-group keys carry the group's representative CONTEXT NAME
-    /// (the directory under .agentsmith/contexts/, unique per repo by
+    /// (the directory under .codeably/contexts/, unique per repo by
     /// construction) instead of lang+resource slugs. Groups differ by
     /// (image, resources); the old slugs showed the parts that are often
     /// identical across groups (lang, size) and hid the differing image, so

@@ -11,8 +11,8 @@ internal static class InFlightSeriesFixture
 {
     public static readonly string First = HarnessSeries.Base + "a";
     public static readonly string Second = HarnessSeries.Base + "b";
-    public static readonly string ManifestPath = $".agentsmith/series/{HarnessSeries.Base}.yaml";
-    public static readonly string SecondPlanned = $".agentsmith/specs/planned/{Second}-{Second}.yaml";
+    public static readonly string ManifestPath = $".codeably/series/{HarnessSeries.Base}.yaml";
+    public static readonly string SecondPlanned = $".codeably/specs/planned/{Second}-{Second}.yaml";
 
     public const string Manifest = """
         ticket: harness-1
@@ -81,7 +81,7 @@ internal static class InFlightSeriesFixture
     {
         [ManifestPath] = Manifest,
         [SecondPlanned] = SecondSpec,
-        [$".agentsmith/specs/done/{First}-{First}.yaml"] = FirstDone,
+        [$".codeably/specs/done/{First}-{First}.yaml"] = FirstDone,
     };
 
     /// <summary>The row the old recorder left after the first spec's record commit — no stored set.</summary>

@@ -11,9 +11,9 @@ namespace AgentSmith.Contracts.Models;
 /// Produced by BootstrapDiscoverHandler from the LLM's structured response;
 /// consumed by BootstrapDispatchHandler to fan out one BootstrapRound per
 /// (repo, component) — each round writes
-/// <c>.agentsmith/contexts/&lt;Name&gt;/{context.yaml,principles.md}</c>.
+/// <c>.codeably/contexts/&lt;Name&gt;/{context.yaml,principles.md}</c>.
 /// </summary>
-/// <param name="Name">Context-directory slug under <c>.agentsmith/contexts/</c>. Operator-readable, lowercase, no slashes.</param>
+/// <param name="Name">Context-directory slug under <c>.codeably/contexts/</c>. Operator-readable, lowercase, no slashes.</param>
 /// <param name="Workdir">Repo-relative COMPONENT ROOT — the directory holding the manifest that governs this component (e.g. "server", "src/Sample.Cli"); where there is none, the directory its evidence sits in; "." only where that directory is the repo root.</param>
 /// <param name="Language">Free-form language slug (the LLM owns the vocabulary; see p0155). Drives bootstrap-skill activation via the <c>project_language</c> concept.</param>
 /// <param name="Evidence">The file path the LLM cited as proof this component is deployable or callable (entrypoint or deploy artefact).</param>

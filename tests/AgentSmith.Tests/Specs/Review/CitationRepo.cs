@@ -61,7 +61,7 @@ internal sealed class CitationRepo : IAsyncDisposable
 
     internal static DateTimeOffset At(int hours) => T0.AddHours(hours);
 
-    internal static string SpecPath(string id = SpecId, string state = "planned") => $".agentsmith/specs/{state}/{id}-label.yaml";
+    internal static string SpecPath(string id = SpecId, string state = "planned") => $".codeably/specs/{state}/{id}-label.yaml";
 
     /// <summary>A schema-shaped spec whose facts cite <paramref name="evidence"/>, one fact each.</summary>
     internal static string SpecYaml(string id, params string[] evidence) =>

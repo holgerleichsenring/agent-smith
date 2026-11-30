@@ -2,16 +2,25 @@ namespace AgentSmith.Contracts.Services;
 
 /// <summary>
 /// Repo-relative locations of agent-smith's project-meta artifacts (those that
-/// live inside the consumer project's working tree under <c>.agentsmith/</c>).
+/// live inside the consumer project's working tree under <c>.codeably/</c>).
 /// Distinct from <see cref="IAgentSmithPaths"/>, which resolves host-side
 /// cache locations outside any project. Centralising the path strings here
 /// keeps the convention consistent across handlers, builders, and CLI verbs
-/// — and makes a future renaming of <c>.agentsmith/</c> a single-file change.
+/// — and made the 2026-11-30-de1eb rename a change of <see cref="Root"/>.
 /// </summary>
 public static class ProjectMetaPaths
 {
     /// <summary>The top-level meta directory inside a project repo.</summary>
-    public const string Root = ".agentsmith";
+    public const string Root = ".codeably";
+
+    /// <summary>2026-11-30-de1eb: the name <see cref="Root"/> carried before the rename. Nothing reads it as the
+    /// methodology directory: the host listing reads it to refuse an unmoved repository with re-init as the remedy, an
+    /// init run reads its contexts as prior art, and init's first step moves it to <see cref="Root"/>.</summary>
+    public const string RetiredRoot = ".agentsmith";
+
+    /// <summary>2026-11-30-de1eb: the contexts directory under <see cref="RetiredRoot"/> — read only as
+    /// <see cref="RetiredRoot"/> says.</summary>
+    public const string ContextsUnderRetiredRoot = RetiredRoot + "/contexts";
 
     public const string ContextYaml = Root + "/context.yaml";
     public const string Principles = Root + "/" + PrinciplesFile;
@@ -20,7 +29,7 @@ public static class ProjectMetaPaths
     public const string Wiki = Root + "/wiki";
     public const string Security = Root + "/security";
 
-    /// <summary>p0161a: per-context meta sub-tree under .agentsmith/contexts/.</summary>
+    /// <summary>p0161a: per-context meta sub-tree under .codeably/contexts/.</summary>
     public const string Contexts = Root + "/contexts";
 
     /// <summary>2026-09-23-4711: where a context directory goes once a derivation no longer
@@ -68,7 +77,7 @@ public static class ProjectMetaPaths
 
     /// <summary>p0161a: absolute MetaDir inside the sandbox for one discovered
     /// context, under the sandbox's repository root <paramref name="root"/> (2026-11-25-9992c:
-    /// ISandbox.WorkDirectory()). Result is &lt;root&gt;/.agentsmith/contexts/&lt;contextName&gt;.</summary>
+    /// ISandbox.WorkDirectory()). Result is &lt;root&gt;/.codeably/contexts/&lt;contextName&gt;.</summary>
     public static string MetaDirFor(string root, string contextName) =>
         $"{root.TrimEnd('/')}/{Contexts}/{contextName}";
 

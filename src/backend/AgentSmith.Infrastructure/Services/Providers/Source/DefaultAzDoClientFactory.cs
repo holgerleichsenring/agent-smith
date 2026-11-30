@@ -18,7 +18,7 @@ namespace AgentSmith.Infrastructure.Services.Providers.Source;
 /// p0348: a <see cref="VssConnection"/> is heavyweight — its first
 /// <c>GetClient&lt;&gt;</c> negotiates auth + service locations over TLS. This
 /// factory used to <c>new</c> one on EVERY call, so a single ticket's footprint
-/// calc (read each repo's <c>.agentsmith/contexts</c> tree — one connection per
+/// calc (read each repo's <c>.codeably/contexts</c> tree — one connection per
 /// file/dir read) paid 10-20 sequential handshakes and drove the synchronous
 /// poll toward its 20s ceiling. Connections are now cached per organization URL
 /// and token (2026-10-02-5f89a) with a TTL, the same trick the ticket side already uses

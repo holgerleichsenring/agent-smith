@@ -43,7 +43,7 @@ public sealed class RunRepositoriesTests
     [Fact]
     public async Task HasCodeChange_OnlyRunRecordPaths_IsFalse_CodePath_IsTrue()
     {
-        _run.Add("server", "server", porcelain: "?? .agentsmith/memory/x.md\n");
+        _run.Add("server", "server", porcelain: "?? .codeably/memory/x.md\n");
         _run.Add("client", "client", porcelain: " M src/App.ts\n");
         var repositories = _run.Repositories();
 

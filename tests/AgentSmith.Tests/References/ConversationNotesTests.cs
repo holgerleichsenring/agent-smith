@@ -77,8 +77,8 @@ public sealed class ConversationNotesTests
         var pipeline = new PipelineContext();
         pipeline.Set<IReadOnlyList<CarriedReferenceSet>>(ContextKeys.ReferenceSets,
         [
-            new CarriedReferenceSet("set-1", "app", "reference:app", "api", ".agentsmith/reference/set-1", "s-1", 3, "npm ci && node server.js"),
-            new CarriedReferenceSet("set-2", "doc", "reference:doc", "api", ".agentsmith/reference/set-2", "s-1", 1, "npm ci && node server.js"),
+            new CarriedReferenceSet("set-1", "app", "reference:app", "api", ".codeably/reference/set-1", "s-1", 3, "npm ci && node server.js"),
+            new CarriedReferenceSet("set-2", "doc", "reference:doc", "api", ".codeably/reference/set-2", "s-1", 1, "npm ci && node server.js"),
         ]);
 
         var section = ReferencePromptSection.Carried(pipeline, prefixed: false);

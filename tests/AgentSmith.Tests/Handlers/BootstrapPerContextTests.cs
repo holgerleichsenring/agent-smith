@@ -96,7 +96,7 @@ public sealed class BootstrapPerContextTests
     {
         // p0161d: BootstrapRoundHandler must hand BootstrapPromptFactory the
         // ContextName from the round; the user prompt must name the per-context
-        // write targets and the workdir, never the flat .agentsmith/context.yaml.
+        // write targets and the workdir, never the flat .codeably/context.yaml.
         var captured = new CapturedPrompt();
         var handler = new BootstrapRoundHandler(
             new PromptCapturingFactory(new CapturingChatClient(captured)),
@@ -122,7 +122,7 @@ public sealed class BootstrapPerContextTests
         captured.User.Should().Contain($"{ProjectMetaPaths.Contexts}/server/{ProjectMetaPaths.PrinciplesFile}");
         captured.User.Should().Contain("Workdir (repo-relative): server");
         // Negative: flat root path must NOT appear when context is set.
-        captured.User.Should().NotContain($".agentsmith/{ProjectMetaPaths.ContextYamlFile}\n");
+        captured.User.Should().NotContain($".codeably/{ProjectMetaPaths.ContextYamlFile}\n");
     }
 
     [Fact]

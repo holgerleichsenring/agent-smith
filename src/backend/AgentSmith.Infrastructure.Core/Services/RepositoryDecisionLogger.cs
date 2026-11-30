@@ -7,9 +7,9 @@ namespace AgentSmith.Infrastructure.Core.Services;
 
 /// <summary>
 /// p0380: writes decisions as per-spec YAML files under
-/// <c>.agentsmith/decisions/</c> — the SAME format + location the IDE-side
+/// <c>.codeably/decisions/</c> — the SAME format + location the IDE-side
 /// plugin writes (decision.schema.json), retiring the legacy drifted
-/// <c>.agentsmith/decisions.md</c> append (p0100 format). 2026-11-28-db88d: a decision
+/// <c>.codeably/decisions.md</c> append (p0100 format). 2026-11-28-db88d: a decision
 /// lands in <c>decisions/&lt;specId&gt;.yaml</c> of the spec the logging step works; one outside a
 /// spec is on the event stream only. Each entry is mirrored into the per-run event stream (p0169e).
 /// <para>

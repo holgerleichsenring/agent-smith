@@ -27,7 +27,7 @@ public sealed class SandboxContextYamlWriter(IContextYamlSectionUpsert upsert)
         ISandbox sandbox, string repo, string contextName, string documentYaml, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(sandbox);
-        var path = $".agentsmith/contexts/{contextName}/context.yaml";
+        var path = $"{ProjectMetaPaths.Contexts}/{contextName}/{ProjectMetaPaths.ContextYamlFile}";
         var merged = upsert.Upsert(await ReadAsync(sandbox, path, ct), documentYaml);
         if (merged.Yaml is null)
             return $"Error: the existing {path} is not valid YAML, so it was left untouched — "

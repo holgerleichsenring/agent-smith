@@ -27,7 +27,7 @@ namespace AgentSmith.Tests.Structure;
 /// </summary>
 public sealed class StructureBaselineRoundTests
 {
-    private const string Principles = ".agentsmith/contexts/server/principles.md";
+    private const string Principles = ".codeably/contexts/server/principles.md";
     private const string Lenient = "## Limits\n\n```yaml\nfunction_lines: 100\n```\n";
     private const string Strict = "## Limits\n\n```yaml\nfunction_lines: 4\n```\n";
     private const string Oversized = "class A\n{\n    void Long()\n    {\n        a();\n        b();\n        c();\n    }\n}\n";
@@ -44,7 +44,7 @@ public sealed class StructureBaselineRoundTests
             CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue(result.Message);
-        repo.Files[".agentsmith/contexts/server/structure-baseline.tsv"].Should().Contain("A.Long()");
+        repo.Files[".codeably/contexts/server/structure-baseline.tsv"].Should().Contain("A.Long()");
         InitPullRequestBody.Compose(pipeline, "monorepo", "<!-- siblings -->")
             .Should().Contain("1 unit(s) already exceed the Limits");
     }
@@ -54,7 +54,7 @@ public sealed class StructureBaselineRoundTests
     {
         var repo = new RepoSandbox();
         repo.Files["src/A.cs"] = Oversized;
-        repo.FailingWrites.Add(".agentsmith/contexts/server/structure-baseline.tsv");
+        repo.FailingWrites.Add(".codeably/contexts/server/structure-baseline.tsv");
         var pipeline = Pipeline(repo);
 
         var result = await Handler(repo).ExecuteAsync(

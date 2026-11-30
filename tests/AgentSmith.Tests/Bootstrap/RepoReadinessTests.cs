@@ -1,3 +1,4 @@
+using AgentSmith.Contracts.Services;
 using AgentSmith.Application.Models;
 using AgentSmith.Application.Services;
 using AgentSmith.Application.Services.Sandbox;
@@ -32,7 +33,7 @@ public sealed class RepoReadinessTests
             .ReturnsAsync((BranchName b, CancellationToken _) => _branches.Contains(b.Value));
         _provider.Setup(p => p.TryReadFileAsync(It.IsAny<string>(), It.IsAny<BranchName>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((string path, BranchName b, CancellationToken _) => _files.GetValueOrDefault((b.Value, path)));
-        _provider.Setup(p => p.ListDirectoryAsync(It.IsAny<string>(), It.IsAny<BranchName>(), It.IsAny<CancellationToken>()))
+        _provider.Setup(p => p.ListDirectoryAsync(ProjectMetaPaths.Contexts, It.IsAny<BranchName>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((string _, BranchName b, CancellationToken _) => _contexts.GetValueOrDefault(b.Value) ?? []);
         _provider.Setup(p => p.ListDirectoryAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
@@ -42,8 +43,8 @@ public sealed class RepoReadinessTests
     {
         _branches.Add(branch);
         _contexts[branch] = ["api"];
-        _files[(branch, ".agentsmith/contexts/api/context.yaml")] = "meta:\n  project: api\n  workdir: .\nstack:\n  lang: csharp\n";
-        if (principles) _files[(branch, ".agentsmith/contexts/api/principles.md")] = "# principles";
+        _files[(branch, ".codeably/contexts/api/context.yaml")] = "meta:\n  project: api\n  workdir: .\nstack:\n  lang: csharp\n";
+        if (principles) _files[(branch, ".codeably/contexts/api/principles.md")] = "# principles";
     }
 
     private RepoReadiness Readiness()

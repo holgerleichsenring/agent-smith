@@ -86,7 +86,7 @@ public sealed class SecuritySnapshotWriterTests
         result.IsSuccess.Should().BeTrue();
 
         _written.Should().HaveCount(1);
-        _written[0].Path.Should().StartWith("/work/.agentsmith/security/").And.EndWith(".yaml");
+        _written[0].Path.Should().StartWith("/work/.codeably/security/").And.EndWith(".yaml");
 
         var content = _written[0].Content;
         content.Should().Contain("findings_critical: 2");

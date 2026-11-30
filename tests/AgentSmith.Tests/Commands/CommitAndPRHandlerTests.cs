@@ -105,16 +105,16 @@ public partial class CommitAndPRHandlerTests
     [Fact]
     public async Task ExecuteAsync_ForceStagesRunRecord_SoAGitignoredAgentsmithStillGetsAPR()
     {
-        // p0234: the run record (.agentsmith/runs/{runId}/result.md) must always
+        // p0234: the run record (.codeably/runs/{runId}/result.md) must always
         // be committable so every repo gets a PR — even if the repo .gitignores
-        // .agentsmith. The handler force-stages it (`git add -f .agentsmith`).
+        // .agentsmith. The handler force-stages it (`git add -f .codeably`).
         var context = CreateContext();
 
         await _sut.ExecuteAsync(context, CancellationToken.None);
 
         _sandboxMock.Verify(s => s.RunStepAsync(
             It.Is<Step>(st => st.Command == "git"
-                && st.Args!.Contains("add") && st.Args!.Contains("-f") && st.Args!.Contains(".agentsmith")),
+                && st.Args!.Contains("add") && st.Args!.Contains("-f") && st.Args!.Contains(".codeably")),
             It.IsAny<IProgress<StepEvent>?>(), It.IsAny<CancellationToken>()), Times.AtLeastOnce);
     }
 

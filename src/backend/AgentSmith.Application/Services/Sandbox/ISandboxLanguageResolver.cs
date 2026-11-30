@@ -31,7 +31,7 @@ public interface ISandboxLanguageResolver
         RepoConnection source, ContextReadBranches branches, CancellationToken cancellationToken);
 
     /// <summary>
-    /// p0261: resolve a SINGLE named context (.agentsmith/contexts/&lt;name&gt;),
+    /// p0261: resolve a SINGLE named context (.codeably/contexts/&lt;name&gt;),
     /// bypassing discovery and the synthetic-default fallback. Used by the CLI
     /// `--context NAME` flag so a monorepo source whose real contexts discovery
     /// would otherwise collapse to "default" can target one of them directly.

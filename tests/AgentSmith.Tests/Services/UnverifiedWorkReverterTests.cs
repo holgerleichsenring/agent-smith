@@ -38,7 +38,7 @@ public sealed class UnverifiedWorkReverterTests
     [Fact]
     public async Task Restore_NothingBeyondTheHead_IsTrueWithoutACheckoutOrRemoval()
     {
-        var sandbox = new NameStatusSandbox("A\t.agentsmith/runs/r1/result.md\n");
+        var sandbox = new NameStatusSandbox("A\t.codeably/runs/r1/result.md\n");
 
         var restored = await _sut.RestoreAsync(Pipeline(), "server", sandbox, CancellationToken.None);
 
@@ -51,7 +51,7 @@ public sealed class UnverifiedWorkReverterTests
     {
         var sandbox = new NameStatusSandbox(
             "M\tsrc/Guard.cs\nA\tsrc/New.cs\nD\tsrc/Gone.cs\nR100\tsrc/Old.cs\tsrc/Renamed.cs\n"
-            + "A\t.agentsmith/runs/r1/plan.md\nM\t.agentsmith/contexts/default/context.yaml\n",
+            + "A\t.codeably/runs/r1/plan.md\nM\t.codeably/contexts/default/context.yaml\n",
             afterRevert: "");
 
         var restored = await _sut.RestoreAsync(Pipeline(), "server", sandbox, CancellationToken.None);

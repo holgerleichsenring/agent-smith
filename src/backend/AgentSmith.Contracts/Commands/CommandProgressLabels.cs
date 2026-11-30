@@ -112,7 +112,7 @@ public static partial class CommandNames
         [PublishProjectLanguage] = "Publishing project language",
         [BootstrapDispatch] = "Dispatching bootstrap skill",
         [BootstrapRound] = "Producing bootstrap files",
-        [BootstrapRetire] = "Retiring dropped contexts",
+        [BootstrapRetire] = "Retiring dropped contexts", [MoveMetaDirectory] = "Moving the methodology directory", // + de1eb
         [AnalyzePrDiff] = "Analyzing PR diff",
         [CompilePrReviewFindings] = "Compiling PR review findings",
         [PostPrComments] = "Posting PR review comments",

@@ -33,7 +33,7 @@ public sealed class SpecHandbackTests
 
     private static readonly SpecHandback MissingSpec = new(
         SpecHandbackCase.SpecificationMissingFromBranch,
-        "the approved specification never reached `.agentsmith/specs/azdo-1/`");
+        "the approved specification never reached `.codeably/specs/azdo-1/`");
 
     private static TicketComment OurContradiction() => new(
         "agent-smith", DateTimeOffset.UtcNow.AddHours(-2),

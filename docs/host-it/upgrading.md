@@ -11,15 +11,21 @@ How you upgrade depends on where the server runs: see Updating on [Docker Compos
 
 ## Unreleased
 
+**Project repositories (breaking).** The methodology directory every project repository carries is now `.codeably/`, not `.agentsmith/`. Upgrade with nothing in flight, then re-run init on every project and merge its pull request: init moves `.agentsmith/` to `.codeably/` in a commit of its own, and the lines of `.gitattributes` and `.gitignore` that name it follow. Until then, every run on that repository is refused with "This repository still uses .agentsmith/ — re-run init to move it to .codeably/." A repository that carries both directories is refused until you delete one.
+
 **Migrations.** One, applied by `database migrate` like any other:
 
 | Migration | What it adds |
 |---|---|
 | `AddProjectSecrets` | `StoredSecrets.ProjectEntityId`, a foreign key to the project's config row, so a project's own secret values are deleted with the project. Existing rows keep it empty and read as before. |
 
+`database migrate` also rewrites a stored `coding_principles_path` that starts with `.agentsmith/` (on a project or one of its pipelines) to start with `.codeably/`.
+
 **Permissions.** `secrets.read` and `secrets.write` now apply inside a project. A project binding whose role carries them can read and write that project's own secrets (`GET` and `PUT /api/projects/{name}/secrets`) without any global grant. The built-in `admin` role carries both, so an existing binding with the `admin` role gains them in its project when you upgrade. The same goes for a custom role you gave them to. The installation's secret routes (`/api/config/secrets`, `/api/config/secret-values` and the config export, import and changes) still need the global permission. See [Access control](../reference/security/access-control.md#project-bindings).
 
 **Configuration.** A `sandbox.secrets.env` or `repo_env` value may now be `"${NAME}"` next to the existing `"secretName:key"`. The command then gets the stored secret `NAME` in its environment: the project's own value if the project has one, otherwise the installation's. A project's registry tokens (`registries[].token: "${NAME}"`) and its machine identity's `auth` also use the project's own value first. A project that stores no secrets resolves exactly as before. Shared entities such as trackers, connections and agents only ever use installation secrets.
+
+A `skills.version` override must be `v5.50.0` or later, the first skills release that reads `.codeably/`. An older one is refused at startup.
 
 **Defaults.** The server now masks sandbox output lines and a failed command's last lines before they reach the live drawer and the run trail. Before, only the trace and model calls were masked.
 

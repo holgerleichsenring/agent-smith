@@ -10,7 +10,7 @@ export type StepSectionId = "ready" | "spec" | "build" | "verify" | "review" | "
 
 const SECTION_OF: Record<string, StepSectionId> = {
   LoadCatalog: "ready", PipelineNameInitializer: "ready", FetchTicket: "ready", ScopeRepos: "ready",
-  CheckoutSource: "ready", TryCheckoutSource: "ready", RunPreflight: "ready", SetupRegistryAuth: "ready",
+  CheckoutSource: "ready", MoveMetaDirectory: "ready", TryCheckoutSource: "ready", RunPreflight: "ready", SetupRegistryAuth: "ready",
   EnsurePrerequisites: "ready", ProbeTarget: "ready", MaterializeReferenceSets: "ready", BootstrapProject: "ready",
   BootstrapCheck: "ready", BootstrapGate: "ready", LoadCodeMap: "ready", LoadCachedCodeMap: "ready",
   LoadCodingPrinciples: "ready", LoadMemoryIndex: "ready", LoadDesignSystem: "ready", LoadContext: "ready",

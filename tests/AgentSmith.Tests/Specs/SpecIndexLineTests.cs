@@ -27,7 +27,7 @@ public sealed class SpecIndexLineTests : IDisposable
     private const string SpecId = "2026-08-26-31e5";
     private const string Goal = "A finished spec is recorded in its context";
     private const string Pointer =
-        ".agentsmith/specs/done/2026-08-26-31e5-a-finished-spec-is-recorded-in-its-context.yaml";
+        ".codeably/specs/done/2026-08-26-31e5-a-finished-spec-is-recorded-in-its-context.yaml";
 
     private const string Seeded = """
         # yaml-language-server: $schema=../../context.schema.json
@@ -37,9 +37,9 @@ public sealed class SpecIndexLineTests : IDisposable
           Redis:  { type: bidirectional, does: "Job queue" }
         state:
           done:
-            p0002: "shipped the \"second\" thing -> .agentsmith/specs/done/p0002.yaml"
+            p0002: "shipped the \"second\" thing -> .codeably/specs/done/p0002.yaml"
             # a comment inside the block
-            p0001: "shipped the first thing -> .agentsmith/specs/done/p0001.yaml"
+            p0001: "shipped the first thing -> .codeably/specs/done/p0001.yaml"
           active: {}
 
         # the next section's comment
@@ -78,7 +78,7 @@ public sealed class SpecIndexLineTests : IDisposable
 
         ContextDoneIndex.Entries(Done(repo)).Select(e => e.Key).Should().Equal(SpecId, "p0002", "p0001");
         ContextDoneIndex.Entries(Done(repo))[1].Value.Should().Be(
-            "shipped the \"second\" thing -> .agentsmith/specs/done/p0002.yaml", "the value is read by a YAML parser");
+            "shipped the \"second\" thing -> .codeably/specs/done/p0002.yaml", "the value is read by a YAML parser");
     }
 
     [Fact]
@@ -151,7 +151,7 @@ public sealed class SpecIndexLineTests : IDisposable
         await Run([repo]);
 
         File.ReadAllText(Path.Combine(repo.WorkDir, ".gitattributes")).Should().Be(
-            "*.png binary\n.agentsmith/contexts/*/done.md merge=union\n.agentsmith/memory/MEMORY.md merge=union\n");
+            "*.png binary\n.codeably/contexts/*/done.md merge=union\n.codeably/memory/MEMORY.md merge=union\n");
     }
 
     [Fact]
@@ -181,7 +181,7 @@ public sealed class SpecIndexLineTests : IDisposable
         var written = await Run([repo]);
 
         Text(repo).Should().Be(broken);
-        written.Should().NotContain(".agentsmith/contexts/default/context.yaml");
+        written.Should().NotContain(".codeably/contexts/default/context.yaml");
         ContextDoneIndex.Entries(Done(repo)).Select(e => e.Key).Should().Equal(SpecId);
     }
 
@@ -203,10 +203,10 @@ public sealed class SpecIndexLineTests : IDisposable
     }
 
     private static string ContextPath(string workDir, string contextName) =>
-        Path.Combine(workDir, ".agentsmith", "contexts", contextName, "context.yaml");
+        Path.Combine(workDir, ".codeably", "contexts", contextName, "context.yaml");
 
     private static string DonePath(string workDir, string contextName) =>
-        Path.Combine(workDir, ".agentsmith", "contexts", contextName, "done.md");
+        Path.Combine(workDir, ".codeably", "contexts", contextName, "done.md");
 
     private static string Text(Target repo) => Text(repo.WorkDir, repo.ContextName);
 

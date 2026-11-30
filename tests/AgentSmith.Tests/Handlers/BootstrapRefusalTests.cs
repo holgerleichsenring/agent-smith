@@ -39,8 +39,8 @@ public sealed class BootstrapRefusalTests
         var refusal = await RefuseAsync();
 
         refusal.Should()
-            .Contain("/work/.agentsmith/contexts/default/context.yaml")
-            .And.Contain("/work/.agentsmith/contexts/default/principles.md");
+            .Contain("/work/.codeably/contexts/default/context.yaml")
+            .And.Contain("/work/.codeably/contexts/default/principles.md");
     }
 
     [Fact]

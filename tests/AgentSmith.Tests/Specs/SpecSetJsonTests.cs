@@ -47,7 +47,7 @@ public sealed class SpecSetJsonTests
                 Tests = ["Guard_EmptyBody_Is400"], Facts = [new SpecFact("The API has no guard", "src/Api.cs:12")],
                 Assumptions = ["Bodies are JSON"], Contexts = ["api"], Repos = ["Server"],
             },
-            "introduce-the-guard", "## Companion\nThe ticket span.", [1, 2], [".agentsmith/specs/planned/2026-11-28-0a0aa.mock.html"]);
+            "introduce-the-guard", "## Companion\nThe ticket span.", [1, 2], [".codeably/specs/planned/2026-11-28-0a0aa.mock.html"]);
         var second = new DerivedSpec(
             new SpecDraft("2026-11-28-0a0ab", "Move the callers", "spec: 2026-11-28-0a0ab\n", ["2026-11-28-0a0aa"])
             {

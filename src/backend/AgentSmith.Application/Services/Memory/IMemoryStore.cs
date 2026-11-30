@@ -1,7 +1,7 @@
 namespace AgentSmith.Application.Services.Memory;
 
 /// <summary>
-/// 2026-11-10-fcd7a: a place memories live — a repository's .agentsmith/memory/ files or a project's rows. Code
+/// 2026-11-10-fcd7a: a place memories live — a repository's .codeably/memory/ files or a project's rows. Code
 /// that only needs entries reads them here, whichever store holds them.
 /// </summary>
 public interface IMemoryStore

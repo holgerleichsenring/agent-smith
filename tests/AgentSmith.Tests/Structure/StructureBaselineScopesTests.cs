@@ -20,7 +20,7 @@ public sealed class StructureBaselineScopesTests
     public async Task StructureBaselineScopes_EarlierRoundRecordedSources_AreSiblingClaims()
     {
         var repo = new RepoSandbox();
-        repo.Files[".agentsmith/contexts/api/context.yaml"] = "meta:\n  workdir: src/Api\nsources:\n  - src/Core\n";
+        repo.Files[".codeably/contexts/api/context.yaml"] = "meta:\n  workdir: src/Api\nsources:\n  - src/Core\n";
         var pipeline = new PipelineContext();
         pipeline.Set<IReadOnlyDictionary<string, IReadOnlyList<DiscoveredComponent>>>(ContextKeys.DiscoveredComponents,
             new Dictionary<string, IReadOnlyList<DiscoveredComponent>>

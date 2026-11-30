@@ -5,7 +5,7 @@ namespace AgentSmith.Contracts.Services;
 /// outside any project's repo tree. All cache artifacts go through here so
 /// they share a single, predictable layout (rooted at <c>$XDG_CACHE_HOME</c>
 /// → <c>$HOME/.cache/agentsmith</c>) and never accidentally end up inside
-/// a project's <c>.agentsmith/</c> directory where they would be committed
+/// a project's <c>.codeably/</c> directory where they would be committed
 /// by <c>InitCommit</c> / <c>CommitAndPR</c>'s blanket <c>git add -A</c>.
 /// </summary>
 public interface IAgentSmithPaths

@@ -21,7 +21,7 @@ public sealed class TemplateProofReportTests
     private const string Consumer = "server";
     private const string Address = TemplateScopeName.Prefix + Consumer;
     private const string TemplateContext = "reference";
-    private const string Path = "/work/.agentsmith/contexts/reference/context.yaml";
+    private const string Path = "/work/.codeably/contexts/reference/context.yaml";
 
     private const string DeclaresTwo = """
         meta:

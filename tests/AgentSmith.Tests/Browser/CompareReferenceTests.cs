@@ -81,10 +81,10 @@ public sealed class CompareReferenceTests
         var kept = VisualComparisonRecorder.Recorded(run);
         kept.Should().HaveCount(3);
         kept.SelectMany(c => c.Images).Should().Equal(
-            ".agentsmith/runs/run-7/compare/01-desktop.jpg", ".agentsmith/runs/run-7/compare/01-mobile.jpg",
-            ".agentsmith/runs/run-7/compare/02-desktop.jpg", ".agentsmith/runs/run-7/compare/02-mobile.jpg");
-        repo.Files.Keys.Should().Contain("/work/.agentsmith/runs/run-7/compare/01-desktop.jpg");
-        repo.Files["/work/.agentsmith/runs/run-7/compare/01-desktop.jpg"].Should().Equal(BrowserFakeSandbox.Jpeg);
+            ".codeably/runs/run-7/compare/01-desktop.jpg", ".codeably/runs/run-7/compare/01-mobile.jpg",
+            ".codeably/runs/run-7/compare/02-desktop.jpg", ".codeably/runs/run-7/compare/02-mobile.jpg");
+        repo.Files.Keys.Should().Contain("/work/.codeably/runs/run-7/compare/01-desktop.jpg");
+        repo.Files["/work/.codeably/runs/run-7/compare/01-desktop.jpg"].Should().Equal(BrowserFakeSandbox.Jpeg);
     }
 
     [Fact]
@@ -93,13 +93,13 @@ public sealed class CompareReferenceTests
         var run = new PipelineContext();
         run.Set<IReadOnlyList<VisualComparison>>(ContextKeys.VisualComparisons, [new VisualComparison("reference:site", "dist/index.html",
             [new ViewportComparison("desktop", 0.357, 900, 1400, 1400, [new StyleDifference("h1", "h1", "font-size", "16px", "15px")])],
-            [".agentsmith/runs/run-7/compare/01-desktop.jpg"])]);
+            [".codeably/runs/run-7/compare/01-desktop.jpg"])]);
 
         var section = VisualComparisonSection.Build(run);
 
         section.Should().Contain(VisualComparisonSection.Heading).And.Contain("never gated")
             .And.Contain("h1 ⇄ h1: font-size — reference 16px, candidate 15px")
-            .And.Contain("`.agentsmith/runs/run-7/compare/01-desktop.jpg`");
+            .And.Contain("`.codeably/runs/run-7/compare/01-desktop.jpg`");
         VisualComparisonSection.Build(new PipelineContext()).Should().BeEmpty("a run that compared nothing says nothing");
     }
 

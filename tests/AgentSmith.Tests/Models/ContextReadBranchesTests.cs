@@ -64,4 +64,18 @@ public sealed class ContextReadBranchesTests
         ContextReadBranches.None.Candidates.Should().BeEmpty();
         ContextReadBranches.ForBranch(new BranchName("x")).Candidates.Should().Equal(new BranchName("x"));
     }
+
+    /// <summary>2026-11-30-de1eb: only an init run reads the retired methodology directory's contexts.</summary>
+    [Fact]
+    public void For_InitRun_ReadsRetiredRoot_OtherRunsDoNot()
+    {
+        var init = new PipelineContext();
+        init.Set(ContextKeys.PipelineName, PipelinePresets.InitProjectName);
+        var code = new PipelineContext();
+        code.Set(ContextKeys.PipelineName, "code");
+        code.Set(ContextKeys.TicketId, new TicketId("4711"));
+
+        ContextReadBranches.For(init, "api").ReadsRetiredRoot.Should().BeTrue();
+        ContextReadBranches.For(code, "api").ReadsRetiredRoot.Should().BeFalse();
+    }
 }

@@ -26,7 +26,7 @@ public sealed class RemoteProviderDefaultBranchTests
         var refs = new List<string>();
         var sut = GitLab(refs, projectJson: """{"default_branch":"main"}""");
 
-        await sut.TryReadFileAsync(".agentsmith/contexts/api/context.yaml", CancellationToken.None);
+        await sut.TryReadFileAsync(".codeably/contexts/api/context.yaml", CancellationToken.None);
 
         refs.Should().ContainSingle().Which.Should().Be(
             "main", "the project's own default branch wins over the configured 'develop'");
@@ -38,7 +38,7 @@ public sealed class RemoteProviderDefaultBranchTests
         var refs = new List<string>();
         var sut = GitLab(refs, projectJson: "{}");
 
-        await sut.TryReadFileAsync(".agentsmith/contexts/api/context.yaml", CancellationToken.None);
+        await sut.TryReadFileAsync(".codeably/contexts/api/context.yaml", CancellationToken.None);
 
         refs.Should().ContainSingle().Which.Should().Be("develop");
     }
@@ -49,7 +49,7 @@ public sealed class RemoteProviderDefaultBranchTests
         var refs = new List<string>();
         var sut = GitHub(refs, repositoryDefaultBranch: "main");
 
-        await sut.TryReadFileAsync(".agentsmith/contexts/api/context.yaml", CancellationToken.None);
+        await sut.TryReadFileAsync(".codeably/contexts/api/context.yaml", CancellationToken.None);
 
         refs.Should().ContainSingle().Which.Should().Be("main");
     }
@@ -60,7 +60,7 @@ public sealed class RemoteProviderDefaultBranchTests
         var refs = new List<string>();
         var sut = GitHub(refs, repositoryDefaultBranch: null);
 
-        await sut.TryReadFileAsync(".agentsmith/contexts/api/context.yaml", CancellationToken.None);
+        await sut.TryReadFileAsync(".codeably/contexts/api/context.yaml", CancellationToken.None);
 
         refs.Should().ContainSingle().Which.Should().Be("develop");
     }

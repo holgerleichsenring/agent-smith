@@ -22,7 +22,7 @@ namespace AgentSmith.Tests.Providers.Source;
 public sealed class LocalSourceProviderBranchWriteTests : IDisposable
 {
     private const string Ticket = "agent-smith/19106";
-    private const string SpecPath = ".agentsmith/specs/azuredevops-19106/set.yaml";
+    private const string SpecPath = ".codeably/specs/azuredevops-19106/set.yaml";
 
     private readonly string _repoPath = Path.Combine(
         Path.GetTempPath(), $"agentsmith-b6ad-{Guid.NewGuid():N}");
@@ -115,15 +115,15 @@ public sealed class LocalSourceProviderBranchWriteTests : IDisposable
         var result = await Write(
         [
             new RepoFile(SpecPath, "key: azuredevops-19106\n"),
-            new RepoFile(".agentsmith/specs/azuredevops-19106/p1-first.yaml", "spec: p1\n"),
-            new RepoFile(".agentsmith/specs/azuredevops-19106/accounting.md", "# nothing\n"),
+            new RepoFile(".codeably/specs/azuredevops-19106/p1-first.yaml", "spec: p1\n"),
+            new RepoFile(".codeably/specs/azuredevops-19106/accounting.md", "# nothing\n"),
         ]);
 
         result.Written.Should().BeTrue(result.Error);
         Git("rev-list", "--count", $"main..{Ticket}").Trim().Should().Be("1",
             "three files are one revision, not three");
-        Show($"{Ticket}:.agentsmith/specs/azuredevops-19106/p1-first.yaml").Should().Be("spec: p1\n");
-        Show($"{Ticket}:.agentsmith/specs/azuredevops-19106/accounting.md").Should().Be("# nothing\n");
+        Show($"{Ticket}:.codeably/specs/azuredevops-19106/p1-first.yaml").Should().Be("spec: p1\n");
+        Show($"{Ticket}:.codeably/specs/azuredevops-19106/accounting.md").Should().Be("# nothing\n");
     }
 
     // 2026-11-24-f9c5b: a series' follow-up starts on its series branch where the repository has one, else on the default branch.

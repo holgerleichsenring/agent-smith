@@ -8,9 +8,9 @@ namespace AgentSmith.Application.Services.Tools;
 /// runs first via <see cref="IPathReadGuard"/>; then the phase check: only Implementation
 /// and Bootstrap may write. Bootstrap is further restricted to the two bootstrap
 /// files under the round's per-context MetaDir
-/// (<c>.agentsmith/contexts/&lt;ContextName&gt;/{context.yaml,principles.md}</c>).
+/// (<c>.codeably/contexts/&lt;ContextName&gt;/{context.yaml,principles.md}</c>).
 /// Empty contextName falls back to the legacy flat layout
-/// (<c>.agentsmith/{context.yaml,principles.md}</c>) for pre-p0161d test
+/// (<c>.codeably/{context.yaml,principles.md}</c>) for pre-p0161d test
 /// fixtures. Stateless — per-call values come from the caller.
 /// </summary>
 public sealed class PathWriteGuard(IPathReadGuard readGuard) : IPathWriteGuard

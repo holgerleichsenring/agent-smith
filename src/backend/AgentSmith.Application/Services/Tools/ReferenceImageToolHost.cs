@@ -64,7 +64,7 @@ internal sealed class ReferenceImageToolHost(
         return (string.Empty, path);
     }
 
-    // A design turn's copy lies under /work/<name>/; a run's under .agentsmith/reference/<set id>/.
+    // A design turn's copy lies under /work/<name>/; a run's under .codeably/reference/<set id>/.
     private static string Relative(string path, string setId)
     {
         var carried = $"{ReferenceDirectory.ForSet(setId)}/";

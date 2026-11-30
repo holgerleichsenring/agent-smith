@@ -14,7 +14,7 @@ namespace AgentSmith.Tests.Sandbox;
 /// <summary>
 /// p0161a: SandboxLanguageResolver.ResolveAllAsync discovers contexts on a
 /// remote repo via ISourceProvider (pre-sandbox). Each
-/// .agentsmith/contexts/&lt;name&gt;/context.yaml produces one
+/// .codeably/contexts/&lt;name&gt;/context.yaml produces one
 /// RemoteContextDiscovery; empty discovery → one synthetic
 /// ("default", ".", null).
 /// </summary>
@@ -35,7 +35,7 @@ public sealed class SandboxLanguageResolverTests
     [Fact]
     public async Task ResolveAllAsync_RemoteFanout_ReturnsPerContext()
     {
-        _sourceProviderMock.Setup(p => p.ListDirectoryAsync(".agentsmith/contexts", It.IsAny<CancellationToken>()))
+        _sourceProviderMock.Setup(p => p.ListDirectoryAsync(".codeably/contexts", It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { "server", "client", "docs" });
         SetupContextYaml("server", "src/Server", "csharp");
         SetupContextYaml("client", "src/Client", "typescript");
@@ -49,7 +49,7 @@ public sealed class SandboxLanguageResolverTests
             new RemoteContextDiscovery("client", "src/Client", "typescript"),
             new RemoteContextDiscovery("docs", "docs", "markdown"),
         }, o => o.Excluding(d => d.Provenance));
-        result[0].Provenance.Should().Be(".agentsmith/contexts/server/context.yaml read on the default branch");
+        result[0].Provenance.Should().Be(".codeably/contexts/server/context.yaml read on the default branch");
     }
 
     [Fact]
@@ -57,11 +57,11 @@ public sealed class SandboxLanguageResolverTests
     {
         // p0202a: prerequisites is read here (with language) and carried
         // on the discovery so it reaches the early EnsurePrerequisites step.
-        _sourceProviderMock.Setup(p => p.ListDirectoryAsync(".agentsmith/contexts", It.IsAny<CancellationToken>()))
+        _sourceProviderMock.Setup(p => p.ListDirectoryAsync(".codeably/contexts", It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { "node" });
         var yaml = "yaml-content-node";
         _sourceProviderMock.Setup(p => p.TryReadFileAsync(
-                ".agentsmith/contexts/node/context.yaml", It.IsAny<CancellationToken>()))
+                ".codeably/contexts/node/context.yaml", It.IsAny<CancellationToken>()))
             .ReturnsAsync(yaml);
         _parserMock.Setup(p => p.Parse(yaml))
             .Returns(ContextYamlParseResult.Ok(new ContextYamlSummary("frontend", "node", "npm ci")));
@@ -75,7 +75,7 @@ public sealed class SandboxLanguageResolverTests
     [Fact]
     public async Task ResolveAllAsync_NoContextsDir_FallbackDefault()
     {
-        _sourceProviderMock.Setup(p => p.ListDirectoryAsync(".agentsmith/contexts", It.IsAny<CancellationToken>()))
+        _sourceProviderMock.Setup(p => p.ListDirectoryAsync(".codeably/contexts", It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<string>());
 
         var result = await _sut.ResolveAllAsync(_source, ContextReadBranches.None, CancellationToken.None);
@@ -87,7 +87,7 @@ public sealed class SandboxLanguageResolverTests
     [Fact]
     public async Task ResolveAllAsync_RemoteThrows_FallbackDefault()
     {
-        _sourceProviderMock.Setup(p => p.ListDirectoryAsync(".agentsmith/contexts", It.IsAny<CancellationToken>()))
+        _sourceProviderMock.Setup(p => p.ListDirectoryAsync(".codeably/contexts", It.IsAny<CancellationToken>()))
             .ThrowsAsync(new HttpRequestException("connection refused"));
 
         var result = await _sut.ResolveAllAsync(_source, ContextReadBranches.None, CancellationToken.None);
@@ -99,9 +99,9 @@ public sealed class SandboxLanguageResolverTests
     [Fact]
     public async Task ResolveAllAsync_AllSubDirsFailToParse_FallbackDefault()
     {
-        _sourceProviderMock.Setup(p => p.ListDirectoryAsync(".agentsmith/contexts", It.IsAny<CancellationToken>()))
+        _sourceProviderMock.Setup(p => p.ListDirectoryAsync(".codeably/contexts", It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { "garbage" });
-        _sourceProviderMock.Setup(p => p.TryReadFileAsync(".agentsmith/contexts/garbage/context.yaml", It.IsAny<CancellationToken>()))
+        _sourceProviderMock.Setup(p => p.TryReadFileAsync(".codeably/contexts/garbage/context.yaml", It.IsAny<CancellationToken>()))
             .ReturnsAsync("not-yaml");
         _parserMock.Setup(p => p.Parse("not-yaml"))
             .Returns(ContextYamlParseResult.Error("(Line: 1, Col: 1): mock parse failure"));
@@ -130,7 +130,7 @@ public sealed class SandboxLanguageResolverTests
         // with the same synthetic default, on purpose — a run needs a sandbox either way.
         // The listing must keep them apart, or a report built on it tells an operator whose
         // credential failed to go and declare verification stages.
-        _sourceProviderMock.Setup(p => p.ListDirectoryAsync(".agentsmith/contexts", It.IsAny<CancellationToken>()))
+        _sourceProviderMock.Setup(p => p.ListDirectoryAsync(".codeably/contexts", It.IsAny<CancellationToken>()))
             .ThrowsAsync(new HttpRequestException("401 Unauthorized"));
 
         var listing = await _sut.ListContextsAsync(_source, ContextReadBranches.None, CancellationToken.None);
@@ -143,7 +143,7 @@ public sealed class SandboxLanguageResolverTests
     [Fact]
     public async Task ListContextsAsync_NoContextsDir_ReportsAnEmptyReadableListing()
     {
-        _sourceProviderMock.Setup(p => p.ListDirectoryAsync(".agentsmith/contexts", It.IsAny<CancellationToken>()))
+        _sourceProviderMock.Setup(p => p.ListDirectoryAsync(".codeably/contexts", It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<string>());
 
         var listing = await _sut.ListContextsAsync(_source, ContextReadBranches.None, CancellationToken.None);
@@ -155,10 +155,10 @@ public sealed class SandboxLanguageResolverTests
     [Fact]
     public async Task ListContextsAsync_DeclaredVerifyStages_ReachTheListing()
     {
-        _sourceProviderMock.Setup(p => p.ListDirectoryAsync(".agentsmith/contexts", It.IsAny<CancellationToken>()))
+        _sourceProviderMock.Setup(p => p.ListDirectoryAsync(".codeably/contexts", It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { "api" });
         _sourceProviderMock.Setup(p => p.TryReadFileAsync(
-                ".agentsmith/contexts/api/context.yaml", It.IsAny<CancellationToken>()))
+                ".codeably/contexts/api/context.yaml", It.IsAny<CancellationToken>()))
             .ReturnsAsync("yaml-content-api");
         _parserMock.Setup(p => p.Parse("yaml-content-api"))
             .Returns(ContextYamlParseResult.Ok(new ContextYamlSummary(
@@ -188,7 +188,7 @@ public sealed class SandboxLanguageResolverTests
         // Falls back to a NAMED synthetic so the probe hits contexts/api/, never
         // the misleading "default".
         _sourceProviderMock.Setup(p => p.TryReadFileAsync(
-                ".agentsmith/contexts/api/context.yaml", It.IsAny<CancellationToken>()))
+                ".codeably/contexts/api/context.yaml", It.IsAny<CancellationToken>()))
             .ReturnsAsync((string?)null);
 
         var result = await _sut.ResolveContextAsync(_source, "api", ContextReadBranches.None, CancellationToken.None);
@@ -213,11 +213,76 @@ public sealed class SandboxLanguageResolverTests
             .Which.Should().BeEquivalentTo(new RemoteContextDiscovery("api", "src/Api", "csharp"), o => o.Excluding(d => d.Provenance));
     }
 
+    /// <summary>2026-11-30-de1eb: re-running init is the migration, so an unmoved repository's contexts are the
+    /// operator's own — the run's prior art and sandbox grouping come from the retired directory.</summary>
+    [Fact]
+    public async Task InitRun_UnmovedRepo_ListsRetiredContexts()
+    {
+        _sourceProviderMock.Setup(p => p.ListDirectoryAsync(".codeably/contexts", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<string>());
+        SetupRetiredContexts(("api", "src/Api", "csharp"), ("web", "web", "typescript"));
+
+        var listing = await _sut.ListContextsAsync(
+            _source, ContextReadBranches.None with { ReadsRetiredRoot = true }, CancellationToken.None);
+
+        listing.Presence.Should().Be(MetaRootPresence.RetiredOnly);
+        listing.Contexts.Select(c => (c.ContextName, c.Workdir, c.Language)).Should().Equal(
+            ("api", "src/Api", "csharp"), ("web", "web", "typescript"));
+        listing.Contexts[0].Provenance.Should().StartWith(".agentsmith/contexts/api/context.yaml");
+    }
+
+    /// <summary>2026-11-30-de1eb: no compatibility read — any other run lists nothing from the retired directory and
+    /// reports it, so the preflight refuses with re-init as the remedy.</summary>
+    [Fact]
+    public async Task CodeRun_UnmovedRepo_ListsNone_FlagsRetired()
+    {
+        _sourceProviderMock.Setup(p => p.ListDirectoryAsync(".codeably/contexts", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<string>());
+        SetupRetiredContexts(("api", "src/Api", "csharp"));
+
+        var listing = await _sut.ListContextsAsync(_source, ContextReadBranches.None, CancellationToken.None);
+
+        listing.Contexts.Should().BeEmpty();
+        listing.Presence.Should().Be(MetaRootPresence.RetiredOnly);
+    }
+
+    [Fact]
+    public async Task ListContexts_BothDirectories_FlagsBoth_ListsTheCurrentOnly()
+    {
+        _sourceProviderMock.Setup(p => p.ListDirectoryAsync(".codeably/contexts", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { "server" });
+        SetupContextYaml("server", "src/Server", "csharp");
+        SetupRetiredContexts(("api", "src/Api", "csharp"));
+
+        var listing = await _sut.ListContextsAsync(
+            _source, ContextReadBranches.None with { ReadsRetiredRoot = true }, CancellationToken.None);
+
+        listing.Presence.Should().Be(MetaRootPresence.Both);
+        listing.Contexts.Should().ContainSingle().Which.ContextName.Should().Be("server");
+    }
+
+    private void SetupRetiredContexts(params (string Name, string Workdir, string Language)[] contexts)
+    {
+        _sourceProviderMock.Setup(p => p.ListDirectoryAsync(".agentsmith/contexts", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(contexts.Select(c => c.Name).ToArray());
+        _sourceProviderMock.Setup(p => p.ListDirectoryAsync(".agentsmith", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { "contexts" });
+        foreach (var (name, workdir, language) in contexts)
+        {
+            var yaml = $"retired-yaml-{name}";
+            _sourceProviderMock.Setup(p => p.TryReadFileAsync(
+                    $".agentsmith/contexts/{name}/context.yaml", It.IsAny<CancellationToken>()))
+                .ReturnsAsync(yaml);
+            _parserMock.Setup(p => p.Parse(yaml))
+                .Returns(ContextYamlParseResult.Ok(new ContextYamlSummary(workdir, language)));
+        }
+    }
+
     private void SetupContextYaml(string contextName, string workdir, string language)
     {
         var yaml = $"yaml-content-{contextName}";
         _sourceProviderMock.Setup(p => p.TryReadFileAsync(
-                $".agentsmith/contexts/{contextName}/context.yaml", It.IsAny<CancellationToken>()))
+                $".codeably/contexts/{contextName}/context.yaml", It.IsAny<CancellationToken>()))
             .ReturnsAsync(yaml);
         _parserMock.Setup(p => p.Parse(yaml))
             .Returns(ContextYamlParseResult.Ok(new ContextYamlSummary(workdir, language)));

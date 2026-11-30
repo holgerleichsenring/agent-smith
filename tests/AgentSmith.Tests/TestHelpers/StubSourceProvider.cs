@@ -7,11 +7,13 @@ namespace AgentSmith.Tests.TestHelpers;
 
 /// <summary>
 /// p0196: ISourceProvider stub. CheckoutAsync returns a canned Repository;
-/// TryReadFileAsync serves a synthetic .agentsmith/contexts/default/context.yaml
+/// TryReadFileAsync serves a synthetic .codeably/contexts/default/context.yaml
 /// so SandboxLanguageResolver picks a known language; CreatePullRequestAsync
 /// returns a fake URL. No real git, no network.
 /// </summary>
-internal sealed class StubSourceProvider(string? contextYaml = null) : ISourceProvider
+/// <param name="retiredContexts">2026-11-30-de1eb: when set, the repository declares these contexts under the retired
+/// methodology directory and none under the current one — a repository init has not moved yet.</param>
+internal sealed class StubSourceProvider(string? contextYaml = null, IReadOnlyList<string>? retiredContexts = null) : ISourceProvider
 {
     // "Local" so CheckoutSourceHandler short-circuits the git-clone path:
     // local repos trust the sandbox bind-mount and skip the in-sandbox clone.
@@ -102,7 +104,14 @@ internal sealed class StubSourceProvider(string? contextYaml = null) : ISourcePr
 
     public Task<IReadOnlyList<string>> ListDirectoryAsync(string path, CancellationToken cancellationToken)
     {
-        if (path == ".agentsmith/contexts")
+        if (retiredContexts is not null)
+            return Task.FromResult(path switch
+            {
+                ".agentsmith/contexts" => retiredContexts,
+                ".agentsmith" => (IReadOnlyList<string>)["contexts"],
+                _ => [],
+            });
+        if (path == ".codeably/contexts")
             return Task.FromResult<IReadOnlyList<string>>(new[] { "default" });
         return Task.FromResult<IReadOnlyList<string>>(Array.Empty<string>());
     }
@@ -141,9 +150,13 @@ internal sealed class StubSourceProviderFactory : ISourceProviderFactory
     /// default — null by default, so every run reads the context it always read.</summary>
     public string? ContextYaml { get; set; }
 
+    /// <summary>2026-11-30-de1eb: the contexts every provider serves under the retired methodology directory instead
+    /// of the current one — null by default.</summary>
+    public IReadOnlyList<string>? RetiredContexts { get; set; }
+
     public ISourceProvider Create(RepoConnection config)
     {
-        var provider = new StubSourceProvider(ContextYaml);
+        var provider = new StubSourceProvider(ContextYaml, RetiredContexts);
         Created.Add(provider);
         return provider;
     }

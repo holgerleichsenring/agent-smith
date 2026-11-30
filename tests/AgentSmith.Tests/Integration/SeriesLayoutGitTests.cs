@@ -19,7 +19,7 @@ public sealed class SeriesLayoutGitTests
 {
     private const string Base = "2026-10-06-4b4b";
     private const string Ticket = "azdo-4";
-    private const string Other = ".agentsmith/specs/planned/2026-10-06-9c9ca-another-series.yaml";
+    private const string Other = ".codeably/specs/planned/2026-10-06-9c9ca-another-series.yaml";
     private static readonly RepoConnection Repo = new() { Name = "primary", Type = RepoType.Local };
 
     [Fact]

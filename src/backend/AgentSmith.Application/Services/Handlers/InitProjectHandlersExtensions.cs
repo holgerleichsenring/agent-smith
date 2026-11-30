@@ -21,6 +21,9 @@ public static class InitProjectHandlersExtensions
         // the derivation dropped is moved aside before the pull request is composed.
         services.AddTransient<BootstrapContextRetirement>();
         services.AddTransient<ICommandHandler<BootstrapRetireContext>, BootstrapRetireHandler>();
+        // 2026-11-30-de1eb: re-running init moves the retired methodology directory, right after the checkout.
+        services.AddTransient<MetaDirectoryMove>().AddTransient<InitBranchCommit>();
+        services.AddTransient<ICommandHandler<MoveMetaDirectoryContext>, MoveMetaDirectoryHandler>();
         services.AddTransient<ICommandHandler<InitCommitContext>, InitCommitHandler>();
         services.AddTransient<ICommandHandler<PrCrossLinkContext>, PrCrossLinkHandler>();
         services.AddTransient<ICommandHandler<InitCompleteContext>, InitCompleteHandler>();

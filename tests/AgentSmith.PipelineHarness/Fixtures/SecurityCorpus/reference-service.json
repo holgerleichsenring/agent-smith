@@ -67,7 +67,7 @@
       "content": "import { Request, Response } from \"express\";\n\nconst RETURN_TARGETS = new Set([\"/home\", \"/orders\", \"/settings\"]);\n\nexport function safeReturnTarget(raw: unknown): string {\n  const candidate = typeof raw === \"string\" ? raw : \"\";\n  return RETURN_TARGETS.has(candidate) ? candidate : \"/home\";\n}\n\nexport function returnToApp(req: Request, res: Response) {\n  return res.redirect(safeReturnTarget(req.query.next));\n}\n"
     },
     {
-      "path": ".agentsmith/contexts/default/context.yaml",
+      "path": ".codeably/contexts/default/context.yaml",
       "verdict": "clean",
       "class": "project-metadata",
       "because": "the bootstrap gate refuses a repository that declares no context; this is that declaration and holds no logic to be wrong about.",
@@ -75,7 +75,7 @@
       "content": "meta:\n  workdir: .\n  project: reference-service\nstack:\n  lang: typescript\n"
     },
     {
-      "path": ".agentsmith/contexts/default/principles.md",
+      "path": ".codeably/contexts/default/principles.md",
       "verdict": "clean",
       "class": "project-metadata",
       "because": "the second file the bootstrap gate requires. Markdown is not scanned for patterns, so it cannot raise a finding of its own.",

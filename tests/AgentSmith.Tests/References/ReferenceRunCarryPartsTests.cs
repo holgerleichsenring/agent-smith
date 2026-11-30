@@ -23,11 +23,11 @@ namespace AgentSmith.Tests.References;
 public sealed class ReferenceRunCarryPartsTests
 {
     private static readonly CarriedReferenceSet Carried =
-        new("set-a", "site", "reference:site", "sample-api", ".agentsmith/reference/set-a", "s-1", 3);
+        new("set-a", "site", "reference:site", "sample-api", ".codeably/reference/set-a", "s-1", 3);
 
     [Theory]
-    [InlineData(false, "`.agentsmith/reference/set-a/`")]
-    [InlineData(true, "`sample-api/.agentsmith/reference/set-a/`")]
+    [InlineData(false, "`.codeably/reference/set-a/`")]
+    [InlineData(true, "`sample-api/.codeably/reference/set-a/`")]
     public void ReferencePromptSection_Carried_NamesEachSetByNameIdAndDirectory(bool prefixed, string path)
     {
         var pipeline = new PipelineContext();

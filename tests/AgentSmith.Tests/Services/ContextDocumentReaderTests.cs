@@ -16,8 +16,8 @@ public sealed class ContextDocumentReaderTests
     public async Task ReadAsync_TwoContexts_ReadsBothInOrderAttributed()
     {
         var files = new InMemorySandboxFileReader();
-        files.Files["/work/.agentsmith/contexts/backend/principles.md"] = "# Backend";
-        files.Files["/work/.agentsmith/contexts/frontend/principles.md"] = "# Frontend";
+        files.Files["/work/.codeably/contexts/backend/principles.md"] = "# Backend";
+        files.Files["/work/.codeably/contexts/frontend/principles.md"] = "# Frontend";
         var contexts = new[]
         {
             new RemoteContextDiscovery("backend", "backend", "typescript"),
@@ -28,15 +28,15 @@ public sealed class ContextDocumentReaderTests
             Mock.Of<ISandbox>(), "primary", contexts, "principles.md", CancellationToken.None);
 
         documents.Select(d => (d.SandboxKey, d.ContextName, d.Workdir, d.Path, d.Content)).Should().Equal(
-            ("primary", "backend", "backend", "/work/.agentsmith/contexts/backend/principles.md", "# Backend"),
-            ("primary", "frontend", "frontend", "/work/.agentsmith/contexts/frontend/principles.md", "# Frontend"));
+            ("primary", "backend", "backend", "/work/.codeably/contexts/backend/principles.md", "# Backend"),
+            ("primary", "frontend", "frontend", "/work/.codeably/contexts/frontend/principles.md", "# Frontend"));
     }
 
     [Fact]
     public async Task ReadAsync_AContextWithoutTheFile_IsSkipped()
     {
         var files = new InMemorySandboxFileReader();
-        files.Files["/work/.agentsmith/contexts/frontend/context.yaml"] = "meta: {}";
+        files.Files["/work/.codeably/contexts/frontend/context.yaml"] = "meta: {}";
         var contexts = new[]
         {
             new RemoteContextDiscovery("backend", "backend", "typescript"),

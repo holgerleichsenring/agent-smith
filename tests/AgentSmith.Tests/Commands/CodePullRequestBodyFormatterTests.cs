@@ -37,7 +37,7 @@ public sealed class CodePullRequestBodyFormatterTests
         body.Should().StartWith(Banner + SpecFormatFailureSection.Heading, "Azure DevOps cuts a long description from the end");
         body.Should().Contain("- `api`: `dotnet csharpier {files}` exited 1")
             .And.Contain("```\nUnrecognized command 'src/A.cs'\n```")
-            .And.Contain("correct `format` in `.agentsmith/contexts/api/context.yaml` to the rewriting form the repository's CI uses")
+            .And.Contain("correct `format` in `.codeably/contexts/api/context.yaml` to the rewriting form the repository's CI uses")
             .And.NotContain("web output", "another repository's formatter is that repository's PR");
         body.IndexOf("Ticket description", StringComparison.Ordinal)
             .Should().BeGreaterThan(body.IndexOf(SpecFormatFailureSection.Heading, StringComparison.Ordinal));

@@ -12,7 +12,7 @@ namespace AgentSmith.Server.Services.Config;
 /// studio's template form can offer them instead of asking an operator to remember them.
 /// <para>
 /// It reads through <see cref="ISandboxLanguageResolver.ListContextsAsync"/>, which is a
-/// provider call over <c>.agentsmith/contexts</c> and needs no sandbox and no run —
+/// provider call over <c>.codeably/contexts</c> and needs no sandbox and no run —
 /// ConnectionDiagnosticsService already makes provider calls from a plain server service.
 /// </para>
 /// </summary>

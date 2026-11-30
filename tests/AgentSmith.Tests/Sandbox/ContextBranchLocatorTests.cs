@@ -14,7 +14,7 @@ namespace AgentSmith.Tests.Sandbox;
 /// </summary>
 public sealed class ContextBranchLocatorTests
 {
-    private const string Contexts = ".agentsmith/contexts";
+    private const string Contexts = ".codeably/contexts";
     private static readonly BranchName Ticket = new("agent-smith/4711");
     private readonly Mock<ISourceProvider> _provider = new();
     private readonly ContextBranchLocator _sut = new(NullLogger<ContextBranchLocator>.Instance);
@@ -56,7 +56,7 @@ public sealed class ContextBranchLocatorTests
         var directory = await _sut.LocateAsync(_provider.Object, ContextReadBranches.ForBranch(Ticket), CancellationToken.None);
 
         directory.Branch.Should().BeNull("an existing branch gets its base merged in at checkout");
-        directory.PassedOver.Should().Equal("branch 'agent-smith/4711' has no .agentsmith/contexts/");
+        directory.PassedOver.Should().Equal("branch 'agent-smith/4711' has no .codeably/contexts/");
     }
 
     [Fact]

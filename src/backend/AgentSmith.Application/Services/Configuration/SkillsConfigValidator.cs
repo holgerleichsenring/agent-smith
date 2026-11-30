@@ -7,11 +7,13 @@ namespace AgentSmith.Application.Services.Configuration;
 /// spec names. From v5.13.0 the skills ask the derivation for "specs" and fill {MaxSpecs}; the
 /// readers of the older words are gone, so an older pin would derive nothing. Only a pin that
 /// is pulled (the default source) is judged, and only a tag that reads as a version.
+/// <para>2026-11-30-de1eb: the floor is the first release whose masters read and write the methodology
+/// directory as .codeably/ — an older one would send every master to a directory this release no longer has.</para>
 /// </summary>
 public sealed class SkillsConfigValidator
 {
-    /// <summary>The first skills release whose prompts use the spec names alone.</summary>
-    public const string MinimumVersion = "v5.13.0";
+    /// <summary>The first skills release whose masters name the methodology directory .codeably/.</summary>
+    public const string MinimumVersion = "v5.50.0";
 
     public IEnumerable<StartupFinding> Findings(SkillsConfig skills)
     {
@@ -20,8 +22,8 @@ public sealed class SkillsConfigValidator
         if (pinned >= Version.Parse(MinimumVersion.TrimStart('v'))) yield break;
         yield return new StartupFinding(
             StartupSubsystems.Configuration, StartupFindingSeverity.Blocking,
-            $"skills.version {skills.Version} predates {MinimumVersion}, the first skills release whose prompts "
-            + $"use the spec names alone, and this release reads no other. Pin {MinimumVersion} or later.",
+            $"skills.version {skills.Version} predates {MinimumVersion}, the first skills release whose masters "
+            + $"read and write the methodology directory as .codeably/, and this release has no other. Pin {MinimumVersion} or later.",
             Field: "skills.version");
     }
 

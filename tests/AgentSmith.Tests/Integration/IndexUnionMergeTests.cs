@@ -27,9 +27,9 @@ namespace AgentSmith.Tests.Integration;
 public sealed class IndexUnionMergeTests
 {
     private const string TicketBranch = "agent-smith/77";
-    private const string Done = ".agentsmith/contexts/default/done.md";
-    private const string ContextYaml = ".agentsmith/contexts/default/context.yaml";
-    private const string MemoryIndex = ".agentsmith/memory/MEMORY.md";
+    private const string Done = ".codeably/contexts/default/done.md";
+    private const string ContextYaml = ".codeably/contexts/default/context.yaml";
+    private const string MemoryIndex = ".codeably/memory/MEMORY.md";
     private const string MemoryBase = "# Memory index\n\n- [a](a.md) (feedback) — first\n";
     private const string OldContext = "meta: { name: demo }\nstate:\n  done:\n    p0001: \"first\"\n  active: {}\n";
     private static readonly string DoneBase = ContextDoneIndex.Upsert(null, "p0001", "first");

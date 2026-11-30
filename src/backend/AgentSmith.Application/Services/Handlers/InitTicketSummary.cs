@@ -1,4 +1,5 @@
 using AgentSmith.Application.Models;
+using AgentSmith.Contracts.Services;
 
 namespace AgentSmith.Application.Services.Handlers;
 
@@ -18,7 +19,7 @@ public static class InitTicketSummary
                 ### Pull requests
                 {RenderPullRequestList(opened)}
 
-                Bootstrap files (`.agentsmith/context.yaml`, `principles.md`) generated. The run completes these pull requests itself; one a branch policy holds stays open with the reason on the run.
+                Bootstrap files (`{ProjectMetaPaths.ContextYaml}`, `principles.md`) generated. The run completes these pull requests itself; one a branch policy holds stays open with the reason on the run.
                 """
             : $"""
                 ## Agent Smith - Init Complete across {repoCount} repo(s)

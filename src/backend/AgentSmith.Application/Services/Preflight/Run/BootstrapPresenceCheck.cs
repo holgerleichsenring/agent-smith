@@ -43,8 +43,7 @@ public sealed class BootstrapPresenceCheck(RepoReadiness readiness) : IRunPrefli
         PipelineContext pipeline, RunBranch? run, List<(string Repo, RemoteBootstrapVerdict Verdict)> incomplete)
     {
         var project = pipeline.TryGet<ResolvedProject>(ContextKeys.ProjectConfig, out var p) && p is not null ? p.Name : "";
-        var message = string.Join("; ", incomplete.Select(i =>
-            $"repo '{i.Repo}' has no bootstrap: {string.Join(", ", i.Verdict.Missing.Select(m => m.Describe()))}"));
+        var message = string.Join("; ", incomplete.Select(i => Describe(i.Repo, i.Verdict, incomplete.Count)));
         return RunPreflightFinding.Fail(Name, message, Lever) with
         {
             Kind = RunEndKinds.BootstrapMissing,
@@ -52,6 +51,14 @@ public sealed class BootstrapPresenceCheck(RepoReadiness readiness) : IRunPrefli
                 run?.Name.Value, ParentsPerRepo: Parents(run, incomplete)), // 2026-11-23-31dca: each repo's own
         };
     }
+
+    // 2026-11-30-de1eb: a whole-repository reason is the message itself — named by repo only beside others.
+    private static string Describe(string repo, RemoteBootstrapVerdict verdict, int count) => verdict.WholeRepository switch
+    {
+        { } whole when count == 1 => whole,
+        { } whole => $"repo '{repo}': {whole}",
+        _ => $"repo '{repo}' has no bootstrap: {string.Join(", ", verdict.Problems())}",
+    };
 
     private static IReadOnlyDictionary<string, string>? Parents(RunBranch? run, List<(string Repo, RemoteBootstrapVerdict Verdict)> repos)
     {

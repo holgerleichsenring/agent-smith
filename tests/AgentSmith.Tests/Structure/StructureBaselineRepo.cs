@@ -8,8 +8,8 @@ namespace AgentSmith.Tests.Structure;
 /// <summary>2026-10-06-8565c: one context 'api' at src/Api, its principles and its sources.</summary>
 internal static class StructureBaselineRepo
 {
-    public const string Principles = ".agentsmith/contexts/api/principles.md";
-    public const string Baseline = ".agentsmith/contexts/api/structure-baseline.tsv";
+    public const string Principles = ".codeably/contexts/api/principles.md";
+    public const string Baseline = ".codeably/contexts/api/structure-baseline.tsv";
 
     public static string Limits(int functionLines) => $"## Limits\n\n```yaml\nfunction_lines: {functionLines}\n```\n";
 

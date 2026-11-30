@@ -33,7 +33,7 @@ public sealed class TicketTextMaterialTests
         var result = await Handler().ExecuteAsync(new MaterializeReferenceSetsContext(pipeline), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue(result.Message);
-        _api.Files.Should().ContainKey("/work/.agentsmith/reference/set-a/site/index.html");
+        _api.Files.Should().ContainKey("/work/.codeably/reference/set-a/site/index.html");
     }
 
     [Theory]
@@ -53,8 +53,8 @@ public sealed class TicketTextMaterialTests
         var result = await Handler().ExecuteAsync(new MaterializeReferenceSetsContext(resumed), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue(result.Message);
-        fresh.Files.Should().ContainKey("/work/.agentsmith/reference/set-a/site/index.html")
-            .And.ContainKey("/work/.agentsmith/reference/images/img-1.png");
+        fresh.Files.Should().ContainKey("/work/.codeably/reference/set-a/site/index.html")
+            .And.ContainKey("/work/.codeably/reference/images/img-1.png");
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public sealed class TicketTextMaterialTests
         var result = await Handler().ExecuteAsync(new MaterializeReferenceSetsContext(pipeline), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue(result.Message);
-        _web.Files.Should().ContainKey("/work/.agentsmith/reference/set-a/site/index.html");
+        _web.Files.Should().ContainKey("/work/.codeably/reference/set-a/site/index.html");
         _api.Files.Should().BeEmpty();
     }
 
@@ -106,8 +106,8 @@ public sealed class TicketTextMaterialTests
         var carried = await new ReferenceImageCarrier(_held, new SandboxBinaryFileWriter(), new ReferenceGitExclusion(files))
             .CarryAsync(record, _api, CancellationToken.None);
 
-        carried.Single().Image.Path.Should().Be(".agentsmith/reference/images/img-1.png");
-        _api.Files.Should().ContainKey("/work/.agentsmith/reference/images/img-1.png");
+        carried.Single().Image.Path.Should().Be(".codeably/reference/images/img-1.png");
+        _api.Files.Should().ContainKey("/work/.codeably/reference/images/img-1.png");
     }
 
     [Fact]

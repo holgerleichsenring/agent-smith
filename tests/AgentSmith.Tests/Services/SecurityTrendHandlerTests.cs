@@ -75,9 +75,9 @@ public sealed class SecurityTrendHandlerTests
             """;
 
         var reader = new Mock<ISandboxFileReader>();
-        reader.Setup(r => r.ListAsync("/work/.agentsmith/security", It.IsAny<int?>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new[] { "/work/.agentsmith/security/2026-04-01-main.yaml" });
-        reader.Setup(r => r.TryReadAsync("/work/.agentsmith/security/2026-04-01-main.yaml", It.IsAny<CancellationToken>()))
+        reader.Setup(r => r.ListAsync("/work/.codeably/security", It.IsAny<int?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { "/work/.codeably/security/2026-04-01-main.yaml" });
+        reader.Setup(r => r.TryReadAsync("/work/.codeably/security/2026-04-01-main.yaml", It.IsAny<CancellationToken>()))
             .ReturnsAsync(previousYaml);
 
         var sut = MakeHandler(reader.Object);
@@ -214,7 +214,7 @@ public sealed class SecurityTrendHandlerTests
     {
         var reader = NewEmptyReader();
 
-        var result = await new SnapshotYamlParser().LoadSnapshotsAsync(reader.Object, "/work/.agentsmith/security", CancellationToken.None);
+        var result = await new SnapshotYamlParser().LoadSnapshotsAsync(reader.Object, "/work/.codeably/security", CancellationToken.None);
 
         result.Should().BeEmpty();
     }
@@ -224,7 +224,7 @@ public sealed class SecurityTrendHandlerTests
     {
         var reader = NewEmptyReader();
 
-        var result = await new SnapshotYamlParser().LoadSnapshotsAsync(reader.Object, "/work/.agentsmith/nope", CancellationToken.None);
+        var result = await new SnapshotYamlParser().LoadSnapshotsAsync(reader.Object, "/work/.codeably/nope", CancellationToken.None);
 
         result.Should().BeEmpty();
     }

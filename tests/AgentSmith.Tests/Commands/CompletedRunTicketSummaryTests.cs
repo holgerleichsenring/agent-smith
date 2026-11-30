@@ -72,13 +72,13 @@ public sealed class CompletedRunTicketSummaryTests
         pipeline.Set(ContextKeys.PipelineName, "code");
         pipeline.Set(ContextKeys.RunId, "2026-11-17T18-36-46-7a0b");
         pipeline.Set<IReadOnlyDictionary<string, ISandbox>>(ContextKeys.Sandboxes,
-            new Dictionary<string, ISandbox> { ["app"] = new GitScriptSandbox("A\tsrc/Guard.cs\nM\tsrc/Api.cs\nA\t.agentsmith/plan.md\n") });
+            new Dictionary<string, ISandbox> { ["app"] = new GitScriptSandbox("A\tsrc/Guard.cs\nM\tsrc/Api.cs\nA\t.codeably/plan.md\n") });
         pipeline.Set<IReadOnlyDictionary<string, string>>(ContextKeys.SandboxRepos, new Dictionary<string, string> { ["app"] = "app" });
         var opened = new List<OpenedPullRequest> { new("app", "https://stub.test/pulls/1", OpenStatus.Opened) };
 
         var summary = await _sut.BuildAsync(pipeline, [new RepoConnection { Name = "app" }], opened,
-            [new CodeChange(new FilePath(".agentsmith/plan.md"), "plan", "Create")], null, default);
+            [new CodeChange(new FilePath(".codeably/plan.md"), "plan", "Create")], null, default);
 
-        summary.Should().Contain("`app/src/Guard.cs`").And.Contain("`app/src/Api.cs`").And.Contain("`app/.agentsmith/plan.md`");
+        summary.Should().Contain("`app/src/Guard.cs`").And.Contain("`app/src/Api.cs`").And.Contain("`app/.codeably/plan.md`");
     }
 }

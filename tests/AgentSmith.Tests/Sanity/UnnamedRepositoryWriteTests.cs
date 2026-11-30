@@ -34,7 +34,7 @@ public sealed class UnnamedRepositoryWriteTests
 
         (await SanityCalls.Text(pipeline, "edit", "Edited", ("path", "shop-node/web/app.ts"))).Should().Be("Edited");
         (await SanityCalls.Text(pipeline, "write_file", "Wrote",
-            ("path", "billing/.agentsmith/runs/r1/plan.md"))).Should().Be("Wrote",
+            ("path", "billing/.codeably/runs/r1/plan.md"))).Should().Be("Wrote",
             "the skill lets the master keep its run record in any repository");
         RefusedWriteLog.Of(pipeline).Refused.Should().BeEmpty();
     }

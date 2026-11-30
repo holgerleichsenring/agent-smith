@@ -16,7 +16,7 @@ namespace AgentSmith.PipelineHarness.Presets;
 [Trait("Category", "PipelineHarness")]
 public sealed class MemoryPerRepositoryTests
 {
-    private const string MemoryPath = ".agentsmith/memory/server-build-order.md";
+    private const string MemoryPath = ".codeably/memory/server-build-order.md";
 
     // 2026-10-12-f5f7a: over several repositories each spec names exactly one; a reply naming none
     // is asked again, so the fixture's one spec states the server.

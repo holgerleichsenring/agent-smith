@@ -2,12 +2,13 @@ using AgentSmith.Application.Models;
 using AgentSmith.Contracts.Models.Configuration;
 using AgentSmith.Contracts.Providers;
 using AgentSmith.Contracts.Sandbox;
+using AgentSmith.Contracts.Services;
 using Microsoft.Extensions.Logging;
 
 namespace AgentSmith.Application.Services.Sandbox;
 
 /// <summary>
-/// Discovers .agentsmith/contexts/&lt;name&gt;/context.yaml through the source's own
+/// Discovers .codeably/contexts/&lt;name&gt;/context.yaml through the source's own
 /// ISourceProvider (pre-sandbox) — a remote and a local working copy alike, since
 /// the provider is what knows how to reach either. One RemoteContextDiscovery per
 /// context; empty discovery → one synthetic ("default", ".", null) so un-init /
@@ -16,6 +17,10 @@ namespace AgentSmith.Application.Services.Sandbox;
 /// 2026-10-12-6bfaa: the branch every context.yaml is read on is the one
 /// <see cref="ContextBranchLocator"/> picks from the run's candidates, and each discovery
 /// carries where it was read — the synthetic default carries why nothing was.
+/// </para>
+/// <para>
+/// 2026-11-30-de1eb: every listing also reads the retired methodology directory's contexts on the same branch and
+/// reports what it found (<see cref="RemoteContextListing.Presence"/>); only an init run lists them as its contexts.
 /// </para>
 /// </summary>
 public sealed class SandboxLanguageResolver(
@@ -54,9 +59,11 @@ public sealed class SandboxLanguageResolver(
         var repoTag = FormatRepoTag(source);
         var provider = sourceProviderFactory.Create(source);
         ContextDirectory directory;
+        bool retired;
         try
         {
             directory = await branchLocator.LocateAsync(provider, branches, cancellationToken);
+            retired = await branchLocator.HasRetiredRootAsync(provider, directory.Branch, cancellationToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -71,15 +78,29 @@ public sealed class SandboxLanguageResolver(
             "Discovery {Repo}: {Path} on {Where} subfolders=[{Children}] ({Count})",
             repoTag, ContextBranchLocator.ContextsRoot, directory.Where,
             string.Join(", ", directory.Children), directory.Children.Count);
+        var presence = !retired ? MetaRootPresence.Current
+            : directory.Children.Count == 0 ? MetaRootPresence.RetiredOnly : MetaRootPresence.Both;
+        var root = presence == MetaRootPresence.RetiredOnly && branches.ReadsRetiredRoot
+            ? ProjectMetaPaths.ContextsUnderRetiredRoot : ContextBranchLocator.ContextsRoot;
+        var discoveries = await ReadAllAsync(provider, directory, root, repoTag, cancellationToken);
+        return new RemoteContextListing(discoveries, Searched: Describe(directory), Presence: presence);
+    }
 
+    // 2026-11-30-de1eb: the current contexts, or — for an init run on an unmoved repository — the retired ones.
+    private async Task<IReadOnlyList<RemoteContextDiscovery>> ReadAllAsync(
+        ISourceProvider provider, ContextDirectory directory, string root, string repoTag, CancellationToken ct)
+    {
+        var children = root == ContextBranchLocator.ContextsRoot
+            ? directory.Children
+            : await branchLocator.ListRetiredContextsAsync(provider, directory.Branch, ct);
         var discoveries = new List<RemoteContextDiscovery>();
-        foreach (var contextName in directory.Children)
+        foreach (var contextName in children)
         {
-            var summary = await yamlReader.ReadAsync(provider, directory.Branch, repoTag, contextName, cancellationToken);
+            var summary = await yamlReader.ReadAsync(provider, directory.Branch, repoTag, contextName, ct, root);
             if (summary is not null)
-                discoveries.Add(RemoteContextDiscovery.From(contextName, summary, ProvenanceOf(contextName, directory)));
+                discoveries.Add(RemoteContextDiscovery.From(contextName, summary, ProvenanceOf(contextName, directory, root)));
         }
-        return new RemoteContextListing(discoveries, Searched: Describe(directory));
+        return discoveries;
     }
 
     // p0261: `--context NAME` path — one explicit context, no discovery, no
@@ -123,8 +144,9 @@ public sealed class SandboxLanguageResolver(
         }
     }
 
-    private static string ProvenanceOf(string contextName, ContextDirectory directory) =>
-        $"{ContextBranchLocator.ContextsRoot}/{contextName}/context.yaml read on {Describe(directory)}";
+    private static string ProvenanceOf(
+        string contextName, ContextDirectory directory, string root = ContextBranchLocator.ContextsRoot) =>
+        $"{root}/{contextName}/context.yaml read on {Describe(directory)}";
 
     private static string Describe(ContextDirectory directory) =>
         directory.PassedOver.Count == 0 ? directory.Where : $"{directory.Where}; {directory.Searched}";

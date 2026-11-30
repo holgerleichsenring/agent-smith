@@ -16,7 +16,7 @@ public static partial class PipelinePresets
     // the typed project_language enum; LoadSkills loads the bootstrap-* producers from
     // skills/coding/; BootstrapDispatch deterministically emits exactly one SkillRound
     // for the matching skill (csharp/node/python/generic-bootstrap). The skill writes
-    // .agentsmith/context.yaml + principles.md via WriteFile (path-write-guard
+    // .codeably/context.yaml + principles.md via WriteFile (path-write-guard
     // restricts writes to those two paths); InitCommit then commits the new files.
     //
     // p0161d: BootstrapDiscover slots immediately before BootstrapDispatch. It runs the
@@ -31,6 +31,7 @@ public static partial class PipelinePresets
         CommandNames.PipelineNameInitializer,
         CommandNames.FetchTicket,                // p0322a: ticket-triggered init runs carry the ticket title (+ comments/attachments) like fix-bug; no-ops on ticketless CLI runs
         CommandNames.CheckoutSource,
+        CommandNames.MoveMetaDirectory,          // 2026-11-30-de1eb: the retired methodology directory moves first, as its own commit
         CommandNames.AnalyzeCode,                // populates ProjectMap
         CommandNames.PublishProjectLanguage,     // p0130c: ProjectMap.PrimaryLanguage → project_language enum
         CommandNames.LoadSkills,                 // populates AvailableRoles

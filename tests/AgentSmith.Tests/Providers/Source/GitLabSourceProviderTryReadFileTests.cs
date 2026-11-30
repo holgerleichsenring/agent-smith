@@ -29,7 +29,7 @@ public sealed class GitLabSourceProviderTryReadFileTests
         var handler = new FakeHandler(req =>
         {
             req.Method.Should().Be(HttpMethod.Get);
-            req.RequestUri!.AbsolutePath.Should().Contain("/api/v4/projects/group%2Frepo/repository/files/.agentsmith%2Fcontext.yaml/raw");
+            req.RequestUri!.AbsolutePath.Should().Contain("/api/v4/projects/group%2Frepo/repository/files/.codeably%2Fcontext.yaml/raw");
             req.Headers.GetValues("PRIVATE-TOKEN").Should().ContainSingle(t => t == Token);
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
@@ -38,7 +38,7 @@ public sealed class GitLabSourceProviderTryReadFileTests
         });
         var sut = CreateSut(handler);
 
-        var result = await sut.TryReadFileAsync(".agentsmith/context.yaml", CancellationToken.None);
+        var result = await sut.TryReadFileAsync(".codeably/context.yaml", CancellationToken.None);
 
         result.Should().Be("stack:\n  lang: C#\n");
     }
@@ -49,7 +49,7 @@ public sealed class GitLabSourceProviderTryReadFileTests
         var handler = new FakeHandler(_ => new HttpResponseMessage(HttpStatusCode.NotFound));
         var sut = CreateSut(handler);
 
-        var result = await sut.TryReadFileAsync(".agentsmith/context.yaml", CancellationToken.None);
+        var result = await sut.TryReadFileAsync(".codeably/context.yaml", CancellationToken.None);
 
         result.Should().BeNull();
     }
@@ -63,7 +63,7 @@ public sealed class GitLabSourceProviderTryReadFileTests
         var handler = new FakeHandler(_ => new HttpResponseMessage(HttpStatusCode.InternalServerError));
         var sut = CreateSut(handler);
 
-        var act = async () => await sut.TryReadFileAsync(".agentsmith/context.yaml", CancellationToken.None);
+        var act = async () => await sut.TryReadFileAsync(".codeably/context.yaml", CancellationToken.None);
 
         await act.Should().ThrowAsync<HttpRequestException>();
     }
@@ -76,7 +76,7 @@ public sealed class GitLabSourceProviderTryReadFileTests
         var handler = new FakeHandler(_ => new HttpResponseMessage(HttpStatusCode.Unauthorized));
         var sut = CreateSut(handler);
 
-        var act = async () => await sut.TryReadFileAsync(".agentsmith/context.yaml", CancellationToken.None);
+        var act = async () => await sut.TryReadFileAsync(".codeably/context.yaml", CancellationToken.None);
 
         await act.Should().ThrowAsync<HttpRequestException>();
     }
@@ -85,12 +85,12 @@ public sealed class GitLabSourceProviderTryReadFileTests
     public async Task ListDirectoryAsync_SingleEncodesProjectId_AndParsesNames()
     {
         // p0297: the already-escaped project id must go in RAW — re-escaping yields %252F
-        // and 404s nested-subgroup projects (the monorepo .agentsmith/contexts discovery).
+        // and 404s nested-subgroup projects (the monorepo .codeably/contexts discovery).
         var handler = new FakeHandler(req =>
         {
             req.RequestUri!.AbsolutePath.Should().Contain("/api/v4/projects/group%2Frepo/repository/tree");
             req.RequestUri.AbsolutePath.Should().NotContain("group%252F");
-            req.RequestUri.Query.Should().Contain("path=.agentsmith%2Fcontexts");
+            req.RequestUri.Query.Should().Contain("path=.codeably%2Fcontexts");
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StringContent(
@@ -100,7 +100,7 @@ public sealed class GitLabSourceProviderTryReadFileTests
         });
         var sut = CreateSut(handler);
 
-        var names = await sut.ListDirectoryAsync(".agentsmith/contexts", CancellationToken.None);
+        var names = await sut.ListDirectoryAsync(".codeably/contexts", CancellationToken.None);
 
         names.Should().BeEquivalentTo("backend", "frontend");
     }

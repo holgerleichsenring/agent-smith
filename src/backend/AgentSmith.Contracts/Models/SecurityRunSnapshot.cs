@@ -1,7 +1,7 @@
 namespace AgentSmith.Contracts.Models;
 
 /// <summary>
-/// Snapshot of security scan results, committed to .agentsmith/security/ on the default branch.
+/// Snapshot of security scan results, committed to .codeably/security/ on the default branch.
 /// Used for git-based trend analysis without needing old runs/ directories.
 /// </summary>
 public sealed record SecurityRunSnapshot(

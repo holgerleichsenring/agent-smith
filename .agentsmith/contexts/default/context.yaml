@@ -93,7 +93,6 @@ state:
   active: {}
   planned:
     2026-11-30-de1ea: "RENAME SKILLS PATHS (agent-smith-skills masters, references, vocabulary; plugin example). Skills text names .codeably/; its release is pinned only by de1eb. -> .agentsmith/specs/planned/2026-11-30-de1ea-rename-skills-codeably-paths.yaml"
-    2026-11-30-de1eb: "RENAME METHODOLOGY DIR (ProjectMetaPaths, context listing, init move step, InitCommit, bootstrap probe, filing guard, skills pin). .codeably/ only; re-init moves .agentsmith/ by git mv; unmoved repos refused before a sandbox. requires de1ea. -> .agentsmith/specs/planned/2026-11-30-de1eb-rename-methodology-dir-init-move.yaml"
     2026-11-30-de1ec: "RENAME OWN METHODOLOGY DIR (this repository, CLAUDE.md, .gitattributes, embeds, Dockerfiles, architecture tests, record pointers). requires de1eb deployed. -> .agentsmith/specs/planned/2026-11-30-de1ec-rename-repo-own-methodology-dir.yaml"
     2026-11-30-de1ed: "RENAME DEFAULTS (lifecycle labels, Jira assignee pin migration, codeably/ branches, git identity, /codeably command). New writes codeably, old names recognised, existing trackers pinned. requires de1eb. -> .agentsmith/specs/planned/2026-11-30-de1ed-rename-tracker-branch-defaults.yaml"
     2026-11-30-de1ee: "RENAME DISPLAY (dashboard i18n en+de, posted headings and their readers, PR/rework texts, Slack, CLI, OpenAPI, reports). codeably everywhere visible; old headings still read. requires de1eb, after a950. -> .agentsmith/specs/planned/2026-11-30-de1ee-rename-display-posted-texts.yaml"

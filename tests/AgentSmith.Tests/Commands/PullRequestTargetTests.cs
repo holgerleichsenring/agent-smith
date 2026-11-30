@@ -137,7 +137,8 @@ public sealed class PullRequestTargetTests
         var repos = new[] { new RepoConnection { Name = "server", Type = RepoType.GitHub, Url = "https://x/s.git" } };
         var pipeline = PipelineWith(repos);
         var handler = new InitCommitHandler(
-            FactoryFor(provider).Object, NoTickets().Object, GitOps(),
+            FactoryFor(provider).Object, NoTickets().Object,
+            new InitBranchCommit(GitOps(), NullLogger<InitBranchCommit>.Instance),
             new TicketLifecycle(), new SandboxTargets(),
             NullLogger<InitCommitHandler>.Instance);
 

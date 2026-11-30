@@ -59,7 +59,7 @@ public sealed class ContextDoneIndexTests
     public void Ensure_AnAbsentFile_GetsBothLines()
     {
         IndexMergeAttributes.Ensure(null).Should().Be(
-            ".agentsmith/contexts/*/done.md merge=union\n.agentsmith/memory/MEMORY.md merge=union\n");
+            ".codeably/contexts/*/done.md merge=union\n.codeably/memory/MEMORY.md merge=union\n");
     }
 
     [Fact]

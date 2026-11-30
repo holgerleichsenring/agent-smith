@@ -70,9 +70,9 @@ public sealed class DefaultVerdictRecordTests
         var first = await recorder.WriteAsync(Pipeline(), files, Record(Shop), default);
         var second = await recorder.WriteAsync(Pipeline(), files, Record(Shop), default);
 
-        first.Should().Equal($".agentsmith/decisions/{A}.yaml");
+        first.Should().Equal($".codeably/decisions/{A}.yaml");
         second.Should().BeEmpty("the file already holds [default #3]");
-        var content = await files.ReadRequiredAsync($".agentsmith/decisions/{A}.yaml", default);
+        var content = await files.ReadRequiredAsync($".codeably/decisions/{A}.yaml", default);
         content.Should().StartWith($"spec: {A}\ndecisions:\n");
         content.Split("[default #3]").Should().HaveCount(2, "the entry is in the file exactly once");
     }
@@ -91,7 +91,7 @@ public sealed class DefaultVerdictRecordTests
         var written = await Recorder(Row(3, null)).WriteAsync(
             Pipeline(), shop, new SpecDoneRecord(Shop, set, replacement, "body", "line", MultiRepo: true), default);
 
-        written.Should().Equal($".agentsmith/decisions/{C}.yaml");
+        written.Should().Equal($".codeably/decisions/{C}.yaml");
     }
 
     [Fact]
@@ -102,11 +102,11 @@ public sealed class DefaultVerdictRecordTests
         var recorder = Recorder(Row(3, null), Row(4, "2026-01-01-0000a"), Row(5, B));
 
         // 2026-11-28-db88d: never a file named after the run that decided it.
-        (await recorder.WriteAsync(Pipeline(), shop, Record(Shop), default)).Should().Equal($".agentsmith/decisions/{A}.yaml");
-        (await recorder.WriteAsync(Pipeline(), web, Record(Web), default)).Should().Equal($".agentsmith/decisions/{B}.yaml");
+        (await recorder.WriteAsync(Pipeline(), shop, Record(Shop), default)).Should().Equal($".codeably/decisions/{A}.yaml");
+        (await recorder.WriteAsync(Pipeline(), web, Record(Web), default)).Should().Equal($".codeably/decisions/{B}.yaml");
 
         shop.Paths.Should().NotContain(p => p.Contains(RunId));
-        var first = await shop.ReadRequiredAsync($".agentsmith/decisions/{A}.yaml", default);
+        var first = await shop.ReadRequiredAsync($".codeably/decisions/{A}.yaml", default);
         first.Should().StartWith($"spec: {A}").And.Contain("[default #3]").And.Contain("[default #4]").And.NotContain("[default #5]");
         web.Paths.Should().ContainSingle("the second repository holds its own spec's row only");
     }

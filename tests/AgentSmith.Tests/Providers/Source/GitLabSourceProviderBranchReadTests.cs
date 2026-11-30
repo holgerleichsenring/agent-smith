@@ -37,8 +37,8 @@ public sealed class GitLabSourceProviderBranchReadTests
         var queries = new List<string>();
         var sut = Sut(HttpStatusCode.OK, req => queries.Add(req.RequestUri!.ToString()), "[{\"name\":\"default\"}]");
 
-        var names = await sut.ListDirectoryAsync(".agentsmith/contexts", Ticket, CancellationToken.None);
-        await sut.TryReadFileAsync(".agentsmith/contexts/default/context.yaml", Ticket, CancellationToken.None);
+        var names = await sut.ListDirectoryAsync(".codeably/contexts", Ticket, CancellationToken.None);
+        await sut.TryReadFileAsync(".codeably/contexts/default/context.yaml", Ticket, CancellationToken.None);
 
         names.Should().Equal("default");
         queries.Should().HaveCount(2).And.OnlyContain(q => q.Contains("ref=agent-smith%2F4711"));

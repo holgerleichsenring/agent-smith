@@ -299,20 +299,21 @@
   <rect x="460" y="1502" width="11" height="18" rx="3" class="cf-surface"/>
   <line x1="40" y1="1544" x2="880" y2="1544" class="cf-rule"/>
   <text x="40" y="1562" class="cf-mono" font-size="12" font-weight="600" text-anchor="start">init-project</text>
-  <text x="40" y="1578" class="cf-mute" font-size="9.5" font-weight="400" text-anchor="start">project-discovery · 13 steps · 2 with a model</text>
+  <text x="40" y="1578" class="cf-mute" font-size="9.5" font-weight="400" text-anchor="start">project-discovery · 14 steps · 2 with a model</text>
   <rect x="430" y="1550" width="11" height="18" rx="3" class="cf-surface"/>
   <rect x="445" y="1550" width="11" height="18" rx="3" class="cf-surface"/>
   <rect x="460" y="1550" width="11" height="18" rx="3" class="cf-surface"/>
   <rect x="475" y="1550" width="11" height="18" rx="3" class="cf-surface"/>
-  <rect x="490" y="1550" width="11" height="18" rx="3" class="cf-model"/>
-  <rect x="505" y="1550" width="11" height="18" rx="3" class="cf-surface"/>
+  <rect x="490" y="1550" width="11" height="18" rx="3" class="cf-surface"/>
+  <rect x="505" y="1550" width="11" height="18" rx="3" class="cf-model"/>
   <rect x="520" y="1550" width="11" height="18" rx="3" class="cf-surface"/>
-  <rect x="535" y="1550" width="11" height="18" rx="3" class="cf-model"/>
-  <rect x="550" y="1550" width="11" height="18" rx="3" class="cf-surface"/>
+  <rect x="535" y="1550" width="11" height="18" rx="3" class="cf-surface"/>
+  <rect x="550" y="1550" width="11" height="18" rx="3" class="cf-model"/>
   <rect x="565" y="1550" width="11" height="18" rx="3" class="cf-surface"/>
   <rect x="580" y="1550" width="11" height="18" rx="3" class="cf-surface"/>
   <rect x="595" y="1550" width="11" height="18" rx="3" class="cf-surface"/>
   <rect x="610" y="1550" width="11" height="18" rx="3" class="cf-surface"/>
+  <rect x="625" y="1550" width="11" height="18" rx="3" class="cf-surface"/>
   <line x1="40" y1="1592" x2="880" y2="1592" class="cf-rule"/>
   <text x="40" y="1610" class="cf-mono" font-size="12" font-weight="600" text-anchor="start">legal-analysis</text>
   <text x="40" y="1626" class="cf-mute" font-size="9.5" font-weight="400" text-anchor="start">legal-analyst-master · 9 steps · 2 with a model</text>

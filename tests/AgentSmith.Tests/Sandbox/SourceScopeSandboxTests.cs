@@ -87,7 +87,7 @@ public sealed class SourceScopeSandboxTests
         var sut = Build(factory, RepoWithUrl());
 
         var write = await sut.RunStepAsync(
-            Write(".agentsmith/specs/a.yaml"), null, CancellationToken.None);
+            Write(".codeably/specs/a.yaml"), null, CancellationToken.None);
 
         write.ExitCode.Should().NotBe(0);
         write.ErrorMessage.Should().Contain("no writable prefix");
@@ -101,7 +101,7 @@ public sealed class SourceScopeSandboxTests
         var sut = Build(factory, RepoWithUrl(), prefixes: [SpecsPrefix]);
 
         var write = await sut.RunStepAsync(
-            Write(".agentsmith/specs/a.yaml"), null, CancellationToken.None);
+            Write(".codeably/specs/a.yaml"), null, CancellationToken.None);
 
         write.ExitCode.Should().Be(0);
         factory.Spawned[0].Sandbox.RanSteps
@@ -261,7 +261,7 @@ public sealed class SourceScopeSandboxTests
     };
 
     /// <summary>The specifications root a later spec declares; here only a prefix to test with.</summary>
-    private const string SpecsPrefix = ".agentsmith/specs";
+    private const string SpecsPrefix = ".codeably/specs";
 
     private static Step Step(StepKind kind) => new(
         AgentSmith.Sandbox.Wire.Step.CurrentSchemaVersion, Guid.NewGuid(), kind,

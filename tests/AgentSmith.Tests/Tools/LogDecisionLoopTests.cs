@@ -44,7 +44,7 @@ public sealed class LogDecisionLoopTests
 
         answer.Should().Be(Answer);
         sandbox.Written.Should().ContainSingle().Which.Should()
-            .Be(".agentsmith/decisions/2026-09-17-a3e2a.yaml",
+            .Be(".codeably/decisions/2026-09-17-a3e2a.yaml",
                 "the repository of a run lives in its sandbox, and a spec's decisions go to its file (2026-11-28-db88d)");
     }
 

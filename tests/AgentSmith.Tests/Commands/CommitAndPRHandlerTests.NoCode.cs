@@ -18,7 +18,7 @@ public partial class CommitAndPRHandlerTests
     public async Task CommitAndPR_ARunThatChangedNothing_OpensNoPullRequest()
     {
         // 2026-11-28-db88b: no result.md is written into the repository any more, so a run that changed no code and
-        // recorded nothing under .agentsmith has nothing to carry — no record-only pull request; the record is on the
+        // recorded nothing under .codeably has nothing to carry — no record-only pull request; the record is on the
         // run page.
         _sandboxMock.Reset();
         _sandboxMock.Setup(s => s.RunStepAsync(

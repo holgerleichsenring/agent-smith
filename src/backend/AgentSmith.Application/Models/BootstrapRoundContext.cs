@@ -7,7 +7,7 @@ namespace AgentSmith.Application.Models;
 /// Context for the producer-loop runtime that drives the matched bootstrap skill
 /// (project-bootstrap). The handler resolves the skill from AvailableRoles by
 /// name, builds a tool-bearing chat call exposing the per-context bootstrap
-/// WriteFile subset (path-write-guard restricted to .agentsmith/contexts/&lt;ctx&gt;/
+/// WriteFile subset (path-write-guard restricted to .codeably/contexts/&lt;ctx&gt;/
 /// context.yaml + principles.md), and persists the skill's Markdown
 /// summary into SkillOutputs for downstream WriteRunResult capture.
 ///

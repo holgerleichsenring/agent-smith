@@ -63,7 +63,7 @@ internal static class PlanFixtures
         status = "complete",
         files_written = new[]
         {
-            new { path = ".agentsmith/context.yaml", kind = "context_yaml" }
+            new { path = ".codeably/context.yaml", kind = "context_yaml" }
         },
         open_questions = Array.Empty<object>()
     });

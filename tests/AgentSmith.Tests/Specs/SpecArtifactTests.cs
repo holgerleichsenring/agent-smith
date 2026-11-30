@@ -41,12 +41,12 @@ public sealed class SpecArtifactTests
 
         files.Written.Keys.Should().BeEquivalentTo(
         [
-            $".agentsmith/specs/planned/{A}-first.yaml",
-            $".agentsmith/specs/planned/{A}-first.md",
-            $".agentsmith/specs/planned/{B}-second.yaml",
-            $".agentsmith/specs/planned/{B}-second.md",
+            $".codeably/specs/planned/{A}-first.yaml",
+            $".codeably/specs/planned/{A}-first.md",
+            $".codeably/specs/planned/{B}-second.yaml",
+            $".codeably/specs/planned/{B}-second.md",
         ]);
-        files.Written[$".agentsmith/specs/planned/{A}-first.md"].Should().Contain("verbatim from segment one");
+        files.Written[$".codeably/specs/planned/{A}-first.md"].Should().Contain("verbatim from segment one");
         files.Written.Keys.Should().NotContain(k => k.Contains("azdo-19106"), "nothing lies under a ticket directory");
     }
 
@@ -56,16 +56,16 @@ public sealed class SpecArtifactTests
         var files = new RecordingFileReader();
         files.Existing.AddRange(
         [
-            $".agentsmith/specs/planned/{Base}c-dropped.yaml",
-            ".agentsmith/specs/planned/2026-10-06-9f9fa-other-series.yaml",
-            $".agentsmith/specs/planned/{A}.html",
+            $".codeably/specs/planned/{Base}c-dropped.yaml",
+            ".codeably/specs/planned/2026-10-06-9f9fa-other-series.yaml",
+            $".codeably/specs/planned/{A}.html",
         ]);
         var steps = new List<Step>();
 
         await Writer(files).WriteAsync(
             PipelineWithSandbox(RecordingSandbox(steps)), new RepoConnection { Name = "primary" }, TwoSpecSet(), default);
 
-        GitRemoveArgs(steps).Should().Contain($".agentsmith/specs/planned/{Base}c-dropped.yaml")
+        GitRemoveArgs(steps).Should().Contain($".codeably/specs/planned/{Base}c-dropped.yaml")
             .And.NotContain(a => a.Contains("other-series"), "another series' spec is not this cut's to remove")
             .And.NotContain(a => a.EndsWith(".html"), "a kept spec's mock is a companion the renderer never writes");
     }
@@ -80,7 +80,7 @@ public sealed class SpecArtifactTests
             PipelineWithSandbox(RecordingSandbox(steps)), new RepoConnection { Name = "primary" }, TwoSpecSet(), default);
 
         var add = steps.Single(s => s.Command == "git" && s.Args is ["add", "-f", ..]).Args!;
-        add.Should().Contain(files.Written.Keys).And.NotContain(".agentsmith/specs/planned");
+        add.Should().Contain(files.Written.Keys).And.NotContain(".codeably/specs/planned");
     }
 
     [Fact]
@@ -145,7 +145,7 @@ public sealed class SpecArtifactTests
     [Fact]
     public void SeriesPaths_BelongTo_MatchesTheIdAndNeverALongerOne()
     {
-        SeriesPaths.Manifest(Base).Should().Be($".agentsmith/series/{Base}.yaml");
+        SeriesPaths.Manifest(Base).Should().Be($".codeably/series/{Base}.yaml");
         SeriesPaths.BelongsTo($"{A}-first.yaml", A).Should().BeTrue();
         SeriesPaths.BelongsTo($"{A}.html", A).Should().BeTrue();
         SeriesPaths.BelongsTo($"{A}b-x.yaml", A).Should().BeFalse();

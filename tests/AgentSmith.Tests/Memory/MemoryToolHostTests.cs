@@ -8,7 +8,7 @@ namespace AgentSmith.Tests.Memory;
 public sealed class MemoryToolHostTests
 {
     private const string Root = "/work";
-    private const string MemoryDirPrefix = "/work/.agentsmith/memory/";
+    private const string MemoryDirPrefix = "/work/.codeably/memory/";
 
     private readonly InMemorySandboxFileReader _reader = new();
     private readonly FileMemoryStore _store;

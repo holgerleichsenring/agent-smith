@@ -1,12 +1,13 @@
 using AgentSmith.Contracts.Decisions;
 using AgentSmith.Contracts.Sandbox;
+using AgentSmith.Contracts.Services;
 using Microsoft.Extensions.Logging;
 
 namespace AgentSmith.Infrastructure.Core.Services;
 
 /// <summary>
 /// 2026-09-19-c511a: the repository's copy of the decision log —
-/// <c>.agentsmith/decisions/&lt;label&gt;.yaml</c> in the run's checkout, read and written through
+/// <c>.codeably/decisions/&lt;label&gt;.yaml</c> in the run's checkout, read and written through
 /// the SANDBOX the checkout lives in. Its predecessor composed the same path against the sandbox
 /// mount /work and gave it to System.IO in the server process, where nothing of the sort exists.
 /// <para>
@@ -16,7 +17,7 @@ namespace AgentSmith.Infrastructure.Core.Services;
 /// </summary>
 internal sealed class RepositoryDecisionFile(ILogger logger)
 {
-    private const string DecisionsDir = ".agentsmith/decisions";
+    private const string DecisionsDir = ProjectMetaPaths.Decisions;
 
     // Sub-agents of one spec's run share that spec's decisions/<specId>.yaml, so the read-append-write is
     // serialised — one semaphore for the process, because the contended file is reachable from

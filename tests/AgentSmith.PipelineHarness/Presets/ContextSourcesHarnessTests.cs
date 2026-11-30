@@ -17,7 +17,7 @@ namespace AgentSmith.PipelineHarness.Presets;
 [Trait("Category", "PipelineHarness")]
 public sealed class ContextSourcesHarnessTests
 {
-    private const string Meta = ".agentsmith/contexts/default";
+    private const string Meta = ".codeably/contexts/default";
     private const string BaselinePath = Meta + "/structure-baseline.tsv";
     private const string Principles = "## Limits\n\n```yaml\nfunction_lines: 20\n```\n";
     private const string LibraryPath = "src/Inventory.Core/Repository.cs";

@@ -18,7 +18,7 @@ public static partial class CommandBeats
             [CommandNames.PipelineNameInitializer] = RunBeat.Ticket,
             [CommandNames.FetchTicket] = RunBeat.Ticket,
             [CommandNames.ScopeRepos] = RunBeat.Ticket,
-            [CommandNames.CheckoutSource] = RunBeat.Ticket,
+            [CommandNames.CheckoutSource] = RunBeat.Ticket, [CommandNames.MoveMetaDirectory] = RunBeat.Ticket, // + de1eb
             [CommandNames.TryCheckoutSource] = RunBeat.Ticket,
             [CommandNames.RunConfigPreflight] = RunBeat.Ticket, // 2026-11-16-f3fba
             [CommandNames.RunPreflight] = RunBeat.Ticket, // p0428

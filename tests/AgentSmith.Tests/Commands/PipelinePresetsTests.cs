@@ -152,6 +152,16 @@ public class PipelinePresetsTests
         preset.Should().NotContain(CommandNames.CompileDiscussion);
     }
 
+    /// <summary>2026-11-30-de1eb: re-running init is the migration — the move is the first thing done to the checkout,
+    /// before anything reads or writes the methodology directory.</summary>
+    [Fact]
+    public void InitProject_MovesRightAfterCheckout()
+    {
+        var preset = PipelinePresets.InitProject.ToList();
+
+        preset.IndexOf(CommandNames.MoveMetaDirectory).Should().Be(preset.IndexOf(CommandNames.CheckoutSource) + 1);
+    }
+
     [Fact]
     public void InitProject_DoesNotContainTriage()
     {

@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using AgentSmith.Sandbox.Wire;
 using Microsoft.Extensions.AI;
 
 namespace AgentSmith.Application.Services.Tools;
@@ -67,7 +68,7 @@ public static partial class MergedTools
 
     private static bool IsUploadPath(string path) =>
         path.StartsWith(Specs.ReferenceScopeName.Prefix, StringComparison.Ordinal)
-        || path.Contains(".agentsmith/reference/", StringComparison.Ordinal);
+        || path.Contains(ReferenceDirectory.Path + "/", StringComparison.Ordinal);
 
     private static async Task<object?> ReadMockAsync(AIFunction? readMock, string path, CancellationToken ct)
     {

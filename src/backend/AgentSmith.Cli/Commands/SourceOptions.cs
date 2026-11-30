@@ -1,6 +1,7 @@
-using System.CommandLine;
 using System.CommandLine.Invocation;
+using System.CommandLine;
 using AgentSmith.Contracts.Commands;
+using AgentSmith.Contracts.Services;
 
 namespace AgentSmith.Cli.Commands;
 
@@ -19,10 +20,10 @@ internal sealed class SourceOptions
     public Option<string?> Path { get; } = new("--source-path", "Local repository path");
     public Option<string?> Url { get; } = new("--source-url", "Remote repository URL");
     public Option<string?> Auth { get; } = new("--source-auth", "Source auth method override");
-    // p0261: pin the run to one bootstrapped context (.agentsmith/contexts/NAME)
+    // p0261: pin the run to one bootstrapped context (.codeably/contexts/NAME)
     // — e.g. `--context api` on a monorepo whose contexts the single-source
     // discovery would otherwise collapse to a synthetic "default".
-    public Option<string?> Context { get; } = new("--context", "Use a specific .agentsmith/contexts/NAME instead of context discovery");
+    public Option<string?> Context { get; } = new("--context", "Use a specific " + ProjectMetaPaths.Contexts + "/NAME instead of context discovery");
 
     public void AddTo(Command command)
     {
