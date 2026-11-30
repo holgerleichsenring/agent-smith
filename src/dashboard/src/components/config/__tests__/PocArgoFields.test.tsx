@@ -85,8 +85,9 @@ describe("PocArgoFields", () => {
     });
   });
 
-  // 2026-11-30-c7d6: argo is optional, and with Install the ApplicationSet off its fields are hidden.
-  it("PocArgoFields_InstallApplicationSetOff_HidesProjectRepoNamespaceAndDestination", () => {
+  // 2026-11-30-c7d6: argo is optional, and with Install the ApplicationSet off its fields are hidden; the project
+  // stays, because a role token scoped to one project needs it to read the PoC Applications.
+  it("PocArgoFields_InstallApplicationSetOff_HidesRepoNamespaceAndDestination_KeepsProject", () => {
     const seen: (PocArgoSetting | null)[] = [];
     render(<Harness seen={seen} />);
     const id = "setting-pocs-target-0-argo";
@@ -95,8 +96,9 @@ describe("PocArgoFields", () => {
 
     fireEvent.click(screen.getByTestId(`${id}-install-application-set`));
 
-    for (const field of ["project", "repo-url", "namespace", "destination-server"])
+    for (const field of ["repo-url", "namespace", "destination-server"])
       expect(screen.queryByTestId(`${id}-${field}`), field).toBeNull();
+    expect(screen.getByTestId(`${id}-project`)).toBeInTheDocument();
     expect(seen[seen.length - 1]).toEqual({ ...newPocArgo(), installApplicationSet: false });
     expect(screen.getByTestId(`${id}-url`)).toBeInTheDocument();
   });

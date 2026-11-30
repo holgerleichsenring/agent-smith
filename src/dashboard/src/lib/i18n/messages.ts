@@ -2017,8 +2017,8 @@ export const coreMessages = {
     de: "Das Secret mit dem JWT der AppProject-Rolle (argocd proj role create-token); jeder Aufruf an Argo CD nutzt es. Beispiel: poc_argo_token",
   },
   "config.pocs.argo.project.info": {
-    en: "The AppProject the ApplicationSet and every PoC Application belong to. Example: pocs",
-    de: "Das AppProject, zu dem das ApplicationSet und jede PoC-Application gehören. Beispiel: pocs",
+    en: "The AppProject every PoC Application belongs to. Required for the ApplicationSet; without it, set it when the role token is scoped to one project, so the status check can see a deleted PoC disappear. Example: pocs",
+    de: "Das AppProject, zu dem jede PoC-Application gehört. Pflicht für das ApplicationSet; ohne ApplicationSet trage es ein, wenn das Rollen-Token auf ein Projekt beschränkt ist, damit der Statuscheck sieht, dass ein gelöschter PoC verschwindet. Beispiel: pocs",
   },
   "config.pocs.argo.namespace.info": {
     en: "The namespace Argo CD runs in; the ApplicationSet is created there. Example: argocd",

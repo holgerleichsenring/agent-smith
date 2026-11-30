@@ -47,6 +47,8 @@ export function PocArgoFields({ argo, target, secrets, testId, onChange }: {
       <SelectField label={t("config.pocs.argo.tokenSecret")} info={t("config.pocs.argo.tokenSecret.info")} value={value.tokenSecret} options={secrets.map((s) => s.id)}
         placeholder={t("config.pocs.pick")} testId={`${testId}-argo-token-secret`} help={t("config.pocs.argo.tokenSecret.help")}
         onChange={(v) => set({ tokenSecret: v })} />
+      <TextField label={t("config.pocs.argo.project")} info={t("config.pocs.argo.project.info")} value={value.project} mono testId={`${testId}-argo-project`}
+        help={t("config.pocs.argo.project.help")} onChange={(v) => set({ project: v.trim() })} />
       <CheckField label={t("config.pocs.argo.installApplicationSet")} info={t("config.pocs.argo.installApplicationSet.info")}
         value={value.installApplicationSet} testId={`${testId}-argo-install-application-set`}
         help={t("config.pocs.argo.installApplicationSet.help")} onChange={(v) => set({ installApplicationSet: v })} />
@@ -66,8 +68,6 @@ function ApplicationSetFields({ value, target, testId, set }: {
   const t = useT();
   return (
     <>
-      <TextField label={t("config.pocs.argo.project")} info={t("config.pocs.argo.project.info")} value={value.project} mono testId={`${testId}-argo-project`}
-        help={t("config.pocs.argo.project.help")} onChange={(v) => set({ project: v.trim() })} />
       <TextField label={t("config.pocs.argo.namespace")} info={t("config.pocs.argo.namespace.info")} value={value.namespace} mono testId={`${testId}-argo-namespace`}
         help={t("config.pocs.argo.namespace.help")} onChange={(v) => set({ namespace: v.trim() })} />
       <TextField label={t("config.pocs.argo.destinationServer")} info={t("config.pocs.argo.destinationServer.info")} value={value.destinationServer} mono

@@ -42,3 +42,7 @@ decisions:
     chose: "The quota and container values stay checked as values and required as before; their help and (i) texts say they fill the default template only"
     over: "Making quota and container optional blocks"
     reason: "decider: agent — they carry defaults and fill the default template, as the spec says; nothing in a filled template reads them otherwise."
+  - category: Implementation
+    chose: "The AppProject field stays visible with Install the ApplicationSet off"
+    over: "Hiding it with the other ApplicationSet fields"
+    reason: "A role token scoped to one project needs project= on its reads; hidden, the operator could not set it and a delete's follow would never see the Application gone."

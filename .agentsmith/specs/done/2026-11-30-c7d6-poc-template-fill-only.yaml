@@ -44,7 +44,7 @@ scope:
     checksum is compared only when the render placed it, else the outcome adds 'variable changes do not restart the
     pods: the template carries no {variables_checksum}'. Delete waits for the Application's absence as before.
     STUDIO: ingress, network and egress proxy fields lose their required marks; the Argo section gets the
-    install_application_set checkbox (de/en with an (i)) and project/repo_url/namespace/destination are hidden while
+    install_application_set checkbox (de/en with an (i)) and repo_url/namespace/destination are hidden while
     it is off; the info texts of the template-related fields say they fill the default template only. DOCS: the
     template is filled, not checked; the placeholders; an app-of-apps example with a Helm Application named
     poc-{app}; argo optional.
@@ -73,7 +73,7 @@ tests:
   - "PocTargetInstall: install_application_set false writes the template and pipeline and no ApplicationSet, saying so"
   - "PocRolloutVerdict: settles on a Deployment of another name whose second container runs the image; without a placed checksum ignores it; an Application with no matching Deployment waits"
   - "GitOpsCommit / follow: a target without argo ends after the commit, the outcome saying the rollout is not followed"
-  - "Dashboard: install_application_set off hides project, repo_url, namespace and destination; ingress and network show no required note"
+  - "Dashboard: install_application_set off hides repo_url, namespace and destination and keeps project; ingress and network show no required note"
 
 done:
   - "A target with no ingress, network, proxy or quota settings and a template holding one Argo Application named poc-{app} deploys a PoC: the folder holds the filled Application, poc-config and the sealed files, no ApplicationSet is installed, and the follow settles on the Deployment running the built image."
