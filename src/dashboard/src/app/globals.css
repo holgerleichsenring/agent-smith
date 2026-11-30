@@ -25,15 +25,19 @@
   --color-app-on-bright: #0f0f10;
   --color-app-needs: #e5b450;
   --color-app-person: #7ab8ff;
-  --color-app-proven: #3ddc84;
+  --color-app-proven: #5fbf8a;
   --color-app-stopped: #ef7b6c;
+  /* 2026-11-30-a950: the brand orange (DESIGN.md's stage-accent) — the wordmark, the one primary button, the active
+     nav edge and focus only; never a state. */
+  --color-app-brand: #ff7a3d;
+  --color-app-on-brand: #090c12;
 
   /* The light system's role names, pointed at the dark set, so every component that reads
      them follows without a change of its own. */
-  --color-primary: var(--color-app-bright);
-  --color-primary-pressed: #ffffff;
+  --color-primary: var(--color-app-brand);
+  --color-primary-pressed: color-mix(in srgb, var(--color-app-brand) 80%, #ffffff);
   --color-primary-deep: var(--color-app-proven);
-  --color-on-primary: var(--color-app-on-bright);
+  --color-on-primary: var(--color-app-on-brand);
   --color-ink: var(--color-app-text);
   --color-ink-soft: var(--color-app-text);
   --color-ink-mid: var(--color-app-text-soft);

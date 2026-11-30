@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { ConfigEntityKind, PocTargetSetting, StudioEntity } from "@/lib/configApi";
+import type { ConfigEntityKind, PocTargetSetting, ProjectMachine, StudioEntity } from "@/lib/configApi";
 import { ConfigStoreNotEmptyError, fetchConfigExportYml, fetchSetting, importConfigYml } from "@/lib/configApi";
 import { EntityCard } from "./EntityCard";
 import { EntityDrawer } from "./EntityDrawer";
@@ -265,7 +265,7 @@ function EntityCatalog({
 }) {
   const t = useT();
   const items = catalog[kind];
-  const pocTargets = useSecretPocTargets(kind === "secrets");
+  const { targets: pocTargets, machine: pocMachine } = useSecretPocs(kind === "secrets");
   // 2026-11-25-9992d: the feeds live on the projects, so a secret card reads them from the catalog.
   const registries = catalog.projects.flatMap((p) => p.registries ?? []);
   const secretStates = useSecretValueStates(kind === "secrets", catalog.secrets, drawerOpen);
@@ -286,6 +286,7 @@ function EntityCatalog({
         onEdit={() => onEdit(entity)}
         registries={registries}
         pocTargets={pocTargets}
+        pocMachine={pocMachine}
         secretState={kind === "secrets" ? stateOf(secretStates, entity.id) : null}
       />
     ))
@@ -347,15 +348,16 @@ function stateOf(states: SecretValueState[], id: string): SecretValueState | nul
 }
 
 // 2026-11-23-933de: the pocs setting, whose targets' registry pull tokens are secrets too. A failed read leaves them out.
-function useSecretPocTargets(active: boolean): PocTargetSetting[] {
-  const [pocTargets, setPocTargets] = useState<PocTargetSetting[]>([]);
+// 2026-11-30-a950: and its machine identity's secrets.
+function useSecretPocs(active: boolean): { targets: PocTargetSetting[]; machine: ProjectMachine | null } {
+  const [pocs, setPocs] = useState<{ targets: PocTargetSetting[]; machine: ProjectMachine | null }>({ targets: [], machine: null });
   useEffect(() => {
     if (!active) return;
     const ctl = new AbortController();
     fetchSetting("pocs", ctl.signal)
-      .then((p) => setPocTargets(p?.targets ?? []))
+      .then((p) => setPocs({ targets: p?.targets ?? [], machine: p?.machine ?? null }))
       .catch(() => {});
     return () => ctl.abort();
   }, [active]);
-  return pocTargets;
+  return pocs;
 }

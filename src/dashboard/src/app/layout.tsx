@@ -26,7 +26,7 @@ const inter = Inter({
 // 2026-11-16-0440c: IBM Plex Mono for ids, branches and code, self-hosted the same way.
 const plexMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "700"], // 2026-11-30-a950: 700 for the wordmark
   variable: "--font-plex-mono",
   display: "swap",
 });

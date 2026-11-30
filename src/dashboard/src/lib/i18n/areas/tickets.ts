@@ -757,8 +757,8 @@ export const ticketsMessages = {
   "tickets.specs.reading": { en: "Reading the series…", de: "Die Serie wird gelesen…" },
   "tickets.specs.none": { en: "No spec has been cut for this ticket.", de: "Für dieses Ticket wurde noch keine Spec geschnitten." },
   "tickets.specs.branchUnread": {
-    en: "The spec text lives on the ticket branch, which could not be read: {reason}",
-    de: "Der Spec-Text liegt auf dem Ticket-Branch, der nicht gelesen werden konnte: {reason}",
+    en: "The ticket's specs could not be read: {reason}",
+    de: "Die Specs des Tickets konnten nicht gelesen werden: {reason}",
   },
   "tickets.specs.listLabel": { en: "Specs of this ticket", de: "Specs dieses Tickets" },
   "tickets.specs.revisions": { en: "Revisions", de: "Revisionen" },

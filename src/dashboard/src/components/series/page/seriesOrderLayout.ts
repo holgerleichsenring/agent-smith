@@ -8,9 +8,9 @@ import type { SeriesRunDetail, SeriesRunEdge, SeriesRunTicket } from "@/types/se
 // pull request's repo only from a server that does not say; its pull requests are chips on the node, no "+ repos" text.
 
 export const NODE_W = 150;
-export const NODE_H = 46;
+export const NODE_H = 62; // 2026-11-30-a950: a third line, the state word
 const COLUMN_W = 176;
-const ROW_H = 58;
+const ROW_H = 74;
 const LANE_HEAD = 26;
 const LANE_GAP = 10;
 const LEFT = 16;

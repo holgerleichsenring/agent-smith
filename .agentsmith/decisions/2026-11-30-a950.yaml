@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-30-a950
+
+decisions:
+  - category: Design
+    chose: "The brand orange #ff7a3d (app-brand, the website's stage-accent) on the sidebar wordmark, the primary button, the active nav item's 2px left edge and every focus ring; never on a state"
+    over: "Keeping the bright white button as the only accent; orange as a general accent (selections, tabs, the graph's next step)"
+    reason: "decider: operator (2026-11-30, approved mock Main.dc.html) — one brand colour across site, docs and dashboard, limited to brand places so colour keeps meaning state. --accent stays the neutral bright for selections, pressed filters and the graph's next step; a new --brand/--focus pair carries the orange."
+  - category: Design
+    chose: "New work in the sidebar and a page's own primary are both orange; a button repeated per row (home's per-ticket act, the access studio's add) stays the neutral bright"
+    over: "Every former bright button turning orange; New work turning neutral"
+    reason: "decider: operator named '+ New work', 'Save changes' and 'Merge it' as the orange button; decider: claude for the per-row and second buttons — a column of orange buttons, or two beside Save, would break 'one primary per screen' (review finding)."
+  - category: Design
+    chose: "Green state colour #5fbf8a; ticket tiles in the series graph with a neutral border, a '● word' line in the state colour and a 2px bottom edge in it (variant A + B); lists unchanged"
+    over: "#3ddc84; full coloured outlines and washes; word only (A); edge only (B)"
+    reason: "decider: operator (2026-11-30, Cards.dc.html 'A + B'). The kind-to-colour mapping is unchanged; 'ready to merge' takes the bright, 'merge needed (later)' ink-2 so the two stay apart without the old glow."
+  - category: Architecture
+    chose: "StartupFindingSeverity.Info for the two missing-machine-identity findings (ProjectMachineFindings.Missing, TrackerMachineFindings.Missing); the dashboard renders info findings on the machine field as one quiet line and lists their reasons on the machine tab"
+    over: "Matching the reason text in the UI; a separate Kind field on StartupFinding; keeping Advisory"
+    reason: "decider: operator (2026-11-30) asked for a structured severity or kind over string matching. Info replaces Advisory for these two only — it is not a second path: every reader decides by IsBlocking or by 'blocking', so Info stays non-blocking everywhere (degraded banner, CLI exit, counts). The shared-identity tracker finding stays Advisory: it is a fault to fix. The CLI prints the severity's own word."
+  - category: Design
+    chose: "The info line reads 'No machine identity …' when the block names no hoster and 'No machine identity for some hosts …' when it names one, because findings are per hoster"
+    over: "One sentence for both cases"
+    reason: "decider: claude — review finding: with a GitHub identity and none for GitLab, 'No machine identity' would be false."
+  - category: Implementation
+    chose: "RepoEntity gains an optional AuthSecret, read from the stored entry and never written by the studio, so a secret card can name a catalog repository"
+    over: "Leaving repository secrets out of 'used by'; making the auth editable in the studio"
+    reason: "decider: claude — the card read 'not referenced yet' for a secret a repository uses. Read-only keeps a save from changing stored auth (RawConfigPatch.Repo keeps the existing value) and adds no editor nobody asked for."
+  - category: Implementation
+    chose: "The missing-spec hand-back says no approved specification is stored for the ticket and points to its conversation in Work it out; ConversationAssembly folds both the new and the old heading"
+    over: "Rewording only the body; dropping the old heading from the fold list"
+    reason: "decider: claude — since 2026-11-28-db88a a ticket's set is the stored one, so 'put it on the ticket branch' no longer fixes anything; comments already posted carry the old heading and must still fold."
+  - category: Implementation
+    chose: "No light-theme variant of the orange in the dashboard; DESIGN.md says a future light theme mixes it 68 % with black, as the docs do"
+    over: "Adding a light theme now"
+    reason: "decider: claude — the dashboard is dark only (color-scheme dark, no prefers-color-scheme rule); building a theme is out of scope."
