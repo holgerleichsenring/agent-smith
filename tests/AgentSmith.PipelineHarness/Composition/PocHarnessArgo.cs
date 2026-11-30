@@ -31,9 +31,9 @@ internal sealed class PocHarnessArgo(Func<string[], Task<string>> origin) : IArg
 
     public Task<ArgoApplicationState?> RefreshAsync(string name, CancellationToken cancellationToken) => GetApplicationAsync(name, cancellationToken);
 
-    public async Task<ArgoLiveDeployment?> GetLiveDeploymentAsync(string application, string ns, string name, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ArgoLiveDeployment>> GetLiveDeploymentsAsync(string application, CancellationToken cancellationToken)
     {
-        if (await DeploymentAsync(application) is not { } text) return null;
+        if (await DeploymentAsync(application) is not { } text) return [];
         var stream = new YamlStream();
         stream.Load(new StringReader(text));
         var root = (YamlMappingNode)stream.Documents[0].RootNode;
@@ -43,8 +43,8 @@ internal sealed class PocHarnessArgo(Func<string[], Task<string>> origin) : IArg
         var container = ((YamlSequenceNode)((YamlMappingNode)template["spec"])["containers"]).Cast<YamlMappingNode>()
             .First(c => ((YamlScalarNode)c["name"]).Value == "app");
         var replicas = int.Parse(((YamlScalarNode)spec["replicas"]).Value!, System.Globalization.CultureInfo.InvariantCulture);
-        return new ArgoLiveDeployment(((YamlScalarNode)container["image"]).Value,
-            ((YamlScalarNode)annotations["agent-smith.io/variables-checksum"]).Value, replicas, 1, 1, replicas, replicas);
+        return [new ArgoLiveDeployment("app", [((YamlScalarNode)container["image"]).Value!],
+            ((YamlScalarNode)annotations["agent-smith.io/variables-checksum"]).Value, replicas, 1, 1, replicas, replicas)];
     }
 
     public Task<JsonObject?> GetApplicationSetAsync(string name, CancellationToken cancellationToken) =>

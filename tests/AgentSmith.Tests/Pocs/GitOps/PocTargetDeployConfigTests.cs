@@ -10,12 +10,27 @@ public sealed class PocTargetDeployConfigTests
     private static PocsConfig Sound() => PocsConfigTests.Sound();
 
     [Fact]
-    public void Problems_EnabledWithoutAuthAnnotations_IsRefusedNamingKeyAndReason()
+    public void Problems_EnabledWithoutAuthAnnotations_HasNoAuthProblem()
     {
         var pocs = Sound();
         pocs.Targets[0].Auth.IngressAnnotations.Clear();
 
-        pocs.Problems().Should().ContainSingle().Which.Should().Contain("pocs.targets[].auth.ingress_annotations").And.Contain("every PoC is behind auth");
+        pocs.Problems().Should().BeEmpty("2026-11-30-4b84a: auth annotations are optional");
+    }
+
+    // 2026-11-30-c7d6: the cluster may own routing, network and the rollout.
+    [Fact]
+    public void Problems_EnabledWithoutIngressNetworkProxyOrArgo_HasNoProblemForThem()
+    {
+        var pocs = Sound();
+        var target = pocs.Targets[0];
+        target.Ingress = new PocIngressConfig();
+        target.Network = new PocNetworkConfig();
+        target.Auth.IngressAnnotations.Clear();
+        target.Argo = null;
+
+        pocs.Enabled.Should().BeTrue();
+        pocs.Problems().Should().BeEmpty();
     }
 
     [Fact]
@@ -35,7 +50,7 @@ public sealed class PocTargetDeployConfigTests
         var pocs = Sound();
         pocs.Targets[0].Network.EgressProxy.Cidr = "10.0.0.0/24";
 
-        pocs.Problems().Should().ContainSingle().Which.Should().Contain("network.egress_proxy").And.Contain("exactly one form");
+        pocs.Problems().Should().ContainSingle().Which.Should().Contain("network.egress_proxy").And.Contain("use one form");
     }
 
     [Fact]

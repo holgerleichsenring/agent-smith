@@ -18,9 +18,9 @@ public interface IArgoCdClient
     /// <summary>Asks Argo CD to compare the Application with its source now (refresh=normal); null when it knows none.</summary>
     Task<ArgoApplicationState?> RefreshAsync(string name, CancellationToken cancellationToken);
 
-    /// <summary>The live Deployment <paramref name="name"/> in <paramref name="ns"/> as the Application tracks it, or null
-    /// when it holds none.</summary>
-    Task<ArgoLiveDeployment?> GetLiveDeploymentAsync(string application, string ns, string name, CancellationToken cancellationToken);
+    /// <summary>2026-11-30-c7d6: every live Deployment the Application tracks (its status.resources of kind Deployment),
+    /// empty when it holds none or Argo CD knows no Application of that name.</summary>
+    Task<IReadOnlyList<ArgoLiveDeployment>> GetLiveDeploymentsAsync(string application, CancellationToken cancellationToken);
 
     /// <summary>The ApplicationSet as stored, or null when there is none of that name.</summary>
     Task<JsonObject?> GetApplicationSetAsync(string name, CancellationToken cancellationToken);

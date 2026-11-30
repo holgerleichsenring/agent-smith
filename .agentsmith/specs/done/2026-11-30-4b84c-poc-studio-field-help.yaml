@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-11-30-4b84c
+goal: "The PoCs settings form shows only the build fields of the source repo's host, and every PoC field carries an (i) that explains what it is and where its value comes from."
+
+applies_to: "dashboard (PocsSettingsForm, PocBuildFields, PocArgoFields, PocDeployFields, PocRegistryFields, PocSecretsFields, formFields, i18n)"
+
+requires: [2026-11-23-933dd]
+
+upgrade_impact: "Dashboard only. Hidden build fields keep their stored values; a save writes them unchanged."
+
+facts:
+  - claim: "PocBuildFields renders all six names (Azure pipeline, GitHub and GitLab environment, push user and password secret, Azure service connection) for every target."
+    evidence: "src/dashboard/src/components/config/PocBuildFields.tsx:21-28, src/dashboard/src/components/config/PocBuildFields.tsx:49-52"
+  - claim: "A source repo is a catalog repo name or connection/name; the connection's type names its host (StudioConnection.type, in config github, gitlab or azure_devops), a catalog StudioRepo carries no connection or type."
+    evidence: "src/dashboard/src/components/config/SourceRepoPicker.tsx:142-149, src/dashboard/src/lib/configApi.ts:653-670, docs/reference/configuration/agentsmith-yml.md:173"
+  - claim: "TextField, SelectField and NumberField already take a help string, shown as an always-visible line inside the label."
+    evidence: "src/dashboard/src/components/config/formFields.tsx:25-52, src/dashboard/src/components/config/formFields.tsx:227, src/dashboard/src/components/config/formFields.tsx:265"
+  - claim: "Operator 2026-11-30: 'a lot of black-grey without description'; wants an (i) icon per field and only the fields that fit the host."
+    evidence: "observed: 2026-11-30, operator in the design conversation"
+
+scope:
+  in: >
+    HOST: a helper pocSourceHost(sourceRepo, connections, repos) returns 'azuredevops' | 'github' | 'gitlab' | null
+    from the connection type of a connection/name value; null for a catalog repo name or an unknown type. BUILD
+    FIELDS: azuredevops -> pipeline, azureServiceConnection; github -> githubEnvironment, pushUserSecret,
+    pushPasswordSecret; gitlab -> gitlabEnvironment, pushUserSecret, pushPasswordSecret; null -> all six, under a line
+    saying the host is unknown. INFO: one InfoTip component (an (i) button beside the label; hover, focus or click
+    opens the text, Escape closes; aria-describedby) and an optional `info` prop on TextField, NumberField, SelectField, SourceRepoPicker
+    and the pairs field. Every field of the PoC target sections (target, registry, build, secrets, ingress, auth, network,
+    quota, container, argo) gets an info text de/en: what the value is, what reads it, and an example. The build
+    section's intro names the pipeline file Install writes and the one-time step the operator does on the host
+    (Azure DevOps: create the pipeline from azure-pipelines.poc-build.yml and a Docker registry service connection).
+  out: "Server changes; a host field on catalog repos."
+
+steps:
+  - id: host
+    action: "pocSourceHost + tests."
+  - id: info
+    action: "InfoTip, info prop on the field components, tests."
+  - id: texts
+    action: "Info texts for every PoC target field, de/en; build intro per host; field filtering in PocBuildFields."
+
+tests:
+  - "pocSourceHost: azuredevops-conn/repo with an azuredevops connection -> azuredevops; a catalog repo name -> null"
+  - "PocBuildFields: an Azure DevOps source shows pipeline and service connection and none of the GitHub/GitLab fields; unknown host shows all six and the unknown line"
+  - "InfoTip: opens on click and focus, closes on Escape, the text is the field's aria description"
+  - "Every PoC target field renders an InfoTip (one test walking the form's labels)"
+
+done:
+  - "With an Azure DevOps source repo the build section shows two names, each with an (i); every other PoC field has an (i) whose text says what it is."

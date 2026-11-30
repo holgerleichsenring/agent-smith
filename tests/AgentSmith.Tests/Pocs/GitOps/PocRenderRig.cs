@@ -14,8 +14,7 @@ internal static class PocRenderRig
     public static PocTargetConfig Target() => PocsConfigTests.Sound().Targets[0];
 
     public static PocAppRender Render() =>
-        new(new PocDeploymentFields(new PocContainerFields()), new PocIngressFields(), new PocConfigMapRender(),
-            new PocManifestPolicy(new PocPodPolicy()));
+        new(new PocDeploymentFields(new PocContainerFields()), new PocIngressFields(), new PocConfigMapRender());
 
     public static PocTemplate DefaultTemplate(PocTargetConfig? target = null) =>
         new(new PocAppTemplateDefaults(new PocYamlFill()).Render(target ?? Target()), []);
@@ -39,8 +38,8 @@ internal static class PocRenderRig
 
     public static IReadOnlyList<PocRenderedFile> Files(PocRenderInput input, PocTemplate? template = null)
     {
-        var (files, refused) = Render().Render(template ?? DefaultTemplate(input.Target), input);
-        return files ?? throw new InvalidOperationException(refused);
+        var (rendered, refused) = Render().Render(template ?? DefaultTemplate(input.Target), input);
+        return rendered?.Files ?? throw new InvalidOperationException(refused);
     }
 
     public static string File(IReadOnlyList<PocRenderedFile> files, string name) => files.Single(f => f.Name == name).Content;

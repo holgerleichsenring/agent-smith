@@ -38,6 +38,11 @@ public sealed class SealingCertificateTests
     }
 
     [Fact]
+    public void Problems_AnHttpClusterServiceCertUrl_IsAccepted() =>
+        new PocSecretsConfig { SealedSecretsCertUrl = "http://sealed-secrets.sealed-secrets.svc:8080/v1/cert.pem" }
+            .Problems("main").Should().BeEmpty();
+
+    [Fact]
     public void SealingCertificate_AnEcKey_IsRefused()
     {
         using var ec = ECDsa.Create();

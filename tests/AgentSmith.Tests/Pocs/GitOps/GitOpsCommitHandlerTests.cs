@@ -1,4 +1,5 @@
 using AgentSmith.Contracts.Commands;
+using AgentSmith.Contracts.Models.Configuration;
 using FluentAssertions;
 
 namespace AgentSmith.Tests.Pocs.GitOps;
@@ -23,6 +24,26 @@ public sealed class GitOpsCommitHandlerTests
         (_rig.Store.Poc.Revision, _rig.Store.Poc.ImageDigest, _rig.Store.Poc.Replicas, _rig.Store.Poc.SealFingerprint)
             .Should().Be((2, PocRenderRig.Digest, 1, PocRenderRig.Seal().SealFingerprint));
         _rig.Published.Should().ContainSingle().Which.CommitSha.Should().Be("sha1");
+    }
+
+    [Fact]
+    public async Task Execute_ATargetWithoutAuthAnnotations_SaysThePocIsReachableWithoutAuth()
+    {
+        _rig.Pocs.Targets[0].Auth.IngressAnnotations.Clear();
+
+        var result = await _rig.RunAsync(PocRenderRig.Seal());
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        result.Message.Should().EndWith("The PoC is reachable without auth (pocs.targets[].auth.ingress_annotations is empty).");
+    }
+
+    [Fact]
+    public async Task Execute_ATargetWithAuthAnnotations_SaysNothingAboutAuth()
+    {
+        var result = await _rig.RunAsync(PocRenderRig.Seal());
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        result.Message.Should().NotContain("without auth");
     }
 
     [Fact]
@@ -121,5 +142,31 @@ public sealed class GitOpsCommitHandlerTests
         await _rig.Handler().ExecuteAsync(context, default);
 
         context.Pipeline.Get<string>(ContextKeys.PocCommitSha).Should().Be("sha1");
+    }
+
+    // 2026-11-30-c7d6: a target whose cluster owns routing and network, and a template of one Argo Application.
+    [Fact]
+    public async Task Execute_AnApplicationOnlyTemplate_OnABareTarget_CommitsTheFilledApplication_AndSaysTheChecksumIsNotPlaced()
+    {
+        foreach (var key in _rig.Branch.Files.Keys.Where(k => k.StartsWith("poc-template/app/", StringComparison.Ordinal)).ToList())
+            _rig.Branch.Files.Remove(key);
+        _rig.Branch.Files["poc-template/app/application.yaml"] =
+            "apiVersion: argoproj.io/v1alpha1\nkind: Application\nmetadata:\n  name: poc-{app}\n  namespace: argocd\nspec:\n"
+            + "  source:\n    helm:\n      valuesObject:\n        deployments:\n          - name: web\n            image: {image}\n"
+            + "            replicas: {replicas}\n        route:\n          hostname: {host}\n";
+        var target = _rig.Pocs.Targets[0];
+        (target.Ingress, target.Network, target.Argo) = (new PocIngressConfig(), new PocNetworkConfig(), null);
+        target.Auth.IngressAnnotations.Clear();
+        var context = _rig.Context(PocRenderRig.Seal());
+
+        var result = await _rig.Handler().ExecuteAsync(context, default);
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        result.Message.Should().Contain("Variable changes do not restart the pods: the template carries no {variables_checksum}.");
+        context.Pipeline.Get<bool>(ContextKeys.PocChecksumPlaced).Should().BeFalse();
+        _rig.Branch.Files.Keys.Where(k => k.StartsWith("deploy/", StringComparison.Ordinal)).Select(k => k.Split('/').Last())
+            .Should().BeEquivalentTo(["application.yaml", "configmap.yaml", "poc-pull.sealed.yaml"]);
+        _rig.Branch.Files.Single(f => f.Key.EndsWith("/application.yaml", StringComparison.Ordinal) && f.Key.StartsWith("deploy/", StringComparison.Ordinal))
+            .Value.Should().Contain("name: poc-").And.Contain($"@{PocRenderRig.Digest}").And.Contain("replicas: 1\n");
     }
 }

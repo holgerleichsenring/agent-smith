@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 namespace AgentSmith.Application.Services.Pocs.Rollout;
 
 /// <summary>
-/// 2026-11-23-c81ec: refreshes the PoC's Application once, then reads it and its live Deployment every
+/// 2026-11-23-c81ec: refreshes the PoC's Application once, then reads it and its live Deployments every
 /// pocs.rollout.poll_seconds and judges each reading, one progress line per poll, until it settles, fails or the budget
 /// ends. An unreachable Argo CD or a 5xx is a waiting reading; any other refusal ends the follow. Idempotent as a read: a
 /// retried follow settles on its first poll when the cluster already holds the state.
@@ -47,8 +47,7 @@ public sealed class PocRolloutWatch(PocRolloutVerdict verdict, PocRolloutLines l
         try
         {
             var app = await argo.GetApplicationAsync(expected.Application, ct);
-            var live = app is null || expected.Absent ? null
-                : await argo.GetLiveDeploymentAsync(expected.Application, expected.Namespace, GitOps.PocManifestNames.App, ct);
+            var live = app is null || expected.Absent ? [] : await argo.GetLiveDeploymentsAsync(expected.Application, ct);
             return verdict.Judge(expected, app, live);
         }
         catch (ArgoCdException ex) when (ex.IsTransient)

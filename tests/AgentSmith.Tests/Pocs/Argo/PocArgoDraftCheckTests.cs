@@ -33,6 +33,19 @@ public sealed class PocArgoDraftCheckTests
         (await Check(FakeArgoHost.Jwt(null)).RunAsync(new PocArgoCheckRequest("main", PocsConfigTests.SoundArgo()), default)).Ok.Should().BeTrue();
     }
 
+    // 2026-11-30-c7d6: the cluster's own app-of-apps deploys the folders, so no ApplicationSet is looked for.
+    [Fact]
+    public async Task Run_InstallApplicationSetFalse_SkipsTheApplicationSetStep()
+    {
+        var argo = PocsConfigTests.SoundArgo();
+        argo.InstallApplicationSet = false;
+
+        var report = await Check(FakeArgoHost.Jwt(null)).RunAsync(new PocArgoCheckRequest("main", argo), default);
+
+        report.Steps.Select(s => s.Key).Should().Equal("secret", "token", "scope");
+        report.Ok.Should().BeTrue();
+    }
+
     [Fact]
     public async Task Run_ATokenThatIsNoJwt_StopsAtTheTokenStep()
     {

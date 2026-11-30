@@ -70,7 +70,7 @@ public sealed class PocsConfig
         foreach (var duplicate in Targets.GroupBy(t => t.Name, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1))
             problems.Add($"pocs.targets[].name '{duplicate.Key}' is used {duplicate.Count()} times; it must be unique, "
                 + "because a PoC names its target by it");
-        problems.AddRange(Targets.SelectMany(t => t.Problems(Enabled)));
+        problems.AddRange(Targets.SelectMany(t => t.Problems()));
         problems.AddRange(new PocSharedRepoFolders(Targets).Problems()); // 2026-11-23-c81eb
         problems.AddRange(Archive.Problems());
         problems.AddRange(Scan.Problems());

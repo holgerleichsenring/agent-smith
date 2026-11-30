@@ -5,8 +5,9 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 
 /// <summary>
 /// 2026-11-23-c81eb: sets the Ingress 'app' — the target's ingress class, the PoC's host on every rule, every auth
-/// annotation (every PoC is behind auth) and, with ingress.tls_issuer, TLS secret 'app-tls' signed by that cert-manager
-/// cluster issuer. Without an issuer the template's own tls block stays as it is.
+/// annotation (none when the target sets none: 2026-11-30-4b84a) and, with ingress.tls_issuer, TLS secret 'app-tls'
+/// signed by that cert-manager cluster issuer. Without an issuer the template's own tls block stays as it is.
+/// 2026-11-30-c7d6: the class only when ingress.class is set; else the template's own stays.
 /// </summary>
 public sealed class PocIngressFields
 {
@@ -17,7 +18,7 @@ public sealed class PocIngressFields
         var spec = Map(ingress, "spec");
         var rules = Items(spec, "rules").ToList();
         if (rules.Count == 0) return $"the Ingress '{PocManifestNames.App}' has no rule to set the host on (spec.rules)";
-        Set(spec, "ingressClassName", PocYamlText.Text(input.Target.Ingress.Class ?? string.Empty));
+        if (input.Target.Ingress.Class is { Length: > 0 } ingressClass) Set(spec, "ingressClassName", PocYamlText.Text(ingressClass));
         foreach (var rule in rules) Set(rule, "host", PocYamlText.Text(input.Host));
         var annotations = Map(Map(ingress, "metadata"), "annotations");
         foreach (var (name, value) in input.Target.Auth.IngressAnnotations.OrderBy(a => a.Key, StringComparer.Ordinal))

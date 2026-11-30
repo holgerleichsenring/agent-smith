@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-30-4b84a
+
+decisions:
+  - category: Implementation
+    chose: "The open-access sentence is appended to every good GitOps outcome of a target without annotations, including a retry that commits nothing"
+    over: "Saying it only on a commit that wrote files"
+    reason: "decider: agent — the PoC is reachable without auth whether or not this run wrote the folder; the outcome is where the operator reads it."
+  - category: Implementation
+    chose: "The studio's open-access line is a help line shown only while the annotation map is empty"
+    over: "A warning style or a confirmation toggle"
+    reason: "decider: agent — operator 2026-11-30 made auth optional for now; the line informs, it does not ask."

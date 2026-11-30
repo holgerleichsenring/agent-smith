@@ -9,7 +9,7 @@ import type { TextKey } from "@/lib/i18n/translate";
 import { DrawerSection, NumberField, TextField, keep } from "./formFields";
 import { PocPairsField } from "./PocPairsField";
 
-// 2026-11-23-c81eb: how a target's PoCs are reached, put behind auth and confined — the Ingress, the auth annotations,
+// 2026-11-23-c81eb: how a target's PoCs are reached, put behind auth (optional since 2026-11-30-4b84a) and confined — the Ingress, the auth annotations,
 // the NetworkPolicy, the namespace's ResourceQuota and the container's resources, all rendered into every PoC's
 // manifests at its next GitOps commit. The server refuses what PocTargetConfig.Problems() names; this form only edits.
 
@@ -81,10 +81,10 @@ function PocIngressFields({ ingress, testId, onChange }: {
   return (
     <DrawerSection title={t("config.pocs.ingress.title")} testId={testId}>
       <span className="help">{t("config.pocs.ingress.help")}</span>
-      <TextField label={t("config.pocs.ingress.class")} value={ingress.class ?? ""} mono testId={`${testId}-class`}
+      <TextField label={t("config.pocs.ingress.class")} info={t("config.pocs.ingress.class.info")} value={ingress.class ?? ""} mono testId={`${testId}-class`}
         placeholder={INGRESS_CLASS_PLACEHOLDER} help={t("config.pocs.ingress.class.help")}
         onChange={(v) => onChange({ ...ingress, class: orNull(v) })} />
-      <TextField label={t("config.pocs.ingress.tlsIssuer")} value={ingress.tlsIssuer ?? ""} mono testId={`${testId}-tls-issuer`}
+      <TextField label={t("config.pocs.ingress.tlsIssuer")} info={t("config.pocs.ingress.tlsIssuer.info")} value={ingress.tlsIssuer ?? ""} mono testId={`${testId}-tls-issuer`}
         placeholder={TLS_ISSUER_PLACEHOLDER} help={t("config.pocs.ingress.tlsIssuer.help")}
         onChange={(v) => onChange({ ...ingress, tlsIssuer: orNull(v) })} />
     </DrawerSection>
@@ -96,10 +96,13 @@ function PocAuthFields({ auth, testId, onChange }: { auth: PocAuthSetting; testI
   return (
     <DrawerSection title={t("config.pocs.auth.title")} testId={testId}>
       <span className="help">{t("config.pocs.auth.help")}</span>
-      <PocPairsField label={t("config.pocs.auth.annotations")} help={t("config.pocs.auth.annotations.help")}
+      <PocPairsField label={t("config.pocs.auth.annotations")} info={t("config.pocs.auth.annotations.info")} help={t("config.pocs.auth.annotations.help")}
         value={auth.ingressAnnotations} testId={`${testId}-annotation`}
         namePlaceholder={ANNOTATION_NAME_PLACEHOLDER} valuePlaceholder={ANNOTATION_VALUE_PLACEHOLDER}
         onChange={(ingressAnnotations) => onChange({ ...auth, ingressAnnotations })} />
+      {Object.keys(auth.ingressAnnotations).length === 0 && (
+        <span className="help" data-testid={`${testId}-open`}>{t("config.pocs.auth.open")}</span>
+      )}
     </DrawerSection>
   );
 }
@@ -114,29 +117,29 @@ function PocNetworkFields({ network, testId, onChange }: {
   return (
     <DrawerSection title={t("config.pocs.network.title")} testId={testId}>
       <span className="help">{t("config.pocs.network.help")}</span>
-      <TextField label={t("config.pocs.network.ingressControllerNamespace")} value={network.ingressControllerNamespace ?? ""} mono
+      <TextField label={t("config.pocs.network.ingressControllerNamespace")} info={t("config.pocs.network.ingressControllerNamespace.info")} value={network.ingressControllerNamespace ?? ""} mono
         testId={`${testId}-ingress-controller-namespace`} placeholder="ingress-nginx"
         help={t("config.pocs.network.ingressControllerNamespace.help")}
         onChange={(v) => onChange({ ...network, ingressControllerNamespace: orNull(v) })} />
-      <TextField label={t("config.pocs.network.dnsNamespace")} value={network.dnsNamespace} mono testId={`${testId}-dns-namespace`}
+      <TextField label={t("config.pocs.network.dnsNamespace")} info={t("config.pocs.network.dnsNamespace.info")} value={network.dnsNamespace} mono testId={`${testId}-dns-namespace`}
         help={t("config.pocs.network.dnsNamespace.help")} onChange={(v) => onChange({ ...network, dnsNamespace: v })} />
-      <PocPairsField label={t("config.pocs.network.dnsPodLabels")} help={t("config.pocs.network.dnsPodLabels.help")}
+      <PocPairsField label={t("config.pocs.network.dnsPodLabels")} info={t("config.pocs.network.dnsPodLabels.info")} help={t("config.pocs.network.dnsPodLabels.help")}
         value={network.dnsPodLabels} testId={`${testId}-dns-pod-label`}
         onChange={(dnsPodLabels) => onChange({ ...network, dnsPodLabels })} />
       <span className="help">{t("config.pocs.network.egressProxy.help")}</span>
-      <TextField label={t("config.pocs.network.egressProxy.url")} value={proxy.url ?? ""} mono testId={`${p}-url`}
+      <TextField label={t("config.pocs.network.egressProxy.url")} info={t("config.pocs.network.egressProxy.url.info")} value={proxy.url ?? ""} mono testId={`${p}-url`}
         placeholder={EGRESS_PROXY_URL_PLACEHOLDER} help={t("config.pocs.network.egressProxy.url.help")}
         onChange={(v) => setProxy({ url: orNull(v) })} />
-      <NumberField label={t("config.pocs.network.egressProxy.port")} value={proxy.port} testId={`${p}-port`}
+      <NumberField label={t("config.pocs.network.egressProxy.port")} info={t("config.pocs.network.egressProxy.port.info")} value={proxy.port} testId={`${p}-port`}
         help={t("config.pocs.network.egressProxy.port.help")} onChange={(v) => setProxy({ port: keep(v, proxy.port) })} />
-      <TextField label={t("config.pocs.network.egressProxy.namespace")} value={proxy.namespace ?? ""} mono testId={`${p}-namespace`}
+      <TextField label={t("config.pocs.network.egressProxy.namespace")} info={t("config.pocs.network.egressProxy.namespace.info")} value={proxy.namespace ?? ""} mono testId={`${p}-namespace`}
         help={t("config.pocs.network.egressProxy.namespace.help")} onChange={(v) => setProxy({ namespace: orNull(v) })} />
-      <PocPairsField label={t("config.pocs.network.egressProxy.podLabels")} help={t("config.pocs.network.egressProxy.podLabels.help")}
+      <PocPairsField label={t("config.pocs.network.egressProxy.podLabels")} info={t("config.pocs.network.egressProxy.podLabels.info")} help={t("config.pocs.network.egressProxy.podLabels.help")}
         value={proxy.podLabels} testId={`${p}-pod-label`} onChange={(podLabels) => setProxy({ podLabels })} />
-      <TextField label={t("config.pocs.network.egressProxy.cidr")} value={proxy.cidr ?? ""} mono testId={`${p}-cidr`}
+      <TextField label={t("config.pocs.network.egressProxy.cidr")} info={t("config.pocs.network.egressProxy.cidr.info")} value={proxy.cidr ?? ""} mono testId={`${p}-cidr`}
         placeholder="10.0.42.0/24" help={t("config.pocs.network.egressProxy.cidr.help")}
         onChange={(v) => setProxy({ cidr: orNull(v) })} />
-      <TextField label={t("config.pocs.network.egressProxy.noProxy")} value={proxy.noProxy} mono testId={`${p}-no-proxy`}
+      <TextField label={t("config.pocs.network.egressProxy.noProxy")} info={t("config.pocs.network.egressProxy.noProxy.info")} value={proxy.noProxy} mono testId={`${p}-no-proxy`}
         help={t("config.pocs.network.egressProxy.noProxy.help")} onChange={(v) => setProxy({ noProxy: v })} />
     </DrawerSection>
   );
@@ -154,10 +157,10 @@ function PocQuotaFields({ quota, testId, onChange }: { quota: PocQuotaSetting; t
     <DrawerSection title={t("config.pocs.quota.title")} testId={testId}>
       <span className="help">{t("config.pocs.quota.help")}</span>
       {QUOTA_TEXT.map(({ key, id, label }) => (
-        <TextField key={key} label={t(label)} value={quota[key]} mono testId={`${testId}-${id}`}
+        <TextField key={key} label={t(label)} info={t(`${label}.info` as TextKey)} value={quota[key]} mono testId={`${testId}-${id}`}
           onChange={(v) => onChange({ ...quota, [key]: v.trim() })} />
       ))}
-      <NumberField label={t("config.pocs.quota.pods")} value={quota.pods} testId={`${testId}-pods`}
+      <NumberField label={t("config.pocs.quota.pods")} info={t("config.pocs.quota.pods.info")} value={quota.pods} testId={`${testId}-pods`}
         help={t("config.pocs.quota.pods.help")} onChange={(v) => onChange({ ...quota, pods: keep(v, quota.pods) })} />
     </DrawerSection>
   );
@@ -179,7 +182,7 @@ function PocContainerFields({ container, testId, onChange }: {
     <DrawerSection title={t("config.pocs.container.title")} testId={testId}>
       <span className="help">{t("config.pocs.container.help")}</span>
       {CONTAINER_FIELDS.map(({ key, id, label }) => (
-        <TextField key={key} label={t(label)} value={container[key]} mono testId={`${testId}-${id}`}
+        <TextField key={key} label={t(label)} info={t(`${label}.info` as TextKey)} value={container[key]} mono testId={`${testId}-${id}`}
           onChange={(v) => onChange({ ...container, [key]: v.trim() })} />
       ))}
     </DrawerSection>

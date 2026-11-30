@@ -16,11 +16,11 @@ public sealed class PocRolloutVerdictTests
     private static readonly ArgoApplicationState Healthy = new("Synced", "Healthy", null, "Succeeded", null);
     private readonly PocRolloutVerdict _verdict = new();
 
-    internal static PocRolloutExpected Expected(int replicas = 1, string digest = Digest, string checksum = "sha256:c1") =>
-        new("poc-todo", "poc-todo", false, "pocregistry.azurecr.io", "pocs/todo", digest, replicas, checksum);
+    internal static PocRolloutExpected Expected(int replicas = 1, string digest = Digest, string? checksum = "sha256:c1") =>
+        new("poc-todo", false, "pocregistry.azurecr.io", "pocs/todo", digest, replicas, checksum);
 
-    internal static ArgoLiveDeployment Live(string image = Image, string checksum = "sha256:c1", int replicas = 1, long generation = 2,
-        long observed = 2, int ready = 1, int updated = 1) => new(image, checksum, replicas, generation, observed, ready, updated);
+    internal static IReadOnlyList<ArgoLiveDeployment> Live(string image = Image, string checksum = "sha256:c1", int replicas = 1, long generation = 2,
+        long observed = 2, int ready = 1, int updated = 1) => [new("app", [image], checksum, replicas, generation, observed, ready, updated)];
 
     [Fact]
     public void Judge_ThisRender_SyncedHealthyAndReplicas_Settles() =>
@@ -32,7 +32,7 @@ public sealed class PocRolloutVerdictTests
         var reading = _verdict.Judge(Expected(), Healthy, Live(image: OldImage));
 
         reading.Kind.Should().Be(PocRolloutReadingKind.Waiting);
-        reading.Line.Should().Contain("template image is another").And.Contain("not this render yet");
+        reading.Line.Should().Contain("no Deployment of the Application (app) runs this render's image yet");
     }
 
     [Fact]
@@ -49,8 +49,8 @@ public sealed class PocRolloutVerdictTests
     {
         var gone = PocRolloutExpected.Gone("poc-todo");
 
-        _verdict.Judge(gone, null, null).Kind.Should().Be(PocRolloutReadingKind.Settled);
-        _verdict.Judge(gone, Healthy, null).Kind.Should().Be(PocRolloutReadingKind.Waiting);
+        _verdict.Judge(gone, null, []).Kind.Should().Be(PocRolloutReadingKind.Settled);
+        _verdict.Judge(gone, Healthy, []).Kind.Should().Be(PocRolloutReadingKind.Waiting);
     }
 
     [Fact]
@@ -101,12 +101,42 @@ public sealed class PocRolloutVerdictTests
         var reading = _verdict.Judge(Expected(), new ArgoApplicationState("Synced", "Progressing", null, null, null), Live(ready: 0));
 
         reading.Kind.Should().Be(PocRolloutReadingKind.Waiting);
-        reading.Line.Should().Contain("sync Synced").And.Contain("health Progressing").And.Contain("template image is this render's")
+        reading.Line.Should().Contain("sync Synced").And.Contain("health Progressing").And.Contain("Deployment app runs this render's image")
             .And.Contain("checksum matches").And.Contain("generation 2/2").And.Contain("0 ready / 1 updated / 1 of 1");
     }
 
     [Fact]
     public void Judge_AnImageOfAnotherRepository_IsNotThisRender() =>
         _verdict.Judge(Expected(), Healthy, Live(image: "pocregistry.azurecr.io/pocs/todo2:abc@" + Digest)).Kind
+            .Should().Be(PocRolloutReadingKind.Waiting);
+
+    // 2026-11-30-c7d6: a chart names its Deployments and containers itself.
+    [Fact]
+    public void Judge_ADeploymentOfAnotherName_WhoseSecondContainerRunsTheImage_Settles()
+    {
+        IReadOnlyList<ArgoLiveDeployment> live =
+        [
+            new("db", ["postgres:16"], null, 1, 1, 1, 1, 1),
+            new("shop-web", ["proxy:1", Image], "sha256:c1", 1, 2, 2, 1, 1),
+        ];
+
+        var reading = _verdict.Judge(Expected(), Healthy, live);
+
+        reading.Kind.Should().Be(PocRolloutReadingKind.Settled);
+        reading.Line.Should().Contain("Deployment shop-web runs this render's image");
+    }
+
+    [Fact]
+    public void Judge_NoChecksumPlaced_IgnoresTheAnnotation()
+    {
+        var reading = _verdict.Judge(Expected(checksum: null), Healthy, Live(checksum: "anything"));
+
+        reading.Kind.Should().Be(PocRolloutReadingKind.Settled);
+        reading.Line.Should().Contain("checksum not placed");
+    }
+
+    [Fact]
+    public void Judge_NoDeploymentRunsTheImage_Waits() =>
+        _verdict.Judge(Expected(), Healthy, [new ArgoLiveDeployment("other", ["nginx:1"], null, 1, 1, 1, 1, 1)]).Kind
             .Should().Be(PocRolloutReadingKind.Waiting);
 }
