@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.237.0](https://github.com/holgerleichsenring/agent-smith/compare/v0.236.1...v0.237.0) (2026-11-30)
+
+
+### Features
+
+* **dashboard:** brand orange for brand places, state as word and edge (2026-11-30-a950) ([db09383](https://github.com/holgerleichsenring/agent-smith/commit/db093839087ba4a81dc4527229e474ab024a97b9))
+* **dashboard:** brand orange on the wordmark, primary button, nav edge and focus; state as word and edge (2026-11-30-a950) ([9ae81ec](https://github.com/holgerleichsenring/agent-smith/commit/9ae81ec75e786d4527f5e3adf5ec75bbd531fbef))
+
 ## [0.236.1](https://github.com/holgerleichsenring/agent-smith/compare/v0.236.0...v0.236.1) (2026-11-30)
 
 
