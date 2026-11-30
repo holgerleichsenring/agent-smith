@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-30-de1ed
+
+decisions:
+  - category: Architecture
+    chose: "Existing trackers keep agent-smith: labels and the Jira assignee through a pin written by database migrate; the code defaults then become codeably"
+    over: "Keeping the old code defaults and prefilling codeably names only on trackers created later"
+    reason: >
+      decider: operator (new installations get codeably, existing projects keep theirs, trackers are not migrated),
+      claude (the mechanism). The default is code, not config, so changing it would change every board that
+      configures nothing; the pin makes 'keep theirs' explicit and editable in the studio, after which the default can
+      move. Precedent: PipelineAliasMigration.
+  - category: Architecture
+    chose: "New branches use codeably/; recognition accepts both prefixes; nothing is in flight at the upgrade (de1eb)"
+    over: "An installation setting for the prefix, or storing each ticket's branch"
+    reason: >
+      decider: operator (2026-11-30, answer to open question 1: nothing in flight at the upgrade; the operator releases
+      with no open work, then re-runs init per project; no fix-up path), claude (the mechanism). A ticket branch is composed from the prefix
+      on every read, so a switch re-branches any ticket in flight; with two installations upgraded by the operator,
+      draining is cheaper than a stored branch or a transition setting. Draining includes filed tickets not yet run: their approved set and reviewer edits sit on agent-smith/<ticket>. Series integration branches are
+      stored and keep their name (operator).
+  - category: Scope
+    chose: "Hidden markers and persisted identifiers stay as written; no dual read for them"
+    over: "New markers with recognition of both"
+    reason: "decider: operator (2026-11-30, answer to open question 2) — markers, annotations, Docker labels, actor names, @agent-smith, metric names and the token issuer stay as they are; they rename later with the binary and env names (layer 3), never with a dual read now."
+  - category: Scope
+    chose: "'/codeably' joins the comment-command spellings; the posted texts name it"
+    over: "Keeping '/agent-smith' in every text"
+    reason: "decider: operator (2026-11-30, answer to open question 4) — yes to the fourth spelling of one trigger under 'no second path'; '/agent-smith', '/agentsmith' and '/as' keep working because people type them."
+  - category: Implementation
+    chose: "Commit email codeably@noreply.local with the old one still recognised; checkpoint and wip subjects without an old-form read"
+    over: "Keeping the email, or a dated removal of the old one"
+    reason: "decider: claude — commits are history on branches nobody rewrites; a checkpoint is searched only by the run that wrote it, and runs are drained."
+  - category: Implementation
+    chose: "The CLI's home-directory config lookup reads ~/.agentsmith/agentsmith.yml from its own literal (ConfigDiscovery.HomeConfigYaml); the working-directory lookup ./.codeably/agentsmith.yml stays on ProjectMetaPaths"
+    over: "Both lookups built from ProjectMetaPaths.ConfigYaml, as de1eb left them"
+    reason: "decider: claude — fix of a de1eb regression. de1eb's spec keeps ~/.agentsmith host paths unchanged, but the home lookup shared the methodology constant, so since de1eb the CLI looked for ~/.codeably/agentsmith.yml and missed an existing host config."
+  - category: Implementation
+    chose: "The name pin treats a blank label_names value as unnamed and replaces it (under the canonical key) with the old word; an operator's non-blank name keeps its own key spelling"
+    over: "Pinning only states with no key at all"
+    reason: "decider: claude — TicketLabelVocabulary skips a blank name, so a blank entry would fall through to the new codeably default and change the board the pin exists to keep."
+  - category: Implementation
+    chose: "WorkBranches gains RetiredPrefix, Prefixes and OwnerPrefixOf; TicketOf reads the ticket under either prefix through OwnerPrefixOf, and each host lister queries once per prefix"
+    over: "A second set of retired-prefix checks in every reader"
+    reason: "decider: claude — one place answers 'is this branch ours, and under which prefix'; composing never reads the retired prefix."
+  - category: Implementation
+    chose: "The poller's claimable diagnostic filters labels through the tracker's TicketLabelVocabulary"
+    over: "A prefix match on LifecycleLabels.Prefix, which would hide a pinned tracker's agent-smith words from the log"
+    reason: "decider: claude — the vocabulary already is the union of the configured and every historical word."
+  - category: Scope
+    chose: "Texts that merely mention the old name (the deploy PR body 'by agent-smith run', the failure headings) are left to 2026-11-30-de1ee; the GitHub CI hint names both series globs because a series begun before the upgrade keeps its stored agent-smith/series/ branch"
+    over: "Renaming display text here"
+    reason: "decider: claude — de1ed changes what is written and recognised; posted and display texts are de1ee's."
+  - category: Architecture
+    chose: "IDataMigration gains ProvenOnCreatedStore (default false); on a store this migrate creates, DataMigrationRunner.RecordCreatedAsync records each flagged migration as proven without running it; only the name pin sets it"
+    over: "ShippedWith on AddProjectSecrets (already released in 0.238.0, so an upgraded installation would skip the pin), an empty schema migration as a watermark, or recording every migration on a created store (the role-mapping import must still run on the next migrate)"
+    reason: "decider: claude — found in review. A created store records no data migration and the next migrate runs them all over the new rows; the pin would then write agent-smith words onto trackers a new installation created, breaking 'a tracker created after the upgrade carries codeably:<state>'. An archive import clears the ledger (ServerBookkeepingReset), so an imported pre-rename store is still pinned on its next migrate."
+  - category: Implementation
+    chose: "The pin leaves the assignee of a Jira tracker alone while a project bound to it still carries a legacy jira_trigger block with an assignee_name"
+    over: "Pinning every Jira tracker without assignee_name"
+    reason: "decider: claude — found in review. LegacyTriggerTrackerFill fills the tracker's assignee from such a block on every load only while the tracker has none; a pin would replace the assignee that block made it match."

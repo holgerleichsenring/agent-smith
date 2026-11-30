@@ -9,7 +9,7 @@ namespace AgentSmith.Contracts.Sandbox;
 /// PipelineSandboxCoordinator's fan-out — one sandbox per discovery, each
 /// with its own toolchain image.
 /// </summary>
-/// <param name="ContextName">Sub-directory name under `.agentsmith/contexts/` (the context key).</param>
+/// <param name="ContextName">Sub-directory name under `.codeably/contexts/` (the context key).</param>
 /// <param name="Workdir">`meta.workdir:` from that context's context.yaml.</param>
 /// <param name="Language">`stack.lang:` from that context's context.yaml; null = generic-image fallback.</param>
 /// <param name="Prerequisites">`prerequisites:` from that context's context.yaml (p0202a);

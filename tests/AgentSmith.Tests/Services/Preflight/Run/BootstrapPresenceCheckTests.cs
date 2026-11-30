@@ -73,6 +73,41 @@ public sealed class BootstrapPresenceCheckTests
         finding.Detail.Repos.Should().Equal("web-api");
     }
 
+    /// <summary>2026-11-30-de1eb: an unmoved repository is refused before any sandbox, with re-init as the remedy.</summary>
+    [Fact]
+    public async Task RetiredRoot_RefusesWithReInitTextExactly()
+    {
+        Serves(principles: true);
+        Lists(MetaRootPresence.RetiredOnly);
+
+        var finding = await RunAsync();
+
+        finding.Verdict.Should().Be(RunPreflightVerdict.Fail);
+        finding.Kind.Should().Be(RunEndKinds.BootstrapMissing);
+        finding.Message.Should().Be("This repository still uses .agentsmith/ — re-run init to move it to .codeably/.");
+        finding.Detail!.Control.Should().Be("Initialise");
+        _host.Verify(p => p.TryReadFileAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never,
+            "the whole-repository reason replaces the per-file probe");
+    }
+
+    [Fact]
+    public async Task BothRoots_RefusesWithBothText()
+    {
+        Serves(principles: true);
+        Lists(MetaRootPresence.Both);
+
+        var finding = await RunAsync();
+
+        finding.Kind.Should().Be(RunEndKinds.BootstrapMissing);
+        finding.Message.Should().Be(
+            "web-api carries both .agentsmith/ and .codeably/ — keep one, delete the other, then re-run init.");
+    }
+
+    private void Lists(MetaRootPresence presence) =>
+        _contexts.Setup(c => c.ListContextsAsync(It.IsAny<RepoConnection>(), It.IsAny<ContextReadBranches>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new RemoteContextListing(
+                presence == MetaRootPresence.Both ? [new RemoteContextDiscovery("api", ".", "csharp")] : [], Presence: presence));
+
     [Fact]
     public async Task RunAsync_HostUnreadable_FailsReadinessUnknown()
     {

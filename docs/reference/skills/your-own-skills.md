@@ -1,7 +1,7 @@
 # Shipping Your Own Skills
 
 You want your own masters, your own house rules, your own patterns — and you
-still want the release note "agent-smith 0.134.1 runs skills catalog 4.6.0" to
+still want the release note "codeably 0.134.1 runs skills catalog 4.6.0" to
 mean something.
 
 An **overlay** gives you both. Your directory is layered ON TOP OF the catalog

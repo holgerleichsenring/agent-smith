@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-30-de1ef
+
+decisions:
+  - category: Scope
+    chose: "Docs rename plus an Upgrading page under Get it running"
+    over: "Release notes only"
+    reason: "decider: operator (2026-11-30) — the page tells the operator to re-run init per project after upgrading."
+  - category: Implementation
+    chose: "The series ships in one release; the release PR is approved after de1ef merges"
+    over: "Releasing each slice"
+    reason: "decider: claude — de1eb is breaking and de1ed changes defaults; one release with one Upgrading page gives the operator one upgrade to plan."
+  - category: Implementation
+    chose: "The upgrade procedure is a block at the top of Unreleased in the existing docs/host-it/upgrading.md"
+    over: "A new get-it-running/upgrading.md (the plan)"
+    reason: "decider: claude — the page landed on main (0.236.0) after the plan was cut; a second Upgrading page would be a second path for the same note, and the operator asked for each slice's line under its Unreleased heading."
+  - category: Scope
+    chose: "Every GitHub link to the three moved repositories names codeably-ai/…; Docker Hub image names stay holgerleichsenring/…"
+    over: "Leaving the links to GitHub's redirect"
+    reason: "decider: operator (2026-11-30) — the repositories were transferred to codeably-ai and renamed; the image namespace is layer 3."
+  - category: Scope
+    chose: "Screenshots that show the old sidebar name are listed, not redrawn: home.png, admin-assistant.png and the expanded-sidebar shots (config-merge, config-secrets, config-studio, run-log, run-step-llm-calls, series-status, ticket-page, ticket-runs-cost, ticket-specs, tickets-list, work-it-out)"
+    over: "Redrawing them in this slice"
+    reason: "decider: claude — a screenshot pass needs a running dashboard on demo data; the text around each one is correct."
+  - category: Implementation
+    chose: "Pages that describe this repository itself (README badge, GOVERNANCE, built-by-the-method, project-structure, spec-workflow, self-documentation, specs-and-runs) name .codeably/ now"
+    over: "Keeping them on .agentsmith/ until 2026-11-30-de1ec"
+    reason: "decider: claude, from the review — de1ec moves this repository's own directory in the same series pull request, so the pages are true when the pull request merges."

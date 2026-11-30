@@ -148,14 +148,14 @@ public sealed class SpecBuildNoteTests
     public void SpecBuildNoteSection_OverBound_DropsOldestAndNamesTheirFiles()
     {
         var notes = Enumerable.Range(1, 5).Select(i => new PrecedingNote(
-            $"2026-10-14-000{i}", $".agentsmith/specs/done/2026-10-14-000{i}-x.yaml",
+            $"2026-10-14-000{i}", $".codeably/specs/done/2026-10-14-000{i}-x.yaml",
             new SpecBuildNote($"2026-10-14-000{i}", [], [], [], [new string((char)('a' + i), 250)]))).ToList();
 
         var text = SpecBuildNoteSection.Render(notes, 1000);
 
         text.Length.Should().BeLessThanOrEqualTo(1000);
         text.Should().Contain("### 2026-10-14-0005").And.NotContain("### 2026-10-14-0001");
-        text.Should().Contain("2026-10-14-0001 (.agentsmith/specs/done/2026-10-14-0001-x.yaml)")
+        text.Should().Contain("2026-10-14-0001 (.codeably/specs/done/2026-10-14-0001-x.yaml)")
             .And.Contain("series.build_note_max_chars = 1000 characters", "2026-11-17-f9b0c: the cut names its key");
         SpecBuildNoteSection.Render(notes, 8000).Should().NotContain("Dropped", "five short notes fit the default bound");
     }

@@ -80,7 +80,7 @@ public sealed class FixBugTests
         // file and run_command-builds, then emits a green verdict. The keystone
         // (CommitAndPRHandler) must report SUCCESS: gitCommittedChange is true
         // (the staging-aware StubSandbox stages the master's repo-relative
-        // write → `git diff --cached --name-only` surfaces a non-.agentsmith
+        // write → `git diff --cached --name-only` surfaces a non-.codeably
         // path) AND the verification verdict is green.
         //
         // The analyzer is stubbed (HarnessProjectAnalyzerStub) for the same
@@ -262,7 +262,7 @@ public sealed class FixBugTests
         result.IsSuccess.Should().BeTrue(result.Message);
         harness.StubSandboxFactory!.Spawned.SelectMany(s => s.Sandbox.RanSteps)
             .Should().NotContain(s => s.Kind == AgentSmith.Sandbox.Wire.StepKind.WriteFile
-                && s.Path != null && s.Path.Contains(".agentsmith/memory/", StringComparison.Ordinal),
+                && s.Path != null && s.Path.Contains(".codeably/memory/", StringComparison.Ordinal),
                 "a green run writes no per-ticket memory file and no index line for one");
     }
 
@@ -270,7 +270,7 @@ public sealed class FixBugTests
     public async Task Harness_ACodingRun_WritesNothingUnderRuns()
     {
         // 2026-11-28-db88b: a coding run's record lives with the run. The master records its plan with
-        // record_plan, the result goes to the artifact store, and no step writes under .agentsmith/runs/ —
+        // record_plan, the result goes to the artifact store, and no step writes under .codeably/runs/ —
         // nor does the master's prompt name that directory.
         await using var harness = RealCompositionHarness.Build(
             FixturePaths.For(FixturePaths.Default), HarnessProjectAnalyzerStub.Register);
@@ -283,11 +283,11 @@ public sealed class FixBugTests
         await runner.RunAsync("code");
 
         var steps = harness.StubSandboxFactory!.Spawned.SelectMany(s => s.Sandbox.RanSteps).ToList();
-        steps.Should().NotContain(s => s.Path != null && s.Path.Contains(".agentsmith/runs/", StringComparison.Ordinal),
+        steps.Should().NotContain(s => s.Path != null && s.Path.Contains(".codeably/runs/", StringComparison.Ordinal),
             "nothing is written under the run record directory any more");
-        steps.Should().NotContain(s => s.Args != null && s.Args.Any(a => a.Contains(".agentsmith/runs/", StringComparison.Ordinal)));
+        steps.Should().NotContain(s => s.Args != null && s.Args.Any(a => a.Contains(".codeably/runs/", StringComparison.Ordinal)));
         harness.ChatClient.CallMessages.SelectMany(m => m).Select(m => m.Text ?? string.Empty)
-            .Should().NotContain(t => t.Contains(".agentsmith/runs/", StringComparison.Ordinal) || t.Contains("{RunRecordDir}", StringComparison.Ordinal),
+            .Should().NotContain(t => t.Contains(".codeably/runs/", StringComparison.Ordinal) || t.Contains("{RunRecordDir}", StringComparison.Ordinal),
                 "no master prompt names the run record directory");
         var store = harness.Services.GetRequiredService<IRunArtifactStore>();
         (await store.ReadPlanMarkdownAsync(runner.LastRunId!, CancellationToken.None)).Should().Contain("src/Patch.cs: the fix",

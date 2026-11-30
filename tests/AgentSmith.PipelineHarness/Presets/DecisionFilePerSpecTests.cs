@@ -13,7 +13,7 @@ public sealed class DecisionFilePerSpecTests
 {
     private static readonly HarnessSeries.Member Guard = new("Introduce the empty-payload guard", "An empty request body is answered with 400.");
     private static readonly string SpecId = HarnessSeries.Base + "a";
-    private static readonly string SpecFile = $".agentsmith/decisions/{SpecId}.yaml";
+    private static readonly string SpecFile = $".codeably/decisions/{SpecId}.yaml";
 
     [Fact]
     public async Task Harness_TwoRunsOfOneSpec_AppendToOneDecisionFile()
@@ -44,7 +44,7 @@ public sealed class DecisionFilePerSpecTests
 
         var writes = harness.StubSandboxFactory!.Spawned.SelectMany(s => s.Sandbox.RanSteps)
             .Where(s => s.Kind == AgentSmith.Sandbox.Wire.StepKind.WriteFile && s.Path != null
-                && s.Path.Contains(".agentsmith/decisions/", StringComparison.Ordinal))
+                && s.Path.Contains(".codeably/decisions/", StringComparison.Ordinal))
             .ToList();
         writes.Should().NotContain(s => s.Path!.Contains("harness-", StringComparison.Ordinal),
             "no decision file is named after the run");

@@ -30,7 +30,7 @@ public static class ReviewObjectionComment
         ArgumentNullException.ThrowIfNull(handback);
         var readings = string.Join("\n", handback.Readings.Select(
             (reading, i) => $"- {SpecHandbackComment.ReadingLabel(i)} {reading}"));
-        return $"## Agent Smith — {Marker}\n\n"
+        return $"## codeably — {Marker}\n\n"
             + handback.Reason + "\n\n" + readings
             + "\n\nReply with the reading you mean, or edit the ticket, and move it back to a trigger status. "
             + $"Only a reply whose first line is {SpecHandbackComment.ReadingLabel(0)} builds the spec as it stands, "

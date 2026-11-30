@@ -186,8 +186,8 @@ public sealed class MultiRepoBootstrapTests
                         StepResult.CurrentSchemaVersion, step.StepId, 128, false, 0.0, "not a git repository")));
             // After p0161a each sandbox is keyed by sandbox-key (= repo name in
             // multi-repo single-context). Bootstrap probes the per-context MetaDir.
-            _exists[(name, $"/work/.agentsmith/contexts/default/context.yaml")] = contextYaml;
-            _exists[(name, $"/work/.agentsmith/contexts/default/principles.md")] = principles;
+            _exists[(name, $"/work/.codeably/contexts/default/context.yaml")] = contextYaml;
+            _exists[(name, $"/work/.codeably/contexts/default/principles.md")] = principles;
             return this;
         }
 

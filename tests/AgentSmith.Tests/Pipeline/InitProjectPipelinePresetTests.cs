@@ -22,6 +22,7 @@ public sealed class InitProjectPipelinePresetTests
             CommandNames.PipelineNameInitializer,
             CommandNames.FetchTicket, // p0322a: ticket-triggered init runs carry the title
             CommandNames.CheckoutSource,
+            CommandNames.MoveMetaDirectory, // 2026-11-30-de1eb
             CommandNames.AnalyzeCode,
             CommandNames.PublishProjectLanguage,
             CommandNames.LoadSkills,

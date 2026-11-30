@@ -23,7 +23,7 @@ public static partial class PipelinePresets
         CommandNames.RunConfigPreflight,
         CommandNames.CheckoutSource,
         CommandNames.SetupRegistryAuth, // p0198: pre-stage private-feed credentials (DependencyAudit restores)
-        CommandNames.LoadContext,             // p0105: project brief from target's .agentsmith/
+        CommandNames.LoadContext,             // p0105: project brief from target's .codeably/
         CommandNames.LoadCodingPrinciples,
         CommandNames.LoadMemoryIndex, // p0380: recalled dismissals must be visible to the scan master
         CommandNames.StaticPatternScan,

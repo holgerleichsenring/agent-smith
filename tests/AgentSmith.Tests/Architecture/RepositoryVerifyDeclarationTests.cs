@@ -120,7 +120,7 @@ public sealed class RepositoryVerifyDeclarationTests
     private static ContextYamlSummary Read(string context)
     {
         var parsed = new ContextYamlParser(new ContextYamlSerializer(new ContextYamlBuilders()))
-            .Parse(File($".agentsmith/contexts/{context}/context.yaml"));
+            .Parse(File($".codeably/contexts/{context}/context.yaml"));
         parsed.Summary.Should().NotBeNull(parsed.ErrorReason);
         return parsed.Summary!;
     }

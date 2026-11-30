@@ -49,7 +49,7 @@ public static partial class CommandNames
     public const string LoadCodeMap = "LoadCodeMapCommand";
     public const string LoadCodingPrinciples = "LoadCodingPrinciplesCommand";
 
-    /// <summary>p0380: loads .agentsmith/memory/MEMORY.md (the experiential-memory
+    /// <summary>p0380: loads .codeably/memory/MEMORY.md (the experiential-memory
     /// index) into the pipeline context at plan time. Absent store = empty
     /// section, never an error.</summary>
     public const string LoadMemoryIndex = "LoadMemoryIndexCommand";
@@ -174,7 +174,7 @@ public static partial class CommandNames
     /// <summary>p0161d: read-only first pass of cold-init. One round per repo;
     /// the project-discovery skill produces the component list with evidence;
     /// BootstrapDispatch then fans out one BootstrapRound per (repo, component).
-    /// Re-init (existing <c>.agentsmith/contexts/&lt;name&gt;/</c> on remote)
+    /// Re-init (existing <c>.codeably/contexts/&lt;name&gt;/</c> on remote)
     /// short-circuits this round.</summary>
     public const string BootstrapDiscover = "BootstrapDiscoverCommand";
 

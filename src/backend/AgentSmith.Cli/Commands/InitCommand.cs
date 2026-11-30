@@ -1,9 +1,10 @@
-using System.CommandLine;
 using System.CommandLine.Invocation;
+using System.CommandLine;
 using AgentSmith.Application.Models;
-using AgentSmith.Contracts.Models;
 using AgentSmith.Application.Services;
 using AgentSmith.Contracts.Commands;
+using AgentSmith.Contracts.Models;
+using AgentSmith.Contracts.Services;
 using AgentSmith.Domain.Models;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -21,7 +22,7 @@ internal static class InitCommand
             + "overlays); its Project Specifics section is kept");
         var sourceOptions = new SourceOptions();
 
-        var cmd = new Command("init", "Bootstrap a new project (.agentsmith/ directory)")
+        var cmd = new Command("init", $"Bootstrap a new project ({ProjectMetaPaths.Root}/ directory)")
         {
             projectOption, dryRunOption, refreshOption, configOption, verboseOption
         };

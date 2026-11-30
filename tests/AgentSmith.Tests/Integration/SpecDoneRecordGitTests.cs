@@ -47,7 +47,7 @@ public sealed class SpecDoneRecordGitTests
         result.IsSuccess.Should().BeTrue(result.Message);
         (await git.TrackedAsync()).Should().BeEquivalentTo(
             Done("a-first.yaml"), Done("a-first.md"),
-            Planned("b-second.yaml"), Planned("b-second.md"), ".agentsmith/contexts/default/done.md"); // 462aa
+            Planned("b-second.yaml"), Planned("b-second.md"), ".codeably/contexts/default/done.md"); // 462aa
         (await git.GitAsync("ls-files", ".gitattributes")).Trim().Should().Be(".gitattributes", "the union lines ride the record");
         var done = File.ReadAllText(Path.Combine(git.WorkDir, Done("a-first.yaml")));
         done.Should().StartWith($"spec: {A}").And.Contain("outcome:").And.Contain($"run: {RunId}");
@@ -56,7 +56,7 @@ public sealed class SpecDoneRecordGitTests
         (await git.GitAsync("show", "--name-status", "-M", "--format=", "HEAD"))
             .Should().Contain($"R100\t{Planned("a-first.md")}\t{Done("a-first.md")}",
                 "written then removed, git still reads the move as a rename");
-        File.ReadAllText(Path.Combine(git.WorkDir, ".agentsmith/contexts/default/done.md"))
+        File.ReadAllText(Path.Combine(git.WorkDir, ".codeably/contexts/default/done.md"))
             .Should().Contain($"- {A}: ").And.Contain($"-> {Done("a-first.yaml")}");
     }
 
@@ -152,8 +152,8 @@ public sealed class SpecDoneRecordGitTests
         var result = await RecordAsync(carrier, pipeline, set, [Primary, Secondary], new InMemorySpecSetPointerStore());
 
         result.IsSuccess.Should().BeTrue(result.Message);
-        (await carrier.TrackedAsync()).Should().Contain([Done("a-first.yaml"), ".agentsmith/contexts/default/done.md"]);
-        Directory.Exists(Path.Combine(other.WorkDir, ".agentsmith")).Should().BeFalse(
+        (await carrier.TrackedAsync()).Should().Contain([Done("a-first.yaml"), ".codeably/contexts/default/done.md"]);
+        Directory.Exists(Path.Combine(other.WorkDir, ".codeably")).Should().BeFalse(
             "a repository not carrying the series gets neither the file nor the index line");
     }
 
@@ -184,9 +184,9 @@ public sealed class SpecDoneRecordGitTests
         result.IsSuccess.Should().BeTrue(result.Message);
         (await git.GitAsync("rev-list", "--count", "HEAD")).Trim().Should().Be("3", "the copy rides the ONE series commit");
         (await git.GitAsync("show", "--name-only", "--format=", "HEAD")).Should()
-            .Contain($".agentsmith/decisions/{A}.yaml").And.NotContain(".agentsmith/decisions/2026-10-05T09-00-00-0001.yaml",
+            .Contain($".codeably/decisions/{A}.yaml").And.NotContain(".codeably/decisions/2026-10-05T09-00-00-0001.yaml",
                 "2026-11-28-db88d: a row naming no spec goes to the set's first spec's file, not one named after its run");
-        File.ReadAllText(Path.Combine(git.WorkDir, $".agentsmith/decisions/{A}.yaml"))
+        File.ReadAllText(Path.Combine(git.WorkDir, $".codeably/decisions/{A}.yaml"))
             .Should().Contain("[default #11] overruled by ana").And.Contain("Which queue? -> polling; note: use the bus")
             .And.Contain("[default #12] ratified by ben");
     }

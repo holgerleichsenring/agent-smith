@@ -7,7 +7,7 @@ The skills — the role definitions that say "this is what an architect looks at
 
 ## Where they actually live
 
-Repository: [`github.com/holgerleichsenring/agent-smith-skills`](https://github.com/holgerleichsenring/agent-smith-skills).
+Repository: [`github.com/codeably-ai/codeably-skills`](https://github.com/codeably-ai/codeably-skills).
 
 What's inside:
 
@@ -43,7 +43,7 @@ Resolution: an explicit `path` wins, then `url`, then `version`; only when none 
 | Value | What it does |
 |---|---|
 | `embedded` | The catalog baked into the binary at build time. The default; needs no other fields. |
-| `default` | Fetch the `version` tag from the upstream `github.com/holgerleichsenring/agent-smith-skills` releases. |
+| `default` | Fetch the `version` tag from the upstream `github.com/codeably-ai/codeably-skills` releases. |
 | `path` | Use a local directory (for in-house skills, or for dev work on the catalog itself). |
 | `url` | Fetch a tarball from a URL (e.g. a private artefact registry). |
 
@@ -117,4 +117,4 @@ If you find yourself wanting to add a new role to a pipeline, that's a skills-ca
 
 - [Methodology](methodology.md) — what the roles defined here actually do.
 - [Connect your AI provider](../connect-your-stuff/ai-providers.md) — the provider that runs the skill prompts.
-- [Skills repository](https://github.com/holgerleichsenring/agent-smith-skills) — the source of truth.
+- [Skills repository](https://github.com/codeably-ai/codeably-skills) — the source of truth.

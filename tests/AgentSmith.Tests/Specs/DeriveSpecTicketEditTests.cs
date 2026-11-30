@@ -154,9 +154,9 @@ public sealed class DeriveSpecTicketEditTests
     private static SeededFileReader SeededFiles(string? fingerprint)
     {
         var files = new SeededFileReader();
-        files.Seed($".agentsmith/series/2026-10-06-0a0a.yaml", SetYaml(fingerprint));
-        files.Seed($".agentsmith/specs/done/p19106a-first.yaml", SpecYaml("p19106a"));
-        files.Seed($".agentsmith/specs/planned/p19106b-second.yaml", SpecYaml("p19106b"));
+        files.Seed($".codeably/series/2026-10-06-0a0a.yaml", SetYaml(fingerprint));
+        files.Seed($".codeably/specs/done/p19106a-first.yaml", SpecYaml("p19106a"));
+        files.Seed($".codeably/specs/planned/p19106b-second.yaml", SpecYaml("p19106b"));
         return files;
     }
 

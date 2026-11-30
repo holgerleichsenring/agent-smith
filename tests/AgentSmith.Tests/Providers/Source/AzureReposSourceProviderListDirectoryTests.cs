@@ -12,7 +12,7 @@ namespace AgentSmith.Tests.Providers.Source;
 /// <summary>
 /// Regression: AzureReposSourceProvider.ListDirectoryAsync filtered returned
 /// GitItem.Path entries with prefix "<scopePath>/" — but Azure DevOps returns
-/// item paths with a leading "/" (e.g. "/.agentsmith/contexts/api"), so the
+/// item paths with a leading "/" (e.g. "/.codeably/contexts/api"), so the
 /// prefix check failed for EVERY item and the discovery returned []. The
 /// SandboxLanguageResolver then fell back to SyntheticDefault ("default", ".")
 /// — invisible for repos that happened to have a "default/" subfolder on
@@ -34,16 +34,16 @@ public sealed class AzureReposSourceProviderListDirectoryTests
         // child folder names.
         var items = new List<GitItem>
         {
-            new() { Path = "/.agentsmith/contexts",                          IsFolder = true  },
-            new() { Path = "/.agentsmith/contexts/api",                      IsFolder = true  },
-            new() { Path = "/.agentsmith/contexts/component-a",       IsFolder = true  },
-            new() { Path = "/.agentsmith/contexts/component-b",              IsFolder = true  },
-            new() { Path = "/.agentsmith/contexts/component-c",         IsFolder = true  },
-            new() { Path = "/.agentsmith/contexts/component-d",            IsFolder = true  },
+            new() { Path = "/.codeably/contexts",                          IsFolder = true  },
+            new() { Path = "/.codeably/contexts/api",                      IsFolder = true  },
+            new() { Path = "/.codeably/contexts/component-a",       IsFolder = true  },
+            new() { Path = "/.codeably/contexts/component-b",              IsFolder = true  },
+            new() { Path = "/.codeably/contexts/component-c",         IsFolder = true  },
+            new() { Path = "/.codeably/contexts/component-d",            IsFolder = true  },
         };
         var sut = BuildSut(items);
 
-        var result = await sut.ListDirectoryAsync(".agentsmith/contexts", CancellationToken.None);
+        var result = await sut.ListDirectoryAsync(".codeably/contexts", CancellationToken.None);
 
         result.Should().BeEquivalentTo(new[]
         {
@@ -56,15 +56,15 @@ public sealed class AzureReposSourceProviderListDirectoryTests
     {
         var items = new List<GitItem>
         {
-            new() { Path = "/.agentsmith/contexts",                          IsFolder = true  },
-            new() { Path = "/.agentsmith/contexts/api",                      IsFolder = true  },
-            new() { Path = "/.agentsmith/contexts/api/context.yaml",         IsFolder = false },
-            new() { Path = "/.agentsmith/contexts/api/principles.md", IsFolder = false },
-            new() { Path = "/.agentsmith/contexts/docs",                     IsFolder = true  },
+            new() { Path = "/.codeably/contexts",                          IsFolder = true  },
+            new() { Path = "/.codeably/contexts/api",                      IsFolder = true  },
+            new() { Path = "/.codeably/contexts/api/context.yaml",         IsFolder = false },
+            new() { Path = "/.codeably/contexts/api/principles.md", IsFolder = false },
+            new() { Path = "/.codeably/contexts/docs",                     IsFolder = true  },
         };
         var sut = BuildSut(items);
 
-        var result = await sut.ListDirectoryAsync(".agentsmith/contexts", CancellationToken.None);
+        var result = await sut.ListDirectoryAsync(".codeably/contexts", CancellationToken.None);
 
         result.Should().BeEquivalentTo(new[] { "api", "docs" });
     }
@@ -76,14 +76,14 @@ public sealed class AzureReposSourceProviderListDirectoryTests
     {
         var items = new List<GitItem>
         {
-            new() { Path = "/.agentsmith/series",                                 IsFolder = true  },
-            new() { Path = "/.agentsmith/series/2026-11-18-0a1b.yaml",           IsFolder = false },
-            new() { Path = "/.agentsmith/series/archive",                         IsFolder = true  },
-            new() { Path = "/.agentsmith/series/archive/2026-10-01-ffff.yaml",   IsFolder = false },
+            new() { Path = "/.codeably/series",                                 IsFolder = true  },
+            new() { Path = "/.codeably/series/2026-11-18-0a1b.yaml",           IsFolder = false },
+            new() { Path = "/.codeably/series/archive",                         IsFolder = true  },
+            new() { Path = "/.codeably/series/archive/2026-10-01-ffff.yaml",   IsFolder = false },
         };
         var sut = BuildSut(items);
 
-        var result = await sut.ListDirectoryAsync(".agentsmith/series", CancellationToken.None);
+        var result = await sut.ListDirectoryAsync(".codeably/series", CancellationToken.None);
 
         result.Should().BeEquivalentTo(new[] { "2026-11-18-0a1b.yaml", "archive" });
     }
@@ -93,7 +93,7 @@ public sealed class AzureReposSourceProviderListDirectoryTests
     {
         var sut = BuildSut(new List<GitItem>());
 
-        var result = await sut.ListDirectoryAsync(".agentsmith/contexts", CancellationToken.None);
+        var result = await sut.ListDirectoryAsync(".codeably/contexts", CancellationToken.None);
 
         result.Should().BeEmpty();
     }

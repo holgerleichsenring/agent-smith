@@ -9,7 +9,7 @@ namespace AgentSmith.Tests.Architecture;
 /// COPIES.
 /// <para>
 /// The two lists are written in different files by different hands. c9c7 added
-/// <c>.agentsmith/context.schema.json</c> to the project's embedded resources; the
+/// <c>.codeably/context.schema.json</c> to the project's embedded resources; the
 /// Dockerfiles still copied one named schema at that root, so the compiler asked for a
 /// file that was not in the build context and every image failed at publish with CS1566
 /// — while the checkout built green, the suite passed and the spec gate said yes,
@@ -17,21 +17,21 @@ namespace AgentSmith.Tests.Architecture;
 /// </para>
 /// <para>
 /// The rule judges the PAIR rather than the shape of either side: a Dockerfile that
-/// publishes a project must copy every <c>.agentsmith</c> path that project embeds. A
+/// publishes a project must copy every <c>.codeably</c> path that project embeds. A
 /// broader COPY satisfies it, and so does a narrower one that happens to name the file —
 /// what it refuses is an embed no COPY reaches, which is the only thing that breaks.
 /// </para>
 /// </summary>
 public sealed class ImageBuildCopiesEmbedsTests
 {
-    // <EmbeddedResource Include="..\..\..\.agentsmith\context.schema.json" Link="…" />
+    // <EmbeddedResource Include="..\..\..\.codeably\context.schema.json" Link="…" />
     private static readonly Regex Embed = new(
-        @"<EmbeddedResource\s+Include\s*=\s*""(?<path>[^""]*[\\/]\.agentsmith[\\/][^""]+)""",
+        @"<EmbeddedResource\s+Include\s*=\s*""(?<path>[^""]*[\\/]\.codeably[\\/][^""]+)""",
         RegexOptions.Compiled);
 
     // COPY <source> <destination> — the source is what has to reach the build context.
     private static readonly Regex Copy = new(
-        @"^\s*COPY\s+(?<source>\.agentsmith[^\s]*)\s", RegexOptions.Compiled | RegexOptions.Multiline);
+        @"^\s*COPY\s+(?<source>\.codeably[^\s]*)\s", RegexOptions.Compiled | RegexOptions.Multiline);
 
     public static TheoryData<string, string> EmbedAndDockerfile()
     {
@@ -85,7 +85,7 @@ public sealed class ImageBuildCopiesEmbedsTests
     private static IReadOnlyList<string> MethodologyEmbedsIn(string csproj) =>
         Embed.Matches(File.ReadAllText(csproj))
             .Select(m => m.Groups["path"].Value.Replace('\\', '/'))
-            .Select(p => p[p.IndexOf(".agentsmith/", StringComparison.Ordinal)..])
+            .Select(p => p[p.IndexOf(".codeably/", StringComparison.Ordinal)..])
             .Distinct(StringComparer.Ordinal)
             .OrderBy(p => p, StringComparer.Ordinal)
             .ToList();

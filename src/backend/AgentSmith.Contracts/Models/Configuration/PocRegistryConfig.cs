@@ -4,7 +4,7 @@ namespace AgentSmith.Contracts.Models.Configuration;
 
 /// <summary>
 /// 2026-11-23-933de: the container registry of a PoC target, from <c>pocs.targets[].registry</c>. Images are
-/// &lt;login_server&gt;/&lt;repository&gt;/&lt;poc&gt;; agent smith reads them with ONE pull-only token
+/// &lt;login_server&gt;/&lt;repository&gt;/&lt;poc&gt;; codeably reads them with ONE pull-only token
 /// (<see cref="PullUser"/> + the catalog secret <see cref="PullAuth"/>) and holds no push or delete credential.
 /// <see cref="PullMode"/> says whether 2026-11-23-933dg delivers that token into each PoC namespace as an
 /// imagePullSecret or the cluster can already pull. Not the top-level <c>registries:</c> list — those are package feeds.
@@ -36,7 +36,7 @@ public sealed partial class PocRegistryConfig
     public IEnumerable<string> Problems()
     {
         if (!string.Equals(Type, Acr, StringComparison.Ordinal))
-            yield return $"{Key}.type is '{Type}'; it must be '{Acr}', the one container registry agent smith reads so far";
+            yield return $"{Key}.type is '{Type}'; it must be '{Acr}', the one container registry codeably reads so far";
         else if (!AcrLoginServer().IsMatch(LoginServer))
             yield return $"{Key}.login_server is '{LoginServer}'; an ACR login server is '<name>.azurecr.io' (5 to 50 lower-case "
                 + "letters and digits, optionally '-<hash>', or the .azurecr.us and .azurecr.cn clouds), because the pull "
@@ -47,7 +47,7 @@ public sealed partial class PocRegistryConfig
         if (string.IsNullOrWhiteSpace(PullUser))
             yield return $"{Key}.pull_user is empty; name the user of the pull-only token, because the registry signs in with it";
         if (string.IsNullOrWhiteSpace(PullAuth))
-            yield return $"{Key}.pull_auth is empty; name the catalog secret of the pull-only token, because agent smith "
+            yield return $"{Key}.pull_auth is empty; name the catalog secret of the pull-only token, because codeably "
                 + "resolves and verifies every PoC image with it, also with pull_mode cluster_pulls";
         if (PullMode is not (PullSecretMode or ClusterPullsMode))
             yield return $"{Key}.pull_mode is '{PullMode}'; it must be '{PullSecretMode}' or '{ClusterPullsMode}', because "

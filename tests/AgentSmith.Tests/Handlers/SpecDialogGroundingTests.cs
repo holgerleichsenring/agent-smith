@@ -104,9 +104,9 @@ public sealed class SpecDialogGroundingTests
         var result = await Run(pipeline, repo);
 
         result.IsSuccess.Should().BeTrue();
-        result.Message.Should().Contain("no file: repo-a/.agentsmith/principles.md");
-        repo.Reads.Should().Contain(".agentsmith/principles.md")
-            .And.Contain(".agentsmith/contexts/default/principles.md",
+        result.Message.Should().Contain("no file: repo-a/.codeably/principles.md");
+        repo.Reads.Should().Contain(".codeably/principles.md")
+            .And.Contain(".codeably/contexts/default/principles.md",
                 "the flat file is probed first and the fan-out follows — absence is a read that answered");
     }
 
@@ -122,7 +122,7 @@ public sealed class SpecDialogGroundingTests
         var result = await Run(pipeline, located);
 
         result.Message.Should().Contain("no location: repo-b");
-        result.Message.Should().Contain("no file: repo-a/.agentsmith/principles.md");
+        result.Message.Should().Contain("no file: repo-a/.codeably/principles.md");
         result.Message.Should().NotContain("no location: repo-a");
     }
 
@@ -137,7 +137,7 @@ public sealed class SpecDialogGroundingTests
         var result = await Run(pipeline, ("repo-a", repo));
 
         result.IsSuccess.Should().BeTrue("a provider outage leaves a conversation that can still answer");
-        result.Message.Should().Contain("could not be read: repo-a/.agentsmith/contexts")
+        result.Message.Should().Contain("could not be read: repo-a/.codeably/contexts")
             .And.Contain("the remote refused the connection");
         pipeline.TryGet<string>(ContextKeys.CodingPrinciples, out _).Should().BeFalse(
             "nothing was read, so nothing is published as if it had been");
@@ -148,14 +148,14 @@ public sealed class SpecDialogGroundingTests
     {
         var absent = Scripted("repo-a", contextYaml: true, principles: null);
         var refused = Scripted("repo-b", contextYaml: true, principles: null,
-            refused: [".agentsmith/principles.md"]);
+            refused: [".codeably/principles.md"]);
         var pipeline = Pipeline(("repo-a", true), ("repo-b", true));
 
         var result = await Run(pipeline, absent, refused);
 
-        result.Message.Should().Contain("no file: repo-a/.agentsmith/principles.md");
-        result.Message.Should().Contain("could not be read: repo-b/.agentsmith/principles.md");
-        result.Message.Should().NotContain("no file: repo-b/.agentsmith/principles.md",
+        result.Message.Should().Contain("no file: repo-a/.codeably/principles.md");
+        result.Message.Should().Contain("could not be read: repo-b/.codeably/principles.md");
+        result.Message.Should().NotContain("no file: repo-b/.codeably/principles.md",
             "a refused read says nothing about whether the file is there");
     }
 
@@ -204,8 +204,8 @@ public sealed class SpecDialogGroundingTests
         string repo, bool contextYaml, string? principles, string[]? refused = null)
     {
         var files = new Dictionary<string, string>(StringComparer.Ordinal);
-        if (contextYaml) files[".agentsmith/contexts/default/context.yaml"] = ContextYaml;
-        if (principles is not null) files[".agentsmith/contexts/default/principles.md"] = principles;
+        if (contextYaml) files[".codeably/contexts/default/context.yaml"] = ContextYaml;
+        if (principles is not null) files[".codeably/contexts/default/principles.md"] = principles;
         return new ScriptedSourceProvider(
             ["default"], files, new HashSet<string>(refused ?? [], StringComparer.Ordinal));
     }

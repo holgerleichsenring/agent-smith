@@ -9,7 +9,7 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 /// file is written in one stable serialisation, so equal input renders equal bytes.
 /// <para>2026-11-30-c7d6: the template is filled, not checked — any YAML the target's tooling deploys (an Argo
 /// Application over a chart, plain manifests). The typed setters run only on what exists: a Deployment 'app' and an
-/// Ingress 'app' get the fields agent smith owns; neither is required, and nothing checks hardening, placement, a
+/// Ingress 'app' get the fields codeably owns; neither is required, and nothing checks hardening, placement, a
 /// NetworkPolicy or a ResourceQuota.</para>
 /// </summary>
 public sealed class PocAppRender(PocDeploymentFields deployment, PocIngressFields ingress, PocConfigMapRender configMap)
@@ -20,7 +20,7 @@ public sealed class PocAppRender(PocDeploymentFields deployment, PocIngressField
         ArgumentNullException.ThrowIfNull(input);
         var reserved = input.Seal.NeededFiles.Concat(input.Seal.Files.Select(f => f.FileName)).Append(PocManifestNames.ConfigMapFile).ToHashSet();
         if (template.Files.FirstOrDefault(f => reserved.Contains(f.Name)) is { } taken)
-            return (null, $"the app template's {taken.Name} has the name of a file agent smith writes into the deploy folder; rename it");
+            return (null, $"the app template's {taken.Name} has the name of a file codeably writes into the deploy folder; rename it");
         var (files, unreadable) = Parse(template, input);
         if (files is null) return (null, unreadable);
         var (setDeployment, refused) = Owned(files, input);

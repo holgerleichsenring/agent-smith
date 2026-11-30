@@ -110,7 +110,7 @@ public static partial class CommandStepClasses
         [CommandNames.PipelineNameInitializer] = Internal,
         [CommandNames.PublishProjectLanguage] = Internal,
         [CommandNames.BootstrapDispatch] = Internal,
-        [CommandNames.BootstrapRetire] = Internal,
+        [CommandNames.BootstrapRetire] = Internal, [CommandNames.MoveMetaDirectory] = Internal, // + 2026-11-30-de1eb
         [CommandNames.CollectMasterFindings] = Internal,
         [CommandNames.MergeMasterFindings] = Internal,
         ["CompressApiScanFindingsCommand"] = Internal, // retired 2026-11-28-34d9c; old records still read

@@ -39,7 +39,7 @@ import type { T, TextKey } from "@/lib/i18n/translate";
 // identity, repos, pipeline, templates or routing.
 // 2026-11-17-b34eb: the seventh, "merge" — when a ticket starts behind another and what happens to a green run's
 // pull requests. Both are about delivery, which none of the six sections is.
-// 2026-11-25-9992h: the eighth, "machine" — the identity agent-smith acts under on each hoster.
+// 2026-11-25-9992h: the eighth, "machine" — the identity codeably acts under on each hoster.
 // 2026-11-30-9f35c: the ninth, "secrets" — the project's own secret values, written at once, never with Save.
 const TABS = ["identity", "repos", "pipeline", "templates", "routing", "sandbox", "merge", "machine", "secrets"] as const;
 export type ProjectTab = (typeof TABS)[number];

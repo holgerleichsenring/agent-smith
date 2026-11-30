@@ -18,11 +18,11 @@ internal static class SpecWordScope
     private static readonly string[] Included =
     [
         "src/", "tests/", "docs/", "website/src/", "config/", "deploy/", "tools/", "hooks/",
-        ".github/", ".claude/", ".agentsmith/contexts/", ".agentsmith/memory/",
-        ".agentsmith/schemas/", ".agentsmith/security/", ".agentsmith/PARKED.md",
-        ".agentsmith/code-map.yaml", ".agentsmith/skill.yaml", ".agentsmith/template.context.yaml",
-        ".agentsmith/context.schema.json", ".agentsmith/decision.schema.json",
-        ".agentsmith/spec.schema.json", "CLAUDE.md", "README.md", "WORKER-MODE.md", "DESIGN.md",
+        ".github/", ".claude/", ".codeably/contexts/", ".codeably/memory/",
+        ".codeably/schemas/", ".codeably/security/", ".codeably/PARKED.md",
+        ".codeably/code-map.yaml", ".codeably/skill.yaml", ".codeably/template.context.yaml",
+        ".codeably/context.schema.json", ".codeably/decision.schema.json",
+        ".codeably/spec.schema.json", "CLAUDE.md", "README.md", "WORKER-MODE.md", "DESIGN.md",
     ];
 
     /// <summary>The guard's own sources and data name every token they judge.</summary>
@@ -48,7 +48,7 @@ internal static class SpecWordScope
         && !Excluded.Any(prefix => path.StartsWith(prefix, StringComparison.Ordinal))
         && !path.Contains("/Migrations/", StringComparison.Ordinal)
         && !Path.GetFileName(path).StartsWith("CHANGELOG", StringComparison.Ordinal)
-        && !(path.StartsWith(".agentsmith/contexts/", StringComparison.Ordinal)
+        && !(path.StartsWith(".codeably/contexts/", StringComparison.Ordinal)
              && (path.EndsWith("/context.yaml", StringComparison.Ordinal)
                  || path.EndsWith("/done.md", StringComparison.Ordinal)));
 

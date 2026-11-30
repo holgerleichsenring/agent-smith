@@ -37,7 +37,7 @@ public sealed class RefreshBranchBaseHandler(
         if (context.Repos.Count != 1 || context.Branch is not { } branch || context.BaseBranch is not { } baseBranch)
             return CommandResult.Fail("A refresh-base run needs exactly one repository, the work branch and the base branch.");
         if (!WorkBranches.Owns(branch))
-            return CommandResult.Fail($"'{branch}' is not an agent-smith work branch; a refresh writes only those.");
+            return CommandResult.Fail($"'{branch}' is not a codeably work branch; a refresh writes only those.");
         var repo = context.Repos[0];
         if (sandboxTargets.SandboxesForRepo(context.Pipeline, repo) is not [var (_, sandbox), ..])
             return CommandResult.Fail($"{repo.Name}: no sandbox to merge in.");

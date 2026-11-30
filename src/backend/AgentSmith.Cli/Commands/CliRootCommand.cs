@@ -44,7 +44,7 @@ internal static class CliRootCommand
         var runCommand = RunCommand.Create(configOption, verboseOption);
         runCommand.IsHidden = true;
 
-        return new RootCommand("Agent Smith — self-hosted AI orchestration")
+        return new RootCommand("codeably — self-hosted AI orchestration")
         {
             DoctorCommand.Create(configOption, verboseOption),
             DemoCommand.Create(configOption, verboseOption),

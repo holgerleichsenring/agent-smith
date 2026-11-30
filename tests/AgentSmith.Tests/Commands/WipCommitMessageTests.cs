@@ -22,7 +22,7 @@ public sealed class WipCommitMessageTests
 
         message.Should().StartWith(WipCommit.Subject("run-1"));
         message.Should().Be(
-            "[wip] agent-smith run run-1\n\nRun-Id: run-1\nPipeline: code\nFailed-Step: [4/9] AgenticExecute\n");
+            "[wip] codeably run run-1\n\nRun-Id: run-1\nPipeline: code\nFailed-Step: [4/9] AgenticExecute\n");
     }
 
     [Fact]

@@ -32,7 +32,7 @@ Cancelling or deleting a queued or parked run takes it out of the queue and disa
 
 What a sandbox asks for is not one global number:
 
-- **The code-changing pipeline** (`code`) uses the repo's declared `stack.resources` from its `.agentsmith/contexts/<name>/context.yaml` — the LLM proposes them during init, you can edit them, and the framework clamps them to a hard ceiling either way.
+- **The code-changing pipeline** (`code`) uses the repo's declared `stack.resources` from its `.codeably/contexts/<name>/context.yaml` — the LLM proposes them during init, you can edit them, and the framework clamps them to a hard ceiling either way.
 - **Non-build pipelines** (init-project, scans, legal analysis, mad-discussion) get a light fixed profile. A security scan reads code; it doesn't need a build box.
 
 And before sizing even matters, `ScopeRepos` does not narrow the run: every repository in scope (an approved spec's, otherwise the project's) is provisioned, so size the cluster for all of them. The master scopes itself and opens a repository's sandbox with `ensure_repo_sandbox` as needed.

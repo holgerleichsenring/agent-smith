@@ -313,7 +313,7 @@ public sealed class SetupRegistryAuthHandlerTests
     private const string WidgetHost = "registry.widget.example";
     private const string WidgetToken = "WIDGET-SECRET-9f3";
     private const string WidgetAuthPath = "/root/.config/widget/auth.toml";
-    private const string ContextYamlPath = "/work/.agentsmith/contexts/default/context.yaml";
+    private const string ContextYamlPath = "/work/.codeably/contexts/default/context.yaml";
     private static readonly string WidgetTemplate =
         $"token = \"{RegistryTokenPlaceholder.For(WidgetHost)}\"";
     private static readonly IReadOnlyList<RegistryConfig> WidgetRegistries =

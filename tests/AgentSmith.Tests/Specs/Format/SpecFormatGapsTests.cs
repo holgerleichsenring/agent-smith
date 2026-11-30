@@ -40,7 +40,7 @@ public sealed class SpecFormatGapsTests
         var api = FormatFixture.Context("api", ".", null);
 
         var lines = FormatFixture.Gaps().Lines(
-            "repo", [api], [], [api], ["README.md", "docs/notes.txt", ".agentsmith/runs/r1/plan.cs"]);
+            "repo", [api], [], [api], ["README.md", "docs/notes.txt", ".codeably/runs/r1/plan.cs"]);
 
         lines.Should().BeEmpty("only a file the structure engine measures is measured as written, and run records are not code");
     }

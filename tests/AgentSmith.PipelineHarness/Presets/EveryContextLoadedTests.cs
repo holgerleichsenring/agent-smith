@@ -111,10 +111,10 @@ public sealed class EveryContextLoadedTests
     {
         private readonly Dictionary<string, string> Files = new(StringComparer.Ordinal)
         {
-            [".agentsmith/contexts/backend/principles.md"] = BackendPrinciples,
-            [".agentsmith/contexts/frontend/principles.md"] = FrontendPrinciples,
-            [".agentsmith/contexts/backend/context.yaml"] = ContextYaml("backend"),
-            [".agentsmith/contexts/frontend/context.yaml"] = ContextYaml("frontend"),
+            [".codeably/contexts/backend/principles.md"] = BackendPrinciples,
+            [".codeably/contexts/frontend/principles.md"] = FrontendPrinciples,
+            [".codeably/contexts/backend/context.yaml"] = ContextYaml("backend"),
+            [".codeably/contexts/frontend/context.yaml"] = ContextYaml("frontend"),
         };
 
         private readonly StubSandbox _inner = new();
@@ -129,7 +129,7 @@ public sealed class EveryContextLoadedTests
             var path = step.Path.StartsWith(root, StringComparison.Ordinal) ? step.Path[root.Length..] : step.Path;
             if (Files.TryGetValue(path, out var content))
                 return Task.FromResult(Result(step, 0, content));
-            if (path == ".agentsmith/principles.md")
+            if (path == ".codeably/principles.md")
                 return Task.FromResult(Result(step, 1, null));
             return _inner.RunStepAsync(step, progress, cancellationToken);
         }

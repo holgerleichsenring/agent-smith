@@ -21,12 +21,12 @@ public sealed class LocalSourceProviderTryReadFileTests : IDisposable
     [Fact]
     public async Task TryReadFileAsync_FileExists_ReturnsContent()
     {
-        var nested = Path.Combine(_tempDir, ".agentsmith");
+        var nested = Path.Combine(_tempDir, ".codeably");
         Directory.CreateDirectory(nested);
         await File.WriteAllTextAsync(Path.Combine(nested, "context.yaml"), "stack:\n  lang: C#\n");
         var sut = new LocalSourceProvider(_tempDir);
 
-        var result = await sut.TryReadFileAsync(".agentsmith/context.yaml", CancellationToken.None);
+        var result = await sut.TryReadFileAsync(".codeably/context.yaml", CancellationToken.None);
 
         result.Should().Be("stack:\n  lang: C#\n");
     }
@@ -36,7 +36,7 @@ public sealed class LocalSourceProviderTryReadFileTests : IDisposable
     {
         var sut = new LocalSourceProvider(_tempDir);
 
-        var result = await sut.TryReadFileAsync(".agentsmith/context.yaml", CancellationToken.None);
+        var result = await sut.TryReadFileAsync(".codeably/context.yaml", CancellationToken.None);
 
         result.Should().BeNull();
     }
@@ -51,7 +51,7 @@ public sealed class LocalSourceProviderTryReadFileTests : IDisposable
         // the shape.
         var sut = new LocalSourceProvider(Path.Combine(_tempDir, "does-not-exist"));
 
-        var result = await sut.TryReadFileAsync(".agentsmith/context.yaml", CancellationToken.None);
+        var result = await sut.TryReadFileAsync(".codeably/context.yaml", CancellationToken.None);
 
         result.Should().BeNull();
     }

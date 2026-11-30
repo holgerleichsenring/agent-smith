@@ -107,7 +107,7 @@ The server listens on port 8081; the webhook endpoint is `POST /webhook` (see [T
 `Caddyfile`:
 
 ```
-agent-smith.your-domain.example {
+codeably.your-domain.example {
   reverse_proxy server:8081
 }
 ```
@@ -126,7 +126,7 @@ agent-smith.your-domain.example {
       - caddy-config:/config
 ```
 
-Caddy gets you automatic Let's Encrypt TLS. Point your DNS at the host, point the tracker webhooks at `https://agent-smith.your-domain.example/webhook`, done.
+Caddy gets you automatic Let's Encrypt TLS. Point your DNS at the host, point the tracker webhooks at `https://codeably.your-domain.example/webhook`, done.
 
 ## Storage
 

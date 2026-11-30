@@ -74,7 +74,7 @@ public sealed class FormatBeforeCommitHarnessTests
         bodies.Values.Should().Contain(body =>
             body.Contains("`dotnet csharpier {files}` exited 1", StringComparison.Ordinal)
             && body.Contains("Unrecognized command or argument './src/Handler.cs'", StringComparison.Ordinal)
-            && body.Contains("correct `format` in `.agentsmith/contexts/", StringComparison.Ordinal));
+            && body.Contains("correct `format` in `.codeably/contexts/", StringComparison.Ordinal));
     }
 
     private static bool IsCheckpointStart(Step step) =>

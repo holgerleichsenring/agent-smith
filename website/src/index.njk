@@ -40,7 +40,7 @@ description: "codeably turns a ticket into a spec, builds it in sandboxes on you
         <div data-step="4" class="warn"><time>06:08:50</time><span>Review: StockLedger.cs:35 repeats a check (DRY)</span></div>
         <div data-step="4"><time>06:10:06</time><span>Fix pass: no edit, the ticket asks for two Transfer movements</span></div>
         <div data-step="5" class="good"><time>06:11:18</time><span>Criteria on the branch: 5 of 5 met</span></div>
-        <div data-step="6" class="good"><time>06:11:21</time><span>Delivered to branch agent-smith/SCRUM-13</span></div>
+        <div data-step="6" class="good"><time>06:11:21</time><span>Delivered to branch codeably/SCRUM-13</span></div>
         <div data-step="6" class="warn"><time>06:11:22</time><span>5 min 55 s, one finding left open for you</span></div>
       </div>
     </section>
@@ -169,7 +169,7 @@ description: "codeably turns a ticket into a spec, builds it in sandboxes on you
       <div class="ch-head">
         <div class="num" aria-hidden="true">04</div>
         <h2>Review it <em>like a colleague's</em> pull request</h2>
-        <p>Write your comments in Azure Repos as you would for anyone. When you're done, vote Wait for author or comment <code class="c">/agent-smith</code>. The rework reads every open thread, changes the code, runs the checks again and pushes to the same branch.</p>
+        <p>Write your comments in Azure Repos as you would for anyone. When you're done, vote Wait for author or comment <code class="c">/codeably</code>. The rework reads every open thread, changes the code, runs the checks again and pushes to the same branch.</p>
       </div>
 
       <div class="ch-body">
@@ -198,7 +198,7 @@ description: "codeably turns a ticket into a spec, builds it in sandboxes on you
         </div>
 
         <div class="notes">
-          <div><h3>Batch your comments</h3><p>Comments alone start nothing. They are collected, and one vote or one <span class="cmd">/agent-smith</span> works through all of them together.</p></div>
+          <div><h3>Batch your comments</h3><p>Comments alone start nothing. They are collected, and one vote or one <span class="cmd">/codeably</span> works through all of them together.</p></div>
           <div><h3>Only people who can push</h3><p>A command counts only from someone with Contribute permission on the repository. Anyone else costs no tokens and starts nothing.</p></div>
           <div><h3>Reviews on request</h3><p>Opening or pushing a pull request starts nothing. On anyone else's pull request, <span class="cmd">/as review</span> asks for a review. On codeably's own, <span class="cmd">/as</span> starts a rework.</p></div>
         </div>
@@ -256,7 +256,7 @@ description: "codeably turns a ticket into a spec, builds it in sandboxes on you
         </div>
         <div>
           <h3>The why gets written down.</h3>
-          <p>Great developers write great code. They even write documentation. But we have never seen <a href="https://codingsoul.org/2026/04/11/the-why-never-gets-written-down/">the why being documented</a>. codeably writes the specification it worked from next to the code and keeps a decision log in <code class="c">.agentsmith/decisions/</code>, each entry naming what it chose and why, so the reasoning stays available over the complete lifecycle of the program.</p>
+          <p>Great developers write great code. They even write documentation. But we have never seen <a href="https://codingsoul.org/2026/04/11/the-why-never-gets-written-down/">the why being documented</a>. codeably writes the specification it worked from next to the code and keeps a decision log in <code class="c">.codeably/decisions/</code>, each entry naming what it chose and why, so the reasoning stays available over the complete lifecycle of the program.</p>
         </div>
         <div>
           <h3>You approve the spec, not a wall of diff.</h3>
@@ -289,7 +289,7 @@ description: "codeably turns a ticket into a spec, builds it in sandboxes on you
       <div class="ch-head">
         <div class="num" aria-hidden="true">✶</div>
         <h2>Built by the method <em>it teaches</em></h2>
-        <p>codeably bootstraps an <code class="c">.agentsmith/</code> directory into your repo: context, specs, a decision log, a memory of what it learned. That is the product, and it is also how this repository got written, by Holger Leichsenring and one language model. About 750 hours of human time went in, roughly 37 minutes per completed spec.</p>
+        <p>codeably bootstraps a <code class="c">.codeably/</code> directory into your repo: context, specs, a decision log, a memory of what it learned. That is the product, and it is also how this repository got written, by Holger Leichsenring and one language model. About 750 hours of human time went in, roughly 37 minutes per completed spec.</p>
       </div>
       <div class="figures">
         <div><b>1,229</b>completed specs</div>
@@ -322,7 +322,7 @@ description: "codeably turns a ticket into a spec, builds it in sandboxes on you
       </div>
       <div class="prose-grid">
         <div>
-          <p><code class="c">code</code> is the headline because it's the one most people show up for. It covers bug fixes, features, refactors and migrations alike. Seven more presets ship in the box: <code class="c">security-scan</code> and <code class="c">api-security-scan</code> (a security master reviewing a codebase or a live API), <code class="c">pr-review</code> (a review of a pull request, posted back as PR comments), <code class="c">legal-analysis</code> (contract review), <code class="c">mad-discussion</code> (multi-agent design discussion when you want to argue something out), <code class="c">init-project</code> (bootstraps the <code class="c">.agentsmith/</code> directory per component in each repo), and <code class="c">spec-dialog</code> (a design conversation that ends in a ticket or a spec draft). Same orchestrator, different masters, different output shapes.</p>
+          <p><code class="c">code</code> is the headline because it's the one most people show up for. It covers bug fixes, features, refactors and migrations alike. Seven more presets ship in the box: <code class="c">security-scan</code> and <code class="c">api-security-scan</code> (a security master reviewing a codebase or a live API), <code class="c">pr-review</code> (a review of a pull request, posted back as PR comments), <code class="c">legal-analysis</code> (contract review), <code class="c">mad-discussion</code> (multi-agent design discussion when you want to argue something out), <code class="c">init-project</code> (bootstraps the <code class="c">.codeably/</code> directory per component in each repo), and <code class="c">spec-dialog</code> (a design conversation that ends in a ticket or a spec draft). Same orchestrator, different masters, different output shapes.</p>
           <p>The masters and skills behind them live in a versioned catalog that ships inside the binary. You can pin another release, or layer your own skills on top without forking it. <a href="{{ site.docsUrl }}/reference/pipelines/">Pipeline reference is in the docs.</a></p>
         </div>
         <div>

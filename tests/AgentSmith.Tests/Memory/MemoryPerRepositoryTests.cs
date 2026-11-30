@@ -12,7 +12,7 @@ namespace AgentSmith.Tests.Memory;
 public sealed class MemoryPerRepositoryTests
 {
     private const string Root = "/work";
-    private const string EntryPath = "/work/.agentsmith/memory/build-order.md";
+    private const string EntryPath = "/work/.codeably/memory/build-order.md";
     private const string Changed = " M src/Program.cs\n";
 
     private readonly RunRepositoriesTestRun _run = new();
@@ -75,7 +75,7 @@ public sealed class MemoryPerRepositoryTests
     public async Task MemoryWriteToolHost_RepoWithoutPrThisRun_AnswersInstead()
     {
         var server = _run.Add("server", "server", Changed);
-        var client = _run.Add("client", "client", porcelain: "?? .agentsmith/memory/old.md\n");
+        var client = _run.Add("client", "client", porcelain: "?? .codeably/memory/old.md\n");
 
         var reply = await Remember().Remember("project", "build-order", "Contracts first", "Body.", "client");
 

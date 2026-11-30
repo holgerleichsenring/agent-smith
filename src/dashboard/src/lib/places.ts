@@ -34,7 +34,7 @@ const FIXED_PLACES: Record<string, string> = {
   // 2026-10-13-9a59p: the ticket list; its six bucket views are ?bucket= queries of one place.
   "/tickets": "Tickets",
   "/pull-requests": "Pull requests",
-  // 2026-11-23-8df6a: merged pull requests and agent smith's deploys, below Pull requests.
+  // 2026-11-23-8df6a: merged pull requests and codeably's deploys, below Pull requests.
   "/deployments": "Deployments",
   // 2026-11-23-933da: the PoCs list, shown when the feature is on and the caller may read it.
   "/pocs": "PoCs",

@@ -11,7 +11,7 @@ namespace AgentSmith.Server.Services.SpecDialog.Continuation;
 /// 2026-10-28-7a69c: an approved comment in a ticket's conversation, posted on that ticket. Nothing
 /// is recorded under the ticket and nothing starts.
 /// <para>
-/// The comment heads itself as ours ("Agent Smith —"), so a comment webhook never takes it for a
+/// The comment heads itself as ours ("codeably —"), so a comment webhook never takes it for a
 /// person's and a parked run never reads it as an answer. The conversation it came from stays on
 /// the ticket for whoever works it next.
 /// </para>
@@ -19,7 +19,7 @@ namespace AgentSmith.Server.Services.SpecDialog.Continuation;
 public sealed class TicketCommentPost(IActRun acts)
 {
     /// <summary>The head line that marks the comment as the framework's.</summary>
-    public const string Heading = "Agent Smith — from the conversation on this ticket";
+    public const string Heading = "codeably — from the conversation on this ticket";
 
     /// <summary>2026-11-17-e061c: posted by a 'comment' run with a run id, which also tells the ticket's pages.</summary>
     public async Task<TicketContinuationOutcome> PostAsync(
@@ -38,7 +38,7 @@ public sealed class TicketCommentPost(IActRun acts)
     }
 
     /// <summary>The comment in the HTML subset every tracker's comment post takes: lines escaped and joined by breaks.
-    /// 2026-11-22-a720b: under the caller's own head line, which must start with "Agent Smith —".</summary>
+    /// 2026-11-22-a720b: under the caller's own head line, which must start with "codeably —".</summary>
     internal static string Render(string comment, string heading = Heading) => $"{heading}<br/><br/>"
         + string.Join("<br/>", comment.Replace("\r\n", "\n").Split('\n').Select(WebUtility.HtmlEncode));
 }

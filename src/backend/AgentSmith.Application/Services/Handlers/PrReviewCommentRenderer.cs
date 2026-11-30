@@ -19,14 +19,14 @@ public sealed class PrReviewCommentRenderer
     public string RenderSummary(PrReviewFindingSelection selection, string runId)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("## agent-smith PR review");
+        sb.AppendLine("## codeably PR review");
         sb.AppendLine();
         sb.AppendLine(selection.TotalFindings == 0
             ? "No findings — nothing to flag in this diff."
             : $"**{selection.TotalFindings} finding(s)**: {RenderTally(selection)}");
         AppendFoldedFindings(sb, selection.SummaryOnly);
         sb.AppendLine();
-        sb.Append($"Full report: run `{runId}` on its run page in the agent-smith dashboard.");
+        sb.Append($"Full report: run `{runId}` on its run page in the codeably dashboard.");
         return sb.ToString();
     }
 

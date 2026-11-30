@@ -88,13 +88,13 @@ public sealed class MemoryStandingTests
     {
         var store = new FakeLedger([Confirmed("z"), Strained("y")]);
         var files = new InMemorySandboxFileReader();
-        var path = ".agentsmith/memory/MEMORY.md"; // 2026-11-25-9992c: relative — the reader roots it at its sandbox
+        var path = ".codeably/memory/MEMORY.md"; // 2026-11-25-9992c: relative — the reader roots it at its sandbox
         files.Files[path] = Index;
-        foreach (var name in new[] { "w", "x", "y", "z" }) files.Files[$".agentsmith/memory/{name}.md"] = "body"; // 462aa
+        foreach (var name in new[] { "w", "x", "y", "z" }) files.Files[$".codeably/memory/{name}.md"] = "body"; // 462aa
 
         var staged = await MemoryStandings.LabelWriter(store).WriteAsync(new PipelineContext(), files, "api", default);
 
-        staged.Should().Be(".agentsmith/memory/MEMORY.md");
+        staged.Should().Be(".codeably/memory/MEMORY.md");
         files.Files[path].Should().Contain("- [z](z.md) (project, holding) — confirmed twice")
             .And.Contain("- [x](x.md) (feedback, unconfirmed) — led one spec wrong").And.StartWith("# Memory index\n\n");
         (await MemoryStandings.LabelWriter(store).WriteAsync(new PipelineContext(), files, "api", default))

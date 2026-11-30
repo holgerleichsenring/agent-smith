@@ -16,7 +16,7 @@ Approving the list (**Create 3 tickets**, say) starts one `file` run that files 
 
 1. Every `ticket:<id>` the list requires is read on the tracker first. One the tracker doesn't have, or can't read, refuses the whole list before anything is created.
 2. Each ticket is created as a work ticket: its work item type comes from the tracker's `work_item_kinds` map under the `work` role, and it carries the same labels as an approved spec. Its body is its text, rendered from its specs: what it must achieve, the done items as acceptance criteria, the tickets that must merge first, and the conversation it came from.
-3. Its approved specs are written to its branch, `agent-smith/<ticket>`, and its requires, the conversation's uploads and images, and your words from the conversation are stored with its approval, so the ticket's run gets the same material.
+3. Its approved specs are written to its branch, `codeably/<ticket>`, and its requires, the conversation's uploads and images, and your words from the conversation are stored with its approval, so the ticket's run gets the same material.
 4. Last, the approval is recorded. That record is the mark that the ticket's filing is complete.
 
 If filing stops halfway (a tracker error, a lost connection), the tickets already created stay and the filing names the ones that weren't. A ticket that was created but whose filing didn't complete is never started; the Filed tab tells you to close it, and an attempt to start it anyway is refused with "This ticket's filing did not finish; close it and approve the list again."
@@ -31,7 +31,7 @@ Each requires is also written to the tracker, so people on the board see the ord
 |---|---|
 | Azure DevOps | A Dependency link, with the required work item as the predecessor. |
 | Jira | A Blocks link: the required issue blocks the dependent one. |
-| GitHub | GitHub's own "blocked by" dependency (github.com, and GitHub Enterprise Server 3.20 and later). Where that API isn't available, one comment on the dependent issue: "Agent Smith — requires #12 (must merge first)". |
+| GitHub | GitHub's own "blocked by" dependency (github.com, and GitHub Enterprise Server 3.20 and later). Where that API isn't available, one comment on the dependent issue: "codeably — requires #12 (must merge first)". |
 | GitLab | A related-issue link (`relates_to`). GitLab's "blocks" link needs a paid tier, and the related link is the one every tier offers. |
 
 A link the tracker refuses doesn't stop the filing; it comes back as a filing note naming the kind of failure. The tracker link is there for people. The order codeably enforces comes from its own stored requires, so editing or deleting the link on the board changes nothing about when a ticket starts.

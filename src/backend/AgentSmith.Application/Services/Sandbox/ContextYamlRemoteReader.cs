@@ -15,11 +15,14 @@ namespace AgentSmith.Application.Services.Sandbox;
 public sealed class ContextYamlRemoteReader(
     IContextYamlParser contextYamlParser, ILogger<ContextYamlRemoteReader> logger)
 {
+    /// <param name="contextsRoot">2026-11-30-de1eb: the contexts directory read; the current one unless an init run
+    /// reads the retired one's.</param>
     public async Task<ContextYamlSummary?> ReadAsync(
-        ISourceProvider provider, BranchName? branch, string repoTag, string contextName, CancellationToken ct)
+        ISourceProvider provider, BranchName? branch, string repoTag, string contextName, CancellationToken ct,
+        string contextsRoot = ProjectMetaPaths.Contexts)
     {
         ArgumentNullException.ThrowIfNull(provider);
-        var path = $"{ContextBranchLocator.ContextsRoot}/{contextName}/context.yaml";
+        var path = $"{contextsRoot}/{contextName}/{ProjectMetaPaths.ContextYamlFile}";
         string? yaml;
         try
         {

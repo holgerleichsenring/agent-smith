@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-30-de1eb
+
+decisions:
+  - category: Architecture
+    chose: "The move is a step of init, right after CheckoutSource; re-running init is the migration"
+    over: "A dashboard action or a separate migration pipeline"
+    reason: "decider: operator (2026-11-30) — an action would linger in the UI forever; two installations, each re-inits its projects once."
+  - category: Architecture
+    chose: "git mv as its own commit in the init PR; move, never copy; both directories refused"
+    over: "Copying, or moving inside the same commit as the init content"
+    reason: >
+      decider: operator (move, never copy; never both), claude (own commit). A separate commit shows as pure renames in
+      the PR, reviewable apart from what init regenerated; precedent BootstrapContextRetirement and the retired
+      principles file (memory feedback_retiring_a_name_vs_migrating_content).
+  - category: Architecture
+    chose: "No compatibility read; the bootstrap probe recognises the retired root only to refuse with the re-init text"
+    over: "Reading .agentsmith/ when .codeably/ is absent"
+    reason: "decider: operator (2026-11-30) — one path. The listing runs before any sandbox, so the refusal costs no model call; RetiredRoot is read only to refuse and, for init, to carry the operator's contexts across."
+  - category: Architecture
+    chose: "The host listing is the entry point: an init run on an unmoved repository lists the retired contexts"
+    over: "Moving inside the sandbox only, after the listing already answered 'no contexts'"
+    reason: >
+      decider: claude, from the adversarial review. Prior art and sandbox grouping are decided on the host before
+      CheckoutSource; without the fallback a re-init would derive from nothing and retire the operator's contexts —
+      the failure memory feedback_retiring_a_name_vs_migrating_content records. It is the same one read the refusal
+      needs, scoped to init.
+  - category: TradeOff
+    chose: "Nothing in flight at the upgrade: the operator releases to customers with no open work, then re-runs init per project"
+    over: "A post-merge fix-up that carries a pre-move branch's files across the rename"
+    reason: >
+      decider: operator (2026-11-30, answer to open question 1). git's directory-rename detection was tested and does
+      not carry new subdirectories and conflicts on planned->done moves, and a pre-move rung refuses every later slice
+      at the preflight; the operator upgrades with no open work, so no fix-up path for in-flight branches is built.
+  - category: Implementation
+    chose: "Filing and amendment ask the same listing before writing"
+    over: "Relying on the run preflight"
+    reason: "decider: claude, from the adversarial review — they write on the host without a preflight and would create .codeably/ beside .agentsmith/."
+  - category: Implementation
+    chose: "The skills minimum version becomes the rename release"
+    over: "Leaving the minimum at v5.13.0"
+    reason: "decider: claude — an override older than the rename release would tell masters to read .agentsmith/, which this product no longer has; refusing it at startup names the cause."
+  - category: Implementation
+    chose: "The skills download URL and the default skills repository name codeably-ai/codeably-skills, moved with the pin"
+    over: "Relying on GitHub's redirect from holgerleichsenring/agent-smith-skills"
+    reason: "decider: operator (2026-11-30) — the repositories were transferred to codeably-ai and renamed; the redirect is a courtesy, not a contract, and the pin is the one place the URL is composed."
+  - category: Implementation
+    chose: "The filing guard sits in FiledSpecBranch, after placement, over the repositories the set is written to"
+    over: "One guard in FiledSpecBranchWrite and another in TicketAmendmentWrite, over every repository of the project"
+    reason: "decider: claude (deviation) — both writes go through FiledSpecBranch, so one guard covers both and reads only the repositories it would write; its test is FiledSpecBranchTests.RetiredRoot_RefusesBeforeWriting instead of a FiledSpecBranchWriteTests class."
+  - category: Implementation
+    chose: "The listing reports a three-valued MetaRootPresence (Current, RetiredOnly, Both), read on the branch it answered from"
+    over: "A single retired flag"
+    reason: "decider: claude — the refusal needs both texts, and Both is told apart only by what the current directory holds on the same branch; it is still one extra directory read per repository."
+  - category: Implementation
+    chose: "The move is git mv per top-level entry of .agentsmith/ into .codeably/, created first"
+    over: "One 'git mv .agentsmith .codeably'"
+    reason: "decider: claude (deviation) — a checkout may already have written an untracked .codeably/reference set; git mv onto an existing directory would nest the old directory inside it. Entry by entry still reads as pure renames in the pull request."
+  - category: Implementation
+    chose: "Ahead of base is 'git log --format=%s <base>..HEAD' with the PR target rung or origin/HEAD as base; the body line is said when the move commit's subject is among them"
+    over: "A flag in the pipeline context set by the move handler"
+    reason: "decider: claude — read from git, so a resumed run sees a move an earlier attempt committed; a branch level with its base keeps the old record-only and empty-commit skips exactly."
+  - category: Implementation
+    chose: "A whole-repository refusal reads exactly as the text when one repository is refused, and as \"repo '<name>': <text>\" beside others and in a filing"
+    over: "Always the bare text"
+    reason: "decider: claude — 'This repository' names nothing when several are listed; the both-message already names its repository."
+  - category: Implementation
+    chose: "ShippedContextFiles accepts a context under either root"
+    over: "Leaving the architecture test to de1ec"
+    reason: "decider: claude — this spec moves the demo sample to .codeably/ while this repository keeps .agentsmith/ until 2026-11-30-de1ec, which narrows it back to ProjectMetaPaths.Root."
+  - category: Implementation
+    chose: "The retired directory is detected by listing .agentsmith/ itself; its contexts are listed only for an init run's fallback"
+    over: "Detecting it by .agentsmith/contexts alone, as the spec's listing step words it"
+    reason: "decider: claude, from the review — a repository with .agentsmith/ but no contexts/ (the pre-contexts layout, or only specs) would read as current: runs refused per file, a filing writing .codeably/ beside .agentsmith/, and a later init refused as both. Still one extra read per repository and probe."
+  - category: Implementation
+    chose: "When git cannot resolve the base (no origin/HEAD, a rung gone), the init commit compares HEAD's own subject with the move"
+    over: "Treating an unreadable base as level with it"
+    reason: "decider: claude, from the review — otherwise a re-init that regenerated nothing would leave the move commit unpushed and every later run refused without saying why."

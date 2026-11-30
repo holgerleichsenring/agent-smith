@@ -24,7 +24,7 @@ public sealed class AzureReposSourceProviderTryReadFileTests
     private const string Repo = "repo";
     private const string Pat = "azdo-pat";
     private const string DefaultBranch = "main";
-    private const string Path = ".agentsmith/context.yaml";
+    private const string Path = ".codeably/context.yaml";
 
     [Fact]
     public async Task TryReadFileAsync_FileExists_ReturnsContent()
@@ -49,7 +49,7 @@ public sealed class AzureReposSourceProviderTryReadFileTests
         // or "does not exist". The provider matches on that message.
         var gitClientMock = NewGitClientMock();
         SetupGetItemContentAsync(gitClientMock)
-            .ThrowsAsync(new VssServiceException("TF401174: The item .agentsmith/context.yaml could not be found in the repository at version refs/heads/main."));
+            .ThrowsAsync(new VssServiceException("TF401174: The item .codeably/context.yaml could not be found in the repository at version refs/heads/main."));
 
         var sut = CreateSut(gitClientMock.Object);
 

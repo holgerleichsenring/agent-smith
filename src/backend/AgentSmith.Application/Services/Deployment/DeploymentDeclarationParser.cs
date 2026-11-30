@@ -27,7 +27,7 @@ public sealed class DeploymentDeclarationParser
         if (raw is null) return (null, "it is empty");
         var delivery = string.IsNullOrWhiteSpace(raw.Delivery) ? DeploymentDeclaration.GitOpsPullRequest : raw.Delivery.Trim().ToLowerInvariant();
         if (!Deliveries.Contains(delivery))
-            return (null, $"delivery '{delivery}' is not one agent-smith delivers by; {string.Join(" and ", Deliveries.Select(d => $"'{d}'"))} are");
+            return (null, $"delivery '{delivery}' is not one codeably delivers by; {string.Join(" and ", Deliveries.Select(d => $"'{d}'"))} are");
         var parameters = (raw.Parameters ?? []).Where(p => !string.IsNullOrWhiteSpace(p.Name))
             .ToDictionary(p => p.Name!.Trim(), p => p.Default, StringComparer.Ordinal);
         var environments = new List<DeclaredEnvironment>();

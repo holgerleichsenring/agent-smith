@@ -15,9 +15,9 @@ public sealed class ReworkTextsTests
     [InlineData(ReworkChannel.Overrule, "this overrule")]
     [InlineData(ReworkChannel.PullRequest, "this review")]
     public void ReworkTexts_TicketRefusal_NamesTheActsSourcePerChannel(ReworkChannel channel, string source) =>
-        ReworkTexts.TicketRefusal("the queue is full", channel).Should().Be($"Agent Smith — {source} did not start a rework: the queue is full.");
+        ReworkTexts.TicketRefusal("the queue is full", channel).Should().Be($"codeably — {source} did not start a rework: the queue is full.");
 
     [Fact]
     public void ReworkTexts_TicketRefusal_WithoutAChannel_IsTheCommentSentence() =>
-        ReworkTexts.TicketRefusal("x").Should().Be("Agent Smith — this comment did not start a rework: x.");
+        ReworkTexts.TicketRefusal("x").Should().Be("codeably — this comment did not start a rework: x.");
 }

@@ -137,7 +137,7 @@ public sealed class SeriesPerRepoWriteTests
             _branches.Pipeline(), new SeriesRepos().Place(set, new SeriesScope(run, null, [], null)), default);
 
     private async Task<IReadOnlyList<string>> FilesAsync(string repo) =>
-        await _branches.Repo(repo).ListAsync(".agentsmith", null, default);
+        await _branches.Repo(repo).ListAsync(".codeably", null, default);
 
 
     private static string Id(char letter) => SeriesRepoBranches.Id(letter);

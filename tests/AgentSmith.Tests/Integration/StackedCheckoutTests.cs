@@ -18,8 +18,8 @@ namespace AgentSmith.Tests.Integration;
 [Collection(ExternalProcessCollection.Name)]
 public sealed class StackedCheckoutTests
 {
-    private const string TicketBranch = "agent-smith/19106";
-    private const string Prerequisite = "agent-smith/41";
+    private const string TicketBranch = "codeably/19106";
+    private const string Prerequisite = "codeably/41";
 
     [Fact]
     public async Task Checkout_TheRepositorysEntry_IsCutFromThatPrerequisitesBranch()

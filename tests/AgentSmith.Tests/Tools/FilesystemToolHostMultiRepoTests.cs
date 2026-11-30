@@ -38,7 +38,7 @@ public sealed class FilesystemToolHostMultiRepoTests
         // p0259b: an unknown repo prefix is a RECOVERABLE tool error (returned as a
         // string the LLM can act on), NOT a thrown exception that aborts the whole
         // master run. The previous throw killed a live api-scan at the master step
-        // when the agent explored a bare '.agentsmith' path.
+        // when the agent explored a bare '.codeably' path.
         var result = await harness.Host.ReadFile("bogus/src/Foo.cs");
 
         result.Should().StartWith("Error");
@@ -50,14 +50,14 @@ public sealed class FilesystemToolHostMultiRepoTests
     [Fact]
     public async Task DirectoryTree_MultiRepo_BareFrameworkPath_ReturnsErrorNotThrow()
     {
-        // The exact shape that crashed the live scan: directory_tree(root=".agentsmith")
+        // The exact shape that crashed the live scan: directory_tree(root=".codeably")
         // on a multi-repo project. Must come back as a soft tool error.
         var harness = new Harness().WithRepo("server").WithRepo("client");
 
-        var result = await harness.Host.DirectoryTree(".agentsmith");
+        var result = await harness.Host.DirectoryTree(".codeably");
 
         result.Should().StartWith("Error");
-        result.Should().Contain(".agentsmith");
+        result.Should().Contain(".codeably");
     }
 
     [Fact]

@@ -25,7 +25,7 @@ public sealed class DeploymentTemplateInLookTests
 
         detail.Should().Contain("the `k8s-gitops` context of `delivery` at `abc123`")
             .And.Contain("this project's `default` context is DELIVERED")
-            .And.Contain("`.agentsmith/contexts/k8s-gitops/deployment.yaml`")
+            .And.Contain("`.codeably/contexts/k8s-gitops/deployment.yaml`")
             .And.Contain("`test` (manifest in this context's own repository; delivered without a person's approval; parameters `replicas`=`1`)")
             .And.Contain("`prod` (manifest in `gitops`; a person approves each delivery; no parameter values)")
             .And.Contain("asked with the value you recommend")
@@ -36,7 +36,7 @@ public sealed class DeploymentTemplateInLookTests
     public void Detail_CodeDeclaration_IsUnchanged() =>
         TemplatePromptSection.Detail(CodingMasterTemplateTests.ProjectWithTemplate().Templates[0], "abc123")
             .Should().Be("the `server` context of `reference-project` at `abc123`, built after for this project's "
-                + "`default` context; its files are under `.agentsmith/contexts/server/`");
+                + "`default` context; its files are under `.codeably/contexts/server/`");
 
     [Fact]
     public void Of_DeploymentBinding_IsSelectedUnderItsOwnAddress() =>
@@ -46,7 +46,7 @@ public sealed class DeploymentTemplateInLookTests
     public async Task Section_DeploymentTemplate_IsDescribedAndGivesNoCodeAdvice()
     {
         var files = new InMemorySandboxFileReader();
-        files.Files["/work/.agentsmith/principles.md"] = "# Root rules\nKeep it small.\n";
+        files.Files["/work/.codeably/principles.md"] = "# Root rules\nKeep it small.\n";
         var pipeline = new PipelineContext();
         pipeline.Set<IReadOnlyDictionary<string, ISandbox>>(ContextKeys.Sandboxes,
             new Dictionary<string, ISandbox>(StringComparer.Ordinal) { ["Sample.Server"] = new Mock<ISandbox>().Object });

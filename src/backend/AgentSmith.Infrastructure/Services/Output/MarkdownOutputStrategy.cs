@@ -38,7 +38,7 @@ public sealed class MarkdownOutputStrategy(
     internal static string BuildMarkdown(IReadOnlyList<SkillObservation> observations)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("## Agent Smith Security Review");
+        sb.AppendLine("## codeably Security Review");
         sb.AppendLine();
 
         if (observations.Count == 0)

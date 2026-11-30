@@ -17,7 +17,7 @@ namespace AgentSmith.Tests.Structure;
 [Collection(ExternalProcessCollection.Name)]
 public sealed class StructureGitReadsRealRepositoryTests : IAsyncLifetime
 {
-    private const string Principles = ".agentsmith/contexts/api/principles.md";
+    private const string Principles = ".codeably/contexts/api/principles.md";
     private const string PrinciplesText = "## Limits\n\n```yaml\nfunction_lines: 4\n```\n";
     private InProcessSandbox? _sandbox;
 
@@ -71,7 +71,7 @@ public sealed class StructureGitReadsRealRepositoryTests : IAsyncLifetime
         var commit = (await GitAsync("rev-parse", "base")).Trim();
 
         (await reads.ReadAtAsync(_sandbox, commit, Principles, default)).Should().Be(new StructureBaseRead(PrinciplesText));
-        (await reads.ReadAtAsync(_sandbox, commit, ".agentsmith/contexts/api/structure-baseline.tsv", default))
+        (await reads.ReadAtAsync(_sandbox, commit, ".codeably/contexts/api/structure-baseline.tsv", default))
             .Should().Be(StructureBaseRead.Absent);
         (await reads.ReadAtAsync(_sandbox, "no-such-revision", Principles, default)).Failure.Should().Contain("ls-tree");
         (await StructureBaselineStubs.Listing().ListAsync(_sandbox, ["src"], [".cs"], default)).Paths

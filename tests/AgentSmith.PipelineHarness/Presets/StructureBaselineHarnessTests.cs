@@ -15,7 +15,7 @@ namespace AgentSmith.PipelineHarness.Presets;
 [Trait("Category", "PipelineHarness")]
 public sealed class StructureBaselineHarnessTests
 {
-    private const string BaselinePath = ".agentsmith/contexts/default/structure-baseline.tsv";
+    private const string BaselinePath = ".codeably/contexts/default/structure-baseline.tsv";
 
     private static string LongMethod() =>
         "class Handler\n{\n    void Handle()\n    {\n"

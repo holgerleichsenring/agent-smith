@@ -27,7 +27,7 @@ public sealed class LlmIntentParser(
     ILogger<LlmIntentParser> logger) : IIntentParser
 {
     private const string SystemPrompt = """
-        You are an intent parser for Agent Smith, an AI orchestration framework.
+        You are an intent parser for codeably, an AI orchestration framework.
         Parse the user's message into a structured command.
 
         Respond with valid JSON only, no markdown, no explanation.

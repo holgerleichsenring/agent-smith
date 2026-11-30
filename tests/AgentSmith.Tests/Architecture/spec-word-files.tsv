@@ -1,14 +1,14 @@
 # 2026-10-12-967ag: where a listed token of spec-word-allowlist.tsv may stand. Columns: path,
 # token, the most occurrences the file may hold (tab-separated). A file may hold fewer; a row
 # whose token left the file fails as stale, and a file may not gain a row: write spec.
-.agentsmith/memory/feedback_check_gitstatus_before_write.md	phases	1
-.agentsmith/memory/feedback_one_decision_yaml_per_phase.md	phase	1
-.agentsmith/memory/feedback_phase_specs_terse.md	phases	1
-.agentsmith/memory/feedback_phase_versioning.md	phase	1
-.agentsmith/memory/feedback_skills_dont_overconstrain_llm.md	phase	1
-.agentsmith/schemas/bootstrap.schema.json	Phase	1
-.agentsmith/schemas/diff.schema.json	Phase	1
-.agentsmith/schemas/plan.schema.json	Phase	1
+.codeably/memory/feedback_check_gitstatus_before_write.md	phases	1
+.codeably/memory/feedback_one_decision_yaml_per_phase.md	phase	1
+.codeably/memory/feedback_phase_specs_terse.md	phases	1
+.codeably/memory/feedback_phase_versioning.md	phase	1
+.codeably/memory/feedback_skills_dont_overconstrain_llm.md	phase	1
+.codeably/schemas/bootstrap.schema.json	Phase	1
+.codeably/schemas/diff.schema.json	Phase	1
+.codeably/schemas/plan.schema.json	Phase	1
 CLAUDE.md	phase	1
 WORKER-MODE.md	phase	2
 config/agentsmith.example.yml	phase	1

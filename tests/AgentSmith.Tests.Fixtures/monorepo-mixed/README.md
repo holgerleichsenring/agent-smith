@@ -7,7 +7,7 @@ flow against a real on-disk monorepo via LocalSourceProvider.
 Layout:
 
 ```
-.agentsmith/
+.codeably/
   contexts/
     server/context.yaml   workdir: src/Server   lang: csharp
     client/context.yaml   workdir: src/Client   lang: typescript

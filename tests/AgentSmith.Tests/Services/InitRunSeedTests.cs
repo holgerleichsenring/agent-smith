@@ -31,7 +31,7 @@ public sealed class InitRunSeedTests
         InitRunSeed.Apply(pipeline, PipelinePresets.InitProjectName);
 
         InitRunSeed.IsInitRun(pipeline).Should().BeTrue();
-        RunBranchResolver.Resolve(pipeline)!.Name.Value.Should().Be("agent-smith/init",
+        RunBranchResolver.Resolve(pipeline)!.Name.Value.Should().Be("codeably/init",
             "the ticket's own branch name is not where an init writes");
     }
 

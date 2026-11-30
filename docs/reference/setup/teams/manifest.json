@@ -10,12 +10,12 @@
     "termsOfUseUrl": "https://example.com/terms"
   },
   "name": {
-    "short": "Agent Smith",
-    "full": "Agent Smith — AI-powered DevOps Agent"
+    "short": "codeably",
+    "full": "codeably — AI-powered DevOps Agent"
   },
   "description": {
     "short": "Fix bugs, scan for security issues, and manage tickets from Teams.",
-    "full": "Agent Smith is an AI-powered DevOps agent that fixes bugs, runs security scans, and manages tickets. Interact via natural language in Teams channels or direct messages."
+    "full": "codeably is an AI-powered DevOps agent that fixes bugs, runs security scans, and manages tickets. Interact via natural language in Teams channels or direct messages."
   },
   "icons": {
     "outline": "outline.png",

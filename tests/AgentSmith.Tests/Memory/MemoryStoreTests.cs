@@ -7,7 +7,7 @@ namespace AgentSmith.Tests.Memory;
 public sealed class MemoryStoreTests
 {
     private const string Root = "/work";
-    private const string IndexPath = "/work/.agentsmith/memory/MEMORY.md";
+    private const string IndexPath = "/work/.codeably/memory/MEMORY.md";
 
     private readonly InMemorySandboxFileReader _reader = new();
     private readonly FileMemoryStore _sut;
@@ -54,8 +54,8 @@ public sealed class MemoryStoreTests
         await _sut.UpsertAsync(
             new MemoryEntry("good", "a valid entry", MemoryEntryType.Reference, "body"),
             CancellationToken.None);
-        _reader.Files["/work/.agentsmith/memory/broken.md"] = "no frontmatter at all";
-        _reader.Files["/work/.agentsmith/memory/bad-type.md"] =
+        _reader.Files["/work/.codeably/memory/broken.md"] = "no frontmatter at all";
+        _reader.Files["/work/.codeably/memory/bad-type.md"] =
             "---\nname: bad-type\ndescription: d\nmetadata:\n  type: nonsense\n---\nbody";
 
         var listed = await _sut.ListAsync(CancellationToken.None);

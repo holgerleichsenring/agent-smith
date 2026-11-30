@@ -29,8 +29,8 @@ RUN dotnet restore src/backend/AgentSmith.Server/AgentSmith.Server.csproj
 # 2026-08-25-2103: the root schemas are copied as a SET, not as named files. c9c7 embedded
 # context.schema.json and this list did not hear about it, so every image failed at publish
 # with CS1566 while the checkout built green. ImageBuildCopiesEmbedsTests holds the pair.
-COPY .agentsmith/schemas/ .agentsmith/schemas/
-COPY .agentsmith/*.schema.json .agentsmith/
+COPY .codeably/schemas/ .codeably/schemas/
+COPY .codeably/*.schema.json .codeably/
 
 # Copy all source and publish
 COPY src/ src/

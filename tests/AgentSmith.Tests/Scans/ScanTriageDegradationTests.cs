@@ -98,7 +98,7 @@ public sealed class ScanTriageDegradationTests : IDisposable
         new ScanCoverageAccountant().Account(pipeline).Delivered.Should().BeTrue();
 
         var markdown = await DeliverMarkdownAsync(pipeline);
-        markdown.Should().StartWith("## Agent Smith Security Review")
+        markdown.Should().StartWith("## codeably Security Review")
             .And.NotContain(ScanTriageNotice.Headline);
         (await DeliverSarifAsync(pipeline)).Should().BeNull(
             "a healthy run emits the document it emitted before this spec existed");

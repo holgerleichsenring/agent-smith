@@ -7,9 +7,34 @@ description: What each release from 0.236.0 on changes for the person who upgrad
 
 <p class="cb-lead">This page lists, per release, what an upgrade changes for you: database migrations, new permissions, new configuration keys and changed defaults. A release that isn't listed changed none of these.</p>
 
-How you upgrade depends on where the server runs: see Updating on [Docker Compose](docker-compose.md#updating) and [Kubernetes](kubernetes.md#updating). Migrations are applied by `database migrate`: the migrate service in Docker Compose, or the init-container on Kubernetes. The server never migrates its own database on startup. Releases before 0.236.0 are not covered here; their notes, where there are any, are in the Updating sections linked above and in the [changelog](https://github.com/holgerleichsenring/agent-smith/blob/main/CHANGELOG.md).
+How you upgrade depends on where the server runs: see Updating on [Docker Compose](docker-compose.md#updating) and [Kubernetes](kubernetes.md#updating). Migrations are applied by `database migrate`: the migrate service in Docker Compose, or the init-container on Kubernetes. The server never migrates its own database on startup. Releases before 0.236.0 are not covered here; their notes, where there are any, are in the Updating sections linked above and in the [changelog](https://github.com/codeably-ai/codeably/blob/main/CHANGELOG.md).
 
 ## Unreleased
+
+**Rename to codeably.** This release renames the product. In each project repository the `.agentsmith/` directory becomes `.codeably/`. New work gets `codeably/<ticket>` branches and the git identity `codeably <codeably@noreply.local>`, and new trackers get `codeably:<state>` labels. Posted comments, pull request texts, Slack, the CLI and the dashboard say codeably, and the texts that name a comment command name `/codeably`. codeably composes a ticket's branch from the ticket every time it reads it and never stores it, so work started before the upgrade can't continue after it. Upgrade with nothing in flight.
+
+**Before you upgrade.**
+
+- Every run has finished, and none is parked waiting for an answer.
+- Every series has finished or been cancelled, and its integration pull request is merged.
+- Every open pull request codeably opened is merged or closed.
+- Every filed ticket has been started and delivered. If you can't finish one in time, re-file it after the upgrade.
+- An init pull request that is still open is closed.
+
+**The upgrade.** Besides its migrations, `database migrate` rewrites two things in the stored configuration:
+
+- The data migration `2026-11-30-de1ed-name-pins` keeps every existing tracker's words. It writes `agent-smith:<state>` into the tracker's `label_names` for each lifecycle state it does not name, and `assignee_name: Agent Smith` into every Jira trigger that sets none. The studio shows the pin, and you can change it. A tracker added afterwards gets `codeably:<state>` and the Jira assignee `codeably`. A configuration file exported before the upgrade and imported afterwards brings its trackers back without the pin.
+- A `coding_principles_path` under `.agentsmith/`, on a project or one of its pipelines, now points to the same path under `.codeably/`.
+
+**After the upgrade.**
+
+- Re-run init on every project and merge its pull request. Init moves `.agentsmith/` to `.codeably/` in a commit of its own inside that pull request. Until you merge it, codeably refuses every run on the project with "This repository still uses .agentsmith/ — re-run init to move it to .codeably/." The lines of `.gitattributes` and `.gitignore` that name the directory move with it.
+- codeably refuses a repository that carries both `.agentsmith/` and `.codeably/`: keep one, delete the other, then re-run init.
+- A `skills.version` override must be v5.50.0 or later, the first skills release that reads `.codeably/`. An older one is refused at startup.
+- Demo repositories seeded before this release need init too.
+- GitHub code scanning closes the open alerts and opens them again, once, because the SARIF tool name is now `codeably Security`.
+
+These names stay as they are: the CLI command and its release files (`agent-smith`, `agentsmith`), the `AGENTSMITH_*` variables, `agentsmith.yml`, `~/.agentsmith`, the image names, and the Kubernetes namespaces and resource names. Ticket comments with the old `Agent Smith —` heading still count as codeably's own. `/agent-smith`, `/agentsmith` and `/as` keep working beside the new `/codeably`. codeably still recognises and cleans up branches named `agent-smith/`, and commits under the old git email still count as its own.
 
 **Migrations.** One, applied by `database migrate` like any other:
 

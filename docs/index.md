@@ -10,7 +10,7 @@ description: codeably is the open source agentic software factory. A ticket goes
 
 From ticket to PR: codeably is an open source agentic software factory, a project led by its creator, Holger Leichsenring. You drop a ticket into your tracker; it becomes a spec, the spec gets built and verified, and a PR shows up on your repo, with the ticket already updated to point at it. Every run writes down what it cost in tokens and dollars, and every change it made comes with the reasoning the agent followed. That's the whole loop.
 
-This page is the orientation of the documentation; the product overview is on [codeably.ai](https://codeably.ai) and the source on [GitHub](https://github.com/holgerleichsenring/agent-smith). There's a fast-path link list at the bottom — if you're here to ship today, skip the rest and jump straight in.
+This page is the orientation of the documentation; the product overview is on [codeably.ai](https://codeably.ai) and the source on [GitHub](https://github.com/codeably-ai/codeably). There's a fast-path link list at the bottom — if you're here to ship today, skip the rest and jump straight in.
 
 ## What it does
 
@@ -55,7 +55,7 @@ An agent such as Claude Code can read the same pages over MCP — what waits on 
 
 A run's own record stays with the run, not in the repository: its plan (the master's working plan, when it recorded one) and its result (what got done, the master's report, cost in tokens and USD) are on the run page in the dashboard. A ticket's spec set is stored with the ticket in the database; every run of the ticket works from it.
 
-In the repository, the specs are the written record of that set: planned ones under `.agentsmith/specs/planned/`, executed ones under `.agentsmith/specs/done/`. The choices a run made while working a spec go into `.agentsmith/decisions/<spec-id>.yaml`, each naming what it picked and what it beat; every run of that spec appends to the same file. `.agentsmith/memory/` holds only the facts an agent chose to keep with `remember`. That's the why-record. Long after, when you've forgotten why the agent picked path A over path B, the answer is in there. That was the reason we built it this way: we got tired of code we couldn't reverse-engineer.
+In the repository, the specs are the written record of that set: planned ones under `.codeably/specs/planned/`, executed ones under `.codeably/specs/done/`. The choices a run made while working a spec go into `.codeably/decisions/<spec-id>.yaml`, each naming what it picked and what it beat; every run of that spec appends to the same file. `.codeably/memory/` holds only the facts an agent chose to keep with `remember`. That's the why-record. Long after, when you've forgotten why the agent picked path A over path B, the answer is in there. That was the reason we built it this way: we got tired of code we couldn't reverse-engineer.
 
 ## What's supported
 
@@ -81,7 +81,7 @@ In the repository, the specs are the written record of that set: planned ones un
 
 See [Connect your AI provider](connect-your-stuff/ai-providers.md) for the config blocks.
 
-**Skills** — the masters that drive each pipeline and the rules they follow are developed in a separate repo, `github.com/holgerleichsenring/agent-smith-skills`, and every release ships with its catalog embedded: the binary you download already carries the exact skills it was tested with. Nothing to pin, nothing to fetch on first run. A `skills:` block in `agentsmith.yml` is only for overriding that — skills development, air-gap mirrors. See [Skills catalog](how-it-works/skills-catalog.md).
+**Skills** — the masters that drive each pipeline and the rules they follow are developed in a separate repo, `github.com/codeably-ai/codeably-skills`, and every release ships with its catalog embedded: the binary you download already carries the exact skills it was tested with. Nothing to pin, nothing to fetch on first run. A `skills:` block in `agentsmith.yml` is only for overriding that — skills development, air-gap mirrors. See [Skills catalog](how-it-works/skills-catalog.md).
 
 ## Get running today
 
@@ -109,10 +109,10 @@ Everything else lives in Reference: the per-pipeline pages, the full [agentsmith
 
 ## Who is behind it
 
-codeably is led by its creator, Holger Leichsenring, and shaped by the teams that use it in production. Contributions are welcome, see [CONTRIBUTING.md](https://github.com/holgerleichsenring/agent-smith/blob/main/CONTRIBUTING.md). Companies that need a contract, an SLA or onboarding work with [45level](https://45level.com), the project's professional-services partner; see [services](https://codeably.ai/services).
+codeably is led by its creator, Holger Leichsenring, and shaped by the teams that use it in production. Contributions are welcome, see [CONTRIBUTING.md](https://github.com/codeably-ai/codeably/blob/main/CONTRIBUTING.md). Companies that need a contract, an SLA or onboarding work with [45level](https://45level.com), the project's professional-services partner; see [services](https://codeably.ai/services).
 
-How the project is run and who decides what is in [GOVERNANCE.md](https://github.com/holgerleichsenring/agent-smith/blob/main/GOVERNANCE.md).
+How the project is run and who decides what is in [GOVERNANCE.md](https://github.com/codeably-ai/codeably/blob/main/GOVERNANCE.md).
 
 ## License
 
-MIT. Copyright (c) 2026 Holger Leichsenring. Source at [`github.com/holgerleichsenring/agent-smith`](https://github.com/holgerleichsenring/agent-smith).
+MIT. Copyright (c) 2026 Holger Leichsenring. Source at [`github.com/codeably-ai/codeably`](https://github.com/codeably-ai/codeably).

@@ -74,7 +74,7 @@ public static partial class CommandModelUse
         CommandNames.SpecHandback, CommandNames.SpecGate, CommandNames.SpecSequence,
         CommandNames.MasterOpenQuestions, CommandNames.CommitSpecWork,
         CommandNames.WriteSpecRecord, CommandNames.BootstrapDispatch,
-        CommandNames.BootstrapRetire,
+        CommandNames.BootstrapRetire, CommandNames.MoveMetaDirectory,
         CommandNames.StaticPatternScan, CommandNames.GitHistoryScan, CommandNames.DependencyAudit,
         CommandNames.SecurityTrend, CommandNames.SpawnNuclei, CommandNames.SpawnSpectral,
         CommandNames.SpawnZap, CommandNames.AnalyzePrDiff,

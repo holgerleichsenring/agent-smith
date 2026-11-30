@@ -47,7 +47,7 @@ public sealed class CommitAndPRHandler(
 {
     // p0234: what a run records in the repository (decisions, the spec record) lives under this dir;
     // force-staged so a .gitignore can't drop it. 2026-11-28-db88b: the run's plan and result are not among it.
-    private const string AgentSmithRunRecordPath = ".agentsmith";
+    private const string AgentSmithRunRecordPath = ProjectMetaPaths.Root;
 
     public async Task<CommandResult> ExecuteAsync(
         CommitAndPRContext context, CancellationToken cancellationToken)
@@ -61,9 +61,9 @@ public sealed class CommitAndPRHandler(
             return CommandResult.Fail("CommitAndPR requires Sandboxes published by PipelineSandboxCoordinator.");
 
         // p0235: stage every repo first and detect which carry a REAL code
-        // change (staged paths outside .agentsmith) vs only .agentsmith records. Open
+        // change (staged paths outside .codeably) vs only .codeably records. Open
         // a PR for each changed repo; if NONE changed, the first repo carries what the
-        // run recorded under .agentsmith — never empty per-repo PRs. 2026-11-28-db88b: the
+        // run recorded under .codeably — never empty per-repo PRs. 2026-11-28-db88b: the
         // run's result is on its run page, so a run that changed nothing opens no PR.
         var stagedRepos = new List<(RepoConnection Repo, string Key, ISandbox Sandbox, bool HasCode)>();
         var opened = new List<OpenedPullRequest>(context.Configs.Count);
@@ -244,10 +244,10 @@ public sealed class CommitAndPRHandler(
         try
         {
             await gitOps.StageAllAsync(sandbox, ct);
-            // p0234: force-stage .agentsmith — a target repo that .gitignores it would otherwise
+            // p0234: force-stage .codeably — a target repo that .gitignores it would otherwise
             // have `git add -A` silently skip the decisions and spec record the run wrote there.
             await gitOps.ForceStageAsync(sandbox, AgentSmithRunRecordPath, ct);
-            // p0228: a repo with neither source changes NOR an .agentsmith record has
+            // p0228: a repo with neither source changes NOR an .codeably record has
             // nothing to commit; skip the doomed `git commit` (which exits 1).
             // 2026-11-28-db88b: no run result is written here, so a run that changed nothing lands here.
             var stagedDiff = await gitOps.GetStagedDiffAsync(sandbox, ct);
@@ -255,13 +255,13 @@ public sealed class CommitAndPRHandler(
             {
                 if (!RunWorkCheckpointer.WasCheckpointed(context.Pipeline, repo.Name))
                 {
-                    // p0256: dump what git sees under .agentsmith, so a record that should have
+                    // p0256: dump what git sees under .codeably, so a record that should have
                     // been staged and was not is named rather than a silent skip.
                     try
                     {
                         var diag = await gitOps.DescribeRunRecordStateAsync(sandbox, ct);
                         logger.LogInformation(
-                            "{Repo}: nothing staged after force-staging .agentsmith — no PR. Diagnostics:\n{Diag}",
+                            "{Repo}: nothing staged after force-staging the methodology directory — no PR. Diagnostics:\n{Diag}",
                             repo.Name, diag);
                     }
                     catch (Exception dex)

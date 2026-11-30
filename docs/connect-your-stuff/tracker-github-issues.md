@@ -14,7 +14,7 @@ The full tour is on [The Config studio](../configure-it/config-studio.md); what 
 
 
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/holgerleichsenring/agent-smith/main/config/agentsmith.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/codeably-ai/codeably/main/config/agentsmith.schema.json
 
 agents:
   default-openai:
@@ -48,9 +48,9 @@ trackers:
     done_status: closed
     default_pipeline: code
     pipeline_from_label:
-      agent-smith:bug:                code
-      agent-smith:feature:            code
-      agent-smith:security-scan:      security-scan
+      codeably:bug:                code
+      codeably:feature:            code
+      codeably:security-scan:      security-scan
 
 projects:
   github-todolist:
@@ -104,10 +104,10 @@ When a run finishes:
 
 - Issue gets closed (state → `closed`).
 - A new comment with the PR URLs and the run id.
-- The `agent-smith:done` label gets added; `agent-smith:in-progress` removed.
+- The `codeably:done` label gets added; `codeably:in-progress` removed.
 - PRs whose verification came back red are opened as **drafts**.
 
-When a run fails, the issue moves to `failed_status` if configured (with GitHub's binary open/closed model that usually means it stays `open`), the `agent-smith:failed` label gets added, and a comment carries the error. The run lifecycle (pending / enqueued / in-progress / done / failed, plus waiting and shortfall) is carried as `agent-smith:*` labels, the same as on every tracker. A `label_names:` map on the tracker renames them if your repo already uses its own words.
+When a run fails, the issue moves to `failed_status` if configured (with GitHub's binary open/closed model that usually means it stays `open`), the `codeably:failed` label gets added, and a comment carries the error. The run lifecycle (pending / enqueued / in-progress / done / failed, plus waiting and shortfall) is carried as `codeably:*` labels, the same as on every tracker. A `label_names:` map on the tracker renames them if your repo already uses its own words.
 
 When the PR opens, its body ends with a `Ticket:` reference: `#54` when the issue lives in the PR's own repository, `owner/repo#54` when it lives in another repository on the same GitHub host, and the issue's web link otherwise. GitHub links the two either way. There is no `Closes #54` keyword, so merging the PR never closes the issue on its own — one issue can span several repositories, and its first merged PR would close it for all of them.
 

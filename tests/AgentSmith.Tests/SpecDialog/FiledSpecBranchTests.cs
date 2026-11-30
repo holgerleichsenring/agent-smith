@@ -34,7 +34,7 @@ public sealed class FiledSpecBranchTests
 {
     private const string Key = "azuredevops-1";
     private const string Planned = SeriesPaths.Planned;
-    private const string Branch = "agent-smith/1";
+    private const string Branch = "codeably/1";
     private const string StoredTitle = "p9000a: the tracker's own wording";
     private const string StoredBody = "<p>what the tracker stored, not what we sent</p>";
 
@@ -334,6 +334,56 @@ public sealed class FiledSpecBranchTests
 
         result.Written.Should().BeTrue(result.Error);
         sources.Writes.Should().ContainSingle().Which.Repo.Should().Be("sample-web");
+    }
+
+    /// <summary>2026-11-30-de1eb: filing and amending write on the host without a preflight, so they ask the run's
+    /// listing first and never create .codeably/ beside .agentsmith/.</summary>
+    [Fact]
+    public async Task RetiredRoot_RefusesBeforeWriting()
+    {
+        var sources = new RecordingBranchSources();
+        var contexts = new Mock<ISandboxLanguageResolver>();
+        contexts.Setup(c => c.ListContextsAsync(It.IsAny<RepoConnection>(), It.IsAny<AgentSmith.Application.Models.ContextReadBranches>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new RemoteContextListing([], Presence: MetaRootPresence.RetiredOnly));
+
+        var result = await ApprovedSetDoubles.Branch(sources, contexts: contexts.Object).WriteAsync(
+            Project(), Record("sample-api"), new TicketId("1"), Stored(), default);
+
+        result.Written.Should().BeFalse();
+        result.Error.Should().Be("repo 'sample-api': This repository still uses .agentsmith/ — re-run init to move it to .codeably/.");
+        sources.Writes.Should().BeEmpty("nothing is written");
+    }
+
+    [Fact]
+    public async Task HostListingFails_IsNotRefusedHere()
+    {
+        var sources = new RecordingBranchSources();
+        var contexts = new Mock<ISandboxLanguageResolver>();
+        contexts.Setup(c => c.ListContextsAsync(It.IsAny<RepoConnection>(), It.IsAny<AgentSmith.Application.Models.ContextReadBranches>(),
+                It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new HttpRequestException("host down"));
+
+        var result = await ApprovedSetDoubles.Branch(sources, contexts: contexts.Object).WriteAsync(
+            Project(), Record("sample-api"), new TicketId("1"), Stored(), default);
+
+        result.Written.Should().BeTrue("the run that claims the ticket asks the host again; filing is not held on it");
+    }
+
+    [Fact]
+    public async Task BothRoots_RefusesWithBothText()
+    {
+        var sources = new RecordingBranchSources();
+        var contexts = new Mock<ISandboxLanguageResolver>();
+        contexts.Setup(c => c.ListContextsAsync(It.IsAny<RepoConnection>(), It.IsAny<AgentSmith.Application.Models.ContextReadBranches>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new RemoteContextListing([], Presence: MetaRootPresence.Both));
+
+        var result = await ApprovedSetDoubles.Branch(sources, contexts: contexts.Object).WriteAsync(
+            Project(), Record("sample-api"), new TicketId("1"), Stored(), default);
+
+        result.Error.Should().Be("sample-api carries both .agentsmith/ and .codeably/ — keep one, delete the other, then re-run init.");
+        sources.Writes.Should().BeEmpty();
     }
 
     // 2026-10-12-f5f7d: no first-configured guess — a spec naming none with no carrier is refused.

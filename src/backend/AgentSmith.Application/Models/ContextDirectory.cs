@@ -3,7 +3,7 @@ using AgentSmith.Domain.Models;
 namespace AgentSmith.Application.Models;
 
 /// <summary>
-/// 2026-10-12-6bfaa: where a pre-sandbox context read found <c>.agentsmith/contexts</c> — the
+/// 2026-10-12-6bfaa: where a pre-sandbox context read found <c>.codeably/contexts</c> — the
 /// branch (null = the default branch), the entries listed there, and every candidate branch
 /// passed over on the way, each with the reason.
 /// </summary>

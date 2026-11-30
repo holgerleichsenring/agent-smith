@@ -15,7 +15,7 @@ agent-smith demo
 
 When no config is found, the demo writes one agent for the key you set next to its workspace (`<workspace>.agentsmith.yml`), prints the path and runs on it. With `OPENAI_API_KEY` that is gpt-4.1 with gpt-4.1-mini for the cheap roles; with only `ANTHROPIC_API_KEY` it is claude-sonnet-4-6 with claude-haiku-4-5. The agent reads its key from the environment; no `secrets:` entry is needed.
 
-The CLI looks for a config in this order: `./.agentsmith/agentsmith.yml`, `./config/agentsmith.yml`, `~/.agentsmith/agentsmith.yml`, or the file `--config` names. If you already have one, the demo uses its first agent (`--agent NAME` picks another). A `--config` that points at a missing file is an error, never replaced by a generated one.
+The CLI looks for a config in this order: `./.codeably/agentsmith.yml`, `./config/agentsmith.yml`, `~/.agentsmith/agentsmith.yml`, or the file `--config` names. If you already have one, the demo uses its first agent (`--agent NAME` picks another). A `--config` that points at a missing file is an error, never replaced by a generated one.
 
 What happens, in order:
 
@@ -41,10 +41,10 @@ About ten minutes of your time.
 
 ### Write the config
 
-This walkthrough runs from the CLI, which reads its whole configuration from a file. Put it at `config/agentsmith.yml` in the working directory (or `.agentsmith/agentsmith.yml`, `~/.agentsmith/agentsmith.yml`, or pass `--config`):
+This walkthrough runs from the CLI, which reads its whole configuration from a file. Put it at `config/agentsmith.yml` in the working directory (or `.codeably/agentsmith.yml`, `~/.agentsmith/agentsmith.yml`, or pass `--config`):
 
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/holgerleichsenring/agent-smith/main/config/agentsmith.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/codeably-ai/codeably/main/config/agentsmith.schema.json
 
 agents:
   default-openai:
@@ -105,7 +105,7 @@ agent-smith code --ticket 54 --project todolist
 In CLI mode the sandbox is in-process, so no Docker is required. The run goes through the `code` pipeline:
 
 1. `FetchTicket` reads ticket 54, and `ScopeRepos` sizes the ticket and checks it may be done; the run keeps the project's repos (here only `todolist-api`).
-2. `RunConfigPreflight` checks what needs no sandbox, and refuses a repo without `.agentsmith/contexts/<name>/context.yaml`: run `init-project` first (see [Onboarding](../reference/setup/onboarding.md)).
+2. `RunConfigPreflight` checks what needs no sandbox, and refuses a repo without `.codeably/contexts/<name>/context.yaml`: run `init-project` first (see [Onboarding](../reference/setup/onboarding.md)).
 3. `CheckoutSource` creates the run branch, then `RunPreflight` proves the preconditions it can only check now that the branch and sandbox exist. Then the principles, the memory index and the context are loaded.
 4. `AnalyzeCode` sweeps the repo, and `DeriveSpec` writes the ticket as a stand-in spec, which the coding master turns into the real spec before it builds. When the ticket contradicts what is in the repository, `SpecHandback` parks it with a question instead of guessing.
 5. For each spec: the coding master edits the code and runs the repo's own build and tests inside the sandbox, then `VerifySpec` checks the result against the spec's done-list. A red verify stops the run there.
@@ -126,9 +126,9 @@ The run's record is not committed: a CLI run keeps its plan and result in memory
 The ticket got:
 - Status moved to your `done_status` (in the example, `Closed`).
 - A new comment with the PR URL and the run id.
-- The `agent-smith:done` lifecycle label.
+- The `codeably:done` lifecycle label.
 
-If the run fails, the ticket gets the `agent-smith:failed` label and a comment with the error. The PR — if any code got committed before the failure — stays open in draft so you can look at it.
+If the run fails, the ticket gets the `codeably:failed` label and a comment with the error. The PR — if any code got committed before the failure — stays open in draft so you can look at it.
 
 ### Headless mode
 

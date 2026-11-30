@@ -472,7 +472,7 @@ public sealed class BootstrapDispatchHandlerTests
         var components = repos.ToDictionary(
             r => r.Repo,
             r => (IReadOnlyList<DiscoveredComponent>)
-                new[] { new DiscoveredComponent("default", ".", r.Language, $"{r.Repo}/.agentsmith/context.yaml") },
+                new[] { new DiscoveredComponent("default", ".", r.Language, $"{r.Repo}/.codeably/context.yaml") },
             StringComparer.Ordinal);
         pipeline.Set<IReadOnlyDictionary<string, IReadOnlyList<DiscoveredComponent>>>(
             ContextKeys.DiscoveredComponents, components);
@@ -494,7 +494,7 @@ public sealed class BootstrapDispatchHandlerTests
         {
             ["primary"] = new[]
             {
-                new DiscoveredComponent("default", ".", projectLanguage, ".agentsmith/context.yaml"),
+                new DiscoveredComponent("default", ".", projectLanguage, ".codeably/context.yaml"),
             },
         };
         pipeline.Set<IReadOnlyDictionary<string, IReadOnlyList<DiscoveredComponent>>>(

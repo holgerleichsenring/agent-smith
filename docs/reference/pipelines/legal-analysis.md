@@ -41,7 +41,7 @@ The `AgenticMaster` step loads the **legal-analyst-master** skill. It treats the
 
 It cites the document section for every claim, names the jurisdiction when an interpretation depends on it, and marks general-pattern warnings as such rather than as findings in this document. A document of hundreds of pages can be split across sub-agents, one per major section; otherwise the master works alone.
 
-The report is written in plain language. The master's methodology ships as the `legal-analyst-master` skill in the [agentsmith-skills](https://github.com/holgerleichsenring/agent-smith-skills) catalog; see [Skills Catalog](../../how-it-works/skills-catalog.md) to pin or override it.
+The report is written in plain language. The master's methodology ships as the `legal-analyst-master` skill in the [codeably-skills](https://github.com/codeably-ai/codeably-skills) catalog; see [Skills Catalog](../../how-it-works/skills-catalog.md) to pin or override it.
 
 ## Running
 

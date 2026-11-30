@@ -13,7 +13,7 @@ import { countsFor, isYourMove } from "./holds/holdWords";
 import { useHoldsAdmin } from "@/hooks/useHoldsAdmin";
 import { useT } from "@/hooks/useT";
 
-// 2026-10-13-9a59p: every ticket agent-smith has worked, grouped by who has to act next. The
+// 2026-10-13-9a59p: every ticket codeably has worked, grouped by who has to act next. The
 // unfiltered view reads the shared first page the rail reads too; a bucket view pages its own.
 // 2026-11-12-aedda: the unfiltered view pages on from the shared page with Load more.
 // 2026-11-23-31dcg: Needs you is Your move — the tickets a person's hold lies on, and for an admin the admin holds too,

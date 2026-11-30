@@ -9,7 +9,7 @@ namespace AgentSmith.Application.Services.Sandbox;
 
 /// <summary>
 /// 2026-10-08-e8b9k: writes the images an approval cites into the carrying repository's sandbox —
-/// <c>.agentsmith/reference/images/&lt;set id&gt;.&lt;ext&gt;</c>, outside the commit like the sets —
+/// <c>.codeably/reference/images/&lt;set id&gt;.&lt;ext&gt;</c>, outside the commit like the sets —
 /// and makes each an attachment the master's vision path can show.
 /// <para>
 /// AN IMAGE THIS PROCESS CANNOT READ IS A NOTE, NOT A FAILURE. A set is what the run builds

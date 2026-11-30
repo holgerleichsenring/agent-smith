@@ -33,7 +33,7 @@ internal sealed class ScriptedSourceProvider(
     public Task<IReadOnlyList<string>> ListDirectoryAsync(string path, CancellationToken cancellationToken)
     {
         if (listingFailure is not null) throw listingFailure;
-        return Task.FromResult(path == ".agentsmith/contexts" ? contexts : []);
+        return Task.FromResult(path == ".codeably/contexts" ? contexts : []);
     }
 
     // 2026-10-12-6bfaa: no branch beyond the default exists here, so a read falls to the default reads.

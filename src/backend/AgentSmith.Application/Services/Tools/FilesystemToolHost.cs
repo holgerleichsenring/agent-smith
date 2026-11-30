@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Text;
 using AgentSmith.Application.Models;
 using AgentSmith.Contracts.Sandbox;
+using AgentSmith.Contracts.Services;
 using AgentSmith.Domain.Entities;
 using AgentSmith.Domain.Models;
 using AgentSmith.Sandbox.Wire;
@@ -180,13 +181,13 @@ public sealed class FilesystemToolHost : IToolHost
         }
     }
 
-    // p0193: writes to .agentsmith/contexts/<name>/context.yaml are rejected
+    // p0193: writes to .codeably/contexts/<name>/context.yaml are rejected
     // here and must go through write_context_yaml. The typed write path
     // emits YAML through the same serializer the parser uses, so the LLM
     // can never produce a context.yaml the framework cannot read back.
     private const string ContextYamlPathRejection =
         "Error: write_file / edit are not allowed for " +
-        ".agentsmith/contexts/*/context.yaml. Use the write_context_yaml " +
+        ProjectMetaPaths.Contexts + "/*/context.yaml. Use the write_context_yaml " +
         "tool — it takes a structured JSON document and emits valid YAML " +
         "via the framework's typed serializer, eliminating LLM-generated " +
         "YAML scanner failures.";
@@ -195,7 +196,7 @@ public sealed class FilesystemToolHost : IToolHost
     {
         if (string.IsNullOrEmpty(path)) return false;
         var normalised = path.Replace('\\', '/');
-        var idx = normalised.IndexOf(".agentsmith/contexts/", StringComparison.OrdinalIgnoreCase);
+        var idx = normalised.IndexOf(ProjectMetaPaths.Contexts + "/", StringComparison.OrdinalIgnoreCase);
         if (idx < 0) return false;
         return normalised.EndsWith("/context.yaml", StringComparison.OrdinalIgnoreCase);
     }
@@ -259,7 +260,7 @@ public sealed class FilesystemToolHost : IToolHost
     {
         _logger?.LogInformation("tool_call: WriteFile path={Path} bytes={Bytes}", path, content.Length);
         if (IsContextYamlPath(path))
-            return "Error: write_file is not allowed for .agentsmith/contexts/*/context.yaml. " +
+            return "Error: write_file is not allowed for " + ProjectMetaPaths.Contexts + "/*/context.yaml. " +
                    "Use the write_context_yaml tool instead — it takes a structured JSON " +
                    "document and emits valid YAML via the framework's typed serializer.";
         if (_guards.CheckWrite(path) is { } error) return error;

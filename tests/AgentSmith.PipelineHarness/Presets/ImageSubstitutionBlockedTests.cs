@@ -29,7 +29,7 @@ public sealed class ImageSubstitutionBlockedTests
             HarnessProjectAnalyzerStub.Register(services);
             services.RemoveAll<ISourceProviderFactory>();
             services.AddSingleton<ISourceProviderFactory>(
-                new TicketBranchContextSourceProviderFactory("agent-smith/1", yaml));
+                new TicketBranchContextSourceProviderFactory("codeably/1", yaml));
         });
         harness.ChatClient.EnqueueScopeReply(ScopeReply);
         harness.StubSandboxFactory!.NamesImages = true;

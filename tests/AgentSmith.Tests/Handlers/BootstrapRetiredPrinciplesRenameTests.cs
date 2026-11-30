@@ -30,7 +30,7 @@ namespace AgentSmith.Tests.Handlers;
 /// </summary>
 public sealed class BootstrapRetiredPrinciplesRenameTests
 {
-    private const string MetaDir = ".agentsmith/contexts/server";
+    private const string MetaDir = ".codeably/contexts/server";
     private const string CurrentPath = $"{MetaDir}/{ProjectMetaPaths.PrinciplesFile}";
     private const string RetiredPath = $"{MetaDir}/{ProjectMetaPaths.RetiredPrinciplesFile}";
     private const string ContextPath = $"{MetaDir}/{ProjectMetaPaths.ContextYamlFile}";

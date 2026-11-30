@@ -29,6 +29,6 @@ public sealed class ProjectBootstrapReader(
         var branch = string.IsNullOrWhiteSpace(repo.DefaultBranch) ? null : new BranchName(repo.DefaultBranch);
         var verdict = await probe.ProbeAsync(repo, branch, ct);
         return new ProjectBootstrapEntry(repo.Name, branch?.Value ?? ProjectBootstrapEntry.DefaultBranch,
-            verdict.State.ToString().ToLowerInvariant(), [.. verdict.Missing.Select(m => m.Describe())], verdict.Reason);
+            verdict.State.ToString().ToLowerInvariant(), verdict.Problems(), verdict.Reason);
     }
 }

@@ -6,7 +6,7 @@ This one is generated from the pipeline definitions in the source, by a test tha
 
 Each box is one step. Green means a model runs there, and it names which one and what it is asked for. Grey is plain machinery with no model involved. Blue is a gate that speaks up only when it has something to report. The dashed frame is the part that repeats once per derived spec, and how many specs a ticket becomes is decided during the run.
 
-![The control flow of an agent-smith run, generated from the pipeline presets: the code pipeline's steps in order, the ones that call a model, a table of what each model call is asked for and what is expected back, one row per shipped pipeline with its master and step count, and a closing note on what the diagram cannot show.](../../assets/control-flow.svg)
+![The control flow of a codeably run, generated from the pipeline presets: the code pipeline's steps in order, the ones that call a model, a table of what each model call is asked for and what is expected back, one row per shipped pipeline with its master and step count, and a closing note on what the diagram cannot show.](../../assets/control-flow.svg)
 
 !!! note "Which surface reads this"
     The YAML on this page is the file format. On a server the same values live in the database and are edited in the [Config studio](../../configure-it/config-studio.md); the CLI reads them from `agentsmith.yml`. `agent-smith config import` moves one into the other. See [Where configuration lives](../../configure-it/index.md).
@@ -23,7 +23,7 @@ codeably ships eight pipeline presets. Each one is a fixed list of steps defined
 | **api-security-scan** | `agent-smith api-scan --swagger … --target …`, a ticket label | Nuclei, Spectral and ZAP against a running API, triaged by a master | `api-security-master` |
 | **legal-analysis** | `agent-smith legal --source F` | Reads a contract and writes a clause-level analysis | `legal-analyst-master` |
 | **mad-discussion** | `agent-smith mad --ticket N --project P`, a ticket label | Five-perspective design discussion, committed as a PR | `mad-discussion-master` |
-| **init-project** | `agent-smith init --project P`, a ticket label | Bootstraps `.agentsmith/` in every repo of a project | — |
+| **init-project** | `agent-smith init --project P`, a ticket label | Bootstraps `.codeably/` in every repo of a project | — |
 | **spec-dialog** | a design conversation in the dashboard or a chat thread | The conversational design partner, see [Spec dialogue](../../how-it-works/spec-dialogue.md) | `design-partner-master` |
 
 A PR comment can start `code`, `security-scan` and `pr-review`, and nothing else.
@@ -50,7 +50,7 @@ Pipeline: code
 ├── BootstrapCheck/Gate    → aborts early if the repo was never initialized
 ├── LoadCodingPrinciples   → loads the coding principles from the repo
 ├── LoadMemoryIndex        → loads the project's recorded memory index
-├── LoadContext            → loads .agentsmith/ context files
+├── LoadContext            → loads .codeably/ context files
 ├── AnalyzeCode            → scout agent maps relevant files
 ├── DeriveSpec             → the series on the branch, else a stand-in per repository
 ├── SpecHandback           → hands the ticket back when it cannot be implemented as written
@@ -85,7 +85,7 @@ projects:
         agent: claude-review          # a different agent from the agents: catalog
       - name: security-scan
         skills_path: skills           # a different skills root
-        coding_principles_path: .agentsmith/security-principles.md
+        coding_principles_path: .codeably/security-principles.md
 ```
 
 The step lists themselves are not configurable. There is no way to define a custom pipeline in `agentsmith.yml`; the presets are defined in code.

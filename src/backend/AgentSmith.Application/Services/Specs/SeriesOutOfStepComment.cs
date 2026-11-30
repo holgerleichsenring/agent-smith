@@ -24,7 +24,7 @@ public static class SeriesOutOfStepComment
     public static string Build(SpecHandback handback)
     {
         ArgumentNullException.ThrowIfNull(handback);
-        return $"## Agent Smith — {Marker}\n\n"
+        return $"## codeably — {Marker}\n\n"
             + handback.Reason
             + "\n\nNothing was derived and nothing ran: working from a mix of revisions would build what "
             + "nobody approved. Two ways out:\n"

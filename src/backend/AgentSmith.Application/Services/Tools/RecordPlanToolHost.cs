@@ -9,7 +9,7 @@ namespace AgentSmith.Application.Services.Tools;
 
 /// <summary>
 /// 2026-11-28-db88b: record_plan — the coding master's plan goes to the run's artifact store, where the run page
-/// reads it, instead of a plan.md committed under .agentsmith/runs/. A later call replaces the plan; on a run that
+/// reads it, instead of a plan.md committed under .codeably/runs/. A later call replaces the plan; on a run that
 /// works several specs, each spec's master replaces only its own section, so every spec's plan stays on the page.
 /// </summary>
 public sealed partial class RecordPlanToolHost(IRunArtifactStore store, string runId, string? specId, ILogger logger) : IToolHost

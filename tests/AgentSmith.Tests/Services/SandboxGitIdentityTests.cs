@@ -66,6 +66,14 @@ public sealed class SandboxGitIdentityTests
         SandboxGitIdentity.IsOurs(string.Empty, string.Empty).Should().BeFalse();
     }
 
+    [Fact]
+    public void IsOurs_RetiredEmail_True()
+    {
+        SandboxGitIdentity.Email.Should().Be("codeably@noreply.local");
+        SandboxGitIdentity.Name.Should().Be("codeably");
+        SandboxGitIdentity.IsOurs("agent-smith@noreply.local", null).Should().BeTrue("commits made before the rename are history");
+    }
+
     private sealed class ScriptedSandbox(string configuredEmail) : ISandbox
     {
         public string JobId => "identity-test";

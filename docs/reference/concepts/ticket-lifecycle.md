@@ -8,17 +8,17 @@ The **database is the system of record** for run state. The tracker's status or 
 
 | State | Label/Tag | Meaning |
 |-------|-----------|---------|
-| **Pending** | _no lifecycle label_ or `agent-smith:pending` | Ticket is eligible to be claimed. Default for any new triggered ticket. |
-| **Enqueued** | `agent-smith:enqueued` | A receiver has claimed the ticket and pushed a `PipelineRequest` onto the Redis job queue. |
-| **InProgress** | `agent-smith:in-progress` | A consumer pulled the request and a pipeline is running. Heartbeat is being renewed in Redis. |
-| **Waiting** | `agent-smith:waiting` | The run parked on a question and is waiting for a person to answer it. |
-| **Done** | `agent-smith:done` | Pipeline finished successfully. |
-| **Shortfall** | `agent-smith:shortfall` | The run delivered the specs it verified and fell short of the rest. A done that says so, never Failed. |
-| **Failed** | `agent-smith:failed` | Pipeline failed. Error is posted as a comment on the ticket. |
+| **Pending** | _no lifecycle label_ or `codeably:pending` | Ticket is eligible to be claimed. Default for any new triggered ticket. |
+| **Enqueued** | `codeably:enqueued` | A receiver has claimed the ticket and pushed a `PipelineRequest` onto the Redis job queue. |
+| **InProgress** | `codeably:in-progress` | A consumer pulled the request and a pipeline is running. Heartbeat is being renewed in Redis. |
+| **Waiting** | `codeably:waiting` | The run parked on a question and is waiting for a person to answer it. |
+| **Done** | `codeably:done` | Pipeline finished successfully. |
+| **Shortfall** | `codeably:shortfall` | The run delivered the specs it verified and fell short of the rest. A done that says so, never Failed. |
+| **Failed** | `codeably:failed` | Pipeline failed. Error is posted as a comment on the ticket. |
 
 When a run ends, the label is chosen in this order: Failed if the run failed, Waiting if it parked on a person, Shortfall if it delivered only part of the work, Done otherwise.
 
-These are the framework's lifecycle labels. Other labels, including other `agent-smith:` ones such as your trigger labels, are left untouched on every transition. A tracker can rename any of them with `label_names`, or carry the lifecycle as native statuses with `lifecycle_status_names`; see [Trigger it: labels](../../trigger-it/labels.md#labels-the-framework-writes).
+These are the framework's lifecycle labels. A tracker that existed before the rename to codeably keeps `agent-smith:<state>` through `label_names`, written on upgrade; both prefixes are read. Other labels, including other `codeably:` ones such as your trigger labels, are left untouched on every transition. A tracker can rename any of them with `label_names`, or carry the lifecycle as native statuses with `lifecycle_status_names`; see [Trigger it: labels](../../trigger-it/labels.md#labels-the-framework-writes).
 
 ## State diagram
 
@@ -104,7 +104,7 @@ Lifecycle labels are markers, and the active-run lease is what keeps a ticket to
 |---------|-------------|------------------|
 | Receiver pod crash mid-claim | Nothing — claim is atomic per ticket | Next webhook/poll re-claims; the lock TTL is 30s |
 | Consumer pod crash mid-pipeline | Heartbeat stops renewing; ticket is left InProgress | StaleJobDetector reverts to Pending within 1 minute after TTL |
-| Pipeline command fails mid-run | Working tree on the consumer's `/tmp` is gone when the pod restarts | `PersistWorkBranchHandler` pushes a `[wip]` commit on `agent-smith/{ticketId}` before MarkFailed; next run resumes from `origin/{branch}` — see [Branch Persistence](branch-persistence.md) |
+| Pipeline command fails mid-run | Working tree on the consumer's `/tmp` is gone when the pod restarts | `PersistWorkBranchHandler` pushes a `[wip]` commit on `codeably/{ticketId}` before MarkFailed; next run resumes from `origin/{branch}` — see [Branch Persistence](branch-persistence.md) |
 | Redis loss + restart | Queue is empty, all heartbeats gone | EnqueuedReconciler re-enqueues every Enqueued ticket within 10 minutes; StaleJobDetector reverts orphaned InProgress within ~3 minutes |
 | Network partition between receiver and consumer pods | Nothing — receiver only enqueues, consumer pulls when reachable | Self-heals once partition lifts |
 | Operator manually deletes lifecycle label | Nothing — the run state is in the database | Whether the ticket triggers again depends on its status, not the label |
@@ -119,10 +119,10 @@ Every state transition logs at Information level with `ticketId`, `platform`, `o
 
 To inspect lifecycle state for a project at a glance, list issues by label in the platform's UI:
 
-- GitHub: `is:issue label:agent-smith:in-progress`
-- GitLab: filter by label `agent-smith:in-progress`
-- Azure DevOps: WIQL `[System.Tags] CONTAINS 'agent-smith:in-progress'`
-- Jira: `labels = "agent-smith:in-progress"`
+- GitHub: `is:issue label:codeably:in-progress`
+- GitLab: filter by label `codeably:in-progress`
+- Azure DevOps: WIQL `[System.Tags] CONTAINS 'codeably:in-progress'`
+- Jira: `labels = "codeably:in-progress"`
 
 ## Related
 

@@ -23,7 +23,7 @@ public sealed class CompactSeriesThreadHandler(
 {
     public const string NotesName = "series-master-notes";
 
-    public const string SystemPrompt = "You are the series master of an agent-smith series. You run in short beats and keep a "
+    public const string SystemPrompt = "You are the series master of a codeably series. You run in short beats and keep a "
         + "thread between them; that thread has grown long, and you now write the notes your later beats read in its place.";
 
     public const string Instruction = "Write your notes in place of the beats above. Say what you decided and why, which "

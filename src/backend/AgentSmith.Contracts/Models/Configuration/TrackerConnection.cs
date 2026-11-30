@@ -53,7 +53,7 @@ public sealed record TrackerConnection
 
     /// <summary>
     /// p0140a: when true (and the provider supports comments), zero-match webhook routing posts a
-    /// 'no agent-smith project matched this ticket' comment to the ticket. Default false because
+    /// 'no codeably project matched this ticket' comment to the ticket. Default false because
     /// multi-tenant trackers (most realistic deployments) would generate noise. Single-tenant
     /// operators can opt in for forensic visibility. The runtime guard lives in p0140b's
     /// webhook handlers.

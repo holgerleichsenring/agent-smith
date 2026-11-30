@@ -37,8 +37,8 @@ export const systemMessages = {
   },
   "system.stream.configTitle": { en: "Config file reads", de: "Gelesene Config-Dateien" },
   "system.stream.configSub": {
-    en: "How agent-smith is wired, and every config file the runtime actually read. Secrets are never sent to the dashboard.",
-    de: "Wie agent-smith verdrahtet ist und welche Config-Dateien die Runtime tatsächlich gelesen hat. Secrets gehen nie ans Dashboard.",
+    en: "How codeably is wired, and every config file the runtime actually read. Secrets are never sent to the dashboard.",
+    de: "Wie codeably verdrahtet ist und welche Config-Dateien die Runtime tatsächlich gelesen hat. Secrets gehen nie ans Dashboard.",
   },
   "system.stream.eventStream": { en: "Event stream", de: "Event-Stream" },
   "system.stream.ticketsScanned": { en: "Tickets scanned", de: "Tickets gescannt" },
@@ -261,8 +261,8 @@ export const systemMessages = {
   // --- System → Installation ---
   "system.installation.title": { en: "Installation", de: "Installation" },
   "system.installation.sub": {
-    en: "Which build of agent-smith this installation runs — server, dashboard and sandbox agent — the database behind them, and the skill catalog they run on. Server, dashboard and agent are published together; a release they do not share is a redeploy waiting to happen.",
-    de: "Welchen Build von agent-smith diese Installation fährt – Server, Dashboard und Sandbox-Agent –, die Datenbank dahinter und den Skill-Katalog, auf dem sie laufen. Server, Dashboard und Agent erscheinen gemeinsam; ein Release, das sie nicht teilen, ist ein fälliges Redeploy.",
+    en: "Which build of codeably this installation runs — server, dashboard and sandbox agent — the database behind them, and the skill catalog they run on. Server, dashboard and agent are published together; a release they do not share is a redeploy waiting to happen.",
+    de: "Welchen Build von codeably diese Installation fährt – Server, Dashboard und Sandbox-Agent –, die Datenbank dahinter und den Skill-Katalog, auf dem sie laufen. Server, Dashboard und Agent erscheinen gemeinsam; ein Release, das sie nicht teilen, ist ein fälliges Redeploy.",
   },
   "system.installation.surface": { en: "the installation report", de: "den Installationsbericht" },
   "system.installation.failed": {

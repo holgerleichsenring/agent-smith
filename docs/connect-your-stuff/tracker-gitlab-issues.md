@@ -14,7 +14,7 @@ The full tour is on [The Config studio](../configure-it/config-studio.md); what 
 
 
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/holgerleichsenring/agent-smith/main/config/agentsmith.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/codeably-ai/codeably/main/config/agentsmith.schema.json
 
 agents:
   default-claude:
@@ -48,9 +48,9 @@ trackers:
     done_status: closed
     default_pipeline: code
     pipeline_from_label:
-      agent-smith:bug:                code
-      agent-smith:feature:            code
-      agent-smith:security-scan:      security-scan
+      codeably:bug:                code
+      codeably:feature:            code
+      codeably:security-scan:      security-scan
     polling:
       enabled: false                   # use webhooks
 
@@ -112,10 +112,10 @@ When a run finishes:
 
 - Issue state → `closed`.
 - A new comment with the MR URLs and the run id.
-- The `agent-smith:done` label gets added; `agent-smith:in-progress` removed.
+- The `codeably:done` label gets added; `codeably:in-progress` removed.
 - MRs whose verification came back red are opened as **drafts**.
 
-When a run fails, the issue moves to `failed_status` if configured (otherwise it stays `opened`), the `agent-smith:failed` label gets added, and a comment carries the error. The run lifecycle (pending / enqueued / in-progress / done / failed, plus waiting and shortfall) is carried as `agent-smith:*` labels, the same as on every tracker. A `label_names:` map on the tracker renames them if your project already uses its own words.
+When a run fails, the issue moves to `failed_status` if configured (otherwise it stays `opened`), the `codeably:failed` label gets added, and a comment carries the error. The run lifecycle (pending / enqueued / in-progress / done / failed, plus waiting and shortfall) is carried as `codeably:*` labels, the same as on every tracker. A `label_names:` map on the tracker renames them if your project already uses its own words.
 
 When an issue is too thin to act on (title-only, or the run needs a decision), codeably doesn't guess: it posts its open questions as an issue comment and parks the issue in the tracker's `needs_clarification_status`. Answering resumes the run — see [Spec dialogue](../how-it-works/spec-dialogue.md).
 

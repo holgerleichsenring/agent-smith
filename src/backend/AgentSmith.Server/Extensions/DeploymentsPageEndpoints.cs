@@ -7,7 +7,7 @@ namespace AgentSmith.Server.Extensions;
 
 /// <summary>
 /// 2026-11-23-8df6a: the Deployments page's read — the merged pull requests of the caller's runs.read projects with the
-/// commit each merge landed as, and the deploy runs agent smith made, over the last ?days= (7 when absent). Read-only:
+/// commit each merge landed as, and the deploy runs codeably made, over the last ?days= (7 when absent). Read-only:
 /// the merge commit is written by the pull-request refresh, never here.
 /// </summary>
 internal static class DeploymentsPageEndpoints

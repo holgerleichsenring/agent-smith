@@ -36,7 +36,7 @@ public sealed class BootstrapPrinciplesTransferTests
     private const string ComposedContent =
         "# Coding Principles\nAUTHORED-GOLD core + delta\n## Project Specifics (ratified additions)\n";
 
-    private const string PrinciplesPath = ".agentsmith/contexts/server/principles.md";
+    private const string PrinciplesPath = ".codeably/contexts/server/principles.md";
 
     private static readonly RoleSkillDefinition BootstrapSkill = new()
     {
@@ -63,7 +63,7 @@ public sealed class BootstrapPrinciplesTransferTests
             CancellationToken.None);
 
         var writes = sandbox.RanSteps.Where(s => s.Kind == StepKind.WriteFile).ToList();
-        writes.Should().ContainSingle(s => s.Path == $".agentsmith/contexts/server/{ProjectMetaPaths.PrinciplesFile}");
+        writes.Should().ContainSingle(s => s.Path == $".codeably/contexts/server/{ProjectMetaPaths.PrinciplesFile}");
         writes.Should().NotContain(s => s.Path!.EndsWith(ProjectMetaPaths.RetiredPrinciplesFile, StringComparison.Ordinal));
     }
 

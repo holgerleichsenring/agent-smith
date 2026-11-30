@@ -50,7 +50,7 @@ public sealed class RunParentTicketTests
 
         branch.Should().NotBeNull();
         branch!.ParentFor("api").Should().Be("4711");
-        branch.Name.Value.Should().Be("agent-smith/19106",
+        branch.Name.Value.Should().Be("codeably/19106",
             "a feature segment in the name would abandon the open pull request of every "
             + "ticket that already has one");
     }
@@ -147,21 +147,21 @@ public sealed class RunParentTicketTests
     public void Series_TheStampedBranch_AnswersBelowAStackAndAboveALabelParent()
     {
         var pipeline = WithTicket(FiledTicketLabels.ParentStamp("4711"));
-        pipeline.Set<object>(ContextKeys.SeriesBranch, System.Text.Json.JsonDocument.Parse("\"agent-smith/series/sr-1\"").RootElement);
+        pipeline.Set<object>(ContextKeys.SeriesBranch, System.Text.Json.JsonDocument.Parse("\"codeably/series/sr-1\"").RootElement);
         pipeline.Set<object>(ContextKeys.StackedOnTicket, new Dictionary<string, string> { ["server"] = "41" });
 
         RunParentTicket.ForRepo(pipeline, "server").Should().Be("41");
-        RunParentTicket.ForRepo(pipeline, "client").Should().Be("agent-smith/series/sr-1");
+        RunParentTicket.ForRepo(pipeline, "client").Should().Be("codeably/series/sr-1");
         var run = RunBranchResolver.Resolve(pipeline)!;
-        run.ParentFor("client").Should().Be("agent-smith/series/sr-1");
+        run.ParentFor("client").Should().Be("codeably/series/sr-1");
         run.IsSeriesIn("client").Should().BeTrue();
         run.IsSeriesIn("server").Should().BeFalse();
     }
 
     // 2026-11-24-f9c5b
     [Theory]
-    [InlineData("agent-smith/series/sr-1", "agent-smith/series/sr-1")]
-    [InlineData("4711", "agent-smith/4711")]
+    [InlineData("codeably/series/sr-1", "codeably/series/sr-1")]
+    [InlineData("4711", "codeably/4711")]
     public void RungOf_ASeriesBranchIsItself_ATicketIsItsBranch(string parent, string rung) =>
         AgentSmith.Application.Services.TicketBranchNamer.RungOf(parent).Value.Should().Be(rung);
 
@@ -171,9 +171,9 @@ public sealed class RunParentTicketTests
     {
         var branch = AgentSmith.Application.Services.TicketBranchNamer.Series("sr-1").Value;
 
-        branch.Should().Be("agent-smith/series/sr-1");
+        branch.Should().Be("codeably/series/sr-1");
         AgentSmith.Application.Services.TicketBranchNamer.TicketOf(branch).Should().BeNull();
         AgentSmith.Application.Services.TicketBranchNamer.IsSeries("refs/heads/" + branch).Should().BeTrue();
-        AgentSmith.Application.Services.TicketBranchNamer.IsSeries("agent-smith/41").Should().BeFalse();
+        AgentSmith.Application.Services.TicketBranchNamer.IsSeries("codeably/41").Should().BeFalse();
     }
 }

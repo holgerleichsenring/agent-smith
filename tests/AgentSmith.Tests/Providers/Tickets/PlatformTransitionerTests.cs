@@ -99,7 +99,7 @@ public sealed class PlatformTransitionerTests
         patchBody.Should().NotBeNull();
         patchBody.Should().Contain("\"op\":\"replace\"", "tags must be REPLACED, not merged");
         patchBody.Should().NotContain("\"op\":\"add\"", "op:add on System.Tags merges in AzDO");
-        patchBody.Should().Contain("agent-smith:in-progress");
+        patchBody.Should().Contain("codeably:in-progress");
         patchBody.Should().NotContain("agent-smith:enqueued",
             "the previous lifecycle tag must be filtered out before sending");
         patchBody.Should().Contain("bug", "non-lifecycle tags must be preserved");

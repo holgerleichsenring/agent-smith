@@ -14,7 +14,7 @@ import { RUNS_PATH } from "@/lib/RunBucketFilter";
 // 2026-11-16-6877b: the run page as a sectioned text log.
 // 2026-11-17-6d9ed: and only that — the one condensed log of the approved mock. The story view with its beats, the side
 // rail, the dialogue drawer and the trace drawer with its rail and step panel are gone; what each showed lives in the
-// log (see the inventory in .agentsmith/specs/done/2026-11-17-6d9ea-runlog-inventory-head-now.yaml). An old
+// log (see the inventory in .codeably/specs/done/2026-11-17-6d9ea-runlog-inventory-head-now.yaml). An old
 // ?view=graph address simply shows the log.
 
 interface PageProps {

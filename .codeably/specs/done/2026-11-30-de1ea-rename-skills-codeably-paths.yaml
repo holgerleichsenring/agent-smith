@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-11-30-de1ea
+goal: "Every skills master, reference and vocabulary line names .codeably/ instead of .agentsmith/, released as its own skills release that only the product rename pins."
+
+applies_to: "agent-smith-skills (skills/_masters, references, concept-vocabulary.yaml, README) + specification-first-agentic-development (spec-first-workflow/SKILL.md example line)"
+
+requires: []
+
+facts:
+  - claim: "The skills catalog names .agentsmith/ in five masters (project-bootstrap 3, project-discovery 2, coding-agent-master, design-partner-master, project-analyzer-master), references/ (3 lines in two files) and concept-vocabulary.yaml (2); the only other hits are CHANGELOG history."
+    evidence: "observed: 2026-11-30, git -C agent-smith-skills grep -c '.agentsmith' origin/main at e483c7e (release 5.49.0)"
+  - claim: "project-bootstrap writes the paths its prompt gives verbatim; the product composes them from its own literals, so the master's text is description, not the write target."
+    evidence: "src/backend/AgentSmith.Application/Services/Tools/SandboxContextYamlWriter.cs:30; src/backend/AgentSmith.Application/Services/Tools/WriteContextYamlToolHost.cs:89-96"
+  - claim: "The product embeds ONE catalog release, pinned by tag and sha in the Infrastructure.Core project; a skills.version override older than SkillsConfigValidator.MinimumVersion is a blocking finding."
+    evidence: "src/backend/AgentSmith.Infrastructure.Core/AgentSmith.Infrastructure.Core.csproj:54-56; src/backend/AgentSmith.Application/Services/Configuration/SkillsConfigValidator.cs:14-25"
+  - claim: "The principles markers (<!-- agentsmith:principles-core v1 --> and the delta/overlay forms) are checked by the skills validator and parsed by the product; they are hidden identifiers, not the directory."
+    evidence: "src/backend/AgentSmith.Application/Services/SpecDialog/DesignPrinciplesDigest.cs:45; src/backend/AgentSmith.Infrastructure.Core/Services/Skills/CatalogPrinciplesTemplateSource.cs:97; observed: 2026-11-30, agent-smith-skills scripts/validate-skills.sh:286"
+  - claim: "The skills and plugin repositories were transferred to codeably-ai/codeably-skills and codeably-ai/spec-first (GitHub redirects the old paths); their README, manifests and schema ids still link the old paths."
+    evidence: "observed: 2026-11-30, operator (repository transfer); specification-first-agentic-development .claude-plugin/plugin.json:10 at 21c84f2"
+  - claim: "The spec-first plugin finds the methodology directory by globbing .*/contexts/*/context.yaml; its one live mention of .agentsmith/ is an example in spec-first-workflow/SKILL.md."
+    evidence: "observed: 2026-11-30, specification-first-agentic-development origin/main 21c84f2: hooks/spec-gate.py:235, skills/spec-first-workflow/SKILL.md:52"
+
+scope:
+  in: >
+    Skills repo: every '.agentsmith/' in skills/_masters, references/ and concept-vocabulary.yaml reads '.codeably/';
+    the product name in README.md and in master prose ('every later agent-smith pipeline') reads codeably.
+    scripts/validate-skills.sh green; release-please cuts the release (feat, minor). The tag is handed to
+    2026-11-30-de1eb, which is the only change that pins it. Plugin: SKILL.md:52's example names '.codeably/'.
+  out: >
+    The tarball name agentsmith-skills-<tag> and the principles markers (hidden identifiers; later rename with the
+    binary and env names). CHANGELOG history. The plugin's examples/agent-smith directory (a historical example) and a
+    plugin release (a doc line; it rides the next one).
+
+steps:
+  - id: text
+    action: "Replace the directory and product name in the listed skills files; leave markers and tarball names."
+  - id: release
+    action: "Release pending skills work first; merge this only when de1eb is ready to pin; cut the release; no other skills release until de1eb merges (every later release carries .codeably/ text)."
+  - id: plugin
+    action: "spec-first-workflow/SKILL.md:52 example line."
+
+tests:
+  - "scripts/validate-skills.sh passes on the release commit"
+
+done:
+  - "git grep '\\.agentsmith' origin/main in the skills repo hits CHANGELOG.md only."
+  - "The skills release is cut; no product commit pins it or a later release except 2026-11-30-de1eb."
+  - "The plugin's SKILL.md example names .codeably/."

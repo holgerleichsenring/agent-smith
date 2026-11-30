@@ -120,7 +120,7 @@ public sealed class PersistWorkBranchHandlerTests
     public async Task PersistWorkBranch_OnlyRunRecordStaged_IsNoChanges()
     {
         var pipeline = NewPipelineWithRepoAndSandbox();
-        SetupStagedNames(".agentsmith/runs/run-1/result.md\n.agentsmith/runs/run-1/plan.md");
+        SetupStagedNames(".codeably/runs/run-1/result.md\n.codeably/runs/run-1/plan.md");
 
         var result = await _handler.ExecuteAsync(NewContext(pipeline), CancellationToken.None);
 
@@ -133,7 +133,7 @@ public sealed class PersistWorkBranchHandlerTests
     public async Task PersistWorkBranch_SpecFileBesideTheRunRecord_IsPersisted()
     {
         var pipeline = NewPipelineWithRepoAndSandbox();
-        SetupStagedNames(".agentsmith/runs/run-1/result.md\n.agentsmith/specs/planned/p1.yaml");
+        SetupStagedNames(".codeably/runs/run-1/result.md\n.codeably/specs/planned/p1.yaml");
 
         await _handler.ExecuteAsync(NewContext(pipeline), CancellationToken.None);
 

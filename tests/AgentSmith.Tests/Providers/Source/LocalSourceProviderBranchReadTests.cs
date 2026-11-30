@@ -15,7 +15,7 @@ namespace AgentSmith.Tests.Providers.Source;
 public sealed class LocalSourceProviderBranchReadTests : IDisposable
 {
     private const string Ticket = "agent-smith/4711";
-    private const string ContextYaml = ".agentsmith/contexts/default/context.yaml";
+    private const string ContextYaml = ".codeably/contexts/default/context.yaml";
 
     private readonly string _repoPath = Path.Combine(Path.GetTempPath(), $"agentsmith-6bfaa-{Guid.NewGuid():N}");
 
@@ -44,7 +44,7 @@ public sealed class LocalSourceProviderBranchReadTests : IDisposable
         var branch = new BranchName(Ticket);
 
         (await sut.BranchExistsAsync(branch, CancellationToken.None)).Should().BeTrue();
-        (await sut.ListDirectoryAsync(".agentsmith/contexts", branch, CancellationToken.None))
+        (await sut.ListDirectoryAsync(".codeably/contexts", branch, CancellationToken.None))
             .Should().Equal("default");
         (await sut.TryReadFileAsync(ContextYaml, branch, CancellationToken.None))
             .Should().Be("stack:\n  lang: scala\n");
@@ -58,7 +58,7 @@ public sealed class LocalSourceProviderBranchReadTests : IDisposable
         var sut = new LocalSourceProvider(_repoPath, "main");
 
         (await sut.BranchExistsAsync(new BranchName("agent-smith/none"), CancellationToken.None)).Should().BeFalse();
-        (await sut.ListDirectoryAsync(".agentsmith/contexts", new BranchName("main"), CancellationToken.None))
+        (await sut.ListDirectoryAsync(".codeably/contexts", new BranchName("main"), CancellationToken.None))
             .Should().BeEmpty();
         (await sut.TryReadFileAsync(ContextYaml, new BranchName("main"), CancellationToken.None)).Should().BeNull();
     }

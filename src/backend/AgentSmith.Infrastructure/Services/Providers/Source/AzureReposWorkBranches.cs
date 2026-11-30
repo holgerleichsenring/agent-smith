@@ -4,7 +4,7 @@ using Microsoft.TeamFoundation.SourceControl.WebApi;
 namespace AgentSmith.Infrastructure.Services.Providers.Source;
 
 /// <summary>
-/// 2026-11-17-713ec: an Azure Repos repository's agent-smith/ branches, the pull requests from and into each, and
+/// 2026-11-17-713ec: an Azure Repos repository's framework branches (2026-11-30-de1ed: under codeably/ and agent-smith/), the pull requests from and into each, and
 /// the delete — an update of the ref to the zero id with the tip as its old id, so Azure refuses to delete a branch
 /// that moved since it was listed.
 /// </summary>
@@ -16,9 +16,14 @@ public sealed class AzureReposWorkBranches(
 
     public async Task<IReadOnlyList<WorkBranchTip>> ListWorkBranchesAsync(CancellationToken cancellationToken)
     {
-        var refs = await (await client(cancellationToken)).GetRefsAsync(
-            project, repoName, filter: $"heads/{WorkBranches.Prefix}/", cancellationToken: cancellationToken);
-        return [.. (refs ?? []).Select(r => new WorkBranchTip(Name(r.Name), r.ObjectId)).Where(t => WorkBranches.Owns(t.Name))];
+        var git = await client(cancellationToken);
+        var tips = new List<WorkBranchTip>();
+        foreach (var prefix in WorkBranches.Prefixes)
+        {
+            var refs = await git.GetRefsAsync(project, repoName, filter: $"heads/{prefix}/", cancellationToken: cancellationToken);
+            tips.AddRange((refs ?? []).Select(r => new WorkBranchTip(Name(r.Name), r.ObjectId)).Where(t => WorkBranches.Owns(t.Name)));
+        }
+        return tips;
     }
 
     public async Task<BranchPullRequests> PullRequestsOfAsync(string branch, CancellationToken cancellationToken)

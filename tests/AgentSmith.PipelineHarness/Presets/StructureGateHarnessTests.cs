@@ -35,8 +35,8 @@ public sealed class StructureGateHarnessTests
             FixturePaths.For(FixturePaths.Default), HarnessProjectAnalyzerStub.Register);
         harness.StubSandboxFactory!.BaseFiles = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            [".agentsmith/contexts/default/principles.md"] = "## Limits\n\n```yaml\nfunction_lines: 55\n```\n",
-            [".agentsmith/contexts/default/structure-baseline.tsv"] = string.Empty,
+            [".codeably/contexts/default/principles.md"] = "## Limits\n\n```yaml\nfunction_lines: 55\n```\n",
+            [".codeably/contexts/default/structure-baseline.tsv"] = string.Empty,
         };
         return harness;
     }

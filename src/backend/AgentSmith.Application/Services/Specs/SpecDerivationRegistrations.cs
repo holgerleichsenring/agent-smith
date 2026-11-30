@@ -38,7 +38,7 @@ public static class SpecDerivationRegistrations
     // 2026-09-22-b6ad: the files a series holds, for the run's publish and for the checkout-free
     // write filing makes onto the ticket branch.
     services.AddTransient<SeriesFiles>();
-    services.AddTransient<FiledSpecBranch>();
+    services.AddTransient<FiledSpecBranch>().AddTransient<Sandbox.MetaRootGuard>(); // 2026-11-30-de1eb
     services.AddTransient<SpecReposRule>(); // 2026-10-12-3a36e
     // 2026-09-07-b7e2: the resolver that decides a fact in code.
     services.AddTransient<FactResolver>();

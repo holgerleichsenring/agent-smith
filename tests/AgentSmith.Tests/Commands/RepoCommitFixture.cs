@@ -25,7 +25,7 @@ namespace AgentSmith.Tests.Commands;
 internal sealed class RepoCommitFixture
 {
     public const string Branch = "agent-smith/42";
-    public const string ResultMd = ".agentsmith/runs/run-1/result.md";
+    public const string ResultMd = ".codeably/runs/run-1/result.md";
 
     private readonly List<RepoConnection> _repos = [];
     private readonly Dictionary<string, List<Step>> _ran = new(StringComparer.Ordinal);

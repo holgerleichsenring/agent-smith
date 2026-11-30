@@ -9,7 +9,7 @@ The agent records a decision by calling its `log_decision` tool with a category 
 Each decision goes to two places:
 
 - The run's event stream, as a `DecisionLogged` event. This is the record the dashboard reads, and you can filter a run's trail down to it.
-- A YAML file in the target repository, `.agentsmith/decisions/<spec-id>.yaml` of the spec the run is working, which travels with the code on the run's branch. Every run of that spec appends to the same file. A decision made outside a spec (an init, a scan or review, a pass outside the spec sequence) is on the event stream only. Files older runs wrote under a run id stay as they are.
+- A YAML file in the target repository, `.codeably/decisions/<spec-id>.yaml` of the spec the run is working, which travels with the code on the run's branch. Every run of that spec appends to the same file. A decision made outside a spec (an init, a scan or review, a pass outside the spec sequence) is on the event stream only. Files older runs wrote under a run id stay as they are.
 
 The repository file has one entry per decision:
 
@@ -65,4 +65,4 @@ Decisions turn AI-generated code from a black box into something a team can main
 
 ## Decisions in the knowledge base
 
-The [knowledge base](knowledge-base.md) compiles the run records that older runs committed under `.agentsmith/runs/`, including the Decisions section of each `result.md`, into `.agentsmith/wiki/decisions.md`, and notes when a later run superseded an earlier decision.
+The [knowledge base](knowledge-base.md) compiles the run records that older runs committed under `.codeably/runs/`, including the Decisions section of each `result.md`, into `.codeably/wiki/decisions.md`, and notes when a later run superseded an earlier decision.

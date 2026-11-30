@@ -14,7 +14,7 @@ This section documents the on-disk file format. Before you use it, know which su
 | File | Location | Purpose |
 |------|----------|---------|
 | **agentsmith.yml** | see below | agents, trackers, connections, repos, projects, secrets and the global settings |
-| **context.yaml**, **principles.md** | `.agentsmith/contexts/<name>/` in each repository | what one component of a repo is and the rules it follows, see [Context file](../concepts/context-file.md) |
+| **context.yaml**, **principles.md** | `.codeably/contexts/<name>/` in each repository | what one component of a repo is and the rules it follows, see [Context file](../concepts/context-file.md) |
 | **nuclei.yaml**, **spectral.yaml** | `config/` | scanner settings for the api-scan pipeline, see [Tool configuration](tools.md) |
 
 ## Pages
@@ -37,7 +37,7 @@ This section documents the on-disk file format. Before you use it, know which su
 The CLI looks for `agentsmith.yml` in this order and takes the first one that exists:
 
 1. `--config <path>`, when given
-2. `.agentsmith/agentsmith.yml` in the current directory
+2. `.codeably/agentsmith.yml` in the current directory
 3. `config/agentsmith.yml` in the current directory
 4. `.agentsmith/agentsmith.yml` in your home directory
 

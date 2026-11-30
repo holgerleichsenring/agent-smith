@@ -13,7 +13,7 @@ namespace AgentSmith.Tests.Providers.Tickets;
 
 /// <summary>
 /// 2026-10-14-dbcem: GitHub's own blocked-by first, naming the blocking issue by its internal id; a GitHub that refuses
-/// the dependency API gets one "Agent Smith — requires" comment on the dependent instead.
+/// the dependency API gets one "codeably — requires" comment on the dependent instead.
 /// </summary>
 public sealed class GitHubRequiresLinkTests
 {
@@ -58,7 +58,7 @@ public sealed class GitHubRequiresLinkTests
         var result = await Link();
 
         result.Should().Be(RequiresLinkResult.Done);
-        _comments.Verify(c => c.Create("owner", "repo", 42, "Agent Smith — requires #41 (must merge first)"), Times.Once);
+        _comments.Verify(c => c.Create("owner", "repo", 42, "codeably — requires #41 (must merge first)"), Times.Once);
     }
 
     [Fact]

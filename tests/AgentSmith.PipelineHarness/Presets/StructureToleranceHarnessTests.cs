@@ -36,8 +36,8 @@ public sealed class StructureToleranceHarnessTests
             FixturePaths.For(FixturePaths.Default), HarnessProjectAnalyzerStub.Register);
         harness.StubSandboxFactory!.BaseFiles = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            [".agentsmith/contexts/default/principles.md"] = Principles,
-            [".agentsmith/contexts/default/structure-baseline.tsv"] = string.Empty,
+            [".codeably/contexts/default/principles.md"] = Principles,
+            [".codeably/contexts/default/structure-baseline.tsv"] = string.Empty,
         };
         return harness;
     }

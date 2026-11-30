@@ -14,7 +14,7 @@ namespace AgentSmith.Application.Services.Handlers;
 /// <summary>
 /// Loads the principles.md of EVERY context in every sandbox (p0158f + p0161a;
 /// 2026-09-04-cf3d fans out over the per-sandbox context list). A flat file at the
-/// configured path (default `.agentsmith/principles.md`, the pre-contexts layout) speaks for
+/// configured path (default `.codeably/principles.md`, the pre-contexts layout) speaks for
 /// its whole sandbox; only the default path falls through to the per-context files.
 /// Publishes the typed list at ContextKeys.RepoCodingPrinciples and the rendered, labelled
 /// aggregate at ContextKeys.DomainRules (verbatim for one document).

@@ -1,0 +1,123 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-11-30-de1eb
+goal: "The product reads and writes .codeably/ only; re-running init moves .agentsmith/ there as its own commit in the init PR; other runs on a .agentsmith/ repo are refused before a sandbox."
+
+applies_to: "default (ProjectMetaPaths and the literals that bypass it, ContextBranchLocator/SandboxLanguageResolver listing, init preset + a move step, InitCommitHandler, RemoteBootstrapProbe/BootstrapPresenceCheck, FiledSpecBranchWrite, TicketAmendmentWrite, DeploymentTemplateRead, a database-migrate data migration, skills pin)"
+
+requires: [2026-11-30-de1ea]
+
+upgrade_impact: "Breaking for every project repository: a run on a repository that still carries .agentsmith/ is refused until init is re-run and its pull request merged. Nothing may be in flight at the upgrade: no run, no running series, no filed ticket waiting for its first run (de1ef lists it). Demo repositories seeded earlier need init too."
+
+facts:
+  - claim: "ProjectMetaPaths.Root is '.agentsmith', meant to make the rename a single-file change; other classes carry their own literal, some in the middle of a string or in prompt text."
+    evidence: "src/backend/AgentSmith.Contracts/Services/ProjectMetaPaths.cs:9,14; src/backend/AgentSmith.Application/Services/Handlers/CommitAndPRHandler.cs:50; src/backend/AgentSmith.Application/Services/RunRecordPaths.cs:11; src/backend/AgentSmith.Application/Services/Handlers/CompileKnowledgeHandler.cs:28; src/backend/AgentSmith.Contracts/Specs/SeriesPaths.cs:12-15; src/backend/AgentSmith.Infrastructure.Core/Services/RepositoryDecisionFile.cs:19; src/backend/AgentSmith.Application/Services/Sandbox/ContextBranchLocator.cs:20; src/backend/AgentSmith.Application/Services/Tools/FilesystemToolHost.cs:189-198; src/backend/AgentSmith.Application/Services/Tools/SandboxContextYamlWriter.cs:30; src/backend/AgentSmith.Application/Services/BaseRefresh/BaseRefreshGit.cs:95"
+  - claim: "Sandbox.Wire carries its own reference-directory literal and cannot reference Contracts, which references it."
+    evidence: "src/backend/AgentSmith.Sandbox.Wire/ReferenceDirectory.cs:11; src/backend/AgentSmith.Contracts/AgentSmith.Contracts.csproj:5"
+  - claim: "Before any sandbox, the run's contexts are listed on the host from ContextBranchLocator's root; init's prior art and its sandbox grouping come from that listing."
+    evidence: "src/backend/AgentSmith.Application/Services/Sandbox/SandboxLanguageResolver.cs:49-60; src/backend/AgentSmith.Application/Services/PipelineSandboxCoordinator.cs:143; src/backend/AgentSmith.Application/Services/Handlers/ReInitComponentProjection.cs:73"
+  - claim: "The init preset checks out, analyses, discovers, dispatches the bootstrap rounds and commits; it carries no RunConfigPreflight."
+    evidence: "src/backend/AgentSmith.Contracts/Commands/PipelinePresets.InitProject.cs:22-44"
+  - claim: "InitCommit stages everything, skips the PR when only the run record is staged or the commit is empty, and titles commit and PR 'initialize .agentsmith/ directory'."
+    evidence: "src/backend/AgentSmith.Application/Services/Handlers/InitCommitHandler.cs:85-108; src/backend/AgentSmith.Application/Services/Handlers/InitCommitHandler.cs:133-135"
+  - claim: "Precedent: init already moves a retired name with git mv in the sandbox and states it in the round's result."
+    evidence: "src/backend/AgentSmith.Application/Services/Handlers/BootstrapContextRetirement.cs:69-80; src/backend/AgentSmith.Application/Services/Handlers/BootstrapPrinciplesOutcome.cs:52-58"
+  - claim: "Before a sandbox, BootstrapPresenceCheck asks RepoReadiness/RemoteBootstrapProbe for every repo and refuses an incomplete one as bootstrap-missing with an Initialise action, wording it per context and file."
+    evidence: "src/backend/AgentSmith.Application/Services/Preflight/Run/BootstrapPresenceCheck.cs:18-54; src/backend/AgentSmith.Application/Services/Sandbox/RemoteBootstrapProbe.cs:23-57; src/backend/AgentSmith.Application/Models/ContextProbeResult.cs:16-35; src/backend/AgentSmith.Contracts/Commands/PipelinePresets.Code.cs:45-46"
+  - claim: "The probe's other readers are the dashboard's project bootstrap, the PR command check and the precondition release."
+    evidence: "src/backend/AgentSmith.Server/Services/Init/ProjectBootstrapReader.cs:15; src/backend/AgentSmith.Server/Services/Webhooks/PrCommandBootstrapCheck.cs; src/backend/AgentSmith.Server/Services/Preconditions/RepoReadinessPass.cs"
+  - claim: "Filing writes the approved set onto the ticket branch on the host, with no sandbox and no preflight; an amendment writes the same way; series-verify files without a preflight."
+    evidence: "src/backend/AgentSmith.Application/Services/Specs/FiledSpecBranch.cs:11-18; src/backend/AgentSmith.Application/Services/Filing/FiledSpecBranchWrite.cs; src/backend/AgentSmith.Application/Services/TicketActs/TicketAmendmentWrite.cs; src/backend/AgentSmith.Contracts/Commands/PipelinePresets.SeriesRun.cs:35-43"
+  - claim: "A deploy reads its template from the contexts directory and reports a missing file as not found."
+    evidence: "src/backend/AgentSmith.Application/Services/Deployment/DeploymentTemplateRead.cs:19-23"
+  - claim: "A project may store coding_principles_path pointing into .agentsmith/."
+    evidence: "config/agentsmith.example.yml:553"
+  - claim: "The demo sample project embedded in the product and 26 test and harness fixture repositories carry a tracked .agentsmith/; the demo seed writes one."
+    evidence: "src/backend/AgentSmith.Infrastructure.Core/AgentSmith.Infrastructure.Core.csproj:99-114; tools/demo-seed/DemoRepos.cs:21-44; observed: 2026-11-30, git ls-files | grep '/.agentsmith/' outside the root lists src/backend/AgentSmith.Infrastructure.Core/Resources/DemoSampleProject and 26 directories under tests/"
+  - claim: "git's merge.directoryRenames does not carry a branch's files across a directory rename when they sit in a subdirectory new on the branch, and a file the branch moved conflicts as rename/rename."
+    evidence: "observed: 2026-11-30, adversarial review, scratch repositories on git 2.56.1"
+  - claim: "The catalog tarball is downloaded from holgerleichsenring/agent-smith-skills, and the runtime skills client defaults to the same repository; it was transferred to codeably-ai/codeably-skills (GitHub redirects the old path)."
+    evidence: "src/backend/AgentSmith.Infrastructure.Core/AgentSmith.Infrastructure.Core.csproj:58; src/backend/AgentSmith.Infrastructure.Core/Services/Skills/SkillsRepositoryClient.cs:18"
+  - claim: "Operator 2026-11-30: .agentsmith/ becomes .codeably/ everywhere; the migration is part of init (no UI action); move, never copy; both directories never coexist; no compatibility read; a run on an unmoved repo hands back with a plain message."
+    evidence: "observed: 2026-11-30, operator (decisions given in the session that cut this series)"
+
+scope:
+  in: >
+    ROOT: ProjectMetaPaths.Root = '.codeably', RetiredRoot = '.agentsmith'. Every literal naming the methodology
+    directory, in code or prompt text, reads ProjectMetaPaths; ReferenceDirectory.Path keeps its own '.codeably/reference'
+    literal (Wire cannot see Contracts). Unchanged, not the methodology directory: ~/.agentsmith host paths, the
+    .agentsmith-reference marker, agentsmith.yml and .agentsmith.yml file names.
+    MODEL REPOSITORIES: the demo sample project, tools/demo-seed and every fixture directory named .agentsmith/ move with git mv.
+    LISTING (the entry point): the host listing also reports whether RetiredRoot declares contexts — one extra
+    directory read per repository and probe. Only for an init run, an empty current root falls back to the retired
+    contexts, so prior art and sandbox grouping are the operator's own; this and the refusal are the only reads of
+    RetiredRoot.
+    MOVE: CommandNames.MoveMetaDirectory right after CheckoutSource in the init preset. Per repository sandbox: only
+    .agentsmith/ tracked -> 'git mv .agentsmith .codeably'; '.agentsmith/' in .gitattributes and .gitignore lines
+    rewritten, other lines kept; one commit 'chore: move .agentsmith/ to .codeably/'. Both present -> the run fails:
+    "<repo> carries both .agentsmith/ and .codeably/ — keep one, delete the other, then re-run init." Neither, or
+    .codeably/ only -> nothing.
+    INIT COMMIT: a repository whose init branch is ahead of its base (read from git, so a resume sees it) is
+    committed, pushed and its PR opened or refreshed even when only the run record or nothing is staged; the body
+    says in one line that .agentsmith/ moved to .codeably/ in its own commit. Titles read '.codeably/'.
+    REFUSAL: the verdict gains a whole-repository reason that replaces the per-file list: retired only -> "This
+    repository still uses .agentsmith/ — re-run init to move it to .codeably/."; both -> the both-message. Kind and
+    Initialise action unchanged; code, spec-derive, pr-review and security runs end before any sandbox or model call;
+    the dashboard and PR command check show the same text. FiledSpecBranchWrite and TicketAmendmentWrite ask the same
+    listing before writing and refuse with the same text, so filing never creates .codeably/ beside .agentsmith/.
+    DeploymentTemplateRead's not-found names the retired root when it is there.
+    CONFIG: a data migration of database migrate rewrites a stored coding_principles_path starting '.agentsmith/'.
+    PIN: SkillsCatalogVersion and sha -> de1ea's release (v5.50.0); SkillsConfigValidator.MinimumVersion -> that tag;
+    SkillsCatalogDownloadUrl and SkillsRepositoryClient's default repository -> github.com/codeably-ai/codeably-skills.
+  out: >
+    Carrying a branch cut before the move across it (merge.directoryRenames does not, see facts): nothing is in
+    flight at the upgrade (upgrade_impact, de1ef). api-security-scan's soft context read and the server's template
+    context lookup on an unmoved repository read nothing, as on an uninitialised one. This repository
+    (2026-11-30-de1ec), defaults (2026-11-30-de1ed), display (2026-11-30-de1ee), docs (2026-11-30-de1ef). A
+    compatibility read and a dashboard action for the move (operator).
+
+steps:
+  - id: root
+    action: "ProjectMetaPaths.Root/RetiredRoot; route every literal and prompt text through it; ReferenceDirectory literal."
+  - id: fixtures
+    action: "git mv the demo sample, demo seed paths and fixtures."
+  - id: listing
+    action: "Retired-root flag on the listing; init-only fallback in the coordinator."
+  - id: move
+    action: "MoveMetaDirectory command, handler and preset entry; attribute and ignore lines; both-refusal."
+  - id: commit
+    action: "InitCommitHandler: ahead-of-base repos open their PR; body line; titles."
+  - id: refusal
+    action: "Whole-repo verdict reason; filing and amendment guard; deploy not-found text."
+  - id: config
+    action: "coding_principles_path data migration; example config."
+  - id: pin
+    action: "Catalog pin and minimum version to de1ea's release."
+
+tests:
+  - "SandboxLanguageResolverTests: InitRun_UnmovedRepo_ListsRetiredContexts"
+  - "SandboxLanguageResolverTests: CodeRun_UnmovedRepo_ListsNone_FlagsRetired"
+  - "MoveMetaDirectoryHandlerTests: OnlyRetired_MovesWithGitMvAndCommits"
+  - "MoveMetaDirectoryHandlerTests: Both_FailsNamingTheRepo"
+  - "MoveMetaDirectoryHandlerTests: AttributesAndIgnoreLines_Rewritten_OthersKept"
+  - "MoveMetaDirectoryHandlerTests: CurrentOnly_DoesNothing"
+  - "InitCommitHandlerTests: AheadOfBase_NothingElseStaged_OpensPr"
+  - "PipelinePresetsTests: InitProject_MovesRightAfterCheckout"
+  - "BootstrapPresenceCheckTests: RetiredRoot_RefusesWithReInitTextExactly"
+  - "BootstrapPresenceCheckTests: BothRoots_RefusesWithBothText"
+  - "FiledSpecBranchWriteTests: RetiredRoot_RefusesBeforeWriting"
+  - "PrinciplesPathMigrationTests: RetiredPrefix_Rewritten_OthersNotSaved"
+  - "SkillsConfigValidatorTests: OlderThanRenameRelease_Blocking"
+  - "ReInit harness: InitProject_UnmovedRepo_PriorArtIsTheRetiredContexts"
+
+done:
+  - given: "a repository carrying only .agentsmith/ with two contexts"
+    when: "init runs"
+    then: "the init PR's first commit renames .agentsmith/ to .codeably/ and nothing else, the rounds see both contexts as prior art, and no .agentsmith/ path remains on the branch"
+  - given: "a repository carrying both directories"
+    when: "init, a run or a filing starts"
+    then: "it is refused with the both-message and nothing is written"
+  - given: "a repository carrying only .agentsmith/"
+    when: "a code run starts"
+    then: "it ends at the preflight with exactly 'This repository still uses .agentsmith/ — re-run init to move it to .codeably/.' and no sandbox or model call"
+  - "grep '\\.agentsmith' over src/backend non-test code hits only RetiredRoot, the move's own texts and the listed non-methodology names."
+  - "The catalog pin is de1ea's release; dotnet build, the full suite and the spec gate are green."

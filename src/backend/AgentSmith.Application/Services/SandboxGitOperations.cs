@@ -16,7 +16,7 @@ public sealed class SandboxGitOperations(GitBranchPusher pusher, IGitTokenResolv
     ILogger<SandboxGitOperations> logger, ISandboxFileReaderFactory readerFactory,
     SandboxGitIdentity identity)
 {
-    private const int GitTimeoutSeconds = 120;
+    internal const int GitTimeoutSeconds = 120;
     // p0299: untracked path (inside .git/, never staged by `git add -A`) used to hand a
     // secondary sandbox's staged diff to `git apply` in the primary sandbox.
     internal const string CredHelper =
@@ -42,11 +42,11 @@ public sealed class SandboxGitOperations(GitBranchPusher pusher, IGitTokenResolv
     }
 
     // p0234: force-stage a path even if it's .gitignored. The run-record under
-    // .agentsmith/runs/ must ALWAYS be committable so every repo gets a PR;
-    // some target repos .gitignore .agentsmith, which a plain `git add -A`
+    // .codeably/runs/ must ALWAYS be committable so every repo gets a PR;
+    // some target repos .gitignore .codeably, which a plain `git add -A`
     // silently skips. Best-effort: a missing path just no-ops.
     // 2026-10-01-283df: a force-stage ignores .git/info/exclude, and the run record's path is the
-    // whole .agentsmith directory — so the uploaded websites a run carries are excluded by pathspec.
+    // whole .codeably directory — so the uploaded websites a run carries are excluded by pathspec.
     public Task ForceStageAsync(ISandbox sandbox, string path, CancellationToken cancellationToken) =>
         ForceStagePathsAsync(sandbox, [path], cancellationToken);
 
@@ -154,7 +154,7 @@ public sealed class SandboxGitOperations(GitBranchPusher pusher, IGitTokenResolv
     }
 
     // p0235: the staged file paths, used to tell a real code change apart from a
-    // run-record-only stage (.agentsmith/...). A repo with only the run record
+    // run-record-only stage (.codeably/...). A repo with only the run record
     // doesn't warrant its own PR unless it's the sole record carrier.
     public async Task<IReadOnlyList<string>> GetStagedFileNamesAsync(
         ISandbox sandbox, CancellationToken cancellationToken)
@@ -168,7 +168,7 @@ public sealed class SandboxGitOperations(GitBranchPusher pusher, IGitTokenResolv
 
     // p0256: when the record carrier stages NOTHING even after force-staging the
     // run record, dump exactly what git sees — porcelain (incl. ignored), the
-    // .agentsmith listing, cwd and the git toplevel — so the next real run pins
+    // .codeably listing, cwd and the git toplevel — so the next real run pins
     // WHY the record never staged (gitignore / path / toplevel-vs-cwd mismatch),
     // instead of leaving a spent run with no PR as a silent skip. Diagnostic only.
     public async Task<string> DescribeRunRecordStateAsync(ISandbox sandbox, CancellationToken cancellationToken)
@@ -178,7 +178,7 @@ public sealed class SandboxGitOperations(GitBranchPusher pusher, IGitTokenResolv
         var probe = await sandbox.RunStepAsync(
             BuildStep("sh", new[] { "-c",
                 "echo cwd=$(pwd); echo toplevel=$(git rev-parse --show-toplevel 2>&1); " +
-                "ls -la .agentsmith 2>&1; ls -la .agentsmith/runs 2>&1" }),
+                $"ls -la {ProjectMetaPaths.Root} 2>&1; ls -la {ProjectMetaPaths.Runs} 2>&1" }),
             null, cancellationToken);
         return $"[git status --porcelain --ignored]\n{status.OutputContent}\n"
             + $"[probe]\n{probe.OutputContent}";
@@ -266,6 +266,23 @@ public sealed class SandboxGitOperations(GitBranchPusher pusher, IGitTokenResolv
         if (output.Contains("nothing to commit", StringComparison.OrdinalIgnoreCase)) return false;
         logger.LogWarning("git commit exited {Exit}: {Output}", result.ExitCode, output);
         throw new InvalidOperationException($"git commit failed (exit {result.ExitCode}): {output}");
+    }
+
+    /// <summary>2026-11-30-de1eb: pushes commits already made (init's move) under the same rule as a commit's push — a
+    /// Local repository without an 'origin' remote keeps them locally.</summary>
+    public async Task PushCommittedAsync(ISandbox sandbox, string branch, RepoConnection repo, CancellationToken ct)
+    {
+        if (repo.Type == RepoType.Local && !await HasOriginRemoteAsync(sandbox, ct)) return;
+        await PushAsync(sandbox, branch, repo, ct);
+    }
+
+    /// <summary>2026-11-30-de1eb: the subjects of <c>git log</c> over <paramref name="range"/>, newest first; null when
+    /// git cannot read the range.</summary>
+    public async Task<IReadOnlyList<string>?> SubjectsAsync(ISandbox sandbox, string range, CancellationToken ct)
+    {
+        var result = await sandbox.RunStepAsync(BuildStep("git", ["log", "--format=%s", range]), null, ct);
+        return result.ExitCode != 0 ? null
+            : (result.OutputContent ?? string.Empty).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     }
 
     // p0360: push the current HEAD to the run branch without committing — used at PR

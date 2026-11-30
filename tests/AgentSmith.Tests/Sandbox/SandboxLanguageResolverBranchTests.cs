@@ -16,7 +16,7 @@ namespace AgentSmith.Tests.Sandbox;
 /// </summary>
 public sealed class SandboxLanguageResolverBranchTests
 {
-    private const string ContextYaml = ".agentsmith/contexts/default/context.yaml";
+    private const string ContextYaml = ".codeably/contexts/default/context.yaml";
     private static readonly BranchName Ticket = new("agent-smith/4711");
     private readonly Mock<ISourceProvider> _provider = new();
     private readonly RepoConnection _source = new() { Name = "app", Url = "https://example.com/app.git" };
@@ -25,7 +25,7 @@ public sealed class SandboxLanguageResolverBranchTests
     public async Task ContextOnTicketBranchOnly_ResolvesItsLanguage()
     {
         _provider.Setup(p => p.BranchExistsAsync(Ticket, It.IsAny<CancellationToken>())).ReturnsAsync(true);
-        _provider.Setup(p => p.ListDirectoryAsync(".agentsmith/contexts", Ticket, It.IsAny<CancellationToken>()))
+        _provider.Setup(p => p.ListDirectoryAsync(".codeably/contexts", Ticket, It.IsAny<CancellationToken>()))
             .ReturnsAsync(["default"]);
         _provider.Setup(p => p.TryReadFileAsync(ContextYaml, Ticket, It.IsAny<CancellationToken>()))
             .ReturnsAsync("meta:\n  workdir: .\n  project: app\nstack:\n  lang: scala\n");
@@ -42,13 +42,13 @@ public sealed class SandboxLanguageResolverBranchTests
     public async Task NoContextsAnywhere_SyntheticNamesWhatWasSearched()
     {
         _provider.Setup(p => p.BranchExistsAsync(Ticket, It.IsAny<CancellationToken>())).ReturnsAsync(false);
-        _provider.Setup(p => p.ListDirectoryAsync(".agentsmith/contexts", It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        _provider.Setup(p => p.ListDirectoryAsync(".codeably/contexts", It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
         var result = await Resolver().ResolveAllAsync(_source, ContextReadBranches.ForBranch(Ticket), CancellationToken.None);
 
         var synthetic = result.Should().ContainSingle().Subject;
         synthetic.Language.Should().BeNull();
-        synthetic.Provenance.Should().Contain("no context.yaml under .agentsmith/contexts/")
+        synthetic.Provenance.Should().Contain("no context.yaml under .codeably/contexts/")
             .And.Contain("the default branch")
             .And.Contain("branch 'agent-smith/4711' is not on the remote");
     }
@@ -57,7 +57,7 @@ public sealed class SandboxLanguageResolverBranchTests
     public async Task ContextOverride_ReadsTheNamedContextOnTheLocatedBranch()
     {
         _provider.Setup(p => p.BranchExistsAsync(Ticket, It.IsAny<CancellationToken>())).ReturnsAsync(true);
-        _provider.Setup(p => p.ListDirectoryAsync(".agentsmith/contexts", Ticket, It.IsAny<CancellationToken>()))
+        _provider.Setup(p => p.ListDirectoryAsync(".codeably/contexts", Ticket, It.IsAny<CancellationToken>()))
             .ReturnsAsync(["default"]);
         _provider.Setup(p => p.TryReadFileAsync(ContextYaml, Ticket, It.IsAny<CancellationToken>()))
             .ReturnsAsync("meta:\n  workdir: .\n  project: app\nstack:\n  lang: scala\n");

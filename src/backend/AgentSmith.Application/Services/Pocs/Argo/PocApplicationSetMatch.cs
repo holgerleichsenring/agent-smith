@@ -4,7 +4,7 @@ namespace AgentSmith.Application.Services.Pocs.Argo;
 
 /// <summary>
 /// 2026-11-23-c81ec: whether a stored ApplicationSet already holds the render — compared on spec.generators,
-/// spec.template and spec.syncPolicy only, and there only on the keys agent smith renders: the server adds defaults
+/// spec.template and spec.syncPolicy only, and there only on the keys codeably renders: the server adds defaults
 /// (status, metadata it owns, empty fields) a whole-object comparison would read as a change every time. Arrays must
 /// match element by element and in length; scalars by their JSON text.
 /// </summary>

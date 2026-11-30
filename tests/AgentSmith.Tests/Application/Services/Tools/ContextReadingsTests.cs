@@ -21,7 +21,7 @@ namespace AgentSmith.Tests.Tools;
 [Collection(ExternalProcessCollection.Name)]
 public sealed class ContextReadingsTests : IDisposable
 {
-    private const string Path = ".agentsmith/contexts/default/context.yaml";
+    private const string Path = ".codeably/contexts/default/context.yaml";
 
     /// <summary>Every reading the typed document used to carry, plus the ones it never did.</summary>
     private const string WithReadings = """

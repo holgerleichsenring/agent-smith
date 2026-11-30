@@ -33,14 +33,14 @@ internal static class FixturePaths
 
     /// <summary>
     /// 2026-09-01-9723: the Angular reference — a real (tiny) Angular workspace whose
-    /// <c>.agentsmith/contexts/web/context.yaml</c> declares its image and its build,
+    /// <c>.codeably/contexts/web/context.yaml</c> declares its image and its build,
     /// lint and test stages.
     /// </summary>
     public const string AngularReference = "AngularFixture";
 
     /// <summary>
     /// 2026-09-01-9723: the Maven reference — declares its image and its build and test
-    /// stages in <c>.agentsmith/contexts/api/context.yaml</c>.
+    /// stages in <c>.codeably/contexts/api/context.yaml</c>.
     /// </summary>
     public const string JavaReference = "JavaFixture";
 
@@ -67,7 +67,7 @@ internal static class FixturePaths
 
     /// <summary>
     /// p0199e: legal-analysis docker-tier source dir. Carries only a
-    /// .agentsmith/contexts/default/context.yaml (python + pip install
+    /// .codeably/contexts/default/context.yaml (python + pip install
     /// markitdown) plus a small inbox/ sample. The repo content itself
     /// is irrelevant for legal-analysis — AcquireSource ignores it and
     /// pushes the SourceFilePath document into /work directly.

@@ -140,7 +140,7 @@ public sealed class ApprovedSetDeriveSpecTests
     public async Task DeriveSpec_AFiledTicketWhoseApprovalExists_SaysItsSpecsNeverReachedTheBranch()
     {
         var harness = Harness();
-        harness.Branch.Seed(".agentsmith/series/2026-10-06-0a0a.yaml", $"ticket: {Key}\nspecs: [this is not\n  a document");
+        harness.Branch.Seed(".codeably/series/2026-10-06-0a0a.yaml", $"ticket: {Key}\nspecs: [this is not\n  a document");
         await harness.Approvals.SaveAsync(
             ApprovedSets.Record(Key, ApprovedSets.Noon, conversation: "session-77"), default);
         var context = harness.Context(Filed());

@@ -16,11 +16,11 @@ public sealed class DesignPrinciplesDigestTests
     {
         var digest = DesignPrinciplesDigest.Render(
         [
-            new ContextDocument("server", null, null, ".agentsmith/coding-principles.md", Body),
-            new ContextDocument("worker", null, null, ".agentsmith/coding-principles.md", Body),
+            new ContextDocument("server", null, null, ".codeably/coding-principles.md", Body),
+            new ContextDocument("worker", null, null, ".codeably/coding-principles.md", Body),
         ]);
 
-        digest.Should().StartWith("## server, worker — `.agentsmith/coding-principles.md`")
+        digest.Should().StartWith("## server, worker — `.codeably/coding-principles.md`")
             .And.Contain("Composed from core+csharp, status proposed.")
             .And.Contain("Money is decimal, never double.")
             .And.NotContain("A long rule body");

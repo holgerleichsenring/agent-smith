@@ -28,7 +28,7 @@ public sealed class PrCommandBootstrapCheck(RepoReadiness readiness)
             return null;
         var baseBranch = string.IsNullOrWhiteSpace(repo.DefaultBranch) ? null : new BranchName(repo.DefaultBranch);
         var verdict = await readiness.ReadAsync(repo, baseBranch, new BranchName(branch), ct);
-        return verdict.State == RemoteBootstrapState.Incomplete ? PrCommandTexts.NotBootstrapped(branch, verdict.Missing) : null;
+        return verdict.State == RemoteBootstrapState.Incomplete ? PrCommandTexts.NotBootstrapped(branch, verdict) : null;
     }
 
     private static bool NeedsBootstrap(string pipeline) =>

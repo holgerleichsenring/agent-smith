@@ -6,7 +6,7 @@ namespace AgentSmith.Server.Services.Pocs.Import;
 
 /// <summary>
 /// 2026-11-23-933db: compares an admitted archive with a PoC's latest validated revision — the comparison base, because
-/// agent smith is the folder's only writer. A PoC with no validated revision has nothing to protect: the verdict is
+/// codeably is the folder's only writer. A PoC with no validated revision has nothing to protect: the verdict is
 /// same. Asked at admission for the answer and again at the import, against the PoC actually chosen.
 /// </summary>
 internal sealed class PocIdentity(PocImportRepository imports)

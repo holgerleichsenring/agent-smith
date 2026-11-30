@@ -37,7 +37,7 @@ public static class ApprovedSetKept
     /// <see cref="SpecSetComment.CutMarker"/>: that phrase is the anchor the comment rule measures
     /// from, and a second comment carrying it would move the anchor past the operator's own.
     /// </summary>
-    public const string Heading = "## Agent Smith — the approved specification stands";
+    public const string Heading = "## codeably — the approved specification stands";
 
     /// <summary>Where the specs are, and (2026-11-17-ec48b) how a change is made: in the ticket's conversation.</summary>
     public const string WhereToChangeIt = OnTheBranch + " and open in the pull request this run linked; " + NotReadBack + ". " + TheConversationRule;

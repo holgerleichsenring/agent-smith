@@ -14,7 +14,7 @@ namespace AgentSmith.PipelineHarness.Presets;
 /// preset on the gates THEY declare.
 /// <para>
 /// Neither stack needed a catalog entry, a domain or a language table row. Each names its
-/// image and its ordered stages in its own <c>.agentsmith/contexts/&lt;name&gt;/context.yaml</c>
+/// image and its ordered stages in its own <c>.codeably/contexts/&lt;name&gt;/context.yaml</c>
 /// — which is what removed the ceiling: the inferred pair is build and test, and the
 /// Angular reference's lint stage had no slot in it.
 /// </para>

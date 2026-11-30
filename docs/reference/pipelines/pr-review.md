@@ -23,7 +23,7 @@ The `pr-review` pipeline reviews a pull request: it reads the PR diff, has the *
 | 4-5 | BootstrapCheck / BootstrapGate | Aborts early if the repo was never initialized |
 | 6 | LoadCodingPrinciples | Loads the repo's principles |
 | 7 | LoadMemoryIndex | Loads the project's recorded memory |
-| 8 | LoadContext | Loads the project's `.agentsmith/` context files |
+| 8 | LoadContext | Loads the project's `.codeably/` context files |
 | 9 | AnalyzeCode | Scout agent maps the code |
 | 10 | AnalyzePrDiff | Reads the PR's head and base and the per-file patches |
 | 11 | AgenticMaster | Runs the pr-review-master over the diff |
@@ -37,7 +37,7 @@ The PR must live in a GitHub, GitLab or Azure DevOps repository; any other repo 
 
 ## Triggering
 
-A review starts when a person asks for one: a comment `/agent-smith review` (or `/as review`) on the pull request by someone with write access to the repository. See [PR comments](../integrations/pr-comments.md). Opening a pull request or pushing to it starts nothing, in webhook and polling mode alike: a new commit is a change, not a request. A repository no project claims never triggers.
+A review starts when a person asks for one: a comment `/codeably review` (or `/as review`) on the pull request by someone with write access to the repository. See [PR comments](../integrations/pr-comments.md). Opening a pull request or pushing to it starts nothing, in webhook and polling mode alike: a new commit is a change, not a request. A repository no project claims never triggers.
 
 !!! note "The review label starts a security scan"
     Putting the label `security-review` on a pull request, or the word its tracker sets as `pr_trigger_label`, starts a **security-scan** of that pull request's head (its branch checked out, scanned in full), not a `pr-review`. The scan starts when the label is added, and only for a repository a project configures. Setting `pr_trigger_label` adds a word; `security-review` keeps triggering either way.

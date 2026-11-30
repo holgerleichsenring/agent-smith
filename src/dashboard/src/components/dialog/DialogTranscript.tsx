@@ -258,7 +258,7 @@ export function DialogMessage({
         )}
       </div>
       <div className="min-w-0">
-        <span className="sr-only">{who === "user" ? t("dialog.transcript.youSaid") : "agent-smith:"}</span>
+        <span className="sr-only">{who === "user" ? t("dialog.transcript.youSaid") : "codeably:"}</span>
         {children}
       </div>
     </div>

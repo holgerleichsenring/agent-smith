@@ -46,7 +46,7 @@ public sealed class WorkerPromptRenderer(WorkerJsonFormat json)
 
     private const string Instructions =
         """
-        You are answering ONE model call for the agent-smith framework. You occupy the
+        You are answering ONE model call for the codeably framework. You occupy the
         position the provider model occupies inside a running agent loop: CONVERSATION
         HEAD and REQUEST together are verbatim what the provider would have received. The
         head holds the conversation's system prompt ("system") and the tools you may call

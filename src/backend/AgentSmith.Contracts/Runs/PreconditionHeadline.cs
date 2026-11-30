@@ -17,7 +17,7 @@ public static class PreconditionHeadline
             (RunEndKinds.ImageUntrusted, not null) => $"{detail.Subject} is not trusted{lever}",
             (RunEndKinds.ImageUntrusted, null) => "a context names a container image outside the trusted registries",
             (RunEndKinds.BootstrapMissing, { Repos.Count: > 0 }) => Bootstrap(detail),
-            (RunEndKinds.BootstrapMissing, _) => "a repository has no agent-smith bootstrap",
+            (RunEndKinds.BootstrapMissing, _) => "a repository has no codeably bootstrap",
             (_, not null) => $"{detail.Subject}{lever}",
             _ => "a precondition did not hold",
         };
@@ -27,6 +27,6 @@ public static class PreconditionHeadline
     {
         var lift = detail is { Control: not null, SetTo: not null } ? $": {detail.Control} project {detail.SetTo}" : "";
         var verb = detail.Repos.Count == 1 ? "has" : "have";
-        return $"{string.Join(", ", detail.Repos)} {verb} no agent-smith bootstrap{lift}";
+        return $"{string.Join(", ", detail.Repos)} {verb} no codeably bootstrap{lift}";
     }
 }

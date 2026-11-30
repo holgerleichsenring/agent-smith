@@ -99,7 +99,7 @@ public sealed class TicketBranchSeriesTests
         var read = await reader.ReadAsync(Project(), new TicketKey(Key), new TicketId("1"), default);
 
         read.State.Should().Be(SpecSetBranchState.Unreadable);
-        read.Why.Should().Contain("agent-smith/1").And.Contain("503 from the host");
+        read.Why.Should().Contain("codeably/1").And.Contain("503 from the host");
         (await pointers.GetSetAsync("proj", Key, default)).Should().BeNull("a read that did not answer imports nothing");
     }
 
@@ -131,7 +131,7 @@ public sealed class TicketBranchSeriesTests
         written.Written.Should().BeTrue(written.Error);
         var set = (await scratch.GetSetAsync("proj", record.Key, default))!;
         foreach (var repo in set.SeriesRepos ?? [])
-            sources.Writes.Add(new RecordingBranchSources.BranchWrite(repo, "agent-smith/1", "the old writer's manifest",
+            sources.Writes.Add(new RecordingBranchSources.BranchWrite(repo, "codeably/1", "the old writer's manifest",
                 [new AgentSmith.Contracts.Providers.RepoFile(SeriesPaths.Manifest(set.Series!), LegacySeriesManifest.Write(set.OfRepository(repo)))]));
         await pointers.SaveAsync("proj", (await scratch.GetAsync("proj", record.Key, default))!, default);
     }

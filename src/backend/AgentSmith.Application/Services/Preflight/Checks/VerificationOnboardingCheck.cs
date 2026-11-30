@@ -52,7 +52,7 @@ public sealed class VerificationOnboardingCheck(
         return unreadable.Count > 0
             ? PreflightCheckResult.Fail(
                 Join(unreadable.Concat(declared)),
-                "The configured credential could not list '.agentsmith/contexts' in that repository. "
+                $"The configured credential could not list '{ProjectMetaPaths.Contexts}' in that repository. "
                 + "Fix the repo's auth secret (token/SSH key) and url — until it can be read, nothing "
                 + "is known about what it declares, and a missing declaration is not the diagnosis.")
             : PreflightCheckResult.Pass(Join(declared));

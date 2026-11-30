@@ -496,7 +496,7 @@ describe("Ticket thread", () => {
     const shown = screen.getAllByTestId("conv-entry");
     expect(shown).toHaveLength(1);
     expect(shown[0]).toHaveTextContent("Not a rework");
-    expect(shown[0].querySelector(".tk-who")).toHaveTextContent("Agent Smith");
+    expect(shown[0].querySelector(".tk-who")).toHaveTextContent("codeably");
   });
   it("AReviewCommentShowsFileAndLine_ATicketEditShowsItsDiffAndNoEditor", async () => {
     world.conversation = {
@@ -862,7 +862,7 @@ describe("Ticket thread reading", () => {
     // 2026-11-17-8d1cb: the fold is one line — "Runs 1–3", the LAST run's status line with its next step, "3× same cause"
     // (7103a); no attempt number in the words.
     expect(line).toHaveTextContent(
-      /^[A-Z][a-z]{2} \d+ \d\d:\d\dRuns 1–3Stopped before any work: a repository has no agent-smith bootstrap · → See run 4, the latest\.3× same cause▸$/);
+      /^[A-Z][a-z]{2} \d+ \d\d:\d\dRuns 1–3Stopped before any work: a repository has no codeably bootstrap · → See run 4, the latest\.3× same cause▸$/);
     expect(screen.queryByTestId("thread-report-2")).toBeNull();
     expect(screen.getByTestId("thread-report-4")).toHaveTextContent("Pod did not start");
     fireEvent.click(screen.getByTestId("thread-repeat-attempts-r-1-head"));

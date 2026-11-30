@@ -62,7 +62,7 @@ public sealed class RunDeleter(
         // and fail-soft inside, so a tracker that will not answer cannot fail the delete. The
         // comment says what happened: a delete cancelled nothing.
         await ticketFinalizer.FinalizeAsync(run,
-            "<b>Agent Smith — Deleted</b><br/>The run was deleted by an operator before it finished.",
+            "<b>codeably — Deleted</b><br/>The run was deleted by an operator before it finished.",
             ct);
     }
 }

@@ -19,7 +19,7 @@ namespace AgentSmith.Application.Services.Handlers;
 /// Renders a run's plan and result (RunResultFormatter) and stores them in the run artifact store, where the run page
 /// reads them. RunId is generated once at pipeline start by ExecutePipelineUseCase and read from PipelineContext here.
 /// <para>2026-11-28-db88b: the record lives with the run, in the database (the CLI's in-memory store), and nothing is
-/// written under <c>.agentsmith/runs/</c> in a sandbox any more — one run-wide result with every repository's changes,
+/// written under <c>.codeably/runs/</c> in a sandbox any more — one run-wide result with every repository's changes,
 /// and on an init one result joining every repository's components. A plan the master recorded with record_plan is
 /// never overwritten. Earlier runs' <c>runs/</c> directories stay in their repositories.</para>
 /// </summary>

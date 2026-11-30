@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-11-29-8070
+goal: "A run uses an external MCP server's tool only while its name, description and schema hash to the pin an admin approved; a changed tool is withheld and the change shown."
+
+applies_to: "default (p0342's MCP client: McpToolProvider, a pin store, the studio's mcp-servers entity) + dashboard (approve a tool's pin)"
+
+requires: [p0342]
+
+supersedes: [p0306]
+
+facts:
+  - claim: "p0306 asked that every consumed MCP tool's (name, description, schema) be pinned at approval and a runtime mismatch disable the tool with a risk event, as the defence against tool poisoning (CVE-2025-54136 class)."
+    evidence: ".codeably/specs/done/p0306-mcp-governance.yaml:1-30"
+  - claim: "p0342 PLANS an MCP client (McpToolProvider) that lists an external server's tools with a per-server allow-list and no hash; it is unbuilt — no McpToolProvider and no client package exist, and the mcp-servers entity carries no tool list."
+    evidence: "src/backend/AgentSmith.Contracts/Models/ConfigStudio/McpServerEntity.cs; observed: p0342 is still in specs/planned and no McpToolProvider or MCP client package exists in src/, 2026-11-29"
+  - claim: "This spec is built together with p0342 (or as a step of it), never before it; a partial client just to hang pins on would be a second MCP client."
+    evidence: "observed: build attempt for this series stopped on the missing client, 2026-11-29"
+
+scope:
+  in: >
+    A pin per (server, tool): sha256 over name, description and input schema, recorded when an admin approves the
+    tool on the server's studio entity. At each run's tool listing McpToolProvider hashes what the server offers; a
+    tool without a pin or with a different hash is withheld from the run, the run's trail names it, and the studio
+    shows the old and new text for approval. An approved change replaces the pin and records who approved it.
+  out: "The tools this server publishes (2026-11-29-c7c2g); p0342's allow-lists, which stay as they are."
+
+steps:
+  - id: pins
+    action: "McpToolPin on the mcp-servers entity (config store, versioned like every entity); approve in the studio."
+  - id: verify
+    action: "McpToolProvider hashes the listed tools and withholds unpinned or drifted ones, naming them on the trail."
+  - id: tests
+    action: "Pinned tool offered; drifted description withheld and named; approval replaces the pin."
+
+tests:
+  - "McpClientPins_ADriftedDescription_IsWithheldAndNamed"
+  - "McpClientPins_AnUnpinnedTool_IsWithheldUntilApproved"
+  - "McpClientPins_AnApprovedChange_ReplacesThePinWithItsApprover"
+
+done:
+  - "A mutated description on a pinned external server keeps the tool out of the run and shows the diff in the studio."

@@ -18,7 +18,7 @@ namespace AgentSmith.Tests.Services;
 /// </summary>
 public sealed class TicketDocumentMaterializerTests
 {
-    private const string DocumentDir = ".agentsmith/reference/documents";
+    private const string DocumentDir = ".codeably/reference/documents";
 
     [Fact]
     public async Task FetchTicket_DocxAttachment_ConvertedIntoDocumentDir()

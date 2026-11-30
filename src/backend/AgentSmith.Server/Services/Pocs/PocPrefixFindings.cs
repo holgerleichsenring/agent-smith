@@ -27,7 +27,7 @@ internal sealed class PocPrefixFindings(IPocProjects pocProjects, IStartupFindin
         foreach (var project in named)
             findings.Record(new StartupFinding(Subsystem, StartupFindingSeverity.Advisory,
                 $"Project '{project}' starts with 'poc-' but holds no PoC; it stays an ordinary project and runs every preset. "
-                + "The prefix is the one agent smith gives each person's PoC project, so a rename avoids the confusion.",
+                + "The prefix is the one codeably gives each person's PoC project, so a rename avoids the confusion.",
                 Project: project, Field: "pocs"));
         return named.Count;
     }

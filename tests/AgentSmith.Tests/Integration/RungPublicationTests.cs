@@ -32,8 +32,8 @@ namespace AgentSmith.Tests.Integration;
 public sealed class RungPublicationTests
 {
     private const string ParentTicket = "4711";
-    private const string Rung = "agent-smith/4711";
-    private const string TicketBranch = "agent-smith/19106";
+    private const string Rung = "codeably/4711";
+    private const string TicketBranch = "codeably/19106";
 
     [Fact]
     public async Task RungPublish_Absent_CreatesItAtTheNextRungSha()

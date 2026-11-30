@@ -11,7 +11,7 @@ internal static class SlackModalBuilder
         type = "modal",
         callback_id = DispatcherDefaults.SlackModalCallbackId,
         private_metadata = privateMetadata,
-        title = new { type = "plain_text", text = "Agent Smith" },
+        title = new { type = "plain_text", text = "codeably" },
         submit = new { type = "plain_text", text = "Execute" },
         close = new { type = "plain_text", text = "Cancel" },
         blocks = new object[]
@@ -49,7 +49,7 @@ internal static class SlackModalBuilder
             type = "modal",
             callback_id = DispatcherDefaults.SlackModalCallbackId,
             private_metadata = privateMetadata,
-            title = new { type = "plain_text", text = "Agent Smith" },
+            title = new { type = "plain_text", text = "codeably" },
             submit = new { type = "plain_text", text = "Execute" },
             close = new { type = "plain_text", text = "Cancel" },
             blocks = blocks.ToArray()

@@ -19,7 +19,7 @@ internal static class CompileWikiCommand
 {
     public static Command Create(Option<string> configOption, Option<bool> verboseOption)
     {
-        var projectOption = new Option<string>("--project", "Project directory containing .agentsmith/runs/") { IsRequired = true };
+        var projectOption = new Option<string>("--project", $"Project directory containing {ProjectMetaPaths.Runs}/") { IsRequired = true };
         var fullOption = new Option<bool>("--full", "Ignore .last-compiled and recompile all runs");
         var dryRunOption = new Option<bool>("--dry-run", "Show what would be compiled without executing");
 
@@ -45,7 +45,7 @@ internal static class CompileWikiCommand
                 Console.WriteLine($"  Project:  {projectPath}");
                 Console.WriteLine($"  Full:     {fullRecompile}");
                 Console.WriteLine("  Steps:");
-                Console.WriteLine("    - Scan .agentsmith/runs/ for new runs");
+                Console.WriteLine($"    - Scan {ProjectMetaPaths.Runs}/ for new runs");
                 Console.WriteLine("    - Compile run results into knowledge base wiki");
                 Console.WriteLine("    - Update .last-compiled marker");
                 return;

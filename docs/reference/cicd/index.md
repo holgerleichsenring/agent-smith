@@ -15,9 +15,9 @@ agents:
 
 The `claude` agent reads `ANTHROPIC_API_KEY` from the environment, so set that as a masked CI secret. Any other agent type works the same way with its own key (`OPENAI_API_KEY`, `AZURE_OPENAI_API_KEY`, `GEMINI_API_KEY`); see [AI providers](../../connect-your-stuff/ai-providers.md).
 
-Without `--config`, the CLI looks for `./.agentsmith/agentsmith.yml`, then `./config/agentsmith.yml`, then `~/.agentsmith/agentsmith.yml`. The examples on these pages pass `--config` explicitly.
+Without `--config`, the CLI looks for `./.codeably/agentsmith.yml`, then `./config/agentsmith.yml`, then `~/.agentsmith/agentsmith.yml`. The examples on these pages pass `--config` explicitly.
 
-`security-scan`, and `api-scan` when you give it source, also need the scanned repository to carry its `.agentsmith/` context files (a `context.yaml` and a `principles.md`). Without them the scan stops at its bootstrap gate. See [Context file](../concepts/context-file.md).
+`security-scan`, and `api-scan` when you give it source, also need the scanned repository to carry its `.codeably/` context files (a `context.yaml` and a `principles.md`). Without them the scan stops at its bootstrap gate. See [Context file](../concepts/context-file.md).
 
 ## Binary approach (recommended)
 
@@ -25,7 +25,7 @@ Download the self-contained binary for your runner's platform. No Docker and no 
 
 ```bash
 curl -fsSL -o agent-smith \
-  https://github.com/holgerleichsenring/agent-smith/releases/latest/download/agent-smith-linux-x64
+  https://github.com/codeably-ai/codeably/releases/latest/download/agent-smith-linux-x64
 chmod +x agent-smith
 
 # Scan the checked-out repository

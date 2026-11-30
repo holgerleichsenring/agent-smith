@@ -37,7 +37,7 @@ public sealed class FailedRunPersistenceTests
         var pipeline = new PipelineContext();
         pipeline.Set(ContextKeys.RunId, "run-1");
 
-        _sut.CommitMessage(pipeline).Should().StartWith("[wip] agent-smith run run-1").And.NotContain("fix:");
+        _sut.CommitMessage(pipeline).Should().StartWith("[wip] codeably run run-1").And.NotContain("fix:");
     }
 
     [Fact]

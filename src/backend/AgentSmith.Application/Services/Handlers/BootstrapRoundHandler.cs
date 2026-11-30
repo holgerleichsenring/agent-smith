@@ -17,7 +17,7 @@ namespace AgentSmith.Application.Services.Handlers;
 
 /// <summary>
 /// Producer-loop runtime for bootstrap skills. Builds a bootstrap-restricted
-/// SandboxToolHost (writes limited to .agentsmith/*), runs a tool-bearing chat
+/// SandboxToolHost (writes limited to .codeably/*), runs a tool-bearing chat
 /// call, and persists the skill's Markdown summary into SkillOutputs +
 /// DiscussionLog so WriteRunResult and InitCommit pick everything up.
 /// </summary>

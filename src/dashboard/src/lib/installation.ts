@@ -6,9 +6,9 @@ export function isInstallation(name: string | null | undefined): boolean {
   return name === INSTALLATION;
 }
 
-/** The name a project is shown under: its own, or "Agent Smith" for the installation. */
+/** The name a project is shown under: its own, or "codeably" for the installation. */
 export function projectLabel(name: string): string {
-  return isInstallation(name) ? "Agent Smith" : name;
+  return isInstallation(name) ? "codeably" : name;
 }
 
 /** The projects a default pick may land on — every one but the installation. */

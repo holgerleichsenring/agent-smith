@@ -40,7 +40,7 @@ internal static class ControlFlowDiagram
         return $"""
                 {Header}
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" role="img" aria-labelledby="cf-title cf-desc">
-                  <title id="cf-title">What runs during an agent-smith run, in order</title>
+                  <title id="cf-title">What runs during a codeably run, in order</title>
                   <desc id="cf-desc">{Description(spine)}</desc>
                 {ControlFlowStyle.Block}
                   <rect width="{width}" height="{height}" rx="14" class="cf-bg"/>
@@ -58,7 +58,7 @@ internal static class ControlFlowDiagram
     private static double Title(SvgCanvas svg, IReadOnlyList<PresetFlow> flows)
     {
         var x = ControlFlowLayout.Margin;
-        svg.Text(x, 46, "cf-tag", 10.5, "AGENT-SMITH · CONTROL FLOW", weight: "600");
+        svg.Text(x, 46, "cf-tag", 10.5, "codeably · CONTROL FLOW", weight: "600");
         svg.Text(x, 76, "cf-text", 22, "What runs, in what order, and where the model gets a say", weight: "600");
         svg.Text(x, 98, "cf-mute", 11,
             $"Generated from the {flows.Count} pipeline presets in the source — a test regenerates this file and fails when the code and the picture disagree.");

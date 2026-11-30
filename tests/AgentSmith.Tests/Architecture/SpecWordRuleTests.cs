@@ -82,10 +82,10 @@ public sealed class SpecWordRuleTests
     }
 
     [Theory]
-    [InlineData(".agentsmith/specs/done/p0001-first.yaml", false)]
-    [InlineData(".agentsmith/decisions/p0001.yaml", false)]
-    [InlineData(".agentsmith/contexts/default/context.yaml", false)]
-    [InlineData(".agentsmith/contexts/default/principles.md", true)]
+    [InlineData(".codeably/specs/done/p0001-first.yaml", false)]
+    [InlineData(".codeably/decisions/p0001.yaml", false)]
+    [InlineData(".codeably/contexts/default/context.yaml", false)]
+    [InlineData(".codeably/contexts/default/principles.md", true)]
     [InlineData("src/backend/AgentSmith.Infrastructure.Persistence.Sqlite/Migrations/X.cs", false)]
     [InlineData("docs/reference/run-logs/run.md", false)]
     [InlineData("CHANGELOG.md", false)]

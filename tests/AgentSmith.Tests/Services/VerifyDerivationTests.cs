@@ -28,7 +28,7 @@ namespace AgentSmith.Tests.Services;
 [Collection(ExternalProcessCollection.Name)]
 public sealed class VerifyDerivationTests : IDisposable
 {
-    private const string ContextPath = ".agentsmith/contexts/default/context.yaml";
+    private const string ContextPath = ".codeably/contexts/default/context.yaml";
 
     private const string PipelineFile = "azure-pipelines.yml";
 

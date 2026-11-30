@@ -15,7 +15,7 @@ public sealed class MasterTicketExtras(
     ITicketDocumentMaterializer documentMaterializer, Sandbox.ReferenceGitExclusion exclusion)
 {
     /// <summary>2026-11-28-db88b: where a ticket's documents are written — beside the uploaded images, in the
-    /// directory the clone's own exclude keeps out of every commit, not in a run record under .agentsmith/runs/.</summary>
+    /// directory the clone's own exclude keeps out of every commit, not in a run record under .codeably/runs/.</summary>
     public const string DocumentDirectory = AgentSmith.Sandbox.Wire.ReferenceDirectory.Path + "/documents";
 
     // p0317: gathers what FetchTicket published — the conversation section, the

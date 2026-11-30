@@ -1,3 +1,4 @@
+using AgentSmith.Application.Services.Prompts;
 using AgentSmith.Application.Services.SpecDialog;
 using AgentSmith.Application.Services.Specs;
 using AgentSmith.Contracts.Commands;
@@ -136,6 +137,21 @@ public sealed class ApprovedTicketTextTests
         [Spec("2026-11-22-297aa", "Goal one"), Spec("2026-11-22-297ab", "Goal two")],
         SpecAccounting.Empty, [new SpecRevision(1, $"{SpecRevisionCause.Approval} session-1", T)], SpecSource.Approved,
         TicketFingerprint: "old", Approval: new SpecApproval(approvedAt, "session-1", "carol"), Series: "2026-11-22-297a");
+
+    // 2026-11-30-de1ee: the kept-edit comment is headed codeably's; one a board holds from before reads as ours too, so
+    // the next run never takes the replaced text for a person's request.
+    [Fact]
+    public void OldReplacedHeading_Recognised() =>
+        OwnTicketComment.IsOurs(new TicketComment("bot", T,
+            "Agent Smith — the ticket text was rewritten from the approved specs<br/><br/>The text it replaced:<br/>Old text"))
+            .Should().BeTrue();
+
+    [Fact]
+    public void ReplacedHeading_NamesCodeablyAndIsOurs()
+    {
+        ApprovedTicketText.ReplacedHeading.Should().StartWith("codeably —");
+        OwnTicketComment.IsOurs(new TicketComment("bot", T, ApprovedTicketText.ReplacedHeading)).Should().BeTrue();
+    }
 
     private static DerivedSpec Spec(string id, string goal) =>
         new(new SpecDraft(id, goal, $"spec: {id}", []) { Done = [$"{goal} holds."] }, id, string.Empty, []);

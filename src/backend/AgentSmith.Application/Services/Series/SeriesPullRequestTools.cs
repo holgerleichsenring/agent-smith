@@ -34,7 +34,7 @@ public sealed class SeriesPullRequestTools(
     ];
 
     [Description("Merges a ticket's waiting pull requests, or with ticket 'final' the series' final pull requests into the default branch. "
-        + "how 'now' merges at once past branch protection where agent-smith's identity may; 'auto' arms the host's auto-merge, which completes once "
+        + "how 'now' merges at once past branch protection where codeably's identity may; 'auto' arms the host's auto-merge, which completes once "
         + "the host's rules pass (a series branch has no rules, so there it merges at once). A prerequisite not merged into its target yet, or a base "
         + "the host could not say, comes back as a refusal that overrideReason passes; a pull request targeting another branch than the series or "
         + "default branch is refused until retarget_pull_request moves it; the host's own refusals come back as the answer.")]

@@ -37,7 +37,7 @@ public sealed class MaterialRunCarryTests
         var result = await Handler(_images).ExecuteAsync(new MaterializeReferenceSetsContext(pipeline), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue(result.Message);
-        _repo.Files["/work/.agentsmith/reference/images/img-1.png"].Should().Equal(Png);
+        _repo.Files["/work/.codeably/reference/images/img-1.png"].Should().Equal(Png);
         var attached = pipeline.Get<IReadOnlyList<TicketImageAttachment>>(ContextKeys.Attachments);
         attached.Select(a => a.Ref.Uri).Should().Equal("https://t/0.png", "https://t/1.png", "upload:img-1");
         pipeline.Get<IReadOnlyList<CarriedReferenceImage>>(ContextKeys.ReferenceImages).Single().Shown.Should().BeTrue();
@@ -67,7 +67,7 @@ public sealed class MaterialRunCarryTests
             .And.NotContain(a => UploadImageAddress.Is(a));
         var image = pipeline.Get<IReadOnlyList<CarriedReferenceImage>>(ContextKeys.ReferenceImages).Single();
         image.Shown.Should().BeFalse();
-        image.Path.Should().Be(".agentsmith/reference/images/img-1.png", "it is still a file the master can copy");
+        image.Path.Should().Be(".codeably/reference/images/img-1.png", "it is still a file the master can copy");
     }
 
     [Fact]
@@ -101,8 +101,8 @@ public sealed class MaterialRunCarryTests
 
         await Handler(_images).ExecuteAsync(new MaterializeReferenceSetsContext(Pipeline(["img-1"])), CancellationToken.None);
 
-        _repo.Files.Keys.Should().Contain("/work/.agentsmith/reference/images/img-1.png")
-            .And.NotContain("/work/.agentsmith/reference/images/img-2.png", "the approval froze what it cites");
+        _repo.Files.Keys.Should().Contain("/work/.codeably/reference/images/img-1.png")
+            .And.NotContain("/work/.codeably/reference/images/img-2.png", "the approval froze what it cites");
     }
 
     [Fact]
@@ -131,7 +131,7 @@ public sealed class MaterialRunCarryTests
             new ReferenceDesignTools(new SandboxContainerRuntime(true), fixture, fixture));
         var pipeline = new PipelineContext();
         pipeline.Set<IReadOnlyList<CarriedReferenceSet>>(ContextKeys.ReferenceSets,
-            [new CarriedReferenceSet("set-a", "site", "reference:site", "sample-api", ".agentsmith/reference/set-a", "s-1", 2)]);
+            [new CarriedReferenceSet("set-a", "site", "reference:site", "sample-api", ".codeably/reference/set-a", "s-1", 2)]);
 
         factory.Tools(pipeline, isDesignTurn: false).Select(t => t.Name).Should().Equal("view_reference_image");
     }

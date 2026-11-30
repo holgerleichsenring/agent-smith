@@ -6,7 +6,7 @@ namespace AgentSmith.Contracts.Models.Configuration;
 /// Optional per-project sandbox overrides. When unset, the sandbox toolchain
 /// image is auto-detected (p0135): host-side project-map.json cache from a
 /// prior AnalyzeProjectHandler run is consulted first, then the remote
-/// .agentsmith/context.yaml via ISourceProvider.TryReadFileAsync, then the
+/// .codeably/context.yaml via ISourceProvider.TryReadFileAsync, then the
 /// in-memory ProjectMap, then a generic toolchain image.
 /// </summary>
 public sealed class SandboxConfig

@@ -101,7 +101,7 @@ public sealed class PipelineErrorHandlerTests
         var ticketProvider = await FailWithFinalizeAsync(TicketFinalizeResult.Rejected("Blocked", "RuleValidationException"));
 
         ticketProvider.Verify(t => t.UpdateStatusAsync(It.IsAny<TicketId>(), It.Is<string>(c =>
-            c.Contains("Agent Smith — Failed") && c.Contains("failed_status 'Blocked' could not be set: TrackerRejectedTheStatus")
+            c.Contains("codeably — Failed") && c.Contains("failed_status 'Blocked' could not be set: TrackerRejectedTheStatus")
             && c.Contains("Retry")), It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -177,7 +177,7 @@ public sealed class PipelineErrorHandlerTests
         ticketProvider.Verify(t => t.FinalizeAsync(
             It.Is<TicketId>(id => id.Value == "99"),
             It.Is<string>(s =>
-                s.Contains("<b>Agent Smith — Failed</b>")
+                s.Contains("<b>codeably — Failed</b>")
                 && s.Contains("<b>Step:</b> Test (2/3)")
                 && s.Contains("<b>Error:</b> boom")),
             "Blocked",
@@ -208,7 +208,7 @@ public sealed class PipelineErrorHandlerTests
 
         ticketProvider.Verify(t => t.FinalizeAsync(
             It.IsAny<TicketId>(),
-            It.Is<string>(c => c.Contains("Agent Smith — Failed") && c.Contains("https://stub.test/pulls/7")
+            It.Is<string>(c => c.Contains("codeably — Failed") && c.Contains("https://stub.test/pulls/7")
                 && !c.Contains("Completed")),
             "Blocked", It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -228,7 +228,7 @@ public sealed class PipelineErrorHandlerTests
             CommandResult.Fail("boom"), CancellationToken.None);
 
         ticketProvider.Verify(t => t.UpdateStatusAsync(
-            It.IsAny<TicketId>(), It.Is<string>(c => c.Contains("Agent Smith — Failed")), It.IsAny<CancellationToken>()), Times.Once);
+            It.IsAny<TicketId>(), It.Is<string>(c => c.Contains("codeably — Failed")), It.IsAny<CancellationToken>()), Times.Once);
         ticketProvider.Verify(t => t.FinalizeAsync(
             It.IsAny<TicketId>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Never);
     }

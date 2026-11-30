@@ -7,7 +7,7 @@ import os, re, glob, sys
 from collections import defaultdict
 
 ROOT = './agent-smith/agent-smith'
-SPECS = sorted(glob.glob(os.path.join(ROOT, '.agentsmith/specs/done/*.yaml')))
+SPECS = sorted(glob.glob(os.path.join(ROOT, '.codeably/specs/done/*.yaml')))
 
 # Walk repo once, build file index
 SRC_INDEX = set()

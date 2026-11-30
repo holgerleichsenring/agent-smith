@@ -1,14 +1,16 @@
+using AgentSmith.Contracts.Services;
+
 namespace AgentSmith.Application.Services;
 
 /// <summary>
-/// p0244: the per-run record directory a run used to write under <c>.agentsmith/runs/</c>. 2026-11-28-db88b: no run
+/// p0244: the per-run record directory a run used to write under <c>.codeably/runs/</c>. 2026-11-28-db88b: no run
 /// writes plan.md or result.md there any more — the record lives with the run — but repositories keep the
 /// directories earlier runs committed, and a run started before the change may still carry one, so the path
 /// checks below stay.
 /// </summary>
 public static class RunRecordPaths
 {
-    public const string AgentSmithDir = ".agentsmith";
+    public const string AgentSmithDir = ProjectMetaPaths.Root;
     public const string RunsDir = "runs";
 
     /// <summary>
@@ -32,7 +34,7 @@ public static class RunRecordPaths
     /// p0253: the ONE definition of "this path is a run-record artifact, not a
     /// deliverable code change". Used by the keystone (real-code-change signal),
     /// the commit (hasCode), AND result.md's Changed Files — so all three agree.
-    /// Matches a leading `.agentsmith` or any `.../.agentsmith/...` segment.
+    /// Matches a leading `.codeably` or any `.../.codeably/...` segment.
     /// </summary>
     public static bool IsRunRecordPath(string path) =>
         path.StartsWith(AgentSmithDir, StringComparison.Ordinal)
@@ -40,8 +42,8 @@ public static class RunRecordPaths
 
     /// <summary>
     /// p0322c: narrower than <see cref="IsRunRecordPath"/> — ONLY the per-run
-    /// record under <c>.agentsmith/runs/</c>. Init's deliverables (context.yaml,
-    /// principles.md) live directly in <c>.agentsmith/</c> too, so the
+    /// record under <c>.codeably/runs/</c>. Init's deliverables (context.yaml,
+    /// principles.md) live directly in <c>.codeably/</c> too, so the
     /// broad check would misclassify a real init diff as record-only.
     /// </summary>
     public static bool IsUnderRunsDir(string path) =>

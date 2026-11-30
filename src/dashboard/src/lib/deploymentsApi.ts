@@ -90,7 +90,7 @@ export interface MergedPullRequestItem {
   runId: string;
 }
 
-/** 2026-11-23-8df6a: the Deployments page — merged pull requests and agent smith's deploys over the last `days`. */
+/** 2026-11-23-8df6a: the Deployments page — merged pull requests and codeably's deploys over the last `days`. */
 export interface DeploymentsPageView {
   merged: MergedPullRequestItem[];
   deploys: DeployRecordView[];

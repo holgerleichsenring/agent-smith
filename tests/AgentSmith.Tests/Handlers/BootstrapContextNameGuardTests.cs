@@ -25,7 +25,7 @@ namespace AgentSmith.Tests.Handlers;
 /// 2026-09-23-cd28: a bootstrap round is dispatched for ONE discovered component, and
 /// <see cref="ContextNameGuard"/> already states what may be written — but the bootstrap
 /// path built it with no discovered contexts, and with none it admits any name. A round
-/// could therefore author <c>.agentsmith/contexts/&lt;invented&gt;/context.yaml</c> beside
+/// could therefore author <c>.codeably/contexts/&lt;invented&gt;/context.yaml</c> beside
 /// the one it was asked for; nothing deletes a context directory, and BootstrapCheck then
 /// probes both. These tests run the real round and read what the tool answered.
 /// </summary>
@@ -52,7 +52,7 @@ public sealed class BootstrapContextNameGuardTests
     {
         var (_, written) = await RunAsync(named: "default", discovered: [DispatchedContext]);
 
-        written.Should().Contain(".agentsmith/contexts/server/context.yaml",
+        written.Should().Contain(".codeably/contexts/server/context.yaml",
             "one real context is an unambiguous target, so the invented name is redirected to it");
         written.Should().NotContain("contexts/default/",
             "a stray sibling directory is exactly what this round must not author");
@@ -80,7 +80,7 @@ public sealed class BootstrapContextNameGuardTests
             named: DispatchedContext, discovered: [DispatchedContext, "client"]);
 
         written.Should().StartWith(SandboxContextYamlWriter.WrittenPrefix)
-            .And.Contain(".agentsmith/contexts/server/context.yaml",
+            .And.Contain(".codeably/contexts/server/context.yaml",
                 "a name discovery resolved is written where it says, neither redirected nor refused");
         written.Should().NotContain(GuardMarker);
         result.IsSuccess.Should().BeTrue(result.Message);

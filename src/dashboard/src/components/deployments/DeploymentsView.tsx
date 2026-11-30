@@ -13,7 +13,7 @@ import { MergedSection } from "./MergedSection";
 import { DeploysSection } from "./DeploysSection";
 
 // 2026-11-23-8df6a: after the merge — the merged pull requests of the caller's projects with the commit each merge
-// became, and the deploys agent smith ran, over 7, 30 or 90 days. Read when the page opens and when the span changes.
+// became, and the deploys codeably ran, over 7, 30 or 90 days. Read when the page opens and when the span changes.
 
 export const DEPLOYMENTS_PATH = "/deployments";
 

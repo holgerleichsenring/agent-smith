@@ -12,18 +12,18 @@ trackers:
     type: azure_devops
     # ... url, organization, project, auth, statuses ...
     pipeline_from_label:
-      agent-smith:init:               init-project
-      agent-smith:bug:                code
-      agent-smith:feature:            code
-      agent-smith:security-scan:      security-scan
-      agent-smith:api-security-scan:  api-security-scan
+      codeably:init:               init-project
+      codeably:bug:                code
+      codeably:feature:            code
+      codeably:security-scan:      security-scan
+      codeably:api-security-scan:  api-security-scan
 ```
 
-Tag a work item / issue with `agent-smith:bug`, and the framework runs the `code` pipeline. Tag with `agent-smith:security-scan`, the `security-scan` pipeline. First match wins — labels are checked in declaration order, case-insensitively.
+Tag a work item / issue with `codeably:bug`, and the framework runs the `code` pipeline. Tag with `codeably:security-scan`, the `security-scan` pipeline. First match wins — labels are checked in declaration order, case-insensitively.
 
 A label that routes to `code` doesn't start the run by itself. Every ticket's code work is led by a [series master](../how-it-works/series-run.md): the pickup opens the ticket's series of one, or finds the series that holds it, and wakes its master, which starts the run. Other pipelines start straight from the label.
 
-The label values themselves are arbitrary; the convention is `agent-smith:{pipeline-name}` because it groups them together in the tracker's label UI. You can rename them if your team prefers (`smith-fix`, `ai-fix`, whatever) — the YAML key is the label, the YAML value is the pipeline. The one restriction: a routing word can't be the same as a label the framework writes (see [below](#labels-the-framework-writes)).
+The label values themselves are arbitrary; the convention is `codeably:{pipeline-name}` because it groups them together in the tracker's label UI. You can rename them if your team prefers (`smith-fix`, `ai-fix`, whatever) — the YAML key is the label, the YAML value is the pipeline. The one restriction: a routing word can't be the same as a label the framework writes (see [below](#labels-the-framework-writes)).
 
 Any pipeline a ticket can run is a valid value, `init-project` included: the label starts it on the ticket's branch. `spec-dialog` is the exception. A design conversation starts from the chat or the dashboard, with a transcript and a place to reply that a ticket doesn't carry, so a label can't start one. Config Studio refuses to save a label or a default pipeline that names it, and names the label; a configuration file or stored configuration that still has one gets an advisory finding at startup.
 
@@ -36,10 +36,10 @@ If a ticket comes in (via webhook or poll) and enters one of `trigger_statuses`,
 
 Two reasonable patterns for opting in with a map:
 
-- **Manual.** A developer tags `agent-smith:bug` when they want codeably to fix it. Everything untagged stays human-only.
-- **Default-on.** A workflow rule in the tracker auto-applies `agent-smith:bug` to every ticket of type Bug when it moves to Active. Now codeably picks up every bug; the human can remove the label to opt out.
+- **Manual.** A developer tags `codeably:bug` when they want codeably to fix it. Everything untagged stays human-only.
+- **Default-on.** A workflow rule in the tracker auto-applies `codeably:bug` to every ticket of type Bug when it moves to Active. Now codeably picks up every bug; the human can remove the label to opt out.
 
-Both work. Default-on gives you the volume but you'll see more `agent-smith:failed` labels when the agent can't figure out a ticket. Manual is friendlier when you're still learning the agent's strengths.
+Both work. Default-on gives you the volume but you'll see more `codeably:failed` labels when the agent can't figure out a ticket. Manual is friendlier when you're still learning the agent's strengths.
 
 ## Spec tickets
 
@@ -60,17 +60,19 @@ In addition to the trigger labels you set, codeably writes a lifecycle label to 
 
 | Label | Meaning |
 |---|---|
-| `agent-smith:pending` | New triggered ticket, eligible to be claimed. |
-| `agent-smith:enqueued` | The ticket is claimed, the run is queued. |
-| `agent-smith:in-progress` | The pipeline is running. |
-| `agent-smith:waiting` | The run is parked, waiting for a person to answer. |
-| `agent-smith:done` | Pipeline finished successfully. |
-| `agent-smith:shortfall` | The run delivered the specs it verified and fell short of the rest. The ticket counts as done, not failed. |
-| `agent-smith:failed` | Pipeline failed. Error posted as a comment on the ticket. |
+| `codeably:pending` | New triggered ticket, eligible to be claimed. |
+| `codeably:enqueued` | The ticket is claimed, the run is queued. |
+| `codeably:in-progress` | The pipeline is running. |
+| `codeably:waiting` | The run is parked, waiting for a person to answer. |
+| `codeably:done` | Pipeline finished successfully. |
+| `codeably:shortfall` | The run delivered the specs it verified and fell short of the rest. The ticket counts as done, not failed. |
+| `codeably:failed` | Pipeline failed. Error posted as a comment on the ticket. |
+
+These are the words a tracker added after the rename to codeably gets. A tracker that existed before keeps `agent-smith:<state>`: `database migrate` writes those words into its `label_names` on upgrade, so the board doesn't change. Both prefixes are read as lifecycle labels.
 
 Filed spec tickets also carry the approved-set stamp, `spec:approved` unless the tracker renames it (above).
 
-The framework owns these; don't set them by hand. Lifecycle labels are removed before the `pipeline_from_label` match runs, so an `agent-smith:done` label doesn't accidentally re-trigger. Other `agent-smith:` labels, like your trigger labels, are left alone.
+The framework owns these; don't set them by hand. Lifecycle labels are removed before the `pipeline_from_label` match runs, so a `codeably:done` label doesn't accidentally re-trigger. Other `codeably:` labels, like your trigger labels, are left alone.
 
 ### Renaming them
 
@@ -103,7 +105,7 @@ A ticket filed with `requires` (from a ticket list approved in Work it out) does
 
 ## Parked tickets
 
-When a run needs input from you (a too-thin ticket, an open question, an expectation to ratify, a specification that turned out wrong), it posts the question as a comment, parks the run, and labels the ticket `agent-smith:waiting`. A ticket too thin to start moves to your configured `needs_clarification_status`. The comment mentions the ticket's assignee, or the reporter when nobody is assigned, using the tracker's own mention syntax so that person gets notified. With neither, the comment says nobody was notified. The run checkpoints until you answer. See [Spec dialogue](../how-it-works/spec-dialogue.md#the-clarification-gate). A run on a ticket its series master leads asks that master instead and posts no comment ([Series run](../how-it-works/series-run.md#questions)).
+When a run needs input from you (a too-thin ticket, an open question, an expectation to ratify, a specification that turned out wrong), it posts the question as a comment, parks the run, and labels the ticket `codeably:waiting`. A ticket too thin to start moves to your configured `needs_clarification_status`. The comment mentions the ticket's assignee, or the reporter when nobody is assigned, using the tracker's own mention syntax so that person gets notified. With neither, the comment says nobody was notified. The run checkpoints until you answer. See [Spec dialogue](../how-it-works/spec-dialogue.md#the-clarification-gate). A run on a ticket its series master leads asks that master instead and posts no comment ([Series run](../how-it-works/series-run.md#questions)).
 
 ## Comment triggers
 
@@ -114,7 +116,7 @@ trackers:
   todolist-issues:
     type: github
     # ...
-    comment_keyword: "@agent-smith"
+    comment_keyword: "@codeably"
 ```
 
 A ticket comment containing the keyword (case-insensitive) triggers the project's pipeline. No keyword configured means comment events are ignored — comments are noisy, so this is opt-in per tracker. (Comments are also how you answer a run's open questions when a ticket is parked — that path is always on and doesn't need the keyword.)
@@ -134,7 +136,7 @@ Your word is added to `security-review`, not swapped for it. See [Webhooks](webh
 
 ## Don't trigger on labels you wrote
 
-Trackers fire webhooks for every label add, including the lifecycle ones the framework writes back. The framework filters those out before the match step — adding `agent-smith:in-progress` doesn't re-trigger. But if you build your own automation on top, make sure it filters out the framework's labels likewise, or you'll have a loop.
+Trackers fire webhooks for every label add, including the lifecycle ones the framework writes back. The framework filters those out before the match step — adding `codeably:in-progress` doesn't re-trigger. But if you build your own automation on top, make sure it filters out the framework's labels likewise, or you'll have a loop.
 
 ## Next
 

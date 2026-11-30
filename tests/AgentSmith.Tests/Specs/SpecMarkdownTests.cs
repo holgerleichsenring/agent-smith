@@ -41,7 +41,7 @@ public sealed class SpecMarkdownTests
         var markdown = SpecMarkdown.Render(Set(Spec(document: "")));
 
         markdown.Should().Contain("No spec document found");
-        markdown.Should().Contain(".agentsmith/specs/planned/p19106a-rename.md");
+        markdown.Should().Contain(".codeably/specs/planned/p19106a-rename.md");
     }
 
     // 2026-10-08-e8b9f: a set approved in a named design conversation has no companion by construction.
@@ -80,7 +80,7 @@ public sealed class SpecMarkdownTests
         });
 
         markdown.Should().Contain("No spec document found");
-        markdown.Should().Contain(".agentsmith/specs/planned/p19106a-rename.md");
+        markdown.Should().Contain(".codeably/specs/planned/p19106a-rename.md");
         markdown.Should().NotContain("Approved in the design conversation");
     }
 

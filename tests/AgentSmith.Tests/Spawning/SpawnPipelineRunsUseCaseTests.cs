@@ -61,7 +61,7 @@ public sealed class SpawnPipelineRunsUseCaseTests
             ClaimableConfig, BuildProject("p1", repos: new[] { "repo-only" }), "code", Envelope("42"), Trigger(),
             CancellationToken.None);
 
-        harness.FootprintBranches!.Candidates.Should().Equal(new AgentSmith.Domain.Models.BranchName("agent-smith/42"));
+        harness.FootprintBranches!.Candidates.Should().Equal(new AgentSmith.Domain.Models.BranchName("codeably/42"));
     }
 
     [Fact]

@@ -14,7 +14,7 @@ import { NoProjectReach } from "@/components/shell/NoProjectReach";
 import { useT } from "@/hooks/useT";
 import type { T } from "@/lib/i18n/translate";
 
-// p0347: agent-smith's OUTPUT gets its own surface. The Pull Requests page lists
+// p0347: codeably's OUTPUT gets its own surface. The Pull Requests page lists
 // every PR the agent opened — per repo, so multi-repo runs keep all their PRs —
 // each linking OUT to the provider and BACK to its run/ticket. Opened PRs are
 // the headline (metric strip + .rrow rows with a green status pill + external

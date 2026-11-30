@@ -5,7 +5,7 @@ namespace AgentSmith.Tests.Architecture;
 
 /// <summary>
 /// p0430/p0509: the spec record this repository states — the specs under
-/// <c>.agentsmith/specs</c>, the context that says what shipped, and the three ways the
+/// <c>.codeably/specs</c>, the context that says what shipped, and the three ways the
 /// two can disagree. How an id is read is a parameter, so a change to the reading can be
 /// held against the reading it replaced.
 /// </summary>
@@ -15,7 +15,7 @@ internal sealed class SpecRecord(SpecIdReader reader)
         new(@"^  (?<section>done|active|planned):", RegexOptions.Multiline | RegexOptions.Compiled);
 
     private static readonly Regex PointerPattern =
-        new(@"-> (?<path>\.agentsmith/specs/[^\s""']+)", RegexOptions.Compiled);
+        new(@"-> (?<path>\.codeably/specs/[^\s""']+)", RegexOptions.Compiled);
 
     public static SpecRecord Current { get; } = new(SpecIdReader.Current);
 
@@ -59,7 +59,7 @@ internal sealed class SpecRecord(SpecIdReader reader)
     }
 
     /// <summary>
-    /// 2026-09-07-4e6a: a <c>-> .agentsmith/specs/…</c> pointer in any context that names
+    /// 2026-09-07-4e6a: a <c>-> .codeably/specs/…</c> pointer in any context that names
     /// no file. The id is a spec's identity and never changes; the FILE NAME is a label
     /// and may — which is exactly why the pointer, the one thing that carries the file
     /// name, has to be checked rather than trusted.
@@ -67,7 +67,7 @@ internal sealed class SpecRecord(SpecIdReader reader)
     public IReadOnlyCollection<string> UnresolvedPointers() =>
     [
         .. Directory.EnumerateFiles(
-                Path.Combine(RepoRoot(), ".agentsmith", "contexts"), "*",
+                Path.Combine(RepoRoot(), ".codeably", "contexts"), "*",
                 SearchOption.AllDirectories)
             .Where(f => Path.GetFileName(f) is "context.yaml" or "done.md") // 2026-11-26-462aa
             .SelectMany(context => PointerPattern.Matches(File.ReadAllText(context))
@@ -125,17 +125,17 @@ internal sealed class SpecRecord(SpecIdReader reader)
     /// </summary>
     private static IEnumerable<string> SpecFiles(string stage)
     {
-        var dir = Path.Combine(RepoRoot(), ".agentsmith", "specs", stage);
+        var dir = Path.Combine(RepoRoot(), ".codeably", "specs", stage);
         return Directory.Exists(dir) ? Directory.EnumerateFiles(dir, "*.yaml") : [];
     }
 
     private static string ContextYaml() =>
         File.ReadAllText(Path.Combine(
-            RepoRoot(), ".agentsmith", "contexts", "default", "context.yaml"));
+            RepoRoot(), ".codeably", "contexts", "default", "context.yaml"));
 
     private static string DoneMd()
     {
-        var path = Path.Combine(RepoRoot(), ".agentsmith", "contexts", "default", "done.md");
+        var path = Path.Combine(RepoRoot(), ".codeably", "contexts", "default", "done.md");
         return File.Exists(path) ? File.ReadAllText(path) : string.Empty;
     }
 
@@ -144,7 +144,7 @@ internal sealed class SpecRecord(SpecIdReader reader)
         var dir = AppContext.BaseDirectory;
         for (var i = 0; i < 10; i++)
         {
-            if (Directory.Exists(Path.Combine(dir, ".agentsmith", "specs"))) return dir;
+            if (Directory.Exists(Path.Combine(dir, ".codeably", "specs"))) return dir;
             dir = Directory.GetParent(dir)?.FullName ?? dir;
         }
 

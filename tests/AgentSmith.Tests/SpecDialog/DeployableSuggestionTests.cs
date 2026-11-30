@@ -13,7 +13,7 @@ namespace AgentSmith.Tests.SpecDialog;
 public sealed class DeployableSuggestionTests
 {
     private static readonly IReadOnlyList<ContextDocument> Grounded =
-        [new("app", "api", null, ".agentsmith/contexts/api/context.yaml", ""), new("app", "web", null, ".agentsmith/contexts/web/context.yaml", "")];
+        [new("app", "api", null, ".codeably/contexts/api/context.yaml", ""), new("app", "web", null, ".codeably/contexts/web/context.yaml", "")];
 
     [Fact]
     public void Of_NewContextBesideDeployableSiblings_NamesItTheSiblingsTemplateAndTheTwoSteps()

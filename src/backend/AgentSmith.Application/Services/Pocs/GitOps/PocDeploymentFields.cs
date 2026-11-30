@@ -6,7 +6,7 @@ using static AgentSmith.Application.Services.Pocs.GitOps.PocYamlTree;
 namespace AgentSmith.Application.Services.Pocs.GitOps;
 
 /// <summary>
-/// 2026-11-23-c81eb: sets the fields agent smith owns on the Deployment 'app' as typed nodes — replicas a plain integer,
+/// 2026-11-23-c81eb: sets the fields codeably owns on the Deployment 'app' as typed nodes — replicas a plain integer,
 /// the sync wave after the sealed secrets, the pod labels the selectors match, the variables checksum, the pull secret,
 /// and on container 'app' the image by digest, the readiness probe, envFrom and the proxy variables.
 /// </summary>

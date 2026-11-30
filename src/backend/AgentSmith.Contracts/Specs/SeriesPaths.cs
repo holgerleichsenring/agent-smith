@@ -1,3 +1,5 @@
+using AgentSmith.Contracts.Services;
+
 namespace AgentSmith.Contracts.Specs;
 
 /// <summary>
@@ -9,10 +11,10 @@ namespace AgentSmith.Contracts.Specs;
 public static class SeriesPaths
 {
     /// <summary>Repo-relative root of the spec state directories.</summary>
-    public const string SpecsRoot = ".agentsmith/specs";
+    public const string SpecsRoot = ProjectMetaPaths.Root + "/specs";
 
     /// <summary>Repo-relative directory holding one manifest per series.</summary>
-    public const string SeriesRoot = ".agentsmith/series";
+    public const string SeriesRoot = ProjectMetaPaths.Root + "/series";
 
     /// <summary>Specs no run has executed yet.</summary>
     public const string Planned = SpecsRoot + "/planned";

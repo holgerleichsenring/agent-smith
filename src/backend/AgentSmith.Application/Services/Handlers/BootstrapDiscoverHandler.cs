@@ -26,7 +26,7 @@ namespace AgentSmith.Application.Services.Handlers;
 /// to fan out.
 ///
 /// 2026-09-23-9bb2: a re-init runs the SAME round. What the repository already
-/// declares under <c>.agentsmith/contexts/</c> is carried into the prompt as
+/// declares under <c>.codeably/contexts/</c> is carried into the prompt as
 /// prior art (<see cref="ReInitComponentProjection"/>) rather than returned as
 /// the answer — the short circuit that returned it meant a workdir derived
 /// wrongly once was confirmed by every attempt to correct it.

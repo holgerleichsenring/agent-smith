@@ -17,8 +17,8 @@ namespace AgentSmith.Tests.Handlers;
 public sealed class MasterTemplateAdviceTests
 {
     private const string Address = "template:default";
-    private const string ContextPrinciples = "/work/.agentsmith/contexts/server/principles.md";
-    private const string RootPrinciples = "/work/.agentsmith/principles.md";
+    private const string ContextPrinciples = "/work/.codeably/contexts/server/principles.md";
+    private const string RootPrinciples = "/work/.codeably/principles.md";
 
     [Fact]
     public void TemplatePromptSection_NamesContextPathAndRevision()
@@ -29,7 +29,7 @@ public sealed class MasterTemplateAdviceTests
             [Address], new Dictionary<string, (ProjectTemplate, string?)> { [Address] = (declared, "abc123") });
 
         section.Should().Contain($"`{Address}` — the `server` context of `reference-project` at `abc123`")
-            .And.Contain("`.agentsmith/contexts/server/`")
+            .And.Contain("`.codeably/contexts/server/`")
             .And.Contain("this project's `default` context");
     }
 
@@ -48,11 +48,11 @@ public sealed class MasterTemplateAdviceTests
         var section = await AttachedSectionAsync(files);
 
         section.Should().Contain($"What template `{Address}` advises")
-            .And.Contain("from `.agentsmith/contexts/server/principles.md`")
+            .And.Contain("from `.codeably/contexts/server/principles.md`")
             .And.Contain("One handler per command.")
             .And.Contain("NEW units").And.Contain("never a gate")
             .And.Contain("its Limits fence): file_lines 150")
-            .And.Contain("How the template proves itself: read .agentsmith/contexts/server/context.yaml at abc123");
+            .And.Contain("How the template proves itself: read .codeably/contexts/server/context.yaml at abc123");
         section.Should().NotContain("# Root rules", "the declared context's own principles win");
     }
 
@@ -64,7 +64,7 @@ public sealed class MasterTemplateAdviceTests
 
         var section = await AttachedSectionAsync(files);
 
-        section.Should().Contain("from `.agentsmith/principles.md`").And.Contain("Keep it small.");
+        section.Should().Contain("from `.codeably/principles.md`").And.Contain("Keep it small.");
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public sealed class MasterTemplateAdviceTests
         var section = await AttachedSectionAsync(new InMemorySandboxFileReader());
 
         section.Should().Contain("carries no principles file")
-            .And.Contain("`.agentsmith/contexts/server/principles.md`")
+            .And.Contain("`.codeably/contexts/server/principles.md`")
             .And.NotContain("Limits fence");
     }
 

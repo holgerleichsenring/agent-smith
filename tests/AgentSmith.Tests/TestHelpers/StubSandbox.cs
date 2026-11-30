@@ -184,7 +184,7 @@ internal sealed class StubSandbox(
     // names (beside the synthetic entry) and read back by a ReadFile whose path ends in one, until the run writes it.
     private StepResult? ListedAnswer(Step step, StubTree tree)
     {
-        if (step.Kind == StepKind.ListFiles && step.Path is { } dir && !dir.Contains(".agentsmith/contexts", StringComparison.Ordinal))
+        if (step.Kind == StepKind.ListFiles && step.Path is { } dir && !dir.Contains(".codeably/contexts", StringComparison.Ordinal))
             return Answer(step, 0, System.Text.Json.JsonSerializer.Serialize(
                 listedFiles!.Keys.Order(StringComparer.Ordinal).Select(rel => $"{dir.TrimEnd('/')}/{rel}").Append("document.txt")));
         if (step.Kind == StepKind.ReadFile && step.Path is { } path && !tree.Written.ContainsKey(tree.Normalize(path))
@@ -221,7 +221,7 @@ internal sealed class StubSandbox(
     }
 
     // Synthetic workspace tree for handlers that enumerate files: the non-md entry covers
-    // BootstrapDocument, the .agentsmith/ entries LoadContext / LoadCodingPrinciples.
+    // BootstrapDocument, the .codeably/ entries LoadContext / LoadCodingPrinciples.
     // 2026-11-28-db88d: a directory holding seeded sources lists them, as an earlier run's committed file would be.
     private string? SeededListing(string? path, StubTree tree)
     {
@@ -234,7 +234,7 @@ internal sealed class StubSandbox(
     private static string DefaultListing(string? path)
     {
         if (string.IsNullOrEmpty(path)) return "[]";
-        if (path.Contains(".agentsmith/contexts", StringComparison.Ordinal))
+        if (path.Contains(".codeably/contexts", StringComparison.Ordinal))
             return "[\"default\"]";
         return "[\"document.txt\"]";
     }

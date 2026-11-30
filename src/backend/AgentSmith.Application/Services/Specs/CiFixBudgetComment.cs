@@ -5,7 +5,7 @@ namespace AgentSmith.Application.Services.Specs;
 /// <summary>2026-11-17-3435c: the ticket comment of a CI-fix hand-back — the reason carries the evidence.</summary>
 public static class CiFixBudgetComment
 {
-    public const string Heading = "## Agent Smith — the CI on the pull request is still red";
+    public const string Heading = "## codeably — the CI on the pull request is still red";
 
     public static string Build(SpecHandback handback)
     {

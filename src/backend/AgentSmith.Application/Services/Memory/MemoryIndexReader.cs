@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 namespace AgentSmith.Application.Services.Memory;
 
 /// <summary>
-/// p0380: reads .agentsmith/memory/MEMORY.md (the experiential-memory INDEX — one line per memory,
+/// p0380: reads .codeably/memory/MEMORY.md (the experiential-memory INDEX — one line per memory,
 /// bodies stay on disk for recall) from each repository. An absent store reads as an empty index.
 /// <para>
 /// 2026-10-12-f5f7c: one index per REPOSITORY, labelled by its name — the label recall and remember

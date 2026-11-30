@@ -1049,8 +1049,8 @@ export const coreMessages = {
     de: "Versuch {n} hat vor jeder Arbeit angehalten: ein Kontext nennt ein Container-Image außerhalb der vertrauten Registries.",
   },
   "hold.sentence.bootstrap_missing": {
-    en: "Attempt {n} stopped before any work: a repository has no agent-smith bootstrap.",
-    de: "Versuch {n} hat vor jeder Arbeit angehalten: einem Repository fehlt der agent-smith-Bootstrap.",
+    en: "Attempt {n} stopped before any work: a repository has no codeably bootstrap.",
+    de: "Versuch {n} hat vor jeder Arbeit angehalten: einem Repository fehlt der codeably-Bootstrap.",
   },
   "hold.sentence.preflight": {
     en: "Attempt {n} stopped before any work: a precondition did not hold.",
@@ -1058,8 +1058,8 @@ export const coreMessages = {
   },
   "hold.told.image": { en: "{subject} is not trusted{lever}.", de: "{subject} ist nicht vertraut{lever}." },
   "hold.told.bootstrap": {
-    en: { one: "{repos} has no agent-smith bootstrap{lift}.", other: "{repos} have no agent-smith bootstrap{lift}." },
-    de: { one: "{repos} fehlt der agent-smith-Bootstrap{lift}.", other: "{repos} fehlt der agent-smith-Bootstrap{lift}." },
+    en: { one: "{repos} has no codeably bootstrap{lift}.", other: "{repos} have no codeably bootstrap{lift}." },
+    de: { one: "{repos} fehlt der codeably-Bootstrap{lift}.", other: "{repos} fehlt der codeably-Bootstrap{lift}." },
   },
   "hold.told.lever": { en: ": set {control} to {setTo}", de: ": setze {control} auf {setTo}" },
   "hold.told.lift": { en: ": {control} project {setTo}", de: ": {control} Projekt {setTo}" },
@@ -1504,8 +1504,8 @@ export const coreMessages = {
   "config.pocs.target.limit.help": { en: "admins have no limit", de: "für Admins gilt keine Grenze" },
   "config.pocs.registry.title": { en: "Container registry", de: "Container-Registry" },
   "config.pocs.registry.help": {
-    en: "Where this target's PoC images live, as <login server>/<repository>/<PoC>. Not the package feeds under Registries. Agent Smith only reads it, with a pull-only token.",
-    de: "Wo die PoC-Images dieses Ziels liegen, als <Login-Server>/<Repository>/<PoC>. Nicht die Paket-Feeds unter Registries. Agent Smith liest sie nur, mit einem Token, das nur pullen darf.",
+    en: "Where this target's PoC images live, as <login server>/<repository>/<PoC>. Not the package feeds under Registries. codeably only reads it, with a pull-only token.",
+    de: "Wo die PoC-Images dieses Ziels liegen, als <Login-Server>/<Repository>/<PoC>. Nicht die Paket-Feeds unter Registries. codeably liest sie nur, mit einem Token, das nur pullen darf.",
   },
   "config.pocs.registry.type": { en: "Registry type", de: "Registry-Typ" },
   "config.pocs.registry.loginServer": { en: "Login server", de: "Login-Server" },
@@ -1663,8 +1663,8 @@ export const coreMessages = {
   },
   "config.pocs.build.title": { en: "Image build", de: "Image-Build" },
   "config.pocs.build.help": {
-    en: "A pipeline of the source repo's host builds, scans and pushes each PoC image; agent smith starts it and reads the outcome back. Only the push job can reach the registry credential, which lives in the host under the names below. The names and job timeouts are written into the pipeline, so install again after changing them.",
-    de: "Eine Pipeline des Hosts des Quell-Repos baut, scannt und pusht jedes PoC-Image; agent smith startet sie und liest das Ergebnis zurück. Nur der Push-Job erreicht die Registry-Zugangsdaten, die unter den Namen unten im Host liegen. Namen und Job-Timeouts werden in die Pipeline geschrieben, also nach einer Änderung erneut installieren.",
+    en: "A pipeline of the source repo's host builds, scans and pushes each PoC image; codeably starts it and reads the outcome back. Only the push job can reach the registry credential, which lives in the host under the names below. The names and job timeouts are written into the pipeline, so install again after changing them.",
+    de: "Eine Pipeline des Hosts des Quell-Repos baut, scannt und pusht jedes PoC-Image; codeably startet sie und liest das Ergebnis zurück. Nur der Push-Job erreicht die Registry-Zugangsdaten, die unter den Namen unten im Host liegen. Namen und Job-Timeouts werden in die Pipeline geschrieben, also nach einer Änderung erneut installieren.",
   },
   "config.pocs.build.install": { en: "Install the build pipeline", de: "Build-Pipeline installieren" },
   "config.pocs.build.installing": { en: "Installing…", de: "Wird installiert…" },
@@ -1853,20 +1853,20 @@ export const coreMessages = {
     de: "Das Präfix, unter dem jedes PoC-Image dieses Ziels liegt; das Pull-Token gilt für <Präfix>/*. Beispiel: pocs",
   },
   "config.pocs.registry.pullUser.info": {
-    en: "The user name the pull token signs in with; on ACR, the name of the repository-scoped token. agent smith and each PoC's pull secret use it. Example: poc-pull",
-    de: "Der Benutzername, mit dem sich das Pull-Token anmeldet; bei ACR der Name des repository-bezogenen Tokens. agent smith und das Pull-Secret jedes PoC nutzen ihn. Beispiel: poc-pull",
+    en: "The user name the pull token signs in with; on ACR, the name of the repository-scoped token. codeably and each PoC's pull secret use it. Example: poc-pull",
+    de: "Der Benutzername, mit dem sich das Pull-Token anmeldet; bei ACR der Name des repository-bezogenen Tokens. codeably und das Pull-Secret jedes PoC nutzen ihn. Beispiel: poc-pull",
   },
   "config.pocs.registry.pullAuth.info": {
-    en: "The secret (from Secrets) holding a token that may only pull <prefix>/*. agent smith reads image digests with it; in pull-secret mode it is also sealed into each PoC's pull secret. Example: poc_pull_token",
-    de: "Das Secret (aus Secrets) mit einem Token, das nur <Präfix>/* ziehen darf. agent smith liest damit Image-Digests; im Pull-Secret-Modus wird es zusätzlich in das Pull-Secret jedes PoC versiegelt. Beispiel: poc_pull_token",
+    en: "The secret (from Secrets) holding a token that may only pull <prefix>/*. codeably reads image digests with it; in pull-secret mode it is also sealed into each PoC's pull secret. Example: poc_pull_token",
+    de: "Das Secret (aus Secrets) mit einem Token, das nur <Präfix>/* ziehen darf. codeably liest damit Image-Digests; im Pull-Secret-Modus wird es zusätzlich in das Pull-Secret jedes PoC versiegelt. Beispiel: poc_pull_token",
   },
   "config.pocs.registry.pullMode.info": {
     en: "How the cluster gets a PoC's image: with a sealed pull secret in each PoC namespace, or with the cluster's own pull identity (for example an AKS cluster attached to the ACR).",
     de: "Wie der Cluster das Image eines PoC bekommt: mit einem versiegelten Pull-Secret in jedem PoC-Namespace, oder mit der eigenen Pull-Identität des Clusters (zum Beispiel ein an die ACR angebundener AKS-Cluster).",
   },
   "config.pocs.build.pipeline.info": {
-    en: "The name of the Azure DevOps pipeline you create once from azure-pipelines.poc-build.yml; agent smith starts builds by this name. Example: poc-build",
-    de: "Der Name der Azure-DevOps-Pipeline, die du einmal aus azure-pipelines.poc-build.yml anlegst; agent smith startet Builds unter diesem Namen. Beispiel: poc-build",
+    en: "The name of the Azure DevOps pipeline you create once from azure-pipelines.poc-build.yml; codeably starts builds by this name. Example: poc-build",
+    de: "Der Name der Azure-DevOps-Pipeline, die du einmal aus azure-pipelines.poc-build.yml anlegst; codeably startet Builds unter diesem Namen. Beispiel: poc-build",
   },
   "config.pocs.build.githubEnvironment.info": {
     en: "The GitHub environment holding the registry push secrets; only the push job of .github/workflows/poc-build.yml uses it. Example: poc-push",
@@ -1905,20 +1905,20 @@ export const coreMessages = {
     de: "Das Zeitlimit des Push-Jobs; wird bei Install in die Pipeline geschrieben. Beispiel: 3",
   },
   "config.pocs.build.pollSeconds.info": {
-    en: "How often agent smith reads the build's state from the host. Example: 15",
-    de: "Wie oft agent smith den Stand des Builds beim Host abfragt. Beispiel: 15",
+    en: "How often codeably reads the build's state from the host. Example: 15",
+    de: "Wie oft codeably den Stand des Builds beim Host abfragt. Beispiel: 15",
   },
   "config.pocs.build.reportKb.info": {
-    en: "The largest scan report agent smith reads back; a larger one fails the build naming this field. Example: 1024",
-    de: "Der größte Scan-Bericht, den agent smith zurückliest; ein größerer lässt den Build mit Hinweis auf dieses Feld scheitern. Beispiel: 1024",
+    en: "The largest scan report codeably reads back; a larger one fails the build naming this field. Example: 1024",
+    de: "Der größte Scan-Bericht, den codeably zurückliest; ein größerer lässt den Build mit Hinweis auf dieses Feld scheitern. Beispiel: 1024",
   },
   "config.pocs.secrets.provider.info": {
     en: "Who opens the sealed secrets in the cluster. Sealed Secrets (Bitnami) is the one so far.",
     de: "Wer die versiegelten Secrets im Cluster öffnet. Bisher ist es Sealed Secrets (Bitnami).",
   },
   "config.pocs.secrets.cert.info": {
-    en: "The Sealed Secrets controller's public certificate. agent smith seals each PoC's secret variables and pull secret with it before committing them. Get it with kubeseal --fetch-cert, or with Fetch below.",
-    de: "Das öffentliche Zertifikat des Sealed-Secrets-Controllers. agent smith versiegelt damit die geheimen Variablen und das Pull-Secret jedes PoC, bevor sie committet werden. Du bekommst es mit kubeseal --fetch-cert oder mit Abrufen unten.",
+    en: "The Sealed Secrets controller's public certificate. codeably seals each PoC's secret variables and pull secret with it before committing them. Get it with kubeseal --fetch-cert, or with Fetch below.",
+    de: "Das öffentliche Zertifikat des Sealed-Secrets-Controllers. codeably versiegelt damit die geheimen Variablen und das Pull-Secret jedes PoC, bevor sie committet werden. Du bekommst es mit kubeseal --fetch-cert oder mit Abrufen unten.",
   },
   "config.pocs.secrets.certUrl.info": {
     en: "Where Fetch reads the certificate from; nothing reads it at run time. https, or http to a cluster service. Example: http://sealed-secrets.sealed-secrets.svc:8080/v1/cert.pem",
@@ -2009,8 +2009,8 @@ export const coreMessages = {
     de: "Der meiste flüchtige Speicher (/tmp und Logs), den ein PoC-Container nutzen darf. Füllt nur die Standard-Vorlage. Beispiel: 256Mi",
   },
   "config.pocs.argo.url.info": {
-    en: "The Argo CD server agent smith reads rollouts from and Install writes the ApplicationSet to; the role token is sent there. https, or http to a cluster service. Example: http://argocd-server.argocd.svc",
-    de: "Der Argo-CD-Server, von dem agent smith Rollouts liest und in den Install das ApplicationSet schreibt; das Rollen-Token wird dorthin geschickt. https, oder http zu einem Cluster-Service. Beispiel: http://argocd-server.argocd.svc",
+    en: "The Argo CD server codeably reads rollouts from and Install writes the ApplicationSet to; the role token is sent there. https, or http to a cluster service. Example: http://argocd-server.argocd.svc",
+    de: "Der Argo-CD-Server, von dem codeably Rollouts liest und in den Install das ApplicationSet schreibt; das Rollen-Token wird dorthin geschickt. https, oder http zu einem Cluster-Service. Beispiel: http://argocd-server.argocd.svc",
   },
   "config.pocs.argo.tokenSecret.info": {
     en: "The secret holding the AppProject role's JWT (argocd proj role create-token); every Argo CD call uses it. Example: poc_argo_token",
@@ -2037,8 +2037,8 @@ export const coreMessages = {
     de: "Der Name des ApplicationSets, das Install schreibt; leer heißt pocs-<Zielname>. Beispiel: pocs-main",
   },
   "config.pocs.argo.tokenWarnDays.info": {
-    en: "How many days before the role token expires agent smith starts warning. Example: 14",
-    de: "Wie viele Tage vor Ablauf des Rollen-Tokens agent smith zu warnen beginnt. Beispiel: 14",
+    en: "How many days before the role token expires codeably starts warning. Example: 14",
+    de: "Wie viele Tage vor Ablauf des Rollen-Tokens codeably zu warnen beginnt. Beispiel: 14",
   },
   "config.pocs.argo.generatorRequeueSeconds.info": {
     en: "How often the ApplicationSet's git generator looks for new or removed PoC folders, 10 to 180. Example: 30",
@@ -2142,8 +2142,8 @@ export const coreMessages = {
   // --- PoC Argo CD and rollout (2026-11-23-c81ec) ---
   "config.pocs.argo.title": { en: "Argo CD", de: "Argo CD" },
   "config.pocs.argo.help": {
-    en: "Optional. Argo CD deploys every PoC folder of this target, through one ApplicationSet Install writes or through your cluster's own app-of-apps; agent smith only reads Argo CD to follow each rollout and never syncs, rolls back or deletes. Left empty, no rollout is followed.",
-    de: "Optional. Argo CD deployt jeden PoC-Ordner dieses Targets, über ein ApplicationSet, das Install schreibt, oder über das eigene App-of-Apps deines Clusters; agent smith liest Argo CD nur, um jedem Rollout zu folgen, und synchronisiert, rollt nie zurück und löscht nie. Leer, wird keinem Rollout gefolgt.",
+    en: "Optional. Argo CD deploys every PoC folder of this target, through one ApplicationSet Install writes or through your cluster's own app-of-apps; codeably only reads Argo CD to follow each rollout and never syncs, rolls back or deletes. Left empty, no rollout is followed.",
+    de: "Optional. Argo CD deployt jeden PoC-Ordner dieses Targets, über ein ApplicationSet, das Install schreibt, oder über das eigene App-of-Apps deines Clusters; codeably liest Argo CD nur, um jedem Rollout zu folgen, und synchronisiert, rollt nie zurück und löscht nie. Leer, wird keinem Rollout gefolgt.",
   },
   "config.pocs.argo.url": { en: "Argo CD URL", de: "Argo-CD-URL" },
   "config.pocs.argo.url.help": {
@@ -2431,8 +2431,8 @@ export const coreMessages = {
   "deployments.nav": { en: "Deployments", de: "Deployments" },
   "deployments.title": { en: "Deployments", de: "Deployments" },
   "deployments.sub": {
-    en: "Merged pull requests with the commit each merge became, and the deploys agent smith ran.",
-    de: "Gemergte Pull Requests mit dem Commit, der aus jedem Merge wurde, und die Deploys, die agent smith gestartet hat.",
+    en: "Merged pull requests with the commit each merge became, and the deploys codeably ran.",
+    de: "Gemergte Pull Requests mit dem Commit, der aus jedem Merge wurde, und die Deploys, die codeably gestartet hat.",
   },
   "deployments.window": { en: "{count} days", de: "{count} Tage" },
   "deployments.windowLabel": { en: "Time span", de: "Zeitraum" },
@@ -2451,7 +2451,7 @@ export const coreMessages = {
     en: "Merged before this was recorded. A later read of the pull request may still fill it in.",
     de: "Gemergt, bevor das erfasst wurde. Ein späteres Lesen des Pull Requests kann ihn noch nachtragen.",
   },
-  "deployments.deploys.title": { en: "Deploys by agent smith", de: "Deploys durch agent smith" },
+  "deployments.deploys.title": { en: "Deploys by codeably", de: "Deploys durch codeably" },
   "deployments.deploys.sub": { en: "newest first", de: "neueste zuerst" },
   "deployments.run": { en: "run ›", de: "Run ›" },
   "deployments.ago.justNow": { en: "just now", de: "gerade eben" },

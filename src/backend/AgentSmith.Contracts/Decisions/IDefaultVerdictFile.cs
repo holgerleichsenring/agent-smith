@@ -4,7 +4,7 @@ namespace AgentSmith.Contracts.Decisions;
 
 /// <summary>
 /// 2026-10-13-8762p: the repository copy of a decided default — one entry in
-/// <c>.agentsmith/decisions/&lt;fileId&gt;.yaml</c>, written unless the file already holds its marker. Never the
+/// <c>.codeably/decisions/&lt;fileId&gt;.yaml</c>, written unless the file already holds its marker. Never the
 /// decision logger: its event mirror would add a third record of the verdict on the recording run.
 /// </summary>
 public interface IDefaultVerdictFile

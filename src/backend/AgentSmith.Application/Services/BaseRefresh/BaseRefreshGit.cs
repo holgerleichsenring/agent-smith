@@ -1,5 +1,6 @@
 using AgentSmith.Application.Services.Sandbox;
 using AgentSmith.Contracts.Sandbox;
+using AgentSmith.Contracts.Specs;
 using AgentSmith.Domain.Entities;
 using AgentSmith.Sandbox.Wire;
 
@@ -92,6 +93,6 @@ public sealed class BaseRefreshGit
     public async Task<IReadOnlyList<string>> SpecsAddedAsync(ISandbox sandbox, string head, string other, CancellationToken ct)
     {
         if (await LineAsync(sandbox, ["merge-base", head, other], ct) is not { } fork) return [];
-        return await LinesAsync(sandbox, ["diff", "--name-only", "--diff-filter=A", $"{fork}..{other}", "--", ".agentsmith/specs"], ct) ?? [];
+        return await LinesAsync(sandbox, ["diff", "--name-only", "--diff-filter=A", $"{fork}..{other}", "--", SeriesPaths.SpecsRoot], ct) ?? [];
     }
 }

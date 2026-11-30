@@ -130,10 +130,10 @@ public sealed class GitHubTicketStatusTransitionerTests
         var patchBody = handler.LastPatchBody;
         patchBody.Should().Contain("agent-smith:init",
             because: "operator trigger labels must survive transition");
-        patchBody.Should().Contain("agent-smith:enqueued",
+        patchBody.Should().Contain("codeably:enqueued",
             because: "new lifecycle status must be added");
         patchBody.Should().NotContain("agent-smith:pending",
-            because: "the previous lifecycle status must be stripped");
+            because: "the previous lifecycle status must be stripped, under the retired word too (2026-11-30-de1ed)");
     }
 
     private static GitHubTicketStatusTransitioner Create(HttpMessageHandler handler)

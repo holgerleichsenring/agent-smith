@@ -22,7 +22,7 @@ public sealed class SourceFileEnumerator
 
     // p0390: after a merge the work specs of many tickets coexist in the trunk, and a
     // security scan would pattern-match every historical one. The exclusion is the
-    // PATH PREFIX (2026-10-06-03c7d: and the series manifests'), never the whole .agentsmith
+    // PATH PREFIX (2026-10-06-03c7d: and the series manifests'), never the whole .codeably
     // directory, which carries configuration a scan may want; a separate prefix check.
     private static readonly string[] ExcludedPathPrefixes =
     [

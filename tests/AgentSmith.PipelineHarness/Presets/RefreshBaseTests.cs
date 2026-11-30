@@ -26,7 +26,7 @@ public sealed class RefreshBaseTests
         var result = await RefreshAsync("feature/someone");
 
         result.IsSuccess.Should().BeFalse();
-        result.Message.Should().Contain("not an agent-smith work branch");
+        result.Message.Should().Contain("not a codeably work branch");
     }
 
     private static async Task<AgentSmith.Domain.Models.CommandResult> RefreshAsync(string branch)

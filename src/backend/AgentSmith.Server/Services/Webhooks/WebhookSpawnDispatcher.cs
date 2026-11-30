@@ -21,7 +21,7 @@ public sealed class WebhookSpawnDispatcher(
 {
     // 2026-10-08-e8b9a: it opens with our heading so the comment handlers read it as ours —
     // a zero-match comment is itself a new note and must not come back as a trigger.
-    private const string ZeroMatchComment = "Agent Smith — no agent-smith project matched this ticket.";
+    private const string ZeroMatchComment = "codeably — no codeably project matched this ticket.";
 
     public async Task DispatchAsync(
         AgentSmithConfig config,

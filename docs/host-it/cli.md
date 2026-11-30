@@ -13,7 +13,7 @@ For long-lived setups with webhooks, you want [docker-compose](docker-compose.md
 The CLI looks for `agentsmith.yml`:
 
 1. Path passed via `--config /path/to/agentsmith.yml`.
-2. `./.agentsmith/agentsmith.yml` in the current working directory.
+2. `./.codeably/agentsmith.yml` in the current working directory.
 3. `./config/agentsmith.yml`.
 4. `~/.agentsmith/agentsmith.yml` in your home directory.
 
@@ -48,7 +48,7 @@ That's fine for single-repo work on a machine you trust. For per-repo toolchain 
 
 ## Where a run leaves its record
 
-The run's plan and result are not written into any repository. A server run stores them with the run and shows them on the run page; a CLI run keeps them in memory for that process only. Older runs may have committed a `.agentsmith/runs/<run>/` directory; it stays where it is.
+The run's plan and result are not written into any repository. A server run stores them with the run and shows them on the run page; a CLI run keeps them in memory for that process only. Older runs may have committed a `.codeably/runs/<run>/` directory; it stays where it is.
 
 A CLI run also records its facts to a database, the same way a server run does. It uses the `persistence:` block when that location can be written. The default points at `/var/lib/agentsmith/agentsmith.db`, the container path, which a laptop usually can't create; then the run falls back to `~/.agentsmith/runs.db` and says so on the output.
 

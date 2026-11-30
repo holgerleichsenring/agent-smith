@@ -30,7 +30,7 @@ public sealed class ToolchainImageFallbackCheck(
     SandboxImageChain chain, RunContextInventory inventory, SandboxContainerRuntime runtime) : IRunPreflightCheck
 {
     private const string Lever =
-        "merge the branch that carries .agentsmith/contexts/ (an open init pull request) into the default "
+        "merge the branch that carries " + ProjectMetaPaths.Contexts + "/ (an open init pull request) into the default "
         + "branch, or declare stack.lang / stack.image in the context.yaml, or set sandbox.images.<lang> or "
         + "sandbox.toolchain_image for the project";
 

@@ -2,7 +2,7 @@ using AgentSmith.Contracts.Providers;
 
 namespace AgentSmith.Application.Services.Pocs.Build;
 
-/// <summary>2026-11-23-933dd: the files the build pipeline leaves for agent smith — the scan job's compact report and the
+/// <summary>2026-11-23-933dd: the files the build pipeline leaves for codeably — the scan job's compact report and the
 /// gate's exit status (uploaded whether the job passes or fails), and the push job's pushed digest.</summary>
 public static class PocBuildArtifacts
 {

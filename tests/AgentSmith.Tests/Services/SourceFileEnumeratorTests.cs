@@ -110,8 +110,8 @@ public sealed class SourceFileEnumeratorSandboxTests
 
     // p0390: after a merge the specs of many tickets coexist in the trunk. The
     // accepted archive cost is search noise; it must NOT become a security scan that
-    // pattern-matches every historical spec. The exclusion is .agentsmith/specs, NOT
-    // the whole .agentsmith directory — that also carries project configuration a
+    // pattern-matches every historical spec. The exclusion is .codeably/specs, NOT
+    // the whole .codeably directory — that also carries project configuration a
     // scan may legitimately want.
     [Fact]
     public async Task EnumerateAsync_AgentsmithSpecsPath_NotEnumerated_ButProjectConfigStillIs()
@@ -123,9 +123,9 @@ public sealed class SourceFileEnumeratorSandboxTests
             .ReturnsAsync(new[]
             {
                 "/work/src/App.cs",
-                "/work/.agentsmith/specs/tickets/azuredevops-1/spec.yaml",
-                "/work/.agentsmith/specs/work-spec.schema.json",
-                "/work/.agentsmith/contexts/default/context.yaml",
+                "/work/.codeably/specs/tickets/azuredevops-1/spec.yaml",
+                "/work/.codeably/specs/work-spec.schema.json",
+                "/work/.codeably/contexts/default/context.yaml",
             });
 
         var files = new List<string>();
@@ -134,8 +134,8 @@ public sealed class SourceFileEnumeratorSandboxTests
 
         files.Should().Contain("/work/src/App.cs");
         files.Should().NotContain(p => p.Contains("/specs/"));
-        files.Should().Contain("/work/.agentsmith/contexts/default/context.yaml",
-            "the rest of .agentsmith stays in scope — only the spec archive is excluded");
+        files.Should().Contain("/work/.codeably/contexts/default/context.yaml",
+            "the rest of .codeably stays in scope — only the spec archive is excluded");
     }
 
     // 2026-10-06-03c7d: the series manifests beside the specs are excluded alike.
@@ -146,7 +146,7 @@ public sealed class SourceFileEnumeratorSandboxTests
         reader.Setup(r => r.TryReadAsync("/work/.gitignore", It.IsAny<CancellationToken>()))
             .ReturnsAsync((string?)null);
         reader.Setup(r => r.ListAsync("/work", It.IsAny<int?>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new[] { "/work/src/App.cs", "/work/.agentsmith/series/2026-10-06-1a1a.yaml" });
+            .ReturnsAsync(new[] { "/work/src/App.cs", "/work/.codeably/series/2026-10-06-1a1a.yaml" });
 
         var files = new List<string>();
         await foreach (var f in new SourceFileEnumerator().EnumerateAsync(reader.Object, "/work", CancellationToken.None))

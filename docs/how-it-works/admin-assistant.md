@@ -1,15 +1,15 @@
 # Admin assistant
 
-<p class="cb-lead">Admins get one more conversation in Work it out: <strong>Agent Smith</strong>. It answers questions about the installation itself (why a run stopped, where the money went, what the configuration says) and drafts configuration changes you apply with one click.</p>
+<p class="cb-lead">Admins get one more conversation in Work it out: <strong>codeably</strong>. It answers questions about the installation itself (why a run stopped, where the money went, what the configuration says) and drafts configuration changes you apply with one click.</p>
 
 <figure class="cb-shot" markdown>
-![An Agent Smith conversation: the admin asks billing to merge like shop; the pane shows the drafted project change as Now and After, with Apply and Discard](../assets/screenshots/admin-assistant.png)
+![A codeably conversation: the admin asks billing to merge like shop; the pane shows the drafted project change as Now and After, with Apply and Discard](../assets/screenshots/admin-assistant.png)
 <figcaption>The assistant read both projects and drafted one change. The pane shows the project before and after; nothing changes until <strong>Apply</strong>.</figcaption>
 </figure>
 
 ## Who can open it
 
-The conversation runs on the installation, not on a project. It needs the `admin.assistant` permission, which only the `admin` role holds. Everyone else doesn't see it: its conversations and runs are hidden from them, and a direct link answers as if it didn't exist. In the conversation list it reads **Agent Smith**; its head line reads `in @agent-smith`. It opens from the dashboard only, not from Slack or Teams.
+The conversation runs on the installation, not on a project. It needs the `admin.assistant` permission, which only the `admin` role holds. Everyone else doesn't see it: its conversations and runs are hidden from them, and a direct link answers as if it didn't exist. In the conversation list it reads **codeably**; its head line reads `in @agent-smith`. It opens from the dashboard only, not from Slack or Teams.
 
 The assistant runs on the agent named in `dialogue.admin_agent` (Settings > **Dialogue**). Without one it refuses and names the key.
 

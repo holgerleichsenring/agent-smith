@@ -16,7 +16,7 @@ public sealed class StructureToleranceGateTests
     private static RepoSandbox BandedRepo()
     {
         var repo = Repo();
-        repo.BaseFiles[".agentsmith/contexts/api/principles.md"] = Banded;
+        repo.BaseFiles[".codeably/contexts/api/principles.md"] = Banded;
         repo.Files["src/Api/A.cs"] = Long;
         repo.Changed.Add("src/Api/A.cs");
         return repo;
@@ -35,7 +35,7 @@ public sealed class StructureToleranceGateTests
     public async Task StructureGate_Excess_CarriesItsRepository()
     {
         var repo = BandedRepo();
-        repo.BaseFiles[".agentsmith/contexts/api/principles.md"] = Limits;
+        repo.BaseFiles[".codeably/contexts/api/principles.md"] = Limits;
 
         var verdict = await Gate().JudgeAsync(PipelineOf(repo, ("api", "src/Api")), CancellationToken.None);
 
@@ -46,7 +46,7 @@ public sealed class StructureToleranceGateTests
     public async Task StructureGate_DivergenceInBaseline_IsStillNamed()
     {
         var repo = BandedRepo();
-        repo.BaseFiles[".agentsmith/contexts/api/structure-baseline.tsv"] = "src/Api/A.cs\tA.Long()\tfunction_lines\t9\n";
+        repo.BaseFiles[".codeably/contexts/api/structure-baseline.tsv"] = "src/Api/A.cs\tA.Long()\tfunction_lines\t9\n";
 
         var verdict = await Gate().JudgeAsync(PipelineOf(repo, ("api", "src/Api")), CancellationToken.None);
 

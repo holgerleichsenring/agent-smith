@@ -1,5 +1,6 @@
 using AgentSmith.Application.Models;
 using AgentSmith.Contracts.Commands;
+using AgentSmith.Contracts.Services;
 
 namespace AgentSmith.Application.Services.Handlers;
 
@@ -40,7 +41,7 @@ public static class SpecFormatFailureSection
         yield return fence;
         yield return string.Empty;
         yield return "If the command itself is wrong, correct `format` in "
-            + $"`.agentsmith/contexts/{failure.ContextName}/context.yaml` to the rewriting form the repository's CI uses.";
+            + $"`{ProjectMetaPaths.Contexts}/{failure.ContextName}/context.yaml` to the rewriting form the repository's CI uses.";
         yield return string.Empty;
     }
 

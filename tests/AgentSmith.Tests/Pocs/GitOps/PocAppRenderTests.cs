@@ -8,7 +8,7 @@ using YamlDotNet.RepresentationModel;
 namespace AgentSmith.Tests.Pocs.GitOps;
 
 /// <summary>2026-11-23-c81eb: the render of the default template — typed fields, hardening, quoting, scope and the
-/// fields agent smith owns.</summary>
+/// fields codeably owns.</summary>
 public sealed class PocAppRenderTests
 {
     private static string Deployment(PocRenderInput input) => PocRenderRig.File(PocRenderRig.Files(input), "deployment.yaml");

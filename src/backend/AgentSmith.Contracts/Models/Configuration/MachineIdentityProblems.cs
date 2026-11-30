@@ -15,7 +15,7 @@ public static class MachineIdentityProblems
             .Where(e => e.Item2 is not null).Select(e => (Hoster: e.Item1, Entry: e.Item2!)).ToList();
         if (entries.Count == 0) yield break;
         if (string.IsNullOrWhiteSpace(machine.Name))
-            yield return ($"{prefix}.name", $"{prefix}.name is empty — the name agent-smith's commits and acts carry.");
+            yield return ($"{prefix}.name", $"{prefix}.name is empty — the name codeably's commits and acts carry.");
         foreach (var problem in entries.SelectMany(e => Entry(machine, prefix, e.Hoster, e.Entry).Concat(Principal($"{prefix}.{Key(e.Hoster)}", e.Hoster, e.Entry))))
             yield return problem;
     }

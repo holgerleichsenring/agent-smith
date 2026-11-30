@@ -19,7 +19,7 @@ public sealed class PocSealPlanner(
         ArgumentNullException.ThrowIfNull(target);
         if (providers.FirstOrDefault(p => p.Name == target.Secrets.Provider) is not { } provider)
             return (null, $"{PocSecretsConfig.Key}.provider of target '{target.Name}' is '{target.Secrets.Provider}'; it must be "
-                + $"'{PocSecretsConfig.SealedSecrets}', the one secret provider agent smith writes so far.");
+                + $"'{PocSecretsConfig.SealedSecrets}', the one secret provider codeably writes so far.");
         if (target.Registry is not { } registry) return (null, $"{PocRegistryConfig.Key} of target '{target.Name}' is missing.");
         var pull = registry.PullMode == PocRegistryConfig.PullSecretMode;
         if (pull && !fingerprint.IsAvailable) return (null, PocSealKey.NeedsMasterKey(target.Name) + ".");

@@ -17,7 +17,7 @@ namespace AgentSmith.Tests.Browser;
 public sealed class RunRenderReferenceTests
 {
     private static readonly CarriedReferenceSet Carried =
-        new("set-1", "site", "reference:site", "sample-api", ".agentsmith/reference/set-1", "approval-conv", 1);
+        new("set-1", "site", "reference:site", "sample-api", ".codeably/reference/set-1", "approval-conv", 1);
 
     private readonly BrowserRenderFixture _fixture = new();
 

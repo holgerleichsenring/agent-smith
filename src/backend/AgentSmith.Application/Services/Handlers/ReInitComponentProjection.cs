@@ -9,7 +9,7 @@ namespace AgentSmith.Application.Services.Handlers;
 
 /// <summary>
 /// p0161d/2026-09-04-0721: what a repository already DECLARES under
-/// <c>.agentsmith/contexts/</c> — every context of every sandbox it owns, as components.
+/// <c>.codeably/contexts/</c> — every context of every sandbox it owns, as components.
 /// <para>
 /// EVERY context of a sandbox, not the one that names it. A sandbox is one toolchain image, so
 /// contexts that share an image share a sandbox and only the first of them is the group's
@@ -86,7 +86,7 @@ internal static class ReInitComponentProjection
             .Select(context => ToComponent(context, representative));
 
     // p0161d: the synthetic default a first init surfaces — no real
-    // .agentsmith/contexts/<name>/ existed on the remote. It declares nothing, so it is not
+    // .codeably/contexts/<name>/ existed on the remote. It declares nothing, so it is not
     // prior art; a wrong workdir beside a real language is a declaration and IS.
     private static bool IsDeclared(RemoteContextDiscovery d) =>
         !(d.ContextName == SyntheticDefaultName && d.Workdir == "." && d.Language is null);

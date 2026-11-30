@@ -48,7 +48,7 @@ public sealed class CloseActCompositionTests
 
         closed.Refusal.Should().BeNull();
         ((TicketCloseAnswer)closed.Body!).Tracker!.Closed.Should().BeTrue();
-        tracker.Closed.Should().ContainSingle().Which.Should().Be(("1", "Agent Smith — closed by sample.user: done elsewhere"));
+        tracker.Closed.Should().ContainSingle().Which.Should().Be(("1", "codeably — closed by sample.user: done elsewhere"));
         mark.TrackerClosed.Should().BeTrue();
         reopened.Refusal.Should().BeNull();
         (await marks.OfAsync("github-filing", ["github-1"], default)).Should().BeEmpty();

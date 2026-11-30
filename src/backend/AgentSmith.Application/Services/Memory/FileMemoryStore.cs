@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 namespace AgentSmith.Application.Services.Memory;
 
 /// <summary>
-/// p0380: the file-backed experiential-memory store — .agentsmith/memory/ in
+/// p0380: the file-backed experiential-memory store — .codeably/memory/ in
 /// the TARGET repo checkout, accessed through the sandbox file reader/writer
 /// like every other project-meta artifact. Git-native: entries are Markdown
 /// files, the index is memory/MEMORY.md. Lenient by design — a malformed entry

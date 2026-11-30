@@ -11,9 +11,9 @@ namespace AgentSmith.Application.Services;
 /// </summary>
 public static class RunCheckpointCommit
 {
-    /// <summary>2026-11-04-6768a: the part every run's checkpoint shares, so a reader can find the
-    /// series' work across runs without knowing their ids.</summary>
-    public const string Marker = "[checkpoint] agent-smith run";
+    /// <summary>2026-11-04-6768a: the part every run's checkpoint shares. 2026-11-30-de1ed: it is only ever searched
+    /// with a run id appended, by the run that wrote it, so the rename reads no older form.</summary>
+    public const string Marker = "[checkpoint] codeably run";
 
     public static string MessageFor(string runId) => $"{Marker} {runId}";
 }

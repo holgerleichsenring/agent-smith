@@ -10,7 +10,7 @@ namespace AgentSmith.Tests.Services.Demo;
 /// p0326: runs the REAL chain — embedded tarball resource → extractor → local
 /// git init — so the test proves the exact workspace `agent-smith demo` hands
 /// to the pipeline: a git repo with the seeded boundary bug and the pinned
-/// failing test, plus the .agentsmith meta the BootstrapGate requires.
+/// failing test, plus the .codeably meta the BootstrapGate requires.
 /// </summary>
 public sealed class DemoWorkspaceMaterializerTests : IDisposable
 {
@@ -36,9 +36,9 @@ public sealed class DemoWorkspaceMaterializerTests : IDisposable
             "the seeded bug (strict > at the boundary) must ship as-is");
         File.Exists(Path.Combine(workspace, "tests", "Sample.Tests", "PriceCalculatorTests.cs"))
             .Should().BeTrue("the pinned failing test is the bug's specification");
-        File.Exists(Path.Combine(workspace, ".agentsmith", "contexts", "default", "context.yaml"))
+        File.Exists(Path.Combine(workspace, ".codeably", "contexts", "default", "context.yaml"))
             .Should().BeTrue("BootstrapGate requires the per-context meta");
-        File.Exists(Path.Combine(workspace, ".agentsmith", "contexts", "default", "principles.md"))
+        File.Exists(Path.Combine(workspace, ".codeably", "contexts", "default", "principles.md"))
             .Should().BeTrue("BootstrapGate requires the per-context meta");
     }
 

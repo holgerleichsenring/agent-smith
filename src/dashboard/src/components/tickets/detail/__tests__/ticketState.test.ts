@@ -50,7 +50,7 @@ describe("ticketState", () => {
 
   it("ticketState_BootstrapMissing_OffersInitProject", () => {
     const view = state(heldTicket(hold("bootstrap_missing", { act: { kind: "init", target: "shop" } }), { endKind: "bootstrap-missing" }, "stuck"));
-    expect(view.sentence).toContain("no agent-smith bootstrap");
+    expect(view.sentence).toContain("no codeably bootstrap");
     expect(view.act).toEqual({ kind: "init", project: "shop" });
   });
 
@@ -66,7 +66,7 @@ describe("ticketState", () => {
   it("ticketState_BootstrapMissingWithEndDetail_NamesTheRepos", () => {
     const view = state(heldTicket(hold("bootstrap_missing", { act: { kind: "init", target: "shop" }, detail: {
       subject: "shop", repos: ["api", "web"], control: "Initialise", setTo: "shop", settingsPath: "/config/projects" } }), {}, "stuck"));
-    expect(view.sentence).toBe("api, web have no agent-smith bootstrap: Initialise project shop.");
+    expect(view.sentence).toBe("api, web have no codeably bootstrap: Initialise project shop.");
     expect(view.act).toEqual({ kind: "init", project: "shop" });
   });
 

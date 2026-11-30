@@ -1,7 +1,7 @@
 namespace AgentSmith.Contracts.Models.Configuration;
 
 /// <summary>
-/// Typed shape of a `.agentsmith/contexts/&lt;name&gt;/context.yaml` file (p0193).
+/// Typed shape of a `.codeably/contexts/&lt;name&gt;/context.yaml` file (p0193).
 /// The writer (WriteContextYamlToolHost) takes JSON shaped like this record
 /// and emits YAML through the same YamlDotNet builder the reader uses —
 /// roundtrip-safe by construction.

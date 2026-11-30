@@ -86,7 +86,7 @@ public sealed class LocalSourceContextDiscoveryTests : IDisposable
 
     private async Task WriteContextAsync(string contextName, string yaml)
     {
-        var dir = Path.Combine(_workingCopy, ".agentsmith", "contexts", contextName);
+        var dir = Path.Combine(_workingCopy, ".codeably", "contexts", contextName);
         Directory.CreateDirectory(dir);
         await File.WriteAllTextAsync(Path.Combine(dir, "context.yaml"), yaml);
     }

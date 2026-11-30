@@ -78,17 +78,17 @@ public sealed class MemorySurfaceTests
     [Fact]
     public void MemoryPaths_AreRunRecordClass_PinnedAgainstKeystone()
     {
-        // p0322c made IsRunRecordPath match ALL of .agentsmith/ — pin that the
+        // p0322c made IsRunRecordPath match ALL of .codeably/ — pin that the
         // memory store is inside it, and that a memory-only diff still counts
         // as "no real source change" for the apply-drive/keystone logic.
-        RunRecordPaths.IsRunRecordPath(".agentsmith/memory/ticket-42.md").Should().BeTrue();
-        RunRecordPaths.IsRunRecordPath(".agentsmith/memory/MEMORY.md").Should().BeTrue();
-        RunRecordPaths.IsRunRecordPath("repo/.agentsmith/memory/x.md").Should().BeTrue();
+        RunRecordPaths.IsRunRecordPath(".codeably/memory/ticket-42.md").Should().BeTrue();
+        RunRecordPaths.IsRunRecordPath(".codeably/memory/MEMORY.md").Should().BeTrue();
+        RunRecordPaths.IsRunRecordPath("repo/.codeably/memory/x.md").Should().BeTrue();
 
         var memoryOnlyChanges = new List<CodeChange>
         {
-            new(new FilePath(".agentsmith/memory/ticket-42.md"), "body", "Create"),
-            new(new FilePath(".agentsmith/memory/MEMORY.md"), "index", "Update")
+            new(new FilePath(".codeably/memory/ticket-42.md"), "body", "Create"),
+            new(new FilePath(".codeably/memory/MEMORY.md"), "index", "Update")
         };
         Application.Services.Handlers.MasterReengagementPolicy
             .ShouldDriveApply("code", memoryOnlyChanges)

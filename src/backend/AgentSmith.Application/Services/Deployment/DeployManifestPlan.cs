@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using AgentSmith.Contracts.Commands;
 using AgentSmith.Contracts.Models.Configuration;
+using AgentSmith.Contracts.Providers;
 using AgentSmith.Contracts.Reviews;
 using AgentSmith.Domain.Models;
 
@@ -38,10 +39,10 @@ public sealed partial class DeployManifestPlan(DeployVersion versions, Deploymen
     {
         var (request, project, binding) = (input.Context.Request!, input.Context.Project, input.Target.Binding);
         var run = input.Context.Pipeline.TryGet<string>(ContextKeys.RunId, out var id) && id is not null ? id : version;
-        var branch = new BranchName($"agent-smith/deploy/{Segment(request.Context)}-{Segment(declared.Name)}/{Segment(run)}");
+        var branch = new BranchName($"{WorkBranches.Prefix}/deploy/{Segment(request.Context)}-{Segment(declared.Name)}/{Segment(run)}");
         var body = $"Delivers `{request.Context}` version `{version}` to `{declared.Name}`: sets `{declared.VersionKey}` in "
             + $"`{declared.Manifest}`. Per the deployment template `{binding.TemplateContext}` of `{binding.Repo.Name}` at "
-            + $"`{input.TemplateSha ?? binding.Revision ?? "its default branch"}`, by agent-smith run {run}.";
+            + $"`{input.TemplateSha ?? binding.Revision ?? "its default branch"}`, by codeably run {run}.";
         return new GitOpsOrder(repo, declared.Manifest!, content, branch, $"Deploy {request.Context} {version} to {declared.Name}",
             body, input.Target.Environment.Approval, BranchProtection.Respect, // 2026-11-25-9992i: the host's protection is the environment's
             new CiReadRequest(null, project.Merge.CiExcerptChars, project.Merge.CiFailedChecksRead), version);

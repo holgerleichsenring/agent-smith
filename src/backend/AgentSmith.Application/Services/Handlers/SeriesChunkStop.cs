@@ -50,7 +50,7 @@ public sealed class SeriesChunkStop(ITicketProviderFactory tickets, ILogger<Seri
     }
 
     private static string Comment(SpecSequenceProgress progress) =>
-        $"Agent Smith — {Sentence(progress)}\n\n"
+        $"codeably — {Sentence(progress)}\n\n"
         + $"Built: {string.Join(", ", progress.Specs.Where(p => p.State == SpecRunState.Done).Select(p => p.SpecId))}\n"
         + $"Left: {string.Join(", ", progress.Specs.Where(p => p.NextAttempt).Select(p => p.SpecId))}\n\n"
         + "To change the remaining specs, comment on this ticket — a \"Request changes\" review on the draft pull "

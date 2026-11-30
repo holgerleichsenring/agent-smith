@@ -5,9 +5,9 @@ using AgentSmith.Contracts.Services;
 namespace AgentSmith.Infrastructure.Services;
 
 /// <summary>
-/// Lists .agentsmith/contexts/ immediate sub-directories via ISandboxFileReader,
+/// Lists .codeably/contexts/ immediate sub-directories via ISandboxFileReader,
 /// reads each context.yaml via IContextYamlParser, and projects one MetaDiscovery
-/// per discovered context. Empty list for repos missing .agentsmith/contexts/
+/// per discovered context. Empty list for repos missing .codeably/contexts/
 /// (un-init / pre-v2 layouts) — coordinator's synthetic-default discovery covers
 /// those upstream (p0161).
 /// </summary>

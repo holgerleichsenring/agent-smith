@@ -63,7 +63,7 @@ ZAP picks its own mode: `api-scan` when an OpenAPI description was loaded, `base
 
 ## Trend analysis
 
-Trend analysis needs no configuration. `SecurityTrend` reads the snapshots under `.agentsmith/security/` in the scanned repository and compares the current scan with the most recent one: new findings, resolved findings, and the change in Critical and High counts. `SecuritySnapshotWrite` then writes the current snapshot there as `{date}-{branch}.yaml`. The counts come from the raw scanner findings, so runs compare like with like whatever the master kept.
+Trend analysis needs no configuration. `SecurityTrend` reads the snapshots under `.codeably/security/` in the scanned repository and compares the current scan with the most recent one: new findings, resolved findings, and the change in Critical and High counts. `SecuritySnapshotWrite` then writes the current snapshot there as `{date}-{branch}.yaml`. The counts come from the raw scanner findings, so runs compare like with like whatever the master kept.
 
 The snapshot is written into the scan's checkout. For the next scan to compare against it, the file has to reach the repository.
 

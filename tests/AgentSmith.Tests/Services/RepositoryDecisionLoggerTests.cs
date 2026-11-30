@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace AgentSmith.Tests.Services;
 
 /// <summary>
-/// p0380 wrote decisions as per-spec / per-run YAML under .agentsmith/decisions/ —
+/// p0380 wrote decisions as per-spec / per-run YAML under .codeably/decisions/ —
 /// decision.schema.json, the IDE format — and those cases are kept here.
 /// <para>
 /// 2026-09-19-c511a: through the REPOSITORY's file surface. The predecessor took a PATH and gave it
@@ -25,7 +25,7 @@ public sealed class RepositoryDecisionLoggerTests
 {
     private const string SampleRunId = "2026-05-20T22-27-43-8a3f";
     private const string SampleSpecId = "2026-05-20-8a3fa";
-    private const string DecisionsDir = ".agentsmith/decisions";
+    private const string DecisionsDir = ".codeably/decisions";
     private static string SpecFile => $"{DecisionsDir}/{SampleSpecId}.yaml";
 
     private readonly AsyncLocalRunContextAccessor _runContext = new();
@@ -130,7 +130,7 @@ public sealed class RepositoryDecisionLoggerTests
 
     /// <summary>
     /// The agent lists a relative directory ROOTED at /work (FileStepHandler.Resolve), so what comes
-    /// back is "/work/.agentsmith/decisions/&lt;runId&gt;.yaml" — not the relative key the in-memory
+    /// back is "/work/.codeably/decisions/&lt;runId&gt;.yaml" — not the relative key the in-memory
     /// double returns. If the lookup did not match that shape, every append would start from the
     /// header and erase the file it meant to extend.
     /// </summary>

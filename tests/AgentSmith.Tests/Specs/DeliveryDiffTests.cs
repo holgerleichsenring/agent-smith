@@ -28,7 +28,7 @@ public sealed class DeliveryDiffTests
     private const string Committed = "diff --git a/src/Fix.cs b/src/Fix.cs\n+++ b/src/Fix.cs\n+fixed\n";
     private const string Uncommitted = "diff --git a/src/Draft.cs b/src/Draft.cs\n+++ b/src/Draft.cs\n+draft\n";
     private const string ParentTicket = "4711";
-    private const string Rung = "agent-smith/4711";
+    private const string Rung = "codeably/4711";
     private const string SliceOnly = "diff --git a/src/Slice.cs b/src/Slice.cs\n+++ b/src/Slice.cs\n+slice\n";
 
     /// <summary>

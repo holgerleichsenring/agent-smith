@@ -38,13 +38,13 @@ public sealed class CompletedRunTicketSummary(RunResultChanges branchChanges)
             {changeLines}
             {RunAccountSection.Build(pipeline)}{ShortfallSection.Build(shortfall)}
 
-            This ticket was automatically processed by Agent Smith.
+            This ticket was automatically processed by codeably.
             """;
     }
 
     private static string Heading(int repoCount, RunShortfall? shortfall) => shortfall is null
-        ? $"## Agent Smith - Completed across {repoCount} repo(s)"
-        : $"## Agent Smith - Delivered with a shortfall ({shortfall.Delivered.Count} of "
+        ? $"## codeably - Completed across {repoCount} repo(s)"
+        : $"## codeably - Delivered with a shortfall ({shortfall.Delivered.Count} of "
           + $"{shortfall.SpecCount} specs) across {repoCount} repo(s)";
 
     private static string RenderPullRequestList(IReadOnlyList<OpenedPullRequest> opened) =>

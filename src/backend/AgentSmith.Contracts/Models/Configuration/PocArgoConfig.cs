@@ -3,7 +3,7 @@ using AgentSmith.Contracts.Pocs;
 namespace AgentSmith.Contracts.Models.Configuration;
 
 /// <summary>
-/// 2026-11-23-c81ec: the Argo CD a PoC target is deployed by, from <c>pocs.targets[].argo</c>. Agent smith reads it
+/// 2026-11-23-c81ec: the Argo CD a PoC target is deployed by, from <c>pocs.targets[].argo</c>. codeably reads it
 /// through its API with one AppProject role token (the catalog secret <see cref="TokenSecret"/>) and holds no cluster
 /// credential; poc-target-install upserts the target's ApplicationSet there, and every PoC run follows its own rollout.
 /// 2026-11-30-c7d6: with <see cref="InstallApplicationSet"/> false an operator's app-of-apps over deploy_root deploys

@@ -19,7 +19,7 @@ public sealed class ContextReadBranchesTests
         var pipeline = new PipelineContext();
         pipeline.Set(ContextKeys.TicketId, new TicketId("4711"));
 
-        ContextReadBranches.For(pipeline, "api").Candidates.Should().Equal(new BranchName("agent-smith/4711"));
+        ContextReadBranches.For(pipeline, "api").Candidates.Should().Equal(new BranchName("codeably/4711"));
     }
 
     [Fact]
@@ -41,7 +41,7 @@ public sealed class ContextReadBranchesTests
             [FiledTicketLabels.ParentStamp("4700")]));
 
         ContextReadBranches.For(pipeline, "api").Candidates.Should()
-            .Equal(new BranchName("agent-smith/4712"), new BranchName("agent-smith/4700"));
+            .Equal(new BranchName("codeably/4712"), new BranchName("codeably/4700"));
     }
 
     // 2026-11-23-31dca: a stacked run reads each repo at that repo's own prerequisite branch.
@@ -53,8 +53,8 @@ public sealed class ContextReadBranchesTests
         pipeline.Set<object>(ContextKeys.StackedOnTicket, new Dictionary<string, string> { ["server"] = "4701" });
 
         ContextReadBranches.For(pipeline, "server").Candidates.Should()
-            .Equal(new BranchName("agent-smith/4712"), new BranchName("agent-smith/4701"));
-        ContextReadBranches.For(pipeline, "client").Candidates.Should().Equal(new BranchName("agent-smith/4712"));
+            .Equal(new BranchName("codeably/4712"), new BranchName("codeably/4701"));
+        ContextReadBranches.For(pipeline, "client").Candidates.Should().Equal(new BranchName("codeably/4712"));
     }
 
     [Fact]
@@ -63,5 +63,19 @@ public sealed class ContextReadBranchesTests
         ContextReadBranches.For(new PipelineContext(), "api").Should().BeSameAs(ContextReadBranches.None);
         ContextReadBranches.None.Candidates.Should().BeEmpty();
         ContextReadBranches.ForBranch(new BranchName("x")).Candidates.Should().Equal(new BranchName("x"));
+    }
+
+    /// <summary>2026-11-30-de1eb: only an init run reads the retired methodology directory's contexts.</summary>
+    [Fact]
+    public void For_InitRun_ReadsRetiredRoot_OtherRunsDoNot()
+    {
+        var init = new PipelineContext();
+        init.Set(ContextKeys.PipelineName, PipelinePresets.InitProjectName);
+        var code = new PipelineContext();
+        code.Set(ContextKeys.PipelineName, "code");
+        code.Set(ContextKeys.TicketId, new TicketId("4711"));
+
+        ContextReadBranches.For(init, "api").ReadsRetiredRoot.Should().BeTrue();
+        ContextReadBranches.For(code, "api").ReadsRetiredRoot.Should().BeFalse();
     }
 }

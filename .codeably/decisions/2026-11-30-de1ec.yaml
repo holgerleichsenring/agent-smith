@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-30-de1ec
+
+decisions:
+  - category: Scope
+    chose: "This repository moves its own .agentsmith/ to .codeably/ by hand, in its own spec"
+    over: "Leaving this repository on .agentsmith/, or moving it by re-running init on it"
+    reason: "decider: operator (2026-11-30) asked for this repository too; claude chose by hand because the paths also live in CLAUDE.md, the csproj embeds, Dockerfiles and tests, which init does not touch."
+  - category: Implementation
+    chose: "Ship in the series pull request, built last; an installation that serves this repository is upgraded to the release that carries de1eb"
+    over: "Holding de1ec until de1eb is deployed everywhere this repository is served (the plan)"
+    reason: "decider: operator (2026-11-30) asked for the whole series in one pull request with de1ec built last. An installation still on 0.238.0 or older reads no contexts from this repository once it merges; the operator upgrades it with the release. The gate script and the plugin are directory-agnostic, so nothing else orders it."
+  - category: Implementation
+    chose: "Only record pointers move; done specs, decisions and memory keep their prose"
+    over: "Rewriting every '.agentsmith/' mention in the tree"
+    reason: "decider: claude — a pointer moves with its file (CLAUDE.md); a finished record is history and is not rewritten."
+  - category: Implementation
+    chose: "The 'git mv .agentsmith .codeably' lands in the same single spec commit as the path rewrites"
+    over: "The spec's step 'move': the git mv as a commit of its own before the rewrites"
+    reason: "decider: claude — a move-only commit does not build (the Application csproj embeds ..\\..\\..\\.agentsmith\\ schemas) and its tests read the old directory, so it could not pass the spec gate; git's rename detection still shows every file as a rename in the pull request (git diff -M)."
+  - category: Implementation
+    chose: "The commit is gated by the shared checkout's unchanged .claude/hooks/spec-gate.sh"
+    over: "Changing the gate alongside the move"
+    reason: "decider: claude — the gate always runs the shared checkout's copy (main, still on .agentsmith/); grep -n agentsmith over its .claude/hooks/* finds nothing, so it gates the moved tree as it is. Its verdict for this commit is the 2026-11-30-de1ec line in the shared checkout's .claude/spec-gate.log."
+  - category: Scope
+    chose: "Only paths that mean THIS repository's directory move: CLAUDE.md, .gitattributes, embeds, Dockerfiles, test literals that read the tree, the spec-word file list and scope, baseline comments, tools/audit-specs.py, the default principles' workflow section, code-map.yaml, the discovery schema's description, the dashboard's record pointer, and planned specs' evidence paths"
+    over: "A blanket rewrite of '.agentsmith'"
+    reason: "decider: claude — host paths (~/.agentsmith, SandboxPathMap, CopilotRuntime, CliRunStoreLocation, ConfigDiscovery), ProjectMetaPaths.RetiredRoot and its refusal texts, fixtures modelling an unmoved project repository, recorded harness reports, design mockups, CHANGELOG and finished records keep their text: they name something else or are history."
+  - category: Implementation
+    chose: "The spec and decision schema $ids name https://github.com/codeably-ai/spec-first/; context.schema.json's $id is left as is"
+    over: "Keeping the old plugin repository path, or rewriting context.schema.json's unrelated $id"
+    reason: "decider: claude — the plugin repository moved and GitHub redirects the old path; no test or code pins the string. context.schema.json's $id never named the plugin repository."
+  - category: Scope
+    chose: "The grep criterion over tests/AgentSmith.Tests/Architecture names its one remaining hit, SandboxPathNotHostPathRuleTests.cs:11"
+    over: "Rewriting that doc comment to .codeably/"
+    reason: "decider: claude — the comment quotes the sandbox path a project repository had in a 2026-09-17 run (/work/.agentsmith/decisions/…); it is history about a project repository, not a path into this one. The review step found the literal criterion unmet; the criterion now says so."

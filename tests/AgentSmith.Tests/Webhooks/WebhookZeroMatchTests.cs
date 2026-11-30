@@ -62,7 +62,7 @@ public sealed class WebhookZeroMatchTests
         factory.Verify(f => f.Create(tracker), Times.Once);
         provider.Verify(p => p.UpdateStatusAsync(
             It.Is<TicketId>(t => t.Value == "42"),
-            It.Is<string>(s => s.Contains("agent-smith")),
+            It.Is<string>(s => s.Contains("codeably")),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 

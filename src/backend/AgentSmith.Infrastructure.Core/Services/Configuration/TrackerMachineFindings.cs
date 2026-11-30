@@ -16,7 +16,7 @@ public static class TrackerMachineFindings
     {
         if (MachineIdentityConfig.HosterOf(type) is not { } hoster || machine?.For(hoster) is not null) yield break;
         yield return new StartupFinding(StartupSubsystems.Configuration, StartupFindingSeverity.Info,
-            $"Project '{project}' has no machine identity for {type}: agent-smith comments on and moves tickets in tracker "
+            $"Project '{project}' has no machine identity for {type}: codeably comments on and moves tickets in tracker "
             + $"'{tracker}' with the tracker's own token, as whoever owns it. Set machine.{ProjectMachineFindings.Key(hoster)} in the project's settings.",
             project, Field: "machine");
     }

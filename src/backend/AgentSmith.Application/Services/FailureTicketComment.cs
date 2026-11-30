@@ -18,7 +18,7 @@ namespace AgentSmith.Application.Services;
 /// </summary>
 public sealed class FailureTicketComment
 {
-    private const string Heading = "<b>Agent Smith — Failed</b><br/>";
+    private const string Heading = "<b>codeably — Failed</b><br/>";
 
     public string ForStep(CommandResult failure, PipelineContext pipeline)
     {

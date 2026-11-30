@@ -49,7 +49,7 @@ internal static class PresetDeferrals
                 break;
             case "init-project":
                 client.EnqueueToolCall("write_file",
-                    """{"path":"primary/.agentsmith/contexts/default/principles.md","content":"# Harness fixture coding principles"}""");
+                    """{"path":"primary/.codeably/contexts/default/principles.md","content":"# Harness fixture coding principles"}""");
                 client.EnqueueText("Bootstrap files written.");
                 break;
             default:

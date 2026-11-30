@@ -90,7 +90,7 @@ public static partial class CommandDisplayNames
         [CommandNames.BootstrapDispatch] = "Dispatch bootstrap skill",
         [CommandNames.BootstrapDiscover] = "Discover project components",
         [CommandNames.BootstrapRound] = "Produce bootstrap files",
-        [CommandNames.BootstrapRetire] = "Retire dropped contexts",
+        [CommandNames.BootstrapRetire] = "Retire dropped contexts", [CommandNames.MoveMetaDirectory] = "Move methodology directory", // 2026-11-30-de1eb
         [CommandNames.LoadSwagger] = "Load Swagger spec",
         [CommandNames.SpawnNuclei] = "Run Nuclei scan",
         [CommandNames.SpawnSpectral] = "Run Spectral lint",

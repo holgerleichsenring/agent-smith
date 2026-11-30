@@ -76,6 +76,6 @@ public sealed class SandboxRunStartCommitTests
     [Fact]
     public void CheckpointMessage_NamesTheRun_SoNoOneElsesCommitCanMatchIt()
     {
-        RunCheckpointCommit.MessageFor(RunId).Should().Be($"[checkpoint] agent-smith run {RunId}");
+        RunCheckpointCommit.MessageFor(RunId).Should().Be($"[checkpoint] codeably run {RunId}");
     }
 }

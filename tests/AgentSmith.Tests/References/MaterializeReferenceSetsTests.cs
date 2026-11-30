@@ -13,7 +13,7 @@ namespace AgentSmith.Tests.References;
 
 /// <summary>
 /// 2026-10-01-283df: the step before SpecSequence writes every cited set into the carrying
-/// repository at .agentsmith/reference/&lt;setId&gt;/, excluded from git, publishes them for the
+/// repository at .codeably/reference/&lt;setId&gt;/, excluded from git, publishes them for the
 /// prompt — and fails the run, naming the sets, when this process cannot read them.
 /// </summary>
 public sealed class MaterializeReferenceSetsTests
@@ -33,14 +33,14 @@ public sealed class MaterializeReferenceSetsTests
         var result = await Handler(_sets).ExecuteAsync(new MaterializeReferenceSetsContext(pipeline), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue(result.Message);
-        Text(_repo, "/work/.agentsmith/reference/set-a/site/index.html").Should().Be("<h1>A</h1>");
-        Text(_repo, "/work/.agentsmith/reference/set-b/site/index.html").Should().Be("<h1>B</h1>");
+        Text(_repo, "/work/.codeably/reference/set-a/site/index.html").Should().Be("<h1>A</h1>");
+        Text(_repo, "/work/.codeably/reference/set-b/site/index.html").Should().Be("<h1>B</h1>");
         _other.Files.Should().BeEmpty("the sets go to the CARRYING repository only");
-        Text(_repo, "/work/.git/info/exclude").Should().Contain("/.agentsmith/reference/");
+        Text(_repo, "/work/.git/info/exclude").Should().Contain("/.codeably/reference/");
         var carried = pipeline.Get<IReadOnlyList<CarriedReferenceSet>>(ContextKeys.ReferenceSets);
         carried.Select(c => (c.Name, c.Address, c.Path, c.Repo, c.Session)).Should().Equal(
-            ("site", "reference:site", ".agentsmith/reference/set-a", "sample-api", "s-1"),
-            ("site", "reference:site-2", ".agentsmith/reference/set-b", "sample-api", "s-1"));
+            ("site", "reference:site", ".codeably/reference/set-a", "sample-api", "s-1"),
+            ("site", "reference:site-2", ".codeably/reference/set-b", "sample-api", "s-1"));
         CommandStepClasses.IsNoOpSummary(CommandNames.MaterializeReferenceSets, result.Message).Should().BeFalse();
     }
 
@@ -78,7 +78,7 @@ public sealed class MaterializeReferenceSetsTests
         var result = await Handler(_sets).ExecuteAsync(new MaterializeReferenceSetsContext(pipeline), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue(result.Message);
-        Text(_repo, "/work/.agentsmith/reference/set-a/site/index.html").Should().Be("<h1>A</h1>");
+        Text(_repo, "/work/.codeably/reference/set-a/site/index.html").Should().Be("<h1>A</h1>");
         _other.Files.Should().BeEmpty("sample-web is the first sandbox, not the earliest spec's repository");
     }
 
@@ -112,7 +112,7 @@ public sealed class MaterializeReferenceSetsTests
         await exclusion.EnsureAsync(_repo, CancellationToken.None);
         await exclusion.EnsureAsync(_repo, CancellationToken.None);
 
-        Text(_repo, "/work/.git/info/exclude").Should().Be("# local\n*.log\n/.agentsmith/reference/\n");
+        Text(_repo, "/work/.git/info/exclude").Should().Be("# local\n*.log\n/.codeably/reference/\n");
     }
 
     // 2026-11-12-cd4ck: a carried set brings its conversation's notes as they stand when the run begins.

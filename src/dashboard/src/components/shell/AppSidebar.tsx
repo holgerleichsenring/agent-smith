@@ -186,7 +186,7 @@ export function AppSidebar() {
         count={openPrs ?? undefined}
         testId="sidebar-pull-requests"
       />}
-      {/* 2026-11-23-8df6a: what merged and what agent smith deployed, right below Pull requests (PoCs follow it). */}
+      {/* 2026-11-23-8df6a: what merged and what codeably deployed, right below Pull requests (PoCs follow it). */}
       {show("deployments") && <SidebarItem
         label={t("deployments.nav")}
         href="/deployments"

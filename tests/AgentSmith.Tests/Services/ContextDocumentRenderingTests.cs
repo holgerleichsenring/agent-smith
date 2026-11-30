@@ -45,7 +45,7 @@ public sealed class ContextDocumentRenderingTests
         [
             Doc("api", "backend", "backend", "# Backend"),
             Doc("api", "frontend", "frontend", "# Frontend"),
-            new ContextDocument("web", null, null, "/work/.agentsmith/principles.md", "# Flat"),
+            new ContextDocument("web", null, null, "/work/.codeably/principles.md", "# Flat"),
         ];
 
         documents.RenderLabelled().Should().Be(
@@ -63,5 +63,5 @@ public sealed class ContextDocumentRenderingTests
     }
 
     private static ContextDocument Doc(string sandboxKey, string context, string workdir, string content) =>
-        new(sandboxKey, context, workdir, $"/work/.agentsmith/contexts/{context}/principles.md", content);
+        new(sandboxKey, context, workdir, $"/work/.codeably/contexts/{context}/principles.md", content);
 }

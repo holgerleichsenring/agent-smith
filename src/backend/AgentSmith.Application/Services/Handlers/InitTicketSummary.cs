@@ -1,4 +1,5 @@
 using AgentSmith.Application.Models;
+using AgentSmith.Contracts.Services;
 
 namespace AgentSmith.Application.Services.Handlers;
 
@@ -13,15 +14,15 @@ public static class InitTicketSummary
     public static string Compose(int repoCount, IReadOnlyList<OpenedPullRequest> opened) =>
         opened.Any(o => o.Status == OpenStatus.Opened)
             ? $"""
-                ## Agent Smith - Init Complete across {repoCount} repo(s)
+                ## codeably - Init Complete across {repoCount} repo(s)
 
                 ### Pull requests
                 {RenderPullRequestList(opened)}
 
-                Bootstrap files (`.agentsmith/context.yaml`, `principles.md`) generated. The run completes these pull requests itself; one a branch policy holds stays open with the reason on the run.
+                Bootstrap files (`{ProjectMetaPaths.ContextYaml}`, `principles.md`) generated. The run completes these pull requests itself; one a branch policy holds stays open with the reason on the run.
                 """
             : $"""
-                ## Agent Smith - Init Complete across {repoCount} repo(s)
+                ## codeably - Init Complete across {repoCount} repo(s)
 
                 No changes — project already bootstrapped and context up to date; no pull request needed.
                 """;

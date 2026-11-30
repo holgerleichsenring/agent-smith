@@ -61,7 +61,7 @@ public sealed class RunWorkCheckpointerTests
     private PipelineContext BuildPipeline(ISandbox sandbox)
     {
         var pipeline = new PipelineContext();
-        pipeline.Set(ContextKeys.Repository, new Repository(new BranchName("agent-smith/19106"), "https://x/y.git"));
+        pipeline.Set(ContextKeys.Repository, new Repository(new BranchName("codeably/19106"), "https://x/y.git"));
         pipeline.Set(ContextKeys.RunId, "run-1");
         pipeline.Set<IReadOnlyList<RepoConnection>>(ContextKeys.Repos, new[]
         {
@@ -81,9 +81,9 @@ public sealed class RunWorkCheckpointerTests
         await BuildCheckpointer().CheckpointAsync(pipeline, 120, CancellationToken.None);
 
         _steps.Should().Contain(s =>
-            s.Args!.Contains("commit") && s.Args!.Any(a => a.StartsWith("[checkpoint] agent-smith run run-1")));
+            s.Args!.Contains("commit") && s.Args!.Any(a => a.StartsWith("[checkpoint] codeably run run-1")));
         _steps.Should().Contain(s =>
-            s.Args!.Contains("push") && s.Args!.Contains("HEAD:agent-smith/19106"));
+            s.Args!.Contains("push") && s.Args!.Contains("HEAD:codeably/19106"));
         RunWorkCheckpointer.HasCheckpointedCode(pipeline, "server").Should().BeTrue();
         RunWorkCheckpointer.WasCheckpointed(pipeline, "server").Should().BeTrue();
     }

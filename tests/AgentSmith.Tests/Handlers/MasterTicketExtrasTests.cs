@@ -13,7 +13,7 @@ namespace AgentSmith.Tests.Handlers;
 
 /// <summary>
 /// 2026-11-28-db88b: a ticket's documents are written beside the uploaded images, in the directory the clone's own
-/// exclude keeps out of every commit — no run record under .agentsmith/runs/ carries them.
+/// exclude keeps out of every commit — no run record under .codeably/runs/ carries them.
 /// </summary>
 public sealed class MasterTicketExtrasTests
 {
@@ -29,8 +29,8 @@ public sealed class MasterTicketExtrasTests
 
         await Extras().ComposeAsync(context, Mock.Of<ISandbox>(), string.Empty, isScanMaster: false, CancellationToken.None);
 
-        _materializer.Directory.Should().Be(".agentsmith/reference/documents");
-        _files.Files[".git/info/exclude"].Should().Contain("/.agentsmith/reference/");
+        _materializer.Directory.Should().Be(".codeably/reference/documents");
+        _files.Files[".git/info/exclude"].Should().Contain("/.codeably/reference/");
     }
 
     [Fact]

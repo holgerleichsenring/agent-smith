@@ -4,10 +4,10 @@ codeably evolves through a structured spec process. Each spec is a bounded devel
 
 ## What is a spec?
 
-A spec is a YAML spec in `.agentsmith/specs/` that describes a feature, refactor, or capability addition. The file is named `{id}-{label}.yaml`, for example `2026-09-27-481bf-ticket-kind-is-a-word.yaml`.
+A spec is a YAML spec in `.codeably/specs/` that describes a feature, refactor, or capability addition. The file is named `{id}-{label}.yaml`, for example `2026-09-27-481bf-ticket-kind-is-a-word.yaml`.
 
 ```
-.agentsmith/specs/
+.codeably/specs/
   done/              # Completed specs (historical reference)
   active/            # Currently in progress
   planned/           # Specified, not yet implemented
@@ -59,18 +59,18 @@ done:
     then: "the observable result"
 ```
 
-`spec` and `goal` are required; the schema is `.agentsmith/spec.schema.json`. A `done` item is one line, or a scenario with `when` and `then` (and an optional `given`, nothing else) when the criterion has a trigger and an observable result. Every reader sees a scenario as one plain line — `GIVEN an optional precondition WHEN the trigger THEN the observable result` — in the run's acceptance contract, the execution prompt and the filed ticket alike. A filed ticket shows the spec in a reader's shape, described in [Writing a ticket](../../trigger-it/writing-a-ticket.md). The reasoning behind the choices goes into a separate decision file, `.agentsmith/decisions/{id}.yaml`.
+`spec` and `goal` are required; the schema is `.codeably/spec.schema.json`. A `done` item is one line, or a scenario with `when` and `then` (and an optional `given`, nothing else) when the criterion has a trigger and an observable result. Every reader sees a scenario as one plain line — `GIVEN an optional precondition WHEN the trigger THEN the observable result` — in the run's acceptance contract, the execution prompt and the filed ticket alike. A filed ticket shows the spec in a reader's shape, described in [Writing a ticket](../../trigger-it/writing-a-ticket.md). The reasoning behind the choices goes into a separate decision file, `.codeably/decisions/{id}.yaml`.
 
 ## Spec tracking
 
-Each context's `done.md` (`.agentsmith/contexts/<name>/done.md`, beside its `context.yaml`) lists the finished specs, newest first. An entry is one line of at most 400 characters: what shipped, and a pointer to the spec. Active and planned specs stay in the `state` section of `context.yaml`.
+Each context's `done.md` (`.codeably/contexts/<name>/done.md`, beside its `context.yaml`) lists the finished specs, newest first. An entry is one line of at most 400 characters: what shipped, and a pointer to the spec. Active and planned specs stay in the `state` section of `context.yaml`.
 
 ```markdown
-- 2026-09-27-481bf: A ticket says what kind its tracker calls it. -> .agentsmith/specs/done/2026-09-27-481bf-ticket-kind-is-a-word.yaml
-- p0001: Initial pipeline: fetch ticket, checkout, plan, execute, commit -> .agentsmith/specs/done/p0001-core-infrastructure.yaml
+- 2026-09-27-481bf: A ticket says what kind its tracker calls it. -> .codeably/specs/done/2026-09-27-481bf-ticket-kind-is-a-word.yaml
+- p0001: Initial pipeline: fetch ticket, checkout, plan, execute, commit -> .codeably/specs/done/p0001-core-infrastructure.yaml
 ```
 
-`.gitattributes` declares `done.md` and `.agentsmith/memory/MEMORY.md` `merge=union`. When two spec branches each add a line, a local `git merge` keeps both lines and reports no conflict. Server-side merges on GitHub, Azure DevOps and GitLab ignore merge drivers.
+`.gitattributes` declares `done.md` and `.codeably/memory/MEMORY.md` `merge=union`. When two spec branches each add a line, a local `git merge` keeps both lines and reports no conflict. Server-side merges on GitHub, Azure DevOps and GitLab ignore merge drivers.
 
 ## Creating a new spec
 
@@ -85,4 +85,4 @@ Each context's `done.md` (`.agentsmith/contexts/<name>/done.md`, beside its `con
 
 ## Specs in your repositories
 
-The `code` pipeline applies the same method to the repositories it works on. Each spec a run executes is written to that repository's `.agentsmith/specs/done/` and indexed with a line in the context's `done.md`, so the target repository carries the same planned-to-done record. Those ids are minted from the ticket number plus a series letter: ticket `57` becomes `p0057a`, `p0057b`, and so on.
+The `code` pipeline applies the same method to the repositories it works on. Each spec a run executes is written to that repository's `.codeably/specs/done/` and indexed with a line in the context's `done.md`, so the target repository carries the same planned-to-done record. Those ids are minted from the ticket number plus a series letter: ticket `57` becomes `p0057a`, `p0057b`, and so on.

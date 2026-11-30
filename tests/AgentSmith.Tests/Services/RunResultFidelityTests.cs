@@ -6,7 +6,7 @@ using FluentAssertions;
 namespace AgentSmith.Tests.Services;
 
 // p0253: result.md must not contradict the run outcome. A failing run used to
-// render `result: success` and list `.agentsmith/` run-record artifacts as
+// render `result: success` and list `.codeably/` run-record artifacts as
 // changed files. These pin the rendering contract: result: reflects the verdict,
 // and run-record artifacts never appear as deliverable changes.
 public sealed class RunResultFidelityTests
@@ -22,8 +22,8 @@ public sealed class RunResultFidelityTests
     {
         var changes = new List<CodeChange>
         {
-            Change(".agentsmith/plan.md"),
-            Change(".agentsmith/decisions.md"),
+            Change(".codeably/plan.md"),
+            Change(".codeably/decisions.md"),
         };
 
         var md = RunResultFormatter.FormatResult(
@@ -32,7 +32,7 @@ public sealed class RunResultFidelityTests
 
         md.Should().Contain("result: failed");
         md.Should().NotContain("result: success");
-        md.Should().NotContain(".agentsmith");          // record artifacts excluded
+        md.Should().NotContain(".codeably");          // record artifacts excluded
         md.Should().Contain("Did not complete; 0 file(s) changed"); // 3890b: never "Completed"
         md.Should().Contain("produced no code changes"); // the keystone reason surfaces
     }
@@ -72,7 +72,7 @@ public sealed class RunResultFidelityTests
         var changes = new List<CodeChange>
         {
             Change("src/Controllers/AppController.cs"),
-            Change(".agentsmith/plan.md"),   // run-record — must not count
+            Change(".codeably/plan.md"),   // run-record — must not count
         };
 
         var md = RunResultFormatter.FormatResult(
@@ -81,7 +81,7 @@ public sealed class RunResultFidelityTests
 
         md.Should().Contain("result: success");
         md.Should().Contain("src/Controllers/AppController.cs");
-        md.Should().NotContain(".agentsmith");
+        md.Should().NotContain(".codeably");
         md.Should().Contain("Completed 1 change(s)");
     }
 }

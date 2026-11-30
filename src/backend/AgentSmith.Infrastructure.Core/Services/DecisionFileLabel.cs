@@ -22,7 +22,7 @@ internal sealed partial record DecisionFileLabel(string FileName, string HeaderK
 
     public string Header => $"{HeaderKey}: {Id}\ndecisions:\n";
 
-    // Mirrors the `spec` pattern in .agentsmith/decision.schema.json: the closed
+    // Mirrors the `spec` pattern in .codeably/decision.schema.json: the closed
     // counter namespace, or a p0507 date-minted id. The date branch cannot collide with
     // a run id — a run id carries a `T` and a time where this one carries the suffix.
     [GeneratedRegex(@"^(?:p\d{4,6}[a-z]?|\d{4}-\d{2}-\d{2}-[0-9a-f]{4}[a-z]?)(?:-[a-z][a-z0-9-]*)?$")]

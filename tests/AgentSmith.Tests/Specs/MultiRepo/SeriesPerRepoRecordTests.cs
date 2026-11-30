@@ -46,7 +46,7 @@ public sealed class SeriesPerRepoRecordTests
         stored.Specs.Select(s => s.SpecId).Should().Equal(Id('a'), Id('b'));
         stored.Executed.Should().Equal(Id('a'));
         stored.Current.At.Should().Be(set.Current.At, "the publish stamp is kept");
-        (await _branches.Repo(Server.Name).TryReadAsync("/work/.agentsmith/contexts/default/done.md", default)) // 462aa
+        (await _branches.Repo(Server.Name).TryReadAsync("/work/.codeably/contexts/default/done.md", default)) // 462aa
             .Should().Contain($"-> {Done}/{Id('a')}-a.yaml");
         (await pointers.GetAsync("p", SeriesRepoBranches.Key, default))!.ExecutedIds.Should().Equal(Id('a'));
     }

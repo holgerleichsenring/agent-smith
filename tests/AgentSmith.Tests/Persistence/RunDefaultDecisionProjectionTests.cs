@@ -28,7 +28,7 @@ public sealed class RunDefaultDecisionProjectionTests : IDisposable
     private static readonly DateTimeOffset T = new(2026, 10, 14, 11, 0, 0, TimeSpan.Zero);
     private const string RunId = "2026-10-14T1100-defaults";
     private const string Migration = "AddRunDefaultDecisions";
-    private const string Pointer = "shop/.agentsmith/memory/ask-first.md";
+    private const string Pointer = "shop/.codeably/memory/ask-first.md";
 
     private readonly SqliteConnection _connection = MigratedStoreTemplate.OpenCopy();
     private readonly ServiceProvider _provider;
@@ -96,10 +96,10 @@ public sealed class RunDefaultDecisionProjectionTests : IDisposable
     {
         await ApplyAsync(Proposal(Pointer), seq: 1);
         await ApplyAsync(Proposal(Pointer), seq: 2);
-        await ApplyAsync(Proposal("shop/.agentsmith/memory/other.md"), seq: 3);
+        await ApplyAsync(Proposal("shop/.codeably/memory/other.md"), seq: 3);
 
         (await RowsAsync()).Select(r => (r.PointerPath, r.EventSeq))
-            .Should().BeEquivalentTo(new[] { ((string?)Pointer, (long?)1L), ("shop/.agentsmith/memory/other.md", 3L) });
+            .Should().BeEquivalentTo(new[] { ((string?)Pointer, (long?)1L), ("shop/.codeably/memory/other.md", 3L) });
     }
 
     [Fact]

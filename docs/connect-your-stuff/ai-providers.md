@@ -20,7 +20,7 @@ codeably uses different models at different points in a run. Each agent block ha
 | `reasoning` | Judgement calls: accounting a delivery against its criteria, refuting scan findings, reviewing a spec diff, parsing a chat intent. Optional. | Same as `primary`. |
 | `summarization` | Folds the older part of a long conversation into a summary (see [Context compaction](../reference/concepts/context-compaction.md)). | Cheap. `*-mini` / `*-haiku`. |
 | `code_map_generation` | Drives the repository analyzer, which explores the repo with tools and writes the code map. Optional. | Cheap. |
-| `context_generation` | Drives the two `init-project` rounds that read the repository through tools: discover its components, then write each `.agentsmith/contexts/<name>/context.yaml`. Optional. | The good one. Same as `primary`. |
+| `context_generation` | Drives the two `init-project` rounds that read the repository through tools: discover its components, then write each `.codeably/contexts/<name>/context.yaml`. Optional. | The good one. Same as `primary`. |
 
 No role has a built-in model. A role you leave out inherits:
 
@@ -276,7 +276,7 @@ agents:
     worker_structured_result: true     # ask the CLI for its JSON result
 ```
 
-Nothing falls into worker mode by accident: only an agent that declares this type uses it. `worker_structured_result` makes the CLI report the tokens it used; unset, it is on for the default `claude` binary and off for anything else, because an unknown binary handed an unknown flag exits non-zero. A Claude Code CLI (the default binary, or one with `worker_structured_result: true`) also runs without built-in tools, MCP servers or saved sessions, in its own empty directory under the temp directory. The reported figure is what each call records, so the run's cost shows the CLI's figure summed over its calls, and the run's `pipeline_cost_cap` counts it: a worker run over its cap stops like any other. The full wire format and the `AGENTSMITH_WORKER_CLI` overrides are in `WORKER-MODE.md` at the root of the [repository](https://github.com/holgerleichsenring/agent-smith).
+Nothing falls into worker mode by accident: only an agent that declares this type uses it. `worker_structured_result` makes the CLI report the tokens it used; unset, it is on for the default `claude` binary and off for anything else, because an unknown binary handed an unknown flag exits non-zero. A Claude Code CLI (the default binary, or one with `worker_structured_result: true`) also runs without built-in tools, MCP servers or saved sessions, in its own empty directory under the temp directory. The reported figure is what each call records, so the run's cost shows the CLI's figure summed over its calls, and the run's `pipeline_cost_cap` counts it: a worker run over its cap stops like any other. The full wire format and the `AGENTSMITH_WORKER_CLI` overrides are in `WORKER-MODE.md` at the root of the [repository](https://github.com/codeably-ai/codeably).
 
 ## Picking models per project
 

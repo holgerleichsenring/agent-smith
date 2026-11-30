@@ -58,7 +58,7 @@ public sealed class RegistryAuthTemplateStore(
 
     private static IEnumerable<string> ContextYamlPaths(IReadOnlyList<string> listing) =>
         listing
-            .Where(p => p.Contains("/.agentsmith/contexts/", StringComparison.Ordinal)
+            .Where(p => p.Contains("/" + ProjectMetaPaths.Contexts + "/", StringComparison.Ordinal)
                      && p.EndsWith("/context.yaml", StringComparison.Ordinal))
             .OrderBy(p => p, StringComparer.Ordinal);
 }

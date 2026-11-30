@@ -39,7 +39,7 @@ public sealed class AzureReposMergeModeTests
         sent!.Status.Should().Be(PullRequestStatus.Completed);
         sent.LastMergeSourceCommit!.CommitId.Should().Be("abc123", "Azure completes only against the commit it last merged");
         sent.CompletionOptions!.BypassPolicy.Should().BeTrue();
-        sent.CompletionOptions.BypassReason.Should().Contain("agent-smith");
+        sent.CompletionOptions.BypassReason.Should().Contain("codeably");
         client.Verify(c => c.CreatePullRequestReviewerAsync(It.IsAny<IdentityRefWithVote>(), It.IsAny<string>(),
             It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<object>(), It.IsAny<CancellationToken>()),
             Times.Never, "a bypass needs no approving vote");

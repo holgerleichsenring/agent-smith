@@ -10,7 +10,7 @@ The **mad-discussion** (Multi-Agent Discussion) pipeline argues a design questio
 | 2 | PipelineNameInitializer | Stamps the pipeline name for master routing |
 | 3 | FetchTicket | Reads the topic from the ticket (GitHub, Azure DevOps, Jira, GitLab) |
 | 4 | CheckoutSource | Clones the repo and creates the branch |
-| 5 | LoadContext | Loads the project's `.agentsmith/` context files |
+| 5 | LoadContext | Loads the project's `.codeably/` context files |
 | 6 | AgenticMaster | Runs the mad-discussion-master: five perspectives, then a synthesis |
 | 7 | WriteRunResult | Writes the run result with token usage and cost |
 | 8 | CommitAndPR | Commits the discussion document and opens a PR |
@@ -42,7 +42,7 @@ Once all five have returned, the master reads each perspective's full output and
 
 Citations point at a specific perspective and point ("DreamerVoice point 2"). A perspective that produced fewer than three points, or repeated another's, is noted and weighted lower. A perspective that failed is noted, not retried.
 
-When the project has recorded memory under `.agentsmith/memory/`, the master folds relevant recorded facts into the perspectives' tasks and checks claims against them during synthesis; a constraint that cites a recorded fact carries more weight.
+When the project has recorded memory under `.codeably/memory/`, the master folds relevant recorded facts into the perspectives' tasks and checks claims against them during synthesis; a constraint that cites a recorded fact carries more weight.
 
 The synthesis is written to `discussion.md`, which `WriteRunResult` and `CommitAndPR` deliver as a PR.
 
@@ -71,4 +71,4 @@ MAD is best used **before** the `code` pipeline, for decisions that benefit from
 !!! tip "Workflow"
     A common pattern is **MAD** first to decide the approach, then **code** to implement it. The MAD discussion PR serves as the decision record.
 
-The master's methodology ships as the `mad-discussion-master` skill in the [agentsmith-skills](https://github.com/holgerleichsenring/agent-smith-skills) catalog; see [Skills Catalog](../../how-it-works/skills-catalog.md) to pin or override it.
+The master's methodology ships as the `mad-discussion-master` skill in the [codeably-skills](https://github.com/codeably-ai/codeably-skills) catalog; see [Skills Catalog](../../how-it-works/skills-catalog.md) to pin or override it.

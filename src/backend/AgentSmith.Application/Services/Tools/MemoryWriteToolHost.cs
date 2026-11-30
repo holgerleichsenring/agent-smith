@@ -13,7 +13,7 @@ namespace AgentSmith.Application.Services.Tools;
 
 /// <summary>
 /// p0380: remember(type, name, description, body) — writes ONE memory file + updates memory/MEMORY.md, on
-/// every master surface: it only writes run-record-class paths (.agentsmith/memory/), so it never trips the
+/// every master surface: it only writes run-record-class paths (.codeably/memory/), so it never trips the
 /// keystone.
 /// <para>
 /// 2026-10-12-f5f7c: the fact is written into the repository it is about, and only into one

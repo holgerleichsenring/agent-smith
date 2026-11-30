@@ -86,8 +86,8 @@ public sealed class SpecOnlyPullRequestsTests
 
     // 2026-11-27-ecf2c: with code in another repository, a branch carrying only the spec record keeps no pull request.
     // The record's done file and the merge=union line it writes into the root .gitattributes.
-    private const string RecordOnly = "diff --git a/.agentsmith/specs/done/s1.yaml b/.agentsmith/specs/done/s1.yaml\n+++ b/.agentsmith/specs/done/s1.yaml\n+spec: s1\n"
-        + "diff --git a/.gitattributes b/.gitattributes\n+++ b/.gitattributes\n+.agentsmith/contexts/*/done.md merge=union\n";
+    private const string RecordOnly = "diff --git a/.codeably/specs/done/s1.yaml b/.codeably/specs/done/s1.yaml\n+++ b/.codeably/specs/done/s1.yaml\n+spec: s1\n"
+        + "diff --git a/.gitattributes b/.gitattributes\n+++ b/.gitattributes\n+.codeably/contexts/*/done.md merge=union\n";
     private const string Source = "diff --git a/src/Fix.cs b/src/Fix.cs\n+++ b/src/Fix.cs\n+fixed\n" + RecordOnly;
 
     [Fact]

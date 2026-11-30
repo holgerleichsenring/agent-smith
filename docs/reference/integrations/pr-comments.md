@@ -7,18 +7,18 @@ codeably can be started and answered from pull request comments, and a label on 
 
 ## Start a new job
 
-Write a comment on a PR that starts with `/agent-smith` (or `/agentsmith`, or the short `/as`):
+Write a comment on a PR that starts with `/codeably` or the short `/as`. The older `/agent-smith` and `/agentsmith` still work:
 
 ```
-/agent-smith review                      # PR review of this pull request
-/agent-smith security scan               # security scan
-/agent-smith fix #123 in my-api          # code pipeline for a specific ticket
+/codeably review                      # PR review of this pull request
+/codeably security scan               # security scan
+/codeably fix #123 in my-api          # code pipeline for a specific ticket
 /as review
 ```
 
 Everything after the prefix, every following line included, is read as free text, in any language, and resolved to a pipeline and an optional ticket reference. A comment can start three pipelines: `code`, `security-scan` and `pr-review`. A comment that resolves to anything else is ignored.
 
-`/agent-smith help` is recognized and logged, and posts nothing back. A comment that does not start with a prefix is ordinary conversation and is ignored; so is `/as-is` or `/assign`. On a pull request agent-smith opened, a command starts a rework instead — see below. Anywhere else a bare `/agent-smith` asks for nothing and is ignored.
+`/codeably help` is recognized and logged, and posts nothing back. A comment that does not start with a prefix is ordinary conversation and is ignored; so is `/as-is` or `/assign`. On a pull request codeably opened, a command starts a rework instead — see below. Anywhere else a bare `/codeably` asks for nothing and is ignored.
 
 ## Ask for a security scan with a label
 
@@ -33,7 +33,7 @@ trackers:
 
 Setting it adds a word rather than replacing one: `security-review` keeps triggering, so pull requests already carrying it still work. The label is matched case-insensitively. On GitHub this is the `pull_request` event with action `labeled`; on GitLab, any update to a merge request that carries the label.
 
-Opening or updating a pull request starts nothing. A [PR review](../pipelines/pr-review.md) starts on a command such as `/agent-smith review`.
+Opening or updating a pull request starts nothing. A [PR review](../pipelines/pr-review.md) starts on a command such as `/codeably review`.
 
 ## Who may issue commands
 
@@ -60,35 +60,35 @@ On GitHub, subscribe to:
 | `issue_comment` | `created` | Comment on a PR (GitHub treats PRs as issues) |
 | `pull_request_review_comment` | `created` | Inline code comment on a PR |
 | `pull_request` | `labeled` | Security scan on the review label |
-| `pull_request_review` | `submitted` | **Pull request reviews**: Request changes on an agent-smith PR starts a rework |
+| `pull_request_review` | `submitted` | **Pull request reviews**: Request changes on a codeably PR starts a rework |
 | `pull_request_review` | `submitted`, `edited`, `dismissed` | Any other review (approval, comment review, dismissal) keeps the PR's record current |
 | `pull_request` | `closed`, `reopened` | A merge, close or reopen keeps the PR's record current |
 
 ## What a command starts
 
-A command that names a ticket (`/agent-smith fix #12`) is claimed like any other run of that ticket: it is admitted, queued for capacity or refused, and the pull request is told which — including when another run is already working on the ticket, in which case nothing new starts. A command without a ticket (`/as review`) runs against this pull request directly. Either way the command is read once; the run starts with the pipeline it resolved to.
+A command that names a ticket (`/codeably fix #12`) is claimed like any other run of that ticket: it is admitted, queued for capacity or refused, and the pull request is told which — including when another run is already working on the ticket, in which case nothing new starts. A command without a ticket (`/as review`) runs against this pull request directly. Either way the command is read once; the run starts with the pipeline it resolved to.
 
-Before a command without a ticket starts `pr-review`, `security-scan` or `code`, agent-smith reads the pull request's branch through the host and checks what the run's bootstrap gate would check: every context's `context.yaml` and `principles.md`. When a file is missing, nothing starts; the command gets one answer naming the branch, each context and file, and that `init-project` fixes it. When the host cannot say (the branch is gone, the host does not answer), the run starts and its own gate decides. A pull request from a fork is not read this way. The project's detail in the dashboard shows the same check for each repository's default branch: initialised, not initialised with the missing files, or why the host could not be read.
+Before a command without a ticket starts `pr-review`, `security-scan` or `code`, codeably reads the pull request's branch through the host and checks what the run's bootstrap gate would check: every context's `context.yaml` and `principles.md`. When a file is missing, nothing starts; the command gets one answer naming the branch, each context and file, and that `init-project` fixes it. When the host cannot say (the branch is gone, the host does not answer), the run starts and its own gate decides. A pull request from a fork is not read this way. The project's detail in the dashboard shows the same check for each repository's default branch: initialised, not initialised with the missing files, or why the host could not be read.
 
 ## Request changes starts a rework
 
-Comments on a pull request agent-smith opened (head branch `agent-smith/<ticket>`, in the same repository) start nothing on their own: they are collected, and the next attempt reads the unresolved threads and everything written since the previous attempt started. A rework starts when a reviewer with write access comments `/agent-smith` (or `/agentsmith`, `/as`) — bare, or followed by further instructions on as many lines as needed — or chooses **Request changes** (GitHub) or votes **Wait for author** (Azure DevOps). A Wait for author vote counts whoever cast it, the pull request's creator included, because agent-smith only ever votes Approve. So: write your review comments, then one `/agent-smith`, and the rework works through all of them. The command is not handed to a model; on such a pull request it always means a rework. On the ticket's side, a comment with the tracker's `comment_keyword` or moving the finished ticket back into a trigger status starts the same rework ([Rework a finished ticket](../../trigger-it/webhooks.md#rework-a-finished-ticket)).
+Comments on a pull request codeably opened (head branch `codeably/<ticket>`, in the same repository) start nothing on their own: they are collected, and the next attempt reads the unresolved threads and everything written since the previous attempt started. A rework starts when a reviewer with write access comments `/codeably` (or `/agent-smith`, `/agentsmith`, `/as`) — bare, or followed by further instructions on as many lines as needed — or chooses **Request changes** (GitHub) or votes **Wait for author** (Azure DevOps). A Wait for author vote counts whoever cast it, the pull request's creator included, because codeably only ever votes Approve. So: write your review comments, then one `/codeably`, and the rework works through all of them. The command is not handed to a model; on such a pull request it always means a rework. On the ticket's side, a comment with the tracker's `comment_keyword` or moving the finished ticket back into a trigger status starts the same rework ([Rework a finished ticket](../../trigger-it/webhooks.md#rework-a-finished-ticket)).
 
-When the ticket's last run handed the ticket back (a question, a contradiction or a not-implementable verdict), the hand-back is posted on the pull request too. Answering there and commenting `/agent-smith` ends the waiting run and starts the rework; a reply on the pull request counts as a reply to the hand-back. Our own notes on the pull request never start anything. The run then reads that act from the pull request itself, so it is served whichever trigger claims the ticket, and the pull request names the run. While a run is working on the ticket, a review is not picked up: the pull request says so, and you request changes again once that run ends — on Azure DevOps reset your vote first, since only a change of vote is sent.
+When the ticket's last run handed the ticket back (a question, a contradiction or a not-implementable verdict), the hand-back is posted on the pull request too. Answering there and commenting `/codeably` ends the waiting run and starts the rework; a reply on the pull request counts as a reply to the hand-back. Our own notes on the pull request never start anything. The run then reads that act from the pull request itself, so it is served whichever trigger claims the ticket, and the pull request names the run. While a run is working on the ticket, a review is not picked up: the pull request says so, and you request changes again once that run ends — on Azure DevOps reset your vote first, since only a change of vote is sent.
 
-When a person closed the ticket in its tracker, a Request changes or an `/agent-smith` command does not reopen it: agent-smith files one follow-up ticket carrying the review's text (or the pull request's link for a vote without text), links the two tickets, and says on the pull request where the work continues. A ticket agent-smith itself moved to `done_status`, or closed when none is set, is reworked as before.
+When a person closed the ticket in its tracker, a Request changes or a `/codeably` command does not reopen it: codeably files one follow-up ticket carrying the review's text (or the pull request's link for a vote without text), links the two tickets, and says on the pull request where the work continues. A ticket codeably itself moved to `done_status`, or closed when none is set, is reworked as before.
 
-On GitHub and GitLab the pull request's own author never counts as a reviewer: if the token agent-smith uses belongs to you, you are that author, and your own Request changes is ignored. On Azure DevOps a person whose account is the token's still starts a rework with **Wait for author**, and the ticket page lists that vote as changes requested; agent-smith's own auto-complete approval is still not listed as an approval.
+On GitHub and GitLab the pull request's own author never counts as a reviewer: if the token codeably uses belongs to you, you are that author, and your own Request changes is ignored. On Azure DevOps a person whose account is the token's still starts a rework with **Wait for author**, and the ticket page lists that vote as changes requested; codeably's own auto-complete approval is still not listed as an approval.
 
-On GitLab (19.3 or later), **Request changes** on an agent-smith merge request starts a rework the same way. Enable **Merge request events** on the project webhook; the token behind the repository's `auth` secret needs the `api` scope (it reads notes, users and members and posts the answer). The act and its time are GitLab's own "requested changes" system note, so a repeated Request changes after the next attempt starts another one; an approval by the same reviewer after the request withdraws it. The webhook fires only for a reviewer listed on the merge request: a reviewer GitLab could not add (for example a second reviewer on a single-reviewer merge request) sends no delivery, and their request is read only by the ticket's next run.
+On GitLab (19.3 or later), **Request changes** on a codeably merge request starts a rework the same way. Enable **Merge request events** on the project webhook; the token behind the repository's `auth` secret needs the `api` scope (it reads notes, users and members and posts the answer). The act and its time are GitLab's own "requested changes" system note, so a repeated Request changes after the next attempt starts another one; an approval by the same reviewer after the request withdraws it. The webhook fires only for a reviewer listed on the merge request: a reviewer GitLab could not add (for example a second reviewer on a single-reviewer merge request) sends no delivery, and their request is read only by the ticket's next run.
 
-A comment counts as agent-smith's own only when it carries the agent-smith marker **and** was written by the account behind the repository's token, on every host; a pasted marker is a stranger's comment, never collected as ours and never deleted when a review is re-posted.
+A comment counts as codeably's own only when it carries its marker **and** was written by the account behind the repository's token, on every host; a pasted marker is a stranger's comment, never collected as ours and never deleted when a review is re-posted.
 
 On Azure DevOps, add a **Pull request updated** subscription filtered to **Reviewer vote changed** (`ReviewerVoteNotification`) with the HTTP header `X-AgentSmith-Change: review-vote` and the same Basic credentials. A **Pull request created** or **Source branch updated** subscription is no longer needed: neither starts anything.
 
 ## The pull request's record
 
-agent-smith keeps a record of every pull request a ticket's runs opened: its state, the reviewers' standing decisions and the comments. Besides a run's end and a look at the ticket, these deliveries ask for the record to be read again. None of them starts, refuses or announces anything; a Request changes still starts a rework exactly as above.
+codeably keeps a record of every pull request a ticket's runs opened: its state, the reviewers' standing decisions and the comments. Besides a run's end and a look at the ticket, these deliveries ask for the record to be read again. None of them starts, refuses or announces anything; a Request changes still starts a rework exactly as above.
 
 | Host | Delivery | Subscribe to |
 |------|----------|--------------|
@@ -106,7 +106,7 @@ PR comment / PR label
     v
 POST /webhook (signature verified when a secret is configured)
     |
-    +-- comment  --> /agent-smith or /as  --> pipeline resolved from the text --> job starts
+    +-- comment  --> /codeably or /as  --> pipeline resolved from the text --> job starts
     |            --> anything else        --> ignored
     |
     +-- label    --> security-review or pr_trigger_label --> security-scan starts

@@ -31,7 +31,7 @@ Nothing is filed yet. Under the conversation you see what the draft would file a
 
 ## 3. Filing
 
-**Create 3 tickets** starts a `file` run. For each ticket it creates the tracker item, stores the approved specs with the ticket in the database, writes them to the ticket's branch `agent-smith/<ticket>` as their record, and links what it requires, on the tracker too. From then on the stored specs are what the ticket's runs build. To change one, you say so in the ticket's conversation. See [Ticket dependencies](ticket-dependencies.md#filing-a-list).
+**Create 3 tickets** starts a `file` run. For each ticket it creates the tracker item, stores the approved specs with the ticket in the database, writes them to the ticket's branch `codeably/<ticket>` as their record, and links what it requires, on the tracker too. From then on the stored specs are what the ticket's runs build. To change one, you say so in the ticket's conversation. See [Ticket dependencies](ticket-dependencies.md#filing-a-list).
 
 The filing opens a [series run](series-run.md) for the three tickets. It reports in the conversation you filed from, which is now the series chat, and the series has its own page under **Series** in the sidebar.
 
@@ -39,7 +39,7 @@ The filing opens a [series run](series-run.md) for the three tickets. It reports
 
 A series master leads every ticket of the series. It is not a process that runs all the time: it works in short beats when something happens on its tickets, such as a run ending, a CI verdict or a message from you.
 
-Under `review: end` the series works on its own branch, `agent-smith/series/<id>`, in every repository it touches. A ticket starts from that branch once the tickets it requires have landed on it.
+Under `review: end` the series works on its own branch, `codeably/series/<id>`, in every repository it touches. A ticket starts from that branch once the tickets it requires have landed on it.
 
 So the first wave is #101 alone. #102 and #103 wait, and the ticket list shows them under **Waits on another**. Once #101 has landed on the series branch, the master starts both of them, and they run side by side as far as sandbox capacity allows. Every start passes the project's start gate; see [Stacked start](stacked-start.md) for how `requires_start` decides this when there is no series branch.
 

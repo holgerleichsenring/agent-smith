@@ -65,18 +65,18 @@ internal static class DockerPresetScripts
 
     private static void SecurityScan(ScriptedChatClient client) => client
         .EnqueueToolCall("write_file",
-            """{"path":"primary/.agentsmith/security/scan.md","content":"# Findings\nharness-scan"}""")
+            """{"path":"primary/.codeably/security/scan.md","content":"# Findings\nharness-scan"}""")
         .EnqueueText("Scan synthesised.");
 
     // p0199f: api-security-master writes the consolidated findings into
-    // primary/.agentsmith/api-security/scan.md (same shape as security-scan) then closes
+    // primary/.codeably/api-security/scan.md (same shape as security-scan) then closes
     // the loop. DeliverFindings ships the file from the sandbox working tree; the test
     // asserts on chain shape (write_file path), not master prose. Single write keeps the
     // docker-tier passive run fast — multi-step master investigations are skill quality,
     // not pipeline wiring, and belong on the fast tier.
     private static void ApiSecurityScan(ScriptedChatClient client) => client
         .EnqueueToolCall("write_file",
-            """{"path":"primary/.agentsmith/api-security/scan.md","content":"# Findings\nharness-api-scan"}""")
+            """{"path":"primary/.codeably/api-security/scan.md","content":"# Findings\nharness-api-scan"}""")
         .EnqueueText("Scan synthesised.");
 
     private static void MadDiscussion(ScriptedChatClient client) => client
@@ -106,6 +106,6 @@ internal static class DockerPresetScripts
             }
             """)
         .EnqueueToolCall("write_file",
-            """{"path":"primary/.agentsmith/contexts/default/principles.md","content":"# Harness fixture coding principles"}""")
+            """{"path":"primary/.codeably/contexts/default/principles.md","content":"# Harness fixture coding principles"}""")
         .EnqueueText("Bootstrap files written.");
 }

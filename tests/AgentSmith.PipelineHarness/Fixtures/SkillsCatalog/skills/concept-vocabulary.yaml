@@ -15,11 +15,11 @@ concepts:
     writers: [PublishProjectLanguageHandler]
   - name: context_yaml_present
     type: bool
-    description: "True when every probed context surfaces .agentsmith/contexts/<ctx>/context.yaml."
+    description: "True when every probed context surfaces .codeably/contexts/<ctx>/context.yaml."
     writers: [BootstrapCheckHandler]
   - name: coding_principles_present
     type: bool
-    description: "True when every probed context surfaces .agentsmith/contexts/<ctx>/principles.md."
+    description: "True when every probed context surfaces .codeably/contexts/<ctx>/principles.md."
     writers: [BootstrapCheckHandler]
   - name: source_available
     type: bool

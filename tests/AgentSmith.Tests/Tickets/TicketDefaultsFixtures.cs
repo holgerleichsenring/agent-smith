@@ -28,7 +28,7 @@ internal static class TicketDefaultsFixtures
         {
             Id = id, RunId = runId, SpecId = specId, Question = $"Question {id}?", Chosen = $"choice {id}",
             AlternativesJson = "[\"other\"]", Why = $"why {id}", HoldsSeries = holdsSeries, Kind = kind,
-            PointerPath = kind == DefaultDecisionKinds.MemoryProposal ? "shop/.agentsmith/memory/ask-first.md" : null,
+            PointerPath = kind == DefaultDecisionKinds.MemoryProposal ? "shop/.codeably/memory/ask-first.md" : null,
             TakenAt = TicketStoreHarness.T.AddMinutes(minutes), Verdict = verdict, Conversation = conversation,
             VerdictBy = verdict == DefaultDecisionVerdicts.Pending ? null : "earlier",
             VerdictAt = verdict == DefaultDecisionVerdicts.Pending ? null : TicketStoreHarness.T.AddMinutes(minutes + 1),

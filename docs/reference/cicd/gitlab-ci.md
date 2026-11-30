@@ -19,7 +19,7 @@ security-scan:
   before_script:
     - apt-get update -qq && apt-get install -y -qq curl ca-certificates git > /dev/null
     - curl -fsSL -o /usr/local/bin/agent-smith
-        https://github.com/holgerleichsenring/agent-smith/releases/latest/download/agent-smith-linux-x64
+        https://github.com/codeably-ai/codeably/releases/latest/download/agent-smith-linux-x64
     - chmod +x /usr/local/bin/agent-smith
   script:
     - agent-smith security-scan
@@ -60,7 +60,7 @@ api-scan:
   before_script:
     - apt-get update -qq && apt-get install -y -qq curl ca-certificates > /dev/null
     - curl -fsSL -o /usr/local/bin/agent-smith
-        https://github.com/holgerleichsenring/agent-smith/releases/latest/download/agent-smith-linux-x64
+        https://github.com/codeably-ai/codeably/releases/latest/download/agent-smith-linux-x64
     - chmod +x /usr/local/bin/agent-smith
   script:
     - agent-smith api-scan
@@ -124,7 +124,7 @@ security-scan:
     - arm64
   before_script:
     - curl -fsSL -o /usr/local/bin/agent-smith
-        https://github.com/holgerleichsenring/agent-smith/releases/latest/download/agent-smith-linux-arm64
+        https://github.com/codeably-ai/codeably/releases/latest/download/agent-smith-linux-arm64
     - chmod +x /usr/local/bin/agent-smith
 ```
 

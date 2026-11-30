@@ -15,9 +15,9 @@ public static class SpecDialogApprovalRefusal
     public const string UnboundComment = "A comment is posted on the ticket a conversation belongs to, and this one "
         + "belongs to none. Open Work it out on the ticket to comment on it.";
 
-    public const string ConfigOutsideInstallation = "Configuration changes are applied from the Agent Smith conversation.";
+    public const string ConfigOutsideInstallation = "Configuration changes are applied from the codeably conversation.";
 
-    public const string FilingInsideInstallation = "The Agent Smith conversation changes configuration; it files no tickets.";
+    public const string FilingInsideInstallation = "The codeably conversation changes configuration; it files no tickets.";
 
     public const string NotOffered = "The design partner has not offered to file this draft. Say that you want it "
         + "filed, and it offers the draft or tells you what is still open.";

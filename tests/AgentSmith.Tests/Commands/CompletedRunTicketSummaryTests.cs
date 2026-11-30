@@ -35,7 +35,7 @@ public sealed class CompletedRunTicketSummaryTests
 
         var summary = await _sut.BuildAsync(new PipelineContext(), Repos(1), opened, changes, null, default);
 
-        summary.Should().StartWith("## Agent Smith - Completed across 1 repo(s)")
+        summary.Should().StartWith("## codeably - Completed across 1 repo(s)")
             .And.Contain("- **api**: https://stub.test/pulls/1")
             .And.Contain("- **worker**: _(no changes)_")
             .And.Contain("- **docs**: _(open failed)_")
@@ -54,7 +54,7 @@ public sealed class CompletedRunTicketSummaryTests
 
         var summary = await _sut.BuildAsync(new PipelineContext(), Repos(1), opened, [], shortfall, default);
 
-        summary.Should().StartWith("## Agent Smith - Delivered with a shortfall (1 of 2 specs) across 1 repo(s)")
+        summary.Should().StartWith("## codeably - Delivered with a shortfall (1 of 2 specs) across 1 repo(s)")
             .And.Contain("## Not delivered")
             .And.Contain("- **p0001b** — Move the callers (not started)")
             .And.Contain("per-pipeline cost budget exhausted")
@@ -72,13 +72,13 @@ public sealed class CompletedRunTicketSummaryTests
         pipeline.Set(ContextKeys.PipelineName, "code");
         pipeline.Set(ContextKeys.RunId, "2026-11-17T18-36-46-7a0b");
         pipeline.Set<IReadOnlyDictionary<string, ISandbox>>(ContextKeys.Sandboxes,
-            new Dictionary<string, ISandbox> { ["app"] = new GitScriptSandbox("A\tsrc/Guard.cs\nM\tsrc/Api.cs\nA\t.agentsmith/plan.md\n") });
+            new Dictionary<string, ISandbox> { ["app"] = new GitScriptSandbox("A\tsrc/Guard.cs\nM\tsrc/Api.cs\nA\t.codeably/plan.md\n") });
         pipeline.Set<IReadOnlyDictionary<string, string>>(ContextKeys.SandboxRepos, new Dictionary<string, string> { ["app"] = "app" });
         var opened = new List<OpenedPullRequest> { new("app", "https://stub.test/pulls/1", OpenStatus.Opened) };
 
         var summary = await _sut.BuildAsync(pipeline, [new RepoConnection { Name = "app" }], opened,
-            [new CodeChange(new FilePath(".agentsmith/plan.md"), "plan", "Create")], null, default);
+            [new CodeChange(new FilePath(".codeably/plan.md"), "plan", "Create")], null, default);
 
-        summary.Should().Contain("`app/src/Guard.cs`").And.Contain("`app/src/Api.cs`").And.Contain("`app/.agentsmith/plan.md`");
+        summary.Should().Contain("`app/src/Guard.cs`").And.Contain("`app/src/Api.cs`").And.Contain("`app/.codeably/plan.md`");
     }
 }

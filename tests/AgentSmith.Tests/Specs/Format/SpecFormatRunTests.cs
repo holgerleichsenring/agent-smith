@@ -15,7 +15,7 @@ public sealed class SpecFormatRunTests
     {
         var sandbox = new FormatSandbox();
         sandbox.Changed.AddRange(
-            ["api/src/A.cs", "api/src/it's.cs", "web/app.ts", "web/Page.cs", ".agentsmith/runs/r1/plan.md", "README.md"]);
+            ["api/src/A.cs", "api/src/it's.cs", "web/app.ts", "web/Page.cs", ".codeably/runs/r1/plan.md", "README.md"]);
         var pipeline = FormatFixture.Pipeline(sandbox,
             FormatFixture.Context("api", "api", "dotnet csharpier {files}"),
             FormatFixture.Context("web", "web", null),

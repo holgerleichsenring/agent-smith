@@ -213,8 +213,8 @@ export const ticketsMessages = {
   },
   "tickets.home.title": { en: "Tickets", de: "Tickets" },
   "tickets.home.sub": {
-    en: "Every ticket agent-smith has worked, grouped by who has to act next. A ticket is the work; each run is one attempt at it.",
-    de: "Jedes Ticket, an dem agent-smith gearbeitet hat, gruppiert danach, wer als Nächstes dran ist. Ein Ticket ist die Arbeit; jeder Run ist ein Versuch daran.",
+    en: "Every ticket codeably has worked, grouped by who has to act next. A ticket is the work; each run is one attempt at it.",
+    de: "Jedes Ticket, an dem codeably gearbeitet hat, gruppiert danach, wer als Nächstes dran ist. Ein Ticket ist die Arbeit; jeder Run ist ein Versuch daran.",
   },
 
   // --- tickets: close and reopen ---
@@ -248,7 +248,7 @@ export const ticketsMessages = {
   "tickets.deploy.version": { en: "Version", de: "Version" },
   "tickets.deploy.versionPlaceholder": { en: "version, empty to promote", de: "Version, leer zum Promoten" },
   "tickets.deploy.personMerges": { en: "a person merges the pull request", de: "ein Mensch mergt den Pull Request" },
-  "tickets.deploy.agentMerges": { en: "agent-smith merges the pull request", de: "agent-smith mergt den Pull Request" },
+  "tickets.deploy.agentMerges": { en: "codeably merges the pull request", de: "codeably mergt den Pull Request" },
   "tickets.deploy.started": { en: "Deploy run {runId} started.", de: "Deploy-Run {runId} gestartet." },
   "tickets.deploy.pipelineRun": { en: "pipeline run", de: "Pipeline-Run" },
   "tickets.deploy.pullRequest": { en: "pull request", de: "Pull Request" },
@@ -276,7 +276,7 @@ export const ticketsMessages = {
     en: "a context names a container image outside the trusted registries",
     de: "ein Kontext nennt ein Container-Image außerhalb der vertrauenswürdigen Registries",
   },
-  "tickets.state.stop.bootstrapMissing": { en: "a repository has no agent-smith bootstrap", de: "einem Repository fehlt der agent-smith-Bootstrap" },
+  "tickets.state.stop.bootstrapMissing": { en: "a repository has no codeably bootstrap", de: "einem Repository fehlt der codeably-Bootstrap" },
   "tickets.state.stop.preflight": { en: "a precondition did not hold", de: "eine Vorbedingung war nicht erfüllt" },
   "tickets.state.stop.readinessUnknown": {
     en: "the repositories' bootstrap could not be read from the host",
@@ -576,7 +576,7 @@ export const ticketsMessages = {
   },
   // --- tickets: one conversation entry's name and where-label (conversationWords) ---
   "tickets.conversation.role.person": { en: "person", de: "Mensch" },
-  "tickets.conversation.role.agent": { en: "Agent Smith", de: "Agent Smith" },
+  "tickets.conversation.role.agent": { en: "codeably", de: "codeably" },
   "tickets.conversation.role.system": { en: "system", de: "System" },
   "tickets.conversation.role.reviewer": { en: "reviewer", de: "Reviewer" },
   "tickets.conversation.name.edited": { en: "Ticket text changed", de: "Tickettext geändert" },
@@ -586,7 +586,7 @@ export const ticketsMessages = {
   "tickets.conversation.where.seenBy": { en: "seen when attempt {n} read the ticket", de: "bemerkt, als Versuch {n} das Ticket las" },
   "tickets.conversation.where.seen": { en: "seen when an attempt read the ticket", de: "bemerkt, als ein Versuch das Ticket las" },
   "tickets.conversation.where.atDeadline": { en: "answered at the deadline", de: "zur Frist beantwortet" },
-  "tickets.conversation.where.answered": { en: "answered in agent-smith", de: "in agent-smith beantwortet" },
+  "tickets.conversation.where.answered": { en: "answered in codeably", de: "in codeably beantwortet" },
   "tickets.conversation.where.question": { en: "question", de: "Frage" },
   "tickets.conversation.where.commandAnswer": { en: "command answer", de: "Antwort auf einen Befehl" },
   "tickets.conversation.where.bot": { en: "bot", de: "Bot" },

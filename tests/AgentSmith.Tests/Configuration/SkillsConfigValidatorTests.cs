@@ -5,8 +5,9 @@ using FluentAssertions;
 namespace AgentSmith.Tests.Configuration;
 
 /// <summary>
-/// 2026-10-12-967ah: a pinned skills release older than v5.13.0 still speaks the old names, which
-/// no reader accepts any more — the configuration is refused rather than left to derive nothing.
+/// 2026-10-12-967ah: a pinned skills release older than the floor speaks what no reader accepts any
+/// more — the configuration is refused rather than left to derive nothing (2026-11-30-de1eb: the floor
+/// is the release that names .codeably/).
 /// </summary>
 public sealed class SkillsConfigValidatorTests
 {
@@ -16,7 +17,7 @@ public sealed class SkillsConfigValidatorTests
     [InlineData("v5.12.3")]
     [InlineData("5.9.0")]
     [InlineData("v4.0.0")]
-    public void SkillsConfigValidator_PinBelow5_13_IsRefused(string version)
+    public void SkillsConfigValidator_PinBelowTheFloor_IsRefused(string version)
     {
         var finding = _sut.Findings(new SkillsConfig { Source = SkillsSourceMode.Default, Version = version }).Single();
 
@@ -25,27 +26,24 @@ public sealed class SkillsConfigValidatorTests
         finding.Reason.Should().Contain(version).And.Contain(SkillsConfigValidator.MinimumVersion);
     }
 
+    /// <summary>2026-11-30-de1eb: a release older than the rename tells its masters to read .codeably/.</summary>
     [Theory]
+    [InlineData("v5.49.0")]
     [InlineData("v5.13.0")]
-    [InlineData("v5.16.0")]
-    [InlineData("v5.18.0")]
-    [InlineData("v5.19.0")]
-    [InlineData("v5.20.0")]
-    [InlineData("v5.21.0")]
-    [InlineData("v5.22.0")]
-    [InlineData("v5.23.0")]
-    [InlineData("v5.24.0")]
-    [InlineData("v5.25.1")]
-    [InlineData("v5.25.2")]
-    [InlineData("v5.25.3")]
-    [InlineData("v5.25.4")]
-    [InlineData("v5.27.0")]
-    [InlineData("v5.28.2")]
-    [InlineData("v5.37.1")]
-    [InlineData("v5.38.0")]
+    public void OlderThanRenameRelease_Blocking(string version)
+    {
+        var finding = _sut.Findings(new SkillsConfig { Source = SkillsSourceMode.Default, Version = version }).Single();
+
+        finding.Severity.Should().Be(StartupFindingSeverity.Blocking);
+        finding.Reason.Should().Contain(".codeably/").And.Contain("v5.50.0");
+    }
+
+    [Theory]
+    [InlineData("v5.50.0")]
+    [InlineData("v5.51.2")]
     [InlineData("v6.0.0")]
     [InlineData("main")]
-    public void SkillsConfigValidator_PinAtOrAbove5_13_OrNotAVersion_Passes(string version) =>
+    public void SkillsConfigValidator_PinAtOrAboveTheFloor_OrNotAVersion_Passes(string version) =>
         _sut.Findings(new SkillsConfig { Source = SkillsSourceMode.Default, Version = version }).Should().BeEmpty();
 
     [Fact]

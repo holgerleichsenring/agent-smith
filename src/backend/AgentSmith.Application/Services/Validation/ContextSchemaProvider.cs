@@ -6,7 +6,7 @@ namespace AgentSmith.Application.Services.Validation;
 
 /// <summary>
 /// 2026-08-25-c9c7: loads the context schema (the same
-/// <c>.agentsmith/context.schema.json</c> this repository validates its own
+/// <c>.codeably/context.schema.json</c> this repository validates its own
 /// contexts against) from the embedded resource at process start and validates
 /// it against its declared Draft-07 meta-schema. Singleton — the schema lives
 /// for the process lifetime.

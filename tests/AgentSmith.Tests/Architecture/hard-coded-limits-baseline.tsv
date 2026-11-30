@@ -1,6 +1,6 @@
 # 2026-11-17-274cc: backend files that hard-code a bound (HardCodedLimitScanner), counted when the ratchet
 # was installed. Rule 4: no file may join, no count may grow, a cleared file must leave. Each limit's class,
-# reason and owner is in .agentsmith/notes/2026-11-17-274c-limits-inventory.md.
+# reason and owner is in .codeably/notes/2026-11-17-274c-limits-inventory.md.
 # count	file (relative to src/backend)
 1	AgentSmith.Application/Services/BootstrapArtefactWriter.cs
 1	AgentSmith.Application/Services/BootstrapPrinciplesTransfer.cs

@@ -4,7 +4,7 @@ using AgentSmith.Contracts.Sandbox;
 namespace AgentSmith.Application.Services.Handlers;
 
 /// <summary>
-/// Enumerates run directories under <c>.agentsmith/runs/</c>. Post-p0156:
+/// Enumerates run directories under <c>.codeably/runs/</c>. Post-p0156:
 /// directory names match <c>{yyyy-MM-ddTHH-mm-ss}-{4hex}-{slug}</c>; legacy
 /// <c>r{NN}-{slug}</c> directories are NOT enumerated (clean cutover). The
 /// <c>.last-compiled</c> marker stores the full RunId string, and the fixed

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using AgentSmith.Contracts.Models;
 using AgentSmith.Contracts.Models.Configuration;
+using AgentSmith.Contracts.Services;
 using AgentSmith.Domain.Entities;
 using AgentSmith.Domain.Models;
 
@@ -14,7 +15,7 @@ namespace AgentSmith.Application.Services;
 /// component-criteria anchor, and specifies the discovery output_schema.
 ///
 /// 2026-09-23-9bb2: a repository that already carries
-/// <c>.agentsmith/contexts/</c> states what it declares as prior art
+/// <c>.codeably/contexts/</c> states what it declares as prior art
 /// (<see cref="BootstrapDiscoverPriorArt"/>) — the round derives again either way.
 ///
 /// The LLM's tool surface is read-only filesystem + ask_human; it returns
@@ -79,7 +80,7 @@ internal static class BootstrapDiscoverPromptFactory
               "status": "complete",
               "components": [
                 {
-                  "name": "<lowercase slug, no slashes — used as the .agentsmith/contexts/<name>/ directory>",
+                  "name": "<lowercase slug, no slashes — used as the {{ProjectMetaPaths.Contexts}}/<name>/ directory>",
                   "workdir": "<repo-relative COMPONENT ROOT — the directory holding the manifest that governs this component (package.json, *.csproj, pyproject.toml, go.mod, ...); e.g. \"server\", \"src/Sample.Cli\"; \".\" only if that directory is the repository root>",
                   "language": "<free-form language slug — csharp/typescript/python/go/markdown/...>",
                   "evidence": "<path of the entrypoint or deploy artefact that proves this component>"

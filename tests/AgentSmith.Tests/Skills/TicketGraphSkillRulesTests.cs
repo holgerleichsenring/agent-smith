@@ -65,7 +65,7 @@ public sealed class TicketGraphSkillRulesTests
 
     [Fact]
     public void EmbeddedSkills_DesignPartnerMaster_ScopesAbsenceCriteriaToTheSourceTree() =>
-        DesignPartner().Should().Contain("An absence criterion reads \"no file outside .agentsmith/ contains X\"",
+        DesignPartner().Should().Contain("An absence criterion reads \"no file outside .codeably/ contains X\"",
             Because("the scoped absence criterion"));
 
     [Fact]

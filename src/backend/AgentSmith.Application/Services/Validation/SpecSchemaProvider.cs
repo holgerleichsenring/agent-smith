@@ -5,7 +5,7 @@ namespace AgentSmith.Application.Services.Validation;
 
 /// <summary>
 /// p0315b: loads the spec JSON schema (the same
-/// <c>.agentsmith/spec.schema.json</c> operators author specs against)
+/// <c>.codeably/spec.schema.json</c> operators author specs against)
 /// from the embedded resource at process start and validates it against its
 /// declared Draft-07 meta-schema. Singleton — the schema lives for the
 /// process lifetime; SpecDraftValidator evaluates drafted specs against it.

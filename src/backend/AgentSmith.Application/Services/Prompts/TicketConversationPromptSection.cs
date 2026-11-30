@@ -26,7 +26,7 @@ namespace AgentSmith.Application.Services.Prompts;
 /// </para>
 /// <para>
 /// p0448: "still waiting" is the whole test, and it used to read "newest". Live run a1e1
-/// was preceded by a cancelled one, which posted "Agent Smith — Cancelled / Cancelled by
+/// was preceded by a cancelled one, which posted "codeably — Cancelled / Cancelled by
 /// operator." As the only comment on the ticket it was ours, it was newest, and it became
 /// the entire conversation — so the derivation handed the ticket back: "the operator
 /// cancelled the migration, so it cannot be implemented as an active ticket." It read

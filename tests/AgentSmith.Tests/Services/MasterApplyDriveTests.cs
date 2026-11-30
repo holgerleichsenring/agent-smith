@@ -15,7 +15,7 @@ public sealed class MasterApplyDriveTests
     [Fact]
     public void ShouldDriveApply_CodePreset_OnlyRunRecordWrites_True()
     {
-        var changes = new List<CodeChange> { Change(".agentsmith/plan.md"), Change(".agentsmith/decisions.md") };
+        var changes = new List<CodeChange> { Change(".codeably/plan.md"), Change(".codeably/decisions.md") };
         MasterReengagementPolicy.ShouldDriveApply("code", changes).Should().BeTrue();
     }
 
@@ -28,7 +28,7 @@ public sealed class MasterApplyDriveTests
     [Fact]
     public void ShouldDriveApply_CodePreset_HasRealSourceEdit_False()
     {
-        var changes = new List<CodeChange> { Change("src/Controllers/AppController.cs"), Change(".agentsmith/plan.md") };
+        var changes = new List<CodeChange> { Change("src/Controllers/AppController.cs"), Change(".codeably/plan.md") };
         MasterReengagementPolicy.ShouldDriveApply("code", changes).Should().BeFalse();
     }
 

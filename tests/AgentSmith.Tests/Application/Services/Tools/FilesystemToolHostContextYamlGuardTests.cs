@@ -8,7 +8,7 @@ using Moq;
 namespace AgentSmith.Tests.Tools;
 
 /// <summary>
-/// p0193: write_file / edit / multi_edit refuse .agentsmith/contexts/*/context.yaml.
+/// p0193: write_file / edit / multi_edit refuse .codeably/contexts/*/context.yaml.
 /// Belt-and-suspenders so a stale skill or a confused agent can't bypass the
 /// typed write path.
 /// </summary>
@@ -25,10 +25,10 @@ public sealed class FilesystemToolHostContextYamlGuardTests
     }
 
     [Theory]
-    [InlineData(".agentsmith/contexts/default/context.yaml")]
-    [InlineData(".agentsmith/contexts/api/context.yaml")]
-    [InlineData("repo/.agentsmith/contexts/server/context.yaml")]
-    [InlineData(".agentsmith/contexts/anything/context.YAML")]
+    [InlineData(".codeably/contexts/default/context.yaml")]
+    [InlineData(".codeably/contexts/api/context.yaml")]
+    [InlineData("repo/.codeably/contexts/server/context.yaml")]
+    [InlineData(".codeably/contexts/anything/context.YAML")]
     public async Task WriteFile_RejectsContextYamlPath_WithHintToWriteContextYaml(string path)
     {
         var sut = NewHost();
@@ -58,7 +58,7 @@ public sealed class FilesystemToolHostContextYamlGuardTests
         var sut = NewHost();
 
         var result = await sut.Edit(
-            path: ".agentsmith/contexts/default/context.yaml",
+            path: ".codeably/contexts/default/context.yaml",
             old_string: "meta:",
             new_string: "meta: {}",
             replace_all: false,
@@ -73,7 +73,7 @@ public sealed class FilesystemToolHostContextYamlGuardTests
         var sut = NewHost();
 
         var result = await sut.MultiEdit(
-            path: ".agentsmith/contexts/default/context.yaml",
+            path: ".codeably/contexts/default/context.yaml",
             edits: new[] { new FilesystemToolHost.MultiEditOp("a", "b", false) },
             dry_run: false,
             CancellationToken.None);

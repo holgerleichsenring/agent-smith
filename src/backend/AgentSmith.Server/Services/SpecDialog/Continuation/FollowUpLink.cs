@@ -8,11 +8,11 @@ namespace AgentSmith.Server.Services.SpecDialog.Continuation;
 /// <summary>
 /// 2026-10-13-9a59l: the link between a ticket a person closed and the follow-up filed for it. No
 /// tracker provider relates two tickets, so the link is one comment on each naming the other — headed
-/// "Agent Smith —", which every thread reader takes as ours rather than as somebody answering.
+/// "codeably —", which every thread reader takes as ours rather than as somebody answering.
 /// </summary>
 public sealed class FollowUpLink(Acts.IActRun acts)
 {
-    public const string Heading = "Agent Smith — follow-up";
+    public const string Heading = "codeably — follow-up";
 
     /// <summary>What did not land, for the thread; null when both comments were posted. 2026-10-13-9a59t:
     /// <paramref name="askedBy"/> names the person whose act on the closed ticket filed it; null is an approval.

@@ -37,7 +37,7 @@ public sealed class GitHubCiTrigger(PipelineHttp http, GitHubRepoAddress address
             var dispatchable = forMain.Where(w => w.Triggers.Dispatch).ToList();
             if (dispatchable.Count == 0)
                 return CiTrigger.Impossible($"{Names(forMain)} run for pull requests into {main} only and declare no workflow_dispatch; add "
-                    + "'agent-smith/series/**' to their pull_request branches, or a workflow_dispatch trigger, so a series branch gets CI");
+                    + "'codeably/series/**' (and 'agent-smith/series/**' for a series begun before the rename) to their pull_request branches, or a workflow_dispatch trigger, so a series branch gets CI");
             foreach (var w in dispatchable)
                 await http.SendAsync(HttpMethod.Post, $"{Repo}/actions/workflows/{w.Id}/dispatches", new Dictionary<string, object> { ["ref"] = head }, cancellationToken);
             return CiTrigger.Started($"dispatched {Names(dispatchable)} on {head}; a job that runs only for pull_request events is skipped there",

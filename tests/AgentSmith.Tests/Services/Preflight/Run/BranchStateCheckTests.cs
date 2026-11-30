@@ -68,8 +68,8 @@ public sealed class BranchStateCheckTests
     [Fact]
     public async Task BranchState_AStackedRun_CountsEachSandboxAgainstItsOwnRepositorysParent()
     {
-        var server = new GitScriptSandbox("origin/develop", SandboxGitIdentity.Email, rung: "agent-smith/41");
-        var client = new GitScriptSandbox("origin/develop", SandboxGitIdentity.Email, rung: "agent-smith/41");
+        var server = new GitScriptSandbox("origin/develop", SandboxGitIdentity.Email, rung: "codeably/41");
+        var client = new GitScriptSandbox("origin/develop", SandboxGitIdentity.Email, rung: "codeably/41");
         var pipeline = PipelineWith(server);
         pipeline.Set<IReadOnlyDictionary<string, ISandbox>>(
             ContextKeys.Sandboxes, new Dictionary<string, ISandbox> { ["server"] = server, ["client"] = client });
@@ -79,7 +79,7 @@ public sealed class BranchStateCheckTests
 
         await Check().RunAsync(pipeline, CancellationToken.None);
 
-        server.RevList!.Args.Should().EndWith("origin/agent-smith/41");
+        server.RevList!.Args.Should().EndWith("origin/codeably/41");
         client.RevList!.Args.Should().EndWith("origin/develop");
     }
 

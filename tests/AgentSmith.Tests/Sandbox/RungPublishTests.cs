@@ -14,7 +14,7 @@ namespace AgentSmith.Tests.Sandbox;
 public sealed class RungPublishTests
 {
     private const string ParentTicket = "4711";
-    private const string Rung = "agent-smith/4711";
+    private const string Rung = "codeably/4711";
 
     private static readonly RepoConnection Repo =
         new() { Name = "server", Type = RepoType.GitHub, Url = "https://example.invalid/repo.git" };

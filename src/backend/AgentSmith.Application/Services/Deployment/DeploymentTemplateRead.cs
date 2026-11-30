@@ -19,13 +19,12 @@ public sealed class DeploymentTemplateRead(
     public async Task<(DeploymentDeclaration? Declaration, string? Sha, string? Error)> ReadAsync(
         ResolvedProject project, ProjectTemplate binding, CancellationToken cancellationToken)
     {
-        var path = $"{ProjectMetaPaths.Contexts}/{binding.TemplateContext}/{ProjectMetaPaths.DeploymentFile}";
+        var path = PathUnder(ProjectMetaPaths.Contexts, binding);
         await using var scope = scopes.Open(project, TemplateScopeName.For(binding), binding);
-        string? text;
+        (string? Text, bool Retired) read;
         try
         {
-            await scope.MaterializeAsync(cancellationToken);
-            text = await files.Create(scope).TryReadAsync(ContainedPath.Absolute(scope.WorkDirectory(), path), cancellationToken);
+            read = await ReadTextAsync(scope, path, binding, cancellationToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -33,8 +32,24 @@ public sealed class DeploymentTemplateRead(
             return (null, null, $"the deployment template `{binding.Repo.Name}` at '{binding.Revision ?? "its default branch"}' could not be read: {ex.Message}");
         }
         var at = $"`{path}` of `{binding.Repo.Name}` at {scope.ResolvedSha ?? binding.Revision ?? "its default branch"}";
-        if (text is null) return (null, scope.ResolvedSha, $"the template has no {at}");
-        var (declaration, error) = parser.Parse(text);
+        if (read.Text is null)
+            return (null, scope.ResolvedSha, $"the template has no {at}" + (read.Retired ? $". {MetaRootTexts.RetiredOnly}" : ""));
+        var (declaration, error) = parser.Parse(read.Text);
         return declaration is null ? (null, scope.ResolvedSha, $"{at} is refused: {error}") : (declaration, scope.ResolvedSha, null);
     }
+
+    // 2026-11-30-de1eb: a template init has not moved yet says so instead of "not found".
+    private async Task<(string? Text, bool Retired)> ReadTextAsync(
+        ISourceScopeSandbox scope, string path, ProjectTemplate binding, CancellationToken ct)
+    {
+        await scope.MaterializeAsync(ct);
+        var reader = files.Create(scope);
+        var text = await reader.TryReadAsync(ContainedPath.Absolute(scope.WorkDirectory(), path), ct);
+        var retired = text is null && await reader.TryReadAsync(
+            ContainedPath.Absolute(scope.WorkDirectory(), PathUnder(ProjectMetaPaths.ContextsUnderRetiredRoot, binding)), ct) is not null;
+        return (text, retired);
+    }
+
+    private static string PathUnder(string contexts, ProjectTemplate binding) =>
+        $"{contexts}/{binding.TemplateContext}/{ProjectMetaPaths.DeploymentFile}";
 }

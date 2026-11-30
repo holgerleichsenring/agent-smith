@@ -1,4 +1,4 @@
-# Contributing to Agent Smith
+# Contributing to codeably
 
 Thanks for wanting to help. This is a draft; who decides what is in
 [GOVERNANCE.md](GOVERNANCE.md).
@@ -8,10 +8,10 @@ Thanks for wanting to help. This is a draft; who decides what is in
 Every change starts as a spec, before any code. The workflow — minting a spec id,
 writing the spec, logging decisions, updating the record — is written down in
 [CLAUDE.md](CLAUDE.md), and the
-[spec-first plugin](https://github.com/holgerleichsenring/specification-first-agentic-development)
+[spec-first plugin](https://github.com/codeably-ai/spec-first)
 packages it as skills (`create-spec`, `review-spec`, `apply-spec`, `deliver-spec`)
 for Claude Code. For anything larger than a typo, open an
-[issue](https://github.com/holgerleichsenring/agent-smith/issues) first, so the
+[issue](https://github.com/codeably-ai/codeably/issues) first, so the
 spec can be cut together.
 
 ## The spec gate

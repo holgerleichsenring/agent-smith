@@ -20,7 +20,7 @@ internal static class ArchitectureSources
         [TestSourceRoot, Resolve("tests", "AgentSmith.Sandbox.Agent.Tests")];
 
     /// <summary>p0512: the methodology tree, for the rules that judge the spec record.</summary>
-    public static string AgentSmithRoot { get; } = Resolve(".agentsmith");
+    public static string AgentSmithRoot { get; } = Resolve(".codeably");
 
     /// <summary>p0521: the checkout root, for the rules that judge what CLAUDE.md states.</summary>
     public static string RepositoryRoot { get; } = Directory.GetParent(AgentSmithRoot)!.FullName;

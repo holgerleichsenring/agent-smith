@@ -1,4 +1,4 @@
-// p0266/p0270: READ client for the resolved agent-smith config. The /api/config
+// p0266/p0270: READ client for the resolved codeably config. The /api/config
 // payload is a redacted allow-list (no secret on the wire). p0270a enriches each
 // project with its RESOLVED effective settings + provenance (where the value
 // comes from) and the tracker trigger semantics — so the dashboard renders

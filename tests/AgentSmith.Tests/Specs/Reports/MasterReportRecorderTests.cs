@@ -46,7 +46,7 @@ public sealed class MasterReportRecorderTests
     {
         var files = new InMemorySandboxFileReader();
         foreach (var slug in slugs)
-            files.Files[$"{Root}/.agentsmith/memory/{slug}.md"] = $"---\nname: {slug}\ndescription: d\nmetadata:\n  type: project\n---\n\nbody\n";
+            files.Files[$"{Root}/.codeably/memory/{slug}.md"] = $"---\nname: {slug}\ndescription: d\nmetadata:\n  type: project\n---\n\nbody\n";
         pipeline.Set(ContextKeys.ProjectConfig, new ResolvedProject { Repos = [new RepoConnection { Name = "api", Url = "https://github.com/o/api" }] });
         var memory = new MasterMemoryUse(pipeline,
             new FixedRunRepositories(new Dictionary<string, ISandboxFileReader> { ["api"] = files }), Root,

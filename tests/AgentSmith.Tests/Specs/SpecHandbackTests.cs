@@ -33,7 +33,7 @@ public sealed class SpecHandbackTests
 
     private static readonly SpecHandback MissingSpec = new(
         SpecHandbackCase.SpecificationMissingFromBranch,
-        "the approved specification never reached `.agentsmith/specs/azdo-1/`");
+        "the approved specification never reached `.codeably/specs/azdo-1/`");
 
     private static TicketComment OurContradiction() => new(
         "agent-smith", DateTimeOffset.UtcNow.AddHours(-2),
@@ -164,7 +164,7 @@ public sealed class SpecHandbackTests
     {
         var body = SpecHandbackComment.Build(Contradiction, null, TicketMention.NobodyToNotify);
 
-        body.Should().StartWith("## Agent Smith —", "the next run must recognise the comment as ours");
+        body.Should().StartWith("## codeably —", "the next run must recognise the comment as ours");
         Application.Services.Prompts.OwnTicketComment.AwaitsAnswer(
                 new TicketComment("agent-smith", DateTimeOffset.UtcNow, body))
             .Should().BeTrue("an unanswered contradiction must survive into the next run's conversation");
@@ -312,7 +312,7 @@ public sealed class SpecHandbackTests
     {
         var body = SpecHandbackComment.Build(MissingSpec, null, TicketMention.NobodyToNotify);
 
-        body.Should().Contain("## Agent Smith — no approved specification is stored for this ticket")
+        body.Should().Contain("## codeably — no approved specification is stored for this ticket")
             .And.Contain("conversation in Work it out");
         body.Should().NotContain("Put the specification on the ticket branch");
     }
@@ -386,7 +386,7 @@ public sealed class SpecHandbackTests
         body.Should().NotContain("contradicts what is in the repository");
         body.Should().NotContain("Retry");
         body.Should().NotContain("https://example.test/pr/1", "nothing was derived, so there is no spec to link");
-        body.Should().StartWith("## Agent Smith —", "the next run must recognise the comment as ours");
+        body.Should().StartWith("## codeably —", "the next run must recognise the comment as ours");
     }
 
     // The continue branch for a hand-back without a tracker would run checkout — for a
@@ -444,7 +444,7 @@ public sealed class SpecHandbackTests
     {
         var body = SpecHandbackComment.Build(Question(), null, TicketMention.NobodyToNotify);
 
-        body.Should().StartWith("## Agent Smith —", "the next run must recognise the comment as ours");
+        body.Should().StartWith("## codeably —", "the next run must recognise the comment as ours");
         Application.Services.Prompts.OwnTicketComment.AwaitsAnswer(
                 new TicketComment("agent-smith", DateTimeOffset.UtcNow, body))
             .Should().BeTrue("an unanswered question must survive into the next run's conversation");

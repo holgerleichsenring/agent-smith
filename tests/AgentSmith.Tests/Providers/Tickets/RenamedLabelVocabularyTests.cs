@@ -34,7 +34,7 @@ public sealed class RenamedLabelVocabularyTests
     {
         var vocabulary = TicketLabelVocabulary.For(new TrackerConnection());
 
-        vocabulary.For(TicketLifecycleStatus.InProgress).Should().Be("agent-smith:in-progress");
+        vocabulary.For(TicketLifecycleStatus.InProgress).Should().Be("codeably:in-progress");
         vocabulary.ApprovedSetStamp.Should().Be("spec:approved");
     }
 
@@ -55,7 +55,7 @@ public sealed class RenamedLabelVocabularyTests
     public void Vocabulary_AnUnnamedState_KeepsTodaysWord()
     {
         new TicketLabelVocabulary(Renamed).For(TicketLifecycleStatus.Done)
-            .Should().Be("agent-smith:done", "a rename names what it names and nothing else");
+            .Should().Be("codeably:done", "a rename names what it names and nothing else");
     }
 
     [Fact]

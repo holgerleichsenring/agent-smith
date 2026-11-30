@@ -164,8 +164,8 @@ public sealed class PipelineRunner(IServiceProvider services)
             Sandbox = SandboxOverride,
             Merge = MergeOverride ?? new MergePolicyConfig(), Review = Review, // 2026-11-17-023fa, 2026-11-25-9992i
             // p0199c: leave CodingPrinciplesPath unset so LoadCodingPrinciplesHandler
-            // resolves the default `.agentsmith/principles.md` AND keeps the
-            // nested per-context fallback (`.agentsmith/contexts/<name>/coding-
+            // resolves the default `.codeably/principles.md` AND keeps the
+            // nested per-context fallback (`.codeably/contexts/<name>/coding-
             // principles.md`) active. A non-default path disables the fallback,
             // which surfaced as "DomainRules not found" on the docker tier where
             // the fixture only ships the nested variant.
@@ -185,8 +185,8 @@ public sealed class PipelineRunner(IServiceProvider services)
     {
         var pipeline = new PipelineContext();
         // p0199c: CodingPrinciplesPath left null so LoadCodingPrinciplesHandler resolves
-        // the default (.agentsmith/principles.md) AND keeps the nested per-context fallback
-        // active for fixtures that ship principles only under .agentsmith/contexts/<name>/.
+        // the default (.codeably/principles.md) AND keeps the nested per-context fallback
+        // active for fixtures that ship principles only under .codeably/contexts/<name>/.
         // A non-default value disables the fallback path — that is how the add-a-feature
         // scenario failed on the docker tier until this seed was relaxed.
         // 2026-09-25-a7e8: the preset name IS the concept value, exactly as in production,

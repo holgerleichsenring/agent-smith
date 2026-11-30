@@ -52,7 +52,7 @@ public sealed class ShortfallDeliveryTests
         finalized.Comment.Should().Contain("shortfall")
             .And.Contain("Not delivered")
             .And.Contain("cost budget")
-            .And.NotContain("Agent Smith — Failed");
+            .And.NotContain("codeably — Failed");
 
         var opened = runner.LastContext!.Get<IReadOnlyList<OpenedPullRequest>>(ContextKeys.OpenedPullRequests);
         var pr = opened.Should().ContainSingle(o => o.Status == OpenStatus.Opened).Subject;
@@ -92,7 +92,7 @@ public sealed class ShortfallDeliveryTests
         result.IsSuccess.Should().BeFalse("no spec was verified, so nothing was delivered");
         var last = tickets.Finalized.Should().ContainSingle().Subject;
         last.Status.Should().Be("failed");
-        last.Comment.Should().Contain("Agent Smith — Failed");
+        last.Comment.Should().Contain("codeably — Failed");
         var opened = runner.LastContext!.Get<IReadOnlyList<OpenedPullRequest>>(ContextKeys.OpenedPullRequests);
         var pr = opened.Should().ContainSingle(o => o.Status == OpenStatus.Opened).Subject;
         pullRequests.Drafts.Should().Contain(pr.Url!, "a failed run's PR stays a draft");

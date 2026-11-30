@@ -12,7 +12,11 @@ public static class OpenQuestionsCommentMarkers
     public const string MarkdownLeadingMarker = "<!--agent-smith:open-questions-->";
 
     /// <summary>Visible leading marker for plain-text bodies (Jira).</summary>
-    public const string PlainTextLeadingMarker = "[agent-smith open questions]";
+    public const string PlainTextLeadingMarker = "[codeably open questions]";
+
+    /// <summary>2026-11-30-de1ee: the plain-text marker written before the rename. Comments on a board are never
+    /// migrated, so it is read for good.</summary>
+    public const string RetiredPlainTextLeadingMarker = "[agent-smith open questions]";
 
     /// <summary>HTML-comment per-question anchor pattern: <c>&lt;!--Q{id}--&gt;</c>.</summary>
     public static string MarkdownQuestionAnchor(string id) => $"<!--Q{id}-->";
@@ -20,8 +24,9 @@ public static class OpenQuestionsCommentMarkers
     /// <summary>Plain-text per-question anchor pattern: <c>[Q{id}]</c>.</summary>
     public static string PlainTextQuestionAnchor(string id) => $"[Q{id}]";
 
-    /// <summary>Detects whether a comment body identifies as an agent-smith open-questions comment.</summary>
+    /// <summary>Detects whether a comment body identifies as the framework's open-questions comment.</summary>
     public static bool IsOpenQuestionsComment(string commentBody)
         => commentBody.Contains(MarkdownLeadingMarker, StringComparison.Ordinal)
-        || commentBody.Contains(PlainTextLeadingMarker, StringComparison.Ordinal);
+        || commentBody.Contains(PlainTextLeadingMarker, StringComparison.Ordinal)
+        || commentBody.Contains(RetiredPlainTextLeadingMarker, StringComparison.Ordinal);
 }

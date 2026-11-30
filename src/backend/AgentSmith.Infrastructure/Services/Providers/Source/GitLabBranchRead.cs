@@ -36,7 +36,7 @@ public sealed class GitLabBranchRead(
     }
 
     // Returns a JSON array of { id, name, type, path, mode }; the name is projected. No pagination:
-    // the directories read this way (.agentsmith/contexts/) hold dozens of entries at most.
+    // the directories read this way (.codeably/contexts/) hold dozens of entries at most.
     public async Task<IReadOnlyList<string>> ListDirectoryAsync(string path, string branch, CancellationToken ct)
     {
         using var response = await GetAsync(

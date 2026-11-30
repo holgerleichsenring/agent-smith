@@ -29,9 +29,9 @@ namespace AgentSmith.Tests.Integration;
 [Collection(ExternalProcessCollection.Name)]
 public sealed class WorkBranchBaseMergeTests
 {
-    private const string TicketBranch = "agent-smith/19106";
+    private const string TicketBranch = "codeably/19106";
     private const string ParentTicket = "4711";
-    private const string Rung = "agent-smith/4711";
+    private const string Rung = "codeably/4711";
 
     [Fact]
     public async Task ReusedWorkBranch_BaseHasNewerCommits_AreMergedIn()

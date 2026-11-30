@@ -5,7 +5,7 @@ namespace AgentSmith.Contracts.Models.Lifecycle;
 /// </summary>
 public static class WipCommit
 {
-    public const string Marker = "[wip] agent-smith run";
+    public const string Marker = "[wip] codeably run";
 
     public static string Subject(string runId) => $"{Marker} {runId}";
 }

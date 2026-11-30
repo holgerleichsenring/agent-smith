@@ -4,7 +4,7 @@ import type { ProjectMachine, ProjectMachineHoster, StudioEntity } from "@/lib/c
 import { useT } from "@/hooks/useT";
 import { TextField, RefSelect } from "./formFields";
 
-// 2026-11-25-9992h: the machine identity agent-smith acts under — its name and commit email, and per hoster the secret its
+// 2026-11-25-9992h: the machine identity codeably acts under — its name and commit email, and per hoster the secret its
 // pushes, pull requests, comments and merges authenticate with. A GitHub App adds its app id and installation id, and its
 // bot address as the GitHub commit email. A hoster left empty acts with each repository's own token, and the findings say so.
 // 2026-11-25-d0e2: an Azure DevOps entry with a tenant id and a client id is a service principal; its secret is the client secret.
@@ -37,9 +37,9 @@ export function MachineIdentityFields({ value, onChange, secrets, testPrefix }: 
   };
   return (
     <>
-      <TextField label={t("config.machine.name.label")} value={machine.name} placeholder="agent-smith-bot"
+      <TextField label={t("config.machine.name.label")} value={machine.name} placeholder="codeably-bot"
         help={t("config.machine.name.help")} testId={id("name")} onChange={(v) => set({ name: v })} />
-      <TextField label={t("config.machine.email.label")} value={machine.email} placeholder="agent-smith-bot@example.com" mono
+      <TextField label={t("config.machine.email.label")} value={machine.email} placeholder="codeably-bot@example.com" mono
         help={t("config.machine.email.help")} testId={id("email")} onChange={(v) => set({ email: v })} />
       {HOSTERS.map(({ key, label }) => (
         <fieldset key={key} className="field" data-testid={id(`${key}-group`)}>

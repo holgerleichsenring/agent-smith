@@ -40,14 +40,14 @@ public sealed class WriteContextYamlToolHostTests
         var result = await sut.WriteContextYaml(repo: "client", context_name: "default", document);
 
         result.Should().StartWith("context.yaml written:");
-        result.Should().Contain(".agentsmith/contexts/default/context.yaml");
+        result.Should().Contain(".codeably/contexts/default/context.yaml");
 
         Step? captured = null;
         _sandboxMock.Verify(s => s.RunStepAsync(
             It.Is<Step>(st => Capture(st, out captured) && st.Kind == StepKind.WriteFile),
             It.IsAny<IProgress<StepEvent>?>(),
             It.IsAny<CancellationToken>()), Times.Once);
-        captured!.Path.Should().Be(".agentsmith/contexts/default/context.yaml");
+        captured!.Path.Should().Be(".codeably/contexts/default/context.yaml");
         var parsed = _serializer.Parse(captured.Content!);
         parsed.ErrorReason.Should().BeNull();
         parsed.Summary!.Workdir.Should().Be("src/Client");
