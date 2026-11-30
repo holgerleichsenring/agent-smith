@@ -119,7 +119,7 @@ async function pickSaveFile(fileName: string): Promise<SaveFileHandle | null> {
   try {
     return await picker({
       suggestedName: fileName,
-      types: [{ description: "Agent Smith data archive", accept: { "application/zip": [".zip"] } }],
+      types: [{ description: "codeably data archive", accept: { "application/zip": [".zip"] } }],
     });
   } catch (cause) {
     // A cancelled dialog is the operator saying no — it is not a fallback to the buffered

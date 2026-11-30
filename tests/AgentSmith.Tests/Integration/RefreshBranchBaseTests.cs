@@ -399,7 +399,7 @@ public sealed class RefreshBranchBaseTests
             [new RepoConnection { Name = "server" }], "feature/someone", "u", "5", "main", new PipelineContext()), CancellationToken.None);
 
         result.IsSuccess.Should().BeFalse();
-        result.Message.Should().Contain("not an agent-smith work branch");
+        result.Message.Should().Contain("not a codeably work branch");
     }
 
     private static string GitIn(string dir, params string[] args)

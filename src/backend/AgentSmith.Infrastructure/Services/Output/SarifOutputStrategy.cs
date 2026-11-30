@@ -55,7 +55,7 @@ public sealed class SarifOutputStrategy(
             {
                 ["driver"] = new JsonObject
                 {
-                    ["name"] = "Agent Smith Security",
+                    ["name"] = "codeably Security",
                     ["version"] = "1.0.0",
                     ["rules"] = rules
                 }

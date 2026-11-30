@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/holgerleichsenring/agent-smith/blob/main/config/agentsmith.schema.json",
-  "title": "Agent Smith Configuration",
+  "title": "codeably Configuration",
   "description": "Schema for agentsmith.yml (and agentsmith.example.yml): top-level named catalogs for agents, connections, repos and trackers; projects reference catalog entries by name. Every object closes its properties, so a misspelt key is reported here — the loader itself ignores keys it does not know.",
   "type": "object",
   "additionalProperties": false,
@@ -229,7 +229,7 @@
         },
         "image_pull_secrets": {
           "type": "array",
-          "description": "2026-08-31-46d7: names of operator-created Kubernetes image pull secrets the sandbox pod references, so an image that only exists in a credentialed registry is pullable without patching the namespace's default service account out of band. Rendered at pod level, covering the init container and the toolchain container. Kubernetes only — the Docker backend carries no pull credential and says so when a pull fails. Names are declared, never verified: agent-smith deliberately holds no read access to the namespace's secrets.",
+          "description": "2026-08-31-46d7: names of operator-created Kubernetes image pull secrets the sandbox pod references, so an image that only exists in a credentialed registry is pullable without patching the namespace's default service account out of band. Rendered at pod level, covering the init container and the toolchain container. Kubernetes only — the Docker backend carries no pull credential and says so when a pull fails. Names are declared, never verified: codeably deliberately holds no read access to the namespace's secrets.",
           "items": { "type": "string" },
           "examples": [["acr-pull"]]
         }
@@ -266,7 +266,7 @@
           "minimum": 0,
           "description": "The measured seconds of ONE WHOLE spec block (master, premise, verify, review, fix pass, record). An attempt runs at most (seconds left / seconds_per_spec) - 1 specs, one block reserved for the commit-and-PR tail; two blocks must fit orchestrator.max_run_wall_time_seconds. 0 = not measured: the attempt is specs_per_attempt. This repository measured 1294 (a lower bound). Default 0."
         },
-        "budget_usd": { "type": "number", "minimum": 0, "description": "The USD one chain of attempts may spend (each attempt's run cost, its review of the unbuilt tail included) before agent-smith holds the next automatic attempt. 0 turns automatic continuation off. Default 150." },
+        "budget_usd": { "type": "number", "minimum": 0, "description": "The USD one chain of attempts may spend (each attempt's run cost, its review of the unbuilt tail included) before codeably holds the next automatic attempt. 0 turns automatic continuation off. Default 150." },
         "wall_clock_hours": { "type": "number", "minimum": 0, "description": "The summed RUN hours of one chain of attempts (time held between attempts not counted) before the next automatic attempt is held. Default 12." },
         "continue_after_wall_time": { "type": "boolean", "description": "Whether an attempt the wall clock cancelled after at least one done spec continues automatically. Default true." },
         "build_note_max_chars": { "type": "integer", "minimum": 1, "description": "The characters of the build notes of the specs that already ran, shown to the next spec's master and premise check; past it the oldest notes are dropped first and named. Default 8000." }
@@ -375,10 +375,10 @@
         },
         "machine": {
           "type": "object",
-          "description": "2026-11-25-0873: the identity every PoC act runs under (target install, source and GitOps commits, builds) for a poc- project without a machine block of its own; the same block as a project's. 2026-11-25-9992h: the identity agent-smith acts under on each hoster: commit author, and the token of every push, pull request, comment and merge. A hoster left out acts with each repo's own auth, and the project's setup says so.",
+          "description": "2026-11-25-0873: the identity every PoC act runs under (target install, source and GitOps commits, builds) for a poc- project without a machine block of its own; the same block as a project's. 2026-11-25-9992h: the identity codeably acts under on each hoster: commit author, and the token of every push, pull request, comment and merge. A hoster left out acts with each repo's own auth, and the project's setup says so.",
           "additionalProperties": false,
           "properties": {
-            "name": { "type": "string", "description": "Commit author and the name agent-smith's own records book acts under." },
+            "name": { "type": "string", "description": "Commit author and the name codeably's own records book acts under." },
             "email": { "type": "string", "description": "Commit email." },
             "github": { "type": "object", "additionalProperties": false, "required": ["auth"], "properties": { "auth": { "type": "string", "description": "The secret behind every act on this hoster: a bot user's token, a GitLab project/group access token, an Azure DevOps bot user PAT, or with app_id a GitHub App's private key." }, "app_id": { "type": "string", "description": "GitHub App id or client id." }, "installation_id": { "type": "string", "description": "The App's installation on the repositories' owner." }, "email": { "type": "string", "description": "This hoster's commit email when it differs from machine.email." } } },
             "gitlab": { "type": "object", "additionalProperties": false, "required": ["auth"], "properties": { "auth": { "type": "string", "description": "The secret behind every act on this hoster: a bot user's token, a GitLab project/group access token, an Azure DevOps bot user PAT, or with app_id a GitHub App's private key." }, "email": { "type": "string", "description": "This hoster's commit email when it differs from machine.email." } } },
@@ -417,20 +417,20 @@
                 "type": "object",
                 "additionalProperties": false,
                 "required": ["login_server", "pull_user", "pull_auth"],
-                "description": "The CONTAINER registry PoC images are read from (not the top-level registries: list, which is for package feeds). Images are <login_server>/<repository>/<poc>. Agent smith holds one pull-only token and no push or delete credential.",
+                "description": "The CONTAINER registry PoC images are read from (not the top-level registries: list, which is for package feeds). Images are <login_server>/<repository>/<poc>. codeably holds one pull-only token and no push or delete credential.",
                 "properties": {
                   "type": { "type": "string", "enum": ["acr"], "description": "The registry kind. Default acr (Azure Container Registry)." },
                   "login_server": { "type": "string", "description": "The registry host, e.g. pocregistry.azurecr.io (also <name>-<hash>.azurecr.io, .azurecr.us, .azurecr.cn)." },
                   "repository": { "type": "string", "description": "The repository prefix every PoC image lives under. Default pocs." },
                   "pull_user": { "type": "string", "description": "The user of the pull-only token (on ACR the repository-scoped token's name)." },
-                  "pull_auth": { "type": "string", "description": "The secrets-catalog entry holding the pull-only token; its scope map grants pull on <repository>/*. Required with cluster_pulls too, because agent smith resolves and verifies images with it." },
+                  "pull_auth": { "type": "string", "description": "The secrets-catalog entry holding the pull-only token; its scope map grants pull on <repository>/*. Required with cluster_pulls too, because codeably resolves and verifies images with it." },
                   "pull_mode": { "type": "string", "enum": ["pull_secret", "cluster_pulls"], "description": "pull_secret (default): the token is delivered into each PoC namespace as an imagePullSecret. cluster_pulls: the target cluster can already pull." }
                 }
               },
               "secrets": {
                 "type": "object",
                 "additionalProperties": false,
-                "description": "How the PoCs' secret variables and pull secret reach this target. Sealed Secrets: each value is sealed in agent smith to the controller's public certificate (strict scope, namespace poc-<name>); plaintext never lands in git.",
+                "description": "How the PoCs' secret variables and pull secret reach this target. Sealed Secrets: each value is sealed in codeably to the controller's public certificate (strict scope, namespace poc-<name>); plaintext never lands in git.",
                 "properties": {
                   "provider": { "type": "string", "enum": ["sealed_secrets"], "description": "The secret provider. Default sealed_secrets (Bitnami Sealed Secrets)." },
                   "sealed_secrets_cert": { "type": ["string", "null"], "description": "The Sealed Secrets controller's public certificate, PEM (kubeseal --fetch-cert). A plain field: it is public. Required before a PoC with a secret variable or with pull_mode pull_secret deploys." },
@@ -567,7 +567,7 @@
         },
         "admin_agent": {
           "type": "string",
-          "description": "The agent the admin assistant (Work it out > Agent Smith, admins only) runs on. Unset, the conversation says it names none."
+          "description": "The agent the admin assistant (Work it out > codeably, admins only) runs on. Unset, the conversation says it names none."
         },
         "admin_read_limit": {
           "type": "integer",
@@ -994,7 +994,7 @@
         "extra_fields": { "type": "array", "items": {"type": "string"} },
         "zero_match_comment": {
           "type": "boolean",
-          "description": "When true (and the provider supports comments), posts a 'no agent-smith project matched this ticket' note on tickets whose ProjectResolver lookup returns zero matches. Default false. Single-tenant trackers can opt in for forensics; multi-tenant trackers should leave it off to avoid noise."
+          "description": "When true (and the provider supports comments), posts a 'no codeably project matched this ticket' note on tickets whose ProjectResolver lookup returns zero matches. Default false. Single-tenant trackers can opt in for forensics; multi-tenant trackers should leave it off to avoid noise."
         },
         "polling": {
           "type": "object",
@@ -1031,7 +1031,7 @@
         "work_item_kinds": {
           "type": "object",
           "additionalProperties": { "type": "string" },
-          "description": "Azure DevOps and Jira only: which native work-item/issue type each filed ROLE is created as. Keys are the filing roles work | bug | spec | chat (case-insensitive; phase is still accepted for spec); an unknown key is warned about and ignored. A role that is not mapped creates what agent-smith created before this key existed (Task), so a tracker that declares nothing behaves exactly as before. The choice is per role because the roles carry identical labels and nothing but the call site can tell an approved cut's work ticket from a lone spec or a bug. The role `record` was removed with the slice records it filed; a config that still maps it validates and is warned about as an unknown role."
+          "description": "Azure DevOps and Jira only: which native work-item/issue type each filed ROLE is created as. Keys are the filing roles work | bug | spec | chat (case-insensitive; phase is still accepted for spec); an unknown key is warned about and ignored. A role that is not mapped creates what codeably created before this key existed (Task), so a tracker that declares nothing behaves exactly as before. The choice is per role because the roles carry identical labels and nothing but the call site can tell an approved cut's work ticket from a lone spec or a bug. The role `record` was removed with the slice records it filed; a config that still maps it validates and is warned about as an unknown role."
         },
         "lifecycle_status_names": {
           "type": "object",
@@ -1040,7 +1040,7 @@
         },
         "label_names": {
           "type": "object",
-          "description": "What this board calls the labels agent-smith writes: the lifecycle states by name, and the approved-set stamp under approved-set.",
+          "description": "What this board calls the labels codeably writes: the lifecycle states by name, and the approved-set stamp under approved-set.",
           "additionalProperties": { "type": "string" }
         }
       }
@@ -1122,10 +1122,10 @@
         },
         "machine": {
           "type": "object",
-          "description": "2026-11-25-9992h: the identity agent-smith acts under on each hoster: commit author, and the token of every push, pull request, comment and merge. A hoster left out acts with each repo's own auth, and the project's setup says so.",
+          "description": "2026-11-25-9992h: the identity codeably acts under on each hoster: commit author, and the token of every push, pull request, comment and merge. A hoster left out acts with each repo's own auth, and the project's setup says so.",
           "additionalProperties": false,
           "properties": {
-            "name": { "type": "string", "description": "Commit author and the name agent-smith's own records book acts under." },
+            "name": { "type": "string", "description": "Commit author and the name codeably's own records book acts under." },
             "email": { "type": "string", "description": "Commit email." },
             "github": { "type": "object", "additionalProperties": false, "required": ["auth"], "properties": { "auth": { "type": "string", "description": "The secret behind every act on this hoster: a bot user's token, a GitLab project/group access token, an Azure DevOps bot user PAT, or with app_id a GitHub App's private key." }, "app_id": { "type": "string", "description": "GitHub App id or client id." }, "installation_id": { "type": "string", "description": "The App's installation on the repositories' owner." }, "email": { "type": "string", "description": "This hoster's commit email when it differs from machine.email." } } },
             "gitlab": { "type": "object", "additionalProperties": false, "required": ["auth"], "properties": { "auth": { "type": "string", "description": "The secret behind every act on this hoster: a bot user's token, a GitLab project/group access token, an Azure DevOps bot user PAT, or with app_id a GitHub App's private key." }, "email": { "type": "string", "description": "This hoster's commit email when it differs from machine.email." } } },
@@ -1282,7 +1282,7 @@
     },
     "projectResolution": {
       "type": "object",
-      "description": "Tells the webhook handler which agent-smith project owns an incoming ticket. With multi-tenant trackers (one ADO project hosting many sub-projects, one Jira install used by many teams) this declaration is mandatory — without it the handler has no way to route. Strategies: tag (label match on ticket), area_path (ADO AreaPath prefix match — supports both \\ and /), repo (GitHub/GitLab source-repo URL match — requires project.repos to have exactly one entry), to_address (Email tracker only, see p0141).",
+      "description": "Tells the webhook handler which codeably project owns an incoming ticket. With multi-tenant trackers (one ADO project hosting many sub-projects, one Jira install used by many teams) this declaration is mandatory — without it the handler has no way to route. Strategies: tag (label match on ticket), area_path (ADO AreaPath prefix match — supports both \\ and /), repo (GitHub/GitLab source-repo URL match — requires project.repos to have exactly one entry), to_address (Email tracker only, see p0141).",
       "required": ["strategy", "value"],
       "additionalProperties": false,
       "properties": {
@@ -1452,7 +1452,7 @@
       "properties": {
         "name": { "type": "string", "description": "An environment the deployment template declares, e.g. test or prod." },
         "repo": { "type": "string", "description": "A repo ref from the repos catalog holding the environment's manifest. Absent: the bound context's own repository." },
-        "approval": { "type": "boolean", "description": "true (default): agent-smith opens the delivery's pull request and a person merges it. false: agent-smith merges it in the project's merge mode." },
+        "approval": { "type": "boolean", "description": "true (default): codeably opens the delivery's pull request and a person merges it. false: codeably merges it in the project's merge mode." },
         "parameters": {
           "type": "object",
           "additionalProperties": { "type": "string" },

@@ -6,7 +6,7 @@ applies_to: "dashboard (layout metadata, i18n en+de, DialogTranscript, MachineId
 
 requires: [2026-11-30-de1eb, 2026-11-30-de1ed]
 
-upgrade_impact: "Comments, PR texts and the dashboard say codeably. Comments already on tickets keep their old heading and are still read as the framework's."
+upgrade_impact: "Comments, PR texts and the dashboard say codeably. Comments already on tickets keep their old heading and are still read as the framework's. The SARIF tool name changes, so GitHub code scanning closes and reopens every open alert once."
 
 facts:
   - claim: "The dashboard's page title is 'agent-smith'; the sidebar shows 'Agent Smith' (2026-11-30-a950, in progress on its own branch, puts the wordmark there)."
@@ -40,10 +40,10 @@ scope:
     texts name '/codeably'; DeployManifestPlan and the Azure policy-bypass reason say codeably; LLM prompts that name
     the product name it codeably.
     CHAT/CLI/API/REPORTS: Slack help and modal, CLI root and doctor headings, OpenAPI title, Markdown/console/summary
-    report headings, admission refusals ('the codeably conversation').
+    report headings, the SARIF tool name (operator 2026-11-30: code scanning closes and reopens open alerts once; the
+    upgrading note says so), admission refusals ('the codeably conversation').
   out: >
-    The sidebar wordmark (2026-11-30-a950; build this after it merges). The SARIF tool name: code scanning keys alert
-    history by it. CLI binary 'agentsmith' in messages and the skills tarball name (renamed with the binary). Hidden
+    The sidebar wordmark (2026-11-30-a950, merged). CLI binary 'agentsmith' in messages and the skills tarball name (renamed with the binary). Hidden
     markers and identifiers (2026-11-30-de1ed's out). Docs and README (2026-11-30-de1ef). Design mockups under
     src/dashboard/design (not shipped).
 
@@ -63,6 +63,6 @@ tests:
 
 done:
   - "grep -rniE 'agent[ -]smith' over src/dashboard/src (no tests, no design) hits only identifiers named out."
-  - "grep -rniE 'Agent Smith' over src/backend non-test code hits only recognition lists of old forms and the SARIF tool name."
+  - "grep -rniE 'Agent Smith' over src/backend non-test code hits only recognition lists of old forms and the pinned old label and assignee words."
   - "A comment posted before the upgrade is still treated as the framework's by the loop guards and the conversation."
   - "dotnet build, the full suite, the dashboard tests and build, and the spec gate are green."

@@ -7,6 +7,6 @@ public static class ReworkRule
 {
     public const string PrBodyLine =
         "_Review comments on this pull request are collected for the next attempt; to rework all of them, add a "
-        + "comment `/agent-smith` (further instructions may follow it) or choose **Request changes** "
+        + "comment `/codeably` (further instructions may follow it) or choose **Request changes** "
         + "(Azure DevOps: vote **Wait for author**)._";
 }

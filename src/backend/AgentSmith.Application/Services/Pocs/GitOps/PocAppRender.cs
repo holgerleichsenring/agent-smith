@@ -5,7 +5,7 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 
 /// <summary>
 /// 2026-11-23-c81eb: renders a PoC's deploy folder from the app template — placeholders filled, each file parsed as a
-/// YAML stream (one resource per document, kept in file order), the fields agent smith owns set as typed nodes on the
+/// YAML stream (one resource per document, kept in file order), the fields codeably owns set as typed nodes on the
 /// Deployment and the Ingress 'app', string fields quoted, configmap.yaml generated, then <see cref="PocManifestPolicy"/>.
 /// Every file is written in one stable serialisation, so equal input renders equal bytes.
 /// </summary>
@@ -18,7 +18,7 @@ public sealed class PocAppRender(
         ArgumentNullException.ThrowIfNull(input);
         var reserved = input.Seal.NeededFiles.Concat(input.Seal.Files.Select(f => f.FileName)).Append(PocManifestNames.ConfigMapFile).ToHashSet();
         if (template.Files.FirstOrDefault(f => reserved.Contains(f.Name)) is { } taken)
-            return (null, $"the app template's {taken.Name} has the name of a file agent smith writes into the deploy folder; rename it");
+            return (null, $"the app template's {taken.Name} has the name of a file codeably writes into the deploy folder; rename it");
         var (files, unreadable) = Parse(template, input);
         if (files is null) return (null, unreadable);
         if (Owned(files, input) is { } refused) return (null, refused);

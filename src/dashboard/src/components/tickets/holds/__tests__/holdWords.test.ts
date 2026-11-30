@@ -77,7 +77,7 @@ describe("holdWords", () => {
   it("namesOf_AndToldOf", () => {
     expect([namesOf(translator("en"), []), namesOf(translator("en"), ["#1"]), namesOf(translator("en"), ["#1", "#2", "#3"])]).toEqual(["", "#1", "#1, #2 and #3"]);
     expect(toldOf(translator("en"), attempt({ endKind: "bootstrap-missing", endDetail: { subject: "s", repos: ["api"], control: null, setTo: null, settingsPath: null } })))
-      .toBe("api has no agent-smith bootstrap.");
+      .toBe("api has no codeably bootstrap.");
     expect(toldOf(translator("en"), attempt())).toBeNull();
   });
 

@@ -80,13 +80,13 @@ export const configMessages = {
   },
   // --- project: the machine identity (2026-11-25-9992h) ---
   "config.machine.help": {
-    en: "The identity agent-smith pushes, opens pull requests, comments and merges under. A hoster left empty uses each repository's own token.",
-    de: "Die Identität, unter der agent-smith pusht, Pull Requests öffnet, kommentiert und merged. Ein leerer Host nimmt das Token des jeweiligen Repos.",
+    en: "The identity codeably pushes, opens pull requests, comments and merges under. A hoster left empty uses each repository's own token.",
+    de: "Die Identität, unter der codeably pusht, Pull Requests öffnet, kommentiert und merged. Ein leerer Host nimmt das Token des jeweiligen Repos.",
   },
   // 2026-11-30-a950: what a missing identity means, on the machine tab; the dialog shows one quiet line that links here.
   "config.machine.without": {
-    en: "On a host with no identity here, agent-smith pushes, opens and merges pull requests with each repository connection's own token, and comments on tickets with the tracker's token, as whoever owns those tokens.",
-    de: "Auf einem Host ohne Identität hier pusht agent-smith, öffnet und merged Pull Requests mit dem Token der jeweiligen Repository-Verbindung und kommentiert Tickets mit dem Token des Trackers, also als die Person, der diese Tokens gehören.",
+    en: "On a host with no identity here, codeably pushes, opens and merges pull requests with each repository connection's own token, and comments on tickets with the tracker's token, as whoever owns those tokens.",
+    de: "Auf einem Host ohne Identität hier pusht codeably, öffnet und merged Pull Requests mit dem Token der jeweiligen Repository-Verbindung und kommentiert Tickets mit dem Token des Trackers, also als die Person, der diese Tokens gehören.",
   },
   "config.machine.with": {
     en: "With one, every act on that host shows as this identity, with its own name and commit email.",
@@ -285,8 +285,8 @@ export const configMessages = {
   // 2026-11-25-9992i: the one merge decision
   "config.merge.review.label": { en: "review", de: "Review" },
   "config.merge.review.help": {
-    en: "when a person looks. end: a series collects its tickets on a series branch and you review one pull request per repository at the end. each: you approve every ticket's pull request. none: agent-smith merges on green, and the host's branch protection still decides",
-    de: "wann ein Mensch draufschaut. end: eine Serie sammelt ihre Tickets auf einem Serien-Branch, und du prüfst am Ende einen Pull Request pro Repository. each: du gibst jeden Ticket-Pull-Request frei. none: agent-smith mergt bei Grün, und der Branch-Schutz des Hosts entscheidet weiterhin",
+    en: "when a person looks. end: a series collects its tickets on a series branch and you review one pull request per repository at the end. each: you approve every ticket's pull request. none: codeably merges on green, and the host's branch protection still decides",
+    de: "wann ein Mensch draufschaut. end: eine Serie sammelt ihre Tickets auf einem Serien-Branch, und du prüfst am Ende einen Pull Request pro Repository. each: du gibst jeden Ticket-Pull-Request frei. none: codeably mergt bei Grün, und der Branch-Schutz des Hosts entscheidet weiterhin",
   },
 
   // --- project pipeline: how a ticket is routed ---
@@ -352,8 +352,8 @@ export const configMessages = {
   "config.environments.repo.placeholder": { en: "the context's own repository", de: "das eigene Repository des Kontexts" },
   "config.environments.approval.label": { en: "a person approves", de: "ein Mensch gibt frei" },
   "config.environments.approval.help": {
-    en: "on: agent-smith opens the delivery's pull request and a person merges it; off: agent-smith merges it too",
-    de: "an: agent-smith öffnet den Pull Request der Auslieferung und ein Mensch mergt ihn; aus: agent-smith mergt ihn auch",
+    en: "on: codeably opens the delivery's pull request and a person merges it; off: codeably merges it too",
+    de: "an: codeably öffnet den Pull Request der Auslieferung und ein Mensch mergt ihn; aus: codeably mergt ihn auch",
   },
   "config.environments.parameters.label": { en: "parameters", de: "Parameter" },
   "config.environments.parameters.help": {
@@ -503,8 +503,8 @@ export const configMessages = {
     de: "wie oft ein Ticket, das an einer Vorbedingung hängt, erneut geprüft wird, und wie weit zurück ein unterbrochener Run von selbst neu startet",
   },
   "config.setting.branchCleanup.sub": {
-    en: "the sweep that deletes finished agent-smith branches, and how often it runs",
-    de: "der Durchlauf, der fertige agent-smith Branches löscht, und wie oft er läuft",
+    en: "the sweep that deletes finished codeably branches, and how often it runs",
+    de: "der Durchlauf, der fertige codeably-Branches löscht, und wie oft er läuft",
   },
   "config.setting.tickets.sub": {
     en: "requires links on the tracker, the dependents wake and the pull-request re-read",
@@ -1441,8 +1441,8 @@ export const configMessages = {
   },
   "config.dialogue.adminAgent.label": { en: "Admin assistant agent", de: "Agent des Admin-Assistenten" },
   "config.dialogue.adminAgent.help": {
-    en: "the configured agent the Agent Smith conversation runs on",
-    de: "der eingerichtete Agent, auf dem das Agent-Smith-Gespräch läuft",
+    en: "the configured agent the codeably conversation runs on",
+    de: "der eingerichtete Agent, auf dem das codeably-Gespräch läuft",
   },
   "config.dialogue.adminReadLimit.label": { en: "Admin read limit (rows)", de: "Leselimit des Admin-Assistenten (Zeilen)" },
   "config.dialogue.adminReadLimit.help": {

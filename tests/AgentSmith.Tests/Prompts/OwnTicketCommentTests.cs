@@ -25,6 +25,49 @@ public sealed class OwnTicketCommentTests
     private static TicketComment Theirs(int minute) =>
         new("operator", T0.AddMinutes(minute), "it lives in the shared module");
 
+    // 2026-11-30-de1ee: comments are headed "codeably —"; the comments a board already holds keep "Agent Smith —" and
+    // stay ours for good, for the loop guards (the bare body) and the conversation readers (the comment record).
+    [Theory]
+    [InlineData("<b>Agent Smith — Failed</b><br/>boom")]
+    [InlineData("## Agent Smith - Completed across 1 repo(s)")]
+    [InlineData("Agent Smith &#8212; closed by Ada")]
+    [InlineData("Agent Smith is working on this issue")]
+    [InlineData("<b>[agent-smith open questions]</b><br/>1. Which branch?")]
+    public void OldHeading_StillOurs(string body)
+    {
+        OwnTicketComment.IsOurs(body).Should().BeTrue();
+        OwnTicketComment.IsOurs(new TicketComment("someone", T0, body)).Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(OwnTicketComment.WorkingStatus)]
+    [InlineData("<b>codeably — Failed</b><br/>boom")]
+    [InlineData("## codeably - Completed across 1 repo(s)")]
+    [InlineData("codeably &#8212; closed by Ada")]
+    [InlineData("<b>[codeably open questions]</b><br/>1. Which branch?")]
+    [InlineData("<h2 id=\"done\">codeably - Completed across 2 repo(s)</h2>")]
+    [InlineData("**codeably — open questions**")]
+    [InlineData("<!-- agentsmith:rework -->\ncodeably — rework of ticket 42 started as run `r-1`.")]
+    public void NewHeading_Ours(string body)
+    {
+        OwnTicketComment.IsOurs(body).Should().BeTrue();
+        OwnTicketComment.IsOurs(new TicketComment("someone", T0, body)).Should().BeTrue();
+    }
+
+    // The new name is also the word people type: the comment command, the assignee, the product in a sentence. Only a
+    // heading where ours stands counts.
+    [Theory]
+    [InlineData("/codeably — rework the export")]
+    [InlineData("/codeably - add the CSV column")]
+    [InlineData("@codeably — please rebase")]
+    [InlineData("Thanks codeably - the export still misses the CSV column")]
+    public void TheNameInAPersonsSentence_IsNotOurs(string body) =>
+        OwnTicketComment.IsOurs(body).Should().BeFalse();
+
+    [Fact]
+    public void CommandQuotedAboveOurHeading_IsOurs() =>
+        OwnTicketComment.IsOurs("/codeably — add it\n\ncodeably — follows up #7, which a person closed").Should().BeTrue();
+
     [Fact]
     public void IsAnswered_ACommentByOthersAfterOurs_IsTrue() =>
         OwnTicketComment.IsAnswered([Ours(0), Theirs(5)], Marker).Should().BeTrue();

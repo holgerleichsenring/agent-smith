@@ -32,7 +32,7 @@ public sealed partial class SummaryOutputStrategy(
         var sb = new StringBuilder();
         sb.AppendLine();
         sb.AppendLine("═══════════════════════════════════════");
-        sb.AppendLine("  Agent Smith — API Security Summary");
+        sb.AppendLine("  codeably — API Security Summary");
         sb.AppendLine("═══════════════════════════════════════");
         // 2026-08-30-03e4: above the tally, because the lost triage is what inflated it.
         sb.AppendLine().Append(ScanTriageNotice.Banner(context.Pipeline));

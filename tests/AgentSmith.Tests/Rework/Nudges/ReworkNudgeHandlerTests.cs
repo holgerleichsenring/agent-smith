@@ -287,7 +287,7 @@ public sealed class ReworkNudgeHandlerTests : IDisposable
         (await Handle()).Should().Be(ReworkNudgeDisposition.Finish);
 
         _ticket.Verify(t => t.UpdateStatusAsync(It.IsAny<TicketId>(),
-            "Agent Smith — the request in this ticket's conversation did not start a rework: the capacity queue is full.",
+            "codeably — the request in this ticket's conversation did not start a rework: the capacity queue is full.",
             It.IsAny<CancellationToken>()), Times.Once);
     }
 

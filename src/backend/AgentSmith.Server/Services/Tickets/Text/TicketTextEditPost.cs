@@ -19,7 +19,7 @@ public sealed class TicketTextEditPost(
     TicketTranscriptReader transcripts, IActRun acts, ILogger<TicketTextEditPost> logger, ISeriesConversation? conversations = null)
 {
     /// <summary>The head line that marks the comment as agent-smith's.</summary>
-    public const string Heading = "Agent Smith — the ticket text was changed";
+    public const string Heading = "codeably — the ticket text was changed";
 
     public async Task PostAsync(ResolvedProject project, string ticketId, string text, CancellationToken ct)
     {

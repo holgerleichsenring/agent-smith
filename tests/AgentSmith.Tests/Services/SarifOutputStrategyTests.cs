@@ -15,8 +15,17 @@ public sealed class SarifOutputStrategyTests
         var json = sarif.ToJsonString();
 
         json.Should().Contain("\"version\":\"2.1.0\"");
-        json.Should().Contain("Agent Smith Security");
         json.Should().Contain("\"results\":[]");
+    }
+
+    // 2026-11-30-de1ee: the tool name is codeably's; GitHub code scanning keys alert history by it, so a change here
+    // closes and reopens every open alert once (operator's decision, the upgrading note says so).
+    [Fact]
+    public void BuildSarifDocument_ToolDriverName_IsCodeablySecurity()
+    {
+        var sarif = SarifOutputStrategy.BuildSarifDocument([]);
+
+        sarif["runs"]![0]!["tool"]!["driver"]!["name"]!.GetValue<string>().Should().Be("codeably Security");
     }
 
     [Fact]

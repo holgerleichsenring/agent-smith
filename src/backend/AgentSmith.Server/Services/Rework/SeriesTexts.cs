@@ -25,13 +25,13 @@ public static class SeriesTexts
             Misconfigured => read.Settings.Refusal() ?? "the series settings are invalid",
             _ => code,
         };
-        return $"Agent Smith — the next attempt of this ticket's spec series is held: {reason}. {Standing(read)} {HowToGoOn}";
+        return $"codeably — the next attempt of this ticket's spec series is held: {reason}. {Standing(read)} {HowToGoOn}";
     }
 
     public static string Refused(string reason, SeriesRunwayRead read)
     {
         ArgumentNullException.ThrowIfNull(read);
-        return $"Agent Smith — the next attempt of this ticket's spec series could not be started: {reason}. {Standing(read)} {HowToGoOn}";
+        return $"codeably — the next attempt of this ticket's spec series could not be started: {reason}. {Standing(read)} {HowToGoOn}";
     }
 
     private static string Standing(SeriesRunwayRead read)

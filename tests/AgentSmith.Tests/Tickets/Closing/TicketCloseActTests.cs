@@ -152,7 +152,7 @@ public sealed class TicketCloseActTests : IDisposable
 
         var answer = Answer(await _f.CloseAsync(note: "done elsewhere", tracker: true));
 
-        _f.H.Tracker.Verify(t => t.CloseTicketAsync(new TicketId("42"), "Agent Smith — closed by Ada: done elsewhere", CancellationToken.None), Times.Once);
+        _f.H.Tracker.Verify(t => t.CloseTicketAsync(new TicketId("42"), "codeably — closed by Ada: done elsewhere", CancellationToken.None), Times.Once);
         answer.Tracker.Should().Be(new TicketTrackerCloseOutcome(true, null));
         (await _f.MarkAsync())!.TrackerClosed.Should().BeTrue();
     }

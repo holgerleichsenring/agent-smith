@@ -1,5 +1,6 @@
 using AgentSmith.Contracts.Commands;
 using AgentSmith.Contracts.Reviews;
+using AgentSmith.Contracts.Tickets;
 using AgentSmith.Domain.Entities;
 
 namespace AgentSmith.Application.Services.Prompts;
@@ -26,11 +27,15 @@ namespace AgentSmith.Application.Services.Prompts;
 /// </summary>
 public static class OwnTicketComment
 {
-    public const string WorkingStatus = "Agent Smith — working on this issue…";
+    public const string WorkingStatus = "codeably — working on this issue…";
+
+    // 2026-11-30-de1ee: the "Agent Smith" forms stay recognised for good, because comments on a board are never migrated
+    // and a reopened ticket carries them (the TicketLabelVocabulary rule).
     private static readonly string[] Ours =
     [
         "agent-smith:open-questions",
-        "[agent-smith open questions]",
+        OpenQuestionsCommentMarkers.PlainTextLeadingMarker,
+        OpenQuestionsCommentMarkers.RetiredPlainTextLeadingMarker,
         "Agent Smith —",
         "Agent Smith &#8212;",
         // 2026-10-08-e8b9b: the completed-run summary heads itself with a hyphen.
@@ -50,12 +55,13 @@ public static class OwnTicketComment
         Specs.Review.ReviewObjectionComment.Marker, // 2026-10-13-8762h
     ];
 
-    public static bool IsOurs(TicketComment comment) => Carries(comment, Ours);
+    public static bool IsOurs(TicketComment comment) => IsOurs(comment.Body);
 
     /// <summary>2026-10-08-e8b9a: the same test on a bare body, for a webhook that has no
     /// comment record yet — a comment of ours is never a trigger, so it cannot loop.</summary>
-    public static bool IsOurs(string? body) => Ours.Any(marker =>
-        body?.Contains(marker, StringComparison.OrdinalIgnoreCase) == true);
+    public static bool IsOurs(string? body) =>
+        Ours.Any(marker => body?.Contains(marker, StringComparison.OrdinalIgnoreCase) == true)
+        || OwnCommentHeading.IsIn(body);
 
     public static bool AwaitsAnswer(TicketComment comment) => Carries(comment, AwaitingAnswer);
 

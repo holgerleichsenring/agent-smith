@@ -9,7 +9,7 @@ namespace AgentSmith.Server.Services.Webhooks;
 
 /// <summary>
 /// Handles Jira issue_updated webhooks. Triggers a pipeline when an issue's assignee
-/// changes to the configured Agent Smith user. p0140b: assignee match still happens
+/// changes to the configured codeably user. p0140b: assignee match still happens
 /// here (Jira-specific signal) but project resolution + spawn flow through the standard
 /// resolver/dispatcher path.
 /// </summary>

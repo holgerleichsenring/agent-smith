@@ -31,6 +31,13 @@ describe("messages", () => {
     expect(differ.map(([key]) => key)).toEqual([]);
   });
 
+  // 2026-11-30-de1ee: the product is codeably in both languages; no text names it by its old name.
+  it("Messages_NoText_NamesTheOldProductName", () => {
+    const old = entries.filter(([, entry]) =>
+      [...texts(entry, "en"), ...texts(entry, "de")].some((text) => /agent[ -]smith/i.test(text)));
+    expect(old.map(([key]) => key)).toEqual([]);
+  });
+
   it("Messages_APluralEntry_IsPluralInBothLanguages", () => {
     const mixed = entries.filter(([, entry]) => (typeof entry.en === "string") !== (typeof entry.de === "string"));
     expect(mixed).toEqual([]);

@@ -1,7 +1,7 @@
 namespace AgentSmith.Contracts.Providers;
 
 /// <summary>
-/// 2026-11-23-933de: one PoC target's container registry, read with its pull-only token. Agent smith never pushes or
+/// 2026-11-23-933de: one PoC target's container registry, read with its pull-only token. codeably never pushes or
 /// deletes: the host pipeline pushes (933dd), the operator's scheduled purge deletes. A call that cannot be answered
 /// throws <see cref="Exceptions.ContainerRegistryException"/>.
 /// </summary>

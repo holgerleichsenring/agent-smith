@@ -60,7 +60,7 @@ public sealed class PreconditionStopGateTests
 
     [Theory]
     [InlineData(RunEndKinds.Preflight, null, "a precondition did not hold")]
-    [InlineData(RunEndKinds.BootstrapMissing, null, "a repository has no agent-smith bootstrap")]
+    [InlineData(RunEndKinds.BootstrapMissing, null, "a repository has no codeably bootstrap")]
     [InlineData(RunEndKinds.ImageUntrusted, null, "a context names a container image outside the trusted registries")]
     public void PreconditionHeadline_WithoutDetail_UsesTheKindsWords(string kind, EndDetail? detail, string expected) =>
         PreconditionHeadline.Of(kind, detail).Should().Be(expected);
@@ -69,7 +69,7 @@ public sealed class PreconditionStopGateTests
     public void PreconditionHeadline_BootstrapAndConfig_NameTheReposAndTheSetting()
     {
         PreconditionHeadline.Of(RunEndKinds.BootstrapMissing, new EndDetail("bootstrap", ["api", "web"], "Initialise", "alpha"))
-            .Should().Be("api, web have no agent-smith bootstrap: Initialise project alpha");
+            .Should().Be("api, web have no codeably bootstrap: Initialise project alpha");
         PreconditionHeadline.Of(RunEndKinds.Preflight, new EndDetail("Agent claude", [], "agents.claude.type", "claude"))
             .Should().Be("Agent claude: set agents.claude.type to claude");
     }

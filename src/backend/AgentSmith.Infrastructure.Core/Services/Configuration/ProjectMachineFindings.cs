@@ -37,7 +37,7 @@ public static class ProjectMachineFindings
 
     private static StartupFinding Missing(string project, RepoType hoster, IReadOnlyList<string> repos) =>
         new(StartupSubsystems.Configuration, StartupFindingSeverity.Info,
-            $"Project '{project}' has no machine identity for {Label(hoster)}: agent-smith pushes, opens, comments on and merges "
+            $"Project '{project}' has no machine identity for {Label(hoster)}: codeably pushes, opens, comments on and merges "
             + $"pull requests in {string.Join(", ", repos)} with each repository's own token, as whoever owns it. "
             + $"Set machine.{Key(hoster)} in the project's settings.",
             project, Field: "machine");

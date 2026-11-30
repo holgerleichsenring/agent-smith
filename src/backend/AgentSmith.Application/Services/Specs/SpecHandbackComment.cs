@@ -73,7 +73,7 @@ public static class SpecHandbackComment
     public static string ReadingLabel(int index) => $"({(char)('a' + index)})";
 
     private static string Verdict(SpecHandback handback) =>
-        "## Agent Smith — not implementable as specified\n\n"
+        "## codeably — not implementable as specified\n\n"
         + handback.Reason
         + "\n\nThis is a verdict, not a question: a comment will not restart the work. "
         + "Change the ticket and use Retry on the run when it should be attempted again.";
@@ -81,18 +81,18 @@ public static class SpecHandbackComment
     /// <summary>2026-11-30-a950: the missing-specification heading; the set is stored for the ticket (2026-11-28-db88a).</summary>
     public const string MissingMarker = "no approved specification is stored for this ticket";
     private static string Missing(SpecHandback handback) =>
-        $"## Agent Smith — {MissingMarker}\n\n{handback.Reason}\n\nNothing was derived and nothing ran. Settle the specification in "
+        $"## codeably — {MissingMarker}\n\n{handback.Reason}\n\nNothing was derived and nothing ran. Settle the specification in "
         + "the ticket's conversation in Work it out, which stores it for the ticket, and move the ticket back to a trigger status; "
         + "the next run works it from there.";
 
     private static string ScopeUnassigned(SpecHandback handback) =>
-        $"## Agent Smith — {ScopeUnassignedMarker}\n\n"
+        $"## codeably — {ScopeUnassignedMarker}\n\n"
         + handback.Reason
         + "\n\nNothing was derived. Reply with the repository each part belongs to, or split the "
         + "ticket per repository, and move it back to a trigger status; the next run cuts again.";
 
     private static string Contradiction(SpecHandback handback) =>
-        $"## Agent Smith — {ContradictionMarker}\n\n"
+        $"## codeably — {ContradictionMarker}\n\n"
         + handback.Reason;
 
     private static string Refused(SpecHandback handback)
@@ -100,7 +100,7 @@ public static class SpecHandbackComment
         var quote = string.IsNullOrWhiteSpace(handback.Quote)
             ? string.Empty
             : $"> {handback.Quote}\n\n";
-        return "## Agent Smith — refused: the ticket asks for something that must not be done\n\n"
+        return "## codeably — refused: the ticket asks for something that must not be done\n\n"
             + quote + handback.Reason
             + "\n\nNothing was checked out and nothing ran. If this is legitimate, reply with why "
             + "and move the ticket back to a trigger status; the next run reads your reply "
@@ -112,7 +112,7 @@ public static class SpecHandbackComment
         var readings = string.Join("\n", handback.Readings.Select(
             (reading, i) => $"- {ReadingLabel(i)} {reading}"));
         var taken = ReadingLabel(handback.Taken);
-        return $"## Agent Smith — {QuestionMarker}, and the work differs\n\n"
+        return $"## codeably — {QuestionMarker}, and the work differs\n\n"
             + handback.Reason + "\n\n" + readings
             + $"\n\nReply with the reading you mean and move the ticket back to a trigger status. "
             + $"If nobody answers, the next run proceeds on {taken} and says so on this ticket.";

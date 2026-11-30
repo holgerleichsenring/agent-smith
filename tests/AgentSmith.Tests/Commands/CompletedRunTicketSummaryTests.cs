@@ -35,7 +35,7 @@ public sealed class CompletedRunTicketSummaryTests
 
         var summary = await _sut.BuildAsync(new PipelineContext(), Repos(1), opened, changes, null, default);
 
-        summary.Should().StartWith("## Agent Smith - Completed across 1 repo(s)")
+        summary.Should().StartWith("## codeably - Completed across 1 repo(s)")
             .And.Contain("- **api**: https://stub.test/pulls/1")
             .And.Contain("- **worker**: _(no changes)_")
             .And.Contain("- **docs**: _(open failed)_")
@@ -54,7 +54,7 @@ public sealed class CompletedRunTicketSummaryTests
 
         var summary = await _sut.BuildAsync(new PipelineContext(), Repos(1), opened, [], shortfall, default);
 
-        summary.Should().StartWith("## Agent Smith - Delivered with a shortfall (1 of 2 specs) across 1 repo(s)")
+        summary.Should().StartWith("## codeably - Delivered with a shortfall (1 of 2 specs) across 1 repo(s)")
             .And.Contain("## Not delivered")
             .And.Contain("- **p0001b** — Move the callers (not started)")
             .And.Contain("per-pipeline cost budget exhausted")

@@ -40,7 +40,7 @@ public sealed class ContainerRegistryFactory(
         {
             PocRegistryConfig.Acr => new AcrContainerRegistry(registry, Reader(registry, pullToken)),
             _ => throw new ContainerRegistryException($"{PocRegistryConfig.Key}.type is '{registry.Type}'; "
-                + $"agent smith reads '{PocRegistryConfig.Acr}' registries only so far"),
+                + $"codeably reads '{PocRegistryConfig.Acr}' registries only so far"),
         };
     }
 

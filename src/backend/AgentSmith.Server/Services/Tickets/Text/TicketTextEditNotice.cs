@@ -69,7 +69,7 @@ public sealed class TicketTextEditNotice(
         var unsaid = TicketSetDivergence.Between(text, [.. set.Specs.Select(s => s.Draft.Goal)]);
         var goals = unsaid is null ? string.Empty
             : $"\nIt no longer states {unsaid.Unsaid.Count} of its {unsaid.Specs} spec goal(s):\n- " + string.Join("\n- ", unsaid.Unsaid);
-        return $"The ticket text was changed in the tracker since agent-smith last wrote it from the approved specs.{goals}\n"
+        return $"The ticket text was changed in the tracker since codeably last wrote it from the approved specs.{goals}\n"
             + "Should this go into the specs? Reply here with what should change; once a new revision is approved, "
             + $"the ticket text is written from the specs again.\n\nThe ticket text now:\n{ticket.Title}\n{text}";
     }

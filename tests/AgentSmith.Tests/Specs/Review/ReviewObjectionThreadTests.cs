@@ -36,7 +36,7 @@ public sealed class ReviewObjectionThreadTests
     {
         var body = SpecHandbackComment.Build(Question, null, "@author");
 
-        body.Should().StartWith($"## Agent Smith — {ReviewObjectionComment.Marker}")
+        body.Should().StartWith($"## codeably — {ReviewObjectionComment.Marker}")
             .And.Contain(ReviewObjectionComment.MarkerFor(First)).And.Contain(ReviewObjectionComment.MarkerFor(Second))
             .And.Contain("(a) build the spec as reviewed").And.Contain("If nobody answers, nothing is built unreviewed");
         body.Should().NotContain(SpecHandbackComment.QuestionMarker, "the ticket does not read two ways");

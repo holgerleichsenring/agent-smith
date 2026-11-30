@@ -15,7 +15,7 @@ namespace AgentSmith.Tests.Tickets.Closing;
 /// </summary>
 public sealed class TicketCloseClosedStatusTests : IDisposable
 {
-    private const string Resolution = "Agent Smith — closed by Ada: done elsewhere";
+    private const string Resolution = "codeably — closed by Ada: done elsewhere";
     private readonly TicketCloseFixture _f = new();
 
     public void Dispose() => _f.Dispose();

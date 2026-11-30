@@ -22,7 +22,7 @@ public sealed class FailureTicketCommentTests
 
         var comment = _sut.ForStep(failure, new PipelineContext());
 
-        comment.Should().StartWith("<b>Agent Smith — Failed</b>")
+        comment.Should().StartWith("<b>codeably — Failed</b>")
             .And.Contain("<b>Step:</b> Test (2/3)")
             .And.Contain("&lt;b&gt;raw&lt;/b&gt;")
             .And.NotContain("Partial work");
@@ -64,6 +64,6 @@ public sealed class FailureTicketCommentTests
     public void ForMessage_EncodesTheMessageUnderTheHeading()
     {
         _sut.ForMessage("the sandbox <vanished>")
-            .Should().Be("<b>Agent Smith — Failed</b><br/>the sandbox &lt;vanished&gt;");
+            .Should().Be("<b>codeably — Failed</b><br/>the sandbox &lt;vanished&gt;");
     }
 }

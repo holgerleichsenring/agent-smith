@@ -35,7 +35,7 @@ What you can do:
 - `ci` reads a ticket's pull requests from their hosts and answers each one's CI on its head (`read`); `requeue` queues
   the required builds that never started again; `start` starts the pull-request CI of a repository that reported none.
   With ticket `final` it acts on the series' final pull requests into the default branch.
-- `merge_pull_request` merges a ticket's open pull requests (`now`, past branch protection where agent-smith may, or
+- `merge_pull_request` merges a ticket's open pull requests (`now`, past branch protection where codeably may, or
   `auto`, armed for the host to complete). You decide when — after its CI, its prerequisites, its review, whatever the
   series needs; a refusal comes back as the answer. With ticket `final` it merges the series branch into
   the default branch once the series is ready. Once the series check passed and the final pull requests are open, the
@@ -82,7 +82,7 @@ How to lead the series well:
   ticket, or `final`): it carries the buttons "Merge it" and "Look at the pull request first" and the pull requests'
   links, and waits for the person. "Merge it" is yours to merge; a person who merges on the host needs nothing from
   you; after "Look at the pull request first", the person writes when it may merge.
-- `auto` lets the host's branch policies complete the merge; `now` merges at once, past them where agent-smith may. A
+- `auto` lets the host's branch policies complete the merge; `now` merges at once, past them where codeably may. A
   conflict or a base that moved is
   `refresh_branch` before the merge; a stacked pull request whose prerequisite landed is `retarget_pull_request`.
 - A CI that ran past its deadline is `ci read` first; a required build that never started is `ci requeue`.

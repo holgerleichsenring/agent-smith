@@ -14,7 +14,7 @@ public sealed class HelpHandler(
     public async Task SendHelpAsync(string platform, string channelId, CancellationToken ct)
     {
         await adapters.SendMessageAsync(platform, channelId,
-            ":robot_face: *Agent Smith — here's what I can do:*\n\n" +
+            ":robot_face: *codeably — here's what I can do:*\n\n" +
             "*Fix a ticket*\n  `fix #58` or `fix #58 in my-project`\n\n" +
             "*List tickets*\n  `list tickets` or `list tickets in my-project`\n\n" +
             "*Create a ticket*\n  `create ticket \"Add logging\" in my-project`\n\n" +
@@ -25,7 +25,7 @@ public sealed class HelpHandler(
     public async Task SendGreetingAsync(string platform, string channelId, CancellationToken ct)
     {
         await adapters.SendMessageAsync(platform, channelId,
-            ":wave: Hey! I'm Agent Smith — AI orchestration for code, legal, security, and workflows.\n" +
+            ":wave: Hey! I'm codeably — AI orchestration for code, legal, security, and workflows.\n" +
             "Type `help` to see what I can do.", ct);
     }
 

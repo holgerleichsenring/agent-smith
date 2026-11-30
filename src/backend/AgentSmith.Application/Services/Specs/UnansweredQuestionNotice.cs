@@ -43,7 +43,7 @@ public sealed class UnansweredQuestionNotice(
     }
 
     private static string Build(UnansweredQuestion unanswered) =>
-        $"## Agent Smith — proceeding on reading {unanswered.TakenLabel}\n\n"
+        $"## codeably — proceeding on reading {unanswered.TakenLabel}\n\n"
         + "The question below was not answered and the ticket was re-triggered, so the run "
         + "proceeds on the reading it said it would take:\n\n"
         + $"> {unanswered.TakenLabel} {unanswered.TakenReading}\n\n"

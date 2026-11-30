@@ -10,10 +10,36 @@ decisions:
     chose: "Old comment headings stay recognised for good"
     over: "Recognising them until a named release"
     reason: >
-      decider: claude (recommended), the operator confirms before build. Boards are not migrated, so a reopened ticket
+      decider: operator (2026-11-30, answer to open question 3: keep recognising them permanently, nothing migrated).
+      Boards are not migrated, so a reopened ticket
       carries old comments forever; dropping the old heading would read them as a person's words. Same rule as
       TicketLabelVocabulary ('reading is a union that never shrinks'); the cost is one string per heading.
   - category: Scope
-    chose: "The SARIF tool name stays 'Agent Smith Security'"
-    over: "Renaming it with the other report headings"
-    reason: "decider: claude (recommended), the operator confirms before build — code scanning keys alert history by tool name; a rename splits every open alert into closed and new."
+    chose: "The SARIF tool name renames to codeably with the other report headings"
+    over: "Keeping 'Agent Smith Security' (the plan's recommendation)"
+    reason: "decider: operator (2026-11-30, answer to open question 5) — the operator accepts that GitHub code scanning, which keys alert history by tool name, closes and reopens every open alert once; the upgrading note says so."
+  - category: Architecture
+    chose: "The codeably headings count as ours only where a heading stands: at a line's start or right after its markup ('#', '*', '>', ';'); the Agent Smith forms keep the plain substring match"
+    over: "A plain substring match for the new forms too, as the old ones have"
+    reason: >
+      decider: claude (from the review). codeably is also the word people type: the comment command, the Jira
+      assignee, the product in a sentence. A substring match would read "/codeably — rework this", "@codeably — please"
+      or "thanks codeably - the export…" as ours, and the webhook loop guards would drop them. Every heading this
+      framework posts opens a line or follows its markup, including the follow-up body that quotes a command above
+      our line. The old forms keep their existing match, so recognition of comments already on boards is unchanged.
+  - category: Deviation
+    chose: "Recognition stays in one place: OwnTicketComment (plus OpenQuestionsCommentMarkers for the plain marker)"
+    over: "Teaching ApprovedTicketText, ApprovedSetKept, TicketTextEditPost and WebhookSpawnDispatcher to read both forms"
+    reason: >
+      decider: claude. In code those classes only write their heading; every reader (webhook loop guards, conversation
+      assembly, prompt section, answered predicates) goes through OwnTicketComment.IsOurs, which now lists the codeably
+      forms beside the kept Agent Smith ones. The spec's ApprovedTicketText test pins the old replaced heading through
+      that reader.
+  - category: Scope
+    chose: "Operator-visible messages beyond the spec's list say codeably too (config and machine-identity findings, retired-key warnings, the region and refresh refusals, the bootstrap headline, the deploy PR body, the Azure bypass reason, schema descriptions, the control-flow poster)"
+    over: "Only the sites the spec's facts cite"
+    reason: "decider: claude. The goal is every operator-visible product name; the spec's facts were a sample (the config.ts i18n line had moved to 1444)."
+  - category: Scope
+    chose: "Stored or matched words keep agent-smith: the persisted actors (SeriesActor, RestartActor, digest Author), DerivedSpecDecision.Attribution ('by agent-smith.', read back by IsMachineWritten from specs already written), HTTP user agents, webhook NotHandled reasons and log lines"
+    over: "Renaming them with the display texts"
+    reason: "decider: claude, under operator answer 2 (stored identifiers stay). Each is either read back from stored data or never shown to an operator as product text."

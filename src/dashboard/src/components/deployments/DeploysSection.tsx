@@ -5,7 +5,7 @@ import type { DeployRecordView } from "@/lib/deploymentsApi";
 import { DeployRecordCard } from "@/components/tickets/deploying/DeployRecordCard";
 import { useT } from "@/hooks/useT";
 
-// 2026-11-23-8df6a: the deploy runs agent smith made, each as the card its run's page shows, with a link to the run.
+// 2026-11-23-8df6a: the deploy runs codeably made, each as the card its run's page shows, with a link to the run.
 
 export function DeploysSection({ deploys }: { deploys: DeployRecordView[] }) {
   const t = useT();

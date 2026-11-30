@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { INSTALLATION, isInstallation, pickable, projectLabel } from "../installation";
 
 describe("installation label", () => {
-  it("shows the installation as Agent Smith and every project under its own name", () => {
-    expect(projectLabel(INSTALLATION)).toBe("Agent Smith");
+  it("shows the installation as codeably and every project under its own name", () => {
+    expect(projectLabel(INSTALLATION)).toBe("codeably");
     expect(projectLabel("portal")).toBe("portal");
     expect(isInstallation("portal")).toBe(false);
   });

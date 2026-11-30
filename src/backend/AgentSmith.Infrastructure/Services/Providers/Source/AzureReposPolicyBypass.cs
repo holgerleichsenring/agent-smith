@@ -16,7 +16,7 @@ public sealed class AzureReposPolicyBypass(string project, string repoName, ILog
     public const string Policy = "branch policies";
     public const string Permission = "the token's identity 'Bypass policies when completing pull requests' on the repository";
     // 2026-11-25-9992i: a bypass is asked only into a series branch or by a judged merge (the series master's how now).
-    public const string Reason = "Merged by agent-smith: a merge asked past protection (into a series branch, or the series master's how now).";
+    public const string Reason = "Merged by codeably: a merge asked past protection (into a series branch, or the series master's how now).";
 
     public async Task<PullRequestCompletion> CompleteAsync(
         GitHttpClient client, GitPullRequest pr, int prId, MergeStyle style, CancellationToken cancellationToken)

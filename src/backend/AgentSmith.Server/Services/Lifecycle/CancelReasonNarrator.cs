@@ -50,6 +50,6 @@ internal static class CancelReasonNarrator
             "interrupted" => "Interrupted — no server was driving this run any more.",
             _ => "Cancelled by operator.",
         };
-        return $"<b>Agent Smith — Cancelled</b><br/>{headline}";
+        return $"<b>codeably — Cancelled</b><br/>{headline}";
     }
 }

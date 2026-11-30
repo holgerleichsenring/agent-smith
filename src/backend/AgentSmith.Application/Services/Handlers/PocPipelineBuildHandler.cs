@@ -11,7 +11,7 @@ namespace AgentSmith.Application.Services.Handlers;
 
 /// <summary>
 /// 2026-11-23-933dd: the last step of a poc-deploy run — the source repo host's pipeline builds the committed revision,
-/// scans the image with Trivy and pushes it; agent smith starts it, follows it and reads the outcome back
+/// scans the image with Trivy and pushes it; codeably starts it, follows it and reads the outcome back
 /// (<see cref="PocBuildRun"/>). A revision built earlier keeps its digest; one blocked at the image stage stays blocked
 /// unless the run is an overrule, which lifts its vulnerability blocks and builds afresh.
 /// </summary>

@@ -55,6 +55,7 @@ public sealed class NoStaticStateRuleTests
         // list of literals, so the thread can render what the operator said rather than
         // our echo of twenty-four runs.
         typeof(AgentSmith.Application.Services.Prompts.OwnTicketComment),
+        typeof(AgentSmith.Application.Services.Prompts.OwnCommentHeading), // 2026-11-30-de1ee
         // p0451: the shell no-ops a declared stage command may start with — a fixed list of
         // literals, so a build stage that cannot fail is never mistaken for a verification.
         typeof(AgentSmith.Application.Services.Handlers.VerificationCommand),

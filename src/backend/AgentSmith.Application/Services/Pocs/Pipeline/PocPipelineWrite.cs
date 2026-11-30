@@ -6,7 +6,7 @@ namespace AgentSmith.Application.Services.Pocs.Pipeline;
 
 /// <summary>
 /// 2026-11-23-933dd: puts a rendered build pipeline on the source repo's default branch in one checkout-free write.
-/// Idempotent: a file equal to what the branch holds is not written, and that is said. A file at that path agent smith
+/// Idempotent: a file equal to what the branch holds is not written, and that is said. A file at that path codeably
 /// did not write (no marker) is never overwritten — the refusal names it. On Azure DevOps the outcome names the YAML, the
 /// pipeline build.pipeline the operator creates from it, and the one-time permit of the service connection.
 /// </summary>
@@ -21,7 +21,7 @@ public sealed class PocPipelineWrite(ISourceProviderFactory sources)
         var branch = await provider.GetDefaultBranchAsync(ct);
         var held = await provider.TryReadFileAsync(file.Path, branch, ct);
         if (held is not null && !PocPipelineTemplate.IsOurs(held))
-            return CommandResult.Fail($"{repo.Name} already holds {file.Path}, which agent smith did not write; move it away or merge "
+            return CommandResult.Fail($"{repo.Name} already holds {file.Path}, which codeably did not write; move it away or merge "
                 + "it by hand, then install again.");
         if (held == file.Content) return CommandResult.Ok($"{repo.Name}:{file.Path} already holds this build pipeline; nothing was written.{After(repo, target, file)}");
         var written = await provider.WriteFilesToBranchAsync(branch, [new RepoFile(file.Path, file.Content)],

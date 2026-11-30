@@ -54,7 +54,7 @@ public sealed class GitHubRequiresLink : ITicketRequiresLink
         return await CommentAsync(dependentNumber, requiredNumber, cancellationToken);
     }
 
-    internal static string Comment(int required) => $"Agent Smith — requires #{required} (must merge first)";
+    internal static string Comment(int required) => $"codeably — requires #{required} (must merge first)";
 
     internal static Uri BlockedBy(string owner, string repo, int dependent) =>
         new($"repos/{owner}/{repo}/issues/{dependent}/dependencies/blocked_by", UriKind.Relative);

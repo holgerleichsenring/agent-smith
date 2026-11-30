@@ -32,7 +32,7 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "agent-smith",
+  title: "codeably.ai",
   description: "AI orchestration framework — self-hosted",
 };
 

@@ -157,7 +157,7 @@ public sealed class PipelineExecutorBudgetTests
         h.LifecycleMock.Verify(l => l.MarkFailed(), Times.Once);
         ticket.Verify(t => t.FinalizeAsync(
             It.Is<TicketId>(id => id.Value == "42"),
-            It.Is<string>(s => s.Contains("<b>Agent Smith — Failed</b>")),
+            It.Is<string>(s => s.Contains("<b>codeably — Failed</b>")),
             It.IsAny<string>(),
             It.IsAny<CancellationToken>()),
             Times.Once, "an exhausted run got no failure comment and no terminal status before");

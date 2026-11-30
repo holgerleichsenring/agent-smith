@@ -33,6 +33,8 @@ A `skills.version` override must be `v5.50.0` or later, the first skills release
 
 New names for what the framework writes. A tracker created after the upgrade writes `codeably:<state>` labels, and a Jira tracker without `assignee_name` matches the user `codeably`. New ticket, init, series and deploy branches are `codeably/…`; branches under `agent-smith/` are still recognised and cleaned up. A sandbox commits as `codeably <codeably@noreply.local>`, and commits under the old email still count as the framework's. `/codeably` joins `/agent-smith`, `/agentsmith` and `/as` as a comment command.
 
+Posted comments, pull request texts, Slack, the CLI and the dashboard say codeably, and the texts that name a comment command name `/codeably`. Comments already on your tickets keep their old "Agent Smith" heading and are still read as the framework's. The SARIF tool name is now `codeably Security`, so GitHub code scanning closes and reopens every open alert once.
+
 ## 0.236.1
 
 - **Migrations:** none.

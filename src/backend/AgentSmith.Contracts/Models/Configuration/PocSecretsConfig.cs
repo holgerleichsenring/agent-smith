@@ -27,7 +27,7 @@ public sealed class PocSecretsConfig
     {
         if (!string.Equals(Provider, SealedSecrets, StringComparison.Ordinal))
             yield return $"{Key}.provider of target '{target}' is '{Provider}'; it must be '{SealedSecrets}', the one secret "
-                + "provider agent smith writes so far";
+                + "provider codeably writes so far";
         if (!string.IsNullOrWhiteSpace(SealedSecretsCert) && SealingCertificate.Problem(SealedSecretsCert) is { } problem)
             yield return $"{CertKey} of target '{target}' {problem}";
         if (!string.IsNullOrWhiteSpace(SealedSecretsCertUrl)

@@ -15,7 +15,7 @@ public sealed class AdminAssistantPromptTests
 
         var body = catalog.Get(PipelinePresets.AdminAssistantMaster);
 
-        body.Should().StartWith("You are Agent Smith's admin assistant");
+        body.Should().StartWith("You are codeably's admin assistant");
         PromptOwnership.EmbeddedOwnedNames.Should().Contain(PipelinePresets.AdminAssistantMaster);
     }
 }

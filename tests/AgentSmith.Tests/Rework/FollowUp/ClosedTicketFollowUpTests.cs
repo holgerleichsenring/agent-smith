@@ -215,7 +215,7 @@ public sealed class ClosedTicketFollowUpTests : IDisposable
         await HandleAsync(Pending(new PendingReworkAct(new ReworkAct("owner", Later, channel))));
 
         _h.Tracker.Created.Should().BeEmpty();
-        _h.Tracker.Comments.Should().ContainSingle(c => c.TicketId == "42" && c.Comment.StartsWith("Agent Smith —")
+        _h.Tracker.Comments.Should().ContainSingle(c => c.TicketId == "42" && c.Comment.StartsWith("codeably —")
             && c.Comment.Contains("approve a change in its conversation to file a follow-up"));
     }
 

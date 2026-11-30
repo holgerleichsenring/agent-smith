@@ -65,7 +65,7 @@ public sealed class TicketCloseAct(
 
     /// <summary>The tracker's resolution comment; it starts with agent-smith's own comment marker.</summary>
     public static string Resolution(string by, string? note) =>
-        note is null ? $"Agent Smith — closed by {by}" : $"Agent Smith — closed by {by}: {note}";
+        note is null ? $"codeably — closed by {by}" : $"codeably — closed by {by}: {note}";
 
     // Every pull request the ticket's runs named; a record already closed is not tried.
     private async Task<IReadOnlyList<TicketPullRequestToClose>> PullRequestsAsync(

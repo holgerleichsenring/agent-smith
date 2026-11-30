@@ -78,7 +78,7 @@ describe("runStatus", () => {
   it("RunStatus_EndKinds_SayWhyWithoutTheAttemptNumber", () => {
     const head = (endKind: string, over: Partial<TicketAttempt> = {}) => runStatus(attemptStatusInput(attempt({ endKind, ...over }))).head;
     expect(head("image-untrusted")).toBe("Stopped before any work: a context names a container image outside the trusted registries");
-    expect(head("bootstrap-missing")).toBe("Stopped before any work: a repository has no agent-smith bootstrap");
+    expect(head("bootstrap-missing")).toBe("Stopped before any work: a repository has no codeably bootstrap");
     expect(head("preflight")).toBe("Stopped before any work: a precondition did not hold");
     expect(head("readiness-unknown", { endDetail: { subject: "api: host down" } as never }))
       .toBe("Stopped before any work: the repositories' bootstrap could not be read from the host: api: host down");

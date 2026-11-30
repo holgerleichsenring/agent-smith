@@ -35,7 +35,7 @@ public sealed partial class FullSetPrNotice(
         try
         {
             if (sources.Create(repo) is IPrCommentProvider comments)
-                await comments.PostCommentAsync(number, $"{Marker}\nAgent Smith — all {cap} specs of this "
+                await comments.PostCommentAsync(number, $"{Marker}\ncodeably — all {cap} specs of this "
                     + "ticket's series have run, the most one series can hold, so this review was not cut into it. "
                     + "File the feedback as a new ticket.", cancellationToken);
         }

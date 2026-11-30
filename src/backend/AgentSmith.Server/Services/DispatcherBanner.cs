@@ -1,7 +1,7 @@
 namespace AgentSmith.Server.Services;
 
 /// <summary>
-/// Prints the Agent Smith Dispatcher ASCII banner to the console on startup,
+/// Prints the codeably Dispatcher ASCII banner to the console on startup,
 /// followed by the binary's release version (read from /app/version.txt,
 /// release-please's source of truth, copied into the image by the Dockerfile).
 /// Operators read the version off the startup log to confirm a pulled image
@@ -14,12 +14,12 @@ internal static class DispatcherBanner
         var original = Console.ForegroundColor;
         Console.ForegroundColor = ConsoleColor.Green;
         Console.WriteLine(@"
-  █████╗  ██████╗ ███████╗███╗   ██╗████████╗    ███████╗███╗   ███╗██╗████████╗██╗  ██╗
- ██╔══██╗██╔════╝ ██╔════╝████╗  ██║╚══██╔══╝    ██╔════╝████╗ ████║██║╚══██╔══╝██║  ██║
- ███████║██║  ███╗█████╗  ██╔██╗ ██║   ██║       ███████╗██╔████╔██║██║   ██║   ███████║
- ██╔══██║██║   ██║██╔══╝  ██║╚██╗██║   ██║       ╚════██║██║╚██╔╝██║██║   ██║   ██╔══██║
- ██║  ██║╚██████╔╝███████╗██║ ╚████║   ██║       ███████║██║ ╚═╝ ██║██║   ██║   ██║  ██║
- ╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚═╝  ╚═══╝  ╚═╝       ╚══════╝╚═╝     ╚═╝╚═╝   ╚═╝   ╚═╝  ╚═╝");
+  ██████╗ ██████╗ ██████╗ ███████╗ █████╗ ██████╗ ██╗     ██╗   ██╗
+ ██╔════╝██╔═══██╗██╔══██╗██╔════╝██╔══██╗██╔══██╗██║     ╚██╗ ██╔╝
+ ██║     ██║   ██║██║  ██║█████╗  ███████║██████╔╝██║      ╚████╔╝
+ ██║     ██║   ██║██║  ██║██╔══╝  ██╔══██║██╔══██╗██║       ╚██╔╝
+ ╚██████╗╚██████╔╝██████╔╝███████╗██║  ██║██████╔╝███████╗   ██║
+  ╚═════╝ ╚═════╝ ╚═════╝ ╚══════╝╚═╝  ╚═╝╚═════╝ ╚══════╝   ╚═╝");
         Console.ForegroundColor = ConsoleColor.DarkGreen;
         Console.WriteLine($"  Dispatcher · v{ReadVersion()} · Slack / Teams · Redis Streams · Docker / K8s Jobs\n");
         Console.ForegroundColor = original;

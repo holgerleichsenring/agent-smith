@@ -3229,7 +3229,7 @@ describe("SpecDialogSurface", () => {
     act(() => proposals.emit(proposal()));
 
     const turn = await screen.findByTestId("dialog-turn-agent");
-    expect(turn.querySelector(".sr-only")).toHaveTextContent("agent-smith:");
+    expect(turn.querySelector(".sr-only")).toHaveTextContent("codeably:");
     expect(turn.querySelector("[aria-hidden='true']")).toHaveTextContent(/^agent$/);
     expect(within(turn).queryAllByRole("button")).toHaveLength(0);
     const selected = screen.getByRole("tab", { selected: true });

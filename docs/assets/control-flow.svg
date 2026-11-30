@@ -3,7 +3,7 @@
      Do not hand-edit. Change the presets, then regenerate by running the
      ControlFlowDiagram test with AGENTSMITH_WRITE_DIAGRAM=1. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 3063" role="img" aria-labelledby="cf-title cf-desc">
-  <title id="cf-title">What runs during an agent-smith run, in order</title>
+  <title id="cf-title">What runs during a codeably run, in order</title>
   <desc id="cf-desc">Generated from the pipeline presets. The code pipeline runs 30 steps in a fixed order; 4 of them call a model and the rest are deterministic machinery. A block of steps repeats once per derived spec. Every other preset is listed with its master, its step count and one tick per step.</desc>
   <style>
     .cf-bg        { fill: #fffefb; }
@@ -22,7 +22,7 @@
     .cf-tag       { fill: #16a34a; font-family: 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: 0.8px; }
   </style>
   <rect width="920" height="3063" rx="14" class="cf-bg"/>
-  <text x="40" y="46" class="cf-tag" font-size="10.5" font-weight="600" text-anchor="start">AGENT-SMITH · CONTROL FLOW</text>
+  <text x="40" y="46" class="cf-tag" font-size="10.5" font-weight="600" text-anchor="start">codeably · CONTROL FLOW</text>
   <text x="40" y="76" class="cf-text" font-size="22" font-weight="600" text-anchor="start">What runs, in what order, and where the model gets a say</text>
   <text x="40" y="98" class="cf-mute" font-size="11" font-weight="400" text-anchor="start">Generated from the 37 pipeline presets in the source — a test regenerates this file and fails when the code and the picture disagree.</text>
   <text x="40" y="122" class="cf-tag" font-size="10.5" font-weight="600" text-anchor="start">1 · ONE RUN, IN ORDER</text>

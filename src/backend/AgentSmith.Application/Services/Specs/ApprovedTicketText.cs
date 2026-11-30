@@ -15,7 +15,7 @@ namespace AgentSmith.Application.Services.Specs;
 /// in a conversation caused — newer than the branch set's — rewrites the region before the branch is written: the order
 /// the amend run keeps, inside the run that holds the branch, so no second writer touches it. The set then carries the
 /// fingerprint of the ticket as the tracker stored it, label note stripped as the next run's fetch reads it. A text a
-/// person edited since agent-smith last wrote it is replaced only by that newer approval, and never silently: the ticket
+/// person edited since codeably last wrote it is replaced only by that newer approval, and never silently: the ticket
 /// is told what it said. A refused rewrite costs the tracker text, never the run.
 /// 2026-11-22-e812: the stored text is announced as <see cref="TicketTextRewrittenEvent"/> at once, so the attempt keeps
 /// what it left behind even when the branch write after it fails.
@@ -25,7 +25,7 @@ public sealed class ApprovedTicketText(
     IEventPublisher events, ILogger<ApprovedTicketText> logger)
 {
     /// <summary>The head line of the comment that keeps a replaced edit.</summary>
-    public const string ReplacedHeading = "Agent Smith — the ticket text was rewritten from the approved specs";
+    public const string ReplacedHeading = "codeably — the ticket text was rewritten from the approved specs";
 
     /// <param name="previous">The set the branch held before this revision; null when the branch held none.</param>
     public async Task<SpecSet> FollowAsync(
@@ -60,7 +60,7 @@ public sealed class ApprovedTicketText(
 
     private async Task KeepReplacedAsync(TrackerConnection tracker, Ticket ticket, CancellationToken ct)
     {
-        var body = $"{ReplacedHeading}<br/><br/>The text it replaced had been edited since agent-smith last wrote it:<br/><br/>"
+        var body = $"{ReplacedHeading}<br/><br/>The text it replaced had been edited since codeably last wrote it:<br/><br/>"
             + System.Net.WebUtility.HtmlEncode(ticket.Description).Replace("\n", "<br/>");
         try { await trackers.Create(tracker).UpdateStatusAsync(ticket.Id, body, ct); }
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)

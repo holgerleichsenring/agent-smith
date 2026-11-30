@@ -1,7 +1,7 @@
 namespace AgentSmith.Application.Services.Pocs.GitOps;
 
 /// <summary>2026-11-23-c81eb: the names a render looks for and sets — the 'app' resources, the pod labels the selectors
-/// match, the annotations agent smith owns and the generated ConfigMap's file.</summary>
+/// match, the annotations codeably owns and the generated ConfigMap's file.</summary>
 public static class PocManifestNames
 {
     public const string App = "app";

@@ -30,7 +30,7 @@ public sealed class DialogueGlobalConfig
 
     /// <summary>
     /// 2026-11-17-f3a8a: the agent the admin assistant runs on — the installation's own conversation has no project to
-    /// take one from. Unset means an admin's "Agent Smith" conversation answers that it names none.
+    /// take one from. Unset means an admin's "codeably" conversation answers that it names none.
     /// </summary>
     public string? AdminAgent { get; set; }
 

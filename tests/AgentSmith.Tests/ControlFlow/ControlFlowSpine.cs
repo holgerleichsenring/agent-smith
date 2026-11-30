@@ -61,7 +61,7 @@ internal static class ControlFlowSpine
     }
 
     /// <summary>
-    /// What agent-smith asks a model for on this run, and what it does with the answer.
+    /// What codeably asks a model for on this run, and what it does with the answer.
     /// The answer column is what THIS repo parses; for the master loop it is the master's
     /// own declared output_schema, which lives in the pinned skills catalog.
     /// </summary>

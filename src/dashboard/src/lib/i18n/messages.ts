@@ -1049,8 +1049,8 @@ export const coreMessages = {
     de: "Versuch {n} hat vor jeder Arbeit angehalten: ein Kontext nennt ein Container-Image außerhalb der vertrauten Registries.",
   },
   "hold.sentence.bootstrap_missing": {
-    en: "Attempt {n} stopped before any work: a repository has no agent-smith bootstrap.",
-    de: "Versuch {n} hat vor jeder Arbeit angehalten: einem Repository fehlt der agent-smith-Bootstrap.",
+    en: "Attempt {n} stopped before any work: a repository has no codeably bootstrap.",
+    de: "Versuch {n} hat vor jeder Arbeit angehalten: einem Repository fehlt der codeably-Bootstrap.",
   },
   "hold.sentence.preflight": {
     en: "Attempt {n} stopped before any work: a precondition did not hold.",
@@ -1058,8 +1058,8 @@ export const coreMessages = {
   },
   "hold.told.image": { en: "{subject} is not trusted{lever}.", de: "{subject} ist nicht vertraut{lever}." },
   "hold.told.bootstrap": {
-    en: { one: "{repos} has no agent-smith bootstrap{lift}.", other: "{repos} have no agent-smith bootstrap{lift}." },
-    de: { one: "{repos} fehlt der agent-smith-Bootstrap{lift}.", other: "{repos} fehlt der agent-smith-Bootstrap{lift}." },
+    en: { one: "{repos} has no codeably bootstrap{lift}.", other: "{repos} have no codeably bootstrap{lift}." },
+    de: { one: "{repos} fehlt der codeably-Bootstrap{lift}.", other: "{repos} fehlt der codeably-Bootstrap{lift}." },
   },
   "hold.told.lever": { en: ": set {control} to {setTo}", de: ": setze {control} auf {setTo}" },
   "hold.told.lift": { en: ": {control} project {setTo}", de: ": {control} Projekt {setTo}" },
@@ -1504,8 +1504,8 @@ export const coreMessages = {
   "config.pocs.target.limit.help": { en: "admins have no limit", de: "für Admins gilt keine Grenze" },
   "config.pocs.registry.title": { en: "Container registry", de: "Container-Registry" },
   "config.pocs.registry.help": {
-    en: "Where this target's PoC images live, as <login server>/<repository>/<PoC>. Not the package feeds under Registries. Agent Smith only reads it, with a pull-only token.",
-    de: "Wo die PoC-Images dieses Ziels liegen, als <Login-Server>/<Repository>/<PoC>. Nicht die Paket-Feeds unter Registries. Agent Smith liest sie nur, mit einem Token, das nur pullen darf.",
+    en: "Where this target's PoC images live, as <login server>/<repository>/<PoC>. Not the package feeds under Registries. codeably only reads it, with a pull-only token.",
+    de: "Wo die PoC-Images dieses Ziels liegen, als <Login-Server>/<Repository>/<PoC>. Nicht die Paket-Feeds unter Registries. codeably liest sie nur, mit einem Token, das nur pullen darf.",
   },
   "config.pocs.registry.type": { en: "Registry type", de: "Registry-Typ" },
   "config.pocs.registry.loginServer": { en: "Login server", de: "Login-Server" },
@@ -1663,8 +1663,8 @@ export const coreMessages = {
   },
   "config.pocs.build.title": { en: "Image build", de: "Image-Build" },
   "config.pocs.build.help": {
-    en: "A pipeline of the source repo's host builds, scans and pushes each PoC image; agent smith starts it and reads the outcome back. Only the push job can reach the registry credential, which lives in the host under the names below. The names and job timeouts are written into the pipeline, so install again after changing them.",
-    de: "Eine Pipeline des Hosts des Quell-Repos baut, scannt und pusht jedes PoC-Image; agent smith startet sie und liest das Ergebnis zurück. Nur der Push-Job erreicht die Registry-Zugangsdaten, die unter den Namen unten im Host liegen. Namen und Job-Timeouts werden in die Pipeline geschrieben, also nach einer Änderung erneut installieren.",
+    en: "A pipeline of the source repo's host builds, scans and pushes each PoC image; codeably starts it and reads the outcome back. Only the push job can reach the registry credential, which lives in the host under the names below. The names and job timeouts are written into the pipeline, so install again after changing them.",
+    de: "Eine Pipeline des Hosts des Quell-Repos baut, scannt und pusht jedes PoC-Image; codeably startet sie und liest das Ergebnis zurück. Nur der Push-Job erreicht die Registry-Zugangsdaten, die unter den Namen unten im Host liegen. Namen und Job-Timeouts werden in die Pipeline geschrieben, also nach einer Änderung erneut installieren.",
   },
   "config.pocs.build.install": { en: "Install the build pipeline", de: "Build-Pipeline installieren" },
   "config.pocs.build.installing": { en: "Installing…", de: "Wird installiert…" },
@@ -1881,8 +1881,8 @@ export const coreMessages = {
   // --- PoC Argo CD and rollout (2026-11-23-c81ec) ---
   "config.pocs.argo.title": { en: "Argo CD", de: "Argo CD" },
   "config.pocs.argo.help": {
-    en: "Argo CD deploys every PoC folder of this target through one ApplicationSet, which Install writes; agent smith only reads Argo CD and never syncs, rolls back or deletes.",
-    de: "Argo CD deployt jeden PoC-Ordner dieses Targets über ein ApplicationSet, das Install schreibt; agent smith liest Argo CD nur und synchronisiert, rollt nie zurück und löscht nie.",
+    en: "Argo CD deploys every PoC folder of this target through one ApplicationSet, which Install writes; codeably only reads Argo CD and never syncs, rolls back or deletes.",
+    de: "Argo CD deployt jeden PoC-Ordner dieses Targets über ein ApplicationSet, das Install schreibt; codeably liest Argo CD nur und synchronisiert, rollt nie zurück und löscht nie.",
   },
   "config.pocs.argo.url": { en: "Argo CD URL", de: "Argo-CD-URL" },
   "config.pocs.argo.url.help": { en: "https only; the role token is sent to it", de: "nur https; das Rollen-Token wird dorthin geschickt" },
@@ -2158,8 +2158,8 @@ export const coreMessages = {
   "deployments.nav": { en: "Deployments", de: "Deployments" },
   "deployments.title": { en: "Deployments", de: "Deployments" },
   "deployments.sub": {
-    en: "Merged pull requests with the commit each merge became, and the deploys agent smith ran.",
-    de: "Gemergte Pull Requests mit dem Commit, der aus jedem Merge wurde, und die Deploys, die agent smith gestartet hat.",
+    en: "Merged pull requests with the commit each merge became, and the deploys codeably ran.",
+    de: "Gemergte Pull Requests mit dem Commit, der aus jedem Merge wurde, und die Deploys, die codeably gestartet hat.",
   },
   "deployments.window": { en: "{count} days", de: "{count} Tage" },
   "deployments.windowLabel": { en: "Time span", de: "Zeitraum" },
@@ -2178,7 +2178,7 @@ export const coreMessages = {
     en: "Merged before this was recorded. A later read of the pull request may still fill it in.",
     de: "Gemergt, bevor das erfasst wurde. Ein späteres Lesen des Pull Requests kann ihn noch nachtragen.",
   },
-  "deployments.deploys.title": { en: "Deploys by agent smith", de: "Deploys durch agent smith" },
+  "deployments.deploys.title": { en: "Deploys by codeably", de: "Deploys durch codeably" },
   "deployments.deploys.sub": { en: "newest first", de: "neueste zuerst" },
   "deployments.run": { en: "run ›", de: "Run ›" },
   "deployments.ago.justNow": { en: "just now", de: "gerade eben" },

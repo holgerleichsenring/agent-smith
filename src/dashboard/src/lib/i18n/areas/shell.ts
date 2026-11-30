@@ -240,8 +240,8 @@ export const shellMessages = {
 
   // --- the pull-requests page ---
   "pullRequests.sub": {
-    en: "Every PR agent-smith opened — per repo, linked out and back to its run.",
-    de: "Jeder PR, den agent-smith geöffnet hat – pro Repo, mit Link zum PR und zurück zu seinem Run.",
+    en: "Every PR codeably opened — per repo, linked out and back to its run.",
+    de: "Jeder PR, den codeably geöffnet hat – pro Repo, mit Link zum PR und zurück zu seinem Run.",
   },
   "pullRequests.metric.today": { en: "Open today", de: "Heute geöffnet" },
   "pullRequests.metric.week": { en: "Open this week", de: "Diese Woche geöffnet" },

@@ -90,7 +90,7 @@ public static class TrackerCapabilityFields
         new CapabilityField(
             "defaultPipeline", "Default pipeline", Required: false, Choices: Commands.PipelinePresets.Routable, Group: TrackerFieldGroups.Routing),
         new CapabilityField("lifecycleStatusNames", "Lifecycle status names", Required: false, CapabilityFieldKind.Map, Group: TrackerFieldGroups.Transition),
-        // 2026-09-25-3c7ac: what this board calls the labels agent-smith writes onto it.
+        // 2026-09-25-3c7ac: what this board calls the labels codeably writes onto it.
         new CapabilityField("labelNames", "Label names", Required: false, CapabilityFieldKind.Map, Group: TrackerFieldGroups.Routing),
         // 2026-10-29-6bd3a: two fields a per-project trigger block carried and no tracker field had.
         new CapabilityField("commentKeyword", "Comment keyword", Required: false, Group: TrackerFieldGroups.Intake),
@@ -110,5 +110,5 @@ public static class TrackerCapabilityFields
 
     // A named workflow state a board may tell apart from done; GitHub and GitLab close to one state.
     private static readonly CapabilityField ClosedStatus =
-        new("closedStatus", "Closed status (a close from agent-smith)", Required: false, Group: TrackerFieldGroups.Transition);
+        new("closedStatus", "Closed status (a close from codeably)", Required: false, Group: TrackerFieldGroups.Transition);
 }
