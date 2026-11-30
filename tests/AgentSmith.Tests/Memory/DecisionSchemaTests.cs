@@ -27,7 +27,7 @@ public sealed class DecisionSchemaTests
 
     private static string ReadRunPattern()
     {
-        var schemaPath = FindUpward(Path.Combine(".agentsmith", "decision.schema.json"));
+        var schemaPath = FindUpward(Path.Combine(".codeably", "decision.schema.json"));
         using var doc = JsonDocument.Parse(File.ReadAllText(schemaPath));
         return doc.RootElement
             .GetProperty("properties").GetProperty("run").GetProperty("pattern").GetString()!;

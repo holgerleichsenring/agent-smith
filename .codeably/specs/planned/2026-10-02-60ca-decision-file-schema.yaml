@@ -10,7 +10,7 @@ facts:
   - claim: "Of 905 decision files, 296 fail decision.schema.json and 25 are not parseable YAML; the largest causes are a missing required key (200), an unknown key (101) and categories outside the enum — Design 98, Testing 73, Correctness 71, Process 41."
     evidence: "observed: a jsonschema scan of .agentsmith/decisions at ca47eedcd, 2026-10-02"
   - claim: "The schema requires category and chose, closes each entry, and enumerates six categories."
-    evidence: ".agentsmith/decision.schema.json:28-37"
+    evidence: ".codeably/decision.schema.json:28-37"
   - claim: "The product writes four categories, all inside the enum."
     evidence: "src/backend/AgentSmith.Contracts/Decisions/IDecisionLogger.cs:24-30; src/backend/AgentSmith.Infrastructure.Core/Services/DecisionYamlFormatter.cs:12-13"
   - claim: "No test reads decision files; phase files are measured by PhaseSpecFileSchemaTests."

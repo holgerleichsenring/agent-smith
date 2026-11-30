@@ -51,25 +51,25 @@
     <EmbeddedResource Include="Resources/PocAppTemplate/*" LogicalName="AgentSmith.Application.Resources.PocAppTemplate.%(Filename)%(Extension)" /> <!-- 2026-11-23-c81eb -->
     <EmbeddedResource Include="Resources/model-prices.json" LogicalName="AgentSmith.Application.Resources.model-prices.json" />
     <EmbeddedResource Include="Resources/model-prices.supplement.json" LogicalName="AgentSmith.Application.Resources.model-prices.supplement.json" />
-    <!-- p0128a: schemas live under .agentsmith/schemas/ as the source-of-truth visible
+    <!-- p0128a: schemas live under .codeably/schemas/ as the source-of-truth visible
          to skill authors and operators; embedded into the binary via Link so the runtime
          loader (JsonSchemaLoader) can resolve them without filesystem dependence. -->
-    <EmbeddedResource Include="..\..\..\.agentsmith\schemas\plan.schema.json" Link="Services\Validation\Schemas\plan.schema.json" />
-    <EmbeddedResource Include="..\..\..\.agentsmith\schemas\diff.schema.json" Link="Services\Validation\Schemas\diff.schema.json" />
-    <EmbeddedResource Include="..\..\..\.agentsmith\schemas\bootstrap.schema.json" Link="Services\Validation\Schemas\bootstrap.schema.json" />
-    <EmbeddedResource Include="..\..\..\.agentsmith\schemas\observation.schema.json" Link="Services\Validation\Schemas\observation.schema.json" />
+    <EmbeddedResource Include="..\..\..\.codeably\schemas\plan.schema.json" Link="Services\Validation\Schemas\plan.schema.json" />
+    <EmbeddedResource Include="..\..\..\.codeably\schemas\diff.schema.json" Link="Services\Validation\Schemas\diff.schema.json" />
+    <EmbeddedResource Include="..\..\..\.codeably\schemas\bootstrap.schema.json" Link="Services\Validation\Schemas\bootstrap.schema.json" />
+    <EmbeddedResource Include="..\..\..\.codeably\schemas\observation.schema.json" Link="Services\Validation\Schemas\observation.schema.json" />
     <!-- p0161d: discovery output schema for the BootstrapDiscover read-only round. -->
-    <EmbeddedResource Include="..\..\..\.agentsmith\schemas\discovery.schema.json" Link="Services\Validation\Schemas\discovery.schema.json" />
+    <EmbeddedResource Include="..\..\..\.codeably\schemas\discovery.schema.json" Link="Services\Validation\Schemas\discovery.schema.json" />
     <!-- p0315b: the methodology's spec schema — a design-partner draft must
          validate against the SAME schema operators author specs with. -->
-    <EmbeddedResource Include="..\..\..\.agentsmith\spec.schema.json" Link="Services\Validation\Schemas\spec.schema.json" />
+    <EmbeddedResource Include="..\..\..\.codeably\spec.schema.json" Link="Services\Validation\Schemas\spec.schema.json" />
     <!-- 2026-08-25-c9c7: the context schema now gates the write path, so the binary
          carries the same file this repository validates its own contexts against. -->
-    <EmbeddedResource Include="..\..\..\.agentsmith\context.schema.json" Link="Services\Validation\Schemas\context.schema.json" />
+    <EmbeddedResource Include="..\..\..\.codeably\context.schema.json" Link="Services\Validation\Schemas\context.schema.json" />
     <!-- p0390: the work-spec schema is emitted NEXT TO the specs it describes in the
          target repo, so a reviewer editing spec.yaml in the PR gets the same validation
          the writer applies. Embedded here because the writer ships it. -->
-    <EmbeddedResource Include="..\..\..\.agentsmith\schemas\work-spec.schema.json" Link="Services\Validation\Schemas\work-spec.schema.json" />
+    <EmbeddedResource Include="..\..\..\.codeably\schemas\work-spec.schema.json" Link="Services\Validation\Schemas\work-spec.schema.json" />
   </ItemGroup>
 
 </Project>

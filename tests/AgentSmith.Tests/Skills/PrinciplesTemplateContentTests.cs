@@ -208,6 +208,6 @@ public sealed class PrinciplesTemplateContentTests
     {
         var repoRoot = Path.GetFullPath(Path.Combine(
             Directory.GetCurrentDirectory().Split("bin")[0], "..", ".."));
-        return Path.Combine(repoRoot, ".agentsmith", "contexts", "default", "principles.md");
+        return Path.Combine(repoRoot, ".codeably", "contexts", "default", "principles.md");
     }
 }

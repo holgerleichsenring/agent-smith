@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/holgerleichsenring/specification-first-agentic-development/decision.schema.json",
+  "$id": "https://github.com/codeably-ai/spec-first/decision.schema.json",
   "title": "Spec Decisions",
   "description": "All decisions attached to a single spec (or run). One YAML file per spec, decisions array inside. Filename = <spec-or-run-id>.yaml (e.g. p0042.yaml, r07.yaml).",
   "type": "object",

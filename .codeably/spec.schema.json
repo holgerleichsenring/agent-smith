@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/holgerleichsenring/specification-first-agentic-development/spec.schema.json",
+  "$id": "https://github.com/codeably-ai/spec-first/spec.schema.json",
   "title": "Specification",
   "description": "Compact YAML spec for a development increment. Used by AI agents to understand scope, deliverables, and completion criteria.",
   "type": "object",

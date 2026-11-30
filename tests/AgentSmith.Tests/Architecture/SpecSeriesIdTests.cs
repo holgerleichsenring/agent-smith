@@ -36,8 +36,8 @@ public sealed class SpecSeriesIdTests
     /// </summary>
     private static readonly string[] Readers =
     [
-        ".agentsmith/spec.schema.json",
-        ".agentsmith/decision.schema.json",
+        ".codeably/spec.schema.json",
+        ".codeably/decision.schema.json",
         ".claude/hooks/spec-gate.sh",
         "src/backend/AgentSmith.Application/Services/SpecDialog/RequiresEdgeChecker.cs",
         "src/backend/AgentSmith.Infrastructure.Core/Services/DecisionFileLabel.cs",

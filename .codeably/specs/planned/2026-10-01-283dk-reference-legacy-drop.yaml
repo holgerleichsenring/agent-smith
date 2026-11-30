@@ -8,7 +8,7 @@ requires: ["2026-10-01-283da", "a release carrying 283da deployed to every repli
 
 facts:
   - claim: "283da keeps the legacy table and reads it beside the new one so old pods stay correct during a rolling update."
-    evidence: ".agentsmith/specs/done/2026-10-01-283da-reference-file-store.yaml (scope in: READERS, COPY)"
+    evidence: ".codeably/specs/done/2026-10-01-283da-reference-file-store.yaml (scope in: READERS, COPY)"
   - claim: "Every migrate runs through RunStoreMigrator, which already runs code before MigrateAsync."
     evidence: "src/backend/AgentSmith.Infrastructure.Persistence/Services/RunStoreMigrator.cs:19-25"
 

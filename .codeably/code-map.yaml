@@ -1,36 +1,36 @@
 modules:
   - name: specs.active
-    path: .agentsmith/specs/active/
+    path: .codeably/specs/active/
     depends_on: []
     interfaces:
       - name: IPipelineHandler
-        file: .agentsmith/specs/active/p0002-pipeline-handlers.yaml
+        file: .codeably/specs/active/p0002-pipeline-handlers.yaml
         does: "Defines methods for handling pipeline stages."
         implementations:
           - name: PipelineHandler
-            file: .agentsmith/specs/active/p0002-pipeline-handlers.yaml
+            file: .codeably/specs/active/p0002-pipeline-handlers.yaml
     key_classes:
       - name: PipelineContext
-        file: .agentsmith/specs/active/p0002-pipeline-handlers.yaml
+        file: .codeably/specs/active/p0002-pipeline-handlers.yaml
         does: "Represents the context for pipeline execution."
 
   - name: specs.done
-    path: .agentsmith/specs/done/
+    path: .codeably/specs/done/
     depends_on: [specs.active]
     interfaces:
       - name: ISkillLoader
-        file: .agentsmith/specs/done/p0057b-skill-manager.yaml
+        file: .codeably/specs/done/p0057b-skill-manager.yaml
         does: "Loads skills definitions from YAML files."
         implementations:
           - name: YamlSkillLoader
-            file: .agentsmith/specs/done/p0057b-skill-manager.yaml
+            file: .codeably/specs/done/p0057b-skill-manager.yaml
     key_classes:
       - name: SkillCandidate
-        file: .agentsmith/specs/done/p0057b-skill-manager.yaml
+        file: .codeably/specs/done/p0057b-skill-manager.yaml
         does: "Represents a candidate skill with metadata."
 
 entry_points:
-  - file: .agentsmith/specs/active/p0001-core-infrastructure.yaml
+  - file: .codeably/specs/active/p0001-core-infrastructure.yaml
     type: di_setup
     does: "Configures dependency injection for core services."
 

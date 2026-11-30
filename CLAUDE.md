@@ -2,16 +2,16 @@
 
 ## Context Files (read in this order)
 
-1. **Every** `.agentsmith/contexts/<name>/context.yaml` (glob `contexts/*/context.yaml`) — read it down to `state:` for architecture, stack and integrations PER stack. The finished specs are in `done.md` beside it, an index of one line per spec with a pointer to it: search it for the area you touch, never read it front to back
-2. **Every** `.agentsmith/contexts/<name>/principles.md` — code quality rules per stack (ALWAYS follow)
-3. `.agentsmith/specs/active/*.yaml` — the spec being implemented (its `applies_to:` names the dominant context)
-4. `.agentsmith/decisions/*.yaml` — past decisions, one YAML per spec or run (read the active spec's file and its `requires:` chain)
-5. `.agentsmith/memory/MEMORY.md` — the experiential-memory index, one line per recorded fact; recall detail from `.agentsmith/memory/<name>.md` on demand when a line touches your task
+1. **Every** `.codeably/contexts/<name>/context.yaml` (glob `contexts/*/context.yaml`) — read it down to `state:` for architecture, stack and integrations PER stack. The finished specs are in `done.md` beside it, an index of one line per spec with a pointer to it: search it for the area you touch, never read it front to back
+2. **Every** `.codeably/contexts/<name>/principles.md` — code quality rules per stack (ALWAYS follow)
+3. `.codeably/specs/active/*.yaml` — the spec being implemented (its `applies_to:` names the dominant context)
+4. `.codeably/decisions/*.yaml` — past decisions, one YAML per spec or run (read the active spec's file and its `requires:` chain)
+5. `.codeably/memory/MEMORY.md` — the experiential-memory index, one line per recorded fact; recall detail from `.codeably/memory/<name>.md` on demand when a line touches your task
 
 ## Spec Directory Structure
 
 ```
-.agentsmith/specs/
+.codeably/specs/
   done/       # completed specs (historical reference)
   active/     # spec currently being worked on
   planned/    # upcoming specs with requirements
@@ -19,7 +19,7 @@
 
 ## Experiential Memory (remember / recall)
 
-`.agentsmith/memory/` holds typed Markdown facts: one file per memory with
+`.codeably/memory/` holds typed Markdown facts: one file per memory with
 frontmatter `name` (slug = filename), `description` (one line), and
 `metadata.type` (`feedback` = how the operator wants the agent to work;
 `project` = goals/constraints/state not derivable from code or git;
@@ -71,7 +71,7 @@ safely — the four hex digits give a 16-bit keyspace against a same-day collisi
 answering it wrongly is how two specs end up sharing one id.
 
 The suffix's **fixed width** marks where the id ends and the label begins:
-`.agentsmith/specs/planned/2026-08-24-8a3f-spec-id-offline-minting.yaml`.
+`.codeably/specs/planned/2026-08-24-8a3f-spec-id-offline-minting.yaml`.
 
 **Specs cut from one piece of work form a series.** They share ONE minted number and
 differ only by a trailing lowercase letter — `2026-08-24-8a3fa`, `2026-08-24-8a3fb`,
@@ -101,7 +101,7 @@ only. Counter ids run four to six digits, six because ids minted from a ticket n
 
 **An id is frozen; a file name is a pointer.** Every `requires:` edge, every record line
 and every commit message cites the ID, which is why moving a spec file breaks nothing but
-the `-> .agentsmith/specs/…` pointer in `done.md` or `context.yaml` — and that pointer moves with the
+the `-> .codeably/specs/…` pointer in `done.md` or `context.yaml` — and that pointer moves with the
 file (`SpecRecord_EveryPointer_ResolvesToAFile` proves every one resolves). Specs from
 p0400 upward and every date-minted spec were relabelled once, in 2026-09-07-4e6a; the
 cut is where the measurement turned (mean slug words 4.0 over p0350–p0399, 5.8 over
@@ -140,7 +140,7 @@ a namespace rather than an ordering. The product still mints a sentence slug fro
 
 ## Implementation Workflow (follow this order for every spec)
 
-1. **Write the spec first** — create `.agentsmith/specs/planned/{id}-label.yaml` (top-level key `spec: {id}`) with goal, `applies_to:`, steps, and definition of done BEFORE writing any code. No exceptions. Mint `{id}` per **Minting a Spec Id** above.
+1. **Write the spec first** — create `.codeably/specs/planned/{id}-label.yaml` (top-level key `spec: {id}`) with goal, `applies_to:`, steps, and definition of done BEFORE writing any code. No exceptions. Mint `{id}` per **Minting a Spec Id** above.
 2. **Move to active** — move the spec file from `planned/` to `active/` when starting work.
 3. **Plan first** — explore codebase, design approach, get user approval before coding.
 4. **Implement step by step** — contracts/models first, then implementation, then wiring, then tests.
@@ -153,9 +153,9 @@ a namespace rather than an ordering. The product still mints a sentence slug fro
    `-m "$(…)"`), or the commit is made outside the Bash tool — run the full
    `dotnet test AgentSmith.sln --filter "Category!=LiveLLM"` and the dashboard tests by hand
    before committing.
-7. **Log decisions** — one YAML per spec at `.agentsmith/decisions/{id}.yaml`; each entry: what was chosen, what alternatives existed, and why.
+7. **Log decisions** — one YAML per spec at `.codeably/decisions/{id}.yaml`; each entry: what was chosen, what alternatives existed, and why.
    A spec that adds a migration, a permission, a config key or a breaking default adds its line to `docs/host-it/upgrading.md` under `## Unreleased` (create it when missing); the release renames that heading to its version.
-8. **Update state** — remove the spec from `planned`/`active` in the relevant context's `context.yaml` and add its line at the top of that context's `done.md`: `- {id}: {what shipped} -> .agentsmith/specs/done/…`. The entry is an INDEX LINE, **max 400 characters** and enforced by `SpecRecordLengthRatchetTests`: what shipped, in what area, and the pointer. Never add a `state.done` block to a `context.yaml` (`SpecRecord_NoContextYaml_CarriesStateDone`): `done.md` and `memory/MEMORY.md` are `merge=union` in `.gitattributes`, so two spec branches' lines merge without a conflict in a local merge. The reasoning goes in the spec the pointer names and in `decisions/{id}.yaml` — an entry that repeats its spec is a second copy that will disagree with the first.
+8. **Update state** — remove the spec from `planned`/`active` in the relevant context's `context.yaml` and add its line at the top of that context's `done.md`: `- {id}: {what shipped} -> .codeably/specs/done/…`. The entry is an INDEX LINE, **max 400 characters** and enforced by `SpecRecordLengthRatchetTests`: what shipped, in what area, and the pointer. Never add a `state.done` block to a `context.yaml` (`SpecRecord_NoContextYaml_CarriesStateDone`): `done.md` and `memory/MEMORY.md` are `merge=union` in `.gitattributes`, so two spec branches' lines merge without a conflict in a local merge. The reasoning goes in the spec the pointer names and in `decisions/{id}.yaml` — an entry that repeats its spec is a second copy that will disagree with the first.
 9. **Move to done** — move the spec file from `active/` to `done/`.
 10. **Commit** — one commit per spec, descriptive message, on the work branch `spec/{id}`.
    Work and integration branches are named `spec/{id}`, never `phase/{id}`.
@@ -209,7 +209,7 @@ or the commit is blocked. Read this before a definition of done leans on it.
   with a line of its own. The `passed` ledger line still says only `dashboard`, so it
   never claims a step that may not have run.
 
-- **The one gate here.** `gate: project` in `.agentsmith/contexts/default/context.yaml` tells the
+- **The one gate here.** `gate: project` in `.codeably/contexts/default/context.yaml` tells the
   spec-first plugin (2.7.0 and later) that this repository runs its own gate, so the plugin's hook
   steps aside in one line and the checks above run once per spec commit.
 - **One copy serves everyone.** `$CLAUDE_PROJECT_DIR` is the launching session's project

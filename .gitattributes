@@ -1,2 +1,2 @@
-.agentsmith/contexts/*/done.md merge=union
-.agentsmith/memory/MEMORY.md merge=union
+.codeably/contexts/*/done.md merge=union
+.codeably/memory/MEMORY.md merge=union

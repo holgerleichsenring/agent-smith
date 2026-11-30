@@ -78,7 +78,7 @@ public sealed class SpecRecordRuleTests
         var unresolved = Record.UnresolvedPointers();
 
         unresolved.Should().BeEmpty(
-            "a `-> .agentsmith/specs/…` pointer names a file the reader will open; a "
+            "a `-> .codeably/specs/…` pointer names a file the reader will open; a "
             + "renamed or moved spec file takes its pointer with it.\n  "
             + string.Join("\n  ", unresolved));
     }

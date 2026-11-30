@@ -23,13 +23,16 @@ facts:
     evidence: "CLAUDE.md:214-216; observed: 2026-11-30, grep -c '.agentsmith' .claude/hooks/* is 0 for every file, and the plugin repository's hooks/spec-gate.py line 235 globs .*/contexts/*/context.yaml"
   - claim: "'gate: project' sits in the default context's context.yaml, which the plugin reads to step aside."
     evidence: ".agentsmith/contexts/default/context.yaml:35"
+  - claim: "The spec and decision schemas carry a $id under the plugin's old repository, which moved to github.com/codeably-ai/spec-first (GitHub redirects the old path); no test pins the $id string."
+    evidence: ".codeably/spec.schema.json:3; .codeably/decision.schema.json:3; observed: 2026-12-01, git grep 'specification-first-agentic-development' -- tests src tools finds nothing"
 
 scope:
   in: >
     One commit 'git mv .agentsmith .codeably' at the repository root, then: .gitattributes lines; CLAUDE.md;
     the csproj embeds and both Dockerfiles; the test literals and spec-word-files.tsv; every '-> .agentsmith/specs/'
     pointer in done.md and context.yaml rewritten by a script (a pointer moves with its file, CLAUDE.md); every
-    planned spec's evidence path re-grounded (SpecEvidenceRule); tools/audit-specs.py. Prose in done specs, decisions
+    planned spec's evidence path re-grounded (SpecEvidenceRule); tools/audit-specs.py; the spec and decision
+    schema $ids name github.com/codeably-ai/spec-first. Prose in done specs, decisions
     and memory files stays as written: it is history. The record-length baseline only shrinks (two characters per
     pointer).
   out: >
@@ -44,13 +47,13 @@ steps:
   - id: branches
     action: "Each open spec/* branch first runs 'git mv .agentsmith .codeably' as its own commit, then merges main (identical renames on both sides; a planned->done move otherwise conflicts as rename/rename); the PR body says so."
   - id: order
-    action: "Merge only after de1eb is deployed on every installation that serves this repository; it reads .codeably/ only from de1eb on."
+    action: "Ships in the series pull request (operator); an installation that serves this repository is upgraded to the release carrying de1eb, which reads .codeably/."
 
 tests:
   - "SpecRecordRuleTests, SpecEvidenceRuleTests, SpecNameRuleTests, SpecWordRuleTests, ImageBuildCopiesEmbedsTests green on the moved tree"
   - ".claude/hooks/test_*.py green"
 
 done:
-  - "No .agentsmith/ directory remains at the root; grep '\\.agentsmith/' over CLAUDE.md, .gitattributes, tests/AgentSmith.Tests/Architecture and the '-> ' pointers of .codeably/contexts hits nothing."
+  - "No .agentsmith/ directory remains at the root; grep '\\.agentsmith/' over CLAUDE.md, .gitattributes, tests/AgentSmith.Tests/Architecture and the '-> ' pointers of .codeably/contexts hits nothing but SandboxPathNotHostPathRuleTests.cs:11, which quotes a project sandbox path from a 2026-09-17 run."
   - "The first spec commit after the move passes the spec gate and leaves a 'passed' ledger line."
   - "dotnet build, the full suite, the dashboard checks and both image builds' COPY lines are green."

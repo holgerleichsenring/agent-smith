@@ -54,7 +54,7 @@ public sealed class ToolchainImageCatalogTests
     private static string DeclaredLanguage()
     {
         var yaml = File.ReadAllText(
-            Path.Combine(RepoRoot(), ".agentsmith", "contexts", "default", "context.yaml"));
+            Path.Combine(RepoRoot(), ".codeably", "contexts", "default", "context.yaml"));
         var match = Regex.Match(yaml, @"^\s+lang:\s*(?<lang>\S.*?)\s*$", RegexOptions.Multiline);
         match.Success.Should().BeTrue("the default context must declare a language");
         return match.Groups["lang"].Value;

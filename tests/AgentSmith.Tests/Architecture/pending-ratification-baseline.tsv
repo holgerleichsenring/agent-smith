@@ -1,4 +1,4 @@
 # 2026-11-16-3596: decision and spec files carrying 'pending (operator) ratification', counted when the
 # ratchet was installed. No file may join, no count may grow, a cleared file must leave.
-# count	file name (under .agentsmith/decisions or .agentsmith/specs)
+# count	file name (under .codeably/decisions or .codeably/specs)
 # 2026-11-17-f9b0e: the operator answered every open question on 2026-11-17; no file carries a marker any more.
