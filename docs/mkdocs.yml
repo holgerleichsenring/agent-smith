@@ -94,7 +94,9 @@ nav:
     - First run: get-it-running/first-run.md
 
   - How it works:
+    - A walkthrough:  how-it-works/walkthrough.md
     - End to end:     how-it-works/end-to-end.md
+    - Operator playbook: how-it-works/operator-playbook.md
     - Work it out:    how-it-works/work-it-out.md
     - Spec dialogue:  how-it-works/spec-dialogue.md
     - Lifecycle of a run: how-it-works/lifecycle.md
@@ -143,6 +145,7 @@ nav:
     - CLI single-binary: host-it/cli.md
     - Docker Compose:    host-it/docker-compose.md
     - Kubernetes:        host-it/kubernetes.md
+    - Upgrading:         host-it/upgrading.md
 
   - Reference:
     - Concepts:

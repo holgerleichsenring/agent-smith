@@ -149,6 +149,8 @@ For per-run visibility, the [dashboard](../reference/operations/dashboard.md) be
 
 ## Updating
 
+What each release changes for you (migrations, permissions, configuration keys, defaults) is on [Upgrading](upgrading.md).
+
 <!-- x-release-please-start-version -->
 ```bash
 # .env
