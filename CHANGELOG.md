@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.236.1](https://github.com/holgerleichsenring/agent-smith/compare/v0.236.0...v0.236.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **series:** a finished series waits on no question, and a multi-line question bolds only its first line (2026-11-30-eef1) ([5715fc5](https://github.com/holgerleichsenring/agent-smith/commit/5715fc515f99d286c13b94329397405b2fd88f63))
+* **series:** a finished series waits on no question; the question bolds only its first line ([62755e6](https://github.com/holgerleichsenring/agent-smith/commit/62755e6cf18c4c08ca46ed2d72c6bf3eec95fea3))
+
 ## [0.236.0](https://github.com/holgerleichsenring/agent-smith/compare/v0.235.1...v0.236.0) (2026-11-29)
 
 
