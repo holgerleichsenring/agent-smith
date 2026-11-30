@@ -45,6 +45,12 @@ The running server picks up the change without a restart.
 
 The assistant can draft a catalog secret like any other entry, but it can't set a value: values are set in the secret drawer ([Secrets](../configure-it/secrets.md)). It can draft the deletion of a stored value whose catalog secret is gone. Applying a draft that deletes a stored value needs `secrets.write` as well; without it Apply is refused and names the permission. Stored values are deleted last, after every other check of the run passed.
 
+## From an agent, and repairs
+
+The same reads are open to an agent outside the dashboard: the [admin MCP server](../connect-your-stuff/mcp.md#the-admin-server) at `/api/mcp/admin` serves them over `/api/admin` (masked and paged, with each transcript read recorded and shown to the conversation's owner), and needs `admin.assistant` as well.
+
+That server also runs [repairs](../connect-your-stuff/mcp.md#repairs), which the conversation doesn't: dropping or requeueing a capacity-queue entry, stopping or deleting a series, cleaning a transcript, and applying a configuration change. A repair needs `admin.repair`, previews first, and acts only when confirmed with the preview's digest, as a run of the `repair` preset that records who asked, what and why. A configuration change from there is a `config` run, the same one **Apply** starts.
+
 ## Settings
 
 | Key | Default | What it changes |

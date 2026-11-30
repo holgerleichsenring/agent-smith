@@ -10,8 +10,8 @@ The same question is asked at three doors: the ticket spawn, a manual project in
 
 Per backend:
 
-- **Docker** (compose / single host): a proactive bound, `max_concurrent_sandboxes`, counted against the labelled sandbox containers of this deployment that are actually running. A real out-of-memory on the host still fails honestly — the bound exists so you stop before that point. It lives in the `sandbox:` settings and is read at the moment of the decision, so changing it applies to the next run rather than the next restart; see [where the bound is set](#where-the-concurrent-sandbox-bound-is-set).
-- **Kubernetes**: the probe reads the namespace `ResourceQuota` and compares against the keys present in its `status.hard`. Quota exceeded is a structured queue event, never a crash-looping pod. The quota shape you want (requests-based, plus a `pods` cap) is worked through on the [Kubernetes host page](../../host-it/kubernetes.md#capacity-quota-count-requests-not-limits).
+- **Docker** (compose / single host): a proactive bound, `max_concurrent_sandboxes`, counted against the labelled sandbox containers of this deployment that are actually running. It counts containers, not runs: a run whose repos need two toolchain images needs two free places. A real out-of-memory on the host still fails honestly — the bound exists so you stop before that point. It lives in the `sandbox:` settings and is read at the moment of the decision, so changing it applies to the next run rather than the next restart; see [where the bound is set](#where-the-concurrent-sandbox-bound-is-set).
+- **Kubernetes**: the probe reads the namespace `ResourceQuota` and compares against the keys present in its `status.hard`. Each toolchain container of the workspace is counted at its limit, for the `requests.*` keys too, and as one `pods` unit, so the probe is stricter than the scheduler for a run with several images. Quota exceeded is a structured queue event, never a crash-looping pod. The quota shape you want (requests-based, plus a `pods` cap) is worked through on the [Kubernetes host page](../../host-it/kubernetes.md#capacity-quota-count-requests-not-limits).
 
 ## The queue: strict FIFO, one entry per ticket
 
@@ -26,7 +26,7 @@ Resumed runs (a run that checkpointed on a question and got its answer — see [
 
 In the [dashboard](dashboard.md) a queued run sits in the **Queued** bucket with its place in line (`pos 3`) and the reason it's waiting. A parked run whose answer is in and whose relaunch waits for a slot moves there too, as `resuming · pos 2`, rather than still showing under **Waiting for input**. Position also comes back on `/api/runs`.
 
-Cancelling or deleting a queued or parked run takes it out of the queue and disarms its ticket, so the next poll doesn't file it again at the back of the line.
+Cancelling or deleting a queued or parked run takes it out of the queue and disarms its ticket, so the next poll doesn't file it again at the back of the line. An entry whose run is missing, finished or cancelled can be dropped, and an entry moved to the back, by an admin's [repair](../../connect-your-stuff/mcp.md#repairs).
 
 ## Sizing: pipeline-aware, clamped
 
@@ -64,6 +64,7 @@ Cancelling a run (dashboard button or `POST /api/runs/{runId}/cancel`) writes a 
 | `ResourceQuota` (`requests.cpu` / `requests.memory` / `pods`) | your namespace | Whole-cluster footprint; the `pods` key is the deterministic backpressure knob. |
 | `stack.resources` | per-repo `context.yaml` | Build-sandbox size for code-changing pipelines (clamped). |
 | `projects.X.sandbox.resources` | the project's sandbox settings | Per-project sandbox sizing override. |
+| `max_concurrent_runs` | the agent's Provider tab (**runs at a time on this model**) | Runs that use one model deployment at once, across replicas (default no limit); see [runs at a time on one model](../../connect-your-stuff/ai-providers.md#runs-at-a-time-on-one-model). |
 | `pipeline_cost_cap` | Settings → Pipeline cost cap | USD / token budget per run — the other half of "bounded". See [pipeline cost cap](../configuration/pipeline-cost-cap.md). |
 
 ## Where the concurrent-sandbox bound is set

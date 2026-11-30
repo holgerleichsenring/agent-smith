@@ -17,13 +17,14 @@ list of people on the Access surface is not one: it is the callers this installa
 actually seen, kept so an administrator picks a person instead of copying an identifier
 out of a directory console.
 
-## The three built-in roles
+## The built-in roles
 
 | Role | Holds |
 | --- | --- |
 | `reader` | what the agent DID — runs, the live run drawer, the catalog, the connection snapshot, its own identity |
-| `operator` | everything `reader` holds, plus run control, run deletion, project init, connection probes and design conversations |
-| `admin` | every permission in the catalog, configuration, secrets, access and archives included |
+| `operator` | everything `reader` holds, plus run control, run deletion, project init, connection probes, design conversations and reading PoCs |
+| `admin` | every permission in the catalog, configuration, secrets, access, archives, the admin assistant and repairs included |
+| `poc` | `pocs.read`, `pocs.write` and its own identity: a person who hosts [PoCs](../../how-it-works/pocs.md) and nothing else |
 
 `reader` deliberately holds no `config.read`: the configuration is where credentials,
 trackers and repositories are named, and "may look at the run list" is not "may read the
@@ -48,9 +49,14 @@ The permission catalog is closed. These are all of them:
 | `secrets.read`, `secrets.write` | secret entities | | |
 | `access.read`, `access.write` | the Access surface | | |
 | `archive.export`, `archive.import` | the [whole-database archive](../operations/data-archive.md) | | |
+| `admin.assistant` | the [admin assistant](../../how-it-works/admin-assistant.md), the admin read routes under `/api/admin` and the [admin MCP server](../../connect-your-stuff/mcp.md#the-admin-server) | | |
 | `admin.repair` | the admin repairs and configuration changes (`/api/admin/repairs`, `/api/admin/config-changes`), each a run | | |
+| `pocs.read` | the PoCs area | | yes |
+| `pocs.write` | importing PoCs and acting on your own | | |
+| `pocs.overrule` | lifting a PoC scan block | | |
+| `pocs.admin` | acting on every PoC, installing a PoC target | | |
 
-`admin` holds every row. The same table decides the live stream: a call on the
+`admin` holds every row; `poc` holds `pocs.read`, `pocs.write` and `identity.read`. The `admin.*` and `pocs.*` permissions are global only: a [project binding](#project-bindings) can't grant them. The same table decides the live stream: a call on the
 dashboard's hub is checked against it like an HTTP route, and the token for the hub is
 taken from the connection handshake.
 
@@ -185,7 +191,7 @@ document:
   Somebody who has not called yet is added by hand and reads *not signed in yet* rather
   than a timestamp.
 * **Groups** — every group value that has arrived or been mapped, and the roles it grants.
-* **Roles** — the three built-in roles, what each holds, and how many people and groups
+* **Roles** — the built-in roles, what each holds, and how many people and groups
   carry it, above the full permission matrix. Below it, the roles this installation
   composed for itself: pick permissions out of the catalog, and the role stands beside the
   built-in three. The built-in bundles themselves are fixed.
@@ -282,7 +288,7 @@ project, each with any number of bindings, because "team A operates, team B read
 
 Only six permissions apply inside a project: `runs.read`, `runs.watch`, `runs.control`,
 `runs.delete`, `projects.init` and `dialog.write`. Everything else — `config.*`,
-`secrets.*`, `access.*`, `archive.*`, `diagnostics.*` — stays global: a project document
+`secrets.*`, `access.*`, `archive.*`, `diagnostics.*`, `admin.*`, `pocs.*` — stays global: a project document
 references shared agents, trackers and secrets, so a project member must not configure or read
 the installation through one project. A role's global-only permissions are dropped from the
 binding; the pane lists them as "ignored here", and offers only roles that carry at least one

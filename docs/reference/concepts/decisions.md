@@ -30,6 +30,8 @@ During the documentation and test passes after the code is written, the choice i
 
 The run's own decision list, the one in the run's result on the run page, is not split: it holds every decision of the run whichever repository got the file.
 
+A default logged with `overrulable: true` is also copied into the ticket branch when its spec is recorded, once per file: into the decision file of the spec it names, or, when it names no spec of the set, into the file of the set's first spec in that spec's repository.
+
 If the repository copy cannot be written, the decision is still recorded on the run and the agent carries on. A decision log never ends a run.
 
 ## Why, not what

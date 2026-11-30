@@ -49,15 +49,25 @@ Every page sits beside one sidebar and under one top bar. The top bar has **Go t
 
 The sidebar holds the work and nothing that is a setting:
 
-- **New work** opens the home page's question, *What should we work on?*, whose first message starts a [Work it out](../../how-it-works/work-it-out.md) conversation.
+- **New work** opens the home page's question, *What should we work on?*, whose first message starts a [Work it out](../../how-it-works/work-it-out.md) conversation. The logo above it leads home too.
+- **Work it out**: your conversations, at `/spec-dialog`.
+- **Series**: every series a conversation filed, with the count of running ones. See [Series](#series).
 - **Your move**: the tickets that wait for you, with their count.
 - **Tickets**: every ticket, by state. See [Tickets](#tickets).
 - **Runs**: every run, at `/runs`. See [Runs](#runs).
 - **Pull requests**: what the agent shipped.
+- **Deployments**: what happened after the merge ([CI loop](../../how-it-works/ci-loop.md#after-the-merge-deployments)).
+- **PoCs**: only while PoCs are switched on ([Settings](../../configure-it/settings.md#pocs)).
 - **Insight**: **Overview** and **Delivery**.
 - **Recent**: the last few pages you opened.
 
-The sidebar collapses to icons, and does so by itself on the ticket and Work it out pages, which bring a section bar of their own. At its bottom sits the profile menu with **Settings** (the [Config studio](../../configure-it/config-studio.md) at `/config`), **Access**, **Installation**, **System**, and your identity and sign-out when sign-in is on.
+A known caller sees only what they may read: without `runs.read` in any project the work items and Insight are gone, and without `dialog.write` Work it out is. A caller who may only use PoCs sees PoCs alone.
+
+The sidebar collapses to icons, and does so by itself on the ticket and Work it out pages, which bring a section bar of their own. At its bottom sits the profile menu with **Settings** (the [Config studio](../../configure-it/config-studio.md) at `/config`), **Access**, **Installation**, **System**, the language switch, and your identity and sign-out when sign-in is on. For an admin, System carries the count of tickets waiting under **Needs attention**, and the profile button shows a dot while there are any.
+
+### Language
+
+The dashboard speaks English or German. Pick one with the flags (**English**, **Deutsch**) in the profile menu. The choice is kept per browser; without one, the browser's own language decides. Every page follows it, dates and numbers included. Configuration keys, provider names and the text agents write stay as they are.
 
 The home page (`/`) asks what to work on: a composer with the project picker beside the **+**, files held until you send, and beneath it **Your move** (at most three tickets that need you) and the recent tickets.
 
@@ -65,12 +75,14 @@ Three banners can appear above every page. A blocking startup finding shows "Run
 
 ## Runs
 
-`/runs` is split into buckets, with filter pills above the list, under a strip of counts (waiting for input, running, queued, finished today, cost today):
+`/runs` is split into buckets, with filter pills above the list, under a strip of counts (waiting for input, running, queued, finished today, cost today). **Cost today** is summed by the server over every run of your projects since your local midnight, with work and system runs apart, whatever the list shows.
+
+System runs are the framework's own runs rather than a person's work: series beats and checks, the starts, merges, retargets and base refreshes a series master orders, branch cleanup and PoC upload purges. They are hidden until you tick **Show system runs**, which names how many there are and how many failed (`Show system runs (18 · 1 failed)`). The choice is remembered per browser, and the sidebar's Runs count follows it. The list reads the latest 50 work runs and 50 system runs apart, so a burst of system runs never pushes work runs out.
 
 - **Waiting for input** lists runs parked on a question. A row opens the run, where the question is answered; a ticket's question is also answered on the ticket list. More on parking in [durable dialogue](../../how-it-works/expectations.md).
 - **Running** shows each run's step progress, cost so far and age.
 - **Queued** shows each run's place in line (`pos 3`) and the reason it's waiting. A parked run whose answer is in and whose relaunch is waiting for a slot moves here too and reads `resuming · pos 2`, instead of still claiming to need you.
-- **Finished** pages back through history with **Load more**. Its header carries **clear finished**, which deletes every finished, failed and cancelled run at once (see [Deleting runs](#deleting-runs)); it shows only while there is a finished run, and not to a signed-in caller without `runs.delete`.
+- **Finished** pages back through history with **Load more** (work runs only, while system runs are hidden). Its header carries **clear finished**, which deletes every finished, failed and cancelled run that is shown at once (see [Deleting runs](#deleting-runs)); it shows only while there is a finished run, and not to a signed-in caller without `runs.delete`.
 
 Finished runs say how they ended: done, done with a shortfall (the verified specs shipped and the rest is named as not delivered), failed, or cancelled, each distinct. Every row carries a delete button, which asks for a second click before it acts.
 
@@ -134,13 +146,16 @@ Every refusal is a `409` with one body, `{reason, text, project, ticketId}`. `re
 <figcaption>The ticket list, grouped by who acts next.</figcaption>
 </figure>
 
-- **Needs you**: a person moves it next. An open pull request that can merge now (CI green or none, nothing it requires unlanded, next in its series' merge order) is a merge: in a series it merges through the series' merge, otherwise **Open the pull request** opens it on its host. Red CI is a decision and names the failed checks. A parked attempt is here too. Each row says its hold and carries its one act at its right: **Answer the question** opens the ticket to answer it, a hand-back's **Reply in the conversation** leads into Work it out (there is no paused run to resume). Clicking the row opens the ticket. A series has exactly one merge here, its next one; a filed ticket that starts only once others merge waits under **Waits on another** and names how many merges it waits for and which comes next.
-- **Working**: an attempt is running or waits for capacity, or its pull request waits on nobody: CI is still running ("CI has been running since 09:12"), or it merges after a ticket it requires. The row says what it waits for, names each pull request's review decision and who made it, and says when a request for changes came from someone who is not a trusted reviewer.
+- **Needs you**: a person moves it next: an answer, a decision, a merge or the plan. Each ticket has one hold with one addressee, read on the server, so the list, the ticket page and the series say the same thing. An open pull request that waits for your merge is a merge: under `review: each` the series asks for it in its chat, and **Open the pull request** opens it on its host. Red CI is a decision and names the failed checks. A pull request the host still needs your approval on is your step too. A parked attempt is here when its question is yours to answer. A merge, a conflict or a draft its series master takes care of is not here: it reads as Working. A refresh of a conflicting branch that left the branch unchanged is yours: the row quotes why and offers **Try again**, which starts the same `refresh-base` run once more. Each row says its hold and carries its one act at its right: **Answer the question** opens the ticket to answer it, a hand-back's **Reply in the conversation** leads into Work it out (there is no paused run to resume). Clicking the row opens the ticket. A series has exactly one merge here, its next one; a filed ticket that starts only once others merge waits under **Waits on another** and names how many merges it waits for and which comes next.
+- **Working**: an attempt is running or waits for capacity, or its pull request waits on nobody: CI is still running ("CI has been running since 09:12"), it merges after a ticket it requires, or its series master is merging or refreshing it. A wait on nobody says since when. A wait for the model, sandbox capacity or a restart that lasts longer than `holds.escalate_after_minutes` (60) becomes an admin hold, listed for admins under System > **Needs attention**. The row says what it waits for, names each pull request's review decision and who made it, and says when a request for changes came from someone who is not a trusted reviewer.
 - **Stuck**: the last attempt failed and a check saw the ticket unchanged and untouched since.
-- **Waits for another ticket**: filed, no run on record, and a ticket it requires has not landed yet (merged, or marked done by hand). How requires are filed and when a held ticket starts is on [Ticket dependencies](../../how-it-works/ticket-dependencies.md).
+- **Waits on another**: filed, no run on record, and what it requires doesn't allow a start yet (not merged or marked done by hand, or not green under `requires_start: on_green_push`). How requires are filed and when a held ticket starts is on [Ticket dependencies](../../how-it-works/ticket-dependencies.md).
 - **Filed, no run on record**: filed, nothing it requires is still open, and no run has been recorded.
-- **Ended**: no next step is running or waiting, such as a cancelled attempt, a success without a pull request, or pull requests that were all closed unmerged. The dot follows how the last attempt ended, except that pull requests all closed unmerged draw it red.
+- **PR closed**: every pull request was closed without a merge.
+- **Failed**: the last attempt failed.
+- **Ended**: cancelled, or finished without a pull request.
 - **Done**: a pull request merged and every other one ended (merged or closed), or a person marked the ticket done by hand. Collapsed to this month's count until **Show done**. Pull requests that were all closed unmerged are not done.
+- **Closed**: a person stopped work on it; later activity brings it back.
 
 Each row shows the ticket's progress through its specs and pull requests, a mark per attempt, the summed cost and the age, and opens the ticket's page. A section holding more tickets than the page loaded ends with **Show all**, which opens its bucket view. On the runs list, a code run of a ticket opens the same page; any other run opens its run viewer.
 
@@ -197,14 +212,19 @@ A ticket holds at most `series.max_specs` specs (24 by default), and one attempt
 
 **Insight → Overview** is the reading of the system rather than a part of it. Three cards over two panels:
 
-- **Spend · 7 days**, today and the trailing week with the LLM calls behind it. The panel **Where the money went** breaks the week down by repo and pipeline. Every figure is grouped from the run list the dashboard already holds; there's no separate cost endpoint and no second truth.
+- **Spend · 7 days**, today (since your local midnight) and the trailing week with the LLM calls behind it. The panel **Where the money went** breaks the week down by repo and pipeline. The server sums these over every run of your projects (`GET /api/runs/spend`), so they don't depend on how many runs the page has loaded.
 - **Runs**, the same buckets the rail counts, with the finished ones split into succeeded, failed and cancelled.
 - **Criteria met**, the share of acceptance criteria that finished `code` runs met: met over met, unmet and unproven, with not-applicable criteria counted on neither side. The panel **Criteria outcomes** breaks it down per project and per month of the run's finish (UTC). An operator's overrule of a criterion counts while the status it answered is still the run's; once the run has been judged differently it is shown as stale and not applied. Runs of other pipelines are not counted, and a share never renders as 0% without a measurement.
+
+## Series
+
+**Series** in the sidebar lists every series a conversation filed and opens each one's page: the ticket graph and the series chat in one pane. Both are described on [Series run](../../how-it-works/series-run.md#the-series-page).
 
 ## System
 
 The System entries answer "is this thing alive and why didn't my ticket trigger":
 
+- **Needs attention** (admins): every ticket only an admin can move, across projects, longest held first. That is a setting, a credential or an image a run stopped on, and a wait for the model, capacity or a restart that went past `holds.escalate_after_minutes`, each saying since when.
 - Per subsystem (tracker polling, webhooks, chat dispatchers, config reads) a status with live/idle freshness and a live event tail.
 - The trigger log: every received webhook and poll cycle with its verdict, actioned, or skipped with the reason (no matching project, no trigger label, signature invalid).
 

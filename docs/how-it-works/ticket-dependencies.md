@@ -8,11 +8,11 @@ Some work doesn't fit one ticket and one branch. It is several themes — the wo
 
 Requires come from a list of tickets proposed in [Work it out](work-it-out.md#a-list-of-tickets), in a conversation that isn't bound to a ticket. The design partner proposes 2 to 20 ticket texts. Each has a key inside the list, a title, what it must achieve, its done items, the repositories it touches, and what it requires: another ticket of the same list by its key, or a ticket that already exists in the project's tracker, written `ticket:41` (or `ticket:#41`). The list is put in merge order before you see it; a list whose requires go round in a circle is refused and the design partner is asked again with the reason.
 
-Each ticket in the list carries its own specs, written and reviewed in the conversation. The run that starts it builds those specs as approved; it doesn't derive them again. A dependent's specs may name what its prerequisite adds, because its branch is cut from the prerequisite's branch when it starts.
+Each ticket in the list carries its own specs, written in the conversation. The run that starts it builds those specs as approved; it doesn't derive them again. A dependent's specs may name what its prerequisite adds, because its branch is cut from the prerequisite's branch when it starts.
 
 ## Filing a list
 
-**File** starts one `file` run that files the list in merge order:
+Approving the list (**Create 3 tickets**, say) starts one `file` run that files it in merge order:
 
 1. Every `ticket:<id>` the list requires is read on the tracker first. One the tracker doesn't have, or can't read, refuses the whole list before anything is created.
 2. Each ticket is created as a work ticket: its work item type comes from the tracker's `work_item_kinds` map under the `work` role, and it carries the same labels as an approved spec. Its body is its text, rendered from its specs: what it must achieve, the done items as acceptance criteria, the tickets that must merge first, and the conversation it came from.
@@ -21,7 +21,7 @@ Each ticket in the list carries its own specs, written and reviewed in the conve
 
 If filing stops halfway (a tracker error, a lost connection), the tickets already created stay and the filing names the ones that weren't. A ticket that was created but whose filing didn't complete is never started; the Filed tab tells you to close it, and an attempt to start it anyway is refused with "This ticket's filing did not finish; close it and approve the list again."
 
-Then each ticket's start is decided. A ticket with nothing to wait for starts the way any filed ticket does: the routing tag goes on, and with `runs.control` it's moved into a trigger status. Every other ticket is held, and the Filed tab says what it waits for. A list of two or more tickets also opens a [series run](series-run.md), which follows the tickets from the conversation.
+Then each ticket's start is decided. A ticket with nothing to wait for gets its routing tag, and with `runs.control` it's moved into a trigger status. The pickup that follows doesn't start a run by itself: it wakes the ticket's series master, which starts it. Every other ticket is held, and the Filed tab says what it waits for. A list of two or more tickets opens a [series run](series-run.md), which leads the tickets from the conversation; a single ticket is a series of one.
 
 ### What the tracker shows
 
@@ -41,7 +41,7 @@ A link the tracker refuses doesn't stop the filing; it comes back as a filing no
 A requirement is met when the required ticket has landed. There are two ways to land:
 
 - **Merged.** The ticket's pull requests have all ended and at least one of them merged. The first time codeably sees that, it writes a landing record for the ticket, once. The record is permanent: deleting the ticket's runs doesn't remove it. Every five minutes a re-read goes over merged tickets with no landing yet, so a merge whose webhook never arrived still lands.
-- **Marked done by hand.** Sometimes the required work was finished somewhere codeably couldn't see it: shipped by hand, solved in another ticket, dropped on purpose. **Mark done by hand** on the ticket page or in the graph view records a landing with your name and a required note. It needs `runs.control`, because it can start every ticket that waited, and it can't be undone. A `ticket:<id>` from outside the list lands the same two ways; when its work merged somewhere codeably doesn't watch, this is the way. The [dashboard page](../reference/operations/dashboard.md#marking-a-ticket-done-by-hand) has the details and the HTTP call.
+- **Marked done by hand.** Sometimes the required work was finished somewhere codeably couldn't see it: shipped by hand, solved in another ticket, dropped on purpose. **Mark done by hand** on the ticket page records a landing with your name and a required note. It needs `runs.control`, because it can start every ticket that waited, and it can't be undone. A `ticket:<id>` from outside the list lands the same two ways; when its work merged somewhere codeably doesn't watch, this is the way. The [dashboard page](../reference/operations/dashboard.md#marking-a-ticket-done-by-hand) has the details and the HTTP call.
 
 ## The start gate
 
@@ -54,15 +54,15 @@ A pickup of a held ticket does nothing and leaves it where it is. A person's act
 
 The gate holds code runs only. A scan, a pull-request review or a design conversation on a held ticket goes ahead.
 
-## The automatic start
+## When a held ticket starts
 
-When the last prerequisite of a held ticket turns green (or lands, under `on_merge`), codeably starts the ticket by itself, the way a freshly filed ticket starts: tagged, moved into a trigger status and claimed. That happens only when the person who approved the list held `runs.control` at the time, because the start is still theirs. Without it, the ticket stops waiting and sits under **Filed, no run on record** until someone moves it into a trigger status. A ticket a person closed, or one marked done by hand, is never started.
+The server starts no ticket on its own. When a prerequisite lands, it tells the series master that holds each dependent ("#12 landed"); under `on_green_push` it also tells it when a prerequisite's run turns green ("#12 is green"). The master then starts the dependent with `start_ticket`, through the same start gate. Its act log says whether a run started (with its id), was queued, or was refused, and why. A start that is refused because the series lacks `runs.control` waits as a person's step: the ticket's hold says so, and a person starts it. A ticket a person closed, or one marked done by hand, is never started.
 
-The wake is durable. Only the server whose record won writes the wake, and a wake lost to a crash is recovered by the five-minute re-read, for landings of the last 24 hours.
+The wake is durable. Only the server whose record won writes the wake, and a wake lost to a crash is recovered by the re-read every five minutes (`tickets.pr_reread_interval_seconds`), for landings of the last 24 hours (`tickets.dependents_wake_window_hours`). Both are under **Ticket limits** in [Settings](../configure-it/settings.md#ticket-limits).
 
 ## What you see
 
-On the dashboard's ticket list, a filed ticket that hasn't run sits in one of two sections: **Waits for another ticket** while something it requires doesn't allow it to start, and **Filed, no run on record** once nothing holds it. A landed ticket counts as **Done**. The list's **Graph** view (`/tickets?view=graph`) draws every ticket that requires or is required, with an arrow from each ticket to what it requires and each node in its state.
+On the dashboard's ticket list, a filed ticket that hasn't run sits in one of two sections: **Waits on another** while something it requires doesn't allow it to start, and **Filed, no run on record** once nothing holds it. A landed ticket counts as **Done**. The tickets of one series, with an arrow from each ticket to what it requires and each node in its state, are drawn on the [series page](series-run.md#the-series-page).
 
 A ticket's own page shows **Waits for**, each required ticket with "(not merged)", "(merged)" or "(done by hand)" and who marked it, and **Required by**, the tickets waiting for this one. A ticket that never ran says "Filed, no run on record" and links to its conversation in Work it out, where you can settle its specs before its first run. The [Dashboard](../reference/operations/dashboard.md#tickets) page describes all of it.
 
@@ -71,4 +71,4 @@ A ticket's own page shows **Waits for**, each required ticket with "(not merged)
 - [Work it out](work-it-out.md): proposing and approving a list of tickets.
 - [Spec dialogue](spec-dialogue.md): what approval files, and the conversation's rules.
 - [Stacked start](stacked-start.md): how a dependent builds on a branch that isn't merged yet.
-- [Dashboard](../reference/operations/dashboard.md#the-graph-view): the graph view and marking a ticket done by hand.
+- [Dashboard](../reference/operations/dashboard.md#marking-a-ticket-done-by-hand): marking a ticket done by hand.

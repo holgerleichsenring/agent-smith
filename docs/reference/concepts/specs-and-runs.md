@@ -11,10 +11,9 @@ Every project that codeably works on gets an `.agentsmith/` directory:
 ├── context.yaml          # Project description + state tracking
 │                         #   (or contexts/<name>/context.yaml per context)
 ├── principles.md         # The rules the repository states
-├── decisions/            # One decision YAML per spec or run
-├── memory/               # Experiential memory: MEMORY.md index + one fact per file
+├── decisions/            # One decision YAML per spec (older runs may have left run-named files)
+├── memory/               # Experiential memory: MEMORY.md index + one fact per file, written with remember
 ├── specs/
-│   ├── github-54/        # One ticket's specs, written by a code run
 │   ├── done/             # Completed spec documents
 │   ├── active/           # Currently executing (max 1)
 │   └── planned/          # Upcoming specs
@@ -25,7 +24,8 @@ Every project that codeably works on gets an `.agentsmith/` directory:
 │   ├── patterns.md       # Conventions the runs established
 │   └── ...               # Further topic pages where the content warrants them
 ├── security/             # SARIF snapshots for trend analysis
-└── runs/                 # Only in repositories older runs committed to; new runs add none
+├── reference/            # Uploaded sets, images and ticket documents for a run; excluded from commits
+└── runs/                 # Run records older runs committed; new runs add only visual comparison images
 ```
 
 The `wiki/` directory is maintained by the [Project Knowledge Base](knowledge-base.md) -- an LLM-compiled wiki. The `compile-wiki` command reads each run's `plan.md` and `result.md` under `runs/` (committed by older runs), plus the wiki as it stands, and asks the model to update the pages. It does not read `decisions/` or `security/`.
@@ -122,7 +122,7 @@ The key is the spec id; the text after it is a one-line summary, and planned spe
 
 ### Specs in a code run
 
-A [`code` run](../pipelines/fix-and-feature.md) works the same way on your repository. Its specs are a series under `.agentsmith/specs/planned/` — written in a design conversation, or by the coding master itself from a stand-in when the ticket came without one —, one YAML spec and one Markdown companion each, plus a manifest at `.agentsmith/series/{base}.yaml` that records the ticket, the order and where every part of the ticket went. The series id is minted the same way this project mints its own, today's date plus four random hex digits (`2026-10-15-3f2a`), and its specs are that id plus a letter: `2026-10-15-3f2aa`, `2026-10-15-3f2ab`, and so on. When a spec has run, the run moves it to `.agentsmith/specs/done/` with an outcome block and adds the matching line to the context's `done.md`, so the repository carries the same planned → done history this project keeps for itself.
+A [`code` run](../pipelines/fix-and-feature.md) works the same way on your repository. Its specs are a series under `.agentsmith/specs/planned/` — written in a design conversation, or by the coding master itself from a stand-in when the ticket came without one —, one YAML spec and one Markdown companion each. The set itself — the ticket, the order and where every part of the ticket went — is stored with the ticket in the database, and the files are its written record; no series manifest is written. The series id is minted the same way this project mints its own, today's date plus four random hex digits (`2026-10-15-3f2a`), and its specs are that id plus a letter: `2026-10-15-3f2aa`, `2026-10-15-3f2ab`, and so on. When a spec has run, the run moves it to `.agentsmith/specs/done/` with an outcome block and adds the matching line to the context's `done.md`, so the repository carries the same planned → done history this project keeps for itself.
 
 ## Runs
 
@@ -185,7 +185,7 @@ A failed run's result says `result: failed` and opens with an `## Outcome` secti
 
 ### Run Numbering
 
-Run identifiers are an **ISO-8601 UTC timestamp** plus a 4-hex collision suffix — `{yyyy-MM-ddTHH-mm-ss}-{4hex}`. Lexicographically sortable, filesystem-safe across every OS, and collision-resistant when a batch of tickets queues in the same second. The `runs/` directories that older runs committed are named after the id alone.
+Run identifiers are an **ISO-8601 UTC timestamp** plus a 4-hex collision suffix — `{yyyy-MM-ddTHH-mm-ss}-{4hex}`. Lexicographically sortable, filesystem-safe across every OS, and collision-resistant when a batch of tickets queues in the same second. The `runs/` directories that older runs committed, and the `runs/<run-id>/compare` images a run with visual comparison writes, are named after the id alone.
 
 What the run was about lives inside its result, not in the id, and the run history itself is in the server's database; `context.yaml` carries no run index.
 

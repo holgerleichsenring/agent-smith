@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-11-30-c834
+goal: "The docs describe what the product does at 0.236.0: every operator-visible capability shipped since 2026-10-01 is covered correctly, stale claims are fixed, and the strict docs build is green."
+
+applies_to: "default (docs/, docs/mkdocs.yml)"
+
+requires: ["2026-11-18-5fd3b"]
+
+facts:
+  - claim: "The last docs pass restructured the docs on 2026-11-18; features shipped since were documented by their own specs, unevenly."
+    evidence: ".agentsmith/contexts/default/done.md (2026-11-18-5fd3a..c); git log --since=2026-11-15 -- docs"
+  - claim: "Several pages still describe a series manifest and committed run records, which 2026-11-28-db88a..d removed."
+    evidence: "docs/how-it-works/multi-repo.md:33,47; docs/reference/pipelines/fix-and-feature.md:73,83,97; docs/trigger-it/cli.md:96"
+  - claim: "A run's repositories share one workspace (one pod, or one Docker volume set) with a toolchain container per image over one /work; 2026-11-23-0b0d is planned and superseded by it."
+    evidence: ".agentsmith/specs/done/2026-11-25-9992b-workspace-shared-pod.yaml; .agentsmith/specs/planned/2026-11-23-0b0d-sandbox-sibling-repos.yaml"
+  - claim: "The strict build passes on main with one INFO about a missing anchor."
+    evidence: "mkdocs build --strict -f docs/mkdocs.yml: ticket-dependencies.md links dashboard.md#the-graph-view"
+
+scope:
+  in: "An inventory of operator-visible capabilities from done.md (2026-10-01 onward) and CHANGELOG 0.200.0..0.236.0; updates to existing pages for stale or missing claims (spec set in the database, shared run workspace, machine identity, private feeds, series page and chat, question routing and defaults, review modes, settings groups, MCP and personal access tokens, admin repairs, PoCs, models and quotas); nav links; every claim checked against code."
+  out: "Code changes; new reference keys beyond what the code already reads; screenshots; the website."
+
+steps:
+  - id: inventory
+    action: "List each capability since 2026-10-01 with the page that covers it and its state (covered, added, fixed)."
+  - id: pages
+    action: "Fix stale claims and add missing sections in the existing pages, a new page only where no page fits; verify keys, defaults and UI labels in code."
+  - id: nav
+    action: "Nav entries and cross-links for new or moved content; MCP linked from the overview."
+  - id: review
+    action: "A fresh sub-agent checks a sample of claims against code and the nav for broken links; findings fixed."
+  - id: build
+    action: "mkdocs build --strict -f docs/mkdocs.yml green with no warnings."
+
+tests:
+  - "mkdocs build --strict -f docs/mkdocs.yml green"
+
+done:
+  - "Every inventory row names its page; no page claims a series manifest or a committed run record for current runs."
+  - "The shared run workspace has a section saying how it works and what configures it."
+  - "The strict docs build is green and the reviewer's findings are fixed."

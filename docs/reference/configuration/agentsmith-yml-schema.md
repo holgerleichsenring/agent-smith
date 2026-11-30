@@ -22,11 +22,13 @@ key is listed in the [agentsmith.yml reference](agentsmith-yml.md).
 | `repos` | map<name, repo> | if any project references one | individual repository catalog |
 | `trackers` | map<name, tracker> | if any project references one | issue/work-item tracker catalog |
 | `mcp_servers` | map<name, server> | no | external MCP tool servers |
+| `design_sources` | map<name, source> | no | design tools projects read designs from |
 | `pipeline_triggers` | map<label, pipeline-name> | no | global label→pipeline fallback |
 | `projects` | map<name, project> | yes | project entries |
 | `secrets` | map<name, `${ENV}`> | no | env-var-resolved secret references |
 | `persistence`, `auth`, `trace`, `tool_runner` | object | no | bootstrap and file-only blocks |
-| `deployment`, `sandbox`, `orchestrator`, `primary_provider`, `limits`, `pipeline_cost_cap`, `queue`, `dialogue`, `skills`, `pipeline_data_flow` | object | no | global settings |
+| `deployment`, `sandbox`, `orchestrator`, `primary_provider`, `limits`, `pipeline_cost_cap`, `queue`, `dialogue`, `skills`, `pipeline_data_flow`, `spec_review`, `series`, `pocs`, `role_mapping` | object | no | global settings |
+| `registries` | list | no | retired 2026-11-25 and ignored: private package feeds are `projects.<name>.registries`; still declared so an older file validates |
 
 Operator mistakes (unknown agent/tracker/repo references, trigger blocks
 that don't match their tracker's type, template rules) are reported as
@@ -54,7 +56,8 @@ Required fields:
 - `repos` (always a list, even with one entry)
 
 Everything else (`resolution`, `templates`, `default_pipeline`,
-`pipelines`, `sandbox`, `merge`) is listed in the [reference](agentsmith-yml.md#projects).
+`pipelines`, `sandbox`, `registries`, `review`, `merge`, `machine`,
+`design_sources`) is listed in the [reference](agentsmith-yml.md#projects).
 The per-platform trigger blocks are retired; an old one is folded into the
 project and its tracker at load, and one that does not match the tracker's
 `type` is dropped with an advisory finding.

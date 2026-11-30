@@ -33,7 +33,7 @@ The whole flow, stage by stage with pictures: [How it works](how-it-works/end-to
 
 ## Watch it work
 
-A ticket has one page. The section bar on the left splits it into what happened, the specs as they stand on the branch, the acceptance verdicts, every run, the cost and the defaults the agent chose on its own. A run that needs a decision it shouldn't make alone asks there, and no tokens burn while it waits.
+A ticket has one page. The section bar on the left splits it into what happened, the specs as they stand, the acceptance verdicts, every run, the cost and the defaults the agent chose on its own. A run that needs a decision it shouldn't make alone asks there, and no tokens burn while it waits.
 
 <figure class="cb-shot" markdown>
 ![A ticket page on What happened, with tracker comments and two runs](assets/screenshots/ticket-page.png)
@@ -49,11 +49,13 @@ A run reads as one log. Open any step and you see each LLM call in order, what i
 
 On a server the configuration lives in the database and is edited in the dashboard: agents, trackers, repositories and secrets wired into projects, every reference picked from the catalog, every edit attributed and revertible. See [The Config studio](configure-it/config-studio.md).
 
+An agent such as Claude Code can read the same pages over MCP — what waits on you, tickets, runs, series — and press the same buttons, with your permissions. See [Connect an agent over MCP](connect-your-stuff/mcp.md).
+
 ## What lands on disk after a run
 
-A run's own record stays with the run, not in the repository: its plan (the master's working plan, when it recorded one) and its result (what got done, the master's report, cost in tokens and USD) are on the run page in the dashboard.
+A run's own record stays with the run, not in the repository: its plan (the master's working plan, when it recorded one) and its result (what got done, the master's report, cost in tokens and USD) are on the run page in the dashboard. A ticket's spec set is stored with the ticket in the database; every run of the ticket works from it.
 
-In the repository, the spec a run executed sits under `.agentsmith/specs/`, and the choices it made go into `.agentsmith/decisions/`, each naming what it picked and what it beat. That's the why-record. Long after, when you've forgotten why the agent picked path A over path B, the answer is in there. That was the reason we built it this way: we got tired of code we couldn't reverse-engineer.
+In the repository, the specs are the written record of that set: planned ones under `.agentsmith/specs/planned/`, executed ones under `.agentsmith/specs/done/`. The choices a run made while working a spec go into `.agentsmith/decisions/<spec-id>.yaml`, each naming what it picked and what it beat; every run of that spec appends to the same file. `.agentsmith/memory/` holds only the facts an agent chose to keep with `remember`. That's the why-record. Long after, when you've forgotten why the agent picked path A over path B, the answer is in there. That was the reason we built it this way: we got tired of code we couldn't reverse-engineer.
 
 ## What's supported
 

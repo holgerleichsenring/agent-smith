@@ -93,7 +93,7 @@ The agent does its work in the local checkout. Useful for offline iteration and 
 
 ## What lands on disk
 
-The specs under `.agentsmith/specs/planned/` with their manifest under `.agentsmith/series/`, and the executed specs under `.agentsmith/specs/done/`. Same shape as a webhook-triggered run. The run's plan and result are not written to disk; the CLI keeps them in memory for that process only. See [First run](../get-it-running/first-run.md) for the walk-through.
+The specs under `.agentsmith/specs/planned/`, the executed specs under `.agentsmith/specs/done/`, and the decisions the run logged under `.agentsmith/decisions/<spec-id>.yaml`. Same shape as a webhook-triggered run. The run's plan and result, and the ticket's spec set, are not written to disk as records; the CLI keeps them in memory for that process only, so a second CLI run does not continue the series of the first. See [First run](../get-it-running/first-run.md) for the walk-through.
 
 ## What the CLI doesn't do
 

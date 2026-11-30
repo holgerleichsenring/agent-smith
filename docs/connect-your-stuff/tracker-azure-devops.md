@@ -162,7 +162,11 @@ export AZURE_DEVOPS_TOKEN=...
 
 The tracker, the connections and the repos read it through the secret their `auth` names (`azure_devops_token: ${AZURE_DEVOPS_TOKEN}`), for API calls and for clone and push alike, so a second organization gets a secret and a variable of its own. That pairing is the file's. A secret created in the studio reads the variable of its own name, which is why the studio walkthrough above names it `AZURE_DEVOPS_TOKEN`.
 
-The token rotates whenever you rotate it in Azure DevOps. codeably reads it once at startup, so restart the orchestrator after a rotation. The studio holds the *name* of the secret, so there's nothing to change there.
+After a rotation, a value in the environment takes effect when the server restarts with the new variable; a value stored in the studio takes effect on its next use. The studio holds the *name* of the secret, so there's nothing else to change there.
+
+### Acting under a machine identity
+
+Without more, codeably pushes, opens pull requests and comments with this PAT, so Azure DevOps records every act under the person who owns it. Give the project a machine identity instead: a bot user's PAT, or a Microsoft Entra service principal that needs no person's account (`machine.azure_devops` with `tenant_id` and `client_id`; codeably then sends Entra tokens as Bearer). Repository acts and the tracker's writes (comments, tags, state moves) then go out under the machine, and codeably never approves its own pull request. Polling and the change sweep keep reading with the tracker's own `auth`. Set it on the project drawer's **machine identity** tab. Keys, permissions and the service-principal steps: [projects.machine](../reference/configuration/agentsmith-yml.md#projectsmachine).
 
 ## How tickets reach codeably
 

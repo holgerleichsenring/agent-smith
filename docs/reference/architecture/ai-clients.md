@@ -28,6 +28,7 @@ Which tasks get a tool loop is stated once, in `ChatClientFactory.ToolBearingTas
 | `RateLimitingChatClient` | One budget per model deployment on requests and tokens, shared by every caller. Settles each call to the provider's count and its remaining-quota headers; a 429 pauses the deployment for the server's `Retry-After` (up to 120 s per wait) and the call is resent until it passes. |
 | `TransientRetryChatClient` | Retries dropped connections, 408 and 5xx within `retry.max_retries`. Every wait is logged with its reason. |
 | `EventPublishingChatClient` | One `LlmCall` started/finished pair per provider call, priced from the agent's pricing table. |
+| `ModelRunGateChatClient` | Only when the agent sets `max_concurrent_runs`: a call waits until its run holds one of the deployment's places, before anything says a model call started. Every later call of the run passes on the same place. |
 | `RecordingChatClient` | Only when tracing is on: writes each prompt and answer to the run's trace. |
 | `SensitiveToolHistoryScrubChatClient` | Replaces earlier results of credential tools, so the provider sees a secret once. |
 | `ContextLengthRefusalChatClient` | Turns a provider's context-length refusal into a message naming the role, the window and the setting. |
@@ -37,6 +38,8 @@ Which tasks get a tool loop is stated once, in `ChatClientFactory.ToolBearingTas
 | `FunctionInvokingChatClient` | The tool loop. |
 
 The last four apply to tool-bearing tasks only.
+
+A catalog model with `api: responses` (OpenAI and Azure OpenAI) is called on the Responses API instead of Chat Completions (`ResponsesReasoningCall`). The call is stateless (`store: false`), so any replica can make the next one; the reasoning items come back encrypted and the tool loop sends them back before the tool output. `reasoning_effort` is sent as written. On Azure the API is served at `{resource}/openai/v1/` with the deployment as the model and no `api-version`.
 
 On Claude the builder also puts a cache breakpoint on the latest message (`ClaudeHistoryCacheHandler`), so the conversation history is cached along with the system prompt and tools. Setting `cache.is_enabled: false` sends no cache directive.
 

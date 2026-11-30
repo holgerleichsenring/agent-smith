@@ -30,7 +30,7 @@ Every capability in codeably originated in a spec. Specs are YAML files in `.age
 
 The older specs carry counter ids like `p0064`; newer ones carry an id minted from the date, like `2026-09-27-481bf`. See [Spec workflow](../architecture/spec-workflow.md) for how ids are minted and how a spec moves through the directories.
 
-The `code` pipeline keeps the same record in the repositories it works on: every spec a run executes is written to that repository's `.agentsmith/specs/done/` and indexed in its `context.yaml`, and ships with the pull request.
+The `code` pipeline keeps the same record in the repositories it works on: every spec a run executes is written to that repository's `.agentsmith/specs/done/` and indexed in its context's `done.md`, and ships with the pull request.
 
 ### Layer 2: Runs (the "how much" and "what happened")
 
@@ -82,7 +82,7 @@ codeably is an audit trail. Long after a pipeline ran, you can answer:
 - **What did it change?** The run's result lists the changed files
 - **What did it cost?** Token usage and USD in the frontmatter
 - **Why was it built that way?** The spec with its goal and scope
-- **What alternatives were considered?** The decision file for that spec or run
+- **What alternatives were considered?** The decision file for that spec
 
 ## Exploring your project's history
 

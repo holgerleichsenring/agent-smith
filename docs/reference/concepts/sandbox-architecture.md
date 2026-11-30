@@ -9,6 +9,10 @@ upstream toolchain image (e.g. `mcr.microsoft.com/dotnet/sdk:10.0`) with
 has its own agent, job id and bus credential. Server and agent communicate via Redis — no
 `kubectl exec`, no SSH.
 
+This is the only layout; nothing switches it off. What it means for a project, and how to
+configure images, resources, secrets and private feeds for it, is on
+[The run's workspace](../../connect-your-stuff/repos-multi.md#the-runs-workspace).
+
 ## Pieces
 
 - **Server-Pod** — `AgentSmith.Server` orchestrates the pipeline. Creates the run's
@@ -98,7 +102,9 @@ unusual UIDs override via `SandboxSpec.SecurityContext`.
    (and `KubernetesSandboxFactory` for single-repo sandboxes)
 2. `SANDBOX_TYPE=docker` or `/var/run/docker.sock` exists → `DockerWorkspaceFactory`
    (mirrors the K8s shape: the `agent-loader` container exits, then one toolchain
-   container per image starts over one volume set — shared agent binary RO, work tree RW)
+   container per image, `agentsmith-sandbox-<slug>-<n>`, starts over one volume set —
+   shared agent binary RO, work tree RW, a home volume per container; the volumes are
+   removed with the workspace)
 3. Otherwise → `InProcessWorkspaceFactory` (no container isolation — single-tenant
    developer machine; every toolchain runs on the host). The CLI always uses this backend.
 
@@ -118,10 +124,15 @@ unusual UIDs override via `SandboxSpec.SecurityContext`.
    image with git and no toolchain. One log line names the link that decided.
 3. Contexts that resolve to the same image share one container of the workspace, across
    repositories, sized to the largest resource envelope among them. The capacity footprint
-   is the workspace pod: the sum of its containers.
+   is the workspace pod: the sum of its containers' limits. The Kubernetes capacity probe
+   counts each container at its limit for the request keys too, and as one unit of `pods`;
+   the Docker probe counts each container against `max_concurrent_sandboxes`.
 4. `IWorkspaceFactory.CreateAsync` creates the workspace and waits until every container is ready.
 5. `CheckoutSource` clones each repository once into `/work/<repo>`. An image without git
-   fails here with an error saying so.
+   fails here with an error saying so. A local repository (`type: local`) whose sandbox holds
+   no checkout is cloned the same way, from its `url`, else its `path`; a bind-mounted one is
+   used as it is. `SetupRegistryAuth` then stages the project's private-feed credentials in
+   every container (see [private package feeds](../../connect-your-stuff/repos-multi.md#private-package-feeds)).
 6. Before a declared `verify` stage runs, its binary is looked up on the image's
    `PATH`; a missing one is a warning naming image, binary, stage and context.
 7. Handlers push their Steps through the sandbox. A `run_command` without its own
