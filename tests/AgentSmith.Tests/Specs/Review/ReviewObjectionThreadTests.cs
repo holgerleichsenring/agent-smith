@@ -89,6 +89,22 @@ public sealed class ReviewObjectionThreadTests
         ConversationAssembly.Folded([handback, comment]).Should().ContainSingle().Which.Id.Should().Be("run:handback");
     }
 
+    // 2026-11-30-a950: the missing-specification heading changed; a comment posted under either heading folds.
+    [Theory]
+    [InlineData(null)]
+    [InlineData("## Agent Smith — the approved specification is not on the ticket branch\n\nreason")]
+    public void Conversation_MissingSpecificationHeading_NewAndOld_IsFolded(string? body)
+    {
+        var posted = Ours(new SpecHandback(SpecHandbackCase.SpecificationMissingFromBranch, "reason"));
+        var comment = ConversationAssembly.Thread([body is null ? posted : new TicketComment(posted.Author, posted.CreatedAt, body)]).Single();
+        var handback = comment with
+        {
+            Id = "run:handback", Source = "run", Kind = RunConversationKinds.HandBack, At = comment.At.AddMinutes(-1),
+        };
+
+        ConversationAssembly.Folded([handback, comment]).Should().ContainSingle().Which.Id.Should().Be("run:handback");
+    }
+
     [Fact]
     public void Manifest_QuestionKind_RoundTrips_AndAnOldManifestReadsReading()
     {

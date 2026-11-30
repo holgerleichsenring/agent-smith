@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-30-c834
+
+decisions:
+  - category: Scope
+    chose: "Document the shared run workspace as the only layout, with no switch, in a section 'The run's workspace' on connect-your-stuff/repos-multi.md that links the deeper sandbox pages"
+    over: "Documenting 2026-11-23-0b0d's opt-in sibling-repo designs, or a new page of its own"
+    reason: "0b0d is planned and unbuilt; 2026-11-25-9992b made one workspace per run the layout and no setting selects another. The repos page is where an operator with several repos looks; the architecture pages keep the internals."
+  - category: Architecture
+    chose: "One new page, how-it-works/pocs.md, for PoCs; every other change goes into an existing page"
+    over: "Adding the PoC flow to the Settings page beside its keys"
+    reason: "The settings page holds what an admin configures; uploading, scanning, rolling out and the PoC's lifetime are what its owner does and sees, which no existing page covers."
+  - category: Implementation
+    chose: "The Deployments page is described once, on the CI loop page; deployment-templates.md links to it"
+    over: "A full second description on deployment-templates.md"
+    reason: "Two copies of one list's contents would drift apart."
+  - category: Implementation
+    chose: "Where a spec and the code disagree, the docs state what the code does (the Kubernetes probe counts one pods unit per toolchain container; an unschedulable workspace pod waits until the readiness timeout)"
+    over: "Documenting the spec's intent"
+    reason: "The docs describe the product as it runs; the mismatches are reported to the operator to decide."
+  - category: Scope
+    chose: "Screenshots that show retired UI (work-it-out.png with File/Discard, series-status.png with the status table) keep their images with captions saying they are older"
+    over: "Recapturing them in this pass"
+    reason: "Captures come from the demo seeder and screenshot tooling (2026-10-15-5e9dc), which is a run of its own outside a text pass."

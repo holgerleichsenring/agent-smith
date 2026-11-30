@@ -94,6 +94,10 @@ The token reaches the tracker and the repos through the secret their `auth` name
 
 For org-scoped automation, prefer a Group Access Token instead of a personal one — it doesn't disappear when the user leaves.
 
+### Acting under a machine identity
+
+A project or group access token comes with its own bot user. Name it as the project's machine identity (`machine.gitlab`, scopes `api` and `write_repository`) and every push, merge request, comment and label move goes out under that bot, for the repositories and the tracker alike. Polling and the change sweep keep reading with the tracker's own `auth`, and codeably never approves its own merge request. Set it on the project drawer's **machine identity** tab; see [projects.machine](../reference/configuration/agentsmith-yml.md#projectsmachine).
+
 ## How tickets reach codeably
 
 - **Webhook** (preferred). GitLab posts on issue events. The server listens on port 8081; point the webhook at `POST /webhook/gitlab` (or the generic `POST /webhook` — the platform is auto-detected from the headers). Verification compares the `X-Gitlab-Token` header against the `GITLAB_WEBHOOK_TOKEN` environment variable on the server process — there is no secret key in the config. Set up in [Webhooks: GitLab](../trigger-it/webhooks.md#gitlab).

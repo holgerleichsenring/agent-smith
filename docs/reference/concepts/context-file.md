@@ -187,8 +187,8 @@ Reference an injected credential by NAME — `$SF_USERNAME` — never by value; 
 expands it inside the sandbox.
 
 A refusal fails the run naming the target, the command and the exit code, and carries
-**no captured output**. Output travels into the failure reason, the per-repository
-result document and a comment on the ticket, and the masker only knows values the
+**no captured output**. Output travels into the failure reason, the run's
+result on the run page and a comment on the ticket, and the masker only knows values the
 framework holds — it never holds an injected credential, so a value it does not know
 is one it cannot replace. The output tail goes to the run log alone.
 

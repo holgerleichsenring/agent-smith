@@ -25,7 +25,9 @@ public static class ConversationAssembly
     [
         SpecHandbackComment.QuestionMarker, SpecHandbackComment.ContradictionMarker, SpecHandbackComment.ScopeUnassignedMarker,
         SeriesOutOfStepComment.Marker, "not implementable as specified", "refused: the ticket asks for something that must not be done",
-        "the approved specification is not on the ticket branch", Application.Services.Specs.Review.ReviewObjectionComment.Marker,
+        // 2026-11-30-a950: the missing-specification heading as posted now, and as posted before the set was stored.
+        SpecHandbackComment.MissingMarker, "the approved specification is not on the ticket branch",
+        Application.Services.Specs.Review.ReviewObjectionComment.Marker,
     ];
 
     public static IEnumerable<TicketConversationEntryView> Thread(IReadOnlyList<TicketComment> comments) =>

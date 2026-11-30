@@ -324,6 +324,37 @@ describe("ProjectForm", () => {
     expect(screen.getByTestId("form-tab-routing")).toHaveAttribute("data-marked", "false");
   });
 
+  // 2026-11-30-a950: a missing machine identity is information: one quiet line, not the findings box, whose link opens
+  // the machine tab, where the server's reasons are listed. A real finding beside it stays in the box.
+  it("ProjectForm_MachineInfoFinding_IsOneQuietLine_LinkingToTheMachineTab", () => {
+    const info = (reason: string): ConfigFinding => ({ ...finding("machine"), severity: "info", reason });
+    render(<Harness findings={[info("no identity for GitHub: repo-a"), info("no identity for GitHub: tracker"), finding("templates")]} />);
+
+    expect(screen.getByTestId("form-machine-info")).toHaveTextContent("No machine identity: acts run with each connection's own token.");
+    expect(screen.getAllByTestId("form-machine-info")).toHaveLength(1);
+    const box = screen.getByTestId("form-draft-findings");
+    expect(box).not.toHaveTextContent("no identity for GitHub");
+    expect(box).toHaveTextContent("something is wrong with templates");
+
+    fireEvent.click(screen.getByTestId("form-machine-info-setup"));
+    expect(screen.getByTestId("form-section-machine")).toBeInTheDocument();
+    expect(screen.queryByTestId("form-machine-info")).toBeNull();
+    expect(screen.getAllByTestId("form-machine-affected").map((li) => li.textContent))
+      .toEqual(["no identity for GitHub: repo-a", "no identity for GitHub: tracker"]);
+  });
+
+  it("ProjectForm_MachineInfo_WithOneHosterSet_SaysSomeHosts", () => {
+    render(<Harness initial={{ machine: { name: "bot", email: "bot@example.com", github: { auth: "K" } } }}
+      findings={[{ ...finding("machine"), severity: "info" }]} />);
+    expect(screen.getByTestId("form-machine-info")).toHaveTextContent("No machine identity for some hosts");
+  });
+
+  it("ProjectForm_OnlyMachineInfo_DrawsNoFindingsBox", () => {
+    render(<Harness findings={[{ ...finding("machine"), severity: "info" }]} />);
+    expect(screen.queryByTestId("form-draft-findings")).toBeNull();
+    expect(screen.getByTestId("form-machine-info")).toBeInTheDocument();
+  });
+
   it("ProjectForm_TrackerStatusFinding_MarksNoTab", () => {
     // The six status fields are TRACKER-owned and the project form renders no input for
     // them, so marking a tab would point at a section that cannot fix the finding.

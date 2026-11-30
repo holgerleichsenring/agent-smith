@@ -11,6 +11,11 @@
 
 The **Secrets** catalog holds each secret's name, the environment variable it reads, and what references it. Trackers, repositories, connections, agents and design sources pick their secret from this list, so a reference can't point at a secret that doesn't exist. A secret something still references can't be deleted. Values never appear in an export.
 
+Each secret's card in the list says two things:
+
+- **Where its value comes from**: stored (with who set it and when), from the environment (naming the variable), from the environment winning over a stored value, stored but not readable with the current master key, or no value yet.
+- **What uses it**: the agents, trackers, connections, MCP servers and design sources whose secret it is, each project's private package feed whose token names it (`registry <host>`), and each PoC target whose registry pull token it is. A secret nothing in that list names reads "not referenced yet". The card does not look at repositories or a project's machine identity, so a secret used only there also reads "not referenced yet".
+
 ## Where a value comes from
 
 For every credential the server needs, the same order applies:
@@ -30,7 +35,7 @@ An agent's key secret is looked up by name, ignoring case: the agent reads the e
 
 ## Storing a value
 
-Open the secret, type the value into the password field and press **Set value**. Setting a value needs `secrets.write`. The value goes straight to the server and is written by a `secret` run with a run id, so the change is attributed like any other.
+Open the secret, type the value into the password field and press **Set value**. A new secret takes its value right in the create form (**Value (optional)**): it is stored when you create the secret, and the field is cleared once the request is sent. Leave it empty to use only the environment variable. Without a master key the field is disabled and says why. Setting a value needs `secrets.write`. The value goes straight to the server and is written by a `secret` run with a run id, so the change is attributed like any other.
 
 Each value is encrypted with a key of its own (AES-256-GCM with a random nonce, so two equal values never store equal bytes), and that key is wrapped by the **master key**. The master key is never in the database. Without one the field says so and stores nothing.
 

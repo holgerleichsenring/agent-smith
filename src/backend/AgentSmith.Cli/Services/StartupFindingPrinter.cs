@@ -26,7 +26,8 @@ public static class StartupFindingPrinter
             + "The server would start and report these; a run on a blocked unit would not.");
     }
 
-    private static string Severity(StartupFinding finding) => finding.IsBlocking ? "[blocking]" : "[advisory]";
+    // 2026-11-30-a950: the severity's own word — blocking, advisory or info.
+    private static string Severity(StartupFinding finding) => $"[{finding.Severity.ToString().ToLowerInvariant()}]";
 
     private static string Unit(StartupFinding finding) => string.Join(
         " / ",

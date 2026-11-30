@@ -45,6 +45,21 @@ public sealed class SeriesPanelTests
         view.Question.Should().Be("Keep it?");
     }
 
+    // 2026-11-30-eef1: a finished series waits on no question — whatever it asked became moot with it.
+    [Theory]
+    [InlineData(SeriesRunStates.Done)]
+    [InlineData(SeriesRunStates.Stopped)]
+    public void Panel_FinishedSeries_ShowsNoQuestion(string state)
+    {
+        var record = SeriesRecords.Running() with { State = state, Question = SeriesQuestions.Ask("Merge it?", ["Merge it"], null, SeriesRecords.T, null) };
+
+        var view = SeriesPanel.Of(record, Facts(5), SeriesRecords.T.AddHours(1), Project, new DialogueGlobalConfig());
+
+        view.Question.Should().BeNull();
+        SeriesWaitingQuestion.Of(record).Should().BeNull();
+        SeriesWaitingQuestion.Of(record with { State = SeriesRunStates.Delivering })!.Text.Should().Be("Merge it?", "an active series still waits on it");
+    }
+
     // 2026-11-28-d1ffc: a delivering series merges nothing by itself — its final pull request waits for a person's review.
     [Fact]
     public void Panel_DeliveringSeries_ReadsAsTheFinalPullRequestWaitingForReview()

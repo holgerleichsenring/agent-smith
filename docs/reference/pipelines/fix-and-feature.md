@@ -11,25 +11,27 @@ Bugs, features, refactors and migrations all run through it. The ticket's label 
 | 1 | LoadCatalog / PipelineNameInitializer | Loads the pinned skills catalog, names the run |
 | 2 | FetchTicket | Reads the ticket, its comments and attachments from GitHub / Azure DevOps / Jira / GitLab |
 | 3 | ScopeRepos | Estimates the ticket's size and shape and refuses what must not be done; does not narrow the run's repos |
-| 4 | CheckoutSource | Clones each repo, creates the work branch `agent-smith/<ticket-id>` |
-| 5 | RunPreflight | Proves the run's preconditions before anything is spent on them |
-| 6 | SetupRegistryAuth | Pre-stages private-feed credentials in the sandboxes |
-| 7 | BootstrapCheck / BootstrapGate | Refuses a repo with no `.agentsmith/` context |
-| 8 | LoadCodingPrinciples / LoadMemoryIndex / LoadDesignSystem / LoadContext | Loads the repo's principles, memory index, root DESIGN.md and context |
-| 9 | AnalyzeCode | Scout agent maps the relevant code |
-| 10 | DeriveSpec | Reads the series on the ticket branch; a ticket without one gets a stand-in spec per repository (no model) |
-| 11 | SpecHandback | Parks the ticket when the series cannot be worked (out of step, approved set missing) |
-| 12 | SpecGate | Validates the spec before a single master token is spent |
-| 13 | EnsurePrerequisites / ProbeTarget / MaterializeReferenceSets | Installs what the work needs, checks the target answers, and writes the uploaded sets and images the approval cites |
-| 14 | SpecSequence | Splices one block of steps per spec this attempt builds |
-| 15 | WriteRunResult | Writes `result.md` with the account, token usage and cost |
-| 16 | CommitAndPR / PrCrossLink | Commits, pushes, finalizes the PRs and cross-links them |
+| 4 | RunConfigPreflight | Checks what needs no sandbox before the first one starts: the configuration, image trust, the toolchain fallback and each repo's `.agentsmith/` bootstrap |
+| 5 | CheckoutSource | Clones each repo, creates the work branch `agent-smith/<ticket-id>` |
+| 6 | RunPreflight | Proves the run's preconditions before anything is spent on them |
+| 7 | OpenTicketSeries | A ticket no series holds is led by a series of one |
+| 8 | SetupRegistryAuth | Pre-stages private-feed credentials in the workspace |
+| 9 | LoadCodingPrinciples / LoadMemoryIndex / LoadDesignSystem / LoadContext | Loads the repo's principles, memory index, root DESIGN.md and context |
+| 10 | AnalyzeCode | Scout agent maps the relevant code |
+| 11 | DeriveSpec | Reads the ticket's stored spec set; a ticket without one gets a stand-in spec per repository (no model) |
+| 12 | SpecHandback | Parks the ticket when the series cannot be worked (out of step, approved set missing) |
+| 13 | SpecGate | Validates the spec before a single master token is spent |
+| 14 | EnsurePrerequisites / ProbeTarget / MaterializeReferenceSets | Installs what the work needs, checks the target answers, and writes the uploaded sets and images the approval cites |
+| 15 | SpecSequence | Splices one block of steps per spec this attempt builds |
+| 16 | WriteRunResult | Stores the run's plan and result (account, token usage, cost) with the run, for the run page |
+| 17 | CommitAndPR / PrCrossLink | Commits, pushes, finalizes the PRs and cross-links them |
+| 18 | CompletePullRequests | Merges nothing itself; under `review: none` it marks the pull requests that passed the gate as awaiting CI for the series master |
 
 `RunPreflight` fails the run, naming the fix, when the agent configuration is the empty placeholder, when a sandbox home isn't writable, or when a declared credential is malformed or didn't arrive. A branch that already carries earlier work, or a registry whose secret resolved to nothing, is reported without stopping the run.
 
 `ProbeTarget` runs the `probe` command a repository declares, after the prerequisites are installed and before the master starts, so a target that refuses costs no model token. Both come from the [context file](../concepts/context-file.md).
 
-`MaterializeReferenceSets` writes every website set the approval cites into the repository of the series' earliest spec, at `.agentsmith/reference/<setId>/`. The directory is excluded from the commit and from whole-repository searches; the master's prompt names each set. A cited set the run cannot read fails the run, naming it. The images the approval cites travel the same way, to `.agentsmith/reference/images/<setId>.<ext>`, also outside the commit, and are shown to the master's model as images. An image the run can't read leaves a line in the prompt and the run goes on, since the master builds against a set but is only shown an image. A master that carries uploaded sets also gets `view_reference_image` for the images inside them, browser or not. A project whose `sandbox.browser.enabled` is on also gives the coding master `render_reference` and `compare_reference` and reserves one browser pod per run. `compare_reference` lists every computed-style difference between mapped selectors of a reference and a candidate page and a screenshot similarity; the run's comparisons appear in the run's result under *Visual comparison*, with up to four diff images under `.agentsmith/runs/<run-id>/compare` in the repository. They report and never gate.
+`MaterializeReferenceSets` writes every website set the approval cites into the repository of the series' earliest spec, at `.agentsmith/reference/<setId>/`. The directory is excluded from the commit and from whole-repository searches; the master's prompt names each set. A cited set the run cannot read fails the run, naming it. The images the approval cites travel the same way, to `.agentsmith/reference/images/<setId>.<ext>`, also outside the commit, and are shown to the master's model as images. An image the run can't read leaves a line in the prompt and the run goes on, since the master builds against a set but is only shown an image. A master that carries uploaded sets also gets `view_reference_image` for the images inside them, browser or not. A project whose `sandbox.browser.enabled` is on also gives the coding master `render_reference` and `compare_reference` and reserves one browser pod per run. `compare_reference` lists every computed-style difference between mapped selectors of a reference and a candidate page and a screenshot similarity; the run's comparisons appear in the run's result under *Visual comparison*, with up to four diff images under `.agentsmith/runs/<run-id>/compare` in the repository, the one file a run still writes there. They report and never gate.
 
 ### The per-spec block
 
@@ -48,7 +50,7 @@ Bugs, features, refactors and migrations all run through it. The ticket's label 
 graph TD
     Ticket --> Scope["ScopeRepos<br/>size · refuse"]
     Scope --> Analyze["AnalyzeCode<br/>(scout agent)"]
-    Analyze --> Derive["DeriveSpec<br/>series on the branch"]
+    Analyze --> Derive["DeriveSpec<br/>stored spec set"]
     Derive -->|handed back| Park[ticket parked]
     Derive --> Spec["per spec:<br/>master → commit"]
     Spec --> Verify["VerifySpec<br/>build and test stages"]
@@ -65,12 +67,12 @@ Before `VerifySpec` runs a stage, every sandbox of one repository is brought to 
 
 ## The specification
 
-A ticket's specs are a **series**: an ordered set of specs that share one base id. The base is minted in code, once, from the clock: today's UTC date plus four random hex digits, such as `2026-10-15-3f2a`. Each spec is the base plus a letter, `2026-10-15-3f2aa`, `2026-10-15-3f2ab`, and a re-run reads the base back from the branch instead of minting a new one. On the ticket branch the series lies as:
+A ticket's specs are a **series**: an ordered set of specs that share one base id. The base is minted in code, once, from the clock: today's UTC date plus four random hex digits, such as `2026-10-15-3f2a`. Each spec is the base plus a letter, `2026-10-15-3f2aa`, `2026-10-15-3f2ab`, and a re-run reads the base back from the stored set instead of minting a new one.
+
+The set itself is stored in the database, one row per ticket. That row is what every run and the ticket page read: the ticket it belongs to, the goal, the ordered spec ids, the revisions, the accounting (which spec carries each part of the ticket, or why a part was discarded), a hand-back if there was one, the approval when a person approved the series, the stand-ins and the series contract. The spec files on the ticket branch are the written record of that set:
 
 ```
 .agentsmith/
-├── series/
-│   └── 2026-10-15-3f2a.yaml                         # the manifest
 └── specs/
     ├── planned/
     │   ├── 2026-10-15-3f2ab-todo-empty-list.yaml     # spec not built yet
@@ -80,21 +82,21 @@ A ticket's specs are a **series**: an ordered set of specs that share one base i
         └── 2026-10-15-3f2aa-todo-repository-query.md
 ```
 
-Per spec there is a schema-valid YAML file and a Markdown companion with the verbatim parts of the ticket it carries. The manifest at `.agentsmith/series/{base}.yaml` is what the next run reads: the ticket it belongs to, the goal, the ordered spec ids, the revisions, the accounting (which spec carries each part of the ticket, or why a part was discarded), a hand-back if there was one, the approval when a person approved the series, and the series contract. A spec's directory is its state. When a spec has run, `WriteSpecRecord` moves it and its companion from `planned/` to `done/` and appends an `outcome:` block: the run that executed it, what it delivered, the build note under `hand_forward`.
+Per spec there is a schema-valid YAML file and a Markdown companion with the verbatim parts of the ticket it carries. No run writes or reads a series manifest (`.agentsmith/series/{base}.yaml`) any more; manifests that older runs committed stay on their branches. Editing a spec file on the branch changes nothing the next run builds: change it in the ticket's conversation instead (see [Work it out](../../how-it-works/work-it-out.md)). A ticket that was in flight when stored sets were introduced has its set imported once from its branch, after which only the stored set is read. A CLI run keeps the set in memory, so it does not continue a series across processes. When a spec has run, `WriteSpecRecord` moves it and its companion from `planned/` to `done/` and appends an `outcome:` block: the run that executed it, what it delivered, the build note under `hand_forward`.
 
 A series may grow to `series.max_specs` (default 24); one attempt builds at most `series.specs_per_attempt` of them (default 8), fewer when the run's wall clock left does not fit that many, and the rest wait for the next attempt.
 
 ### A ticket without a spec
 
-When the branch carries no series, or every spec of it already ran and new input arrived (a comment, an edit, Request changes), `DeriveSpec` writes a **stand-in** per repository in scope: the whole ticket as one spec naming that repository, its goal the ticket's title, its done lines the ticket's own criteria. No model runs in that step. The manifest lists the stand-ins under `stand_ins`. The coding master on a stand-in writes the real spec first — from the ticket, its conversation and the code it reads — and records it with `revise_spec`, which takes it off the list; a repository with nothing to do gets a spec that says so. Work beyond one spec is a follow-up the master proposes in its report. New input over specs that have not run yet keeps them as they are; the master is told the input and amends the spec itself.
+When the ticket has no stored set, or every spec of it already ran and new input arrived (a comment, an edit, Request changes), `DeriveSpec` writes a **stand-in** per repository in scope: the whole ticket as one spec naming that repository, its goal the ticket's title, its done lines the ticket's own criteria. No model runs in that step. The stored set lists the stand-ins. The coding master on a stand-in writes the real spec first — from the ticket, its conversation and the code it reads — and records it with `revise_spec`, which takes it off the list; a repository with nothing to do gets a spec that says so. Work beyond one spec is a follow-up the master proposes in its report. New input over specs that have not run yet keeps them as they are; the master is told the input and amends the spec itself.
 
 In a multi-repository scope every spec names exactly one repository. How the series is then split across the repositories is on [Multi-repo](../../how-it-works/multi-repo.md#one-series-across-repositories).
 
-The series is committed and a draft spec PR opens in every repository the series touches; a stand-in is not posted to the ticket, since it is the ticket. The run doesn't wait on it. How you correct a cut, and how an approved specification from a design conversation is handled, is on [Expectations](../../how-it-works/expectations.md#the-done-list-is-the-expectation).
+The spec files are committed and a draft spec PR opens in every repository the series touches; a stand-in is not posted to the ticket, since it is the ticket. The run doesn't wait on it. How you correct a cut, and how an approved specification from a design conversation is handled, is on [Expectations](../../how-it-works/expectations.md#the-done-list-is-the-expectation).
 
 ### The series contract
 
-A series with several specs may carry a contract in its manifest: the names its members declare and the numbers those take (an event, a table, an endpoint, a config key, a tool and so on, from a fixed list of kinds), the data each member owns, the files each member touches, and a per-member line budget for a file several of them share. Every entry names its owner by spec id. Each thing has one owner, a number is taken once per kind, and a file several members touch needs a budget from each of them. A design conversation writes it; a stand-in carries none.
+A series with several specs may carry a contract in its stored set: the names its members declare and the numbers those take (an event, a table, an endpoint, a config key, a tool and so on, from a fixed list of kinds), the data each member owns, the files each member touches, and a per-member line budget for a file several of them share. Every entry names its owner by spec id. Each thing has one owner, a number is taken once per kind, and a file several members touch needs a budget from each of them. A design conversation writes it; a stand-in carries none.
 
 ### Build notes
 
@@ -108,8 +110,8 @@ These cases comment on the ticket and park it. The first four come from series w
 - **Contradicts the repository.** A contradiction that cites nothing is asked again, and on the last attempt it parks; one that cites evidence parks in `needs_clarification_status`. No second model refutes it. A second contradiction with no reply on the ticket in between ends the run as a failed step: "the loop ends here".
 - **Not implementable as specified.** Parks in `not_implementable_status` when you configured one, otherwise in `needs_clarification_status`. It doesn't restart on a comment; answer it in the ticket's conversation, where approving a change starts the next attempt. Retry repeats an attempt unchanged and only after an infrastructure end, so it refuses a hand-back.
 - **The work could not be divided between the repositories.** In a multi-repository scope, no cut named exactly one repository per spec. Nothing was derived. Reply with the repository each part belongs to, or split the ticket per repository, and move it back to a trigger status; the next run cuts again.
-- **The series is out of step between its repositories.** The repositories carry different revisions of the series, and the comment names the ones that lag. Nothing runs on a mix. Either write a comment whose first line is `cut this specification again` and move the ticket back to a trigger status, which cuts the series again over every repository and keeps the specs that already ran, or approve the specification again in the design conversation and file the ticket again.
-- **The approved specification is not on the branch.** A ticket filed from an approval whose series can't be read on its branch. Put the specification on the ticket branch and move the ticket back to a trigger status.
+- **The series is out of step between its repositories.** Only a ticket in flight from before stored sets can hit this, when its one-time import finds the repositories carrying different revisions of the series; the comment names the ones that lag. Nothing runs on a mix. Either write a comment whose first line is `cut this specification again` and move the ticket back to a trigger status, which cuts the series again over every repository and keeps the specs that already ran, or approve the specification again in the design conversation and file the ticket again.
+- **The approved specification is missing.** A ticket filed from an approval, with no spec set stored for it. The comment says whether an approval for the ticket exists, so you can tell whether nobody approved it or its specs were never stored.
 - **Refused.** Raised by `ScopeRepos` before checkout, with the offending sentence quoted. If the request is legitimate, reply with why and move the ticket back; the next run reads your reply beside the ticket.
 
 When no park status can be resolved, the run fails rather than leave the ticket claimable.

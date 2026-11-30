@@ -651,16 +651,16 @@ export const coreMessages = {
   "dialog.approved.at": { en: "Approved {when}", de: "Freigegeben am {when}" },
   "dialog.approved.by": { en: " by {who}", de: " von {who}" },
   "dialog.approved.tail": {
-    en: ". The specs below are on the ticket branch, where a run reads them.",
-    de: ". Die Specs unten liegen auf dem Ticket-Branch, wo ein Run sie liest.",
+    en: ". The specs below are stored for the ticket, and a run reads them from there.",
+    de: ". Die Specs unten sind für das Ticket gespeichert, und ein Run liest sie von dort.",
   },
   "dialog.approved.noDate": {
-    en: "Approved for this ticket. The specs below are on the ticket branch, where a run reads them.",
-    de: "Für dieses Ticket freigegeben. Die Specs unten liegen auf dem Ticket-Branch, wo ein Run sie liest.",
+    en: "Approved for this ticket. The specs below are stored for the ticket, and a run reads them from there.",
+    de: "Für dieses Ticket freigegeben. Die Specs unten sind für das Ticket gespeichert, und ein Run liest sie von dort.",
   },
   "dialog.approved.branchUnread": {
-    en: "The ticket branch could not be read, so no specs are shown: {reason}",
-    de: "Der Ticket-Branch konnte nicht gelesen werden, deshalb werden keine Specs gezeigt: {reason}",
+    en: "The ticket's specs could not be read, so none are shown: {reason}",
+    de: "Die Specs des Tickets konnten nicht gelesen werden, deshalb werden keine gezeigt: {reason}",
   },
 
   // --- dialog: filed work ---
@@ -1380,13 +1380,14 @@ export const coreMessages = {
   "pocs.import.mismatch.confirmed": { en: "You chose to replace {name}.", de: "Du hast entschieden, {name} zu ersetzen." },
   "pocs.import.next.title": { en: "What happens next", de: "Wie es weitergeht" },
   "pocs.import.next.run": { en: "A run checks the archive again. You can follow it.", de: "Ein Run prüft das Archiv noch einmal. Du kannst ihn verfolgen." },
-  "pocs.import.next.nothing": {
-    en: "In this release nothing is committed or deployed yet.",
-    de: "In dieser Version wird noch nichts committet oder deployt.",
+  // 2026-11-30-a950: what the poc-deploy run does today (PipelinePresets.PocDeploy).
+  "pocs.import.next.scan": {
+    en: "It scans the code for secrets and vulnerable dependencies, then commits it to the source repository.",
+    de: "Er prüft den Code auf Secrets und verwundbare Abhängigkeiten und committet ihn dann ins Quell-Repository.",
   },
-  "pocs.import.next.later": {
-    en: "Scanning, building and deploying come in later releases.",
-    de: "Scannen, Bauen und Deployen kommen mit späteren Versionen.",
+  "pocs.import.next.deploy": {
+    en: "The host's pipeline builds the image, and Argo CD rolls it out to the target.",
+    de: "Die Pipeline des Hosts baut das Image, und Argo CD rollt es auf das Ziel aus.",
   },
   "pocs.import.start": { en: "Start import", de: "Import starten" },
   "pocs.import.starting": { en: "Starting…", de: "Wird gestartet…" },

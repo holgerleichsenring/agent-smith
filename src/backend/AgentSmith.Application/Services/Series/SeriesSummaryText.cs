@@ -62,7 +62,9 @@ public static class SeriesSummaryText
     // 2026-11-28-d1ffc: a series with a branch that files nothing new delivers next, and its final pull request waits for review.
     private static string? WaitsOnOperator(SeriesBeat beat, SeriesVerdict verdict, string? followUpKey)
     {
-        if (beat.Record.Question is { Answer: null } question) return $"\"{question.Text}\"";
+        // 2026-11-30-eef1: a series without a branch that files nothing new is done with this check — its question became moot
+        if (beat.Record.Question is { Answer: null } question && !(followUpKey is null && beat.Record.IntegrationBranch is null))
+            return $"\"{question.Text}\"";
         if (verdict.Failed.Count > 0 && followUpKey is null)
             return beat.Record.IntegrationBranch is null ? "the failures were followed up before and still fail"
                 : "the failures were followed up before and still fail; the final pull request waits for your review";

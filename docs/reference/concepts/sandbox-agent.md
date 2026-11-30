@@ -94,7 +94,7 @@ spec:
       emptyDir: {}
   initContainers:
     - name: inject-agent
-      image: holgerleichsenring/agent-smith-sandbox-agent:0.236.0   # derived from the server's release
+      image: holgerleichsenring/agent-smith-sandbox-agent:0.237.0   # derived from the server's release
       volumeMounts:
         - name: shared
           mountPath: /shared
@@ -155,24 +155,33 @@ Three keys per job, all under the `sandbox:{jobId}:` namespace:
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 3,
   "stepId": "11111111-1111-1111-1111-111111111111",
   "kind": "run",
   "command": "git",
-  "args": ["clone", "https://github.com/foo/bar.git", "/work/bar"],
-  "workingDirectory": "/work",
-  "env": null,
-  "timeoutSeconds": 600
+  "args": ["-c", "credential.helper=…", "clone", "https://github.com/foo/bar.git", "."],
+  "workingDirectory": "/work/bar",
+  "env": { "GIT_TOKEN": "…" },
+  "timeoutSeconds": 600,
+  "secretScope": "bar"
 }
 ```
 
 `kind` is one of `run` (default), `shutdown`, `readFile`, `writeFile`, `listFiles`,
 `grep` or `directoryTree`; see [Step kinds](sandbox-architecture.md#step-kinds). Run
 steps require `command`. A kind the agent doesn't know is answered with a result that
-names the protocol mismatch rather than a crash. The
-agent inherits its pod's environment, so secrets like `GIT_TOKEN` are
-available without putting them in `step.env` (which would land in Redis
-and be readable via `redis-cli`).
+names the protocol mismatch rather than a crash. A repository is cloned into
+its own directory, `/work/<repo>`, so the run's repositories sit side by side.
+
+A command inherits its container's environment, without the agent's own `REDIS_URL`
+and `JOB_ID`, so `sandbox.secrets.env` variables reach it without passing through
+Redis. `secretScope` (wire protocol 3) names the repository the step runs for: the
+agent drops every repository-scoped variable (`sandbox.secrets.repo_env`) from the
+command's environment and adds back that repository's under their plain names. A git
+step that talks to a remote carries its token in its own `env` (`GIT_TOKEN`, and for an
+Entra token the bearer header variable), for that one step only; it passes through
+Redis, which each sandbox reaches as its own ACL user limited to its job's keys once
+Redis has a password.
 
 ### StepEvent (output)
 

@@ -150,3 +150,7 @@ Once a deploy settles green (its pull request merged with CI green or none repor
 An environment with approval on, the default, is never deployed without a person. If its approval was turned on after the source deploy started, it is left for a person too. A template whose environments promote in a cycle is refused when it is read.
 
 A series run's master can deploy as well, through the same entry the ticket page uses, but only to environments the binding delivers without approval and only when the series' approver holds `runs.control`. It names the context, the environment and, for an entry environment, the version.
+
+## The Deployments page
+
+**Deployments** in the sidebar lists, over the last 7, 30 or 90 days, the merged pull requests of tickets and every deploy run agent smith made, for the projects you read runs in. What each list shows is on [CI loop: After the merge](../how-it-works/ci-loop.md#after-the-merge-deployments). The same read is `GET /api/deployments?days=<n>` (7 when absent), and `find` with `kind: deployment` on the [MCP server](../connect-your-stuff/mcp.md).

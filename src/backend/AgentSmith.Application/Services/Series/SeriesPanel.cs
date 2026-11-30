@@ -14,7 +14,7 @@ public static class SeriesPanel
         var rows = SeriesTable.Rows(facts, now);
         var path = SeriesCriticalPath.Of(facts);
         var left = SeriesCriticalPath.Left(facts, path.Count);
-        var question = record.Question is { Answer: null } waiting ? waiting.Text : null;
+        var question = SeriesWaitingQuestion.Of(record)?.Text; // 2026-11-30-eef1: a finished series waits on none
         return new SeriesRunView(record.Id, record.State, Head(record, question), facts.Count(f => f.Landed), facts.Count,
             SeriesTable.Duration((record.FinishedAt ?? now) - record.StartedAt),
             SeriesTable.Money(facts.Sum(f => f.CostUsd) + record.MasterCostUsd),

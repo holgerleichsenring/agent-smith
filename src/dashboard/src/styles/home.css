@@ -19,7 +19,7 @@
 .mock-home .home-project-pick select.home-project { appearance: none; -webkit-appearance: none; padding-right: 22px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mock-home .home-project-pick::after { content: ""; position: absolute; right: 8px; top: 50%; width: 5px; height: 5px; margin-top: -4px; border-right: 1.4px solid var(--ink-3); border-bottom: 1.4px solid var(--ink-3); transform: rotate(45deg); pointer-events: none; }
 .mock-home .home-project-pick select.home-project:hover { color: var(--ink); background: var(--line-2); }
-.mock-home .home-project-pick select.home-project:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-wash); color: var(--ink); }
+.mock-home .home-project-pick select.home-project:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--brand-wash); color: var(--ink); }
 .mock-home .home-files { color: var(--ink-2); display: inline-flex; gap: 8px; align-items: baseline; }
 .mock-home .home-link { font: inherit; font-size: 13px; color: var(--ink-2); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
 .mock-home .home-dim { color: var(--ink-3); }
@@ -36,6 +36,7 @@
 .mock-home .home-ask { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mock-home .home-state { color: var(--ink-2); white-space: nowrap; }
 .mock-home .home-age { color: var(--ink-3); font-size: 12px; white-space: nowrap; }
+/* 2026-11-30-a950: one per waiting row, so it stays the neutral bright — the brand marks one primary button per screen. */
 .mock-home .home-act { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 8px; background: var(--accent); color: var(--on-fill); font-weight: 500; text-decoration: none; white-space: nowrap; }
 .mock-home .home-more { margin-top: 10px; font-size: 13px; color: var(--ink-2); }
 

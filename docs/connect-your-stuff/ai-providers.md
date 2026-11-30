@@ -92,9 +92,24 @@ agents:
 
 The framework rate-limits itself per model deployment (provider type, endpoint and the deployment on Azure, the model elsewhere), with one budget for requests and one for tokens per minute that every caller of the deployment shares: the master, its sub-agents, compaction and any other task. When `rate_limit` is unset, a default is picked from the agent type: 50 requests / 40k input tokens per minute for a Claude API key, 5 / 20k for a Claude subscription OAuth token, 60 / 60k for OpenAI, Azure OpenAI and Copilot. Set `rate_limit` to the deployment's real quota (on Azure, its TPM and RPM), in the YAML or on the agent's Provider tab in the dashboard. Each number may be left unset for the provider default; when several agents reach one deployment, the lowest number any of them sets applies. A change reaches the deployment when the next client for it is built (the next step or run), no restart. `agent-smith doctor` calls this out.
 
-The budget counts what the provider counts. A call reserves an estimate (scaled by how far earlier estimates missed the provider's count) and is settled to the provider's own count when it answers. On Azure and OpenAI cached prompt tokens count in full and the request's `max_tokens` is kept, as their admission does; on Claude cache reads count a tenth, cache writes in full. Azure and OpenAI also say on every response how much of the minute is left (`x-ratelimit-remaining-tokens`, `x-ratelimit-remaining-requests`), and the budget never believes more is left than that. The budget is per server process; the provider's remaining-quota headers are what a second replica's calls show up in. The dashboard's connection check shows each deployment's free quota in this process under Model quota.
+The budget counts what the provider counts. A call reserves an estimate (scaled by how far earlier estimates missed the provider's count) and is settled to the provider's own count when it answers. On Azure and OpenAI cached prompt tokens count in full; on Claude cache writes count in full, and cache reads, which Anthropic's limit doesn't count, count a tenth here as headroom. OpenAI counts the request's `max_tokens` at admission and keeps it, so the budget does too. Azure counts the tokens a call actually generated, so the budget settles an Azure call to its input plus its generated output, not to `max_tokens`. Azure and OpenAI also say on every response how much of the minute is left (`x-ratelimit-remaining-tokens`, `x-ratelimit-remaining-requests`), and the budget never believes more is left than that. The budget is per server process; the provider's remaining-quota headers are what a second replica's calls show up in. The dashboard's connection check shows each deployment's free quota in this process under Model quota.
 
-When the provider still answers 429, the whole deployment pauses for the interval the server names: every caller waits, and the refused call is sent again when the interval has passed, for as long as the server keeps refusing. A 429 is not counted against `retry.max_retries`; cancelling the run or the run watchdog ends the wait. A `Retry-After` (or `retry-after-ms`) header is honoured up to 120 seconds per wait; a 429 without the header waits the backoff ladder, never less than 15 seconds. A 429 for a spent credit (`insufficient_quota`) is not waited for. A waiting run shows `Waiting N s for model quota on <deployment>` until its calls go on. A call that cannot fit a minute at all (its input plus `max_tokens` is more than `input_tokens_per_minute`, or the provider asks for more than 120 seconds) is named once on the run and in the log with the numbers, and keeps waiting. A dropped connection, a 408 or a 5xx is retried within `retry.max_retries` on the plain ladder (`initial_delay_ms` times `backoff_multiplier` per attempt, up to `max_delay_ms`). Other 4xx errors are not retried; they cannot succeed on a second try.
+When the provider still answers 429, the whole deployment pauses for the interval the server names: every caller waits, and the refused call is sent again when the interval has passed, for as long as the server keeps refusing. A 429 is not counted against `retry.max_retries`; cancelling the run or the run watchdog ends the wait. A `Retry-After` (or `retry-after-ms`) header is honoured up to 120 seconds per wait; a 429 without the header waits the backoff ladder, never less than 15 seconds. A 429 for a spent credit (`insufficient_quota`) is not waited for. A waiting run shows `Waiting N s for model quota on <deployment>` until its calls go on. A call that cannot fit a minute at all (what it reserves, its input plus `max_tokens` on OpenAI, is more than `input_tokens_per_minute`, or the provider asks for more than 120 seconds) is named once on the run and in the log with the numbers, and keeps waiting. A dropped connection, a 408 or a 5xx is retried within `retry.max_retries` on the plain ladder (`initial_delay_ms` times `backoff_multiplier` per attempt, up to `max_delay_ms`). Other 4xx errors are not retried; they cannot succeed on a second try.
+
+### Runs at a time on one model
+
+A rate limit shares one minute's quota between callers. It does not stop two runs from filling it together, each slowing the other. `max_concurrent_runs` bounds how many runs may use the agent's primary model deployment at once, across every server replica:
+
+```yaml
+agents:
+  azure:
+    type: azure_openai
+    max_concurrent_runs: 1   # unset (the default): no limit; at least 1
+```
+
+In the studio it is **runs at a time on this model** on the agent's Provider tab; empty means no limit. A run takes its place with its first model call and holds it for the master and every sub-agent it starts, so a run never waits on itself. Another run waits until a place frees, and the longest waiter on that deployment gets it next. The run shows `Waiting for the model: <model> runs <n> at a time (agent.max_concurrent_runs)` while it waits, and the wait does not count against its wall time. When several agents reach one deployment, the lowest limit any of them sets applies. A change in the studio reaches a run that is already waiting.
+
+Three pipelines take no place, so they never wait behind a coding run: a Work it out turn (`spec-dialog`), a series beat (`series-run`) and the series check (`series-verify`). Their calls still pass the rate limit, and a run a turn starts takes its own place. Every other pipeline counts.
 
 ## OpenAI
 
@@ -112,6 +127,25 @@ agents:
       summarization: { model: gpt-4.1-mini, max_tokens: 2048 }
 
 ```
+
+### The Responses API and reasoning effort
+
+An OpenAI or Azure OpenAI model is called on Chat Completions by default. A reasoning model that calls tools on the Responses API takes `api: responses` on its catalog entry, and optionally a `reasoning_effort`, sent to the provider as written (which values a model takes is the provider's word):
+
+```yaml
+agents:
+  azure:
+    type: azure_openai
+    endpoint: https://my-resource.openai.azure.com/
+    catalog:
+      terra: { model: gpt-5.6, deployment: terra }
+      sol:   { model: gpt-6-sol, deployment: sol, api: responses, reasoning_effort: medium }
+    models:
+      primary: { use: sol }
+      scout:   { use: terra }
+```
+
+`api` is `chat_completions` (the default) or `responses`; any other value is refused by name. Both keys apply to `openai` and `azure_openai` only, and an entry on another provider that carries one is refused. On the Responses API the call is stateless and the model's reasoning is carried across its tool calls. The studio's model editor has both fields (**reasoning effort**). Reasoning tokens are recorded with each call. To compare two models on the same work, see [agents.catalog](../reference/configuration/agentsmith-yml.md#agentscatalog).
 
 ## OpenAI-compatible servers
 

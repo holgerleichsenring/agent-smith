@@ -335,7 +335,8 @@ function parseCapabilityField(field: CapabilityField): CapabilityField {
 
 export interface ConfigFinding {
   subsystem: string;
-  severity: "blocking" | "advisory";
+  /** 2026-11-30-a950: "info" names a working choice, not a fault (a project with no machine identity) — shown quietly. */
+  severity: "blocking" | "advisory" | "info";
   reason: string;
   project?: string | null;
   trigger?: string | null;
@@ -664,6 +665,8 @@ export interface StudioRepo {
   id: string;
   name: string;
   branch: string;
+  /** 2026-11-30-a950: the secret the stored entry authenticates with; read only, a save keeps the stored value. */
+  authSecret?: string | null;
 }
 
 /** p0345c: how a ticket resolves to THIS project — a strategy from the

@@ -31,7 +31,7 @@ During the agentic loop, the agent can ask questions via the `ask_human` tool:
 }
 ```
 
-With choices it's a Choice question, without them a FreeText one.
+With choices it's a Choice question, without them a FreeText one. The coding master's `ask_human` also names who can answer (`answerer`): `target` (the code being changed), `plan` (the plan across tickets, answered in the series chat) or `environment` (an unreachable repository, a missing credential, image or service, reported to the admin).
 
 The agent is instructed to ask sparingly. Good reasons to ask:
 
@@ -52,7 +52,7 @@ Slack renders each question type with Block Kit controls, Teams as an Adaptive C
 
 ### Dashboard
 
-A run waiting on a question shows it on the run's page, and the [Work it out](../../how-it-works/work-it-out.md) page shows a design conversation's questions and approvals inline.
+A run waiting on a question shows it on the run's page, and the [Work it out](../../how-it-works/work-it-out.md) page shows a design conversation's questions and approvals inline. A run on a ticket a series master leads asks that master; the master answers it or asks you in the series chat, with its choices as quick-reply buttons ([Series run](../../how-it-works/series-run.md#questions)).
 
 ### CLI
 

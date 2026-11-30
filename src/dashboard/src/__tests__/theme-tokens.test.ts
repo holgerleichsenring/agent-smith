@@ -60,6 +60,14 @@ describe("Theme tokens", () => {
     expect(contrast(c["app-on-bright"], c["app-bright"])).toBeGreaterThanOrEqual(4.5);
   });
 
+  // 2026-11-30-a950: the brand orange carries the primary button's text and stands as a focus ring on every ground.
+  it("ThemeTokens_BrandButton_MeetsAa_AndTheBrandStandsOnEveryGround", () => {
+    const c = designAppColours();
+    expect(c["app-brand"]).toBe("#ff7a3d");
+    expect(contrast(c["app-on-brand"], c["app-brand"])).toBeGreaterThanOrEqual(4.5);
+    expect(GROUNDS.filter((ground) => contrast(c["app-brand"], c[ground]) < 3)).toEqual([]);
+  });
+
   it("Contrast_HasTeeth_KnownPairs", () => {
     expect(contrast("#000000", "#ffffff")).toBeCloseTo(21, 0);
     expect(contrast("#777777", "#ffffff")).toBeLessThan(4.5);

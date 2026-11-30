@@ -301,8 +301,20 @@ public sealed class SpecHandbackTests
         var body = SpecHandbackComment.Build(MissingSpec, null, TicketMention.NobodyToNotify);
 
         body.Should().NotContain(SpecHandbackComment.ContradictionMarker);
-        body.Should().Contain("the approved specification is not on the ticket branch")
+        body.Should().Contain(SpecHandbackComment.MissingMarker)
             .And.Contain(MissingSpec.Reason);
+    }
+
+    /// <summary>2026-11-30-a950: the set is stored for the ticket (2026-11-28-db88a), so the comment no longer asks anyone
+    /// to put the specification on the ticket branch.</summary>
+    [Fact]
+    public void SpecHandbackComment_ASpecificationMissing_NamesTheStoredSet_NotTheBranch()
+    {
+        var body = SpecHandbackComment.Build(MissingSpec, null, TicketMention.NobodyToNotify);
+
+        body.Should().Contain("## Agent Smith — no approved specification is stored for this ticket")
+            .And.Contain("conversation in Work it out");
+        body.Should().NotContain("Put the specification on the ticket branch");
     }
 
     /// <summary>

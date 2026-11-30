@@ -154,6 +154,7 @@ a namespace rather than an ordering. The product still mints a sentence slug fro
    `dotnet test AgentSmith.sln --filter "Category!=LiveLLM"` and the dashboard tests by hand
    before committing.
 7. **Log decisions** — one YAML per spec at `.agentsmith/decisions/{id}.yaml`; each entry: what was chosen, what alternatives existed, and why.
+   A spec that adds a migration, a permission, a config key or a breaking default adds its line to `docs/host-it/upgrading.md` under `## Unreleased` (create it when missing); the release renames that heading to its version.
 8. **Update state** — remove the spec from `planned`/`active` in the relevant context's `context.yaml` and add its line at the top of that context's `done.md`: `- {id}: {what shipped} -> .agentsmith/specs/done/…`. The entry is an INDEX LINE, **max 400 characters** and enforced by `SpecRecordLengthRatchetTests`: what shipped, in what area, and the pointer. Never add a `state.done` block to a `context.yaml` (`SpecRecord_NoContextYaml_CarriesStateDone`): `done.md` and `memory/MEMORY.md` are `merge=union` in `.gitattributes`, so two spec branches' lines merge without a conflict in a local merge. The reasoning goes in the spec the pointer names and in `decisions/{id}.yaml` — an entry that repeats its spec is a second copy that will disagree with the first.
 9. **Move to done** — move the spec file from `active/` to `done/`.
 10. **Commit** — one commit per spec, descriptive message, on the work branch `spec/{id}`.

@@ -64,7 +64,7 @@ The Ingress (`9-ingress.yaml`) routes your public hostname to the server Service
 
 ## Sandbox pods
 
-The server creates one workspace pod per run. It holds one toolchain container per distinct image the run needs (`toolchain-0`, `toolchain-1`, …), each with its own agent, job id and Redis credential, and all of them mount one `/work`. The run's repositories sit side by side at `/work/<repo>`, so `../OtherRepo` works. Contexts that resolve to the same image share one container across repositories, sized to the largest resource envelope among them. The pod has an init-container that copies the sandbox-agent binary into a shared `emptyDir`, then the toolchain containers start and the agent binary takes over their entrypoint. The toolchain image comes from, in order: `projects.<name>.sandbox.toolchain_image`, `projects.<name>.sandbox.images.<language>`, the context's `stack.image` in `.agentsmith/contexts/<name>/context.yaml`, a built-in per-language table, and finally a generic image that carries git and no toolchain (with a warning that nothing can be built there).
+The server creates one workspace pod per run. It holds one toolchain container per distinct image the run needs (`toolchain-0`, `toolchain-1`, …), each with its own agent, job id and Redis credential, and all of them mount one `/work`. The run's repositories sit side by side at `/work/<repo>`, so `../OtherRepo` works ([The run's workspace](../connect-your-stuff/repos-multi.md#the-runs-workspace) covers when that matters and what to configure). Contexts that resolve to the same image share one container across repositories, sized to the largest resource envelope among them. The pod has an init-container that copies the sandbox-agent binary into a shared `emptyDir`, then the toolchain containers start and the agent binary takes over their entrypoint. The toolchain image comes from, in order: `projects.<name>.sandbox.toolchain_image`, `projects.<name>.sandbox.images.<language>`, the context's `stack.image` in `.agentsmith/contexts/<name>/context.yaml`, a built-in per-language table, and finally a generic image that carries git and no toolchain (with a warning that nothing can be built there).
 
 Each repository is cloned once, into `/work/<repo>` inside the workspace, so the image has to carry git. One that doesn't fails the checkout with an error that says so, instead of a bare exit code.
 
@@ -76,7 +76,7 @@ Pods are labelled with the deployment that owns them. The owner identity is deri
 
 By default a sandbox pod runs as the toolchain image's own user, which is root for every built-in image, with the runtime's default capabilities.
 
-Hardening is a setting for the whole installation: `sandbox.hardening_enabled: true` in `agentsmith.yml`, or **Harden sandboxes** under **Configuration → Settings → Sandbox**. It applies after a server restart. With it on, a sandbox pod runs as uid and gid 1000, with every Linux capability dropped, the `RuntimeDefault` seccomp profile, no privilege escalation and no service-account token. Both containers, the agent loader and the toolchain, get the same settings. `/root` is a writable `emptyDir` and `HOME` points at it, so feed configs and git identity are staged where they always were. Git is told that the root-owned `/work` is a safe directory.
+Hardening is a setting for the whole installation: `sandbox.hardening_enabled: true` in `agentsmith.yml`, or **Harden sandboxes** under **Configuration → Settings → Sandbox**. It applies after a server restart. With it on, a sandbox pod runs as uid and gid 1000, with every Linux capability dropped, the `RuntimeDefault` seccomp profile, no privilege escalation and no service-account token. The agent loader and every toolchain container get the same settings. Each toolchain container gets its own writable `emptyDir` at `/root` (`agent-home-<n>`) and `HOME` points at it, so feed configs and git identity are staged where they always were. Git is told that the root-owned `/work` is a safe directory.
 
 Check before you turn it on:
 
@@ -194,11 +194,13 @@ The Secret lives in the namespace sandbox pods run in: `agentsmith` by default, 
 
 ## Updating
 
+What each release changes for you (migrations, permissions, configuration keys, defaults) is on [Upgrading](upgrading.md).
+
 An update changes no infrastructure: sandbox pods stay in the namespace they run in, and the sandbox namespace and network policy are only created when you apply `deploy/k8s/sandbox-isolation/` yourself. If you turned isolation on, keep the two server variables in your copy of the Deployment; the shipped `8-deployment-server.yaml` does not carry them.
 
 A run that used to get several sandbox pods (one per repo and toolchain image) now gets one larger workspace pod. No RBAC change is needed, but check what your namespace already enforces:
 
-- A `ResourceQuota` now counts one pod per run where it used to count several; the requests and limits add up to the same totals, the `pods` count drops.
+- A `ResourceQuota` now counts one pod per run where it used to count several; the requests and limits add up to the same totals, the `pods` count drops. The capacity probe still asks for one free `pods` unit per toolchain container before it admits a run (see [the capacity quota](#capacity-quota-count-requests-not-limits)), so leave the `pods` key room for that.
 - A `LimitRange` with a `max` per **Pod** must fit the sum of a run's toolchain containers, not just one of them, or the pod is refused at admission. A per-**Container** `max` is unaffected.
 - Container logs are per toolchain: `kubectl logs <pod> -c toolchain-0` (then `toolchain-1`, …) instead of `-c toolchain`.
 
@@ -217,11 +219,11 @@ kubectl -n agentsmith rollout status deployment/agentsmith-server
 
 The server itself is cheap on CPU — it waits on LLM calls and shuffles events — but it is **not** cheap on memory: ASP.NET + SignalR + EF + the skills catalog + live event streams need room. Give the server pod a **request of at least 512Mi and a limit of 1–1.5Gi**. Below that it OOMKills under normal load, and every OOM-restart reaps the in-flight run (surfacing as a bogus "cancelled"), truncates the durable event trail, and leaves the run's workspace pod to the corpse reaper. The startup preflight WARNs when the pod's memory ceiling is under the 512Mi floor. Remember the namespace `ResourceQuota` counts the server's request/limit too.
 
-The interesting sizing is per run: a run's pod is its workspace, with one container per toolchain image, and its footprint is the sum of those containers' requests and limits. Kubernetes schedules the whole pod on one node, so a node must fit that sum. **Build sandboxes** default to a 1Gi request with a 4Gi limit as the OOM guard. Keep requests honest, not minimal — see the warning below.
+The interesting sizing is per run: a run's pod is its workspace, with one container per toolchain image, and its footprint is the sum of those containers' limits. Kubernetes schedules the whole pod on one node, so a node must fit that sum. **Build sandboxes** default to a 1Gi request with a 4Gi limit as the OOM guard. Keep requests honest, not minimal — see the warning below.
 
 ## Capacity quota: count requests, not limits
 
-The capacity probe reads the namespace `ResourceQuota` and admits a run only when its whole footprint (the workspace pod, the sum of its toolchain containers) still fits. It compares **only the quota keys present in `status.hard`** — so the quota's shape decides what "capacity" means. A run that doesn't fit is queued (strict FIFO, one entry per ticket, visible amber in the dashboard with its position) and launched when capacity frees.
+The capacity probe reads the namespace `ResourceQuota` and admits a run only when its whole footprint (the workspace pod, the sum of its toolchain containers) still fits. It compares **only the quota keys present in `status.hard`** — so the quota's shape decides what "capacity" means. What a run needs is counted conservatively: each toolchain container at its **limit**, for `requests.*` as well as `limits.*`, and each container (plus a browser pod, where the project renders) as one unit of `pods`. What is already used comes from the quota's own `status.used`, which counts running pods at their real requests. A run that doesn't fit is queued (strict FIFO, one entry per ticket, visible amber in the dashboard with its position) and launched when capacity frees.
 
 Quota the namespace on **requests**, not limits. Requests are what the scheduler packs nodes by — i.e. what the cluster actually provisions and what costs money. A quota on `limits.memory` reserves the theoretical worst case for a pod's whole runtime: five default pods "use" 20Gi of quota while their real reservation is a fraction of that, and runs queue behind capacity nobody is consuming.
 
@@ -240,7 +242,7 @@ spec:
     pods: "12"               # the deterministic backpressure knob
 ```
 
-No `limits.*` keys: limits stay on the pods purely as the OOM guard, they no longer count against capacity. The `pods` key is the deterministic backpressure knob — the Kubernetes analog of Docker's `max_concurrent_sandboxes`.
+No `limits.*` keys: limits stay on the pods as the OOM guard. The probe still sizes a new run by its limits, but the pods already running count at their requests, so the quota fills with what the scheduler actually reserved. The `pods` key is the deterministic backpressure knob — the Kubernetes analog of Docker's `max_concurrent_sandboxes`.
 
 That analogy is the whole relationship: `max_concurrent_sandboxes` in the `sandbox:` settings (`maxConcurrentSandboxes` on the wire and in the dashboard, `MaxConcurrentSandboxes` in the stored document and the C# model, `SANDBOX_MAX_CONCURRENT` as the environment-variable fallback for an empty store) is read by the **Docker** capacity probe only. Here it does nothing — this quota is what bounds your sandboxes. See [where the bound is set](../reference/operations/capacity.md#where-the-concurrent-sandbox-bound-is-set).
 

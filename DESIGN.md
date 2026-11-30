@@ -53,8 +53,10 @@ colors:
   app-on-bright: "#0f0f10"
   app-needs: "#e5b450"
   app-person: "#7ab8ff"
-  app-proven: "#3ddc84"
+  app-proven: "#5fbf8a"
   app-stopped: "#ef7b6c"
+  app-brand: "#ff7a3d"
+  app-on-brand: "#090c12"
   stage-accent: "#ff7a3d"
 
 typography:
@@ -435,7 +437,7 @@ Cards are universally `{rounded.md}` 12 px. Buttons share the same 12 px radius 
 The brand doesn't surface a separate semantic palette on its marketing pages. Status / validation cues borrow from the ink + green hierarchy: green for success, ink for warning-by-emphasis, the rare `#dc2626` (not tokenised) reserved for hard validation errors inside `text-input` red borders.
 
 ### State palette
-The operator surfaces mark **state** — what a run, a ticket or a spec is doing and who acts next — with four status colours. They are separate from the single brand accent: they mark state only, never a CTA, a link or a conversion target, and Smith Green stays the one accent a button may carry. Each has a light-surface variant and a `card-terminal-panel` variant, both derived from existing tokens rather than chosen as new hues.
+The operator surfaces mark **state** — what a run, a ticket or a spec is doing and who acts next — with four status colours. They are separate from the single brand accent: they mark state only, never a CTA, a link or a conversion target; a button carries the surface's brand accent (Smith Green here, `{colors.stage-accent}` on the stage, `{colors.app-brand}` in the dashboard). Each has a light-surface variant and a `card-terminal-panel` variant, both derived from existing tokens rather than chosen as new hues.
 - **Proven** (`{colors.state-proven}` — `#22c55e`, terminal `{colors.state-proven-terminal}` — `#22c55e`): verified, merged, done. The brand green itself on light surfaces, `{colors.terminal-accent}` on the panel.
 - **Working** (`{colors.state-working}` — `#a8741f`, terminal `{colors.state-working-terminal}` — `#e8c46d`): something runs or waits for capacity. The dashboard's run amber on light surfaces, `{colors.terminal-string}` on the panel.
 - **Stopped** (`{colors.state-stopped}` — `#c0392b`, terminal `{colors.state-stopped-terminal}` — `#c55b4e`): failed or cancelled. The dashboard's `--bad` on light surfaces; on the panel `--bad` mixed 78 % with `{colors.terminal-text}`.
@@ -624,15 +626,19 @@ The operator dashboard is dark and text-first. People read it for hours, so it s
 
 - **Ground**: `{colors.app-ground}` `#0f0f10`, sidebar `{colors.app-side}`, panels `{colors.app-panel}` and `{colors.app-raised}`, hover and the selected item `{colors.app-hover}`. Hairlines `{colors.app-line}`, field and card borders `{colors.app-line-strong}`.
 - **Text**: `{colors.app-text}` for titles and rows, `{colors.app-text-soft}` for running text, `{colors.app-mute}` for meta lines, `{colors.app-faint}` for group labels. Each passes 4.5:1 on every ground above except the hover fill, where only text and soft are used.
-- **One bright button per screen**: `{colors.app-bright}` with `{colors.app-on-bright}` text. Everything else is outlined or plain text.
-- **Colour means state**, never decoration: `{colors.app-needs}` amber for what needs a person's answer, `{colors.app-person}` blue for in review or waiting on a person, `{colors.app-proven}` green for passed, `{colors.app-stopped}` red for stopped or failed. Washes are these mixed into the ground.
+- **Brand**: `{colors.app-brand}` `#ff7a3d`, the website's `{colors.stage-accent}`, is the dashboard's one brand colour, and it goes in four places only: the wordmark at the top of the sidebar ("code" in `{colors.app-text}`, "ably" in the brand, ".ai" in `{colors.app-mute}`, IBM Plex Mono 700, tracking -0.04 em; the collapsed sidebar keeps an icon), the primary button (New work at the top of the sidebar, and a page's own one primary such as Save changes or Merge it; `{colors.app-on-brand}` text on it, 7.5:1), the 2 px left edge of the active nav item, and the focus ring. It never marks state: no dot, badge or state word is orange. The dashboard has no light theme; if one comes, the brand is mixed 68 % with black there, as in the docs.
+- **One primary button per page**, filled in the brand, beside New work in the sidebar. A button repeated per row (a list's act) or a second action stays the neutral bright or outlined. `{colors.app-bright}` stays the neutral accent for a selection, a pressed filter or the next step in a graph.
+- **Colour means state**, never decoration: `{colors.app-needs}` amber for what needs a person's answer, `{colors.app-person}` blue for in review or waiting on a person, `{colors.app-proven}` green for passed (muted, so it reads as a state beside the orange), `{colors.app-stopped}` red for stopped or failed. Washes are these mixed into the ground.
+- **State marks**: a ticket tile (the series graph's nodes) keeps a neutral `{colors.app-line-strong}` border and shows its state twice: a "● word" line in the state colour and a 2 px bottom edge in it. No tile has a full coloured outline. Lists (the series list, ticket lists) keep a dot on the left and a thin bar.
+- **Links** in running text are text-coloured and underlined with a subtle line, never green or orange.
+- **Quiet information**: a finding that names a working choice rather than a fault (a project with no machine identity) is one muted line with an ⓘ and a link to where it is set, no box. A fault stays as loud as before.
 - **Faces**: Inter for the interface, IBM Plex Mono for ids, branches and code. Long text in a list row is cut with an ellipsis; the full text is on the page it links to.
-- **Navigation**: one flat sidebar (New work, Your move, Tickets, Runs, Pull requests, then small uppercase groups) that collapses to icons. Settings sit behind the profile at its foot. A list's states are filter pills above the list.
+- **Navigation**: one flat sidebar under the wordmark (New work, Your move, Tickets, Runs, Pull requests, then small uppercase groups) that collapses to icons. Settings sit behind the profile at its foot. A list's states are filter pills above the list.
 
 ## Do's and Don'ts
 
 ### Do
-- Reserve `{colors.primary}` Smith green for every primary CTA on the site and the docs. One filled green button per band. The dashboard's one bright button is `{colors.app-bright}` (see Dashboard).
+- Reserve `{colors.primary}` Smith green for every primary CTA in this light system. The website stage and the docs use `{colors.stage-accent}` orange, and the dashboard's one primary button is `{colors.app-brand}`, the same orange (see Website stage and Dashboard).
 - Keep canvas WARM — `{colors.canvas}` `#fffefb` cream, not pure white. The temperature is the brand voice.
 - Set hero headlines in `{typography.display-xl}` Inter weight 500. Sentence-case, no uppercase.
 - Use `{rounded.md}` 12 px for buttons + cards. The middle radius is the brand's signature.
@@ -645,7 +651,7 @@ The operator dashboard is dark and text-first. People read it for hours, so it s
 - Don't replace cream canvas with pure white. The warmth IS the brand.
 - Don't use pure black ink. The coffee-warmth in `#201515` carries through every text color.
 - Don't render CTAs as pills. The brand's button is 12 px rounded rectangle.
-- Don't introduce a second chromatic accent. Smith-green + cream + coffee is the entire brand palette; the four state-palette colours mark state only and never serve as a CTA or brand accent.
+- Don't introduce a further chromatic accent. The brand accent is one colour per surface: Smith green in this light system, `{colors.stage-accent}` orange on the website stage and in the docs, and the same orange (`{colors.app-brand}`) in the dashboard, where it is limited to the wordmark, the primary button, the active nav edge and focus. The four state-palette colours mark state only and never serve as a CTA or brand accent, and the brand orange never marks state.
 - Don't substitute Inter with Helvetica or generic system-ui for displays. Inter weight 500 has the editorial proportions the brand expects.
 - Don't mix `card-terminal-panel` typography with Inter inside the same panel. Monospace stays mono, end to end.
 - Don't use the Smith-green as a body-text color — it's a CTA / accent only, never body type.

@@ -12,6 +12,11 @@ for the facts about that repository.
 
 ## What's in the store
 
+The store holds only what an agent chose to keep with `remember`. A run writes no file of
+its own here: its narrative is in its result on the run page. Repositories may still carry
+`ticket-<id>.md` files and their index lines from runs before that change; they stay until
+you delete them.
+
 ```
 .agentsmith/memory/
 ├── MEMORY.md                 # the index: one line per memory

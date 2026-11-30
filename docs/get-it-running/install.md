@@ -3,7 +3,7 @@
 !!! info "Formerly Agent Smith"
     codeably was called Agent Smith until November 2026. The CLI, the config file `agentsmith.yml` and the images still carry that name; their rename follows.
 
-<p class="cb-lead">Three ways to get codeably on a machine. Pick the one that matches how you plan to run it. The current release is <strong>0.236.0</strong><!-- x-release-please-version -->.</p>
+<p class="cb-lead">Three ways to get codeably on a machine. Pick the one that matches how you plan to run it. The current release is <strong>0.237.0</strong><!-- x-release-please-version -->.</p>
 
 - **CLI single-binary** — fastest path. Good for trying things out on your laptop, good for cron jobs and short-lived runs. Single download, no daemon.
 - **Docker / docker-compose** — good for a small team setup or a long-lived server on one host. The server, a Redis, a one-shot database-migrate job and (optionally) the dashboard come up together with one `docker compose up`.
@@ -18,7 +18,7 @@ The release page on GitHub publishes a single-file executable for macOS, Linux, 
 <!-- x-release-please-start-version -->
 ```bash
 # Linux / macOS — adjust the version + arch for your machine
-VERSION=0.236.0
+VERSION=0.237.0
 curl -L -o agent-smith \
   https://github.com/holgerleichsenring/agent-smith/releases/download/v${VERSION}/agent-smith-linux-x64
 chmod +x agent-smith
@@ -72,7 +72,7 @@ agent-smith code --ticket 54 --project todolist
 
 `doctor` probes every configured dependency for real (it calls the LLM, authenticates against the tracker, spawns a throwaway sandbox) and prints one named check per known silent-failure class, each with a fix hint. Exit 0 means green; `--json` gives you a CI-gateable report. Run it after every config change — it's much cheaper than finding out twenty minutes into a run.
 
-The CLI runs its sandbox in-process: no Docker required, no isolation between repos, and the toolchain a repo needs has to be installed on your machine. Per-repo toolchain containers come with the server, on Docker or Kubernetes.
+The CLI runs its sandbox in-process: no Docker required, no isolation between repos, and the toolchain a repo needs has to be installed on your machine. Toolchain containers come with the server, on Docker or Kubernetes: each run gets one workspace with a container per toolchain image, and the repos side by side at `/work/<repo>` ([The run's workspace](../connect-your-stuff/repos-multi.md#the-runs-workspace)).
 
 ## Docker / docker-compose
 
@@ -82,9 +82,9 @@ Pull the images and check they're there:
 
 <!-- x-release-please-start-version -->
 ```bash
-docker pull holgerleichsenring/agent-smith-server:0.236.0
-docker pull holgerleichsenring/agent-smith-cli:0.236.0
-docker pull holgerleichsenring/agent-smith-sandbox-agent:0.236.0
+docker pull holgerleichsenring/agent-smith-server:0.237.0
+docker pull holgerleichsenring/agent-smith-cli:0.237.0
+docker pull holgerleichsenring/agent-smith-sandbox-agent:0.237.0
 docker pull redis:7-alpine
 ```
 <!-- x-release-please-end -->
@@ -96,7 +96,7 @@ The full compose walkthrough is on the [docker-compose host page](../host-it/doc
 
 ## Kubernetes
 
-For shared use and production. The server runs as a Deployment, gets its config from a ConfigMap and its secrets from a Secret, and is reachable on a Service so your tracker webhooks have something to POST to. The sandbox pods are created on demand and disposed at end-of-run, so you don't pre-provision them. The manifests are in the repo under `deploy/k8s/` — numbered, apply them in order. Details on the [kubernetes host page](../host-it/kubernetes.md); it runs on a stock cluster, no operators, no CRDs.
+For shared use and production. The server runs as a Deployment, gets its config from a ConfigMap and its secrets from a Secret, and is reachable on a Service so your tracker webhooks have something to POST to. The sandbox pods (one workspace pod per run) are created on demand and disposed at end-of-run, so you don't pre-provision them. The manifests are in the repo under `deploy/k8s/` — numbered, apply them in order. Details on the [kubernetes host page](../host-it/kubernetes.md); it runs on a stock cluster, no operators, no CRDs.
 
 The server needs:
 - A `ServiceAccount` with permission to create / delete pods in the same namespace (the sandbox pods).
@@ -113,7 +113,7 @@ Every release tag is published on Docker Hub and on the GitHub releases page. Se
 ```yaml
 deployment:
   registry: my-mirror.example/agent-smith
-  version: 0.236.0
+  version: 0.237.0
 ``` Skills ship embedded in the release — every binary carries the exact catalog it was tested with, so there is nothing to pin. The Skills setting (or a `skills:` block for the CLI) is an override for skills development or air-gap mirrors — see [Skills catalog](../how-it-works/skills-catalog.md).
 <!-- x-release-please-end -->
 

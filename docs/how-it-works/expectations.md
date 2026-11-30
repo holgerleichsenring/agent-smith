@@ -36,6 +36,8 @@ When the master needs a person mid-run, asking doesn't mean a process waiting on
 3. You answer. In the dashboard the question card has a **Send & resume run** button. On Azure DevOps, a comment on the ticket works too: the first comment after the question by anyone but codeably is taken as the answer.
 4. A background sweeper (leader-elected, every 15 seconds) picks up answered checkpoints. The run re-enters at the asking step with your answer handed to the master, under the same run id. It queues through the normal capacity queue like any other run; nothing jumps the line.
 
+A run on a ticket its [series master](series-run.md#questions) leads asks that master instead. The question gets no ticket comment, no answer form and no default. The master answers it, or asks you itself in the series chat and passes your reply on. The run page shows the question read-only with a link to the series chat. A series of one, and a series whose master can't act right now, keep the steps above.
+
 On GitHub, GitLab and Jira, answering on the ticket and moving it back to a trigger status starts a fresh run, which reads your reply as part of the ticket. The same move works on a ticket whose last run finished: moving it back into a trigger status is read as the rework act, so the run keeps the specs already done and appends new ones (see [Rework a finished ticket](../trigger-it/webhooks.md#rework-a-finished-ticket)).
 
 The practical consequence: asking the human stops being expensive. A run that would rather ask than guess doesn't block a sandbox slot for two days, so the system can afford to ask whenever the ticket is genuinely ambiguous.

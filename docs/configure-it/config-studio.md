@@ -7,7 +7,7 @@
 <figcaption>Projects, with one project expanded into its wiring: agent and tracker, the project, its repositories, their contexts and templates.</figcaption>
 </figure>
 
-The rail is split the same way the configuration is: a **catalog** of things that exist, then the global **settings** that apply to all of them, then the change history. Counts next to each catalog tell you how many entries you have, which is a surprisingly good smoke test after an import. Every list and every picker is sorted alphabetically, ignoring case, so the entry you're looking for is where you expect it and not wherever the database happened to return it.
+The rail is split the same way the configuration is: a **catalog** of things that exist, then the global **settings** that apply to all of them (three groups, **Runs & limits**, **Workflow** and **Diagnostics**, beside five pages of their own; see [Settings](settings.md)), then the change history. Counts next to each catalog tell you how many entries you have, which is a surprisingly good smoke test after an import. Every list and every picker is sorted alphabetically, ignoring case, so the entry you're looking for is where you expect it and not wherever the database happened to return it.
 
 ## The eight catalogs
 
@@ -62,7 +62,7 @@ Whether each repository is already bootstrapped is shown under **System → Conf
 
 ### The project drawer
 
-The project drawer has seven tabs: identity, repos, pipeline, templates, routing, sandbox and merge. A tab that needs attention carries a mark.
+The project drawer has eight tabs: identity, repos, pipeline, templates, routing, sandbox, merge and machine identity. A tab that needs attention carries a mark.
 
 **identity**. The project's name, and its agent and tracker, both picked from the catalogs. Once the Design sources catalog holds an entry, a **design sources** picker appears here too; see [Design sources](design-sources.md).
 

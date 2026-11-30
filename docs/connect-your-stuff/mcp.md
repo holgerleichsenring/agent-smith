@@ -49,7 +49,7 @@ as for a person (`group_roles` / `roles` in [access control](../reference/securi
 | `read_project` | A project by `aspect`: `init`, `bootstrap`, `memories`, `deployments`. |
 | `read_series` | A series by `aspect`: `overview`, `changes`, `measurement`. |
 | `read_ticket` | A ticket by `aspect`: `overview`, `text`, `series`, `requires`, `reviews`, `defaults`, `conversation`, `approval_preview`, `design_dialog`. |
-| `read_run` | A run by `aspect`: its overview, trail, steps and step events, decisions, specs, passes, compute, acceptance, statistics, trace, prompts, deployment, measurement, dialog activity and documents. |
+| `read_run` | A run by `aspect`: `overview`, `trail`, `steps`, `step_events`, `decisions`, `specs`, `spec`, `passes`, `compute`, `acceptance`, `statistics`, `trace`, `trace_entry`, `prompt`, `prompt_digest`, `deployment`, `measurement`, `dialog_activity`, `document` (a run document by `name`, `GET /api/runs/{runId}/documents/{name}`). |
 | `read_conversation` | An open Work it out conversation of yours by `aspect`: `view`, `series`, `filed_work`. |
 
 Each enum value is bound to exactly one dashboard route. An argument the chosen value does not take is

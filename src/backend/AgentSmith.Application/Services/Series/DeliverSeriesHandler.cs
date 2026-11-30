@@ -86,7 +86,9 @@ public sealed class DeliverSeriesHandler(ISeriesRunStore store, SeriesFinalPullR
     {
         var woken = await acts.WakeDependentsAsync(context.Project.Name, [.. beat.Record.Tickets.Select(t => t.TicketId)], ct);
         beat.Said.Add($"The series reached the default branch from {branch} in every repository; it is done."
-            + (woken > 0 ? $" {woken} ticket(s) outside it that waited for it can start now." : string.Empty));
+            + (woken > 0 ? $" {woken} ticket(s) outside it that waited for it can start now." : string.Empty)
+            // 2026-11-30-eef1: a done series waits on no question (SeriesWaitingQuestion); the chat says so after it
+            + (beat.Record.Question is { Answer: null, TicketId: null } ? " Its open question needs no answer any more." : string.Empty));
     }
 
     // The project's repos a ticket pull request of the series merged into the series branch, in the project's order.

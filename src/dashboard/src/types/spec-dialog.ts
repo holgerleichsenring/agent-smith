@@ -570,7 +570,7 @@ export interface ApprovedSetView {
   approvedInConversation: string | null;
   repositories: string[];
   specs: SpecDraftProposal[];
-  /** Why the ticket branch could not be read; null when it was. */
+  /** Why the ticket's spec set could not be read; null when it was. */
   branchUnread?: string | null;
 }
 

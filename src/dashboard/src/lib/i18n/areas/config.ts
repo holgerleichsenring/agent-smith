@@ -83,6 +83,25 @@ export const configMessages = {
     en: "The identity agent-smith pushes, opens pull requests, comments and merges under. A hoster left empty uses each repository's own token.",
     de: "Die Identität, unter der agent-smith pusht, Pull Requests öffnet, kommentiert und merged. Ein leerer Host nimmt das Token des jeweiligen Repos.",
   },
+  // 2026-11-30-a950: what a missing identity means, on the machine tab; the dialog shows one quiet line that links here.
+  "config.machine.without": {
+    en: "On a host with no identity here, agent-smith pushes, opens and merges pull requests with each repository connection's own token, and comments on tickets with the tracker's token, as whoever owns those tokens.",
+    de: "Auf einem Host ohne Identität hier pusht agent-smith, öffnet und merged Pull Requests mit dem Token der jeweiligen Repository-Verbindung und kommentiert Tickets mit dem Token des Trackers, also als die Person, der diese Tokens gehören.",
+  },
+  "config.machine.with": {
+    en: "With one, every act on that host shows as this identity, with its own name and commit email.",
+    de: "Mit ihr erscheint jede Aktion auf diesem Host als diese Identität, mit eigenem Namen und eigener Commit-E-Mail.",
+  },
+  "config.machine.affected": { en: "Affected", de: "Betroffen" },
+  "config.project.machineInfo.line": {
+    en: "No machine identity: acts run with each connection's own token.",
+    de: "Keine Maschinenidentität: Aktionen laufen mit dem Token der jeweiligen Verbindung.",
+  },
+  "config.project.machineInfo.linePartial": {
+    en: "No machine identity for some hosts: their acts run with each connection's own token.",
+    de: "Für manche Hosts keine Maschinenidentität: Aktionen dort laufen mit dem Token der jeweiligen Verbindung.",
+  },
+  "config.project.machineInfo.setUp": { en: "Set up →", de: "Einrichten →" },
   "config.machine.name.label": { en: "name", de: "Name" },
   "config.machine.name.help": { en: "author of its commits and name of its acts", de: "Autor seiner Commits und Name seiner Taten" },
   "config.machine.email.label": { en: "commit email", de: "Commit-E-Mail" },
@@ -1193,6 +1212,8 @@ export const configMessages = {
   "config.card.notReferenced": { en: "not referenced yet", de: "noch nirgends verwendet" },
   "config.card.registry": { en: "registry {host}", de: "Registry {host}" },
   "config.card.pocTarget": { en: "PoC target {name}", de: "PoC-Ziel {name}" },
+  "config.card.machine": { en: "{project}'s machine identity", de: "Maschinenidentität von {project}" },
+  "config.card.pocMachine": { en: "the PoCs' machine identity", de: "Maschinenidentität der PoCs" },
   "config.card.roleModel": { en: "{role} model", de: "Modell {role}" },
   "config.card.organisation": { en: "Organisation", de: "Organisation" },
   "config.card.project": { en: "Project", de: "Projekt" },

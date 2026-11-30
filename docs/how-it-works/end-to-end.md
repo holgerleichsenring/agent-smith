@@ -12,7 +12,7 @@ The short version:
 <ol class="cb-stages">
 <li><strong>You describe the work</strong> on the home page. The design partner reads your code and talks it through with you.</li>
 <li><strong>It drafts tickets</strong>, each with its own specs, and reviews every spec before you see the offer to file.</li>
-<li><strong>Filing</strong> writes each ticket's approved specs onto its branch. From then on the branch is the only place the specs live.</li>
+<li><strong>Filing</strong> stores each ticket's approved specs with the ticket and writes them onto its branch as their record. From then on every run works from the stored set.</li>
 <li><strong>A coding run per ticket</strong> builds those specs as written, verifies each one and opens the pull requests.</li>
 <li><strong>The series master</strong> leads every ticket, a single one as a series of one: it reads the CI, decides what a red check needs, and merges when your review says so.</li>
 <li><strong>Dependent tickets start</strong> on a green prerequisite, stacked on its branch, without waiting for the merge.</li>
@@ -42,11 +42,11 @@ Before you see the offer, every spec has been attacked by a fresh reviewer that 
 
 Nothing is filed until you press **File**. Keep talking instead and the draft changes; any change withdraws the offer until the specs are reviewed again.
 
-## 3. Filing puts the specs on the branch
+## 3. Filing stores the specs
 
-**File** starts a `file` run with a run id, listed under Runs like any other. For each ticket it creates the tracker item, writes the approved specs to the ticket's branch `agent-smith/<ticket>`, and records your words from the conversation with the approval. Tickets that wait for another one get the `requires` link.
+**File** starts a `file` run with a run id, listed under Runs like any other. For each ticket it creates the tracker item, stores the approved spec set with the ticket in the database, writes the specs to the ticket's branch `agent-smith/<ticket>` as their record, and records your words from the conversation with the approval. Tickets that wait for another one get the `requires` link.
 
-From here on the branch is the truth. The ticket page reads the specs from the branch, the coding run builds what is on the branch, and nobody edits them by hand. To change a spec you say so in the ticket's conversation, and the change goes through review like the original did.
+From here on the stored set is the truth. The ticket page shows it and the coding run builds it; an edit of a spec file on the branch changes neither. To change a spec you say so in the ticket's conversation, and the change goes through review like the original did.
 
 ## 4. The coding run builds what was approved
 
@@ -66,8 +66,8 @@ The ticket page is where you follow it. The section bar on the left splits the p
 </figure>
 
 <figure class="cb-shot" markdown>
-![The Specs section: specs read from the branch agent-smith/41, steps as worked, Done when with met criteria, review and revisions](../assets/screenshots/ticket-specs.png)
-<figcaption>Specs, read from the ticket branch. Read-only: they change only through the conversation.</figcaption>
+![The Specs section: the ticket's specs, steps as worked, Done when with met criteria, review and revisions](../assets/screenshots/ticket-specs.png)
+<figcaption>The ticket's specs. Read-only: they change only through the conversation.</figcaption>
 </figure>
 
 <figure class="cb-shot" markdown>
@@ -126,6 +126,7 @@ A project whose context is bound to a [deployment template](../configure-it/depl
 
 ## Where to go next
 
+- [A walkthrough](walkthrough.md): one change told as a story, and the [operator playbook](operator-playbook.md) for everything that waits on you.
 - [Install](../get-it-running/install.md) and [first run](../get-it-running/first-run.md), if you haven't got it running yet.
 - [Work it out](work-it-out.md) for the conversation in detail.
 - [Lifecycle](lifecycle.md) for what happens inside a coding run, step by step.

@@ -118,6 +118,16 @@ describe("SeriesOverviewSection", () => {
     expect(screen.getByTestId("series-edge-50>61")).not.toHaveClass("needed");
   });
 
+  // 2026-11-30-a950: a node says its state as a word (its colour is the kind's), under a neutral border.
+  it("Overview_EachNode_SaysItsStateAsAWord", async () => {
+    render(<SeriesRunPage id="sr-1" />);
+    await screen.findByTestId("series-node-50");
+
+    expect(screen.getByTestId("series-state-50")).toHaveTextContent("ready to merge");
+    expect(screen.getByTestId("series-state-61")).toHaveTextContent("question / plan");
+    expect(screen.getByTestId("series-node-50")).toContainElement(screen.getByTestId("series-state-50"));
+  });
+
   it("Overview_HasNoActsChipsOrLists", async () => {
     render(<SeriesRunPage id="sr-1" />);
     await screen.findByTestId("series-node-50");

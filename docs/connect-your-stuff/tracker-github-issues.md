@@ -86,6 +86,10 @@ export GITHUB_TOKEN=ghp_...
 
 The tracker and the repos read the token through the secret their `auth` names (`github_token: ${GITHUB_TOKEN}`), for API calls and for clone and push alike, so a repo of another owner can carry a token of its own. In the studio, name the secret `GITHUB_TOKEN`: a secret created there reads the environment variable of exactly its name, so one named `github_token` would read a variable called `github_token`. The `github_token: ${GITHUB_TOKEN}` pairing holds for a secret that came from a file, through import or the server's own `secrets:` block; see [which variable a secret reads](../configure-it/secrets.md#which-variable-a-secret-reads).
 
+### Acting under a machine identity
+
+With only this token, every push, pull request, comment and label move is recorded under the token's owner. Give the project a machine identity instead: a GitHub App (`machine.github` with `app_id` and `installation_id`; its private key is the secret) or a machine user's token. Repository acts and the tracker's writes then go out under the machine; the App must be installed on the tracker's repository too and needs Issues (write) for that. Polling and the change sweep keep reading with the tracker's own `auth`, and codeably never approves its own pull request. Set it on the project drawer's **machine identity** tab; keys and permissions are under [projects.machine](../reference/configuration/agentsmith-yml.md#projectsmachine).
+
 ## How tickets reach codeably
 
 - **Webhook** (preferred). One webhook per repo, or one org-level webhook. The server listens on port 8081; point the webhook at `POST /webhook/github` (or the generic `POST /webhook` — the platform is auto-detected from the headers). Verification is HMAC via the `X-Hub-Signature-256` header, checked against the `GITHUB_WEBHOOK_SECRET` environment variable on the server process — there is no secret key in the config. See [Webhooks: GitHub](../trigger-it/webhooks.md#github).
