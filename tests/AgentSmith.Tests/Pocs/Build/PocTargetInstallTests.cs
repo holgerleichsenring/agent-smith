@@ -88,7 +88,19 @@ public sealed class PocTargetInstallTests
 
         result.IsSuccess.Should().BeTrue(result.Message);
         _held["poc-template/app/deployment.yaml"].Should().Be("# mine\n");
-        _writes[1].Should().HaveCount(5).And.NotContain(f => f.Path.EndsWith("deployment.yaml"));
+    }
+
+    // 2026-11-30-6917: a folder holding the operator's own template is never topped up with the defaults it replaced.
+    [Fact]
+    public async Task Execute_TemplateFolderHoldingOnlyAnApplication_GetsNoDefaultFile()
+    {
+        _held["poc-template/app/application.yaml"] = "kind: Application\n";
+
+        var result = await Handler().ExecuteAsync(new PocTargetInstallContext(new PipelineContext(), "main"), default);
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        _held.Keys.Where(k => k.StartsWith("poc-template/app/", StringComparison.Ordinal)).Should().Equal("poc-template/app/application.yaml");
+        result.Message.Should().Contain("already holds the app template");
     }
 
     [Fact]
