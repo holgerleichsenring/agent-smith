@@ -124,6 +124,24 @@ public sealed class SeriesVerifyTests
         SeriesSummaryText.Shown(beat.Said.Single()).Should().EndWith("Waiting on you: your review of the final pull request.");
     }
 
+    // 2026-11-30-eef1: a series without a branch that files nothing new is done with this check — its waiting question is moot,
+    // so the summary never says it waits on you.
+    [Fact]
+    public async Task Summary_NoBranchSeriesEnds_NeverNamesItsWaitingQuestion()
+    {
+        var verdict = new SeriesVerdict("run-v", SeriesRecords.T, [new(Criteria[0].Cited, true, "ok")]);
+        var beat = await BeatAsync(SeriesRecords.Running() with
+        {
+            State = SeriesRunStates.Verifying, VerifyRunId = "run-v", Verdicts = [verdict],
+            Question = SeriesQuestions.Ask("Which order?", ["a", "b"], null, SeriesRecords.T, null),
+        });
+
+        await Progress.MoveAsync(beat, default);
+
+        SeriesSummaryText.Shown(beat.Said.Single()).Should().EndWith("Nothing waits on you.").And.NotContain("Which order?");
+        _store.Records["sr-1"].Should().Match<SeriesRunRecord>(r => r.State == SeriesRunStates.Done && SeriesWaitingQuestion.Of(r) == null);
+    }
+
     [Fact]
     public void FollowUp_OnlyFailuresNotFollowedUpBefore_OneWorkTicketNamingThem()
     {

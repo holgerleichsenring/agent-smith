@@ -196,6 +196,25 @@ public sealed class DeliverSeriesHandlerTests
         _store.Records["sr-1"].Question.Should().BeNull();
     }
 
+    // 2026-11-30-eef1: seen live — the operator merged the final pull request by hand while the merge question waited. The
+    // series is done, its question waits on nobody any more, and the done line says so after it.
+    [Fact]
+    public async Task FinalMergedByHand_WhileTheMergeQuestionWaits_EndsTheSeries_AndTheQuestionWaitsOnNobody()
+    {
+        _from.Add(new BranchPullRequest(BranchPullRequestState.Open, "h1"));
+        _open = Final;
+        await BeatAsync(SeriesRunStates.Delivering);
+        SeriesWaitingQuestion.Of(_store.Records["sr-1"])!.MergeOf.Should().Be("final");
+
+        _from[0] = new BranchPullRequest(BranchPullRequestState.Merged, "h1");
+        var beat = await BeatAsync(SeriesRunStates.Delivering);
+
+        var kept = _store.Records["sr-1"];
+        kept.State.Should().Be(SeriesRunStates.Done);
+        SeriesWaitingQuestion.Of(kept).Should().BeNull("a done series waits on no question");
+        beat.Said[^1].Should().Contain("it is done").And.EndWith("Its open question needs no answer any more.");
+    }
+
     [Fact]
     public async Task NoRepoToDeliver_NeverEndsTheSeries()
     {
