@@ -12,7 +12,7 @@ facts:
   - claim: "argo.url must be https because the role token is sent to it; the factory checks it again."
     evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocArgoConfig.cs:50-51, src/backend/AgentSmith.Infrastructure/Services/Factories/ArgoCdClientFactory.cs:38-39"
   - claim: "sealed_secrets_cert_url must be https; only the dashboard's Fetch reads it, through SealingCertificateFetch, which checks the scheme again."
-    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocSecretsConfig.cs:21-36, src/backend/AgentSmith.Server/Services/Pocs/Targets/SealingCertificateFetch.cs:20"
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocSecretsConfig.cs:33-36, src/backend/AgentSmith.Server/Services/Pocs/Targets/SealingCertificateFetch.cs:20"
   - claim: "Operator 2026-11-30: inside the cluster TLS is often off (handshake cost); server, Argo CD and the Sealed Secrets controller run in one cluster."
     evidence: "observed: 2026-11-30, operator in the design conversation"
 

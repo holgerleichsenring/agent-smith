@@ -21,8 +21,17 @@ public sealed class PocArgoConfigTests
         pocs.Problems().Should().BeEmpty("the form may be filled in before the switch");
     }
 
+    [Fact]
+    public void Problems_AnHttpClusterServiceUrl_HasNoUrlProblem()
+    {
+        var pocs = PocsConfigTests.Sound();
+        pocs.Targets[0].Argo!.Url = "http://argocd-server.argocd.svc";
+
+        pocs.Problems().Should().BeEmpty("2026-11-30-4b84d: in-cluster traffic may be plain http");
+    }
+
     [Theory]
-    [InlineData("url", "http://argocd.example.internal", "it must be an https URL")]
+    [InlineData("url", "http://argocd.example.internal", "or http to a cluster service (<name>.<namespace>.svc)")]
     [InlineData("token_warn_days", "-1", "two weeks leaves time")]
     [InlineData("generator_requeue_seconds", "181", "a third of the rollout deadline")]
     [InlineData("generator_requeue_seconds", "5", "must be 10 to 180")]

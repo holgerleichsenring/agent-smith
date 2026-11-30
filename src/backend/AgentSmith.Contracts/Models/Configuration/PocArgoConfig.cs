@@ -1,3 +1,5 @@
+using AgentSmith.Contracts.Pocs;
+
 namespace AgentSmith.Contracts.Models.Configuration;
 
 /// <summary>
@@ -11,7 +13,8 @@ public sealed class PocArgoConfig
     public const string DefaultNamespace = "argocd";
     public const string DefaultDestination = "https://kubernetes.default.svc";
 
-    /// <summary>The Argo CD server's https URL, e.g. 'https://argocd.example.internal'.</summary>
+    /// <summary>The Argo CD server's https URL, e.g. 'https://argocd.example.internal', or http to a cluster service such as
+    /// 'http://argocd-server.argocd.svc' (2026-11-30-4b84d).</summary>
     public string Url { get; set; } = string.Empty;
 
     /// <summary>The catalog secret holding the AppProject role JWT.</summary>
@@ -47,8 +50,9 @@ public sealed class PocArgoConfig
     public IEnumerable<string> Problems(string target)
     {
         string K(string field) => $"{Key}.{field} of target '{target}'";
-        if (!IsHttps(Url))
-            yield return $"{K("url")} is '{Url}'; it must be an https URL, because the role token is sent to it";
+        if (!PocServiceUrl.Accepts(Url))
+            yield return $"{K("url")} is '{Url}'; {PocServiceUrl.Rule}, because the role token must not cross a network anyone "
+                + "can change";
         if (string.IsNullOrWhiteSpace(TokenSecret))
             yield return $"{K("token_secret")} is empty; name the catalog secret of the AppProject role token, because every "
                 + "PoC rollout is read with it";

@@ -1703,8 +1703,8 @@ export const coreMessages = {
   },
   "config.pocs.secrets.certUrl": { en: "Certificate URL (optional)", de: "Zertifikats-URL (optional)" },
   "config.pocs.secrets.certUrl.help": {
-    en: "An https address that serves the certificate, e.g. through an ingress to the controller. Fetch reads it into the field above; save to keep it.",
-    de: "Eine https-Adresse, die das Zertifikat ausliefert, z. B. über einen Ingress zum Controller. Abrufen liest es in das Feld oben; speichere, um es zu behalten.",
+    en: "An https address that serves the certificate, or http to the controller's cluster service (e.g. http://sealed-secrets.sealed-secrets.svc:8080/v1/cert.pem). Fetch reads it into the field above; save to keep it.",
+    de: "Eine https-Adresse, die das Zertifikat ausliefert, oder http zum Cluster-Service des Controllers (z. B. http://sealed-secrets.sealed-secrets.svc:8080/v1/cert.pem). Abrufen liest es in das Feld oben; speichere, um es zu behalten.",
   },
   "config.pocs.secrets.fetch": { en: "Fetch", de: "Abrufen" },
   "config.pocs.secrets.fetching": { en: "Fetching…", de: "Wird abgerufen…" },
@@ -1889,7 +1889,10 @@ export const coreMessages = {
     de: "Argo CD deployt jeden PoC-Ordner dieses Targets über ein ApplicationSet, das Install schreibt; agent smith liest Argo CD nur und synchronisiert, rollt nie zurück und löscht nie.",
   },
   "config.pocs.argo.url": { en: "Argo CD URL", de: "Argo-CD-URL" },
-  "config.pocs.argo.url.help": { en: "https only; the role token is sent to it", de: "nur https; das Rollen-Token wird dorthin geschickt" },
+  "config.pocs.argo.url.help": {
+    en: "https, or http to a cluster service such as http://argocd-server.argocd.svc; the role token is sent to it",
+    de: "https, oder http zu einem Cluster-Service wie http://argocd-server.argocd.svc; das Rollen-Token wird dorthin geschickt",
+  },
   "config.pocs.argo.tokenSecret": { en: "Role token", de: "Rollen-Token" },
   "config.pocs.argo.tokenSecret.help": {
     en: "the secret holding the AppProject role's JWT (argocd proj role create-token); the dashboard never shows it",

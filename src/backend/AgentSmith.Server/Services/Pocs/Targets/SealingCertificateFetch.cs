@@ -5,8 +5,8 @@ namespace AgentSmith.Server.Services.Pocs.Targets;
 
 /// <summary>
 /// 2026-11-23-933dg: reads a Sealed Secrets controller's public certificate for the settings form — from a pasted PEM,
-/// or fetched from an https URL (redirects off, the body read up to <see cref="MaxBytes"/>). A run-free read: nothing is
-/// saved until the form saves; no credential is sent. A body that is no certificate is refused, never echoed.
+/// or fetched from an https URL or, since 2026-11-30-4b84d, an http cluster-service URL (redirects off, the body read up
+/// to <see cref="MaxBytes"/>). A run-free read: nothing is saved until the form saves; no credential is sent. A body that is no certificate is refused, never echoed.
 /// </summary>
 internal sealed class SealingCertificateFetch(IHttpClientFactory clients, ILogger<SealingCertificateFetch> logger)
 {
@@ -17,9 +17,9 @@ internal sealed class SealingCertificateFetch(IHttpClientFactory clients, ILogge
     {
         ArgumentNullException.ThrowIfNull(request);
         if (!string.IsNullOrWhiteSpace(request.Pem)) return Parsed(request.Pem.Trim());
-        if (!Uri.TryCreate(request.Url, UriKind.Absolute, out var url) || url.Scheme != Uri.UriSchemeHttps)
-            return (null, PocRefusal.BadRequest("Name an https URL to fetch the certificate from, or paste the PEM: the "
-                + "certificate the PoCs are sealed with must not be read over a channel anyone can change."));
+        if (!Uri.TryCreate(request.Url, UriKind.Absolute, out var url) || !PocServiceUrl.Accepts(request.Url))
+            return (null, PocRefusal.BadRequest($"The certificate URL is '{request.Url}'; {PocServiceUrl.Rule}, or paste the PEM: "
+                + "the certificate the PoCs are sealed with must not cross a network anyone can change."));
         try
         {
             using var response = await clients.CreateClient(ClientName).GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);

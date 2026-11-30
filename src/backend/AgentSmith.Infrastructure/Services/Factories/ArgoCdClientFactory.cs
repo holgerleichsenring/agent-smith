@@ -1,5 +1,6 @@
 using AgentSmith.Contracts.Exceptions;
 using AgentSmith.Contracts.Models.Configuration;
+using AgentSmith.Contracts.Pocs;
 using AgentSmith.Contracts.Providers;
 using AgentSmith.Contracts.Services;
 using AgentSmith.Infrastructure.Services.Providers.Argo;
@@ -35,8 +36,9 @@ public sealed class ArgoCdClientFactory(
     public IArgoCdClient Create(PocArgoConfig argo, string token)
     {
         ArgumentNullException.ThrowIfNull(argo);
-        if (!Uri.TryCreate(argo.Url.TrimEnd('/') + "/", UriKind.Absolute, out var server) || server.Scheme != Uri.UriSchemeHttps)
-            throw new ArgoCdException($"{PocArgoConfig.Key}.url is '{argo.Url}'; it must be an https URL, because the role token is sent to it");
+        if (!Uri.TryCreate(argo.Url.TrimEnd('/') + "/", UriKind.Absolute, out var server) || !PocServiceUrl.Accepts(argo.Url))
+            throw new ArgoCdException($"{PocArgoConfig.Key}.url is '{argo.Url}'; {PocServiceUrl.Rule}, because the role token must "
+                + "not cross a network anyone can change");
         logger.LogDebug("Argo CD {Server} (project {Project})", server.GetLeftPart(UriPartial.Authority), argo.Project);
         return new ArgoCdClient(new ArgoCdHttp(httpClients.CreateClient(ClientName), server, token, logger), argo, token, clock);
     }

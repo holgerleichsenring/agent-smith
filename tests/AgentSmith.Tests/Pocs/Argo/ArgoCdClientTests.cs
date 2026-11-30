@@ -149,6 +149,19 @@ public sealed class ArgoCdClientTests
             .WithMessage("*pocs.targets[].argo.token_secret names 'poc_argo_token'*");
     }
 
+    [Fact]
+    public void Factory_AnHttpClusterServiceUrl_CreatesAClient()
+    {
+        var argo = PocsConfigTests.SoundArgo();
+        argo.Url = "http://argocd-server.argocd.svc";
+        var clients = Mock.Of<IHttpClientFactory>(f => f.CreateClient(It.IsAny<string>()) == new HttpClient());
+        var factory = new ArgoCdClientFactory(Mock.Of<ICredentialResolver>(), clients, TimeProvider.System, NullLogger<ArgoCdClientFactory>.Instance);
+
+        factory.Create(argo, "token").Should().NotBeNull();
+        argo.Url = "http://argocd.example.internal";
+        FluentActions.Invoking(() => factory.Create(argo, "token")).Should().Throw<ArgoCdException>().WithMessage("*<name>.<namespace>.svc*");
+    }
+
     private IArgoCdClient Client(ILogger? logger = null, string? token = null)
     {
         var used = token ?? _token;
