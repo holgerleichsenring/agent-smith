@@ -41,6 +41,21 @@ describe("secretUsers", () => {
     expect(secretUsers(translator("en"), CATALOG, REGISTRIES, "OTHER", targets)).toEqual([]);
   });
 
+  // 2026-11-30-a950: a catalog repository's auth and every machine identity (a project's, the PoCs') are users too.
+  it("names a repository, a project's machine identity and the PoCs' machine identity", () => {
+    const catalog = {
+      ...CATALOG,
+      repos: [{ id: "legacy-repo", name: "https://example.com/r", branch: "main", authSecret: "REPO_TOKEN" }],
+      projects: [{ id: "app", machine: { name: "bot", email: "bot@example.com", gitlab: { auth: "BOT_KEY" } } }],
+    } as unknown as ConfigCatalog;
+    const pocMachine = { name: "poc-bot", email: "poc@example.com", azureDevops: { auth: "POC_SP" } };
+
+    expect(secretUsers(translator("en"), catalog, [], "repo_token")).toEqual(["legacy-repo"]);
+    expect(secretUsers(translator("en"), catalog, [], "BOT_KEY")).toEqual(["app's machine identity"]);
+    expect(secretUsers(translator("en"), catalog, [], "POC_SP", [], pocMachine)).toEqual(["the PoCs' machine identity"]);
+    expect(secretUsers(translator("en"), catalog, [], "UNUSED", [], pocMachine)).toEqual([]);
+  });
+
   it("keeps the catalog users", () => {
     expect(secretUsers(translator("en"), CATALOG, REGISTRIES, "JIRA_TOKEN")).toEqual(["jira"]);
   });

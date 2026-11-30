@@ -247,6 +247,17 @@ describe("AppSidebar", () => {
     expect(screen.getByTestId("sidebar-home")).toHaveAttribute("href", "/");
   });
 
+  // 2026-11-30-a950: the top of the sidebar is the codeably.ai wordmark; collapsed, the icon alone.
+  it("Sidebar_Brand_IsTheWordmark_AndCollapsedTheIconAlone", () => {
+    renderAt("/overview");
+    expect(screen.getByTestId("sidebar-wordmark")).toHaveTextContent(/^codeably\.ai$/);
+    expect(screen.getByTestId("sidebar-wordmark").querySelector(".wm-ably")).toHaveTextContent("ably");
+    expect(screen.queryByText("Agent Smith")).toBeNull();
+    fireEvent.click(screen.getByTestId("sidebar-toggle"));
+    expect(screen.queryByTestId("sidebar-wordmark")).toBeNull();
+    expect(screen.getByTestId("sidebar-home").querySelector("svg.sb-brand-icon")).not.toBeNull();
+  });
+
   it("Sidebar_YourMoveFromAnotherPage_NavigatesToTheNeedsYouBucket", () => {
     renderAt("/overview");
     fireEvent.click(screen.getByTestId("sidebar-your-move"));

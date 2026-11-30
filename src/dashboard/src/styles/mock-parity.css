@@ -63,6 +63,15 @@
   --accent: var(--color-app-bright);
   --accent-ink: var(--color-app-on-bright);
   --accent-wash: color-mix(in srgb, var(--accent) 9%, var(--bg));
+  /* 2026-11-30-a950: the brand — the one primary button, the active nav edge and every focus ring; --accent stays the
+     neutral bright for a selection, a pressed filter or the graph's next step. A running-text link is ink, underlined
+     in --link-line. */
+  --brand: var(--color-app-brand);
+  --brand-ink: var(--color-app-on-brand);
+  --brand-hover: var(--color-primary-pressed);
+  --brand-wash: color-mix(in srgb, var(--brand) 18%, transparent);
+  --focus: var(--brand);
+  --link-line: color-mix(in srgb, var(--ink-3) 60%, var(--bg));
   --on-fill: var(--color-app-on-bright);
   --run: var(--color-app-needs);
   --run-wash: color-mix(in srgb, var(--run) 13%, var(--bg));
@@ -150,7 +159,7 @@
 .mock-shell .nav-h { font-size: 10px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; padding: 6px 12px 4px; }
 .mock-shell .nav { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px; cursor: pointer; color: var(--ink-2); font-size: 13.5px; font-weight: 520; text-decoration: none; }
 .mock-shell .nav:hover { background: var(--panel-2); color: var(--ink); }
-.mock-shell .nav.on { background: var(--accent-wash); color: var(--accent); font-weight: 620; }
+.mock-shell .nav.on { background: var(--accent-wash); color: var(--accent); font-weight: 620; box-shadow: inset 2px 0 0 var(--brand); } /* 2026-11-30-a950 */
 .mock-shell .nav .ni { width: 20px; text-align: center; font-size: 14px; }
 .mock-shell .nav .nc { margin-left: auto; font-size: 11.5px; font-variant-numeric: tabular-nums; color: var(--ink-3); background: var(--panel-2); border-radius: 20px; padding: 1px 8px; min-width: 22px; text-align: center; }
 .mock-shell .nav.on .nc { background: var(--panel); color: var(--accent); }
@@ -167,9 +176,9 @@
 .mock-shell .q-opt.on { border-color: var(--accent); background: var(--accent-wash); color: var(--accent); font-weight: 620; }
 .mock-shell .n-answer { display: flex; gap: 9px; align-items: center; }
 .mock-shell .n-answer input { flex: 1; font: inherit; font-size: 13px; padding: 9px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); }
-.mock-shell .n-answer input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+.mock-shell .n-answer input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px var(--brand-wash); }
 .mock-shell .btn { font: inherit; font-size: 12.5px; font-weight: 600; border-radius: 9px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); white-space: nowrap; }
-.mock-shell .btn.primary { background: var(--accent); color: var(--on-fill); border-color: var(--accent); }
+.mock-shell .btn.primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); } /* 2026-11-30-a950 */
 .mock-shell .btn.primary:hover { filter: brightness(1.06); }
 
 /* =========================================================================
@@ -216,7 +225,7 @@
    ticket key and the delete button sit above it as sibling links rather than inside it. */
 .mock-runs .rrow { position: relative; }
 .mock-runs .rrow .rrow-open { position: absolute; inset: 0; border-radius: inherit; }
-.mock-runs .rrow .rrow-open:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.mock-runs .rrow .rrow-open:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .mock-runs .rrow .tick-link, .mock-runs .rrow .rrow-above { position: relative; z-index: 1; }
 .mock-runs .rrow .tick-link { color: var(--ink-3); text-decoration: none; }
 .mock-runs .rrow .tick-link:hover, .mock-runs .rrow .tick-link:focus-visible { color: var(--accent); text-decoration: underline; }
@@ -953,7 +962,7 @@
 .mock-viewer .cov-warn b { color: var(--bad); }
 
 /* outcome */
-.mock-viewer .pr-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 9px 14px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); text-decoration: none; font-weight: 600; font-size: 13px; }
+.mock-viewer .pr-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 9px 14px; border-radius: 10px; background: var(--brand); color: var(--brand-ink); text-decoration: none; font-weight: 600; font-size: 13px; }
 .mock-viewer .kv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-s); overflow: hidden; margin-top: 16px; }
 .mock-viewer .kv > div { background: var(--panel); padding: 12px 14px; }
 .mock-viewer .kv .k { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
@@ -990,8 +999,8 @@
 .mock-viewer .chat-quick button:hover { border-color: var(--accent); color: var(--accent); }
 .mock-viewer .chat-in { display: flex; gap: 9px; padding: 14px 18px; border-top: 1px solid var(--line); background: var(--panel); }
 .mock-viewer .chat-in input { flex: 1; font: inherit; font-size: 13px; padding: 10px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); }
-.mock-viewer .chat-in input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
-.mock-viewer .chat-in button { font: inherit; font-size: 13px; font-weight: 600; border-radius: 10px; padding: 9px 16px; cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--on-fill); }
+.mock-viewer .chat-in input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px var(--brand-wash); }
+.mock-viewer .chat-in button { font: inherit; font-size: 13px; font-weight: 600; border-radius: 10px; padding: 9px 16px; cursor: pointer; border: 1px solid var(--brand); background: var(--brand); color: var(--brand-ink); }
 
 /* =========================================================================
    CONFIG STUDIO — config-studio.html
@@ -1003,7 +1012,7 @@
 .mock-config .m-head .msub { font-size: 13px; color: var(--ink-3); margin-top: 4px; }
 .mock-config .btn, .mock-dialog .btn { font: inherit; font-size: 13px; font-weight: 600; border-radius: 10px; padding: 9px 15px; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); display: inline-flex; align-items: center; gap: 7px; box-shadow: var(--shadow); }
 .mock-config .btn:hover, .mock-dialog .btn:hover { border-color: var(--ink-3); }
-.mock-config .btn.primary, .mock-dialog .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.mock-config .btn.primary, .mock-dialog .btn.primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
 .mock-config .btn.primary:hover, .mock-dialog .btn.primary:hover { filter: brightness(1.05); }
 .mock-config .btn:disabled, .mock-dialog .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -1100,8 +1109,17 @@
 .mock-config .field > label { font-size: 12px; font-weight: 600; color: var(--ink-2); display: flex; align-items: center; gap: 7px; }
 .mock-config .field .req { color: var(--bad); font-size: 11px; }
 .mock-config .field .help { font-size: 11.5px; color: var(--ink-3); font-weight: 400; }
+/* 2026-11-30-a950: a finding that names a working choice, not a fault — one muted line, no box, a link to where it is set. */
+.mock-config .finding-info { display: flex; align-items: baseline; gap: 8px; margin: 0; padding-top: 10px; border-top: 1px solid var(--line-2); font-size: 12px; color: var(--ink-3); }
+.mock-config .finding-info-link { margin-left: auto; flex: none; border: 0; background: none; padding: 0; font: inherit; color: var(--ink); text-decoration: underline; text-decoration-color: var(--link-line); text-underline-offset: 3px; cursor: pointer; }
+.mock-config .finding-info-link:hover { text-decoration-color: currentColor; }
+.mock-config .finding-info-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.mock-config .machine-explain { display: grid; gap: 8px; line-height: 1.55; color: var(--ink-2); font-size: 13px; }
+.mock-config .machine-explain p { margin: 0; }
+.mock-config .machine-affected > .help { font-size: 12px; color: var(--ink-3); }
+.mock-config .machine-affected ul { margin: 4px 0 0; padding-left: 1.1rem; list-style: disc; display: grid; gap: 4px; font-size: 12px; color: var(--ink-2); }
 .mock-config .field input, .mock-config .field select, .mock-dialog .d-input { font: inherit; font-size: 13.5px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--ink); width: 100%; }
-.mock-config .field input:focus, .mock-config .field select:focus, .mock-dialog .d-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+.mock-config .field input:focus, .mock-config .field select:focus, .mock-dialog .d-input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px var(--brand-wash); }
 .mock-config .field input.mono { font-family: var(--mono); }
 .mock-config .picks { display: flex; flex-wrap: wrap; gap: 7px; }
 .mock-config .pick { font: inherit; font-size: 12.5px; font-family: var(--mono); padding: 7px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--ink-2); cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
@@ -1306,16 +1324,16 @@
 /* buttons (config-studio.html .btn, for Test / Test all) */
 .mock-system .btn { font: inherit; font-size: 13px; font-weight: 600; border-radius: 10px; padding: 9px 15px; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); display: inline-flex; align-items: center; gap: 7px; box-shadow: var(--shadow); white-space: nowrap; }
 .mock-system .btn:hover { border-color: var(--ink-3); }
-.mock-system .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.mock-system .btn.primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
 .mock-system .btn.primary:hover { filter: brightness(1.05); }
 .mock-system .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* filter / picker inputs (runs-list.html .n-answer input) */
 .mock-system input.flt { font: inherit; font-size: 13px; padding: 9px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); width: 100%; }
-.mock-system input.flt:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+.mock-system input.flt:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px var(--brand-wash); }
 .mock-system input.flt.mono { font-family: var(--mono); font-size: 12.5px; }
 .mock-system select { font: inherit; font-size: 13px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--ink); }
-.mock-system select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+.mock-system select:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px var(--brand-wash); }
 .mock-system .pick-label { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--ink-2); }
 .mock-system .pick-label .k { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
 
@@ -1364,7 +1382,7 @@
 .mock-config .sgroup-h { margin: 0; font: inherit; }
 .mock-config .sgroup-toggle { font: inherit; width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: 0; background: transparent; cursor: pointer; text-align: left; color: var(--ink); }
 .mock-config .sgroup-toggle:hover { background: var(--panel-2); }
-.mock-config .sgroup-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.mock-config .sgroup-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .mock-config .sgroup-toggle .chev { color: var(--ink-3); width: 12px; flex: none; }
 .mock-config .sgroup-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .mock-config .sgroup-name { font-size: 14px; font-weight: 620; display: inline-flex; gap: 8px; align-items: center; }
@@ -1611,8 +1629,8 @@
    dsh-label` it silently won every one of them and the link rendered 14px proportional sans in
    a column of 12.5px mono. A UA reset belongs on the element that needs one, and that element
    is a button, which is what the third selector names. */
-.mock-dialog .d-link { border: 0; background: none; padding: 0; color: var(--primary-deep); text-decoration: none; text-underline-offset: 2px; cursor: pointer; }
-.mock-dialog .d-link:hover, .mock-dialog .d-link:focus-visible { color: var(--accent); text-decoration: underline; }
+.mock-dialog .d-link { border: 0; background: none; padding: 0; color: var(--ink); text-decoration: underline; text-decoration-color: var(--link-line); text-underline-offset: 3px; cursor: pointer; } /* 2026-11-30-a950: a link is ink, never green */
+.mock-dialog .d-link:hover, .mock-dialog .d-link:focus-visible { color: var(--accent); text-decoration-color: currentColor; }
 .mock-dialog button.d-link { font: inherit; }
 
 /* one conversation in the list */
@@ -1752,7 +1770,7 @@
    this runs in — an outline nothing paints would be the same invisible act one layer down. The
    outline is drawn inside the panel's own edge, so it cannot be clipped by the card that
    overflows hidden around it. */
-.mock-dialog .d-panel:focus { outline: 2px solid var(--accent); outline-offset: -3px; }
+.mock-dialog .d-panel:focus { outline: 2px solid var(--focus); outline-offset: -3px; }
 
 /* 2026-10-09-86e1: the conversation card no longer clips — the attach menu opening upward from
    the composer was cut at the card's top edge in a short conversation. A modifier on THAT card
@@ -1762,14 +1780,14 @@
 .mock-dialog .ecard.unclipped { overflow: visible; }
 .mock-dialog .d-menu.down { top: calc(100% + 6px); bottom: auto; }
 .mock-dialog .d-menu.narrow button.d-menu-item { white-space: normal; overflow-wrap: anywhere; }
-.mock-dialog .d-menu-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.mock-dialog .d-menu-item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 
 /* An upload's files: a tree of folders, each opened and closed, each file opened by its name
    and removed by the cross beside it. Indented by nesting, bounded in height so a set of five
    hundred files scrolls inside its row instead of stretching the pane. */
 .mock-dialog .d-upload-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 12px; }
 .mock-dialog button.d-upload-toggle { font: inherit; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; flex: 1 1 14ch; min-width: 0; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; }
-.mock-dialog .d-upload-toggle:focus-visible, .mock-dialog .d-tree button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.mock-dialog .d-upload-toggle:focus-visible, .mock-dialog .d-tree button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 .mock-dialog .d-tree-caret { flex: none; width: 12px; font-size: 13px; line-height: 1; color: var(--ink-2); }
 .mock-dialog .d-tree { list-style: none; margin: 0; padding: 0 0 0 14px; font-size: 12.5px; }
 .mock-dialog li > .d-tree { max-height: 360px; overflow-y: auto; padding-bottom: 8px; }
@@ -1793,7 +1811,7 @@
 .mock-dialog .d-preview-t { margin: 0; flex: 1 1 200px; min-width: 0; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
 .mock-dialog .d-preview-body { padding: 12px 14px 14px; overflow: auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 .mock-dialog .d-preview-text { margin: 0; font-family: var(--mono); font-size: 12px; line-height: 1.5; white-space: pre; overflow: auto; max-height: calc(100vh - 190px); background: var(--panel-2); border-radius: var(--r-s); padding: 10px 12px; color: var(--ink); }
-.mock-dialog .d-preview-text:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mock-dialog .d-preview-text:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .mock-dialog .d-preview-img { max-width: 100%; max-height: calc(100vh - 190px); object-fit: contain; align-self: center; }
 
 /* A picked file the conversation already holds: said beside the composer with its two answers,
@@ -1858,7 +1876,7 @@
 .mock-delivery .chip[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); background: var(--accent-wash); }
 .mock-delivery .chip:disabled { cursor: default; }
 .mock-delivery .rights { font-size: 12px; color: var(--ink-3); }
-.mock-delivery .seg button:focus-visible, .mock-delivery .chip:focus-visible, .mock-delivery .bar:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mock-delivery .seg button:focus-visible, .mock-delivery .chip:focus-visible, .mock-delivery .bar:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 .mock-delivery .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
 .mock-delivery .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px 10px; display: grid; gap: 4px; min-width: 0; }

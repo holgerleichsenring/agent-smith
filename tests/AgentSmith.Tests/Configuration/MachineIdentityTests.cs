@@ -80,7 +80,7 @@ public sealed class MachineIdentityTests
     }
 
     [Fact]
-    public void Findings_AHosterWithoutIdentity_IsAdvisory_NamingHosterReposAndKey()
+    public void Findings_AHosterWithoutIdentity_IsInfo_NamingHosterReposAndKey()
     {
         var machine = new MachineIdentityConfig { Name = "bot", Email = "bot@example.com", Github = new MachineHosterConfig { Auth = "bot" } };
 
@@ -88,7 +88,8 @@ public sealed class MachineIdentityTests
             [("app", RepoType.GitHub), ("lab", RepoType.GitLab), ("lab2", RepoType.GitLab), ("local", RepoType.Local)]).ToList();
 
         var finding = findings.Should().ContainSingle().Which;
-        finding.Severity.Should().Be(StartupFindingSeverity.Advisory);
+        finding.Severity.Should().Be(StartupFindingSeverity.Info, "2026-11-30-a950: acting with the connections' own tokens is a working configuration");
+        finding.IsBlocking.Should().BeFalse();
         finding.Reason.Should().Contain("no machine identity for GitLab").And.Contain("lab, lab2").And.Contain("machine.gitlab");
         ProjectMachineFindings.Missing("app", null, [("app", RepoType.GitHub)]).Should().ContainSingle();
         ProjectMachineFindings.Missing([new ResolvedProject { Name = "p", Repos = [new RepoConnection { Name = "r", Type = RepoType.GitLab }] }])

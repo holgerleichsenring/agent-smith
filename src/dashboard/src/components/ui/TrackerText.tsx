@@ -36,7 +36,7 @@ const trackerComponents = {
   // A tracker attachment needs the tracker's sign-in, so an image is offered as the link it is.
   img: (p: ComponentPropsWithoutRef<"img">) => (
     typeof p.src === "string" && p.src
-      ? <a href={p.src} target="_blank" rel="noreferrer" className="text-emerald-700 underline">{p.alt || p.src}</a>
+      ? <a href={p.src} target="_blank" rel="noreferrer" className="text-link">{p.alt || p.src}</a>
       : null
   ),
 };

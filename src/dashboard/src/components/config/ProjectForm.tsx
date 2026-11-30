@@ -90,6 +90,10 @@ export function ProjectForm({
   const connRefs = project.repos.filter((r) => r.includes("/"));
   const tracker = catalog.trackers.find((entry) => entry.id === project.tracker) as StudioTracker | undefined;
   const marked = markedTabs(findings, project);
+  // 2026-11-30-a950: a missing machine identity is information, not a fault: one quiet line here, the explanation on the
+  // machine tab. The server says which findings these are (severity info on the machine field).
+  const machineInfo = findings.filter(isMachineInfo);
+  const reported = findings.filter((f) => !isMachineInfo(f));
 
   return (
     <div className="flex flex-col gap-4">
@@ -211,11 +215,16 @@ export function ProjectForm({
 
         {tab === "merge" && <ProjectMergeSection project={project} onChange={onChange} capabilities={capabilities} />}
 
-        {tab === "machine" && <ProjectMachineSection project={project} onChange={onChange} secrets={catalog.secrets} />}
+        {tab === "machine" && (
+          <ProjectMachineSection project={project} onChange={onChange} secrets={catalog.secrets} missing={machineInfo} />
+        )}
       </div>
 
-      <DraftFindings findings={findings} />
+      <DraftFindings findings={reported} />
       <ProjectVerdict project={project} catalog={catalog} />
+      {tab !== "machine" && machineInfo.length > 0 && (
+        <MachineInfoLine partial={hasAnyHoster(project.machine)} onSetUp={() => setTab("machine")} />
+      )}
     </div>
   );
 }
@@ -316,6 +325,29 @@ function DraftFindings({ findings }: { findings: ConfigFinding[] }) {
         ))}
       </ul>
     </div>
+  );
+}
+
+function isMachineInfo(finding: ConfigFinding): boolean {
+  return finding.severity === "info" && finding.field === "machine";
+}
+
+// The findings are per hoster, so a block that names one hoster and misses another says "some hosts".
+function hasAnyHoster(machine: StudioProject["machine"]): boolean {
+  return !!(machine?.github || machine?.gitlab || machine?.azureDevops);
+}
+
+// 2026-11-30-a950: one muted line, no box; its link opens the machine tab, where the explanation lives.
+function MachineInfoLine({ partial, onSetUp }: { partial: boolean; onSetUp: () => void }) {
+  const t = useT();
+  return (
+    <p className="finding-info" data-testid="form-machine-info">
+      <span aria-hidden="true">ⓘ</span>
+      <span>{t(partial ? "config.project.machineInfo.linePartial" : "config.project.machineInfo.line")}</span>
+      <button type="button" className="finding-info-link" onClick={onSetUp} data-testid="form-machine-info-setup">
+        {t("config.project.machineInfo.setUp")}
+      </button>
+    </p>
   );
 }
 

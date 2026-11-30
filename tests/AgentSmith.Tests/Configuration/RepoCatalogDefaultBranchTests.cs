@@ -1,5 +1,6 @@
 using AgentSmith.Contracts.Models.Configuration;
 using AgentSmith.Infrastructure.Core.Services.Configuration;
+using AgentSmith.Infrastructure.Core.Services.Configuration.Studio;
 using FluentAssertions;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
@@ -93,5 +94,20 @@ public sealed class RepoCatalogDefaultBranchTests
         catalog["sample-server"].DefaultBranch.Should().Be("develop");
         catalog["sample-docs"].DefaultBranch.Should().Be("main");
         catalog["sample-client"].DefaultBranch.Should().Be("develop");
+    }
+
+    // 2026-11-30-a950: the studio's repo view names the secret the stored entry authenticates with, so a secret card can
+    // say the repository uses it; an entry without one says none.
+    [Fact]
+    public void StudioCatalog_Repo_CarriesItsAuthSecret_NullWhenBlank()
+    {
+        var raw = new RawAgentSmithConfig();
+        raw.Repos["with"] = new RawRepoEntry { Type = RepoType.GitHub, Url = "https://github.com/owner/repo", Auth = "REPO_TOKEN" };
+        raw.Repos["without"] = new RawRepoEntry { Type = RepoType.Local, Path = "/src/repo" };
+
+        var repos = ConfigCatalogMapper.ToCatalog(raw).Repos;
+
+        repos.Single(r => r.Id == "with").AuthSecret.Should().Be("REPO_TOKEN");
+        repos.Single(r => r.Id == "without").AuthSecret.Should().BeNull();
     }
 }

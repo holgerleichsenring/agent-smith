@@ -115,6 +115,10 @@ export function SeriesGraph({ detail, lit, hovered = null, openId, onNode, onClo
                   </span>
                 </span>
                 <span className="sr-node-name">{ticket.title}</span>
+                {/* 2026-11-30-a950: the state as a coloured word under a neutral border, beside the bottom edge in its colour */}
+                <span className="sr-node-state" data-testid={`series-state-${ticket.ticketId}`}>
+                  <i aria-hidden="true">●</i> {t(`series.kind.${kind}`)}
+                </span>
               </button>
               {/* 2026-11-26-5201e: the node's marks and its links — the pull request and the tracker, each in a new tab — sit
                   over the node's key row, beside its button rather than inside it. 2026-11-27-ecf2b: a chip per pull request. */}

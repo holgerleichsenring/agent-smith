@@ -32,7 +32,7 @@ export const markdownComponents = {
     <ol className="my-2 ml-5 list-decimal dsh-body space-y-0.5 text-stone-700">{p.children}</ol>
   ),
   a: (p: { href?: string; children?: ReactNode }) => (
-    <a href={p.href} target="_blank" rel="noreferrer" className="text-emerald-700 underline hover:text-emerald-800">{p.children}</a>
+    <a href={p.href} target="_blank" rel="noreferrer" className="text-link">{p.children}</a>
   ),
   hr: () => <hr className="my-3 border-stone-200" />,
   table: (p: { children?: ReactNode }) => (

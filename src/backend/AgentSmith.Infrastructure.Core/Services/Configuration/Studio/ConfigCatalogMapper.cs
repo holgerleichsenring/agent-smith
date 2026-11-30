@@ -105,7 +105,8 @@ internal static class ConfigCatalogMapper
             tracker.WebhookSecret);
 
     private static RepoEntity ToRepo(string id, RawRepoEntry repo) =>
-        new(id, repo.Url ?? repo.Path ?? string.Empty, repo.DefaultBranch);
+        new(id, repo.Url ?? repo.Path ?? string.Empty, repo.DefaultBranch,
+            string.IsNullOrWhiteSpace(repo.Auth) ? null : repo.Auth); // 2026-11-30-a950: for the secret card's "used by"
 
     private static McpServerEntity ToMcpServer(string id, RawMcpServerEntry mcp) =>
         new(id, mcp.Transport, mcp.Url, mcp.Auth);

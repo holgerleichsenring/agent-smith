@@ -92,10 +92,15 @@ export function AppSidebar() {
   return (
     <nav aria-label={t("shell.nav.main")} data-testid="app-sidebar" data-collapsed={collapsed ? "true" : "false"} className={cn("app-sidebar", collapsed && "collapsed")}>
       <div className="sb-brand">
-        {/* 2026-11-18-73ca: the brand is the way back to home. */}
+        {/* 2026-11-18-73ca: the brand is the way back to home. 2026-11-30-a950: the codeably.ai wordmark; collapsed (or on a
+            narrow screen) the icon. */}
         <Link href="/" className="sb-brand-link" aria-label={t("shell.nav.home")} data-testid="sidebar-home">
-          <Terminal size={20} strokeWidth={2} aria-hidden="true" />
-          {!collapsed && <span className="sb-brand-name">Agent Smith</span>}
+          <Terminal size={20} strokeWidth={2} aria-hidden="true" className="sb-brand-icon" />
+          {!collapsed && (
+            <span className="sb-brand-name" data-testid="sidebar-wordmark">
+              <span className="wm-code">code</span><span className="wm-ably">ably</span><span className="wm-ai">.ai</span>
+            </span>
+          )}
         </Link>
         {!ownBar && <button
           type="button"

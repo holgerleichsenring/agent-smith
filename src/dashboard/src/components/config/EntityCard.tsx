@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type HTMLAttributes } from "react";
-import type { ConfigEntityKind, PocTargetSetting, RegistryEntry, StudioEntity } from "@/lib/configApi";
+import type { ConfigEntityKind, PocTargetSetting, ProjectMachine, RegistryEntry, StudioEntity } from "@/lib/configApi";
 import type {
   StudioAgent,
   StudioConnection,
@@ -36,6 +36,7 @@ export function EntityCard({
   onEdit,
   registries = [],
   pocTargets = [],
+  pocMachine = null,
   secretState = null,
 }: {
   kind: ConfigEntityKind;
@@ -46,6 +47,8 @@ export function EntityCard({
   registries?: RegistryEntry[];
   /** 2026-11-23-933de: the PoC targets, so a secret card can name the targets whose registry pull token it is. */
   pocTargets?: PocTargetSetting[];
+  /** 2026-11-30-a950: the PoCs' machine identity, so a secret card can name it as a user. */
+  pocMachine?: ProjectMachine | null;
   /** 2026-11-23-78d7: where this secret's value comes from; null while unknown or when the read failed. */
   secretState?: SecretValueState | null;
 }) {
@@ -97,7 +100,7 @@ export function EntityCard({
             <span className="ec-ic">{ENTITY_ICON[kind]}</span>
             <span className="ec-id row">
               <span className="ec-name">{entity.id}</span>
-              <SubLine kind={kind} entity={entity} catalog={catalog} registries={registries} pocTargets={pocTargets} secretState={secretState} />
+              <SubLine kind={kind} entity={entity} catalog={catalog} registries={registries} pocTargets={pocTargets} pocMachine={pocMachine} secretState={secretState} />
             </span>
           </button>
         ) : (
@@ -105,7 +108,7 @@ export function EntityCard({
             <div className="ec-ic">{ENTITY_ICON[kind]}</div>
             <div className="ec-id">
               <div className="ec-name">{entity.id}</div>
-              <SubLine kind={kind} entity={entity} catalog={catalog} registries={registries} pocTargets={pocTargets} secretState={secretState} />
+              <SubLine kind={kind} entity={entity} catalog={catalog} registries={registries} pocTargets={pocTargets} pocMachine={pocMachine} secretState={secretState} />
             </div>
           </>
         )}
@@ -175,6 +178,7 @@ function SubLine({
   catalog,
   registries,
   pocTargets,
+  pocMachine,
   secretState,
 }: {
   kind: ConfigEntityKind;
@@ -182,6 +186,7 @@ function SubLine({
   catalog: ConfigCatalog;
   registries: RegistryEntry[];
   pocTargets: PocTargetSetting[];
+  pocMachine: ProjectMachine | null;
   secretState: SecretValueState | null;
 }) {
   const t = useT();
@@ -215,7 +220,7 @@ function SubLine({
     }
     case "secrets": {
       const s = entity as StudioSecret;
-      const used = secretUsers(t, catalog, registries, s.id, pocTargets);
+      const used = secretUsers(t, catalog, registries, s.id, pocTargets, pocMachine);
       const source = secretState ? secretSource(t, locale, secretState) : null;
       return (
         <div className="ec-sub" data-testid={`config-secret-redaction-${s.id}`}>
@@ -249,15 +254,24 @@ export function secretSource(t: T, locale: string, state: SecretValueState): str
 // from the same catalog the pickers use — plus the registries whose token names it
 // (2026-11-18-dafc), as ${id} or the bare id, the way the loader resolves it — plus the PoC targets whose container
 // registry pull token it is (2026-11-23-933de), matched the way the server folds secret names, ignoring case.
+// 2026-11-30-a950: plus a catalog repository's auth, each project's machine identity and the PoCs' one — those were
+// missing, so a secret only they used read "not referenced yet".
 export function secretUsers(
   t: T, catalog: ConfigCatalog, registries: RegistryEntry[], id: string, pocTargets: PocTargetSetting[] = [],
+  pocMachine: ProjectMachine | null = null,
 ): string[] {
+  const same = (name: string | null | undefined) => !!name && name.trim().toLowerCase() === id.toLowerCase();
   const used: string[] = [];
   for (const a of catalog.agents) if (a.keySecret === id) used.push(a.id);
   for (const tracker of catalog.trackers) if (tracker.authSecret === id) used.push(tracker.id);
   for (const c of catalog.connections) if (c.authSecret === id) used.push(c.id);
   for (const m of catalog["mcp-servers"]) if (m.authSecret === id) used.push(m.id);
   for (const d of catalog["design-sources"]) if (d.authSecret === id) used.push(d.id);
+  for (const r of catalog.repos) if (same(r.authSecret)) used.push(r.id);
+  for (const p of catalog.projects) {
+    if (machineUses(p.machine, same)) used.push(t("config.card.machine", { project: p.id }));
+  }
+  if (machineUses(pocMachine, same)) used.push(t("config.card.pocMachine"));
   for (const r of registries) {
     const token = r.token.trim();
     if (token === id || token === `\${${id}}`) used.push(t("config.card.registry", { host: r.host }));
@@ -266,6 +280,11 @@ export function secretUsers(
     if (target.registry?.pullAuth.trim().toLowerCase() === id.toLowerCase()) used.push(t("config.card.pocTarget", { name: target.name }));
   }
   return used;
+}
+
+/** 2026-11-30-a950: a machine identity names a secret per hoster. */
+function machineUses(machine: ProjectMachine | null | undefined, same: (name: string | null | undefined) => boolean): boolean {
+  return !!machine && [machine.github, machine.gitlab, machine.azureDevops].some((hoster) => same(hoster?.auth));
 }
 
 function CardBody({

@@ -55,7 +55,10 @@ describe("PocImportFlow", () => {
     expect(screen.getByTestId("poc-import-check-bounds")).toHaveTextContent("214 files, 6.0 MB unpacked");
     expect(screen.getByTestId("poc-import-check-expose")).toHaveTextContent("EXPOSE 8000");
     expect(screen.queryByTestId("poc-import-check-kinds")).not.toBeInTheDocument();
-    expect(screen.getByTestId("poc-import-next")).toHaveTextContent("nothing is committed");
+    // 2026-11-30-a950: the steps the run takes today, not a promise of later releases.
+    expect(screen.getByTestId("poc-import-next")).toHaveTextContent("scans the code for secrets");
+    expect(screen.getByTestId("poc-import-next")).toHaveTextContent("Argo CD rolls it out");
+    expect(screen.getByTestId("poc-import-next")).not.toHaveTextContent("later releases");
   });
 
   it("PocImport_NameField_ShowsTheProposal_AndCanBeEdited", async () => {

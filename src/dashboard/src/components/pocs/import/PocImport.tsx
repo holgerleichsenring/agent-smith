@@ -150,8 +150,8 @@ export function PocImportFlow({ targets }: { targets: PocTarget[] }) {
           <h2>{t("pocs.import.next.title")}</h2>
           <ol className="poc-next">
             <li>{t("pocs.import.next.run")}</li>
-            <li>{t("pocs.import.next.nothing")}</li>
-            <li>{t("pocs.import.next.later")}</li>
+            <li>{t("pocs.import.next.scan")}</li>
+            <li>{t("pocs.import.next.deploy")}</li>
           </ol>
         </section>
         <div className="poc-go">

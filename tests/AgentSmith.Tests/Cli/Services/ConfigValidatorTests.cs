@@ -144,6 +144,22 @@ public sealed class ConfigValidatorTests : IDisposable
         lines[2].Should().Contain("2 blocking");
     }
 
+    // 2026-11-30-a950: an info finding prints as info, not as advisory.
+    [Fact]
+    public void Print_EachFinding_CarriesItsSeverityWord()
+    {
+        var writer = new StringWriter();
+
+        StartupFindingPrinter.Print([
+            new StartupFinding(StartupSubsystems.Configuration, StartupFindingSeverity.Info, "no machine identity", "p", Field: "machine"),
+            new StartupFinding(StartupSubsystems.Configuration, StartupFindingSeverity.Advisory, "a note", "p"),
+        ], writer);
+
+        var lines = writer.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+        lines[0].Should().StartWith("[info]");
+        lines[1].Should().StartWith("[advisory]");
+    }
+
     [Fact]
     public void Print_NoFindings_SaysSo()
     {

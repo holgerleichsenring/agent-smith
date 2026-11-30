@@ -78,11 +78,12 @@ public static class SpecHandbackComment
         + "\n\nThis is a verdict, not a question: a comment will not restart the work. "
         + "Change the ticket and use Retry on the run when it should be attempted again.";
 
+    /// <summary>2026-11-30-a950: the missing-specification heading; the set is stored for the ticket (2026-11-28-db88a).</summary>
+    public const string MissingMarker = "no approved specification is stored for this ticket";
     private static string Missing(SpecHandback handback) =>
-        "## Agent Smith — the approved specification is not on the ticket branch\n\n"
-        + handback.Reason
-        + "\n\nNothing was derived and nothing ran. Put the specification on the ticket branch "
-        + "and move the ticket back to a trigger status; the next run works it from there.";
+        $"## Agent Smith — {MissingMarker}\n\n{handback.Reason}\n\nNothing was derived and nothing ran. Settle the specification in "
+        + "the ticket's conversation in Work it out, which stores it for the ticket, and move the ticket back to a trigger status; "
+        + "the next run works it from there.";
 
     private static string ScopeUnassigned(SpecHandback handback) =>
         $"## Agent Smith — {ScopeUnassignedMarker}\n\n"
