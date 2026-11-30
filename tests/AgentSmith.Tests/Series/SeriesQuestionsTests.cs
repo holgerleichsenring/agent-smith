@@ -85,6 +85,20 @@ public sealed class SeriesQuestionsTests
         _store.Records["sr-1"].Question!.MergeOf.Should().Be("final");
     }
 
+    // 2026-11-30-eef1: bold markers around a text with a blank line and a list render literally — only the first line is bold.
+    [Fact]
+    public void Asked_MultiLineQuestion_BoldsOnlyItsFirstLine()
+    {
+        var asked = SeriesQuestions.Ask($"{SeriesMergeQuestion.FinalText}\n\n- [api: the final pull request](https://example.test/pull/90)",
+            [SeriesAskTool.MergeIt, SeriesAskTool.LookFirst], null, SeriesRecords.T, null);
+
+        SeriesQuestionText.Asked(asked).Should().StartWith(
+                $"One decision only you can make:\n\n**{SeriesMergeQuestion.FinalText}**\n\n- [api: the final pull request](https://example.test/pull/90)\n\nChoices: ")
+            .And.Subject.Split("**").Should().HaveCount(3, "one bold pair, around the first line");
+        SeriesQuestionText.Asked(SeriesQuestions.Ask("Which order?", ["a"], null, SeriesRecords.T, null)).Should().Contain("\n\n**Which order?**\n\n");
+        SeriesQuestionText.Asked(SeriesQuestions.Ask("- a list first", ["a"], null, SeriesRecords.T, null)).Should().NotContain("**");
+    }
+
     // 2026-11-28-d1ffb: dialogue.question_default_enabled on (as before) takes the configured minutes; the chat says when.
     [Fact]
     public void RecommendedQuestion_DefaultOn_TakesTheConfiguredMinutes()

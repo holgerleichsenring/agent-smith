@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-11-30-eef1
+goal: "A finished series waits on no question: its page shows no quick replies and counts nothing for you, and a multi-line question reads without stray bold markers."
+
+applies_to: "default (series question read rule, series question text, series delivery end line, series check summary)"
+
+requires: [2026-11-28-d1ffc]
+
+facts:
+  - claim: "The final merge question is stored as SeriesRunRecord.Question (MergeOf final, no default) when delivery starts; the series turns Done in the same handler once every final pull request merged, which says 'reached the default branch … it is done', and leaves the question unanswered."
+    evidence: "src/backend/AgentSmith.Application/Services/Series/DeliverSeriesHandler.cs:33-46,86-90"
+  - claim: "The page's question, its quick-reply choices and the bar's Needs-you count read the question through SeriesRunQuestion.Waiting (any unanswered question, whatever the state); the panel reads it the same way."
+    evidence: "src/backend/AgentSmith.Server/Services/Series/SeriesRunQuestion.cs:14-15; src/backend/AgentSmith.Server/Services/Series/SeriesRunDetailReader.cs:35-40; src/backend/AgentSmith.Application/Services/Series/SeriesPanel.cs:17; src/dashboard/src/components/series/page/SeriesQuestionBlock.tsx:37-38"
+  - claim: "A series also finishes in SeriesProgress (Done), SeriesStop (Stopped), SeriesMembership's absorb (Done) and the budget question (Stopped)."
+    evidence: "src/backend/AgentSmith.Application/Services/Series/SeriesProgress.cs:59-60,76; src/backend/AgentSmith.Application/Services/Series/SeriesStop.cs:13; src/backend/AgentSmith.Application/Services/Series/SeriesMembership.cs:57; src/backend/AgentSmith.Application/Services/Series/SeriesBudgetQuestion.cs:53"
+  - claim: "SeriesQuestionText.Asked wraps the whole question text in **…**; the merge question's text carries a blank line and a link list, so the markers cross a paragraph and render literally."
+    evidence: "src/backend/AgentSmith.Application/Services/Series/SeriesQuestionText.cs:15; src/backend/AgentSmith.Application/Services/Series/SeriesMergeQuestion.cs:16"
+
+scope:
+  in: >
+    RULE: SeriesWaitingQuestion.Of(record) — the unanswered question of an active series; a finished series (done,
+    stopped) waits on none. SeriesRunQuestion.Waiting and SeriesPanel read it, so the page's question, its choices and
+    the Needs-you count drop it on every finish, including a series that finished before this change.
+    SAID: the delivery's done line adds that its open question needs no answer any more when one was waiting.
+    The check summary of a series without a branch that files nothing new (it is done with that check) no longer says
+    its waiting question waits on you.
+    TEXT: SeriesQuestionText.Asked bolds the question's first line only; the rest (links, lists) follows unbolded.
+  out: "Rewriting already-finished records (the read rule covers them); the master's own question flow while a series runs."
+
+steps:
+  - id: rule
+    action: "SeriesWaitingQuestion.Of (Contracts/Series, beside the record, which is at the file-length limit); SeriesRunQuestion.Waiting and SeriesPanel use it."
+  - id: said
+    action: "DeliverSeriesHandler's done line names the dropped question; SeriesSummaryText leaves it out when the check ends the series."
+  - id: text
+    action: "SeriesQuestionText.Asked bolds the first line only."
+  - id: tests
+    action: "Harness: the final question is asked, the final pull request merged by hand, the beat ends the series — the detail read has no question and no choices. Unit: the rule per state, the panel, the text."
+
+definition_of_done:
+  - "A done or stopped series' detail read returns no question and no choices; an active one still returns its waiting question."
+  - "The delivery's done line follows the question and says it needs no answer."
+  - "SeriesQuestionText.Asked of the final merge question has no ** around the link list."
+  - "Build and the affected tests green; the spec gate passes."

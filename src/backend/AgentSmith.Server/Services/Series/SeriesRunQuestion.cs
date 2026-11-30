@@ -12,5 +12,5 @@ internal static class SeriesRunQuestion
     /// <summary>2026-11-25-9992j: the waiting question itself, with its choices and recommendation, by the same rule as
     /// <see cref="Of"/> — the series page draws its choices as the chat's quick replies.</summary>
     internal static SeriesQuestion? Waiting(SeriesRunRecord record) =>
-        record.Question is { Answer: null, TicketId: null } waiting ? waiting : null;
+        SeriesWaitingQuestion.Of(record) is { TicketId: null } waiting ? waiting : null; // 2026-11-30-eef1: none once the series finished
 }

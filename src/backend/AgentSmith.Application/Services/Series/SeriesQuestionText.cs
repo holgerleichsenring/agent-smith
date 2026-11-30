@@ -12,7 +12,7 @@ public static class SeriesQuestionText
     public static string Asked(SeriesQuestion question)
     {
         ArgumentNullException.ThrowIfNull(question);
-        var text = $"One decision only you can make:\n\n**{question.Text}**";
+        var text = $"One decision only you can make:\n\n{Bolded(question.Text)}";
         if (question.Choices.Count > 0) text += $"\n\nChoices: {string.Join(" / ", question.Choices)}";
         if (question.Recommended is { } recommended) text += $"\n\nRecommended: {recommended}";
         return text + "\n\n" + (question.DeadlineAt is { } at
@@ -22,6 +22,16 @@ public static class SeriesQuestionText
                 : question.Recommended is not null // 2026-11-28-d1ffb: defaults are off
                     ? $"Nothing is taken by default ({DefaultsKey} is off): it waits for your answer · the series goes on meanwhile."
                     : "Reply below; the series goes on meanwhile.");
+    }
+
+    // 2026-11-30-eef1: only the question's first line is bold — markers around a text with a blank line or a list (the merge
+    // question's links) cross a paragraph and render literally. A line that is already markdown stays as it is.
+    private static string Bolded(string text)
+    {
+        var parts = text.Trim().Split('\n', 2);
+        var head = parts[0].Trim();
+        var bold = head.Length == 0 || head.Contains("**", StringComparison.Ordinal) || head[0] is '-' or '*' or '#' or '>' ? head : $"**{head}**";
+        return parts.Length == 1 ? bold : $"{bold}\n{parts[1]}";
     }
 
     private const string DefaultsKey = "dialogue.question_default_enabled";
