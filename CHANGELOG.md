@@ -5,8 +5,13 @@
 
 ### Features
 
+* **dashboard:** the Edit Project dialog's secrets tab — sources, overrides and write-only values (2026-11-30-9f35c) ([805d7eb](https://github.com/codeably-ai/codeably/commit/805d7eb4fdd4db9b087c8c3c9ce8a06aac2bdfa0))
 * **dashboard:** the tab icon is the codeably mark ([36aaad8](https://github.com/codeably-ai/codeably/commit/36aaad876916263352c14a29ee8eea95157a9bba))
 * **dashboard:** the tab icon is the codeably mark, an orange c (2026-11-30-e911) ([7ded549](https://github.com/codeably-ai/codeably/commit/7ded549debfee5406918543705445fa724565ac9))
+* **secrets:** a project holds its own encrypted secret values under scope project:&lt;id&gt; (2026-11-30-9f35a) ([dd8b067](https://github.com/codeably-ai/codeably/commit/dd8b0674a092a2af9cafce78e32bfe4a84dc0045))
+* **secrets:** a project's own value resolves first at its registry tokens, machine auth and sandbox ${NAME} (2026-11-30-9f35b) ([4b8b416](https://github.com/codeably-ai/codeably/commit/4b8b41682e04b603e14d275c716d644888aa9bfe))
+* **secrets:** a run's or the series master's question can ask for a project secret, stored on its card (2026-11-30-9f35d) ([58314c8](https://github.com/codeably-ai/codeably/commit/58314c800b24f19d70a4919e8edd813b8dae20a4))
+* **secrets:** project-scoped secrets ([7c5e6fd](https://github.com/codeably-ai/codeably/commit/7c5e6fdeba70cdaf8c58f8eeebf2772a3973f04f))
 
 ## [0.237.0](https://github.com/holgerleichsenring/agent-smith/compare/v0.236.1...v0.237.0) (2026-11-30)
 
