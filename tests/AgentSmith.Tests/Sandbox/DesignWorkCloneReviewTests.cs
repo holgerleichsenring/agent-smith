@@ -88,7 +88,7 @@ public sealed class DesignWorkCloneReviewTests
         var specs = new SandboxSpecBuilder(new SizedByPipeline(),
             Mock.Of<IAgentImageResolver>(r => r.Resolve(It.IsAny<ResolvedProject>()) == "agent:test"));
         return new WorkCloneOpener(factory, specs, languages.Object, TestGitCredentials.Resolver,
-            Mock.Of<IRunContextAccessor>(r => r.CurrentRunId == "run-9"), DesignWorkCloneTests.Feeds(), observers);
+            Mock.Of<IRunContextAccessor>(r => r.CurrentRunId == "run-9"), DesignWorkCloneTests.Feeds(), new AgentSmith.Application.Services.Sandbox.StoredSecretEnv(new AgentSmith.Contracts.Services.LoadedSecretValues(new AgentSmith.Contracts.Models.Configuration.AgentSmithConfig())), observers);
     }
 
     private static IReadOnlyDictionary<string, ISandbox> Held(out Mock<ISourceScopeSandbox> scope)

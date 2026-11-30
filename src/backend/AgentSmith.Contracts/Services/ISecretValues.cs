@@ -31,4 +31,17 @@ public interface ISecretValues
 
     /// <summary>2026-11-30-9f35a: every project's own values — what a flow outside any run's frame masks.</summary>
     IReadOnlyList<string> AllProjectValues() => [];
+
+    /// <summary>
+    /// 2026-11-30-9f35b: the value a PROJECT-OWNED site (a registry token, the machine's auth, a sandbox ${NAME}) of
+    /// <paramref name="project"/> resolves <paramref name="name"/> to — the project's own value (names upper case), else
+    /// the installation's. A project value that exists but does not open resolves to nothing, never to the installation's.
+    /// Shared things (trackers, connections, agents) call <see cref="Resolve"/> and never see a project value.
+    /// </summary>
+    string? ResolveIn(string project, string name) => Resolve(name);
+
+    /// <summary>2026-11-30-9f35b: where <see cref="ResolveIn"/> takes <paramref name="name"/> from, naming no value.</summary>
+    Models.SecretSourceAnswer SourceIn(string project, string name) =>
+        Resolve(name) is not null ? new(Models.SecretSource.Installation, false)
+        : Unreadable(name) is not null ? new(Models.SecretSource.Unreadable, false) : Models.SecretSourceAnswer.Missing;
 }

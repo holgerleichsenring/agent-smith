@@ -1,4 +1,5 @@
 using AgentSmith.Contracts.Events;
+using AgentSmith.Contracts.Runs;
 using AgentSmith.Contracts.Sandbox;
 using AgentSmith.Sandbox.Wire;
 using Microsoft.Extensions.Logging;
@@ -13,13 +14,14 @@ namespace AgentSmith.Application.Services.Events;
 /// (sandbox:{jobId}:events) is already consumed by the underlying sandbox
 /// impl which forwards each StepEvent into the IProgress callback — this
 /// decorator is the deployment-seam projection layer.
+/// 2026-11-30-9f35b: a <see cref="SecretMasker"/> masks each output line (so the failure tail) before it is published.
 /// </summary>
 public sealed class SandboxEventProjector(
     ISandbox inner,
     IEventPublisher eventPublisher,
     IRunContextAccessor runContext,
     string repo,
-    ILogger? logger = null) : ISandbox, ISandboxWrapper
+    ILogger? logger = null, SecretMasker? masker = null) : ISandbox, ISandboxWrapper
 {
     // p0357: flags tree-mutating commands so the dashboard's write counter is honest
     // about script edits. Pure classifier; one instance per projector.
@@ -54,7 +56,7 @@ public sealed class SandboxEventProjector(
         // ride out on the (persisted) SandboxResult without persisting every line.
         var tail = new OutputTailBuffer();
         var wrapped = new ProjectingProgress(
-            progress, eventPublisher, runId!, repo, () => Interlocked.Increment(ref batchSeq), tail);
+            progress, eventPublisher, runId!, repo, () => Interlocked.Increment(ref batchSeq), tail, masker);
 
         StepResult? result = null;
         try
@@ -100,8 +102,7 @@ public sealed class SandboxEventProjector(
     /// reads the body now, so this costs a run nothing; a persistent gap means the event
     /// drain is losing entries again.
     /// </summary>
-    private void WarnIfStreamFellBehind(
-        Step step, StepResult? result, OutputTailBuffer tail, string? summary)
+    private void WarnIfStreamFellBehind(Step step, StepResult? result, OutputTailBuffer tail, string? summary)
     {
         if (step.Kind != StepKind.Run) return;
         var body = result?.OutputContent?.Length ?? 0;

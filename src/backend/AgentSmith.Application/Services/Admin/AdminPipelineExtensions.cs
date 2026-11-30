@@ -25,7 +25,7 @@ public static class AdminPipelineExtensions
         services.AddScoped<SecretWrite>().AddTransient<ICommandHandler<WriteSecretContext>, WriteSecretHandler>();
         // 2026-11-30-9f35a: the project-secrets run writes through the same SecretWrite, in the project's scope.
         services.TryAddSingleton<Contracts.Services.IProjectConfigRows, Secrets.NoProjectConfigRows>();
-        services.AddSingleton<Secrets.SecretNameRule>().AddSingleton<Secrets.ProjectSecretRules>()
+        services.AddSingleton<Secrets.SecretNameRule>().AddSingleton<Secrets.ProjectSecretRules>().AddTransient<Secrets.ProjectSecretReferences>()
             .AddTransient<ICommandHandler<WriteProjectSecretsContext>, WriteProjectSecretsHandler>();
         // 2026-11-23-933dg: the poc-variables run writes its secrets through the same SecretWrite, in the PoC's scope.
         services.AddScoped<Pocs.Variables.PocVariableWriter>()

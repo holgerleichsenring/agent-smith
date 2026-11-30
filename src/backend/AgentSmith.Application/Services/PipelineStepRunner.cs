@@ -33,7 +33,8 @@ public sealed class PipelineStepRunner(
     Pipeline.PipelineCommandList commandList,
     IEventPublisher eventPublisher,
     IRunContextAccessor runContext,
-    ILogger<PipelineStepRunner> logger) : IPipelineStepRunner
+    ILogger<PipelineStepRunner> logger,
+    Contracts.Runs.SecretMasker? masker = null) : IPipelineStepRunner // 2026-11-30-9f35b
 {
     public async Task<StepExecutionResult> RunSingleAsync(
         LinkedListNode<PipelineCommand> current,
@@ -64,15 +65,13 @@ public sealed class PipelineStepRunner(
         {
             var result = await SafeExecuteAsync(cmd, projectConfig, context, cancellationToken);
             sw.Stop();
-            // p0203: pass result.Message on success too so the execution-tree
-            // can render the handler's one-line outcome under the step row
-            // instead of bare "done". Failure path unchanged — Message IS
-            // the failure reason there.
+            // p0203: pass result.Message on success too so the execution-tree can render the handler's one-line
+            // outcome under the step row instead of bare "done". Failure path unchanged — Message IS the reason there.
             await PublishStepFinishedAsync(
                 context, executionCount,
                 result.IsSuccess ? "success" : "failed",
                 sw.ElapsedMilliseconds,
-                result.Message,
+                masker is null || result.Message is null ? result.Message : masker.Apply(result.Message), // 9f35b: output quoted
                 cancellationToken);
             return await FinalizeStepAsync(
                 current, commands, context, executionCount, cmd, label, sw.Elapsed, result, cancellationToken);

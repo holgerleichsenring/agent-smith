@@ -40,3 +40,23 @@ decisions:
     chose: "Values are delivered in each step's environment, through Redis, as git tokens are"
     over: "A Kubernetes Secret per pod or a file mount"
     reason: "decider: operator, 2026-11-30 (answer 5) — confirmed as specced."
+  - category: Security
+    chose: "A project value that exists but does not open resolves to nothing at every project-owned site, never to the installation's value"
+    over: "Falling back to the installation value"
+    reason: "decider: agent, under operator's go-ahead 2026-11-30, from the review — a project that overrode a credential must not silently run under the installation's; the sources view says unreadable and the startup finding says it resolves to nothing."
+  - category: Implementation
+    chose: "An unresolved ${NAME} warns in preflight (declared-secrets, and injected-secrets for a stamped variable), never fails"
+    over: "Failing the run"
+    reason: "decider: agent, under operator's go-ahead 2026-11-30 — a run may ask for the missing value (2026-11-30-9f35d); a failing preflight would stop it before it can ask. A missing Kubernetes variable still fails as before. The presence probe covers stamped variables where it runs (a Kubernetes backend with injected secrets); elsewhere declared-secrets reports them from the server, which stamps them itself."
+  - category: Security
+    chose: "Mask beyond the drawer: a step's finished message and a failing verify command's logged tail go through the masker; a multi-line value is also masked line by line"
+    over: "Masking the sandbox drawer and the result tail only"
+    reason: "decider: agent, from the review — a verify failure quotes the command's output into the step row and the server log, and output reaches the drawer one line at a time; once stored values reach commands both would carry them."
+  - category: Implementation
+    chose: "A variable the step already carries (a git credential) is kept, a repository's binding goes before a project-wide one, and a repository's own Kubernetes variable of the same name is left to the pod"
+    over: "Stamping over whatever the step carries"
+    reason: "decider: agent, from the review — the agent lets the step's environment win over the pod's, so stamping a project-wide value would override a repository-specific Kubernetes one."
+  - category: Security
+    chose: "Accepted: whoever edits a project's sandbox.secrets (config.write, global only) can route any installation secret into a command with ${NAME}"
+    over: "An allow-list of installation secrets a project may reference"
+    reason: "decider: agent, under operator's go-ahead 2026-11-30, following the operator's lookup order (project, then installation, as repository over organization secrets). registries[].token already allowed the same; config.write is never project-scopable. Raised with the operator in the series PR."

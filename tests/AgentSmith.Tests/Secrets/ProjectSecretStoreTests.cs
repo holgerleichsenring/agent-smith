@@ -90,7 +90,10 @@ public sealed class ProjectSecretStoreTests : IDisposable
     {
         var alpha = await _rig.ProjectAsync("alpha");
         await _rig.SetAsync(SecretScope.Project(alpha), "DB_URL", Value);
-        var reader = new ProjectSecretReader(_rig.ProjectRows(), _rig.Vault(), ProjectSecretLauncherTests.Spelling("alpha"));
+        var reader = new ProjectSecretReader(_rig.ProjectRows(), _rig.Vault(), ProjectSecretLauncherTests.Spelling("alpha"),
+            new AgentSmith.Application.Services.Secrets.ProjectSecretReferences(
+                Moq.Mock.Of<AgentSmith.Contracts.Services.IConfigStore>(s => s.GetProjects() == Array.Empty<AgentSmith.Contracts.Models.ConfigStudio.ProjectEntity>()),
+                new AgentSmith.Contracts.Services.LoadedSecretValues(new AgentSmith.Contracts.Models.Configuration.AgentSmithConfig())));
 
         var view = await reader.ReadAsync("alpha", default);
 

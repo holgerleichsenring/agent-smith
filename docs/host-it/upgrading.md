@@ -19,6 +19,10 @@ How you upgrade depends on where the server runs: see Updating on [Docker Compos
 
 **Permissions.** `secrets.read` and `secrets.write` now apply inside a project. A project binding whose role carries them can read and write that project's own secrets (`GET` and `PUT /api/projects/{name}/secrets`) without any global grant. The built-in `admin` role carries both, so an existing binding with the `admin` role gains them in its project when you upgrade. The same goes for a custom role you gave them to. The installation's secret routes (`/api/config/secrets`, `/api/config/secret-values` and the config export, import and changes) still need the global permission. See [Access control](../reference/security/access-control.md#project-bindings).
 
+**Configuration.** A `sandbox.secrets.env` or `repo_env` value may now be `"${NAME}"` next to the existing `"secretName:key"`. The command then gets the stored secret `NAME` in its environment: the project's own value if the project has one, otherwise the installation's. A project's registry tokens (`registries[].token: "${NAME}"`) and its machine identity's `auth` also use the project's own value first. A project that stores no secrets resolves exactly as before. Shared entities such as trackers, connections and agents only ever use installation secrets.
+
+**Defaults.** The server now masks sandbox output lines and a failed command's last lines before they reach the live drawer and the run trail. Before, only the trace and model calls were masked.
+
 ## 0.236.1
 
 - **Migrations:** none.

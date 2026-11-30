@@ -1,5 +1,6 @@
 using AgentSmith.Application.Services.Sandbox;
 using AgentSmith.Contracts.Commands;
+using AgentSmith.Contracts.Models;
 using AgentSmith.Contracts.Models.Configuration;
 using AgentSmith.Contracts.Models.Preflight;
 using AgentSmith.Contracts.Services;
@@ -21,13 +22,13 @@ namespace AgentSmith.Application.Services.Preflight.Run;
 /// would report everything fine exactly in the deployments where it cannot look.
 /// </para>
 /// </summary>
-public sealed class DeclaredSecretCheck : IRunPreflightCheck
+public sealed class DeclaredSecretCheck(ISecretValues values) : IRunPreflightCheck
 {
     private const string Lever =
-        "write each credential as sandbox.secrets.env.<NAME>: '<secretName>:<key>' (or under "
+        "write each credential as sandbox.secrets.env.<NAME>: '<secretName>:<key>' or '${<SECRET>}' (or under "
         + "sandbox.secrets.repo_env.<repo>.<NAME> for one repository) and give "
-        + "every sandbox.secrets.files entry its own absolute mount, secret and key — the "
-        + "values stay in the operator's Kubernetes Secrets and are never read from here";
+        + "every sandbox.secrets.files entry its own absolute mount, secret and key — a Kubernetes "
+        + "Secret's value stays in the cluster and is never read from here";
 
     // 2026-11-16-f3fba: the key the operator sets and the value it expects.
     private static readonly EndDetail Detail = new(
@@ -48,8 +49,22 @@ public sealed class DeclaredSecretCheck : IRunPreflightCheck
                 Name, "no credentials are declared — nothing to check"));
 
         var problems = SandboxSecretDeclarationReview.Problems(declared, [.. project!.Repos.Select(r => r.Name)]);
-        return Task.FromResult(problems.Count == 0
+        if (problems.Count > 0)
+            return Task.FromResult(RunPreflightFinding.Fail(Name, string.Join("; ", problems), Lever) with { Detail = Detail });
+        var unresolved = Unresolved(project.Name, declared!).ToList();
+        return Task.FromResult(unresolved.Count == 0
             ? RunPreflightFinding.Pass(Name, $"{count} declared credential reference(s) well-formed")
-            : RunPreflightFinding.Fail(Name, string.Join("; ", problems), Lever) with { Detail = Detail });
+            : RunPreflightFinding.Warn(Name, string.Join("; ", unresolved), UnresolvedLever) with { Detail = Detail });
     }
+
+    // 2026-11-30-9f35b: a ${NAME} reference with no project and no installation value, named by field — never a value.
+    private const string UnresolvedLever =
+        "set the secret on the project's secrets tab (or as an installation secret); a command that needs it runs without it until then";
+
+    private IEnumerable<string> Unresolved(string project, SandboxSecrets declared) =>
+        (declared.Env ?? []).Select(e => ($"env['{e.Key}']", e.Value))
+            .Concat((declared.RepoEnv ?? []).SelectMany(r => (r.Value ?? []).Select(e => ($"repo_env['{r.Key}']['{e.Key}']", e.Value))))
+            .Where(d => SandboxSecretReference.TryParseStored(d.Value, out var name)
+                && values.SourceIn(project, name!).Source is SecretSource.Missing or SecretSource.Unreadable)
+            .Select(d => $"sandbox.secrets.{d.Item1} references {d.Value}, which has no readable project or installation value");
 }

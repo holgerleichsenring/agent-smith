@@ -20,9 +20,11 @@ public sealed class OutputTailBuffer
     /// </summary>
     public long TotalChars { get; private set; }
 
-    public void Add(string line)
+    /// <param name="emittedLength">2026-11-30-9f35b: what the command printed when <paramref name="line"/> is its masked
+    /// form, so <see cref="TotalChars"/> stays what there was.</param>
+    public void Add(string line, int? emittedLength = null)
     {
-        TotalChars += line.Length + 1;
+        TotalChars += (emittedLength ?? line.Length) + 1;
         _lines.Enqueue(line);
         _chars += line.Length + 1;
         while (_lines.Count > MaxLines || _chars > MaxChars)

@@ -15,7 +15,8 @@ internal sealed class ProjectingProgress(
     string runId,
     string repo,
     Func<long> nextSeq,
-    OutputTailBuffer tail) : IProgress<StepEvent>
+    OutputTailBuffer tail,
+    AgentSmith.Contracts.Runs.SecretMasker? masker = null) : IProgress<StepEvent>
 {
     public void Report(StepEvent value)
     {
@@ -23,8 +24,11 @@ internal sealed class ProjectingProgress(
         var seq = nextSeq();
         var outputEvent = StepEventToRunEventMapper.AsOutput(value, runId, repo, seq);
         if (outputEvent is null) return;
+        // 2026-11-30-9f35b: the line the drawer and the failure tail keep is the masked one; the count is what was printed.
+        var printed = outputEvent.Line.Length;
+        if (masker is not null) outputEvent = outputEvent with { Line = masker.Apply(outputEvent.Line) };
         // p0367: retain the line in the bounded tail for a possible failure capture.
-        tail.Add(outputEvent.Line);
+        tail.Add(outputEvent.Line, printed);
         // Fire-and-forget: IProgress.Report is synchronous; we mustn't block
         // the sandbox thread. Errors are swallowed (publisher logs them).
         _ = eventPublisher.PublishAsync(outputEvent, CancellationToken.None);

@@ -19,12 +19,14 @@ internal static class TestCoordinators
 {
     public static PipelineSandboxCoordinator Create(
         IWorkspaceFactory workspaces, ISandboxLanguageResolver languages, SandboxSpecBuilder specs,
-        ISandboxLivenessSupervisor? liveness = null, IEventPublisher? events = null) =>
+        ISandboxLivenessSupervisor? liveness = null, IEventPublisher? events = null, ISecretValues? secrets = null) =>
         new(workspaces, new WorkspaceGroupPlanner(languages, specs), Restart(),
             events ?? EventTestStubs.NoOp, EventTestStubs.RunContext,
             liveness ?? new AgentSmith.Application.Services.Sandbox.NoOpSandboxLivenessSupervisor(),
             new SandboxRelease(EventTestStubs.NoOp, NullLogger<SandboxRelease>.Instance),
-            NullLogger<PipelineSandboxCoordinator>.Instance);
+            NullLogger<PipelineSandboxCoordinator>.Instance,
+            new StoredSecretEnv(secrets ?? new LoadedSecretValues(new AgentSmithConfig())), // 2026-11-30-9f35b
+            new AgentSmith.Contracts.Runs.SecretMasker(secrets ?? new LoadedSecretValues(new AgentSmithConfig())));
 
     public static WorkspaceRestart Restart(IRunCancellationRegistry? cancellation = null)
     {

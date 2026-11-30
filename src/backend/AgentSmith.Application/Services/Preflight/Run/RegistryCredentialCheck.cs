@@ -47,7 +47,8 @@ public sealed class RegistryCredentialCheck : IRunPreflightCheck
             : RunPreflightFinding.Warn(
                 Name,
                 $"configured registry credential(s) resolved to nothing: {string.Join(", ", empty)}"
-                + " — set the environment variable behind projects.<name>.registries[].token, or drop the entry if"
+                + " — set the secret projects.<name>.registries[].token references on the project's secrets tab or as"
+                + " the environment variable it names, or drop the entry if"
                 + " the feed is public; a 401 from one of these hosts later has its cause here"));
     }
 

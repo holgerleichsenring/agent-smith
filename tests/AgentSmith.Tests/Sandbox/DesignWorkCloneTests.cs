@@ -67,7 +67,18 @@ public sealed class DesignWorkCloneTests
         var specs = new SandboxSpecBuilder(new StubSandboxResourceResolver(),
             Mock.Of<IAgentImageResolver>(r => r.Resolve(It.IsAny<ResolvedProject>()) == "agent:test"));
         return new WorkCloneOpener(factory, specs, languages.Object, TestGitCredentials.Resolver,
-            Mock.Of<IRunContextAccessor>(r => r.CurrentRunId == runId), Feeds());
+            Mock.Of<IRunContextAccessor>(r => r.CurrentRunId == runId), Feeds(), new AgentSmith.Application.Services.Sandbox.StoredSecretEnv(new AgentSmith.Contracts.Services.LoadedSecretValues(new AgentSmith.Contracts.Models.Configuration.AgentSmithConfig())));
+    }
+
+    // 2026-11-30-9f35b: a work clone's model commands carry the project's stored-secret variables, as the run's own do.
+    [Fact]
+    public async Task WorkClone_ModelCommandSandbox_IsWrappedByStoredSecretEnv()
+    {
+        var opened = await Opener(new Factory(new Recording())).OpenAsync(Project, Repo, Sha, fullHistory: false, default);
+
+        var chain = new List<ISandbox> { opened };
+        while (chain[^1] is ISandboxWrapper wrapper) chain.Add(wrapper.Inner);
+        chain.Should().ContainSingle(s => s is StoredSecretEnvSandbox);
     }
 
     /// <summary>2026-11-28-2c06: the code run's staging over the real file reader; the fast paths need no generic applier.</summary>

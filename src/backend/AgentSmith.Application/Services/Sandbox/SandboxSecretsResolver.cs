@@ -11,16 +11,21 @@ public sealed class SandboxSecretsResolver : ISandboxSecretsResolver
         var secrets = sandbox?.Secrets;
         if (secrets is null) return ResolvedSandboxSecrets.Empty;
 
-        var env = (secrets.Env ?? []).Select(e => new SecretEnvBinding(e.Key, ParseRef(e.Value, $"env['{e.Key}']")))
+        // 2026-11-30-9f35b: a ${NAME} value is a stored secret, split off — the pod spec never carries it.
+        var declared = (secrets.Env ?? []).Select(e => (Var: e.Key, e.Value, Repo: (string?)null, Field: $"env['{e.Key}']"))
+            .Concat((secrets.RepoEnv ?? []).SelectMany(repo => (repo.Value ?? [])
+                .Select(e => (Var: e.Key, e.Value, Repo: (string?)repo.Key, Field: $"repo_env['{repo.Key}']['{e.Key}']"))))
             .ToList();
+        var kubernetes = declared.Where(d => !SandboxSecretReference.TryParseStored(d.Value, out _))
+            .Select(d => new SecretEnvBinding(d.Var, ParseRef(d.Value, d.Field), d.Repo)).ToList();
         var files = (secrets.Files ?? []).Select(ToFileMount).ToList();
-        // 2026-11-25-9992d: a repository's own variables, read with the same reference rule.
-        var repoEnv = (secrets.RepoEnv ?? [])
-            .SelectMany(repo => (repo.Value ?? []).Select(e => new SecretEnvBinding(
-                e.Key, ParseRef(e.Value, $"repo_env['{repo.Key}']['{e.Key}']"), repo.Key)))
-            .ToList();
-        return new ResolvedSandboxSecrets(env, files, repoEnv);
+        return new ResolvedSandboxSecrets([.. kubernetes.Where(b => b.Repository is null)], files,
+            [.. kubernetes.Where(b => b.Repository is not null)]) { Stored = Stored(declared) };
     }
+
+    private static List<StoredSecretBinding> Stored(IEnumerable<(string Var, string Value, string? Repo, string Field)> declared) =>
+        [.. declared.Select(d => SandboxSecretReference.TryParseStored(d.Value, out var name) ? new StoredSecretBinding(d.Var, name!, d.Repo) : null)
+            .OfType<StoredSecretBinding>()];
 
     private static SecretFileMount ToFileMount(SandboxSecretFile file) =>
         new(file.Mount, new SecretRef(file.Secret, file.Key));
@@ -35,7 +40,7 @@ public sealed class SandboxSecretsResolver : ISandboxSecretsResolver
     {
         if (!SandboxSecretReference.TryParse(value, out var parsed))
             throw new ArgumentException(
-                $"sandbox.secrets.{field} must be 'secretName:key'.", nameof(value));
+                $"sandbox.secrets.{field} must be 'secretName:key' or '${{NAME}}'.", nameof(value));
         return parsed!;
     }
 }

@@ -23,7 +23,7 @@ namespace AgentSmith.Application.Services.Sandbox;
 /// </summary>
 public sealed class WorkCloneOpener(
     ISandboxFactory factory, SandboxSpecBuilder specs, ISandboxLanguageResolver languages,
-    IGitTokenResolver credentials, IRunContextAccessor runContext, RegistryFeedRestage feeds,
+    IGitTokenResolver credentials, IRunContextAccessor runContext, RegistryFeedRestage feeds, StoredSecretEnv storedEnv,
     ISourceScopeObserverAccessor? observers = null)
 {
     public const int DefaultDepth = 50;
@@ -67,7 +67,7 @@ public sealed class WorkCloneOpener(
                     + (fullHistory ? string.Empty : $" of the last {DefaultDepth} commits — ask for history: full")
                     + $"; nothing runs on a different commit. {Text(checkout)}");
             await feeds.StageAsync(repo.Name, sandbox, project.Registries, ct); // 2026-11-28-2c06: before any model command
-            return new SecretScopedSandbox(sandbox, repo.Name); // 2026-11-25-9992d: the model's commands speak for this repo
+            return new SecretScopedSandbox(storedEnv.Wrap(sandbox, spec.Secrets, project.Name), repo.Name); // 9992d, 9f35b: its stored secrets
         }
         catch
         {

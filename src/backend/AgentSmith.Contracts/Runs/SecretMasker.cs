@@ -83,6 +83,9 @@ public sealed class SecretMasker(ISecretValues secrets, RunMaskFrame? frame = nu
     /// <summary>The values a masker replaces, longest first: blank, short and repeated values dropped.</summary>
     internal static IReadOnlyList<string> Order(IEnumerable<string> values) =>
         values
+            // 2026-11-30-9f35b: a multi-line value (a key, a connection block) is also masked line by line, because a
+            // command's output reaches the drawer one line at a time.
+            .SelectMany(v => v is not null && v.Contains('\n') ? [v, .. v.Split('\n').Select(line => line.TrimEnd('\r'))] : new[] { v })
             .Where(v => !string.IsNullOrWhiteSpace(v) && v.Length >= MinimumMaskedLength)
             .Distinct(StringComparer.Ordinal)
             // Longest first: a token that contains a shorter secret must not be left

@@ -16,10 +16,13 @@ public static class ProjectMachineStamp
         var unusable = ProjectMachineFindings.Unusable(project, machine).ToList();
         findings.AddRange(unusable);
         if (unusable.Count > 0) return null;
-        return [.. repos.Select(r => r.Type == RepoType.Local ? r : r with { Machine = machine?.IdentityFor(r.Type) })];
+        return [.. repos.Select(r => r.Type == RepoType.Local ? r : r with { Machine = Of(project, machine?.IdentityFor(r.Type)) })];
     }
 
     /// <summary>2026-11-25-0873: the project's copy of its tracker, stamped with the block's entry for the tracker's hoster.</summary>
-    public static TrackerConnection Tracker(TrackerConnection tracker, MachineIdentityConfig? machine) =>
-        tracker with { Machine = machine?.IdentityFor(tracker.Type) };
+    public static TrackerConnection Tracker(string project, TrackerConnection tracker, MachineIdentityConfig? machine) =>
+        tracker with { Machine = Of(project, machine?.IdentityFor(tracker.Type)) };
+
+    // 2026-11-30-9f35b: the machine is the project's, so its auth name resolves the project's own value first.
+    private static MachineIdentity? Of(string project, MachineIdentity? identity) => identity is null ? null : identity with { Project = project };
 }

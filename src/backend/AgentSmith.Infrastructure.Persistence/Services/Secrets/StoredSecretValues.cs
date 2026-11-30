@@ -104,8 +104,8 @@ public sealed class StoredSecretValues(
     private string ProjectUnreadable(StoredSecret row, string project, string reason)
     {
         findings.Record(new StartupFinding(StartupSubsystems.Configuration, StartupFindingSeverity.Advisory,
-            $"The stored value of project secret '{row.Name}' (key {row.KeyId}) cannot be read: {reason}. It resolves as "
-            + "if the project held none; set it again on the project's secrets.",
+            $"The stored value of project secret '{row.Name}' (key {row.KeyId}) cannot be read: {reason}. It resolves to "
+            + "nothing (never to an installation value of the same name); set it again on the project's secrets.",
             Project: project, Field: $"secrets.{row.Name}"));
         return $"{reason} (key {row.KeyId})";
     }
