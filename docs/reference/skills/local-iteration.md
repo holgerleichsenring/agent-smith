@@ -1,22 +1,22 @@
 # Local Skill Iteration
 
-Working on a skill or pattern locally — without rebuilding the agent-smith
-binary, without releasing a new version of `agentsmith-skills`.
+Working on a skill or pattern locally — without rebuilding the codeably
+binary, without releasing a new version of `codeably-skills`.
 
 ## Quick path: clone the catalog repo, point at it
 
 ```bash
-# Clone the catalog repo somewhere outside the agent-smith working tree
-git clone https://github.com/holgerleichsenring/agent-smith-skills /path/to/agent-smith-skills
+# Clone the catalog repo somewhere outside the codeably working tree
+git clone https://github.com/codeably-ai/codeably-skills /path/to/codeably-skills
 
 # Point your local config at it
 # agentsmith.yml:
 skills:
   source: path
-  path: /path/to/agent-smith-skills
+  path: /path/to/codeably-skills
 ```
 
-Edits to `/path/to/agent-smith-skills/skills/**/SKILL.md` are picked up by the
+Edits to `/path/to/codeably-skills/skills/**/SKILL.md` are picked up by the
 next pipeline run — no rebuild, no restart needed (the loader reads SKILL.md
 on each load).
 
@@ -40,7 +40,7 @@ methodology it cites. `scripts/validate-skills.sh` catches both at package time.
 services:
   agent-smith:
     volumes:
-      - ../agent-smith-skills:/var/lib/agentsmith/skills:ro
+      - ../codeably-skills:/var/lib/agentsmith/skills:ro
     environment:
       AGENTSMITH_SKILLS_DIR: /var/lib/agentsmith/skills
 ```
@@ -54,7 +54,7 @@ The test suite uses `./test-skills/` populated by `tools/fetch-skills.sh`.
 For local-iteration tests, point at your working copy instead:
 
 ```bash
-export AGENTSMITH_TEST_SKILLS_DIR=/path/to/agent-smith-skills
+export AGENTSMITH_TEST_SKILLS_DIR=/path/to/codeably-skills
 dotnet test
 ```
 
@@ -67,9 +67,9 @@ Once the local iteration looks good:
    release-please reads it to cut the next version.
 2. Merging the release PR tags `vX.Y.Z`, and the release workflow builds the
    deterministic tarball and its `.sha256` sidecar.
-3. Pin `skills.version` in your agent-smith production config to the new tag.
+3. Pin `skills.version` in your codeably production config to the new tag.
    Without a pin, production keeps using the catalog embedded in the binary,
-   and the next agent-smith release embeds your tag.
+   and the next codeably release embeds your tag.
 4. That's it for a server: the pin change is picked up on every replica without a
    restart, and the new tag is pulled right away.
 

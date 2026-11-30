@@ -143,14 +143,14 @@ agents:
 
 A run's cost is on its run page. `GET /api/runs/{runId}/measurement` returns it as JSON, with the calls and tokens per model.
 
-Older runs committed their `result.md` under `.agentsmith/runs/<run-id>/` in the repository. Those records stay there and their frontmatter is machine-parseable with `yq`:
+Older runs committed their `result.md` under `.codeably/runs/<run-id>/` in the repository. Those records stay there and their frontmatter is machine-parseable with `yq`:
 
 ```bash
 # Total cost of a run
-yq --front-matter=extract '.cost.total_usd' .agentsmith/runs/2026-02-24T09-14-02-40fa/result.md
+yq --front-matter=extract '.cost.total_usd' .codeably/runs/2026-02-24T09-14-02-40fa/result.md
 
 # All run costs
-for f in .agentsmith/runs/*/result.md; do
+for f in .codeably/runs/*/result.md; do
   echo "$(basename $(dirname $f)): $(yq --front-matter=extract '.cost.total_usd' $f)"
 done
 ```

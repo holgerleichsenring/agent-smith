@@ -1,6 +1,6 @@
 # The context file
 
-Every stack agent-smith works in has a `.agentsmith/contexts/<name>/context.yaml`,
+Every stack codeably works in has a `.codeably/contexts/<name>/context.yaml`,
 with a `principles.md` beside it. It is pasted verbatim into every master prompt, so
 the model is its reader — and a field that is wrong is not merely dead weight, it is
 acted on.
@@ -8,7 +8,7 @@ acted on.
 ## Several contexts in one repository
 
 A repository gets one context per component it holds: a .NET API and a React
-frontend in one repo are two directories under `.agentsmith/contexts/`. `init-project`
+frontend in one repo are two directories under `.codeably/contexts/`. `init-project`
 discovers the components and writes each context in its own round, from that
 component's own subtree.
 
@@ -19,7 +19,7 @@ sandbox was named after.
 Running `init-project` again derives everything again rather than returning what is
 already declared, so a wrong value (a wrong `meta.workdir`, say) gets corrected by the
 command that produced it. A context the new derivation no longer produces is moved to
-`.agentsmith/contexts-retired/<name>/`, never deleted, and the move shows up in the init
+`.codeably/contexts-retired/<name>/`, never deleted, and the move shows up in the init
 pull request, so a wrong retirement is one revert away. See
 [Onboarding](../setup/onboarding.md) for the init run itself.
 
@@ -255,21 +255,21 @@ limit's excess is — a preserved baseline keeps its entries and only gains thos
 
 ## `done.md` is written by the run
 
-When a spec finishes in a target repository, agent-smith writes the executed spec to
-`.agentsmith/specs/done/{id}-{slug}.yaml` **and** the line that names it, `- {id}: …`, in
-`.agentsmith/contexts/<name>/done.md` of the context whose sandbox carried the change.
+When a spec finishes in a target repository, codeably writes the executed spec to
+`.codeably/specs/done/{id}-{slug}.yaml` **and** the line that names it, `- {id}: …`, in
+`.codeably/contexts/<name>/done.md` of the context whose sandbox carried the change.
 Every repository that gets the record file gets the line.
 
 The index is a line file, not a `state.done` block, because git can merge a line file.
-The same write adds `.agentsmith/contexts/*/done.md merge=union` and
-`.agentsmith/memory/MEMORY.md merge=union` to the repository's `.gitattributes`. Two spec
+The same write adds `.codeably/contexts/*/done.md merge=union` and
+`.codeably/memory/MEMORY.md merge=union` to the repository's `.gitattributes`. Two spec
 branches that each added a line then merge locally without a conflict, and a refresh-base
 run merges locally in its sandbox. A repository whose `context.yaml` still has a
 `state.done` block is migrated by the first such write: every context's entries move,
 in their order, into its `done.md`, and the block is removed from the file.
 
 The line is an index entry, not an essay: the goal, cut at a word boundary, then
-`-> .agentsmith/specs/done/…`. It is composed to FIT the cap rather than refused for
+`-> .codeably/specs/done/…`. It is composed to FIT the cap rather than refused for
 exceeding it — the step runs after the work is committed, so a refusal would fail a run
 nobody could go back and shorten. The reasoning belongs in the spec the pointer names.
 
@@ -285,7 +285,7 @@ written by hand, are carried over rather than dropped.
 
 ## Where the classification lives
 
-In the schema. Every field in `.agentsmith/context.schema.json` carries a `$comment`
+In the schema. Every field in `.codeably/context.schema.json` carries a `$comment`
 beginning with `JUDGEMENT`, `MECHANISM` or `READING` and one clause saying why, and a
 test asserts that no field is missing one. A field added without a classification
 fails the build, so the next one is argued rather than assumed.

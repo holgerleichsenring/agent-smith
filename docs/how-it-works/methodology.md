@@ -33,7 +33,7 @@ The findings pipelines (`security-scan`, `api-security-scan`, `legal-analysis`) 
 
 ## Spec-first
 
-The methodology works on two levels. The runs follow it: every change starts as a spec with a "done when" list, and ends as a spec record committed to the target repository under `.agentsmith/specs/done/`, with a one-line entry in that repository's context. The skills follow it too. Every skill in the `agent-smith-skills` catalog is YAML frontmatter plus a Markdown body, pinned by version, so the judgement a master exercises can be tuned without a release. See the [Skills catalog](skills-catalog.md).
+The methodology works on two levels. The runs follow it: every change starts as a spec with a "done when" list, and ends as a spec record committed to the target repository under `.codeably/specs/done/`, with a one-line entry in that repository's context. The skills follow it too. Every skill in the `codeably-skills` catalog is YAML frontmatter plus a Markdown body, pinned by version, so the judgement a master exercises can be tuned without a release. See the [Skills catalog](skills-catalog.md).
 
 ## What a run records
 
@@ -43,9 +43,9 @@ Every run leaves a record, shown on its run page in the dashboard. It is stored 
 
 **The plan** — the master's own working plan for the run, when it recorded one with `record_plan`.
 
-**Decisions** — non-obvious choices the agent made during the run. "Picked `400 BadRequest` over `404 Not Found` because the OpenAPI spec already documents 400 for malformed input". The agent records these with the `log_decision` tool when something would surprise a future reader; they land in `.agentsmith/decisions/<spec-id>.yaml` of the spec being worked, which every run of that spec appends to, and in the run's event stream.
+**Decisions** — non-obvious choices the agent made during the run. "Picked `400 BadRequest` over `404 Not Found` because the OpenAPI spec already documents 400 for malformed input". The agent records these with the `log_decision` tool when something would surprise a future reader; they land in `.codeably/decisions/<spec-id>.yaml` of the spec being worked, which every run of that spec appends to, and in the run's event stream.
 
-The specification is stored with the ticket in the database: the ordered set of specs, its revisions, and where every part of the ticket went. Its written record lives next to the code: one YAML spec and one Markdown companion per spec under `.agentsmith/specs/planned/`, moved to `.agentsmith/specs/done/` once it ran. The [knowledge-base feature](../reference/concepts/knowledge-base.md) compiles the `.agentsmith/runs/` directories that older runs committed; new runs add none.
+The specification is stored with the ticket in the database: the ordered set of specs, its revisions, and where every part of the ticket went. Its written record lives next to the code: one YAML spec and one Markdown companion per spec under `.codeably/specs/planned/`, moved to `.codeably/specs/done/` once it ran. The [knowledge-base feature](../reference/concepts/knowledge-base.md) compiles the `.codeably/runs/` directories that older runs committed; new runs add none.
 
 ## What about hallucinations
 

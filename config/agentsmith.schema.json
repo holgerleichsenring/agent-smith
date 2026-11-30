@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/holgerleichsenring/agent-smith/blob/main/config/agentsmith.schema.json",
+  "$id": "https://github.com/codeably-ai/codeably/blob/main/config/agentsmith.schema.json",
   "title": "codeably Configuration",
   "description": "Schema for agentsmith.yml (and agentsmith.example.yml): top-level named catalogs for agents, connections, repos and trackers; projects reference catalog entries by name. Every object closes its properties, so a misspelt key is reported here — the loader itself ignores keys it does not know.",
   "type": "object",

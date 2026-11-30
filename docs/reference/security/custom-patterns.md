@@ -1,9 +1,9 @@
 # Custom Security Patterns
 
 Pattern files (`*.yaml`) are consumed by the static scanner
-([`StaticPatternScanner`](https://github.com/holgerleichsenring/agent-smith/blob/main/src/backend/AgentSmith.Infrastructure/Services/Security/StaticPatternScanner.cs))
+([`StaticPatternScanner`](https://github.com/codeably-ai/codeably/blob/main/src/backend/AgentSmith.Infrastructure/Services/Security/StaticPatternScanner.cs))
 and the git-history scanner
-([`GitHistoryScanner`](https://github.com/holgerleichsenring/agent-smith/blob/main/src/backend/AgentSmith.Infrastructure/Services/Security/GitHistoryScanner.cs)).
+([`GitHistoryScanner`](https://github.com/codeably-ai/codeably/blob/main/src/backend/AgentSmith.Infrastructure/Services/Security/GitHistoryScanner.cs)).
 
 Both scanners load the same YAML — there is no parallel hardcoded list.
 Patterns in category `secrets` are additionally used by the git-history scanner;
@@ -12,7 +12,7 @@ all other categories run only against the working tree.
 ## Where patterns live
 
 Default patterns ship as part of the
-[agentsmith-skills](https://github.com/holgerleichsenring/agent-smith-skills)
+[codeably-skills](https://github.com/codeably-ai/codeably-skills)
 release tarball — the same artefact the server pulls at boot for skills.
 After a successful pull, the catalog cache (e.g. `/var/lib/agentsmith/skills`)
 contains both:
@@ -35,7 +35,7 @@ The pattern resolver looks at, in order:
 
 1. `${AGENTSMITH_CONFIG_DIR}/patterns/`, then `${AGENTSMITH_CONFIG_DIR}/config/patterns/`,
    the operator override for custom or replacement patterns
-2. `{catalogRoot}/patterns/`, the patterns from the agentsmith-skills release
+2. `{catalogRoot}/patterns/`, the patterns from the codeably-skills release
 3. `./config/patterns/`, then the install directory's `config/patterns/`
    (a development convenience when running from a source checkout)
 
@@ -89,7 +89,7 @@ Two paths depending on whether the pattern is for everyone or just your
 deployment:
 
 **For everyone — contribute upstream:** open a PR against
-[agentsmith-skills](https://github.com/holgerleichsenring/agent-smith-skills),
+[codeably-skills](https://github.com/codeably-ai/codeably-skills),
 add or extend a YAML under `patterns/`. The next release ships it.
 
 **For your deployment only — operator override:** point
@@ -116,10 +116,10 @@ patterns:
 
 ## Where patterns flow
 
-- Static scan → [`PatternFileMatcher`](https://github.com/holgerleichsenring/agent-smith/blob/main/src/backend/AgentSmith.Infrastructure/Services/Security/PatternFileMatcher.cs)
-  emits [`PatternFinding`](https://github.com/holgerleichsenring/agent-smith/blob/main/src/backend/AgentSmith.Contracts/Models/PatternFinding.cs)s
+- Static scan → [`PatternFileMatcher`](https://github.com/codeably-ai/codeably/blob/main/src/backend/AgentSmith.Infrastructure/Services/Security/PatternFileMatcher.cs)
+  emits [`PatternFinding`](https://github.com/codeably-ai/codeably/blob/main/src/backend/AgentSmith.Contracts/Models/PatternFinding.cs)s
   carrying `provider` and `revokeUrl` directly from the YAML.
-- Git history scan → [`GitDiffSecretMatcher`](https://github.com/holgerleichsenring/agent-smith/blob/main/src/backend/AgentSmith.Infrastructure/Services/Security/GitDiffSecretMatcher.cs)
+- Git history scan → [`GitDiffSecretMatcher`](https://github.com/codeably-ai/codeably/blob/main/src/backend/AgentSmith.Infrastructure/Services/Security/GitDiffSecretMatcher.cs)
   uses the same YAMLs filtered to `category=secrets`.
 - A git-history finding whose pattern names a `revocationUrl` carries it in its
   suggestion: "Rotate the credential and revoke it via …".

@@ -8,7 +8,7 @@ A multi-repo project is one entry under `projects:` with more than one repo in i
 
 - Spawns **one workspace for the run**, with one toolchain container per image the repos need (a .NET repo gets a .NET SDK image, a Node repo a Node image). Repos that need the same image share one container; a repo whose contexts need different toolchains adds a container per toolchain.
 - Clones each repo once into the shared `/work`, side by side at `/work/<repo>`, so a script in one repo can reach `../OtherRepo`.
-- Cuts a branch named `agent-smith/{ticket}` in every repo so reviewers see the same branch name across all sibling PRs.
+- Cuts a branch named `codeably/{ticket}` in every repo so reviewers see the same branch name across all sibling PRs.
 - Works from **one specification and one agent conversation** across the whole set. The file-tool calls dispatch by path prefix — `TodoList.Api/src/Auth.cs` ends up in the api repo, `TodoList.Web/src/auth/login.ts` in the web repo, each in the container that runs its image.
 - Opens **one pull request per repo**, all cross-linked.
 - Sets the ticket back to resolved with every PR URL in the comment.
@@ -26,7 +26,7 @@ The full tour is on [The Config studio](../configure-it/config-studio.md); what 
 
 <!-- x-release-please-start-version -->
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/holgerleichsenring/agent-smith/main/config/agentsmith.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/codeably-ai/codeably/main/config/agentsmith.schema.json
 
 deployment:
   registry: holgerleichsenring
@@ -61,8 +61,8 @@ trackers:
     open_states: [New, Active]
     done_status: Resolved
     pipeline_from_label:
-      agent-smith:bug:                code
-      agent-smith:feature:            code
+      codeably:bug:                code
+      codeably:feature:            code
 
 projects:
   azuredevops-todolist:
@@ -100,7 +100,7 @@ The classic top-level `repos:` catalog (one entry per repo, `type` + `url` + `au
 
 **Path-prefix routing.** When the agent calls `read_file("TodoList.Api/src/Auth.cs")`, the framework parses the first path segment, finds that repo's sandbox, and forwards the read to its checkout at `/work/TodoList.Api`. Same logic for write, edit, find_files, grep_in_tree, etc. The run_command tool requires an explicit `repo` argument so there's no path-segment guessing.
 
-**Per-repo bootstrap.** Each repo needs its own contexts, `.agentsmith/contexts/<name>/context.yaml` and `principles.md`, one directory per component, so codeably knows the toolchain and the rules for each. The `init-project` pipeline writes them into each repo and opens one bootstrap PR per repo, cross-linked. Run it once per project, for example with the **Initialize** button on the project card; it covers every repo in the project.
+**Per-repo bootstrap.** Each repo needs its own contexts, `.codeably/contexts/<name>/context.yaml` and `principles.md`, one directory per component, so codeably knows the toolchain and the rules for each. The `init-project` pipeline writes them into each repo and opens one bootstrap PR per repo, cross-linked. Run it once per project, for example with the **Initialize** button on the project card; it covers every repo in the project.
 
 **`deployment`** is the optional registry + version pin for the sandbox-agent image, whose tag is otherwise derived from the running server's release. Skills need no block at all — they ship embedded in the release; a `skills:` block is only an override for skills development or air-gap mirrors (see [Skills catalog](../how-it-works/skills-catalog.md)).
 
@@ -211,12 +211,12 @@ The pod spec, the backends and the lifecycle are on [Sandbox architecture](../re
 
 ## Branch coherence
 
-Every repo in the run uses the same branch name: `agent-smith/{ticket}`. Reviewers see the same name across all sibling pull requests, which makes the multi-repo change set legible at a glance. If a repo had no actual changes after the agent run, the PR is skipped for that repo and the branch isn't pushed.
+Every repo in the run uses the same branch name: `codeably/{ticket}`. Reviewers see the same name across all sibling pull requests, which makes the multi-repo change set legible at a glance. If a repo had no actual changes after the agent run, the PR is skipped for that repo and the branch isn't pushed.
 
 ## What you get in the ticket comment
 
 ```
-Resolved by Agent Smith (run 2026-05-22T14-03-11-9f2a).
+Resolved by codeably (run 2026-05-22T14-03-11-9f2a).
 
 Pull requests:
 - TodoList.Api    https://dev.azure.com/.../pullrequest/4471

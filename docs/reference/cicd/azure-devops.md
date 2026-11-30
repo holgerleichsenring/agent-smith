@@ -20,12 +20,12 @@ steps:
     fetchDepth: 500   # history for the git history scan
 
   - task: Bash@3
-    displayName: Download Agent Smith
+    displayName: Download codeably
     inputs:
       targetType: inline
       script: |
         curl -fsSL -o $(Agent.TempDirectory)/agent-smith \
-          https://github.com/holgerleichsenring/agent-smith/releases/latest/download/agent-smith-linux-x64
+          https://github.com/codeably-ai/codeably/releases/latest/download/agent-smith-linux-x64
         chmod +x $(Agent.TempDirectory)/agent-smith
 
   - task: Bash@3
@@ -96,7 +96,7 @@ For agents where you would rather run the CLI image than download the binary:
 
 ```yaml
   - task: Bash@3
-    displayName: Run Agent Smith (Docker)
+    displayName: Run codeably (Docker)
     env:
       ANTHROPIC_API_KEY: $(ANTHROPIC_API_KEY)
     inputs:

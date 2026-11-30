@@ -1,4 +1,4 @@
-# Agent Smith
+# codeably
 
 Self-hosted AI orchestration framework. Code, legal, security, workflows.
 Your AI. Your infrastructure. Your rules.
@@ -41,30 +41,30 @@ Run `docker run --rm holgerleichsenring/agent-smith-cli --help` for the full sub
 ### 2. Docker Compose
 
 ```bash
-git clone https://github.com/holgerleichsenring/agent-smith.git
-cd agent-smith
+git clone https://github.com/codeably-ai/codeably.git
+cd codeably
 cp .env.example .env  # add your API keys
 
 # CLI one-shot
-docker compose -f deploy/docker-compose.yml run --rm agentsmith \
+docker compose -f deploy/docker-compose.example.yml run --rm agentsmith \
   code --ticket 42 --project my-api
 
 # Long-running stack (Server + Redis)
-docker compose -f deploy/docker-compose.yml up -d server redis
+docker compose -f deploy/docker-compose.example.yml up -d server redis
 ```
 
-The Server container handles Slack/Teams chat, webhooks, polling, and queue consumption in one process, and runs every pipeline itself. See [`deploy/docker-compose.yml`](https://github.com/holgerleichsenring/agent-smith/blob/main/deploy/docker-compose.yml) for the full service set (CLI one-shot, Server, Redis, optional Ollama).
+The Server container handles Slack/Teams chat, webhooks, polling, and queue consumption in one process, and runs every pipeline itself. See [`deploy/docker-compose.example.yml`](https://github.com/codeably-ai/codeably/blob/main/deploy/docker-compose.example.yml) for the full service set (CLI one-shot, Server, Redis, optional Ollama).
 
 ### 3. Kubernetes
 
 ```bash
-git clone https://github.com/holgerleichsenring/agent-smith.git
-cd agent-smith/deploy/k8s
+git clone https://github.com/codeably-ai/codeably.git
+cd codeably/deploy/k8s
 cp 4-secret-template.yaml 4-secret.yaml  # fill in tokens
 kubectl apply -f .
 ```
 
-The `agent-smith-server` deployment takes webhooks, polls trackers and listens for Slack/Teams events; every run executes in the server and creates its sandbox pods in the same namespace. Manifests in [`deploy/k8s/`](https://github.com/holgerleichsenring/agent-smith/tree/main/deploy/k8s).
+The `agentsmith-server` deployment takes webhooks, polls trackers and listens for Slack/Teams events; every run executes in the server and creates its sandbox pods in the same namespace. Manifests in [`deploy/k8s/`](https://github.com/codeably-ai/codeably/tree/main/deploy/k8s).
 
 ## Environment Variables
 
@@ -89,6 +89,6 @@ The `agent-smith-server` deployment takes webhooks, polls trackers and listens f
 
 ## Links
 
-- [GitHub Repository](https://github.com/holgerleichsenring/agent-smith)
-- [Configuration Guide](https://github.com/holgerleichsenring/agent-smith/tree/main/config)
-- [Deployment Manifests](https://github.com/holgerleichsenring/agent-smith/tree/main/deploy)
+- [GitHub Repository](https://github.com/codeably-ai/codeably)
+- [Configuration Guide](https://github.com/codeably-ai/codeably/tree/main/config)
+- [Deployment Manifests](https://github.com/codeably-ai/codeably/tree/main/deploy)

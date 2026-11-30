@@ -26,19 +26,19 @@ The first segment of every file path is the repo's name in the project. Unknown 
 
 **One spec, one repository.** The run holds one series of specs across all repos, and every spec names exactly one repository: the one it changes. Work that needs a change in the API and in the client is specified as specs that each name one repository, in the order they have to land; a repository may carry several. A ticket that comes without specs gets one stand-in per repository in scope, and each one's master writes the part of the work its repository carries — or a spec saying it has nothing to do. The master of each spec still sees every repo through the same path-prefixed tools, so it can read the client while it changes the API.
 
-**Per-repo bootstrap.** Each repo carries its own contexts, one directory per component under `.agentsmith/contexts/<name>/`, each with a `context.yaml` (stack, toolchain image) and a `principles.md` (the rules for that component). The handlers iterate per repo via `ContextKeys.Sandboxes` + `ContextKeys.Repos`. The `init-project` pipeline writes these files per repo and opens one bootstrap PR per repo, cross-linked.
+**Per-repo bootstrap.** Each repo carries its own contexts, one directory per component under `.codeably/contexts/<name>/`, each with a `context.yaml` (stack, toolchain image) and a `principles.md` (the rules for that component). The handlers iterate per repo via `ContextKeys.Sandboxes` + `ContextKeys.Repos`. The `init-project` pipeline writes these files per repo and opens one bootstrap PR per repo, cross-linked.
 
 ## One series across repositories
 
 The specs of a ticket share one series id. The whole set, with the repositories it spans, is stored in the database once per ticket, and each repository's branch carries the written record of its own part: the specs that name it. For a ticket cut into a database change in `todolist-api` and a screen in `todolist-web`:
 
 ```
-todolist-api (branch agent-smith/54)
-└── .agentsmith/
+todolist-api (branch codeably/54)
+└── .codeably/
     └── specs/planned/2026-10-15-3f2aa-todo-due-date-column.yaml   (+ .md)
 
-todolist-web (branch agent-smith/54)
-└── .agentsmith/
+todolist-web (branch codeably/54)
+└── .codeably/
     └── specs/planned/2026-10-15-3f2ab-todo-due-date-picker.yaml   (+ .md)
 ```
 
@@ -62,7 +62,7 @@ When that write fails in one repository (a push refused, say), it is rolled back
 
 A repo that was in scope but that no spec named and nothing changed shows as `(no changes)`.
 
-**Branch coherence.** Every repo's branch is named `agent-smith/{ticket}`. Reviewers see the same branch name on every sibling PR.
+**Branch coherence.** Every repo's branch is named `codeably/{ticket}`. Reviewers see the same branch name on every sibling PR.
 
 **Reference sets.** The uploaded websites an approval cites are written once, into the repository of the series' earliest spec.
 
@@ -79,12 +79,12 @@ Single-repo projects use the same code paths. `Sandboxes` is a dict with one ent
 When the repos in a project use different languages, the workspace gets one container per image. Each context declares its stack in its `context.yaml`:
 
 ```yaml
-# todolist-api: .agentsmith/contexts/api/context.yaml
+# todolist-api: .codeably/contexts/api/context.yaml
 stack:
   lang: C#
   image: mcr.microsoft.com/dotnet/sdk:9.0
 
-# todolist-web: .agentsmith/contexts/web/context.yaml
+# todolist-web: .codeably/contexts/web/context.yaml
 stack:
   lang: TypeScript
 ```

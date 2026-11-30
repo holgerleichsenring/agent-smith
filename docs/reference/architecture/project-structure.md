@@ -3,8 +3,8 @@
 The layout of the codeably repository.
 
 ```
-agent-smith/
-├── .agentsmith/                    # The repository's own spec-first meta-files
+codeably/
+├── .codeably/                    # The repository's own spec-first meta-files
 │   ├── contexts/<name>/            # One directory per context (this repo has `default`)
 │   │   ├── context.yaml            #   architecture, stack, spec status
 │   │   └── principles.md           #   code quality rules

@@ -25,7 +25,7 @@ projects:
 
 | Key | What it names |
 |---|---|
-| `context` | the context of this project the binding applies to, as named under `.agentsmith/contexts/<name>/` in its repo |
+| `context` | the context of this project the binding applies to, as named under `.codeably/contexts/<name>/` in its repo |
 | `context_repo` | the repo of this project that context lives in. Leave it out unless two of the project's repos declare a context of the same name; then it says which one you mean |
 | `project` | the project the template belongs to |
 | `repo` | one repo ref of that project, a catalog name or a `connection/Name` ref, exactly one repository |

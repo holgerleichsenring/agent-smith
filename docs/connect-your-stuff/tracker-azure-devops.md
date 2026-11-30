@@ -44,7 +44,7 @@ The CLI reads this shape directly, and a server takes it through `agent-smith co
 
 <!-- x-release-please-start-version -->
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/holgerleichsenring/agent-smith/main/config/agentsmith.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/codeably-ai/codeably/main/config/agentsmith.schema.json
 
 deployment:
   registry: holgerleichsenring
@@ -98,10 +98,10 @@ trackers:
     done_status:  Resolved
     needs_clarification_status: Blocked
     pipeline_from_label:
-      agent-smith:bug:                code
-      agent-smith:feature:            code
-      agent-smith:security-scan:      security-scan
-      agent-smith:api-security-scan:  api-security-scan
+      codeably:bug:                code
+      codeably:feature:            code
+      codeably:security-scan:      security-scan
+      codeably:api-security-scan:  api-security-scan
     work_item_kinds:
       work: User Story     # an approved cut's one work ticket
       spec: User Story     # a single spec filed from a design conversation (key phase still accepted)
@@ -184,16 +184,16 @@ When a run finishes:
 
 - Status transitions to `done_status` (in the example, `Resolved`).
 - A new comment with the PR URLs and the run id (e.g. `2026-05-22T14-03-11-9f2a`).
-- The `agent-smith:done` label gets added; `agent-smith:in-progress` removed.
+- The `codeably:done` label gets added; `codeably:in-progress` removed.
 - PRs whose verification came back red are opened as **drafts**, so nothing unreviewed looks mergeable.
 
 When a run fails:
 
 - Status moves to `failed_status` if configured; otherwise it stays where it is.
-- The `agent-smith:failed` label gets added.
+- The `codeably:failed` label gets added.
 - A new comment with the failed-step name and the error message.
 
-The run lifecycle is carried as `agent-smith:*` tags. A board with its own vocabulary can rename them with a `label_names:` map on the tracker (keys `pending`, `enqueued`, `in-progress`, `done`, `failed`, `waiting`, `shortfall`, `approved-set`); tags written under an older name are still recognised.
+The run lifecycle is carried as `codeably:*` tags. A board with its own vocabulary can rename them with a `label_names:` map on the tracker (keys `pending`, `enqueued`, `in-progress`, `done`, `failed`, `waiting`, `shortfall`, `approved-set`); tags written under an older name are still recognised.
 
 When a ticket is too thin to act on (title-only, or the run needs a decision), codeably doesn't guess: it posts its open questions as a work-item comment and parks the ticket in the tracker's `needs_clarification_status`. Without one, a project whose pipeline can park gets a blocking startup finding and its trigger stays off until you set it. Answering the questions resumes the run — see [Spec dialogue](../how-it-works/spec-dialogue.md).
 

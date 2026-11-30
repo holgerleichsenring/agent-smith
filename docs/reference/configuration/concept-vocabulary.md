@@ -56,7 +56,7 @@ Output is one error per line in the form `<subject>: <concept>: <message>`, sort
 Run it locally before committing vocabulary or handler changes, or in CI. For an unparseable expression the verb prints the offending offset and token from the activation expression parser, so you can fix the SKILL.md frontmatter directly.
 
 ```bash
-$ agent-smith validate-concepts --skills-path agent-smith-skills/skills
+$ agent-smith validate-concepts --skills-path codeably-skills/skills
 api-vuln-analyst: pipeline_namee: activates_when references concept not declared in vocabulary
 CheckoutSourceHandler: source_available: handler declares type Int but vocabulary declares Bool
 ```

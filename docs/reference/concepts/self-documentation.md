@@ -8,7 +8,7 @@ This is not documentation written after the fact. It is documentation produced a
 
 ### Layer 1: Specs (the "what" and "why")
 
-Every capability in codeably originated in a spec. Specs are YAML files in `.agentsmith/specs/` and move through `planned/` → `active/` → `done/`. Each spec states:
+Every capability in codeably originated in a spec. Specs are YAML files in `.codeably/specs/` and move through `planned/` → `active/` → `done/`. Each spec states:
 
 - The goal, in one sentence
 - Which part of the system it applies to, and which earlier specs it requires
@@ -16,7 +16,7 @@ Every capability in codeably originated in a spec. Specs are YAML files in `.age
 - The definition of done
 
 ```
-.agentsmith/specs/
+.codeably/specs/
 ├── done/
 │   ├── p0001-core-infrastructure.yaml
 │   ├── p0064-typed-skill-orchestration.yaml
@@ -30,7 +30,7 @@ Every capability in codeably originated in a spec. Specs are YAML files in `.age
 
 The older specs carry counter ids like `p0064`; newer ones carry an id minted from the date, like `2026-09-27-481bf`. See [Spec workflow](../architecture/spec-workflow.md) for how ids are minted and how a spec moves through the directories.
 
-The `code` pipeline keeps the same record in the repositories it works on: every spec a run executes is written to that repository's `.agentsmith/specs/done/` and indexed in its context's `done.md`, and ships with the pull request.
+The `code` pipeline keeps the same record in the repositories it works on: every spec a run executes is written to that repository's `.codeably/specs/done/` and indexed in its context's `done.md`, and ships with the pull request.
 
 ### Layer 2: Runs (the "how much" and "what happened")
 
@@ -59,7 +59,7 @@ Below the frontmatter it lists the changed files, the decisions, and the executi
 
 ### Layer 3: Decisions (the "why not")
 
-Decisions are YAML files in `.agentsmith/decisions/`, one per spec (`decisions/<spec-id>.yaml`); every run of a spec appends to its file. Older runs may have left files named after a run id. Each entry records what was chosen and, in the spec files, what it was chosen over and why:
+Decisions are YAML files in `.codeably/decisions/`, one per spec (`decisions/<spec-id>.yaml`); every run of a spec appends to its file. Older runs may have left files named after a run id. Each entry records what was chosen and, in the spec files, what it was chosen over and why:
 
 ```yaml
 spec: 2026-09-27-481bf
@@ -88,13 +88,13 @@ codeably is an audit trail. Long after a pipeline ran, you can answer:
 
 ```bash
 # See all specs
-ls .agentsmith/specs/done/
+ls .codeably/specs/done/
 
 # Find when a decision was made
-grep -r "Repository" .agentsmith/decisions/
+grep -r "Repository" .codeably/decisions/
 
 # Read the decisions behind one spec
-cat .agentsmith/decisions/p0057a.yaml
+cat .codeably/decisions/p0057a.yaml
 ```
 
 ## Related

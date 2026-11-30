@@ -1,7 +1,7 @@
 # Bootstrap Skills Reference
 
 The `init-project` pipeline writes, for every component of a repository, a
-`.agentsmith/contexts/<name>/context.yaml` and a `principles.md` beside it: the
+`.codeably/contexts/<name>/context.yaml` and a `principles.md` beside it: the
 files every code-touching pipeline (`code`, `security-scan`, ...) requires. What
 goes into `context.yaml` is described on [The context file](../concepts/context-file.md);
 this page is about how init gets there.
@@ -75,7 +75,7 @@ remedy.
 `context.yaml` behaves differently: a re-init derives it again, so a wrong value is
 corrected, while sections the typed document does not model are carried over. A
 context the derivation no longer produces is moved to
-`.agentsmith/contexts-retired/<name>/`. See [Onboarding](../setup/onboarding.md).
+`.codeably/contexts-retired/<name>/`. See [Onboarding](../setup/onboarding.md).
 
 ## Diagnosing a wrong result
 
@@ -85,7 +85,7 @@ context the derivation no longer produces is moved to
   repository's layout is what it reads, so that is where to look.
 - **The principles carry no delta for your language**: the catalog has none for it
   yet. The core still applies; add the mechanisms under Project Specifics, or
-  contribute a delta to the [skills repository](https://github.com/holgerleichsenring/agent-smith-skills).
+  contribute a delta to the [skills repository](https://github.com/codeably-ai/codeably-skills).
 - **The run failed before any round**: open the init run in the dashboard and
   read its result. A missing primary language
   or a missing `project-bootstrap` master in the resolved catalog is named there.

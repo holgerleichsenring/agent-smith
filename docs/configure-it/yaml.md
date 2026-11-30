@@ -33,7 +33,7 @@ The server looks for the file at `CONFIG_PATH`, and the container images default
 
 The CLI is a different animal. One shot runs, with no database and no Redis behind them. It reads the entire file (agents, repos, trackers, projects, the lot), and that hasn't changed and isn't going to.
 
-The CLI looks for `.agentsmith/agentsmith.yml` in the working directory, then `config/agentsmith.yml`, then `.agentsmith/agentsmith.yml` in your home directory. `--config /path/to/agentsmith.yml` overrides all of it.
+The CLI looks for `.codeably/agentsmith.yml` in the working directory, then `config/agentsmith.yml`, then `.agentsmith/agentsmith.yml` in your home directory. `--config /path/to/agentsmith.yml` overrides all of it.
 
 ```bash
 agent-smith doctor --config ./agentsmith.yml
@@ -74,7 +74,7 @@ It reports what the server would report about this configuration, without starti
 The repo ships a JSON schema. Point your editor at it and you get completion and inline errors for the whole file:
 
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/holgerleichsenring/agent-smith/main/config/agentsmith.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/codeably-ai/codeably/main/config/agentsmith.schema.json
 ```
 
 The annotated example at `config/agentsmith.example.yml` in the repo is the fullest reference there is, every block with comments about why it exists. It's also a legitimate thing to import into a fresh instance, just to see the studio with content in it.

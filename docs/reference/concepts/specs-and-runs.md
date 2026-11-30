@@ -2,12 +2,12 @@
 
 codeably tracks its own development through a structured workflow of **specs** and **runs**. This is the meta-workflow — how the project itself is planned, executed, and documented.
 
-## The .agentsmith/ Directory
+## The .codeably/ Directory
 
-Every project that codeably works on gets an `.agentsmith/` directory:
+Every project that codeably works on gets a `.codeably/` directory:
 
 ```
-.agentsmith/
+.codeably/
 ├── context.yaml          # Project description + state tracking
 │                         #   (or contexts/<name>/context.yaml per context)
 ├── principles.md         # The rules the repository states
@@ -103,9 +103,9 @@ Evidence is checked mechanically, not by a model: every cited path must be a fil
 Finished specs are listed in `done.md` beside the context's `context.yaml`, one line each, newest first:
 
 ```markdown
-- p0052: Single executable release: binaries for 5 platforms, GitHub Releases -> .agentsmith/specs/done/p0052-….yaml
-- p0002: Retry and resilience: Polly policies, test retry loop -> .agentsmith/specs/done/p0002-….yaml
-- p0001: Initial pipeline: fetch ticket, checkout, plan, execute, commit -> .agentsmith/specs/done/p0001-….yaml
+- p0052: Single executable release: binaries for 5 platforms, GitHub Releases -> .codeably/specs/done/p0052-….yaml
+- p0002: Retry and resilience: Polly policies, test retry loop -> .codeably/specs/done/p0002-….yaml
+- p0001: Initial pipeline: fetch ticket, checkout, plan, execute, commit -> .codeably/specs/done/p0001-….yaml
 ```
 
 The `state` section in `context.yaml` tracks the active and planned ones:
@@ -114,15 +114,15 @@ The `state` section in `context.yaml` tracks the active and planned ones:
 state:
   active: {}
   planned:
-    p0023: "Multi-repo support → .agentsmith/specs/planned/p0023-multi-repo.md"
-    p0025: "PR review iteration → .agentsmith/specs/planned/p0025-pr-review.md"
+    p0023: "Multi-repo support → .codeably/specs/planned/p0023-multi-repo.md"
+    p0025: "PR review iteration → .codeably/specs/planned/p0025-pr-review.md"
 ```
 
 The key is the spec id; the text after it is a one-line summary, and planned specs point at their full document.
 
 ### Specs in a code run
 
-A [`code` run](../pipelines/fix-and-feature.md) works the same way on your repository. Its specs are a series under `.agentsmith/specs/planned/` — written in a design conversation, or by the coding master itself from a stand-in when the ticket came without one —, one YAML spec and one Markdown companion each. The set itself — the ticket, the order and where every part of the ticket went — is stored with the ticket in the database, and the files are its written record; no series manifest is written. The series id is minted the same way this project mints its own, today's date plus four random hex digits (`2026-10-15-3f2a`), and its specs are that id plus a letter: `2026-10-15-3f2aa`, `2026-10-15-3f2ab`, and so on. When a spec has run, the run moves it to `.agentsmith/specs/done/` with an outcome block and adds the matching line to the context's `done.md`, so the repository carries the same planned → done history this project keeps for itself.
+A [`code` run](../pipelines/fix-and-feature.md) works the same way on your repository. Its specs are a series under `.codeably/specs/planned/` — written in a design conversation, or by the coding master itself from a stand-in when the ticket came without one —, one YAML spec and one Markdown companion each. The set itself — the ticket, the order and where every part of the ticket went — is stored with the ticket in the database, and the files are its written record; no series manifest is written. The series id is minted the same way this project mints its own, today's date plus four random hex digits (`2026-10-15-3f2a`), and its specs are that id plus a letter: `2026-10-15-3f2aa`, `2026-10-15-3f2ab`, and so on. When a spec has run, the run moves it to `.codeably/specs/done/` with an outcome block and adds the matching line to the context's `done.md`, so the repository carries the same planned → done history this project keeps for itself.
 
 ## Runs
 
@@ -199,7 +199,7 @@ codeably itself is built using this spec workflow. The timeline below shows how 
 
 ```mermaid
 timeline
-    title Agent Smith Evolution
+    title codeably Evolution
     section Foundation
         p0001 : Core Infrastructure
         p0006 : Retry & Resilience
@@ -215,7 +215,7 @@ timeline
         p0064  : Typed Skill Orchestration
 ```
 
-Every one of these specs has a document in `.agentsmith/specs/done/` that explains the why, the how, and the definition of done. See [Self-Documentation](self-documentation.md) for the full picture.
+Every one of these specs has a document in `.codeably/specs/done/` that explains the why, the how, and the definition of done. See [Self-Documentation](self-documentation.md) for the full picture.
 
 ## Pipeline Cost Reference
 
@@ -229,7 +229,7 @@ Real numbers from actual pipeline runs. Costs depend on model choice, codebase s
 | mad-discussion | ~15 | ~$0.55 | ~80k / 20k | Discussion document + PR |
 
 !!! note "Real vs. estimated"
-    The security-scan row reflects a verified run (2026-04-09, agent-smith repo, claude-sonnet-4). Other rows are estimates based on typical runs. A `code` run's cost scales with the number of specs the ticket is cut into and is fenced by a per-ticket budget sized from the scope estimate. See [Cost Tracking](cost-tracking.md) for querying your own cost history.
+    The security-scan row reflects a verified run (2026-04-09, codeably repo, claude-sonnet-4). Other rows are estimates based on typical runs. A `code` run's cost scales with the number of specs the ticket is cut into and is fenced by a per-ticket budget sized from the scope estimate. See [Cost Tracking](cost-tracking.md) for querying your own cost history.
 
 ## The Complete Workflow
 

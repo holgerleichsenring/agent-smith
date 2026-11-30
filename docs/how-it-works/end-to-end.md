@@ -44,7 +44,7 @@ Nothing is filed until you press **File**. Keep talking instead and the draft ch
 
 ## 3. Filing stores the specs
 
-**File** starts a `file` run with a run id, listed under Runs like any other. For each ticket it creates the tracker item, stores the approved spec set with the ticket in the database, writes the specs to the ticket's branch `agent-smith/<ticket>` as their record, and records your words from the conversation with the approval. Tickets that wait for another one get the `requires` link.
+**File** starts a `file` run with a run id, listed under Runs like any other. For each ticket it creates the tracker item, stores the approved spec set with the ticket in the database, writes the specs to the ticket's branch `codeably/<ticket>` as their record, and records your words from the conversation with the approval. Tickets that wait for another one get the `requires` link.
 
 From here on the stored set is the truth. The ticket page shows it and the coding run builds it; an edit of a spec file on the branch changes neither. To change a spec you say so in the ticket's conversation, and the change goes through review like the original did.
 

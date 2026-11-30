@@ -5,7 +5,7 @@ this repo is a known false positive, that the integration tests need the emulato
 that the team wants guard clauses over nested ifs. Without somewhere to put them, every
 run works them out again. The memory store is that somewhere.
 
-It lives in the target repository, under `.agentsmith/memory/`, as plain Markdown. Runs
+It lives in the target repository, under `.codeably/memory/`, as plain Markdown. Runs
 read it and propose additions to it; people review those additions in the pull request
 like any other change. In a project with several repositories each one keeps its own store,
 for the facts about that repository.
@@ -18,7 +18,7 @@ its own here: its narrative is in its result on the run page. Repositories may s
 you delete them.
 
 ```
-.agentsmith/memory/
+.codeably/memory/
 ├── MEMORY.md                 # the index: one line per memory
 ├── emulator-before-tests.md
 └── sql-injection-fp-report-builder.md
@@ -75,7 +75,7 @@ Two tools work on the store:
   scan surface included. It searches every repository of the run and names the
   repository each entry came from when there is more than one.
 - **`remember`** writes one memory (or updates one by name) and its index line. It
-  writes nothing but `.agentsmith/memory/`, so it is available on scan surfaces too
+  writes nothing but `.codeably/memory/`, so it is available on scan surfaces too
   without letting a scan change code. It names the repository the fact is about and writes
   there, and only into a repository whose code changes in this run: a change of nothing but
   memory opens no pull request, so the tool says so instead of writing. A `feedback` entry

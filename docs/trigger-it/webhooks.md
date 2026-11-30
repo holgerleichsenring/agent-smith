@@ -18,7 +18,7 @@ Pick the trigger:
 
 For the action:
 
-- URL: `https://agent-smith.your-host.example/webhook`
+- URL: `https://codeably.your-host.example/webhook`
 - Resource details to send: **All**.
 - Messages to send: **None**.
 - Detailed messages to send: **None** (the framework reads the payload).
@@ -44,8 +44,8 @@ Verify the wiring with a test work item: tag it `TodoList` and the trigger label
 
 In Jira Cloud: **System → System Webhooks → Create a Webhook**.
 
-- URL: `https://agent-smith.your-host.example/webhook/jira`
-- Events: **Issue created**, **Issue updated**. Work starts when an issue is assigned to the codeably user (the tracker's `assignee_name`, default `Agent Smith`).
+- URL: `https://codeably.your-host.example/webhook/jira`
+- Events: **Issue created**, **Issue updated**. Work starts when an issue is assigned to the codeably user (the tracker's `assignee_name`, default `codeably`).
 - JQL filter: `project = TL` (or whatever your project key is) — narrows webhooks to just the project codeably manages.
 - Secret: paste your `JIRA_WEBHOOK_SECRET` value. Once the tracker carries a secret, every delivery must arrive with a matching `x-hub-signature` — one without it is refused with `401`.
 
@@ -73,7 +73,7 @@ Either a per-repo webhook or a single org-level webhook.
 
 Either way:
 
-- Payload URL: `https://agent-smith.your-host.example/webhook/github`
+- Payload URL: `https://codeably.your-host.example/webhook/github`
 - Content type: **application/json**
 - Secret: paste your `GITHUB_WEBHOOK_SECRET` value.
 - Events: **Issues** (state changes + label adds), **Pull request reviews** if a reviewer's Request changes should start a rework ([PR reviews](../reference/integrations/pr-comments.md#request-changes-starts-a-rework)), optionally **Issue comments** (if you want comment-driven triggers via the tracker's `comment_keyword`), and **Pull requests** plus **Issue comments** if you want [PR commands](../reference/integrations/pr-comments.md) and review labels. **Pull request reviews**, **Pull request review comments**, **Pull requests** and **Issue comments** together keep the record of a ticket's pull request current: every review, comment, merge, close and reopen ([the pull request's record](../reference/integrations/pr-comments.md#the-pull-requests-record)).
@@ -90,8 +90,8 @@ GitHub HMACs the body with the secret and sends it in `X-Hub-Signature-256`. The
 
 **Project Settings → Webhooks** (or for group-wide: **Group Settings → Webhooks**).
 
-- URL: `https://agent-smith.your-host.example/webhook/gitlab`
-- Trigger: **Issues events**, plus **Comments** if you want issue comments carrying the tracker's `comment_keyword` to start runs (the same **Comments** event also carries [MR commands](../reference/integrations/pr-comments.md)), and **Merge request events** for review labels and for a reviewer's **Request changes** on an agent-smith merge request, which starts a rework (GitLab 19.3 or later; see [PR reviews](../reference/integrations/pr-comments.md#request-changes-starts-a-rework)). **Merge request events** and **Comments** also keep the record of a ticket's merge request current: every reviewer update, approval, comment, merge, close and reopen ([the pull request's record](../reference/integrations/pr-comments.md#the-pull-requests-record)). Every **Issues events** delivery reaches the issue handler, which starts a run when the issue sits in a trigger status.
+- URL: `https://codeably.your-host.example/webhook/gitlab`
+- Trigger: **Issues events**, plus **Comments** if you want issue comments carrying the tracker's `comment_keyword` to start runs (the same **Comments** event also carries [MR commands](../reference/integrations/pr-comments.md)), and **Merge request events** for review labels and for a reviewer's **Request changes** on a codeably merge request, which starts a rework (GitLab 19.3 or later; see [PR reviews](../reference/integrations/pr-comments.md#request-changes-starts-a-rework)). **Merge request events** and **Comments** also keep the record of a ticket's merge request current: every reviewer update, approval, comment, merge, close and reopen ([the pull request's record](../reference/integrations/pr-comments.md#the-pull-requests-record)). Every **Issues events** delivery reaches the issue handler, which starts a run when the issue sits in a trigger status.
 - Secret token: paste your `GITLAB_WEBHOOK_TOKEN` value.
 
 Give the server the same value as an environment variable:
@@ -106,9 +106,9 @@ GitLab sends the token in the `X-Gitlab-Token` header, plain text (not HMAC). Th
 
 A comment carrying the tracker's `comment_keyword` on a ticket whose last run finished — the ticket sits in `done_status` or `failed_status`, or the last run could not move it — starts exactly one new attempt. codeably moves the ticket back to the first `trigger_statuses` entry when it sits outside them, clears what held it, and starts the run; the run reads the comment itself and leads its prompt with everything written since the previous attempt started. Ordinary comments start nothing. While a run is working on the ticket, a keyword comment starts no second run: codeably says so on the ticket, and you comment again once that run has finished. A ticket parked as not implementable comes back through its conversation on the dashboard, where approving a change starts the next attempt; Retry only repeats an attempt that ended on infrastructure.
 
-Moving the ticket back works too. When a person moves a finished ticket into one of the tracker's `trigger_statuses` (a Jira status change, an Azure DevOps state change, reopening a GitHub or GitLab issue when an open state triggers), it is picked up like any ticket in a trigger status, by a webhook or by the poller. The run then reads that move from the tracker's history and treats it as the rework act: it keeps the specs already done, appends new ones, and leads with what was written since the previous attempt. A move made by the account behind the tracker token counts as agent-smith's own and starts nothing, and so does a move while the newest attempt is still running. Only code runs are reworked this way.
+Moving the ticket back works too. When a person moves a finished ticket into one of the tracker's `trigger_statuses` (a Jira status change, an Azure DevOps state change, reopening a GitHub or GitLab issue when an open state triggers), it is picked up like any ticket in a trigger status, by a webhook or by the poller. The run then reads that move from the tracker's history and treats it as the rework act: it keeps the specs already done, appends new ones, and leads with what was written since the previous attempt. A move made by the account behind the tracker token counts as codeably's own and starts nothing, and so does a move while the newest attempt is still running. Only code runs are reworked this way.
 
-A ticket a person closed is not reopened. When the ticket sits in the tracker's closed or done category in a status agent-smith does not set itself, a keyword comment files one new ticket instead — titled "Follow-up: …", carrying the comment's text — and both tickets get a comment naming the other. The closed ticket stays closed; the follow-up is started like any filed ticket. An attempt still waiting on that ticket for an answer or a hand-back ends as superseded. The same comment delivered twice, or matched by two projects on one tracker, files one follow-up, and a comment that was followed up never reworks the ticket later. A ticket agent-smith itself moved to `done_status` (or closed, when none is set) is reworked as described above.
+A ticket a person closed is not reopened. When the ticket sits in the tracker's closed or done category in a status codeably does not set itself, a keyword comment files one new ticket instead — titled "Follow-up: …", carrying the comment's text — and both tickets get a comment naming the other. The closed ticket stays closed; the follow-up is started like any filed ticket. An attempt still waiting on that ticket for an answer or a hand-back ends as superseded. The same comment delivered twice, or matched by two projects on one tracker, files one follow-up, and a comment that was followed up never reworks the ticket later. A ticket codeably itself moved to `done_status` (or closed, when none is set) is reworked as described above.
 
 ## Reachability
 
@@ -154,5 +154,5 @@ A delivery the framework acted on gets `202`, one it filtered out gets `200`; bo
 ## Next
 
 - [Polling](polling.md) — the fallback when webhooks aren't an option.
-- [Labels](labels.md) — `pipeline_from_label` and the `agent-smith:*` lifecycle labels.
+- [Labels](labels.md) — `pipeline_from_label` and the `codeably:*` lifecycle labels.
 - [Host it](../host-it/docker-compose.md) — for the public URL, you need a real host. docker-compose + a reverse proxy is the easiest path.

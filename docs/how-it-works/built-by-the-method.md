@@ -10,7 +10,7 @@ account for the repository that produced it, so: what got built, over what time,
 with which machinery holding it together. Every number here comes out of the repo
 and the counting method is at the bottom, so you can check us.
 
-The short version is that codeably bootstraps an `.agentsmith/` directory into
+The short version is that codeably bootstraps a `.codeably/` directory into
 your repo, with a context file, specs, a decision log and a memory of what
 it learned. That is the product. It is also how this repository got written, by
 Holger Leichsenring and one model.
@@ -59,10 +59,10 @@ gates do the heavy lifting.
 | Layer | What it is |
 |---|---|
 | `CLAUDE.md` | the read order for context files, the ten step workflow, the rules that always hold |
-| `.agentsmith/contexts/*/principles.md` | 275 lines of quality rules: max 20 lines per method, max 120 per class, one type per file |
-| `.agentsmith/specs/{planned,active,done}/` | the backlog as a state machine, 1,345 schema validated specs |
-| `.agentsmith/decisions/p{NNNN}.yaml` | one file per spec, every entry naming what got chosen, what it beat, and why |
-| `.agentsmith/memory/` | 33 behavioural rules, each traceable to a real correction, all still marked as proposals because we haven't ratified one yet |
+| `.codeably/contexts/*/principles.md` | 275 lines of quality rules: max 20 lines per method, max 120 per class, one type per file |
+| `.codeably/specs/{planned,active,done}/` | the backlog as a state machine, 1,345 schema validated specs |
+| `.codeably/decisions/p{NNNN}.yaml` | one file per spec, every entry naming what got chosen, what it beat, and why |
+| `.codeably/memory/` | 33 behavioural rules, each traceable to a real correction, all still marked as proposals because we haven't ratified one yet |
 | spec-first plugin | the workflow as callable skills — `create-spec`, `review-spec`, `apply-spec`, `deliver-spec` — so it gets invoked rather than interpreted |
 | `.claude/hooks/spec-gate.sh` | the blocking commit gate |
 | `hooks/pre-commit` | a gate that lives outside the agent entirely |
@@ -186,7 +186,7 @@ rather than letting scope disappear quietly.
 
 ## What was learned
 
-33 behavioural rules live in `.agentsmith/memory/`, each one traceable back to a
+33 behavioural rules live in `.codeably/memory/`, each one traceable back to a
 correction we actually had to make. Ten of them travel beyond this repository.
 
 1. Challenge the premise before building. At speed, the foundational assumptions
@@ -285,11 +285,11 @@ You should be able to reproduce all of this from a clone.
   `obj/`. Generated EF migrations are in there.
 - **Tests.** The count of `[Fact]` and `[Theory]` attributes, 9,996 plus 305. The
   number of executed cases runs higher, because Theory data rows expand.
-- **Decisions.** Entries across the 1,091 YAML files in `.agentsmith/decisions/`.
-- **Specs.** Files in `.agentsmith/specs/done/` (1,229) and `planned/` (116).
+- **Decisions.** Entries across the 1,091 YAML files in `.codeably/decisions/`.
+- **Specs.** Files in `.codeably/specs/done/` (1,229) and `planned/` (116).
 - **Releases.** Version headings in `CHANGELOG.md`.
 - **Skills.** The number of `SKILL.md` files per commit in the
-  `agent-smith-skills` catalog repository.
+  `codeably-skills` catalog repository.
 - **Working time.** Reconstructed from the timestamps of those 2,881 human
   commits. Commits less than 90 minutes apart count as one session, and each
   session gets 20 minutes of lead in. That gives 725 h across 366 sessions. A

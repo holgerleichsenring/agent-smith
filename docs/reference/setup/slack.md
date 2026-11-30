@@ -19,7 +19,7 @@ first message. It covers both local development (ngrok) and production.
 1. Go to https://api.slack.com/apps
 2. Click **Create New App** > **From scratch**
 3. Enter:
-   - **App Name:** `Agent Smith`
+   - **App Name:** `codeably`
    - **Pick a workspace:** select your workspace
 4. Click **Create App**
 
@@ -37,7 +37,7 @@ first message. It covers both local development (ngrok) and production.
 | `chat:write.public` | Post to channels the bot hasn't joined yet |
 | `channels:read` | List channels |
 | `channels:history` | Read messages in channels (required for Events API) |
-| `app_mentions:read` | Receive `@Agent Smith` mentions |
+| `app_mentions:read` | Receive `@codeably` mentions |
 | `im:write` | Send direct messages |
 
 4. Scroll up and click **Install to Workspace**
@@ -176,7 +176,7 @@ Use `https://abc123.ngrok.io` as your base URL in Steps 3 and 4.
 The bot only receives `message.channels` events in channels it is a **member** of.
 
 1. Open any Slack channel (e.g. `#test-agent`)
-2. Type `/invite @Agent Smith`
+2. Type `/invite @codeably`
 
 !!! info "DMs not supported by default"
     The `message.channels` event only fires in channels. Use a channel, not a DM.
@@ -213,14 +213,14 @@ While the run has not reported back, a second run asked for inside the same thre
 | Command | Example |
 |---------|---------|
 | Fix a ticket | `fix #65 in my-project` |
-| Fix (with mention) | `@Agent Smith fix #65 in my-project` |
+| Fix (with mention) | `@codeably fix #65 in my-project` |
 | Fix a Jira ticket | `fix PROJ-12 in my-project` |
 | List open tickets | `list tickets in my-project` |
 | Create a ticket | `create ticket "Title here" in my-project` |
 | Security review | `security-review my-project` |
 | Security review of a pull request | `security-review PR#12 in my-project` |
 | Initialize a project | `init my-project` |
-| Start a design conversation | `@Agent Smith /spec my-project` |
+| Start a design conversation | `@codeably /spec my-project` |
 | Help | `help` |
 
 `/spec` opens a [spec dialogue](../../how-it-works/spec-dialogue.md) in the thread of the message that asked for it, and every later message in that thread continues it. Send it with the mention: a message that starts with `/` is taken by Slack as a slash command. Approving a proposal from Slack files the ticket but never moves it into a trigger status, so the run starts only when the status the ticket is created in already triggers. Otherwise move it into a trigger status in the tracker.
@@ -262,7 +262,7 @@ Check the order:
 
 - `message.channels` must be in the bot event subscriptions
 - `channels:history` scope must be added and the app reinstalled
-- The bot must be **invited to the channel** (`/invite @Agent Smith`)
+- The bot must be **invited to the channel** (`/invite @codeably`)
 
 ### ngrok URL changed after restart
 

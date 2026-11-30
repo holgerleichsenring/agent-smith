@@ -14,7 +14,7 @@ The full tour is on [The Config studio](../configure-it/config-studio.md); what 
 
 
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/holgerleichsenring/agent-smith/main/config/agentsmith.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/codeably-ai/codeably/main/config/agentsmith.schema.json
 
 agents:
   default-openai:
@@ -54,9 +54,9 @@ The explicit `repos:` catalog entry shown here is the right shape for exactly th
 
 For a ticket targeted at the `todolist` project:
 
-1. codeably starts the run's workspace with the toolchain image for the repo's contexts, read from the `stack:` block of each `.agentsmith/contexts/<name>/context.yaml`, or a generic image when nothing names one.
+1. codeably starts the run's workspace with the toolchain image for the repo's contexts, read from the `stack:` block of each `.codeably/contexts/<name>/context.yaml`, or a generic image when nothing names one.
 2. The repo gets cloned into `/work/todolist` inside the workspace.
-3. A branch named `agent-smith/{ticket}` (for issue 54, `agent-smith/54`) is cut from the default branch.
+3. A branch named `codeably/{ticket}` (for issue 54, `codeably/54`) is cut from the default branch.
 4. The agent reads, writes and tests, all inside that workspace.
 5. The commit is pushed; one pull request is opened.
 6. The ticket is updated with the PR URL.
@@ -67,7 +67,7 @@ The internal mechanics are the same as for multi-repo runs, with one repo in the
 
 You add the new repo to the top-level `repos:` catalog and reference it from `projects.todolist.repos` — or, better, declare a `connections:` entry once (host, org, auth) and reference repos under it by glob, so new repos are discovered instead of hand-listed. The lifecycle code is identical either way; multi-repo just means the list has more than one entry. See [Repos: multi-repo](repos-multi.md) for the worked example.
 
-The interesting bit: every repo in the project needs its own contexts, `.agentsmith/contexts/<name>/context.yaml` plus `.agentsmith/contexts/<name>/principles.md`, one directory per component the repo holds, so codeably knows the toolchain and conventions for each. The `init-project` pipeline bootstraps them for every repo of the project; the **Initialize** button on the project card runs it. Do that once before the first `code` run. See [Context file](../reference/concepts/context-file.md) for what a context declares.
+The interesting bit: every repo in the project needs its own contexts, `.codeably/contexts/<name>/context.yaml` plus `.codeably/contexts/<name>/principles.md`, one directory per component the repo holds, so codeably knows the toolchain and conventions for each. The `init-project` pipeline bootstraps them for every repo of the project; the **Initialize** button on the project card runs it. Do that once before the first `code` run. See [Context file](../reference/concepts/context-file.md) for what a context declares.
 
 ## What about pipelines, triggers, hosting?
 

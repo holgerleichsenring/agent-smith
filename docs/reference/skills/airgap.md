@@ -33,7 +33,7 @@ https://internal-mirror.example.com/agentsmith-skills/releases/download/v5.41.0/
 Your mirror needs to expose that exact path layout. Copying the release
 artefacts (`.tar.gz` + `.sha256`) into the matching directory tree is enough.
 
-See [deploy/k8s/examples/airgap-deployment.yaml](https://github.com/holgerleichsenring/agent-smith/blob/main/deploy/k8s/examples/airgap-deployment.yaml).
+See [deploy/k8s/examples/airgap-deployment.yaml](https://github.com/codeably-ai/codeably/blob/main/deploy/k8s/examples/airgap-deployment.yaml).
 
 ## Pattern 2: Pre-populate the cache
 

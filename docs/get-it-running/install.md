@@ -20,7 +20,7 @@ The release page on GitHub publishes a single-file executable for macOS, Linux, 
 # Linux / macOS — adjust the version + arch for your machine
 VERSION=0.238.0
 curl -L -o agent-smith \
-  https://github.com/holgerleichsenring/agent-smith/releases/download/v${VERSION}/agent-smith-linux-x64
+  https://github.com/codeably-ai/codeably/releases/download/v${VERSION}/agent-smith-linux-x64
 chmod +x agent-smith
 sudo mv agent-smith /usr/local/bin/
 
@@ -28,10 +28,10 @@ agent-smith --help
 ```
 <!-- x-release-please-end -->
 
-The CLI reads its whole configuration from `agentsmith.yml`. It looks for `./.agentsmith/agentsmith.yml`, then `./config/agentsmith.yml`, then `~/.agentsmith/agentsmith.yml`, and `--config /path/to/agentsmith.yml` overrides all of it. (A *server* is different. It keeps its configuration in the database and reads only two blocks from this file, as [Where configuration lives](../configure-it/index.md) explains. For the CLI, the file is everything.) Minimal shape, and the [first run](first-run.md) page walks you through it:
+The CLI reads its whole configuration from `agentsmith.yml`. It looks for `./.codeably/agentsmith.yml`, then `./config/agentsmith.yml`, then `~/.agentsmith/agentsmith.yml`, and `--config /path/to/agentsmith.yml` overrides all of it. (A *server* is different. It keeps its configuration in the database and reads only two blocks from this file, as [Where configuration lives](../configure-it/index.md) explains. For the CLI, the file is everything.) Minimal shape, and the [first run](first-run.md) page walks you through it:
 
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/holgerleichsenring/agent-smith/main/config/agentsmith.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/codeably-ai/codeably/main/config/agentsmith.schema.json
 
 agents:
   default-openai:

@@ -15,7 +15,7 @@ The **api-security-scan** pipeline scans a running API against its OpenAPI descr
 | 4 | TryCheckoutSource | Resolves the source if one is available; fails only on a `--source-path` that does not exist |
 | 5 | SetupRegistryAuth | Pre-stages private-feed credentials (nothing to do without source) |
 | 6-7 | BootstrapCheck / BootstrapGate | Checks the source's bootstrap; skipped when there is no source |
-| 8 | LoadContext | Loads the target's `.agentsmith/` context files, if present |
+| 8 | LoadContext | Loads the target's `.codeably/` context files, if present |
 | 9 | LoadCodingPrinciples | Loads the target's principles, if present |
 | 10 | LoadMemoryIndex | Loads the project's recorded memory, so earlier dismissals are visible to the master |
 | 11 | LoadSwagger | Loads and parses the OpenAPI description (file path or URL) |

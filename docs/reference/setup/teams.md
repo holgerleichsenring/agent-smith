@@ -24,7 +24,7 @@ Azure Bot registration, local development with ngrok, and sideloading the app.
 1. Go to the [Azure Portal](https://portal.azure.com) > **Azure Active Directory** > **App registrations**
 2. Click **New registration**
 3. Enter:
-   - **Name:** `Agent Smith Bot`
+   - **Name:** `codeably Bot`
    - **Supported account types:** Accounts in any organizational directory (Multitenant)
    - **Redirect URI:** leave empty
 4. Click **Register**
@@ -35,7 +35,7 @@ Azure Bot registration, local development with ngrok, and sideloading the app.
 
 1. In the app registration, go to **Certificates & secrets**
 2. Click **New client secret**
-3. Enter a description (e.g. `agent-smith-bot`) and choose an expiry
+3. Enter a description (e.g. `codeably-bot`) and choose an expiry
 4. Click **Add**
 5. Copy the **Value** immediately — this is your `TEAMS_APP_PASSWORD`
 
@@ -48,7 +48,7 @@ Azure Bot registration, local development with ngrok, and sideloading the app.
 
 1. In the Azure Portal, search for **Azure Bot** and click **Create**
 2. Enter:
-   - **Bot handle:** `agent-smith`
+   - **Bot handle:** `codeably`
    - **Pricing tier:** F0 (free) for development
    - **Microsoft App ID:** Select "Use existing app registration"
    - **App ID:** paste your `TEAMS_APP_ID` from Step 1
@@ -143,7 +143,7 @@ Create a ZIP file containing exactly three files at the root level:
 
 ```bash
 cd docs/setup/teams
-zip agent-smith-teams.zip manifest.json color.png outline.png
+zip codeably-teams.zip manifest.json color.png outline.png
 ```
 
 ---
@@ -154,7 +154,7 @@ zip agent-smith-teams.zip manifest.json color.png outline.png
 2. Go to **Apps** (left sidebar)
 3. Click **Manage your apps** (bottom left)
 4. Click **Upload an app** > **Upload a custom app**
-5. Select `agent-smith-teams.zip`
+5. Select `codeably-teams.zip`
 6. Click **Add**
 
 The bot is now available. You can message it directly or add it to a channel.
@@ -163,8 +163,8 @@ The bot is now available. You can message it directly or add it to a channel.
 
 1. Open a channel
 2. Click **+** to add a tab, or go to channel settings > **Connectors/Apps**
-3. Search for "Agent Smith" and add it
-4. `@Agent Smith fix #42 in my-project` in the channel
+3. Search for "codeably" and add it
+4. `@codeably fix #42 in my-project` in the channel
 
 ---
 
@@ -173,19 +173,19 @@ The bot is now available. You can message it directly or add it to a channel.
 Send a message to the bot in a direct chat or channel:
 
 ```
-@Agent Smith help
+@codeably help
 ```
 
 Expected: an Adaptive Card showing available commands.
 
 ```
-@Agent Smith list tickets in my-project
+@codeably list tickets in my-project
 ```
 
 Expected: a response listing open tickets from the configured project.
 
 ```
-@Agent Smith fix PROJ-12 in my-project
+@codeably fix PROJ-12 in my-project
 ```
 
 Ticket ids are written the way the tracker writes them: `#42` for GitHub, GitLab and Azure DevOps, the issue key for Jira.
@@ -198,7 +198,7 @@ Expected: a reply in the same conversation with the id of the run it queued. The
 The conversation's service URL is stored with the run, so the replies reach the conversation's region even from a replica that never received a message from it. While the run has not reported back, a second run asked for in the same conversation is refused. See [A chat run's lifecycle](../host-it/chat-gateway.md#a-chat-runs-lifecycle).
 
 ```
-@Agent Smith /spec my-project
+@codeably /spec my-project
 ```
 
 Opens a [spec dialogue](../../how-it-works/spec-dialogue.md) in this conversation; every later message in it continues the design conversation. Proposals come back as Adaptive Cards with approve, reject and the other shapes the proposal could take. Approving from Teams files the ticket but never moves it into a trigger status, so the run starts only when the status the ticket is created in already triggers.

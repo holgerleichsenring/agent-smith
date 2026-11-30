@@ -1,8 +1,8 @@
 # Metrics
 
-codeably exposes counters via `System.Diagnostics.Metrics` under the Meter name `AgentSmith`. The metrics surface is BCL-only — no NuGet dependency is added in the agent-smith binary. Operators who want Prometheus, OTLP, or any other export wire their own exporter against the named Meter.
+codeably exposes counters via `System.Diagnostics.Metrics` under the Meter name `AgentSmith`. The metrics surface is BCL-only — no NuGet dependency is added in the codeably binary. Operators who want Prometheus, OTLP, or any other export wire their own exporter against the named Meter.
 
-This page lists the counters, explains the cost-of-ambiguity dashboard, and shows how to wire OpenTelemetry without modifying agent-smith.
+This page lists the counters, explains the cost-of-ambiguity dashboard, and shows how to wire OpenTelemetry without modifying codeably.
 
 ## Overview
 
@@ -19,7 +19,7 @@ public sealed class AgentSmithMetrics : IDisposable
 
 Discovery is by name. Anything in your process — a hosted exporter, a `MeterListener` in a test, the `dotnet-counters` CLI — finds the counters by asking for instruments on the meter named `AgentSmith`.
 
-Why BCL and not OpenTelemetry directly: the `OpenTelemetry.*` NuGet ecosystem churns. Pinning an exporter package inside agent-smith would force every operator onto that exporter and that version. `System.Diagnostics.Metrics` is the .NET-native abstraction; OpenTelemetry interops with it via `AddMeter("AgentSmith")`. Picking the BCL surface keeps the producer (agent-smith) and the exporter (operator) decoupled.
+Why BCL and not OpenTelemetry directly: the `OpenTelemetry.*` NuGet ecosystem churns. Pinning an exporter package inside codeably would force every operator onto that exporter and that version. `System.Diagnostics.Metrics` is the .NET-native abstraction; OpenTelemetry interops with it via `AddMeter("AgentSmith")`. Picking the BCL surface keeps the producer (codeably) and the exporter (operator) decoupled.
 
 ## The two counters
 
@@ -93,10 +93,10 @@ This is the queryshape to graph as a heatmap or table — one row per (project, 
 
 ## Operator-side OpenTelemetry wiring
 
-codeably does not ship OpenTelemetry packages. The operator adds them in their own composition root (the `Program.cs` that hosts the agent-smith server, or a deployment-layer adapter), then wires `AddMeter("AgentSmith")`:
+codeably does not ship OpenTelemetry packages. The operator adds them in their own composition root (the `Program.cs` that hosts the codeably server, or a deployment-layer adapter), then wires `AddMeter("AgentSmith")`:
 
 ```csharp
-// In your composition root, after adding agent-smith's services:
+// In your composition root, after adding codeably's services:
 services.AddOpenTelemetry()
     .WithMetrics(metrics => metrics
         .AddMeter("AgentSmith")
@@ -142,7 +142,7 @@ The `--counters AgentSmith` flag subscribes to every instrument on the `AgentSmi
 To capture a counter trace to a file (useful when reproducing a tricky ambiguity case):
 
 ```bash
-dotnet-counters collect -p <pid> --counters AgentSmith --output agent-smith-metrics.csv
+dotnet-counters collect -p <pid> --counters AgentSmith --output codeably-metrics.csv
 ```
 
 ## See also

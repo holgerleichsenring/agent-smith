@@ -8,7 +8,7 @@ Run the security-scan pipeline (static patterns, git history, dependency audit, 
 
 ```yaml
 # .github/workflows/security-scan.yml
-name: Agent Smith Security Scan
+name: codeably Security Scan
 
 on:
   push:
@@ -28,10 +28,10 @@ jobs:
         with:
           fetch-depth: 500  # history for the git history scan
 
-      - name: Download Agent Smith
+      - name: Download codeably
         run: |
           curl -fsSL -o agent-smith \
-            https://github.com/holgerleichsenring/agent-smith/releases/latest/download/agent-smith-linux-x64
+            https://github.com/codeably-ai/codeably/releases/latest/download/agent-smith-linux-x64
           chmod +x agent-smith
 
       - name: Run security scan
@@ -50,7 +50,7 @@ jobs:
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: ./results/findings.sarif
-          category: agent-smith-security-scan
+          category: codeably-security-scan
 
       - name: Upload report artifact
         if: always()
@@ -76,10 +76,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download Agent Smith
+      - name: Download codeably
         run: |
           curl -fsSL -o agent-smith \
-            https://github.com/holgerleichsenring/agent-smith/releases/latest/download/agent-smith-linux-x64
+            https://github.com/codeably-ai/codeably/releases/latest/download/agent-smith-linux-x64
           chmod +x agent-smith
 
       - name: Run API security scan
@@ -99,7 +99,7 @@ jobs:
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: ./api-results/findings.sarif
-          category: agent-smith-api-scan
+          category: codeably-api-scan
 ```
 
 ## PR comment with findings
@@ -112,7 +112,7 @@ Post the Markdown report as a sticky PR comment:
         uses: marocchino/sticky-pull-request-comment@v2
         with:
           path: ./results/findings.md
-          header: agent-smith-scan
+          header: codeably-scan
 ```
 
 ## Other runners
@@ -120,10 +120,10 @@ Post the Markdown report as a sticky PR comment:
 For ARM64 runners, download `agent-smith-linux-arm64`. On macOS runners, use `agent-smith-osx-arm64` (Apple silicon) or `agent-smith-osx-x64`:
 
 ```yaml
-      - name: Download Agent Smith (ARM64)
+      - name: Download codeably (ARM64)
         run: |
           curl -fsSL -o agent-smith \
-            https://github.com/holgerleichsenring/agent-smith/releases/latest/download/agent-smith-linux-arm64
+            https://github.com/codeably-ai/codeably/releases/latest/download/agent-smith-linux-arm64
           chmod +x agent-smith
 ```
 

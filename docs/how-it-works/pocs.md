@@ -1,6 +1,6 @@
 # PoCs
 
-A PoC is a small app a person uploads as a ZIP to have it hosted for a while. agent smith checks the archive, scans the code, commits it to a source repository, has that repository's host pipeline build and scan the image, and rolls it out to a Kubernetes cluster through GitOps and Argo CD. The PoC then answers at its own address, behind your auth proxy, until it expires.
+A PoC is a small app a person uploads as a ZIP to have it hosted for a while. codeably checks the archive, scans the code, commits it to a source repository, has that repository's host pipeline build and scan the image, and rolls it out to a Kubernetes cluster through GitOps and Argo CD. The PoC then answers at its own address, behind your auth proxy, until it expires.
 
 Use it for a demo or a prototype that someone built outside a project and wants to show. A PoC is not a product: it has no tickets, no specs and no review, and it is stopped or deleted when its lifetime ends.
 
@@ -8,7 +8,7 @@ Use it for a demo or a prototype that someone built outside a project and wants 
 
 PoCs are off by default. While they are off there is no **PoCs** item in the sidebar and every PoC route answers `404`. An admin switches them on in Settings > **PoCs** and sets up one target: the source repository, the container registry, the build pipeline, Sealed Secrets, ingress, auth, network policy, quota and the Argo CD that deploys it. Every field is described in [Settings: PoCs](../configure-it/settings.md#pocs), the files a PoC is rendered from in [The app template](../configure-it/settings.md#the-app-template), and what Argo CD needs in [PoC targets on Argo CD](../configure-it/settings.md#poc-targets-on-argo-cd). **Install** in the target's section writes the build pipeline and the app template into the source repository and creates the target's ApplicationSet.
 
-From the environment, a target needs a Git host (GitHub, Azure DevOps or GitLab) whose pipeline builds and pushes, a container registry (ACR for now), a Kubernetes cluster with an ingress controller, the Sealed Secrets controller and an egress proxy, an auth proxy your ingress controller can ask, and Argo CD. agent smith holds a pull-only registry token and never builds images itself.
+From the environment, a target needs a Git host (GitHub, Azure DevOps or GitLab) whose pipeline builds and pushes, a container registry (ACR for now), a Kubernetes cluster with an ingress controller, the Sealed Secrets controller and an egress proxy, an auth proxy your ingress controller can ask, and Argo CD. codeably holds a pull-only registry token and never builds images itself.
 
 The target install, the source and GitOps commits and the builds run under the machine identity in `pocs.machine` (the same block as a project's `machine:`), not under the person who clicked.
 
@@ -44,7 +44,7 @@ The run is a `poc-deploy` run in your `poc-` project. Its steps:
 1. **Validate**: the archive is checked again on the server.
 2. **Code scan**: secret patterns and dependency vulnerabilities (OSV-Scanner). A blocked upload is never committed.
 3. **Source commit**: the folder is committed into the source repository.
-4. **Pipeline build**: the host pipeline builds the image, scans it with Trivy and pushes it. agent smith checks the pushed digest against the registry.
+4. **Pipeline build**: the host pipeline builds the image, scans it with Trivy and pushes it. codeably checks the pushed digest against the registry.
 5. **Seal variables**: secret variables and the pull secret are sealed to the cluster's Sealed Secrets certificate.
 6. **GitOps commit**: the app template is rendered into the PoC's deploy folder and committed.
 7. **Rollout**: Argo CD is read until the PoC is healthy, or until the rollout deadline fails the run.

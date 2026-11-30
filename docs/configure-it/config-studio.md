@@ -97,7 +97,7 @@ A tracker owns the workflow for every project routed to it, and its drawer has f
 
 Three of those maps change what codeably writes onto your board:
 
-- **Label names** renames the labels the framework writes (`agent-smith:done` and friends, plus the approved-set stamp) for boards with their own vocabulary.
+- **Label names** renames the labels the framework writes (`codeably:done` and friends, plus the approved-set stamp) for boards with their own vocabulary. A tracker that existed before the rename shows `agent-smith:` words here: the upgrade pinned them.
 - **Lifecycle status names** (Jira) moves issues through native workflow statuses instead of carrying the lifecycle only as labels.
 - **Work item kind by filing role** (Azure DevOps and Jira) sets which work-item or issue type a ticket codeably files is created as.
 

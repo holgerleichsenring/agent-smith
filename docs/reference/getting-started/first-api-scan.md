@@ -63,7 +63,7 @@ Run with `--project` instead and the scan uses the project's first repository, a
 For recurring scans, keep an `agentsmith.yml` and the scanner settings side by side:
 
 ```
-.agentsmith/
+.codeably/
 ├── agentsmith.yml
 ├── nuclei.yaml          # Nuclei tags, rate limit, time limit
 ├── spectral.yaml        # Spectral ruleset
@@ -75,7 +75,7 @@ agent-smith api-scan \
   --agent claude-scan \
   --swagger https://your-api.com/swagger.json \
   --target https://your-api.com \
-  --config .agentsmith/agentsmith.yml \
+  --config .codeably/agentsmith.yml \
   --output console,markdown
 ```
 

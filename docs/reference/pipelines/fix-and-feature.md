@@ -11,8 +11,8 @@ Bugs, features, refactors and migrations all run through it. The ticket's label 
 | 1 | LoadCatalog / PipelineNameInitializer | Loads the pinned skills catalog, names the run |
 | 2 | FetchTicket | Reads the ticket, its comments and attachments from GitHub / Azure DevOps / Jira / GitLab |
 | 3 | ScopeRepos | Estimates the ticket's size and shape and refuses what must not be done; does not narrow the run's repos |
-| 4 | RunConfigPreflight | Checks what needs no sandbox before the first one starts: the configuration, image trust, the toolchain fallback and each repo's `.agentsmith/` bootstrap |
-| 5 | CheckoutSource | Clones each repo, creates the work branch `agent-smith/<ticket-id>` |
+| 4 | RunConfigPreflight | Checks what needs no sandbox before the first one starts: the configuration, image trust, the toolchain fallback and each repo's `.codeably/` bootstrap |
+| 5 | CheckoutSource | Clones each repo, creates the work branch `codeably/<ticket-id>` |
 | 6 | RunPreflight | Proves the run's preconditions before anything is spent on them |
 | 7 | OpenTicketSeries | A ticket no series holds is led by a series of one |
 | 8 | SetupRegistryAuth | Pre-stages private-feed credentials in the workspace |
@@ -31,7 +31,7 @@ Bugs, features, refactors and migrations all run through it. The ticket's label 
 
 `ProbeTarget` runs the `probe` command a repository declares, after the prerequisites are installed and before the master starts, so a target that refuses costs no model token. Both come from the [context file](../concepts/context-file.md).
 
-`MaterializeReferenceSets` writes every website set the approval cites into the repository of the series' earliest spec, at `.agentsmith/reference/<setId>/`. The directory is excluded from the commit and from whole-repository searches; the master's prompt names each set. A cited set the run cannot read fails the run, naming it. The images the approval cites travel the same way, to `.agentsmith/reference/images/<setId>.<ext>`, also outside the commit, and are shown to the master's model as images. An image the run can't read leaves a line in the prompt and the run goes on, since the master builds against a set but is only shown an image. A master that carries uploaded sets also gets `view_reference_image` for the images inside them, browser or not. A project whose `sandbox.browser.enabled` is on also gives the coding master `render_reference` and `compare_reference` and reserves one browser pod per run. `compare_reference` lists every computed-style difference between mapped selectors of a reference and a candidate page and a screenshot similarity; the run's comparisons appear in the run's result under *Visual comparison*, with up to four diff images under `.agentsmith/runs/<run-id>/compare` in the repository, the one file a run still writes there. They report and never gate.
+`MaterializeReferenceSets` writes every website set the approval cites into the repository of the series' earliest spec, at `.codeably/reference/<setId>/`. The directory is excluded from the commit and from whole-repository searches; the master's prompt names each set. A cited set the run cannot read fails the run, naming it. The images the approval cites travel the same way, to `.codeably/reference/images/<setId>.<ext>`, also outside the commit, and are shown to the master's model as images. An image the run can't read leaves a line in the prompt and the run goes on, since the master builds against a set but is only shown an image. A master that carries uploaded sets also gets `view_reference_image` for the images inside them, browser or not. A project whose `sandbox.browser.enabled` is on also gives the coding master `render_reference` and `compare_reference` and reserves one browser pod per run. `compare_reference` lists every computed-style difference between mapped selectors of a reference and a candidate page and a screenshot similarity; the run's comparisons appear in the run's result under *Visual comparison*, with up to four diff images under `.codeably/runs/<run-id>/compare` in the repository, the one file a run still writes there. They report and never gate.
 
 ### The per-spec block
 
@@ -44,7 +44,7 @@ Bugs, features, refactors and migrations all run through it. The ticket's label 
 | MasterOpenQuestions | Parks the run when the master asked a person something |
 | CommitSpecWork | Runs the declared formatter, judges the structure limits, and puts the spec's work on the branch before it is judged |
 | VerifySpec | Runs the declared verify stages; a red one goes back to the master while its repairs change the failure; green records the master's report |
-| WriteSpecRecord | Moves the spec to `.agentsmith/specs/done/` with its outcome and build note |
+| WriteSpecRecord | Moves the spec to `.codeably/specs/done/` with its outcome and build note |
 
 ```mermaid
 graph TD
@@ -72,7 +72,7 @@ A ticket's specs are a **series**: an ordered set of specs that share one base i
 The set itself is stored in the database, one row per ticket. That row is what every run and the ticket page read: the ticket it belongs to, the goal, the ordered spec ids, the revisions, the accounting (which spec carries each part of the ticket, or why a part was discarded), a hand-back if there was one, the approval when a person approved the series, the stand-ins and the series contract. The spec files on the ticket branch are the written record of that set:
 
 ```
-.agentsmith/
+.codeably/
 └── specs/
     ├── planned/
     │   ├── 2026-10-15-3f2ab-todo-empty-list.yaml     # spec not built yet
@@ -82,7 +82,7 @@ The set itself is stored in the database, one row per ticket. That row is what e
         └── 2026-10-15-3f2aa-todo-repository-query.md
 ```
 
-Per spec there is a schema-valid YAML file and a Markdown companion with the verbatim parts of the ticket it carries. No run writes or reads a series manifest (`.agentsmith/series/{base}.yaml`) any more; manifests that older runs committed stay on their branches. Editing a spec file on the branch changes nothing the next run builds: change it in the ticket's conversation instead (see [Work it out](../../how-it-works/work-it-out.md)). A ticket that was in flight when stored sets were introduced has its set imported once from its branch, after which only the stored set is read. A CLI run keeps the set in memory, so it does not continue a series across processes. When a spec has run, `WriteSpecRecord` moves it and its companion from `planned/` to `done/` and appends an `outcome:` block: the run that executed it, what it delivered, the build note under `hand_forward`.
+Per spec there is a schema-valid YAML file and a Markdown companion with the verbatim parts of the ticket it carries. No run writes or reads a series manifest (`.codeably/series/{base}.yaml`) any more; manifests that older runs committed stay on their branches. Editing a spec file on the branch changes nothing the next run builds: change it in the ticket's conversation instead (see [Work it out](../../how-it-works/work-it-out.md)). A ticket that was in flight when stored sets were introduced has its set imported once from its branch, after which only the stored set is read. A CLI run keeps the set in memory, so it does not continue a series across processes. When a spec has run, `WriteSpecRecord` moves it and its companion from `planned/` to `done/` and appends an `outcome:` block: the run that executed it, what it delivered, the build note under `hand_forward`.
 
 A series may grow to `series.max_specs` (default 24); one attempt builds at most `series.specs_per_attempt` of them (default 8), fewer when the run's wall clock left does not fit that many, and the rest wait for the next attempt.
 
@@ -150,7 +150,7 @@ agent-smith code --ticket 54 --project todolist --dry-run
 
 ## Output
 
-- The work branch `agent-smith/<ticket-id>` in every repo in scope, carrying the series, the checkpoint commits, the change and the executed specs under `.agentsmith/specs/done/`.
+- The work branch `codeably/<ticket-id>` in every repo in scope, carrying the series, the checkpoint commits, the change and the executed specs under `.codeably/specs/done/`.
 - One **pull request** per repository the series touches, opened as a draft at the spec commit, cross-linked with the others, and taken out of draft only by a complete, verified run. A repository whose specs gained no code keeps its spec PR as one of the run's PRs. The body carries the ticket, the per-spec table, the masters' reports with their proposed follow-ups, the structure divergences inside the tolerance band, and a formatter that failed. A red run's PR stays a draft with a banner.
 - The run's **result**, plus the master's plan where it recorded one with `record_plan`, on the run page. Neither is written into a repository.
-- The **ticket** gets a comment with the PR links, your done status and the `agent-smith:done` label — or `agent-smith:shortfall` / `agent-smith:failed` when the run fell short.
+- The **ticket** gets a comment with the PR links, your done status and the `codeably:done` label — or `codeably:shortfall` / `codeably:failed` when the run fell short.

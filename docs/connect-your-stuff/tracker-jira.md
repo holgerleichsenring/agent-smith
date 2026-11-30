@@ -14,7 +14,7 @@ The full tour is on [The Config studio](../configure-it/config-studio.md); what 
 
 
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/holgerleichsenring/agent-smith/main/config/agentsmith.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/codeably-ai/codeably/main/config/agentsmith.schema.json
 
 agents:
   default-claude:
@@ -45,18 +45,18 @@ trackers:
     url: https://acme.atlassian.net
     project: TL
     auth: jira_token
-    email: agent-smith@acme.org        # the account jira_token belongs to
+    email: codeably@acme.org        # the account jira_token belongs to
     open_states: [Open, In Progress, To Do]
     done_status: Done
     close_transition_name: Done        # the transition Jira calls to reach done_status
     needs_clarification_status: Waiting for input
     default_pipeline: code             # what a ticket runs when no label matched
     pipeline_from_label:
-      agent-smith:bug:                code
-      agent-smith:feature:            code
-      agent-smith:security-scan:      security-scan
+      codeably:bug:                code
+      codeably:feature:            code
+      codeably:security-scan:      security-scan
     webhook_secret: ${JIRA_WEBHOOK_SECRET}   # webhook shared secret — Jira is the one tracker where this lives in config
-    work_item_kinds:                   # which issue type a ticket Agent Smith files becomes
+    work_item_kinds:                   # which issue type a ticket codeably files becomes
       work: Story
       bug: Bug
     polling:
@@ -81,7 +81,7 @@ Jira-specific things to notice:
 - **`project`** — the Jira project key, required. It scopes what the tracker reads and is where every ticket codeably files lands, the way an Azure DevOps project or a GitLab project path is. If your tickets live in several Jira projects, configure one tracker per project. They can all point at the same `auth` secret. Jira keeps workflows and issue types per project, and a tracker's statuses, `lifecycle_status_names` and `work_item_kinds` describe exactly one of them. A tracker stored without a project still loads and reads every project the account can see, but it can't file a ticket, and the studio won't save it again until you set one.
 - **`close_transition_name`** — Jira doesn't expose a "set status" API. You move an issue between statuses by *transitioning* it, and transitions have names defined per project workflow. Set this to the transition that lands on your `done_status`. If you don't know it, look at the workflow diagram in Jira Settings → Issue Types → Workflows.
 - **`webhook_secret`** — the webhook shared secret, as a `${name}` secret reference. Jira is the exception among the trackers: GitHub / GitLab / Azure DevOps verify webhooks from server environment variables, but for Jira the secret sits in config, on the tracker.
-- **`assignee_name`** — the Jira webhook starts work when an issue is *assigned* to this user. It defaults to `Agent Smith`; set it to the display name of the account the agent uses.
+- **`assignee_name`** — the Jira webhook starts work when an issue is *assigned* to this user. It defaults to `codeably`; set it to the display name of the account the agent uses. A Jira tracker that existed before the rename keeps `Agent Smith`: `database migrate` wrote it into the tracker's configuration on upgrade.
 - **`lifecycle_status_names`** — by default the run lifecycle (pending / enqueued / in-progress / done / failed) is carried as labels. Add a `lifecycle_status_names:` map on the tracker to move issues through native Jira workflow statuses instead; labels remain the always-available carrier.
 - **`label_names`** — renames the labels the framework writes, for a board with its own vocabulary. The keys are `pending`, `enqueued`, `in-progress`, `done`, `failed`, `waiting`, `shortfall` and `approved-set`; a key you leave out keeps its default word. Labels written under an older name are still recognised.
 - **`work_item_kinds`** — which Jira issue type a ticket codeably files is created as, per filing role: `work` (an approved cut's work ticket), `spec` (a single spec filed from a design conversation; the key `phase` is still accepted), `bug`, and `chat` (a ticket a chat request asked for). A role you don't map keeps the type it would have had anyway. The trail of the filing names the type it used. The lifecycle statuses have to exist in the workflow of that issue type; if they don't, the issue can't be moved and the refusal says the issue type is the usual cause.
@@ -125,10 +125,10 @@ When a run finishes:
 
 - Issue transitions via `close_transition_name` to `done_status`.
 - A new comment with the PR URLs and the run id.
-- The `agent-smith:done` label gets added; `agent-smith:in-progress` removed.
+- The `codeably:done` label gets added; `codeably:in-progress` removed.
 - PRs whose verification came back red are opened as **drafts**.
 
-When a run fails, the issue moves to `failed_status` if configured (otherwise the status stays), the `agent-smith:failed` label gets added, and a comment carries the error. With `label_names` set, your words replace the `agent-smith:*` ones.
+When a run fails, the issue moves to `failed_status` if configured (otherwise the status stays), the `codeably:failed` label gets added, and a comment carries the error. With `label_names` set, your words replace the `codeably:*` ones.
 
 When an issue is too thin to act on (title-only, or the run needs a decision), codeably doesn't guess: it posts its open questions as an issue comment and parks the issue in the tracker's `needs_clarification_status`. A project whose pipeline can park a run and that has no such status gets a blocking startup finding, and its trigger doesn't run until you set one. Answering resumes the run — see [Spec dialogue](../how-it-works/spec-dialogue.md).
 

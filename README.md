@@ -4,15 +4,15 @@
 
 ### Make work programmable. Open source, on your infrastructure.
 
-codeably was called Agent Smith until November 2026. The CLI, the config file `agentsmith.yml`, the images and this repository still carry that name; their rename follows.
+codeably was called Agent Smith until November 2026. The CLI, the config file `agentsmith.yml` and the images still carry that name; their rename follows.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-dfb317.svg)](LICENSE)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512bd4.svg)](https://dotnet.microsoft.com)
-[![Release](https://img.shields.io/github/v/release/holgerleichsenring/agent-smith?color=2ea44f)](https://github.com/holgerleichsenring/agent-smith/releases)
+[![Release](https://img.shields.io/github/v/release/codeably-ai/codeably?color=2ea44f)](https://github.com/codeably-ai/codeably/releases)
 [![Tests](https://img.shields.io/badge/tests-10%2C000%2B-2ea44f.svg)](tests/)
-[![Specs](https://img.shields.io/badge/specs-1%2C300%2B%20done-0969da.svg)](.agentsmith/specs/done/)
+[![Specs](https://img.shields.io/badge/specs-1%2C300%2B%20done-0969da.svg)](.codeably/specs/done/)
 
-**[Website](https://codeably.ai)** · **[Docs](https://docs.codeably.ai)** · **[Install](#install)** · **[Releases](https://github.com/holgerleichsenring/agent-smith/releases)** · **[How it was built](#built-by-the-method-it-teaches)**
+**[Website](https://codeably.ai)** · **[Docs](https://docs.codeably.ai)** · **[Install](#install)** · **[Releases](https://github.com/codeably-ai/codeably/releases)** · **[How it was built](#built-by-the-method-it-teaches)**
 
 </div>
 
@@ -34,7 +34,7 @@ You drop a ticket into your tracker. codeably reads it and derives a specificati
 
 Tickets in Azure Boards and code in Azure Repos? That works end to end, no GitHub mirror needed — [the Azure DevOps page](https://codeably.ai/azure-devops/) says why that matters.
 
-The reasoning lands on disk: the specification under `.agentsmith/specs/`, every choice with the alternative it beat under `.agentsmith/decisions/`, and per run a result with the delivery account, token usage and dollar cost, on the run page. Read it later, when you've forgotten why.
+The reasoning lands on disk: the specification under `.codeably/specs/`, every choice with the alternative it beat under `.codeably/decisions/`, and per run a result with the delivery account, token usage and dollar cost, on the run page. Read it later, when you've forgotten why.
 
 ## What decides that a run delivered
 
@@ -69,11 +69,11 @@ The walkthrough with every stage pictured is at [docs.codeably.ai/how-it-works/e
 | | Ollama (local) | |
 | | GitHub Copilot (on your seat) | |
 
-The skills — the masters that drive each pipeline and the rules they follow — are developed in a [separate repo](https://github.com/holgerleichsenring/agent-smith-skills), and every release ships with its catalog embedded. The binary you download carries the exact skills it was tested with; there is nothing to pin and nothing to fetch on first run. A `skills:` block in the config is only for overriding that (skills development, air-gap mirrors).
+The skills — the masters that drive each pipeline and the rules they follow — are developed in a [separate repo](https://github.com/codeably-ai/codeably-skills), and every release ships with its catalog embedded. The binary you download carries the exact skills it was tested with; there is nothing to pin and nothing to fetch on first run. A `skills:` block in the config is only for overriding that (skills development, air-gap mirrors).
 
 ## Built by the method it teaches
 
-codeably bootstraps an `.agentsmith/` directory into your repo: context, specs, a decision log, a memory of what it learned. That is the product. It is also how this repository got written, by Holger Leichsenring and one language model. The numbers below are the receipts.
+codeably bootstraps a `.codeably/` directory into your repo: context, specs, a decision log, a memory of what it learned. That is the product. It is also how this repository got written, by Holger Leichsenring and one language model. The numbers below are the receipts.
 
 |  |  |
 |---|---|
@@ -93,18 +93,18 @@ The `principles.md` we built this project under is the same file codeably inject
 
 ```bash
 # Linux (x64)
-curl -sL https://github.com/holgerleichsenring/agent-smith/releases/latest/download/agent-smith-linux-x64 \
+curl -sL https://github.com/codeably-ai/codeably/releases/latest/download/agent-smith-linux-x64 \
   -o /usr/local/bin/agent-smith && chmod +x /usr/local/bin/agent-smith
 
 # macOS (Apple Silicon)
-curl -sL https://github.com/holgerleichsenring/agent-smith/releases/latest/download/agent-smith-osx-arm64 \
+curl -sL https://github.com/codeably-ai/codeably/releases/latest/download/agent-smith-osx-arm64 \
   -o /usr/local/bin/agent-smith && chmod +x /usr/local/bin/agent-smith
 
 # Docker (long-running server)
 docker pull holgerleichsenring/agent-smith-server:latest
 ```
 
-Every platform (Linux x64 / ARM64, macOS Intel / Apple Silicon, Windows) is on the [releases page](https://github.com/holgerleichsenring/agent-smith/releases). The [install guide](https://docs.codeably.ai/get-it-running/install/) walks through CLI / Docker / Kubernetes setups.
+Every platform (Linux x64 / ARM64, macOS Intel / Apple Silicon, Windows) is on the [releases page](https://github.com/codeably-ai/codeably/releases). The [install guide](https://docs.codeably.ai/get-it-running/install/) walks through CLI / Docker / Kubernetes setups.
 
 ## First run
 
@@ -169,7 +169,7 @@ agent-smith code --ticket 54 --project todolist
 - `api-security-scan` — Nuclei, Spectral and ZAP against a live API, judged by the same kind of master.
 - `legal-analysis` — contract review.
 - `mad-discussion` — multi-perspective design discussion when you want to argue something out.
-- `init-project` — bootstraps `.agentsmith/contexts/<name>/` per component in each repo of a project.
+- `init-project` — bootstraps `.codeably/contexts/<name>/` per component in each repo of a project.
 - `spec-dialog` — the design conversation that ends in a filed ticket with an approved specification.
 
 Same orchestrator, different masters. The [pipeline reference](https://docs.codeably.ai/reference/pipelines/) has each one.
@@ -195,4 +195,4 @@ How the project is run and who decides what is in [GOVERNANCE.md](GOVERNANCE.md)
 
 MIT. Copyright (c) 2026 Holger Leichsenring.
 
-If you find codeably useful, [say hi on the blog](https://codingsoul.org) or [drop an issue](https://github.com/holgerleichsenring/agent-smith/issues).
+If you find codeably useful, [say hi on the blog](https://codingsoul.org) or [drop an issue](https://github.com/codeably-ai/codeably/issues).

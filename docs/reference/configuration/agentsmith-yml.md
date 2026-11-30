@@ -43,8 +43,8 @@ trackers:
     done_status: closed
     default_pipeline: code
     pipeline_from_label:
-      agent-smith:bug:     code
-      agent-smith:feature: code
+      codeably:bug:     code
+      codeably:feature: code
 
 projects:
   todolist:
@@ -124,7 +124,7 @@ agents:
 
 A second agent with the other assignment, named by a second project, runs the same work on the other model. `GET /api/runs/{runId}/measurement` and `GET /api/series-runs/{id}/measurement` return the comparison: questions asked, delivered specs or tickets, cost, cost per delivered ticket, and per model the calls, input (cached), output (reasoning) tokens and cost. A model the bundled price list doesn't know needs a price under `pricing.models`.
 
-`tier` is advice, never enforced. The roles that decide structure (`primary`, `planning`, `reasoning`, `context_generation`, `code_map_generation`) need a strong model; one that resolves to an entry marked `fast` is reported as an advisory startup finding. An entry with no tier is never reported, because agent-smith doesn't rate models.
+`tier` is advice, never enforced. The roles that decide structure (`primary`, `planning`, `reasoning`, `context_generation`, `code_map_generation`) need a strong model; one that resolves to an entry marked `fast` is reported as an advisory startup finding. An entry with no tier is never reported, because codeably doesn't rate models.
 
 ### agents.models
 
@@ -218,7 +218,7 @@ Where tickets come from and how their workflow looks. The tracker owns the workf
 | `in_progress_status` | where a parked run's ticket returns when the run resumes; must lie outside `trigger_statuses` |
 | `comment_keyword` | a keyword in a ticket comment that triggers a run |
 | `pr_trigger_label` | GitHub and GitLab: a pull request label that asks for a review. `security-review` always does too |
-| `assignee_name` | Jira: the webhook starts work when an issue is assigned to this user, default `Agent Smith` |
+| `assignee_name` | Jira: the webhook starts work when an issue is assigned to this user, default `codeably` (a tracker from before the rename keeps `Agent Smith`, pinned on upgrade) |
 | `webhook_secret` | Jira: the webhook shared secret as a `${name}` reference, see [Webhooks](webhooks.md) |
 | `label_names` | renames the labels the framework writes. Keys: `pending`, `enqueued`, `in-progress`, `done`, `failed`, `waiting`, `shortfall`, `approved-set` |
 | `lifecycle_status_names` | Jira: lifecycle state → native workflow status, instead of carrying the lifecycle only as labels |
@@ -297,7 +297,7 @@ When a person looks at the project's work (2026-11-25-9992i). A series copies it
 
 | Value | A series | A single ticket |
 |-------|----------|-----------------|
-| `end` | Works on a series branch (`agent-smith/series/<id>`, one per repository it touches). The series master merges each ticket into it, past protection: the branch carries no host policy. One final pull request per repository goes into the default branch, its description a section per ticket (title and pull request, the master's acts with their reasons, what it could not verify); the master asks before it, and a person reviews it. | A series of one: the same as `each`. |
+| `end` | Works on a series branch (`codeably/series/<id>`, one per repository it touches). The series master merges each ticket into it, past protection: the branch carries no host policy. One final pull request per repository goes into the default branch, its description a section per ticket (title and pull request, the master's acts with their reasons, what it could not verify); the master asks before it, and a person reviews it. | A series of one: the same as `each`. |
 | `each` | No series branch. Each ticket's pull request goes into the default branch; the master asks after each ticket. | A series of one: the ticket page's *Your move* asks — **Merge** merges it, or look at the pull request first; merging on the host works too. |
 | `none` | No series branch. The master merges each ticket into the default branch on green. | A series of one: its master merges it on green. |
 
@@ -330,7 +330,7 @@ How the host's CI is read; every key applies under every review unless it says o
 | `ci_excerpt_chars` | How many characters of each failed CI check's evidence are read, stored and shown: the host's summary and annotations, then the end of its log. Default 4000. |
 | `ci_failed_checks_read` | How many failed checks of one red head have their logs read; the rest are named with their links. Default 5. |
 
-A pull request its host says conflicts with its base gets its base merged in by a `refresh-base` run, pushed without force. Index lines that both sides added to `.agentsmith/contexts/*/done.md` and `.agentsmith/memory/MEMORY.md` merge with `merge=union` and keep both sides' lines; a master resolves any other conflict, and the declared `verify` stages build and test every merge before the push. A merge that can't be resolved or stays red leaves the branch unchanged, is said on the pull request and holds the ticket for a person.
+A pull request its host says conflicts with its base gets its base merged in by a `refresh-base` run, pushed without force. Index lines that both sides added to `.codeably/contexts/*/done.md` and `.codeably/memory/MEMORY.md` merge with `merge=union` and keep both sides' lines; a master resolves any other conflict, and the declared `verify` stages build and test every merge before the push. A merge that can't be resolved or stays red leaves the branch unchanged, is said on the pull request and holds the ticket for a person.
 
 Every open pull request's CI is read with its record and shown on the ticket page: `none` (nothing reports on the head), `pending`, `green` or `red`. One rule decides for every host: where checks are marked required only those count; any failed check is red; else anything running is pending; else green. GitHub reads the check runs and commit statuses of the head (a failed GitHub Actions job adds the end of its log), Azure DevOps the build-validation policies (the failed build's task issues and log end) and the pull request's statuses of its latest iteration, GitLab the head pipeline (each failed job's stage, name and trace end). The token needs read access to checks, commit statuses and Actions logs on GitHub, Build (read) on Azure DevOps, and `read_api` on GitLab; a refused read leaves the stored CI as it was.
 
@@ -340,17 +340,17 @@ Nothing approves a pull request. A review the host requires is a person's: the a
 
 ### projects.machine
 
-The identity agent-smith acts under on each hoster: every commit it makes carries its name and email, and every push, pull request, comment, merge and auto-complete goes out with its token, so the hoster records each act under the machine. A hoster the project has repositories on and no entry for acts with each repository's own `auth` token. The project's settings say so in an advisory finding that names the hoster, the repositories and the key to set. A block that cannot act (no `name`, no commit email, an entry without `auth`, `app_id` without `installation_id`, a half-set service principal) is a blocking finding on that key, and the project drops out until it is fixed. In the studio, the block is the project drawer's **machine identity** tab; the PoC settings carry the same fields for `pocs.machine`.
+The identity codeably acts under on each hoster: every commit it makes carries its name and email, and every push, pull request, comment, merge and auto-complete goes out with its token, so the hoster records each act under the machine. A hoster the project has repositories on and no entry for acts with each repository's own `auth` token. The project's settings say so in an advisory finding that names the hoster, the repositories and the key to set. A block that cannot act (no `name`, no commit email, an entry without `auth`, `app_id` without `installation_id`, a half-set service principal) is a blocking finding on that key, and the project drops out until it is fixed. In the studio, the block is the project drawer's **machine identity** tab; the PoC settings carry the same fields for `pocs.machine`.
 
 ```yaml
 machine:
-  name: agent-smith-bot                  # commit author and the name agent-smith's own records book acts under
-  email: agent-smith-bot@example.com     # commit email
+  name: codeably-bot                  # commit author and the name codeably's own records book acts under
+  email: codeably-bot@example.com     # commit email
   github:
     auth: github_app_key                 # a GitHub App's private key (PEM), or a bot user's token without app_id
     app_id: "123456"                     # GitHub App id or client id
     installation_id: "7890123"           # the App's installation on the repositories' owner
-    email: "123+agent-smith-bot[bot]@users.noreply.github.com"   # optional: this hoster's commit email
+    email: "123+codeably-bot[bot]@users.noreply.github.com"   # optional: this hoster's commit email
   gitlab:
     auth: gitlab_bot_token               # a project or group access token (its bot user)
   azure_devops:
@@ -362,9 +362,9 @@ machine:
 | Key | Description |
 |-----|-------------|
 | `name`, `email` | Required as soon as one hoster is named. The commit author and committer on every repository of the project; series acts are booked and said under `name`. |
-| `<hoster>.auth` | The secret behind every act on that hoster. With `app_id` on GitHub it is the App's private key: agent-smith signs a JWT with it and trades that for an installation token, renewed before it expires. |
+| `<hoster>.auth` | The secret behind every act on that hoster. With `app_id` on GitHub it is the App's private key: codeably signs a JWT with it and trades that for an installation token, renewed before it expires. |
 | `github.app_id`, `github.installation_id` | Make the GitHub entry a GitHub App. Both are needed. |
-| `azure_devops.tenant_id`, `azure_devops.client_id` | Make the Azure DevOps entry a Microsoft Entra service principal; `auth` is then its client secret. agent-smith trades it for an Entra access token (client credentials grant, renewed before it expires) and sends that as `Authorization: Bearer` on every Azure DevOps call and as git's bearer header on every clone, fetch and push. Both are needed. |
+| `azure_devops.tenant_id`, `azure_devops.client_id` | Make the Azure DevOps entry a Microsoft Entra service principal; `auth` is then its client secret. codeably trades it for an Entra access token (client credentials grant, renewed before it expires) and sends that as `Authorization: Bearer` on every Azure DevOps call and as git's bearer header on every clone, fetch and push. Both are needed. |
 | `<hoster>.email` | This hoster's commit email when it differs from `email`. For a GitHub App, use its bot address so GitHub links the commits to it. |
 
 Setting it up:
@@ -383,7 +383,7 @@ The project's tracker writes under the same block: comments, label and status mo
 
 The preflight repository checks probe each project's repositories with the token their acts use.
 
-agent-smith never approves its own pull requests. Where a policy wants a person's review, the person gives it.
+codeably never approves its own pull requests. Where a policy wants a person's review, the person gives it.
 
 ## secrets
 
@@ -405,8 +405,8 @@ A global label → pipeline map, used when the tracker declares no `pipeline_fro
 
 ```yaml
 pipeline_triggers:
-  agent-smith:bug:     code
-  agent-smith:feature: code
+  codeably:bug:     code
+  codeably:feature: code
   security-review:     security-scan
 ```
 
@@ -431,7 +431,7 @@ These blocks apply to every project unless a project overrides them. On a server
 | `series` | `max_specs` (24, at most 26), `specs_per_attempt` (8, at most 18), `seconds_per_spec` (0 = not measured), `budget_usd` (150, `0` = no attempt starts by itself), `wall_clock_hours` (12), `continue_after_wall_time` (true), `build_note_max_chars` (8000) |
 | `preconditions` | `recheck_interval_seconds` (300, at least 60): how often a run stopped on its preconditions is checked again; `interrupted_restart_window_minutes` (60, 0 = off): how far back a run a server stop broke off is restarted, see [Server resilience](../operations/server-resilience.md) |
 | `holds` | `escalate_after_minutes` (60, 0 = off): a ticket that waits longer becomes an admin hold under System, Needs attention |
-| `branch_cleanup` | `enabled` (true), `interval_seconds` (86400): the `branch-cleanup` run that deletes merged or closed `agent-smith/` branches, see [CI loop](../../how-it-works/ci-loop.md#branches-after-the-merge) |
+| `branch_cleanup` | `enabled` (true), `interval_seconds` (86400): the `branch-cleanup` run that deletes merged or closed `codeably/` branches (and `agent-smith/` ones from before the rename), see [CI loop](../../how-it-works/ci-loop.md#branches-after-the-merge) |
 | `tickets` | `requires_link_deadline_seconds` (60), `dependents_wake_window_hours` (24), `dependents_wake_cap` (50), `pr_reread_interval_seconds` (300), `pr_reread_stale_seconds` (900), `pr_reread_open_cap` (50), `pr_reread_merged_cap` (50); each at least 1 |
 | `pocs` | PoCs, off by default: `enabled` (false), `project_agent` and `project_tracker` (what every `poc-` project names; required while on), `machine` (the identity every PoC act runs under — the target install, source and GitOps commits and builds — for a `poc-` project without a `machine:` block of its own; the same block as [projects.machine](#projectsmachine), a finding names a target whose source repository's hoster it leaves out), `targets` (`name`, a DNS label; `source_repo`, one exact repo ref, no glob; `root` (`pocs`), `deploy_root` (`deploy`), `template_path` (`poc-template`), relative folders inside the source repo; `domain_pattern` with one `{app}`; `lifetime_days` (90); `reminder_days` ([14, 7, 1]); `per_person_limit` (3); `registry`, required: the container registry, `type` (`acr`), `login_server`, `repository` (`pocs`), `pull_user`, `pull_auth` (a secrets-catalog entry), `pull_mode` (`pull_secret` or `cluster_pulls`) — not the package-feed `registries:` list; `build`: how the source repo host's pipeline builds, scans and pushes, `pipeline` (`poc-build`), `github_environment` and `gitlab_environment` (`poc-push`), `push_user_secret` (`POC_REGISTRY_USER`), `push_password_secret` (`POC_REGISTRY_PASSWORD`), `azure_service_connection` (`poc-registry`), `queue_minutes` 3, `build_timeout_minutes` 12, `scan_timeout_minutes` 5, `push_timeout_minutes` 3, `poll_seconds` 15, `report_kb` 1024; `secrets`: `provider` (`sealed_secrets`), `sealed_secrets_cert` (the controller's public certificate, PEM), `sealed_secrets_cert_url` (https, for the form's Fetch); `ingress`: `class` (required while on), `tls_issuer` (a cert-manager ClusterIssuer, optional); `auth`: `ingress_annotations` (a map set on every PoC's Ingress, at least one while on); `network`: `ingress_controller_namespace` (required while on), `dns_namespace` (`kube-system`), `dns_pod_labels` ({`k8s-app`: `kube-dns`}), `egress_proxy` (`url`, http(s), required while on; `port` 3128, the proxy pod's port; `namespace` with `pod_labels`, or `cidr`, exactly one; `no_proxy` `localhost,127.0.0.1,.svc,.cluster.local`); `quota`: `cpu` 1, `memory` 1Gi, `pods` 4, `ephemeral_storage` 2Gi, at least twice each container limit and 2 pods; `container`: `cpu_request` 50m, `cpu_limit` 500m, `memory_request` 128Mi, `memory_limit` 512Mi, `ephemeral_limit` 256Mi; `argo`, required while on: the Argo CD that deploys the target's PoC folders, `url` (https), `token_secret` (the secret holding the AppProject role's JWT), `project` (the AppProject), `namespace` (`argocd`), `destination_server` (`https://kubernetes.default.svc`), `repo_url` (the source repo as Argo CD's repository credential names it), `application_set` (empty = `pocs-<target name>`), `token_warn_days` 14, `generator_requeue_seconds` 30, from 10 to 180), `archive` (`max_zip_mb` 25, `max_unpacked_mb` 100, `max_entries` 2000, `max_ratio` 100, `max_path_chars` 240 (at most 240), `max_file_mb` 10, `max_binary_mb` 20, `max_dockerfile_kb` 64, `mismatch_ratio_percent` 50 (at most 100), `mismatch_file_limit` 100), `scan` (`osv_image`, an own mirror pinned by digest, default `ghcr.io/google/osv-scanner:v2.2.4@sha256:f7ba…87c4`; `timeout_seconds` 300; `unfixed_critical_block` true; `secret_min_confidence` 8, from 1 to 10; `trivy_image`, an own mirror pinned by digest, default `aquasec/trivy:0.76.2@sha256:8f6b…68fb`), `variables` (`max_names` 64, `max_value_kb` 4), `gitops` (`commit_attempts` 3, `max_folder_files` 500), `rollout` (`poll_seconds` 10, from 1 to 60; `deadline_seconds` 600, at least 60; `end_margin_seconds` 60, at least 30; `commit_allowance_seconds` 120, at least 0), `lifetime` (`interval_seconds` 3600, at least 300; `extend_days` 90, at least 1; `max_owner_extensions` 2, at least 0; `unseen_delete_after_days` 30, at least 1: an expired PoC whose owner saw no reminder is stopped, then deleted that many days later unless extended), `run_wall_time_seconds` (2700: every PoC run is held to it instead of `orchestrator.max_run_wall_time_seconds`), `blocked_retention_days` (7: stored uploads are purged daily after it), `readiness_path_max_chars` (256: the longest readiness path an owner sets on a PoC's detail page). See [PoCs](../../how-it-works/pocs.md), [Settings](../../configure-it/settings.md#pocs), [The app template](../../configure-it/settings.md#the-app-template) and [PoC targets on Argo CD](../../configure-it/settings.md#poc-targets-on-argo-cd) |
 | `role_mapping` | what a role name means: `role_claim`, `group_claim`, `group_roles`, `roles`, `person_grants`, `project_bindings` (`project`, `groups`, `people` as `claim`/`value`, `roles`: roles held in that project only, their run, init and dialog permissions), `observation_retention_days`, `personal_token_max_days` (the longest a personal access token lives, 90 by default). Edited on the Access page |

@@ -76,7 +76,7 @@ agent-smith code --ticket 54 --project azuredevops-todolist --repo todolist-api
 
 Only touches `todolist-api`. You rarely need this by hand: without it the run keeps the repos an approved spec names, otherwise the project's.
 
-On a repository with several bootstrapped contexts, `--context <name>` pins the run to `.agentsmith/contexts/<name>` instead of discovering the contexts.
+On a repository with several bootstrapped contexts, `--context <name>` pins the run to `.codeably/contexts/<name>` instead of discovering the contexts.
 
 ## Run against a local checkout
 
@@ -93,7 +93,7 @@ The agent does its work in the local checkout. Useful for offline iteration and 
 
 ## What lands on disk
 
-The specs under `.agentsmith/specs/planned/`, the executed specs under `.agentsmith/specs/done/`, and the decisions the run logged under `.agentsmith/decisions/<spec-id>.yaml`. Same shape as a webhook-triggered run. The run's plan and result, and the ticket's spec set, are not written to disk as records; the CLI keeps them in memory for that process only, so a second CLI run does not continue the series of the first. See [First run](../get-it-running/first-run.md) for the walk-through.
+The specs under `.codeably/specs/planned/`, the executed specs under `.codeably/specs/done/`, and the decisions the run logged under `.codeably/decisions/<spec-id>.yaml`. Same shape as a webhook-triggered run. The run's plan and result, and the ticket's spec set, are not written to disk as records; the CLI keeps them in memory for that process only, so a second CLI run does not continue the series of the first. See [First run](../get-it-running/first-run.md) for the walk-through.
 
 ## What the CLI doesn't do
 

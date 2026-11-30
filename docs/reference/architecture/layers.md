@@ -131,7 +131,7 @@ The console tool: one run, then exit. It reads its whole configuration from `age
 | `code` | Run the `code` pipeline for a ticket (`fix` and `feature` are deprecated aliases) |
 | `security-scan`, `api-scan`, `security-trend` | Security scans and their trend |
 | `mad`, `legal` | Discussion pipelines |
-| `init` | Bootstrap `.agentsmith/` in a project's repositories |
+| `init` | Bootstrap `.codeably/` in a project's repositories |
 | `doctor`, `demo` | Active preflight; a self-contained demo run |
 | `config`, `database`, `archive` | Configuration import, export and validation; schema migrations; moving an installation's data between database providers |
 | `skills pull`, `validate-concepts` | Download a skill catalog release; check skill `activates_when` expressions against the concept vocabulary |

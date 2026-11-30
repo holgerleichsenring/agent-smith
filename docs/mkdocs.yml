@@ -2,8 +2,8 @@ site_name: codeably
 site_url: https://docs.codeably.ai
 site_description: Documentation for codeably, open source software that turns a ticket into a spec and a verified pull request, on your own infrastructure.
 site_author: Holger Leichsenring
-repo_url: https://github.com/holgerleichsenring/agent-smith
-repo_name: holgerleichsenring/agent-smith
+repo_url: https://github.com/codeably-ai/codeably
+repo_name: codeably-ai/codeably
 docs_dir: .
 site_dir: ../site
 exclude_docs: |
@@ -50,7 +50,7 @@ extra:
       link: https://codeably.ai/services
       name: Professional services by 45level
     - icon: fontawesome/brands/github
-      link: https://github.com/holgerleichsenring/agent-smith
+      link: https://github.com/codeably-ai/codeably
     - icon: fontawesome/solid/blog
       link: https://codingsoul.org
       name: CodingSoul Blog
@@ -58,7 +58,7 @@ extra:
       link: https://sentinel.agent-smith.org
       name: Sentinel
     - icon: fontawesome/solid/comments
-      link: https://github.com/holgerleichsenring/agent-smith/issues
+      link: https://github.com/codeably-ai/codeably/issues
       name: Community
 
 copyright: >
@@ -66,7 +66,7 @@ copyright: >
   <a href="https://45level.com">Professional services by 45level</a> ·
   <a href="https://codeably.ai">codeably.ai</a> ·
   <a href="https://codingsoul.org">CodingSoul Blog</a> ·
-  <a href="https://github.com/holgerleichsenring/agent-smith/issues">Community</a>
+  <a href="https://github.com/codeably-ai/codeably/issues">Community</a>
 
 markdown_extensions:
   - admonition
@@ -227,4 +227,4 @@ nav:
       - Azure DevOps Docker:    reference/run-logs/002-azure-devops-docker.md
   - Sentinel: https://sentinel.agent-smith.org
   - Blog: https://codingsoul.org
-  - Community: https://github.com/holgerleichsenring/agent-smith/issues
+  - Community: https://github.com/codeably-ai/codeably/issues

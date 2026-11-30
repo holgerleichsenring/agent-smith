@@ -5,7 +5,7 @@
   // GitHub stars
   var stars = document.getElementById('gh-stars');
   if (stars) {
-    fetch('https://api.github.com/repos/holgerleichsenring/agent-smith')
+    fetch('https://api.github.com/repos/codeably-ai/codeably')
       .then(function (r) { return r.json(); })
       .then(function (data) {
         if (data.stargazers_count == null) return;

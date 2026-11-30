@@ -161,7 +161,7 @@ Each row shows the ticket's progress through its specs and pull requests, a mark
 
 ### Marking a ticket done by hand
 
-Sometimes a required ticket is finished without a merge agent-smith could see: shipped by hand, solved elsewhere, dropped on purpose. **Mark done by hand** counts it as landed. The dialog asks for a note (it's required: why does this ticket count as landed?) and says what follows, namely that the tickets waiting for it stop waiting, and that it can't be undone. The act needs `runs.control`, because a landing can start every ticket that waited for it. It appears on a ticket page's header, and beside each unlanded entry under **Waits for**, and is hidden from a caller known to lack the permission and on a ticket that already landed.
+Sometimes a required ticket is finished without a merge codeably could see: shipped by hand, solved elsewhere, dropped on purpose. **Mark done by hand** counts it as landed. The dialog asks for a note (it's required: why does this ticket count as landed?) and says what follows, namely that the tickets waiting for it stop waiting, and that it can't be undone. The act needs `runs.control`, because a landing can start every ticket that waited for it. It appears on a ticket page's header, and beside each unlanded entry under **Waits for**, and is hidden from a caller known to lack the permission and on a ticket that already landed.
 
 Over HTTP it is `POST /api/tickets/{project}/{ticketId}/landed-by-hand` with `{"note": "…"}`. The tracker has to know the ticket before anything is recorded. Every refusal is a plain sentence: a missing note (`400`), an unknown project or ticket (`404`), a ticket that already landed, with who marked it and when or when it merged (`409`), or a tracker that could not be read (`503`, nothing recorded).
 
@@ -178,12 +178,12 @@ Beside the section's heading stand **Cancel run n** while an attempt runs, and *
 
 **What happened** is the ticket's conversation, one line per event: tracker comments and text edits, run questions and answers, pull-request reviews, the spec cut, each run with its outcome and how it ended. Equal stops fold into one line ("Runs 3–5 · 3× same cause"). A run opens its sectioned log in place. When something waits for you, a **Your move** line sits on top and names it. At the bottom, the composer: a reply asks for a change and starts the next run; while a run is working, a message from someone with `runs.control` reaches that run instead. A ticket waiting for others lists them first under **Waits for**.
 
-With approved specs, the ticket's text in the tracker is written from them: each run that applies a newly approved revision rewrites it first. If someone edits that text in the tracker afterwards, agent-smith doesn't overwrite it. It posts the change into the ticket's conversation and asks whether it should go into the specs. Your reply works like any other, and once the new revision is approved, the text is written from the specs again.
+With approved specs, the ticket's text in the tracker is written from them: each run that applies a newly approved revision rewrites it first. If someone edits that text in the tracker afterwards, codeably doesn't overwrite it. It posts the change into the ticket's conversation and asks whether it should go into the specs. Your reply works like any other, and once the new revision is approved, the text is written from the specs again.
 
 **Specs** shows the ticket's specs as they are on its branch: per spec its goal, the steps as worked, **Done when** with each criterion's state, its build note and its revisions. It's read-only. A spec changes through the conversation, never by hand, and a filed ticket that never ran shows the set on its branch. The section ends with the derivations, their duration, and **Derive again**.
 
 <figure class="cb-shot" markdown>
-![The Specs section: specs read from the branch agent-smith/41 with steps, Done when and revisions](../../assets/screenshots/ticket-specs.png)
+![The Specs section: specs read from the branch codeably/41 with steps, Done when and revisions](../../assets/screenshots/ticket-specs.png)
 <figcaption>Specs, read from the ticket branch.</figcaption>
 </figure>
 
