@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-30-9f35c
+
+decisions:
+  - category: Implementation
+    chose: "A ninth tab 'secrets' on the Edit Project dialog, writing at once through its route"
+    over: "Values saved with the dialog's Save"
+    reason: "decider: operator (the tab, like PoC variables), claude (write at once) — a value must never sit in the project draft the dialog PUTs to the config store."
+  - category: Implementation
+    chose: "References first, each with its source and shadowing, then unused stored names"
+    over: "Stored names only"
+    reason: "decider: operator — the UI shows per reference where the value comes from (project, installation, missing)."

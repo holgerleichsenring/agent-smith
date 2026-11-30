@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-30-9f35d
+
+decisions:
+  - category: Security
+    chose: "A question naming a secret is answered only by a fixed server text, given once the project holds the value"
+    over: "Trusting the client to send 'set'"
+    reason: >
+      decider: claude, placed by the adversarial review. Every answer to a parked run is written to the one answer inbox
+      first (route, Slack, Teams, ticket comment, tell_ticket, deadline default), so SecretAnswer decorates the inbox and
+      the hot stream follows it; the series intake applies it too. A pasted value never becomes an answer row, a stream
+      entry, a trail line, a step message or the master's prompt. Presence is read from the vault, so replicas agree.
+  - category: Architecture
+    chose: "The card stores through 9f35a's PUT, then sends the existing answer; the existing wake paths run"
+    over: "A new answer route or a server-written transcript turn"
+    reason: "decider: claude — the narrowest path: no new wake mechanism and no new server write."
+  - category: Scope
+    chose: "Ticket-run and series-master questions only"
+    over: "Every ask_human, the live dialogue's included"
+    reason: "decider: claude — a live dialogue's answer is a chat message by construction; its question cannot keep a value out of the transcript."
+  - category: Implementation
+    chose: "A non-series secret question is a Decide hold in its project"
+    over: "The environment answerer's admin hold"
+    reason: "decider: claude, from the review — the people who may store a project value are the project's, not only the installation admin."

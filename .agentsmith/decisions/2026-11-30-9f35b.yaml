@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-30-9f35b
+
+decisions:
+  - category: Architecture
+    chose: "Project first, then installation, at exactly three project-owned sites: registry tokens, the machine's auth, sandbox ${NAME}"
+    over: "Project-first everywhere a run resolves a secret"
+    reason: >
+      decider: operator (a secret lives where what uses it lives; shared things keep installation secrets), claude (the
+      site list). Trackers, connections, agents and adapters are shared; letting a project value shadow them would let
+      one project's member redirect a shared credential.
+  - category: Architecture
+    chose: "A '${NAME}' value in sandbox.secrets env and repo_env, delivered in each Run step's Env"
+    over: "Every project secret reaching every command undeclared; a Kubernetes Secret made per pod"
+    reason: >
+      decider: claude. sandbox.secrets is the one declaration of what a command receives and ${NAME} is the reference the
+      configuration already uses for registry tokens, so this extends both instead of adding a path. Step.Env is how the
+      git token already travels (5f89g) and works on every backend; a per-pod Secret needs RBAC and k8s only.
+      Undeclared delivery would put a project's machine key and feed tokens into every command.
+  - category: Implementation
+    chose: "The value is read when each Run step is stamped"
+    over: "Resolved once when the sandbox opens"
+    reason: "decider: claude — a value set while the run waits (2026-11-30-9f35d) reaches its next command; the lookup is in memory."
+  - category: Security
+    chose: "The server masks each sandbox output line and a failed command's tail before publishing"
+    over: "Relying on the sandbox agent's own masking (2026-09-28-23a2b, still planned)"
+    reason: "decider: claude, from the adversarial review — once a stored value reaches a command, a failing command that prints it would otherwise land in the trail and the live drawer unmasked."
+  - category: Implementation
+    chose: "References for the sources view are read from the raw project document"
+    over: "The resolved project"
+    reason: "decider: claude, from the review — the load overwrites a registry token's ${NAME} with its value, so the resolved project no longer says which name it referenced."
