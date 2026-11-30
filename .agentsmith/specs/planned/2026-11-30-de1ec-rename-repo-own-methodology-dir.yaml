@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-11-30-de1ec
+goal: "This repository keeps its own methodology files in .codeably/: CLAUDE.md, .gitattributes, the schema embeds, both Dockerfiles and every test that reads the tree name the new path."
+
+applies_to: "default (repository root: .agentsmith/ -> .codeably/, CLAUDE.md, .gitattributes, AgentSmith.Application.csproj embeds, Server/Cli Dockerfiles, tests/AgentSmith.Tests/Architecture, tools/audit-specs.py, .claude/commands)"
+
+requires: [2026-11-30-de1eb]
+
+upgrade_impact: "None for installations. Every open branch of this repository moves its own directory before merging main (step 'branches')."
+
+facts:
+  - claim: "The union merge of the index files is declared for .agentsmith/ paths."
+    evidence: "observed: 2026-11-30, .gitattributes lines 1-2 read '.agentsmith/contexts/*/done.md merge=union' and '.agentsmith/memory/MEMORY.md merge=union'"
+  - claim: "CLAUDE.md names .agentsmith/ in the reading order, the memory section, the id examples, the workflow and the gate section."
+    evidence: "CLAUDE.md:5-9; CLAUDE.md:14; CLAUDE.md:22; CLAUDE.md:74; CLAUDE.md:104; CLAUDE.md:143-157; CLAUDE.md:211"
+  - claim: "The product embeds this repository's schemas from ..\\..\\..\\.agentsmith\\ and both images copy them; ImageBuildCopiesEmbedsTests holds the pair."
+    evidence: "src/backend/AgentSmith.Application/AgentSmith.Application.csproj:57-72; src/backend/AgentSmith.Server/Dockerfile:32-33; src/backend/AgentSmith.Cli/Dockerfile:32-33; tests/AgentSmith.Tests/Architecture/ImageBuildCopiesEmbedsTests.cs:12-27"
+  - claim: "The spec-record, spec-word and architecture tests resolve this repository's own .agentsmith/ by literal; the spec-word file list names it."
+    evidence: "tests/AgentSmith.Tests/Architecture/ArchitectureSources.cs:23; tests/AgentSmith.Tests/Architecture/SpecRecord.cs:18; tests/AgentSmith.Tests/Architecture/SpecRecord.cs:62-70; tests/AgentSmith.Tests/Architecture/SpecRecord.cs:128-147; tests/AgentSmith.Tests/Architecture/SpecWordScope.cs:21-25; tests/AgentSmith.Tests/Architecture/SpecWordScope.cs:51; tests/AgentSmith.Tests/Architecture/spec-word-files.tsv"
+  - claim: "done.md and context.yaml carry about 1,600 '-> .agentsmith/specs/' pointers that SpecRecord_EveryPointer_ResolvesToAFile resolves."
+    evidence: "observed: 2026-11-30, grep -c '-> .agentsmith/specs' .agentsmith/contexts/default/done.md = 1531, context.yaml = 67"
+  - claim: "The gate script and its python helpers carry no methodology path, and the spec-first plugin finds the directory by glob, so moving it changes neither; the gate always runs the shared checkout's copy."
+    evidence: "CLAUDE.md:214-216; observed: 2026-11-30, grep -c '.agentsmith' .claude/hooks/* is 0 for every file, and the plugin repository's hooks/spec-gate.py line 235 globs .*/contexts/*/context.yaml"
+  - claim: "'gate: project' sits in the default context's context.yaml, which the plugin reads to step aside."
+    evidence: ".agentsmith/contexts/default/context.yaml:35"
+
+scope:
+  in: >
+    One commit 'git mv .agentsmith .codeably' at the repository root, then: .gitattributes lines; CLAUDE.md;
+    the csproj embeds and both Dockerfiles; the test literals and spec-word-files.tsv; every '-> .agentsmith/specs/'
+    pointer in done.md and context.yaml rewritten by a script (a pointer moves with its file, CLAUDE.md); every
+    planned spec's evidence path re-grounded (SpecEvidenceRule); tools/audit-specs.py. Prose in done specs, decisions
+    and memory files stays as written: it is history. The record-length baseline only shrinks (two characters per
+    pointer).
+  out: >
+    Product behaviour (2026-11-30-de1eb). The fixtures and the demo sample project under src/ and tests/ (de1eb,
+    they model project repositories). The operator's own Claude memory notes outside the repository.
+
+steps:
+  - id: move
+    action: "git mv at the root as its own commit, so the PR shows renames."
+  - id: paths
+    action: "Rewrite CLAUDE.md, .gitattributes, embeds, Dockerfiles, tests, tools and the record pointers."
+  - id: branches
+    action: "Each open spec/* branch first runs 'git mv .agentsmith .codeably' as its own commit, then merges main (identical renames on both sides; a planned->done move otherwise conflicts as rename/rename); the PR body says so."
+  - id: order
+    action: "Merge only after de1eb is deployed on every installation that serves this repository; it reads .codeably/ only from de1eb on."
+
+tests:
+  - "SpecRecordRuleTests, SpecEvidenceRuleTests, SpecNameRuleTests, SpecWordRuleTests, ImageBuildCopiesEmbedsTests green on the moved tree"
+  - ".claude/hooks/test_*.py green"
+
+done:
+  - "No .agentsmith/ directory remains at the root; grep '\\.agentsmith/' over CLAUDE.md, .gitattributes, tests/AgentSmith.Tests/Architecture and the '-> ' pointers of .codeably/contexts hits nothing."
+  - "The first spec commit after the move passes the spec gate and leaves a 'passed' ledger line."
+  - "dotnet build, the full suite, the dashboard checks and both image builds' COPY lines are green."

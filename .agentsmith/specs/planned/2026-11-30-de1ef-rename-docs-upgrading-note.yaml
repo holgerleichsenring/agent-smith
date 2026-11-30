@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-11-30-de1ef
+goal: "The docs and README name codeably throughout, and an Upgrading page tells the operator what to finish before upgrading and to re-run init on every project afterwards."
+
+applies_to: "docs (every page naming the product or .agentsmith/, mkdocs nav, a new get-it-running/upgrading.md), README.md, deploy/DOCKERHUB_DESCRIPTION.md"
+
+requires: [2026-11-30-de1eb, 2026-11-30-de1ed, 2026-11-30-de1ee]
+
+upgrade_impact: "None in behaviour; the docs describe the release that carries this series."
+
+facts:
+  - claim: "The docs site is already named codeably; about a thousand mentions of the old name and .agentsmith/ remain across some hundred pages."
+    evidence: "docs/mkdocs.yml:1-3; observed: 2026-11-30, grep -rniE 'agent[ -]?smith' docs: 1,013 hits in 104 files"
+  - claim: "No Upgrading page exists; Install and First run sit under 'Get it running'."
+    evidence: "docs/mkdocs.yml:93-94; observed: 2026-11-30, no file under docs matches *upgrad*"
+  - claim: "README already links codeably.ai but still names the product and .agentsmith/."
+    evidence: "observed: 2026-11-30, grep -ciE 'agent[ -]?smith' README.md = 14"
+
+scope:
+  in: >
+    PROSE: every product name reads codeably; every '.agentsmith/' path reads '.codeably/'; labels, branches and
+    the comment command show the new defaults and say that upgraded trackers keep agent-smith: words.
+    UPGRADING (docs/get-it-running/upgrading.md, nav after First run), for this release:
+    before upgrading, have nothing in flight: every run finished (none parked), every series finished or cancelled
+    and its integration PR merged, every open agent PR merged or closed, every filed ticket started and delivered or
+    re-filed afterwards (a branch is composed from the ticket and the directory moves under it), an open init PR
+    closed;
+    upgrade (database migrate pins the old label words and Jira assignee on existing trackers);
+    then re-run init on every project and merge its PR — it moves .agentsmith/ to .codeably/ in its own commit; until
+    then runs on that project are refused with a message that says so; a repository carrying both directories is
+    refused until one is deleted; a skills.version override must be the release this one embeds or later; demo
+    repositories seeded before need init too.
+  out: >
+    Names that stay (CLI binary, AGENTSMITH_* variables, agentsmith.yml, images, namespaces): documented as they are.
+    Website copy (already codeably.ai). CHANGELOG history.
+
+steps:
+  - id: prose
+    action: "Rename in docs, README and the Docker Hub description; screenshots that show the old name are listed, not redrawn."
+  - id: upgrading
+    action: "The Upgrading page and its nav entry; humanizer pass on its copy."
+
+tests:
+  - "mkdocs build --strict green"
+
+done:
+  - "grep -rniE 'agent[ -]smith|\\.agentsmith/' over docs and README hits only the names this series keeps, each documented as kept."
+  - "docs/get-it-running/upgrading.md states the before, during and after steps above and is in the nav."

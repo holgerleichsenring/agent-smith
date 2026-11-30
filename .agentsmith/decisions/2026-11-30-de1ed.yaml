@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-30-de1ed
+
+decisions:
+  - category: Architecture
+    chose: "Existing trackers keep agent-smith: labels and the Jira assignee through a pin written by database migrate; the code defaults then become codeably"
+    over: "Keeping the old code defaults and prefilling codeably names only on trackers created later"
+    reason: >
+      decider: operator (new installations get codeably, existing projects keep theirs, trackers are not migrated),
+      claude (the mechanism). The default is code, not config, so changing it would change every board that
+      configures nothing; the pin makes 'keep theirs' explicit and editable in the studio, after which the default can
+      move. Precedent: PipelineAliasMigration.
+  - category: Architecture
+    chose: "New branches use codeably/; recognition accepts both prefixes; nothing is in flight at the upgrade (de1eb)"
+    over: "An installation setting for the prefix, or storing each ticket's branch"
+    reason: >
+      decider: claude (recommended), the operator confirms before build. A ticket branch is composed from the prefix
+      on every read, so a switch re-branches any ticket in flight; with two installations upgraded by the operator,
+      draining is cheaper than a stored branch or a transition setting. Draining includes filed tickets not yet run: their approved set and reviewer edits sit on agent-smith/<ticket>. Series integration branches are
+      stored and keep their name (operator).
+  - category: Scope
+    chose: "Hidden markers and persisted identifiers stay as written; no dual read for them"
+    over: "New markers with recognition of both"
+    reason: "decider: claude (recommended), the operator confirms before build — the operator prefers no dual read; nobody reads these, so renaming them buys nothing visible. They rename with the binary and env names."
+  - category: Scope
+    chose: "'/codeably' joins the comment-command spellings; the posted texts name it"
+    over: "Keeping '/agent-smith' in every text"
+    reason: "decider: claude (recommended); open question to the operator — a fourth spelling of one trigger needs the operator's yes under 'no second path'. Without it the texts keep naming '/as'."
+  - category: Implementation
+    chose: "Commit email codeably@noreply.local with the old one still recognised; checkpoint and wip subjects without an old-form read"
+    over: "Keeping the email, or a dated removal of the old one"
+    reason: "decider: claude — commits are history on branches nobody rewrites; a checkpoint is searched only by the run that wrote it, and runs are drained."

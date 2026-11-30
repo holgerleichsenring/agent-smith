@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-30-de1ea
+
+decisions:
+  - category: Scope
+    chose: "The methodology directory is .codeably/ everywhere, skills text included"
+    over: "Keeping .agentsmith/ as a technical identifier"
+    reason: "decider: operator (2026-11-30) — the directory is a trace in every project repository, layer 2 of the rename."
+  - category: Implementation
+    chose: "Plain text replacement in the masters, released as its own skills release pinned only by de1eb"
+    over: "Making every master path-agnostic ('the directory the prompt names') so the release could ship any time"
+    reason: >
+      decider: claude. Only project-bootstrap takes its write paths from the prompt; the reading masters would need the
+      product to pass a path into prompts that carry none today. The pin is a single csproj property, so ordering the
+      two merges is cheaper than a new prompt input.
+  - category: Scope
+    chose: "Principles markers and the tarball name stay"
+    over: "Renaming them now"
+    reason: "decider: claude — hidden identifiers the validator and the product parse; renaming them would need a dual read for no visible gain (see de1ed)."

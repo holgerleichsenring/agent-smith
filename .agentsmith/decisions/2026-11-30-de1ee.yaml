@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-30-de1ee
+
+decisions:
+  - category: Scope
+    chose: "Display name codeably.ai, 'codeably' in running text, lowercase even at a heading's start"
+    over: "Codeably capitalised"
+    reason: "decider: operator (2026-11-30) — wordmark code/ably/.ai."
+  - category: Architecture
+    chose: "Old comment headings stay recognised for good"
+    over: "Recognising them until a named release"
+    reason: >
+      decider: claude (recommended), the operator confirms before build. Boards are not migrated, so a reopened ticket
+      carries old comments forever; dropping the old heading would read them as a person's words. Same rule as
+      TicketLabelVocabulary ('reading is a union that never shrinks'); the cost is one string per heading.
+  - category: Scope
+    chose: "The SARIF tool name stays 'Agent Smith Security'"
+    over: "Renaming it with the other report headings"
+    reason: "decider: claude (recommended), the operator confirms before build — code scanning keys alert history by tool name; a rename splits every open alert into closed and new."

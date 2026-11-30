@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-30-de1eb
+
+decisions:
+  - category: Architecture
+    chose: "The move is a step of init, right after CheckoutSource; re-running init is the migration"
+    over: "A dashboard action or a separate migration pipeline"
+    reason: "decider: operator (2026-11-30) — an action would linger in the UI forever; two installations, each re-inits its projects once."
+  - category: Architecture
+    chose: "git mv as its own commit in the init PR; move, never copy; both directories refused"
+    over: "Copying, or moving inside the same commit as the init content"
+    reason: >
+      decider: operator (move, never copy; never both), claude (own commit). A separate commit shows as pure renames in
+      the PR, reviewable apart from what init regenerated; precedent BootstrapContextRetirement and the retired
+      principles file (memory feedback_retiring_a_name_vs_migrating_content).
+  - category: Architecture
+    chose: "No compatibility read; the bootstrap probe recognises the retired root only to refuse with the re-init text"
+    over: "Reading .agentsmith/ when .codeably/ is absent"
+    reason: "decider: operator (2026-11-30) — one path. The listing runs before any sandbox, so the refusal costs no model call; RetiredRoot is read only to refuse and, for init, to carry the operator's contexts across."
+  - category: Architecture
+    chose: "The host listing is the entry point: an init run on an unmoved repository lists the retired contexts"
+    over: "Moving inside the sandbox only, after the listing already answered 'no contexts'"
+    reason: >
+      decider: claude, from the adversarial review. Prior art and sandbox grouping are decided on the host before
+      CheckoutSource; without the fallback a re-init would derive from nothing and retire the operator's contexts —
+      the failure memory feedback_retiring_a_name_vs_migrating_content records. It is the same one read the refusal
+      needs, scoped to init.
+  - category: TradeOff
+    chose: "Nothing in flight at the upgrade: runs finished, series finished or cancelled, filed tickets started or re-filed"
+    over: "A post-merge fix-up that carries a pre-move branch's files across the rename"
+    reason: >
+      decider: claude (recommended); open question to the operator, who asked that running series keep their
+      branches. git's directory-rename detection was tested and does not carry new subdirectories and conflicts on
+      planned->done moves, and a pre-move rung refuses every later slice at the preflight. A fix-up step plus probing
+      rungs under both roots is the alternative if series must survive the upgrade.
+  - category: Implementation
+    chose: "Filing and amendment ask the same listing before writing"
+    over: "Relying on the run preflight"
+    reason: "decider: claude, from the adversarial review — they write on the host without a preflight and would create .codeably/ beside .agentsmith/."
+  - category: Implementation
+    chose: "The skills minimum version becomes the rename release"
+    over: "Leaving the minimum at v5.13.0"
+    reason: "decider: claude — an override older than the rename release would tell masters to read .agentsmith/, which this product no longer has; refusing it at startup names the cause."

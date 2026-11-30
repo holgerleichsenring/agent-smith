@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-30-de1ef
+
+decisions:
+  - category: Scope
+    chose: "Docs rename plus an Upgrading page under Get it running"
+    over: "Release notes only"
+    reason: "decider: operator (2026-11-30) — the page tells the operator to re-run init per project after upgrading."
+  - category: Implementation
+    chose: "The series ships in one release; the release PR is approved after de1ef merges"
+    over: "Releasing each slice"
+    reason: "decider: claude — de1eb is breaking and de1ed changes defaults; one release with one Upgrading page gives the operator one upgrade to plan."

@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-11-30-de1ed
+goal: "New installations write codeably: lifecycle labels, codeably/ branches and the codeably git identity; existing trackers keep their words by an explicit pin, and old names stay recognised."
+
+applies_to: "default (LifecycleLabels, TicketLabelVocabulary, JiraTriggerConfig, a database-migrate data migration, WorkBranches/TicketBranchNamer and the three host branch listers, SandboxGitIdentity, CommentCommandPrefix, checkpoint/wip subjects, DeployManifestPlan, GitHubCiTrigger, config/agentsmith.example.yml)"
+
+requires: [2026-11-30-de1eb]
+
+upgrade_impact: "New tickets get codeably/<ticket> branches and codeably git commits. A ticket branch is composed from the prefix and never stored, so nothing may be in flight: agent PRs merged or closed, series finished, filed tickets started or re-filed (de1eb). Existing trackers keep agent-smith: labels and the Jira assignee through a pin written by database migrate; a CLI one-shot without a database gets the new words."
+
+facts:
+  - claim: "Lifecycle labels default to 'agent-smith:<state>'; a tracker may name its own in label_names, the studio round-trips them, and reading is the union of the configured and every name ever written, never shrinking ('silence must not change a board')."
+    evidence: "src/backend/AgentSmith.Contracts/Tickets/LifecycleLabels.cs:15-27; src/backend/AgentSmith.Contracts/Tickets/TicketLabelVocabulary.cs:10-19; src/backend/AgentSmith.Contracts/Tickets/TicketLabelVocabulary.cs:41-75; src/backend/AgentSmith.Contracts/Models/Configuration/TrackerConnection.cs:98-107; src/backend/AgentSmith.Infrastructure.Core/Services/Configuration/Studio/RawConfigPatch.cs:95-96"
+  - claim: "The Jira trigger's assignee defaults to 'Agent Smith', matched against the customer's Jira."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/JiraTriggerConfig.cs:9"
+  - claim: "No code default exists for routing labels or the comment keyword; the example config ships agent-smith:init and @agent-smith."
+    evidence: "config/agentsmith.example.yml:470; config/agentsmith.example.yml:511; config/agentsmith.example.yml:534-539; src/backend/AgentSmith.Application/Services/Polling/PipelineResolver.cs:30-32"
+  - claim: "Stored configuration is rewritten once by a data migration of 'database migrate', which runs as an init container before the server starts."
+    evidence: "src/backend/AgentSmith.Infrastructure.Migration/Services/ConfigDocuments/PipelineAliasMigration.cs:11-40; src/backend/AgentSmith.Server/Extensions/RelationalPersistenceExtensions.cs:28-34"
+  - claim: "Work branches live under one prefix 'agent-smith'; a ticket's branch is composed from it and the ticket id on every read, never stored; the series' integration branch is stored on its record."
+    evidence: "src/backend/AgentSmith.Contracts/Providers/WorkBranches.cs:8-31; src/backend/AgentSmith.Application/Services/TicketBranchNamer.cs:18-32; src/backend/AgentSmith.Application/Services/TicketBranchNamer.cs:79-85; src/backend/AgentSmith.Application/Services/RunBranchResolver.cs:29-31; src/backend/AgentSmith.Application/Services/Series/SeriesMembership.cs:80-82; src/backend/AgentSmith.Contracts/Series/SeriesRunRecord.cs:79"
+  - claim: "The hosts list and clean up finished work branches by that prefix; deploy branches and the CI hint spell it literally."
+    evidence: "src/backend/AgentSmith.Infrastructure/Services/Providers/Source/GitHubWorkBranches.cs:16; src/backend/AgentSmith.Infrastructure/Services/Providers/Source/GitLabWorkBranches.cs:23; src/backend/AgentSmith.Infrastructure/Services/Providers/Source/AzureReposWorkBranches.cs:20; src/backend/AgentSmith.Application/Services/Deployment/DeployManifestPlan.cs:41; src/backend/AgentSmith.Infrastructure/Services/Providers/Source/GitHubCiTrigger.cs:40"
+  - claim: "Without a machine identity a sandbox commits as 'Agent Smith <agent-smith@noreply.local>'; that email is read back to tell the framework's commits from a person's."
+    evidence: "src/backend/AgentSmith.Application/Services/Sandbox/SandboxGitIdentity.cs:23-24; src/backend/AgentSmith.Application/Services/Sandbox/SandboxGitIdentity.cs:47-51; src/backend/AgentSmith.Application/Services/Specs/ForeignCommitProbe.cs:55; src/backend/AgentSmith.Application/Services/Preflight/Run/BranchStateCheck.cs:106"
+  - claim: "The checkpoint subject is searched only within the run that wrote it; the wip subject is only written."
+    evidence: "src/backend/AgentSmith.Application/Services/RunCheckpointCommit.cs:16; src/backend/AgentSmith.Application/Services/Sandbox/SandboxRunStartCommit.cs:33-37; src/backend/AgentSmith.Contracts/Models/Lifecycle/WipCommit.cs:8"
+  - claim: "A comment command is '/agent-smith', '/agentsmith' or '/as'."
+    evidence: "src/backend/AgentSmith.Application/Webhooks/CommentCommandPrefix.cs:26"
+  - claim: "The local git provider commits as 'agent-smith <agent-smith@localhost>'."
+    evidence: "src/backend/AgentSmith.Infrastructure/Services/Providers/Source/LocalGitCommand.cs:22-23"
+  - claim: "Operator 2026-11-30: new defaults codeably; existing projects keep what their tracker mapping says; trackers are not migrated; series branches already running keep theirs."
+    evidence: "observed: 2026-11-30, operator (decisions given in the session that cut this series)"
+
+scope:
+  in: >
+    LABELS: LifecycleLabels writes 'codeably:<state>'; TryParse and the poller's lifecycle filter recognise
+    'codeably:' and 'agent-smith:' (the union never shrinks, TicketLabelVocabulary). A data migration
+    '2026-11-30-de1ed-name-pins' writes into every stored tracker's label_names 'agent-smith:<state>' for each of the
+    seven states it leaves unnamed, and into every Jira trigger with no assignee_name 'Agent Smith'; a document it
+    does not change is not saved. Then JiraTriggerConfig.AssigneeName defaults to 'codeably'.
+    BRANCHES: WorkBranches.Prefix = 'codeably'; WorkBranches.RetiredPrefix = 'agent-smith'. Owns, IsSeries, TicketOf
+    and RungOf recognise both; the three host listers list both; every new branch (ticket, init, series, deploy) is
+    composed with the new prefix only. A stored integration branch is used as stored. GitHubCiTrigger's hint names
+    both globs.
+    IDENTITY: SandboxGitIdentity 'codeably <codeably@noreply.local>' and LocalGitCommand 'codeably
+    <codeably@localhost>'; IsOurs also accepts the old email (commits are history). Checkpoint and wip subjects read '[checkpoint] codeably run' / '[wip] codeably run', no old form read
+    (runs are drained before the upgrade).
+    COMMAND: '/codeably' is a comment command beside the three existing forms, which stay (people type them); the
+    texts name '/codeably' (de1ee). A fourth spelling of one trigger, so it needs the operator's yes.
+    EXAMPLE: config/agentsmith.example.yml routes 'codeably:init' and keys '@codeably'.
+  out: >
+    Hidden markers (<!-- agentsmith:… -->, agentsmith:spec/note regions, open-questions HTML marker, principles
+    markers, agent-smith.io/* annotations, docker labels, '# agent-smith: poc-build'), persisted actor names, the
+    installation id '@agent-smith', localStorage keys, metric names, the token issuer: identifiers no operator reads,
+    renamed with the binary and env names later, never with a dual read now. Display texts (2026-11-30-de1ee).
+    Migrating tracker labels or renaming any existing branch (operator).
+
+steps:
+  - id: labels
+    action: "LifecycleLabels prefix pair; poller filter reads the vocabulary."
+  - id: pin
+    action: "The data migration and its registration; Jira default after it."
+  - id: branches
+    action: "WorkBranches prefix pair; namer, listers, deploy plan, CI hint."
+  - id: identity
+    action: "SandboxGitIdentity name/email, IsOurs union; checkpoint and wip subjects."
+  - id: command
+    action: "CommentCommandPrefix regex; example config."
+
+tests:
+  - "LifecycleLabelsTests: TryParse_BothPrefixes_SameState"
+  - "TicketLabelVocabularyTests: Default_WritesCodeably"
+  - "NamePinMigrationTests: TrackerWithoutLabelNames_PinsAgentSmithWords"
+  - "NamePinMigrationTests: PartlyNamedTracker_PinsOnlyUnnamedStates"
+  - "NamePinMigrationTests: TrackerWithLabelNames_Unchanged_NotSaved"
+  - "NamePinMigrationTests: JiraWithoutAssignee_PinsAgentSmith"
+  - "WorkBranchesTests: Owns_RetiredPrefix_True"
+  - "TicketBranchNamerTests: TicketOf_RetiredPrefix_ReadsTicket"
+  - "TicketBranchNamerTests: Compose_UsesCodeably"
+  - "SandboxGitIdentityTests: IsOurs_RetiredEmail_True"
+  - "CommentCommandPrefixTests: Codeably_IsCommand"
+
+done:
+  - given: "an installation upgraded with a tracker that configures no label names"
+    when: "database migrate has run and a ticket changes state"
+    then: "the ticket carries agent-smith:<state>, exactly as before"
+  - given: "a tracker created after the upgrade"
+    when: "a ticket changes state"
+    then: "it carries codeably:<state>"
+  - "A ticket started after the upgrade works on codeably/<ticket>; a webhook on an open agent-smith/<ticket> pull request still finds its ticket."
+  - "dotnet build, the full suite and the spec gate are green."
