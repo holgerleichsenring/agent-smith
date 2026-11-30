@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.238.0](https://github.com/codeably-ai/codeably/compare/v0.237.0...v0.238.0) (2026-11-30)
+
+
+### Features
+
+* **dashboard:** the tab icon is the codeably mark ([36aaad8](https://github.com/codeably-ai/codeably/commit/36aaad876916263352c14a29ee8eea95157a9bba))
+* **dashboard:** the tab icon is the codeably mark, an orange c (2026-11-30-e911) ([7ded549](https://github.com/codeably-ai/codeably/commit/7ded549debfee5406918543705445fa724565ac9))
+
 ## [0.237.0](https://github.com/holgerleichsenring/agent-smith/compare/v0.236.1...v0.237.0) (2026-11-30)
 
 
