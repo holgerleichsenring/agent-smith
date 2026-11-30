@@ -13,6 +13,7 @@ import type { PendingQuestionInfo } from "@/types/hub-events";
 // .need cards AND inside the run viewer's dialogue drawer.
 
 import { apiFetch } from "@/lib/apiResponse";
+import { SecretAnswerField } from "./SecretAnswerField";
 import { useDateLocale, useT } from "@/hooks/useT";
 
 interface Props {
@@ -49,13 +50,19 @@ export function PendingQuestionCard({ runId, question, answered, onAnswered, lab
       if (res.ok || res.status === 202) {
         setPosted(true);
         onAnswered?.();
-      } else setError(`HTTP ${res.status}`);
+      } else {
+        // 2026-11-30-9f35d: the route's sentence, when it says one (a secret question not stored yet answers 409 with it).
+        const said = typeof res.text === "function" ? (await res.text().catch(() => "")).trim() : "";
+        setError(said || `HTTP ${res.status}`);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : t("runs.common2.requestFailed"));
     }
   }, [runId, sent, onAnswered, t]);
 
-  const quick = question.type === "Approval" ? ["approve", "reject"] : question.choices;
+  // 2026-11-30-9f35d: a question asking for a project secret is answered by storing it; no text field, no quick replies.
+  const secret = question.secretName && question.project ? { name: question.secretName, project: question.project } : null;
+  const quick = secret ? [] : question.type === "Approval" ? ["approve", "reject"] : question.choices;
 
   return (
     <div data-testid="pending-question-card">
@@ -96,7 +103,8 @@ export function PendingQuestionCard({ runId, question, answered, onAnswered, lab
           </div>
         )}
       </div>
-      {!sent && (
+      {!sent && secret && <SecretAnswerField project={secret.project} secretName={secret.name} onStored={() => submit("set")} />}
+      {!sent && !secret && (
         <div className="n-answer" style={{ marginTop: 12 }}>
           <input
             type="text"

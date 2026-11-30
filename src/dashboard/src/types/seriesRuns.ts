@@ -174,6 +174,8 @@ export interface SeriesRunDetail {
    *  draws them as quick replies (2026-11-27-3532e), and a choice sent as a message is the answer. */
   questionChoices: string[];
   questionRecommended: number | null;
+  /** 2026-11-30-9f35d: the project secret the waiting question asks for, stored on its card. */
+  questionSecretName?: string | null;
   /** 2026-11-25-433fa: the key of the ticket whose pull requests merge next; null when none is ready. */
   nextMerge?: string | null;
   /** 2026-11-25-433fa: how far the series is — merged over total, as the server words it (SeriesProgressWord). */

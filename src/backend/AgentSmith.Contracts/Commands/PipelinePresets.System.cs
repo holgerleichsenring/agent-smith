@@ -29,6 +29,7 @@ public static partial class PipelinePresets
         [CloseName] = PipelineOrigin.Work, [ReopenName] = PipelineOrigin.Work, [AmendName] = PipelineOrigin.Work,
         [CommentName] = PipelineOrigin.Work,
         [AdminTurnName] = PipelineOrigin.Work, [ConfigName] = PipelineOrigin.Work, [SecretName] = PipelineOrigin.Work, [RepairName] = PipelineOrigin.Work,
+        [ProjectSecretsName] = PipelineOrigin.Work, // 2026-11-30-9f35a
         [PocTargetInstallName] = PipelineOrigin.Work,
 
         [SeriesRunName] = PipelineOrigin.System, [SeriesVerifyName] = PipelineOrigin.System,

@@ -10,6 +10,10 @@ namespace AgentSmith.Contracts.Models.Configuration;
 public sealed record MachineIdentity(string Name, string Email, string Auth, string? AppId = null, string? InstallationId = null,
     string? TenantId = null, string? ClientId = null)
 {
+    /// <summary>2026-11-30-9f35b: the project whose block this identity was stamped from — its <see cref="Auth"/> resolves
+    /// that project's own value first; null for an identity no project stamped.</summary>
+    public string? Project { get; init; }
+
     public bool IsGitHubApp => AppId is not null;
 
     public bool IsAzurePrincipal => TenantId is not null && ClientId is not null;

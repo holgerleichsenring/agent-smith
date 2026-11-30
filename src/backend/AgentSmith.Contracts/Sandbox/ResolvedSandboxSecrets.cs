@@ -17,6 +17,10 @@ public sealed record ResolvedSandboxSecrets(
 
     public IReadOnlyList<SecretEnvBinding> RepoEnv { get; init; } = RepoEnv ?? [];
 
+    /// <summary>2026-11-30-9f35b: the <c>${NAME}</c> variables — stored secrets stamped into each Run step's environment,
+    /// never carried by the pod spec, so not in <see cref="Count"/>.</summary>
+    public IReadOnlyList<StoredSecretBinding> Stored { get; init; } = [];
+
     /// <summary>Every declaration the pod carries: project-wide variables, files and scoped variables.</summary>
     public int Count => Env.Count + Files.Count + RepoEnv.Count;
 }

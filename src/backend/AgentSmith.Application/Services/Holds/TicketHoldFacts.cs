@@ -42,6 +42,10 @@ public sealed record TicketHoldFacts(string Project, string TicketId)
     /// empty without one, the target's for a question stored before the field existed.</summary>
     public IReadOnlyList<string> Answerers { get; init; } = [];
 
+    /// <summary>2026-11-30-9f35d: the parked question asks for a project secret — the project's people store it, so it is a
+    /// Decide hold in the project, never the admin's.</summary>
+    public bool AsksSecret { get; init; }
+
     /// <summary>When the question was asked or the work handed back.</summary>
     public DateTimeOffset? ParkedAt { get; init; }
 

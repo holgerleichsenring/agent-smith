@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-11-30-9f35d
+
+decisions:
+  - category: Security
+    chose: "A question naming a secret is answered only by a fixed server text, given once the project holds the value"
+    over: "Trusting the client to send 'set'"
+    reason: >
+      decider: claude, placed by the adversarial review. Every answer to a parked run is written to the one answer inbox
+      first (route, Slack, Teams, ticket comment, tell_ticket, deadline default), so SecretAnswer decorates the inbox and
+      the hot stream follows it; the series intake applies it too. A pasted value never becomes an answer row, a stream
+      entry, a trail line, a step message or the master's prompt. Presence is read from the vault, so replicas agree.
+  - category: Architecture
+    chose: "The card stores through 9f35a's PUT, then sends the existing answer; the existing wake paths run"
+    over: "A new answer route or a server-written transcript turn"
+    reason: "decider: claude — the narrowest path: no new wake mechanism and no new server write."
+  - category: Scope
+    chose: "Ticket-run and series-master questions only"
+    over: "Every ask_human, the live dialogue's included"
+    reason: "decider: claude — a live dialogue's answer is a chat message by construction; its question cannot keep a value out of the transcript."
+  - category: Implementation
+    chose: "A non-series secret question is a Decide hold in its project"
+    over: "The environment answerer's admin hold"
+    reason: "decider: claude, from the review — the people who may store a project value are the project's, not only the installation admin."
+  - category: Security
+    chose: "A name asked by a secret question is delivered, once set, to the runs of the ticket or series that asked, without a sandbox.secrets declaration"
+    over: "Requiring the declaration for asked values too"
+    reason: >
+      decider: operator, 2026-11-30 (answer 4's exception) — the run explicitly requested the value. Narrow: only the
+      asked name, only in the project's scope, only to runs of the asking ticket (its checkpointed question) or the
+      asking series (its record lists the names its master asked for). The delivery is 9f35b's StoredSecretEnvSandbox
+      stamping the step's Env, with the name as the variable — the same path as a declared value.
+  - category: Implementation
+    chose: "A non-series secret question is the ticket's Decide hold with the existing case 'question'"
+    over: "A new hold case question_secret"
+    reason: "decider: agent, under operator's go-ahead 2026-11-30 — the card itself shows the secret field, and a new case would have to be taught to every hold reader in the backend and dashboard for no difference a person sees; the environment hold simply steps aside for a secret question."
+  - category: Implementation
+    chose: "A ticket run's secret question is asked on its own (no other question in the same ask, no choices)"
+    over: "Composing it with other questions into one checkpoint"
+    reason: "decider: agent — a run's questions are answered together in one checkpoint; the fixed text replaces the whole answer, so another question asked beside it would lose its answer."
+  - category: Implementation
+    chose: "The asked names travel as names: the run's context (checkpointed with the ask) and the series record (the master's own ask); StoredSecretEnv adds them to the declared bindings when the run's sandboxes are made"
+    over: "A second delivery mechanism"
+    reason: "decider: agent, implementing the operator's exception (answer 4) — the same StoredSecretEnvSandbox stamps them; a declared variable of the same name wins."
+  - category: Scope
+    chose: "The end-to-end test composes the real ask, checkpoint, inbox, masker and stamping pieces instead of a pipeline-harness run"
+    over: "A harness run with a faked question"
+    reason: "decider: agent, under operator's go-ahead 2026-11-30 — each leg is the production type; the harness adds model scripting that proves nothing more about where the value goes."
+  - category: Security
+    chose: "A secret question is answered only by a value stored after it was asked; an asked name delivers the project's own value only"
+    over: "Answering as soon as the project holds the name; delivering an asked name with the installation fallback"
+    reason: >
+      decider: agent, from the review. Otherwise a run (or a prompt-injected series master) could name any existing project
+      secret, or any installation secret, and receive it with no person acting. A person now stores (or replaces) the
+      value for this question on its card; the series record takes the master's asked name only once that happened.
+  - category: Security
+    chose: "A secret question is refused where no card can answer it — a spec derivation and an inline (CLI) run — and is relayed to a chat thread as information, not as a question form"
+    over: "Accepting it everywhere ask_human runs"
+    reason: "decider: agent, from the review — on those paths the typed answer reaches the step message, the master's prompt or the server log before any inbox could replace it."

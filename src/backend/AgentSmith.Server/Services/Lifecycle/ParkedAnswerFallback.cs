@@ -41,6 +41,7 @@ public sealed class ParkedAnswerFallback(
         var now = timeProvider.GetUtcNow();
         if (now < checkpoint.AnswerDeadlineAt) return null;
         var question = System.Text.Json.JsonSerializer.Deserialize<DialogQuestion>(checkpoint.QuestionJson);
+        if (question?.SecretName is not null) return null; // 2026-11-30-9f35d: a secret question never takes a default
         var fallback = new DialogAnswer(checkpoint.QuestionId, question?.DefaultAnswer ?? "", "timeout", now, "system");
         await inbox.TryDeliverAsync(checkpoint.DialogueJobId, fallback, ct);
         logger.LogWarning("Run {RunId} answer deadline elapsed — applying default answer '{Default}' headless",

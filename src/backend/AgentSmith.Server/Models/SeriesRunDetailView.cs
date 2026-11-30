@@ -50,6 +50,9 @@ public sealed record SeriesRunDetailView(
     /// <inheritdoc cref="QuestionChoices"/>
     public int? QuestionRecommended { get; init; }
 
+    /// <summary>2026-11-30-9f35d: the project secret the waiting question asks for, stored on its card in the series' project.</summary>
+    public string? QuestionSecretName { get; init; }
+
     /// <summary>2026-11-25-433fa: the key of the ticket whose pull requests merge next (the list row's), null when none is
     /// ready — the chat's status line says it.</summary>
     public string? NextMerge { get; init; }

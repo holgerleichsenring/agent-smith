@@ -16,7 +16,7 @@ namespace AgentSmith.Application.Services.Series;
 /// question relayed into the chat before is dropped at the next beat, unanswered — the master is asked it instead.</para>
 /// </summary>
 public sealed class SeriesQuestions(ISeriesRunStore store, SeriesBudgetQuestion budget, // 2026-11-25-9992g
-    DialogueGlobalConfig dialogue) // 2026-11-28-d1ffb: the store's current dialogue: block, so a dashboard change reaches the next beat
+    DialogueGlobalConfig dialogue, SeriesSecretQuestion? secrets = null) // 2026-11-28-d1ffb: the store's current dialogue: block, so a dashboard change reaches the next beat; 9f35d
 {
     private const string TellTool = "tell_ticket";
 
@@ -77,7 +77,8 @@ public sealed class SeriesQuestions(ISeriesRunStore store, SeriesBudgetQuestion 
     private async Task AnswerAsync(SeriesBeat beat, SeriesQuestion waiting, CancellationToken ct)
     {
         SeriesQuestion answered;
-        if (beat.Messages.Count > 0) // 2026-11-25-9992g: only the operator's message answers — a comment's wake never does
+        if (waiting.SecretName is not null) { if (secrets is null || await secrets.AnsweredAsync(beat, waiting, ct) is not { } settled) return; answered = settled; } // 9f35d: the fixed text, never a message
+        else if (beat.Messages.Count > 0) // 2026-11-25-9992g: only the operator's message answers — a comment's wake never does
         {
             answered = waiting with { Answer = beat.Messages[0].Text, AnsweredAt = beat.Messages[0].At, AnsweredBy = beat.Messages[0].Author };
             if (waiting.Budget && await budget.SettledAsync(beat, answered, ct)) return;

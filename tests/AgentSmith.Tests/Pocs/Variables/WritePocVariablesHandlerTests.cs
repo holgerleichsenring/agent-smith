@@ -74,7 +74,7 @@ public sealed class WritePocVariablesHandlerTests : IDisposable
         var store = new Mock<IConfigStore>();
         store.Setup(s => s.GetSecrets()).Returns([]);
         var factory = Microsoft.Extensions.Logging.LoggerFactory.Create(b => b.AddProvider(_logs));
-        return new WritePocVariablesHandler(_rig.Variables(), vault, new PocVariableRules(),
+        return new WritePocVariablesHandler(_rig.Variables(), vault, new PocVariableRules(new AgentSmith.Application.Services.Secrets.SecretNameRule()),
             new PocVariableWriter(new SecretWrite(vault, store.Object), vault, TimeProvider.System), new PocsConfigSource(),
             factory.CreateLogger<WritePocVariablesHandler>());
     }

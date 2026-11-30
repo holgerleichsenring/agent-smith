@@ -67,6 +67,30 @@ public sealed class RouteProjectScopeGuardTests
             .Should().Equal(["/hub/jobs", "/hub/jobs/negotiate"],
                 "2026-10-15-4a4dc: only the hub's filter scopes every invocation behind an any-project admission");
 
+    // 2026-11-30-9f35a: secrets.* became project-scopable for a project's own secrets; these twelve installation secret
+    // routes name no project and stay global by design — a project hold never opens them.
+    private static readonly string[] InstallationSecretRoutes =
+    [
+        "DELETE /api/config/secret-values/{name}", "DELETE /api/config/secrets/{id}", "GET /api/config/changes",
+        "GET /api/config/export.yml", "GET /api/config/secret-values", "GET /api/config/secrets",
+        "POST /api/config/changes/{id}/revert", "POST /api/config/import", "POST /api/config/secret-values/rewrap",
+        "POST /api/config/secrets", "PUT /api/config/secret-values/{name}", "PUT /api/config/secrets/{id}",
+    ];
+
+    [Fact]
+    public void RouteProjectScopeGuard_InstallationSecretRoutes_StayGlobal()
+    {
+        var table = Table(MapAsTheHostDoes);
+
+        table.Where(fact => fact.Permissions.Any(p => p is Permissions.SecretsRead or Permissions.SecretsWrite) && fact.Scope is null)
+            .Select(fact => $"{fact.Method} {fact.Pattern}").Order(StringComparer.Ordinal)
+            .Should().Equal(InstallationSecretRoutes.Order(StringComparer.Ordinal),
+                "a route carrying secrets.* names its project, or is one of the twelve installation secret routes");
+        table.Where(fact => fact.Permissions.Any(p => p is Permissions.SecretsRead or Permissions.SecretsWrite) && fact.Scope is not null)
+            .Select(fact => $"{fact.Method} {fact.Pattern}").Order(StringComparer.Ordinal)
+            .Should().Equal(["GET /api/projects/{name}/secrets", "PUT /api/projects/{name}/secrets"]);
+    }
+
     [Fact]
     public void RouteProjectScopeGuard_AStowawayRunRouteWithoutAScope_Fails()
     {
@@ -82,7 +106,8 @@ public sealed class RouteProjectScopeGuardTests
 
     private static IReadOnlyList<string> Unscoped(IEnumerable<RouteFact> facts) =>
         [.. facts.Where(fact => fact.Permissions.Any(Permissions.ProjectScopable.Contains) && fact.Scope is null)
-            .Select(fact => $"{fact.Method} {fact.Pattern}").Order(StringComparer.Ordinal)];
+            .Select(fact => $"{fact.Method} {fact.Pattern}").Where(route => !InstallationSecretRoutes.Contains(route))
+            .Order(StringComparer.Ordinal)];
 
     private static void MapAsTheHostDoes(WebApplication app)
     {

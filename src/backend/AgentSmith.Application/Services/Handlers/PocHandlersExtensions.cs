@@ -25,7 +25,7 @@ public static class PocHandlersExtensions
         services.TryAddSingleton<IPocVariableValues, NoPocVariableValues>();
         services.TryAddSingleton<IPocVariableStore, Pocs.Variables.NoPocVariableStore>();
         services.TryAddSingleton<IPocSealFingerprint, Pocs.Sealing.NoPocSealFingerprint>();
-        services.AddSingleton<PocRunMasking>().AddSingleton<Pocs.Variables.PocVariableRules>()
+        services.AddSingleton<Secrets.RunMasking>().AddSingleton<Secrets.SecretNameRule>().AddSingleton<Pocs.Variables.PocVariableRules>()
             .AddTransient<Pocs.Sealing.PocSealPlanner>().AddTransient<Pocs.Sealing.PocSealer>()
             .AddTransient<ICommandHandler<SealPocVariablesContext>, SealPocVariablesHandler>();
         return services.AddSingleton<PocProjectPresetGuard>().AddTransient<PocArchiveLimitsSource>()

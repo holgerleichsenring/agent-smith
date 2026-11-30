@@ -3628,6 +3628,9 @@ namespace AgentSmith.Infrastructure.Persistence.Postgresql.Migrations
                         .IsRequired()
                         .HasColumnType("bytea");
 
+                    b.Property<long?>("ProjectEntityId")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTimeOffset>("SetAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -3651,6 +3654,8 @@ namespace AgentSmith.Infrastructure.Persistence.Postgresql.Migrations
                         .HasColumnType("bytea");
 
                     b.HasKey("Scope", "Name");
+
+                    b.HasIndex("ProjectEntityId");
 
                     b.ToTable("StoredSecrets", (string)null);
                 });
@@ -3986,6 +3991,14 @@ namespace AgentSmith.Infrastructure.Persistence.Postgresql.Migrations
                         .HasForeignKey("ProjectId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("AgentSmith.Infrastructure.Persistence.Entities.StoredSecret", b =>
+                {
+                    b.HasOne("AgentSmith.Infrastructure.Persistence.Entities.ConfigEntity", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectEntityId")
+                        .OnDelete(DeleteBehavior.Cascade);
                 });
 #pragma warning restore 612, 618
         }

@@ -131,7 +131,7 @@ internal static class RelationalPersistenceExtensions
         services.RemoveAll<IRunCheckpointStore>();
         services.AddSingleton<IRunCheckpointStore, DbRunCheckpointStore>().AddPocStores(); // 2026-11-23-933db
         services.RemoveAll<IDialogueAnswerInbox>();
-        services.AddSingleton<IDialogueAnswerInbox, DbDialogueAnswerInbox>();
+        services.AddSingleton<DbDialogueAnswerInbox>().AddSingleton<IDialogueAnswerInbox>(sp => new Services.Dialogue.SecretAnswerInbox(sp.GetRequiredService<DbDialogueAnswerInbox>(), sp.GetRequiredService<IRunCheckpointStore>(), sp.GetRequiredService<AgentSmith.Application.Services.Secrets.SecretAnswer>())); // 9f35d: a secret question's answer is the fixed text or nothing
         // p0356: same-ticket resume — the DB-backed prior-run ledger reader
         // replaces the DB-free null default.
         services.RemoveAll<IPriorRunLedgerReader>();

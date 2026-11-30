@@ -85,7 +85,7 @@ public static partial class CommandModelUse
         CommandNames.OpenTicketSeries, // 2026-11-25-96aea
         CommandNames.DeliverSeries, // 2026-11-24-f9c5e
         CommandNames.CloseTicket, CommandNames.ReopenTicket, CommandNames.StartTicket, // 2026-11-17-e061a, e061b
-        CommandNames.ApplyConfigChanges, CommandNames.WriteSecret, CommandNames.ApplyRepair, // 2026-11-17-f3a8c, f3a8d, 2026-11-29-c7c2f
+        CommandNames.ApplyConfigChanges, CommandNames.WriteSecret, CommandNames.WriteProjectSecrets, CommandNames.ApplyRepair, // 2026-11-17-f3a8c, f3a8d, 2026-11-29-c7c2f
         CommandNames.AmendTicket, CommandNames.PostTicketComments, // 2026-11-17-e061c
         CommandNames.RetargetPullRequests, // 2026-11-17-9a39c
         CommandNames.WriteRunResult, CommandNames.DeliverFindings, CommandNames.DeliverOutput,

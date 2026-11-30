@@ -7,8 +7,13 @@ namespace AgentSmith.Infrastructure.Persistence.Entities;
 /// </summary>
 public sealed class StoredSecret : EntityBase
 {
-    /// <summary>2026-11-23-933dg: 'installation' (a catalog secret) or 'poc:&lt;id&gt;' (a PoC variable).</summary>
+    /// <summary>2026-11-23-933dg: 'installation' (a catalog secret), 'poc:&lt;id&gt;' (a PoC variable) or
+    /// 'project:&lt;id&gt;' (a project's value, 2026-11-30-9f35a).</summary>
     public string Scope { get; set; } = AgentSmith.Contracts.Models.SecretScope.InstallationText;
+
+    /// <summary>2026-11-30-9f35a: the config row of the project a 'project:&lt;id&gt;' row belongs to, equal to that id —
+    /// the foreign key cascades the row away with its project on every delete path; null for any other scope.</summary>
+    public long? ProjectEntityId { get; set; }
 
     /// <summary>An installation secret's name in lower case; a PoC variable's name as written (upper case by rule).
     /// Part of the key and of both associated data.</summary>

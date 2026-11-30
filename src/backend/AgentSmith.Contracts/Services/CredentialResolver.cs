@@ -33,13 +33,19 @@ public sealed class CredentialResolver(
     // 2026-11-25-d0e2: a GitHub App's installation token, a service principal's Entra token, or the bot's own secret.
     private string Machine(MachineTarget target, MachineIdentity machine)
     {
-        var secret = Resolve(target.Entity, machine.Auth);
+        var secret = MachineSecret(target, machine);
         if (machine.IsGitHubApp) return Tokens(target, machine).InstallationToken(target, machine, secret);
         return machine.IsAzurePrincipal ? Tokens(target, machine).PrincipalToken(target, machine, secret) : secret;
     }
 
     private string AppLogin(MachineTarget target, MachineIdentity machine) =>
-        Tokens(target, machine).AppLogin(target, machine, Resolve(target.Entity, machine.Auth));
+        Tokens(target, machine).AppLogin(target, machine, MachineSecret(target, machine));
+
+    // 2026-11-30-9f35b: a stamped machine is its project's, so its auth name resolves the project's own value first.
+    private string MachineSecret(MachineTarget target, MachineIdentity machine) => machine.Project is { } project
+        ? (string.IsNullOrWhiteSpace(machine.Auth) ? null : (inFlight.Current ?? secrets()).ResolveIn(project, machine.Auth))
+          ?? throw new MissingCredentialException(target.Entity, machine.Auth)
+        : Resolve(target.Entity, machine.Auth);
 
     private IMachineTokens Tokens(MachineTarget target, MachineIdentity machine) => machineTokens
         ?? throw new MachineCredentialException(target.Entity, machine.Auth, "this process mints no machine tokens");

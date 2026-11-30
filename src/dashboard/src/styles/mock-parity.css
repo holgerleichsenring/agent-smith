@@ -1114,6 +1114,18 @@
 .mock-config .finding-info-link { margin-left: auto; flex: none; border: 0; background: none; padding: 0; font: inherit; color: var(--ink); text-decoration: underline; text-decoration-color: var(--link-line); text-underline-offset: 3px; cursor: pointer; }
 .mock-config .finding-info-link:hover { text-decoration-color: currentColor; }
 .mock-config .finding-info-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* 2026-11-30-9f35c: the project's secrets — one row per name, its source as "● word" in the state colour (DESIGN.md). */
+.mock-config .psec-list { display: grid; gap: 0; border-top: 1px solid var(--line-2); }
+.mock-config .psec-row { display: grid; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--line-2); font-size: 12.5px; color: var(--ink-2); }
+.mock-config .psec-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.mock-config .psec-name { font-family: var(--mono); color: var(--ink); font-size: 13px; }
+.mock-config .psec-source[data-source="project"] { color: var(--ok); }
+.mock-config .psec-source[data-source="installation"] { color: var(--ink-3); }
+.mock-config .psec-source[data-source="missing"] { color: var(--run); }
+.mock-config .psec-source[data-source="unreadable"] { color: var(--bad); }
+.mock-config .psec-meta { color: var(--ink-3); font-size: 12px; }
+.mock-config .psec-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mock-config .psec-link { color: var(--ink); text-decoration: underline; text-decoration-color: var(--link-line); text-underline-offset: 3px; }
 .mock-config .machine-explain { display: grid; gap: 8px; line-height: 1.55; color: var(--ink-2); font-size: 13px; }
 .mock-config .machine-explain p { margin: 0; }
 .mock-config .machine-affected > .help { font-size: 12px; color: var(--ink-3); }

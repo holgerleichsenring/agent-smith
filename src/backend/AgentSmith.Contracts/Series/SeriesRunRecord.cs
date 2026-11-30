@@ -13,6 +13,8 @@ public sealed record SeriesRunRecord(
     IReadOnlyList<SeriesTicket> Tickets, DateTimeOffset StartedAt)
 {
     public SeriesQuestion? Question { get; init; }
+    /// <summary>2026-11-30-9f35d: the project secrets the master asked for; the series' runs get them undeclared (names only).</summary>
+    public IReadOnlyList<string> AskedSecrets { get; init; } = [];
 
     public IReadOnlyList<SeriesVerdict> Verdicts { get; init; } = [];
 

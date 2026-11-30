@@ -100,7 +100,7 @@ public sealed class TicketSummaryComposer(
             EndedOnInfrastructure = onInfrastructure, EndDetail = EndDetailJson.Read(head.EndDetailJson),
             EndedAt = head.FinishedAt,
             Parked = head.Status == RunStatuses.WaitingForInput && state.QueuePlace is null,
-            Asked = question is not null, Answerers = question?.Answerers ?? [],
+            Asked = question is not null, Answerers = question?.Answerers ?? [], AsksSecret = question?.SecretName is not null, // 9f35d
             ParkedAt = question?.AskedAt ?? standing?.Handbacks.GetValueOrDefault(head.Id)?.At,
             Interrupted = interrupted, Restarting = interrupted && inputs.Restarts(head.FinishedAt),
             OpenPullRequests = inputs.OpenOf(head.Project, head.TicketId), // 2026-11-23-d60d

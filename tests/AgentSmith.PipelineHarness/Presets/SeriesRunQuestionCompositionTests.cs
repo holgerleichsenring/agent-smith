@@ -166,7 +166,8 @@ public sealed class SeriesRunQuestionCompositionTests
 
         var result = await AgentSmith.Server.Extensions.RunControlEndpoints.AnswerAsync(RunId, new AgentSmith.Server.Extensions.RunControlEndpoints.AnswerRequest("15 minutes"),
             run.Services.GetRequiredService<IRunCheckpointStore>(), transport.Object,
-            run.Services.GetRequiredService<SeriesLedRun>(), new Microsoft.AspNetCore.Http.DefaultHttpContext(), default);
+            run.Services.GetRequiredService<SeriesLedRun>(), new Microsoft.AspNetCore.Http.DefaultHttpContext(),
+            run.Services.GetRequiredService<AgentSmith.Application.Services.Secrets.SecretAnswer>(), default);
 
         result.Should().BeOfType<Conflict<string>>().Which.Value.Should().Contain($"series {run.Series}");
         transport.VerifyNoOtherCalls();

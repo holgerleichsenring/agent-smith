@@ -46,7 +46,7 @@ The permission catalog is closed. These are all of them:
 | `dialog.write` | holding a design conversation, which files tickets | | yes |
 | `config.read`, `config.write` | the configuration catalog and settings | | |
 | `config.export`, `config.import` | the config export and import | | |
-| `secrets.read`, `secrets.write` | secret entities | | |
+| `secrets.read`, `secrets.write` | secret entities and their values; in a project, that project's own secrets | | |
 | `access.read`, `access.write` | the Access surface | | |
 | `archive.export`, `archive.import` | the [whole-database archive](../operations/data-archive.md) | | |
 | `admin.assistant` | the [admin assistant](../../how-it-works/admin-assistant.md), the admin read routes under `/api/admin` and the [admin MCP server](../../connect-your-stuff/mcp.md#the-admin-server) | | |
@@ -286,13 +286,15 @@ the global grants rather than narrowing them — every mapping stored before bin
 meaning. An administrator edits them under **Access → Projects**: one row per configured
 project, each with any number of bindings, because "team A operates, team B reads" is two.
 
-Only six permissions apply inside a project: `runs.read`, `runs.watch`, `runs.control`,
-`runs.delete`, `projects.init` and `dialog.write`. Everything else — `config.*`,
-`secrets.*`, `access.*`, `archive.*`, `diagnostics.*`, `admin.*`, `pocs.*` — stays global: a project document
+Eight permissions apply inside a project: `runs.read`, `runs.watch`, `runs.control`,
+`runs.delete`, `projects.init`, `dialog.write`, and `secrets.read` and `secrets.write`. In a
+project, the two secrets permissions reach only that project's own secrets
+(`/api/projects/{name}/secrets`). The installation's secret routes stay global. Everything else — `config.*`,
+`access.*`, `archive.*`, `diagnostics.*`, `admin.*`, `pocs.*` — stays global: a project document
 references shared agents, trackers and secrets, so a project member must not configure or read
 the installation through one project. A role's global-only permissions are dropped from the
 binding; the pane lists them as "ignored here", and offers only roles that carry at least one
-of the six. Effective rights in a project are the global ones plus the project's bindings.
+of the eight. Effective rights in a project are the global ones plus the project's bindings.
 Token `permission` claims and `AGENTSMITH_ADMIN_GRANT` stay global, and a binding is never a
 route to admin.
 

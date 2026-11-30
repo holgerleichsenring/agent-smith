@@ -26,7 +26,8 @@ public static class TicketQuestionHold
     public static TicketHold? Environment(TicketHoldFacts facts)
     {
         ArgumentNullException.ThrowIfNull(facts);
-        if (!Waiting(facts) || SeriesLed(facts) || !facts.Answerers.Contains(QuestionAnswerers.Environment)) return null;
+        // 2026-11-30-9f35d: a question asking for a project secret is the project's (Target), not the admin's.
+        if (!Waiting(facts) || SeriesLed(facts) || facts.AsksSecret || !facts.Answerers.Contains(QuestionAnswerers.Environment)) return null;
         return TicketHoldOf.Hold(facts, TicketHoldAddressees.Admin, TicketHoldCases.QuestionEnvironment,
             new(TicketHoldActs.Answer), facts.ParkedAt);
     }

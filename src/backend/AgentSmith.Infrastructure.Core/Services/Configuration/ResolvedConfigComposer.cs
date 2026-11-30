@@ -23,6 +23,7 @@ public sealed class ResolvedConfigComposer
             PipelineTriggers = new PipelineTriggerMap(raw.PipelineTriggers),
             Projects = projects,
             Secrets = raw.Secrets, UnreadableSecrets = raw.UnreadableSecrets, // 2026-11-18-78efb
+            ProjectSecrets = raw.ProjectSecrets, ProjectUnreadableSecrets = raw.ProjectUnreadableSecrets, // 2026-11-30-9f35a
             Queue = raw.Queue,
             Skills = raw.Skills,
             PrimaryProvider = raw.PrimaryProvider,

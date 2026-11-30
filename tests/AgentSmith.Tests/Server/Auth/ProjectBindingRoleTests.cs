@@ -33,8 +33,9 @@ public sealed class ProjectBindingRoleTests
             ("groups", "owners"));
 
         identity.ProjectPermissions["billing"].Should().BeEquivalentTo(Permissions.ProjectScopable);
-        identity.PermissionsIn("billing").Should().NotContain(
-            [Permissions.ConfigRead, Permissions.SecretsRead, Permissions.AccessWrite]);
+        identity.PermissionsIn("billing").Should().NotContain([Permissions.ConfigRead, Permissions.AccessWrite]);
+        identity.PermissionsIn("billing").Should().Contain(
+            [Permissions.SecretsRead, Permissions.SecretsWrite], "2026-11-30-9f35a: the project's own secrets");
         identity.Roles.Should().NotContain(BuiltInRoles.Admin);
     }
 

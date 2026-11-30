@@ -12,11 +12,12 @@
 /api/mcp	find	deployment	GET	/api/deployments	days>query:days
 /api/mcp	find	delivery	GET	/api/delivery	period>query:period period_offset>query:offset project>query:project
 /api/mcp	find	tracker_ticket	GET	/api/spec-dialog/tickets/search	query>query:q
-/api/mcp	read_project	f333d2c2be763eb3fc0168b2c54dbbe2bbc9593356b7034ad3b202c5d78f58b4
+/api/mcp	read_project	083f4cdf5b1bc1f7b83f32b0c79d70b9aaf3bb6a3043aba39f506df26c045164
 /api/mcp	read_project	init	GET	/api/projects/{name}/init	project>path:name
 /api/mcp	read_project	bootstrap	GET	/api/projects/{name}/bootstrap	project>path:name
 /api/mcp	read_project	memories	GET	/api/projects/{name}/memories	project>path:name paged:offset
 /api/mcp	read_project	deployments	GET	/api/projects/{project}/deployments	project>path:project paged:offset
+/api/mcp	read_project	secrets	GET	/api/projects/{name}/secrets	project>path:name
 /api/mcp	read_series	bfc137cdd6dd5a1fe97a09170a7649efa6322805d33a37838998a0d6c0d39f14
 /api/mcp	read_series	overview	GET	/api/series-runs/{id}	series_id>path:id
 /api/mcp	read_series	changes	GET	/api/series-runs/{id}/changes	series_id>path:id
@@ -57,7 +58,7 @@
 /api/mcp	read_conversation	filed_work	GET	/api/spec-dialog/{dialogId}/filed-work	dialog_id>path:dialogId
 /api/mcp	send_message	ed581bf28990ebb127dd573c4a6d7394fd547ea6d1b511ec38ecd21020543ca1
 /api/mcp	send_message	-	POST	/api/spec-dialog/messages	dialog_id>body:dialogId text>body:text
-/api/mcp	answer	75503fbef6b91e087ead2cc96895e9ac586df27d9b23c385b996d2d738fd5964
+/api/mcp	answer	1809d1312f33e0d7dc2d65cc5c994bae302755ba4344b5d384ddb1278a84ecb0
 /api/mcp	answer	run_question	POST	/api/runs/{runId}/answer	run_id>path:runId text>body:answer comment>body:comment
 /api/mcp	answer	proposal	POST	/api/spec-dialog/messages	dialog_id>body:dialogId text>body:text proposal_id>body:proposalId
 /api/mcp	answer	series_question	POST	/api/spec-dialog/messages	dialog_id>body:dialogId text>body:text

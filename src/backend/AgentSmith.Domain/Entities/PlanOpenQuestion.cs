@@ -16,4 +16,8 @@ public sealed record PlanOpenQuestion(
     /// <summary>2026-11-23-31dch: who can answer it (<see cref="Models.QuestionAnswerers"/>); a question stored before the
     /// field existed is the target's.</summary>
     public string Answerer { get; init; } = Models.QuestionAnswerers.Target;
+
+    /// <summary>2026-11-30-9f35d: the project secret the question asks for — answered only on the question card, by storing
+    /// it; the run then hears only that it is set. Null for any other question.</summary>
+    public string? SecretName { get; init; }
 }

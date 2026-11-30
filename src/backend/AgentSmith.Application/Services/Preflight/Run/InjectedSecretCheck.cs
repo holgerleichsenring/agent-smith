@@ -44,21 +44,25 @@ public sealed class InjectedSecretCheck(ISandboxSecretPresenceProbe probe) : IRu
         IReadOnlyList<(string Key, ISandbox Sandbox, ResolvedSandboxSecrets Secrets)> injecting,
         IReadOnlyDictionary<string, string> repos, CancellationToken cancellationToken)
     {
-        var missing = new List<string>();
+        var (missing, unset) = (new List<string>(), new List<string>());
         foreach (var (key, sandbox, secrets) in injecting)
-            missing.AddRange(
-                (await probe.MissingAsync(sandbox, secrets, repos.GetValueOrDefault(key), cancellationToken))
-                .Select(name => $"{key}: {name}"));
+            foreach (var name in await probe.MissingAsync(sandbox, secrets, repos.GetValueOrDefault(key), cancellationToken))
+                (IsStoredOnly(secrets, name) ? unset : missing).Add($"{key}: {name}");
 
         var declared = injecting.Sum(i => i.Secrets.Count);
-        return missing.Count == 0
-            ? RunPreflightFinding.Pass(
-                Name, $"{declared} injected credential(s) present in {injecting.Count} sandbox(es)")
-            : RunPreflightFinding.Fail(
-                Name,
-                "declared credential(s) did not arrive in the sandbox: " + string.Join(", ", missing),
-                Lever);
+        if (missing.Count > 0)
+            return RunPreflightFinding.Fail(
+                Name, "declared credential(s) did not arrive in the sandbox: " + string.Join(", ", missing), Lever);
+        // 2026-11-30-9f35b: a ${NAME} variable with no value yet warns — a run may still ask for it.
+        return unset.Count == 0
+            ? RunPreflightFinding.Pass(Name, $"{declared} injected credential(s) present in {injecting.Count} sandbox(es)")
+            : RunPreflightFinding.Warn(Name, "stored secret variable(s) have no value yet: " + string.Join(", ", unset), StoredLever);
     }
+
+    private static bool IsStoredOnly(ResolvedSandboxSecrets secrets, string name) =>
+        secrets.Stored.Any(s => s.EnvName == name) && !secrets.Env.Concat(secrets.RepoEnv).Any(k => k.EnvName == name);
+
+    private const string StoredLever = "set the secret the ${NAME} reference names on the project's secrets tab";
 
     private static string NotInjected(int declared, int sandboxes) =>
         $"{declared} credential(s) are declared, and none of this run's {sandboxes} sandbox(es) "
@@ -85,9 +89,14 @@ public sealed class InjectedSecretCheck(ISandboxSecretPresenceProbe probe) : IRu
             .Select(s => (s.Key, s.Value, ((ISandboxSecretInjection)s.Value.Backend()).InjectedSecrets))
             .Where(s => s.Item3.Count > 0)];
 
+    // 2026-11-30-9f35b: only the Kubernetes declarations a pod injects; a ${NAME} reference rides on each step instead.
     private static int DeclaredCount(PipelineContext pipeline)
     {
         if (!pipeline.TryGet<ResolvedProject>(ContextKeys.ProjectConfig, out var project)) return 0;
-        return project?.Sandbox?.Secrets?.DeclaredCount() ?? 0;
+        var secrets = project?.Sandbox?.Secrets;
+        if (secrets is null) return 0;
+        var stored = (secrets.Env ?? []).Values.Concat((secrets.RepoEnv ?? []).Values.SelectMany(r => (r ?? []).Values))
+            .Count(value => SandboxSecretReference.TryParseStored(value, out _));
+        return secrets.DeclaredCount() - stored;
     }
 }

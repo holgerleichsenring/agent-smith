@@ -8,7 +8,7 @@ internal sealed class AnswerTool : IMcpToolDefinition
     public McpTool Tool { get; } = new(
         "answer",
         "Answers what waits on you: a parked run question, a proposal (text approve or reject) or a series question. "
-        + "needs_me and read_conversation give the ids.",
+        + "Secret question: store it on its card. needs_me and read_conversation give the ids.",
         "kind",
         [
             McpToolParameters.Kind,

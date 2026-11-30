@@ -57,6 +57,7 @@ public static partial class PipelinePresets
         [DeployName] = "it delivers a version to an environment a person chose, and the server starts it", // 2026-11-18-3863c
         [PocDeployName] = "it takes in a PoC archive a person uploaded, and the server starts it at the import", // 2026-11-23-933db
         [PocVariablesName] = "it writes a PoC's variables a person entered, and the server starts it in memory", // 933dg
+        [ProjectSecretsName] = "it writes a project's secret values a person entered, and the server starts it in memory", // 9f35a
         [PocStopName] = PocActReason, [PocStartName] = PocActReason, [PocRollbackName] = PocActReason, // 2026-11-23-c81ed
         [PocApplyName] = PocActReason, [PocDeleteName] = PocActReason, [PocExtendName] = "it extends a PoC an owner chose on its detail page, and the server starts it", // c81ee
         [BranchCleanupName] = "it sweeps a project's repositories, not a ticket, and the server starts it every "
