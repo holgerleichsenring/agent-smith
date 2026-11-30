@@ -5,8 +5,8 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 
 /// <summary>
 /// 2026-11-23-c81eb: sets the Ingress 'app' — the target's ingress class, the PoC's host on every rule, every auth
-/// annotation (every PoC is behind auth) and, with ingress.tls_issuer, TLS secret 'app-tls' signed by that cert-manager
-/// cluster issuer. Without an issuer the template's own tls block stays as it is.
+/// annotation (none when the target sets none: 2026-11-30-4b84a) and, with ingress.tls_issuer, TLS secret 'app-tls'
+/// signed by that cert-manager cluster issuer. Without an issuer the template's own tls block stays as it is.
 /// </summary>
 public sealed class PocIngressFields
 {

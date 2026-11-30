@@ -10,12 +10,12 @@ public sealed class PocTargetDeployConfigTests
     private static PocsConfig Sound() => PocsConfigTests.Sound();
 
     [Fact]
-    public void Problems_EnabledWithoutAuthAnnotations_IsRefusedNamingKeyAndReason()
+    public void Problems_EnabledWithoutAuthAnnotations_HasNoAuthProblem()
     {
         var pocs = Sound();
         pocs.Targets[0].Auth.IngressAnnotations.Clear();
 
-        pocs.Problems().Should().ContainSingle().Which.Should().Contain("pocs.targets[].auth.ingress_annotations").And.Contain("every PoC is behind auth");
+        pocs.Problems().Should().BeEmpty("2026-11-30-4b84a: auth annotations are optional");
     }
 
     [Fact]

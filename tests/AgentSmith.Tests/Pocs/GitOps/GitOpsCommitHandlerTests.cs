@@ -26,6 +26,26 @@ public sealed class GitOpsCommitHandlerTests
     }
 
     [Fact]
+    public async Task Execute_ATargetWithoutAuthAnnotations_SaysThePocIsReachableWithoutAuth()
+    {
+        _rig.Pocs.Targets[0].Auth.IngressAnnotations.Clear();
+
+        var result = await _rig.RunAsync(PocRenderRig.Seal());
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        result.Message.Should().EndWith("The PoC is reachable without auth (pocs.targets[].auth.ingress_annotations is empty).");
+    }
+
+    [Fact]
+    public async Task Execute_ATargetWithAuthAnnotations_SaysNothingAboutAuth()
+    {
+        var result = await _rig.RunAsync(PocRenderRig.Seal());
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        result.Message.Should().NotContain("without auth");
+    }
+
+    [Fact]
     public async Task Execute_ARetry_CommitsNothing_AndPublishesAgain()
     {
         await _rig.RunAsync(PocRenderRig.Seal());

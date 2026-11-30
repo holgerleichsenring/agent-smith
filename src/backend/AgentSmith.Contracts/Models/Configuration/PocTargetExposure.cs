@@ -3,9 +3,9 @@ using System.Net;
 namespace AgentSmith.Contracts.Models.Configuration;
 
 /// <summary>
-/// 2026-11-23-c81eb: the problems of how a PoC target exposes and confines its PoCs — ingress, auth and network. While
-/// PoCs are on, a target names its ingress class, auth annotations (every PoC is behind auth), the ingress controller's
-/// namespace and its egress proxy; values that are set are checked always, so the form may be filled in before the switch.
+/// 2026-11-23-c81eb: the problems of how a PoC target exposes and confines its PoCs — ingress and network. While PoCs
+/// are on, a target names its ingress class, the ingress controller's namespace and its egress proxy; values that are set
+/// are checked always, so the form may be filled in before the switch. 2026-11-30-4b84a: auth annotations are optional.
 /// </summary>
 public sealed class PocTargetExposure(PocTargetConfig target)
 {
@@ -19,9 +19,6 @@ public sealed class PocTargetExposure(PocTargetConfig target)
         if (string.IsNullOrWhiteSpace(target.Ingress.Class))
             yield return $"{Key("ingress.class")} is empty while pocs.enabled is true; name the ingress class the target's "
                 + "controller answers to, because every PoC is reached through an Ingress of that class";
-        if (target.Auth.IngressAnnotations.Count == 0)
-            yield return $"{Key("auth.ingress_annotations")} is empty while pocs.enabled is true; set the annotations that make "
-                + "the ingress controller call the auth proxy, because every PoC is behind auth";
         if (string.IsNullOrWhiteSpace(target.Network.IngressControllerNamespace))
             yield return $"{Key("network.ingress_controller_namespace")} is empty while pocs.enabled is true; name the "
                 + "namespace the ingress controller runs in, because each PoC's NetworkPolicy admits traffic from it alone";

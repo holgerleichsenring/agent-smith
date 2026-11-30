@@ -9,7 +9,7 @@ import type { TextKey } from "@/lib/i18n/translate";
 import { DrawerSection, NumberField, TextField, keep } from "./formFields";
 import { PocPairsField } from "./PocPairsField";
 
-// 2026-11-23-c81eb: how a target's PoCs are reached, put behind auth and confined — the Ingress, the auth annotations,
+// 2026-11-23-c81eb: how a target's PoCs are reached, put behind auth (optional since 2026-11-30-4b84a) and confined — the Ingress, the auth annotations,
 // the NetworkPolicy, the namespace's ResourceQuota and the container's resources, all rendered into every PoC's
 // manifests at its next GitOps commit. The server refuses what PocTargetConfig.Problems() names; this form only edits.
 
@@ -100,6 +100,9 @@ function PocAuthFields({ auth, testId, onChange }: { auth: PocAuthSetting; testI
         value={auth.ingressAnnotations} testId={`${testId}-annotation`}
         namePlaceholder={ANNOTATION_NAME_PLACEHOLDER} valuePlaceholder={ANNOTATION_VALUE_PLACEHOLDER}
         onChange={(ingressAnnotations) => onChange({ ...auth, ingressAnnotations })} />
+      {Object.keys(auth.ingressAnnotations).length === 0 && (
+        <span className="help" data-testid={`${testId}-open`}>{t("config.pocs.auth.open")}</span>
+      )}
     </DrawerSection>
   );
 }

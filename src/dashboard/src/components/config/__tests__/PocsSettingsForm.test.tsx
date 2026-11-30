@@ -413,6 +413,20 @@ describe("PocsSettingsForm", () => {
     expect(saved.targets[0].ingress).toEqual({ class: null, tlsIssuer: null });
   });
 
+  // 2026-11-30-4b84a: auth is optional; with no annotation the section says the PoC is open.
+  it("PocsSettingsForm_AuthWithoutAnnotations_ShowsTheOpenAccessLineAndNoRequiredNote", () => {
+    render(<Harness seen={[]} />);
+    fireEvent.click(screen.getByTestId("setting-pocs-target-add"));
+    const id = "setting-pocs-target-0";
+    fireEvent.click(screen.getByTestId(`${id}-auth-toggle`));
+
+    expect(screen.getByTestId(`${id}-auth-open`)).toHaveTextContent("Without annotations every PoC is reachable without sign-in.");
+    expect(screen.getByTestId(`${id}-auth`)).not.toHaveTextContent(/at least one/i);
+    fireEvent.click(screen.getByTestId(`${id}-auth-annotation-add`));
+    fireEvent.change(screen.getByTestId(`${id}-auth-annotation-0-name`), { target: { value: "nginx.ingress.kubernetes.io/auth-url" } });
+    expect(screen.queryByTestId(`${id}-auth-open`)).toBeNull();
+  });
+
   it("PocsSettingsForm_UntouchedLegacyValue_SendsGitOpsAndEveryTargetsDeployBlocksWithDefaults", () => {
     const seen: SettingValue[] = [];
     const target = { name: "main", sourceRepo: "poc-source", root: "pocs", deployRoot: "deploy", templatePath: "poc-template",

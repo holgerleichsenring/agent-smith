@@ -12,7 +12,8 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 /// desired state and the seal fingerprint on the row. A folder that already holds the render commits nothing and only
 /// records, so a retried run ends the same. A sealed file an unchanged seal keeps but the branch lost clears the
 /// fingerprint and fails naming it, so the retry seals again. poc-deploy publishes PocDeployedEvent on every good end;
-/// 2026-11-23-c81ed: a lifecycle act publishes PocActedEvent instead.
+/// 2026-11-23-c81ed: a lifecycle act publishes PocActedEvent instead. 2026-11-30-4b84a: a target without auth annotations
+/// says its PoC is reachable without auth.
 /// </summary>
 public sealed class PocGitOpsCommit(
     ISourceProviderFactory sources, PocGitOpsPlanner planner, GitOpsDelivery delivery, IPocGitOpsStore store, PocDeployedPublisher deployed,
@@ -58,6 +59,9 @@ public sealed class PocGitOpsCommit(
         return plan.IsEmpty ? null : Order(job, plan);
     }
 
+    /// <summary>2026-11-30-4b84a: said when the target sets no auth annotations.</summary>
+    private const string OpenAccess = " The PoC is reachable without auth (pocs.targets[].auth.ingress_annotations is empty).";
+
     private static GitOpsCommitOrder Order(PocGitOpsJob job, PocFolderChanges plan) =>
         new(job.Repo, plan.Changes, $"poc {job.Poc.Name}: revision {job.Desired.Revision}");
 
@@ -68,6 +72,7 @@ public sealed class PocGitOpsCommit(
             : $"revision {job.Desired.Revision} of '{job.Poc.Name}' is commit {sha} in {job.Repo.Name}:{job.Folder}/ "
               + $"({plan.Changes.Count(c => !c.Delete)} written, {plan.Changes.Count(c => c.Delete)} deleted)";
         var notes = skipped.Count == 0 ? string.Empty : $" The app template's {string.Join(", ", skipped)} is not YAML and was skipped.";
-        return $"{char.ToUpperInvariant(done[0])}{done[1..]}, {job.Desired.Replicas} replica(s).{notes}";
+        var open = job.Input.Target.Auth.IngressAnnotations.Count > 0 ? string.Empty : OpenAccess;
+        return $"{char.ToUpperInvariant(done[0])}{done[1..]}, {job.Desired.Replicas} replica(s).{notes}{open}";
     }
 }

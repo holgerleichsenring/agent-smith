@@ -1791,13 +1791,17 @@ export const coreMessages = {
   },
   "config.pocs.auth.title": { en: "Auth", de: "Anmeldung" },
   "config.pocs.auth.help": {
-    en: "Every PoC is behind auth. Your ingress controller asks your auth proxy before it forwards a request (forward auth), and these annotations tell it how. With ingress-nginx that is auth-url and auth-signin; another controller has its own.",
-    de: "Jeder PoC liegt hinter einer Anmeldung. Dein Ingress-Controller fragt deinen Auth-Proxy, bevor er eine Anfrage weiterleitet (Forward Auth), und diese Annotationen sagen ihm, wie. Bei ingress-nginx sind das auth-url und auth-signin; ein anderer Controller hat eigene.",
+    en: "Optional. With annotations, every PoC is behind auth: your ingress controller asks your auth proxy before it forwards a request (forward auth), and these annotations tell it how. With ingress-nginx that is auth-url and auth-signin; another controller has its own.",
+    de: "Optional. Mit Annotationen liegt jeder PoC hinter einer Anmeldung: Dein Ingress-Controller fragt deinen Auth-Proxy, bevor er eine Anfrage weiterleitet (Forward Auth), und diese Annotationen sagen ihm, wie. Bei ingress-nginx sind das auth-url und auth-signin; ein anderer Controller hat eigene.",
   },
   "config.pocs.auth.annotations": { en: "Ingress annotations", de: "Ingress-Annotationen" },
   "config.pocs.auth.annotations.help": {
-    en: "set on every PoC's Ingress as written; at least one while PoCs are on",
-    de: "werden so, wie sie hier stehen, an den Ingress jedes PoC gesetzt; mindestens eine, solange PoCs an sind",
+    en: "set on every PoC's Ingress as written",
+    de: "werden so, wie sie hier stehen, an den Ingress jedes PoC gesetzt",
+  },
+  "config.pocs.auth.open": {
+    en: "Without annotations every PoC is reachable without sign-in.",
+    de: "Ohne Annotations ist jeder PoC ohne Anmeldung erreichbar.",
   },
   "config.pocs.pairs.name": { en: "Name", de: "Name" },
   "config.pocs.pairs.value": { en: "Value", de: "Wert" },

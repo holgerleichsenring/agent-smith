@@ -12,7 +12,7 @@ facts:
   - claim: "PocTargetExposure refuses an enabled target whose auth.ingress_annotations is empty, with the reason 'every PoC is behind auth'."
     evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocTargetExposure.cs:22-24"
   - claim: "PocIngressFields copies every auth annotation onto the Ingress 'app'; an empty map adds none."
-    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocIngressFields.cs:7-8"
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocIngressFields.cs:22-24"
   - claim: "Operator 2026-11-30: auth becomes optional for now; the cluster is internal."
     evidence: "observed: 2026-11-30, operator in the design conversation"
 
