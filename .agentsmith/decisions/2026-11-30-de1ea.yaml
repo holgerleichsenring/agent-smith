@@ -17,3 +17,15 @@ decisions:
     chose: "Principles markers and the tarball name stay"
     over: "Renaming them now"
     reason: "decider: claude — hidden identifiers the validator and the product parse; renaming them would need a dual read for no visible gain (see de1ed)."
+  - category: Scope
+    chose: "The skills README and prose link codeably-ai/codeably and docs.codeably.ai; the plugin's manifests, README, schema ids and website link codeably-ai/spec-first and codeably-ai/codeably, and the plugin is released as 2.9.2 (spec 2026-11-30-5c1e in that repository)"
+    over: "The example line only, riding the next plugin release (the plan)"
+    reason: "decider: operator (2026-11-30) — the three repositories were transferred to codeably-ai and renamed; their links move with the rename and the plugin is released."
+  - category: Implementation
+    chose: "The principles deltas' text keeps 'agent-smith decisions/…'"
+    over: "Renaming the product name there too"
+    reason: "decider: claude, from the review — the deltas are composed into every project's principles and pinned by ComposedPrinciplesGoldenTests; the text is a citation, not a name a reader acts on."
+  - category: Implementation
+    chose: "Released as skills v5.50.0 (codeably-skills PR 333, release PR 334); the five changed masters bump their patch version"
+    over: "Holding the release until the product pin was ready"
+    reason: "decider: claude — the series was built in one session, so the pin (de1eb) followed within the hour; no other skills release came in between."

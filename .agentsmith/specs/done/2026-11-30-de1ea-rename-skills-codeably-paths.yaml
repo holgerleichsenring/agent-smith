@@ -15,6 +15,8 @@ facts:
     evidence: "src/backend/AgentSmith.Infrastructure.Core/AgentSmith.Infrastructure.Core.csproj:54-56; src/backend/AgentSmith.Application/Services/Configuration/SkillsConfigValidator.cs:14-25"
   - claim: "The principles markers (<!-- agentsmith:principles-core v1 --> and the delta/overlay forms) are checked by the skills validator and parsed by the product; they are hidden identifiers, not the directory."
     evidence: "src/backend/AgentSmith.Application/Services/SpecDialog/DesignPrinciplesDigest.cs:45; src/backend/AgentSmith.Infrastructure.Core/Services/Skills/CatalogPrinciplesTemplateSource.cs:97; observed: 2026-11-30, agent-smith-skills scripts/validate-skills.sh:286"
+  - claim: "The skills and plugin repositories were transferred to codeably-ai/codeably-skills and codeably-ai/spec-first (GitHub redirects the old paths); their README, manifests and schema ids still link the old paths."
+    evidence: "observed: 2026-11-30, operator (repository transfer); specification-first-agentic-development .claude-plugin/plugin.json:10 at 21c84f2"
   - claim: "The spec-first plugin finds the methodology directory by globbing .*/contexts/*/context.yaml; its one live mention of .agentsmith/ is an example in spec-first-workflow/SKILL.md."
     evidence: "observed: 2026-11-30, specification-first-agentic-development origin/main 21c84f2: hooks/spec-gate.py:235, skills/spec-first-workflow/SKILL.md:52"
 

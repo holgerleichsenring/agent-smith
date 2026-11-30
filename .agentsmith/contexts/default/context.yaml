@@ -92,7 +92,6 @@ integrations:
 state:
   active: {}
   planned:
-    2026-11-30-de1ea: "RENAME SKILLS PATHS (agent-smith-skills masters, references, vocabulary; plugin example). Skills text names .codeably/; its release is pinned only by de1eb. -> .agentsmith/specs/planned/2026-11-30-de1ea-rename-skills-codeably-paths.yaml"
     2026-11-30-de1ec: "RENAME OWN METHODOLOGY DIR (this repository, CLAUDE.md, .gitattributes, embeds, Dockerfiles, architecture tests, record pointers). requires de1eb deployed. -> .agentsmith/specs/planned/2026-11-30-de1ec-rename-repo-own-methodology-dir.yaml"
     2026-11-30-de1ef: "RENAME DOCS + UPGRADING (docs, README, get-it-running/upgrading.md). Before/after steps for the rename release; re-run init per project. requires de1eb, de1ed, de1ee. -> .agentsmith/specs/planned/2026-11-30-de1ef-rename-docs-upgrading-note.yaml"
     2026-11-29-8070: "MCP CLIENT TOOL PINS (p0342 client, mcp-servers entity). An external server's tool is used only while its hash matches the admin-approved pin; drift withheld and shown. p0306's client half. requires p0342. -> .agentsmith/specs/planned/2026-11-29-8070-mcp-client-tool-pins.yaml"
