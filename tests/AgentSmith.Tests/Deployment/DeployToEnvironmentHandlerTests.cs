@@ -22,7 +22,7 @@ public sealed class DeployToEnvironmentHandlerTests
         result.Message.Should().Contain("Deploy of `api` v2 to test").And.Contain("pull request https://stub.test/app/pull/1 merged")
             .And.Contain("CI is not readable on this host");
         fixture.App.Verify(p => p.WriteFilesToBranchAsync(
-            new BranchName("agent-smith/deploy/api-test/20261118-0101-ab12"),
+            new BranchName("codeably/deploy/api-test/20261118-0101-ab12"),
             It.Is<IReadOnlyList<RepoFile>>(f => f.Single().Path == "deploy/test/kustomization.yaml"
                 && f.Single().Content == DeployFixture.Manifest("v2")),
             It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<BranchName?>()), Times.Once);

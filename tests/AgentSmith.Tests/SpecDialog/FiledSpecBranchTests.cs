@@ -34,7 +34,7 @@ public sealed class FiledSpecBranchTests
 {
     private const string Key = "azuredevops-1";
     private const string Planned = SeriesPaths.Planned;
-    private const string Branch = "agent-smith/1";
+    private const string Branch = "codeably/1";
     private const string StoredTitle = "p9000a: the tracker's own wording";
     private const string StoredBody = "<p>what the tracker stored, not what we sent</p>";
 

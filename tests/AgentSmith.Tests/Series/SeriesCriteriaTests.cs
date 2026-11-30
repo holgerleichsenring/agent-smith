@@ -49,7 +49,7 @@ public sealed class SeriesCriteriaTests
     public async Task ReadAsync_TicketBranchesDeletedAndNothingWhereTheyLanded_NamesNoTicket()
     {
         await FileAsync();
-        _sources.Gone.Add("agent-smith/1");
+        _sources.Gone.Add("codeably/1");
         Landed();
 
         var (criteria, unread) = await Criteria().ReadAsync(Record(), TicketBranchSeriesTests.Project(), default);
@@ -79,7 +79,7 @@ public sealed class SeriesCriteriaTests
 
         var (_, unread) = await Criteria().ReadAsync(Record(), TicketBranchSeriesTests.Project(), default);
 
-        unread.Should().ContainSingle().Which.Should().Contain("branch agent-smith/1 could not be read").And.Contain("TF401175");
+        unread.Should().ContainSingle().Which.Should().Contain("branch codeably/1 could not be read").And.Contain("TF401175");
     }
 
     [Fact]
@@ -107,10 +107,10 @@ public sealed class SeriesCriteriaTests
     public async Task ReadAsync_ASeriesBranch_ReadsTheCriteriaThere()
     {
         await FileAsync();
-        Merge("agent-smith/series/sr-1");
+        Merge("codeably/series/sr-1");
         Landed();
 
-        var (criteria, unread) = await Criteria().ReadAsync(Record() with { IntegrationBranch = "agent-smith/series/sr-1" },
+        var (criteria, unread) = await Criteria().ReadAsync(Record() with { IntegrationBranch = "codeably/series/sr-1" },
             TicketBranchSeriesTests.Project(), default);
 
         unread.Should().BeEmpty();
@@ -122,7 +122,7 @@ public sealed class SeriesCriteriaTests
     {
         await FileAsync(("p9000a", "sample-api"), ("p9000b", "sample-web"));
         foreach (var write in _sources.Writes.Where(w => w.Repo == "sample-api").ToList()) _sources.Seed(write.Repo, "main", write.Files);
-        _sources.Gone.Add("sample-api:agent-smith/1");
+        _sources.Gone.Add("sample-api:codeably/1");
         Landed();
 
         var (criteria, unread) = await Criteria().ReadAsync(Record(), TicketBranchSeriesTests.Project(), default);
@@ -135,12 +135,12 @@ public sealed class SeriesCriteriaTests
     public async Task ReadAsync_ATicketLandedByHand_IsNamed()
     {
         await FileAsync();
-        _sources.Gone.Add("agent-smith/1");
+        _sources.Gone.Add("codeably/1");
         Landed(TicketLandingKinds.ByHand);
 
         var (_, unread) = await Criteria().ReadAsync(Record(), TicketBranchSeriesTests.Project(), default);
 
-        unread.Should().ContainSingle().Which.Should().Contain("branch agent-smith/1 could not be read");
+        unread.Should().ContainSingle().Which.Should().Contain("branch codeably/1 could not be read");
     }
 
     private SeriesCriteria Criteria()
@@ -176,7 +176,7 @@ public sealed class SeriesCriteriaTests
     private void Merge(string into = "main")
     {
         foreach (var write in _sources.Writes.ToList()) _sources.Seed(write.Repo, into, write.Files);
-        _sources.Gone.Add("agent-smith/1");
+        _sources.Gone.Add("codeably/1");
     }
 
     private void Landed(string kind = TicketLandingKinds.Merged) =>

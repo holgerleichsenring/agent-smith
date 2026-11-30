@@ -61,7 +61,7 @@ public sealed class InitProjectTests
         result.IsSuccess.Should().BeTrue(result.Message);
         var context = runner.LastContext!;
         AgentSmith.Application.Services.InitRunSeed.IsInitRun(context).Should().BeTrue();
-        context.Get<string>(AgentSmith.Contracts.Commands.ContextKeys.CheckoutBranch).Should().Be("agent-smith/init");
+        context.Get<string>(AgentSmith.Contracts.Commands.ContextKeys.CheckoutBranch).Should().Be("codeably/init");
         AgentSmith.Application.Services.RunBranchResolver.Resolve(context)!.CutFresh.Should().BeTrue(
             "every init cuts its branch fresh from the base");
     }

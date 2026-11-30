@@ -7,13 +7,13 @@ namespace AgentSmith.Tests.Providers.Tickets;
 public sealed class LifecycleLabelsTests
 {
     [Theory]
-    [InlineData(TicketLifecycleStatus.Pending, "agent-smith:pending")]
-    [InlineData(TicketLifecycleStatus.Enqueued, "agent-smith:enqueued")]
-    [InlineData(TicketLifecycleStatus.InProgress, "agent-smith:in-progress")]
-    [InlineData(TicketLifecycleStatus.Done, "agent-smith:done")]
-    [InlineData(TicketLifecycleStatus.Failed, "agent-smith:failed")]
-    [InlineData(TicketLifecycleStatus.Waiting, "agent-smith:waiting")]
-    [InlineData(TicketLifecycleStatus.Shortfall, "agent-smith:shortfall")]
+    [InlineData(TicketLifecycleStatus.Pending, "codeably:pending")]
+    [InlineData(TicketLifecycleStatus.Enqueued, "codeably:enqueued")]
+    [InlineData(TicketLifecycleStatus.InProgress, "codeably:in-progress")]
+    [InlineData(TicketLifecycleStatus.Done, "codeably:done")]
+    [InlineData(TicketLifecycleStatus.Failed, "codeably:failed")]
+    [InlineData(TicketLifecycleStatus.Waiting, "codeably:waiting")]
+    [InlineData(TicketLifecycleStatus.Shortfall, "codeably:shortfall")]
     public void For_AllStatuses_ReturnsExpectedLabel(TicketLifecycleStatus status, string expected)
     {
         LifecycleLabels.For(status).Should().Be(expected);
@@ -88,5 +88,14 @@ public sealed class LifecycleLabelsTests
         parsed.Should().Be(TicketLifecycleStatus.Shortfall);
         LifecycleLabels.TryParseName("Shortfall", out var named).Should().BeTrue();
         named.Should().Be(TicketLifecycleStatus.Shortfall);
+    }
+
+    [Theory]
+    [InlineData("codeably:in-progress")]
+    [InlineData("agent-smith:in-progress")]
+    public void TryParse_BothPrefixes_SameState(string label)
+    {
+        LifecycleLabels.TryParse(label, out var status).Should().BeTrue("2026-11-30-de1ed: the retired words stay recognised");
+        status.Should().Be(TicketLifecycleStatus.InProgress);
     }
 }

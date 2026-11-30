@@ -467,7 +467,7 @@ trackers:
     needs_clarification_status: "Question"
     trigger_statuses: ["open"]
     done_status: "closed"
-    comment_keyword: "@agent-smith"
+    comment_keyword: "@codeably"
     # 2026-09-25-d83b: the label someone puts on a PULL REQUEST to ask for a review.
     # Omitted → only "security-review" triggers, as it always has; a word set here is
     # recognised in ADDITION to it, so a board already labelled keeps working.
@@ -508,8 +508,8 @@ trackers:
     trigger_statuses: ["To Do"]
     done_status: "In Review"
     needs_clarification_status: "Blocked"    # p0318/p0391 — see acme-github above
-    comment_keyword: "@agent-smith"
-    assignee_name: "Agent Smith"       # an issue assigned to this user starts a run; unset = Agent Smith
+    comment_keyword: "@codeably"
+    assignee_name: "codeably"          # an issue assigned to this user starts a run; unset = codeably
     webhook_secret: ${JIRA_WEBHOOK_SECRET}   # Jira signs its webhook deliveries with this
     close_transition_name: "Done"
     closed_status: "Won't Do"          # optional: where "also close on the tracker" moves a ticket; unset = done_status
@@ -533,7 +533,7 @@ trackers:
 # four former names it had been aliased from — a configuration still carrying one
 # names a pipeline that does not exist, and the server says so at startup.
 pipeline_triggers:
-  agent-smith:init: init-project
+  codeably:init: init-project
   bug: code
   feature: code
   security-review: security-scan
@@ -711,9 +711,9 @@ preconditions:
   interrupted_restart_window_minutes: 60
 
 # 2026-11-17-713ec: the server starts a branch-cleanup run per project on this interval. It
-# deletes every agent-smith/ branch whose pull request merged or closed and that has not moved
+# deletes every codeably/ (or older agent-smith/) branch whose pull request merged or closed and that has not moved
 # since: a person's merge on GitHub or Azure Repos, and every closed pull request, leave the
-# branch behind, and nothing reports either. Each run lists every agent-smith/ branch and its
+# branch behind, and nothing reports either. Each run lists every codeably/ and agent-smith/ branch and its
 # pull requests over the host API, so a short interval spends that host's rate limit. Zero or
 # less is refused. Defaults shown.
 branch_cleanup:

@@ -39,7 +39,7 @@ public sealed class SeriesSourceScopesTests
         await using var db = store.Context();
         var sets = new ReferenceSetRepository(db);
         var site = await sets.AddAsync("conv-1", [Css()], default);
-        var record = SeriesRecords.Running() with { IntegrationBranch = "agent-smith/series/sr-1" };
+        var record = SeriesRecords.Running() with { IntegrationBranch = "codeably/series/sr-1" };
 
         await using var map = await Scopes(sets).OpenAsync(Beat(record, SeriesRecords.Fact("43", "running", finished: false),
             SeriesRecords.Fact("44")), Project, default);
@@ -47,9 +47,9 @@ public sealed class SeriesSourceScopesTests
         map.Sources.Select(s => s.Address).Should().Equal(
             "api", "api@SCRUM-43", "api@series", "group/ui", "group/ui@SCRUM-43", "group/ui@series", "reference:my-site");
         _scopes.Verify(f => f.Create(Project, Api, null, null));
-        _scopes.Verify(f => f.Create(Project, Api, "agent-smith/43", null), "a ticket's branch is named by its id, never its key");
-        _scopes.Verify(f => f.Create(Project, Ui, "agent-smith/series/sr-1", null));
-        _scopes.Verify(f => f.Create(Project, Api, "agent-smith/44", It.IsAny<string?>()), Times.Never(), "no run or pull request worked SCRUM-44");
+        _scopes.Verify(f => f.Create(Project, Api, "codeably/43", null), "a ticket's branch is named by its id, never its key");
+        _scopes.Verify(f => f.Create(Project, Ui, "codeably/series/sr-1", null));
+        _scopes.Verify(f => f.Create(Project, Api, "codeably/44", It.IsAny<string?>()), Times.Never(), "no run or pull request worked SCRUM-44");
         _scopes.Verify(f => f.Create(It.IsAny<ResolvedProject>(), It.IsAny<RepoConnection>(), It.IsAny<string?>(), It.IsNotNull<string>()),
             Times.Never(), "a repository scope is the beat's own, never a design conversation's held sandbox");
         _references.Verify(f => f.Create(Project, "conv-1", "reference:my-site", site.SetId, null));

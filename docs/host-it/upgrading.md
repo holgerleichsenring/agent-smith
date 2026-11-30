@@ -21,6 +21,8 @@ How you upgrade depends on where the server runs: see Updating on [Docker Compos
 
 `database migrate` also rewrites a stored `coding_principles_path` that starts with `.agentsmith/` (on a project or one of its pipelines) to start with `.codeably/`.
 
+The data migration `2026-11-30-de1ed-name-pins` writes `agent-smith:<state>` into every existing tracker's `label_names` for each lifecycle state it does not name, and `assignee_name: Agent Smith` into every Jira tracker that sets none. Your boards keep their words; the studio shows the pin and you can change it. A configuration file exported before the upgrade and imported afterwards brings its trackers back without the pin.
+
 **Permissions.** `secrets.read` and `secrets.write` now apply inside a project. A project binding whose role carries them can read and write that project's own secrets (`GET` and `PUT /api/projects/{name}/secrets`) without any global grant. The built-in `admin` role carries both, so an existing binding with the `admin` role gains them in its project when you upgrade. The same goes for a custom role you gave them to. The installation's secret routes (`/api/config/secrets`, `/api/config/secret-values` and the config export, import and changes) still need the global permission. See [Access control](../reference/security/access-control.md#project-bindings).
 
 **Configuration.** A `sandbox.secrets.env` or `repo_env` value may now be `"${NAME}"` next to the existing `"secretName:key"`. The command then gets the stored secret `NAME` in its environment: the project's own value if the project has one, otherwise the installation's. A project's registry tokens (`registries[].token: "${NAME}"`) and its machine identity's `auth` also use the project's own value first. A project that stores no secrets resolves exactly as before. Shared entities such as trackers, connections and agents only ever use installation secrets.
@@ -28,6 +30,8 @@ How you upgrade depends on where the server runs: see Updating on [Docker Compos
 A `skills.version` override must be `v5.50.0` or later, the first skills release that reads `.codeably/`. An older one is refused at startup.
 
 **Defaults.** The server now masks sandbox output lines and a failed command's last lines before they reach the live drawer and the run trail. Before, only the trace and model calls were masked.
+
+New names for what the framework writes. A tracker created after the upgrade writes `codeably:<state>` labels, and a Jira tracker without `assignee_name` matches the user `codeably`. New ticket, init, series and deploy branches are `codeably/…`; branches under `agent-smith/` are still recognised and cleaned up. A sandbox commits as `codeably <codeably@noreply.local>`, and commits under the old email still count as the framework's. `/codeably` joins `/agent-smith`, `/agentsmith` and `/as` as a comment command.
 
 ## 0.236.1
 

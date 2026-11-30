@@ -53,15 +53,15 @@ public class EffectiveTriggerBuilderTests
     }
 
     [Fact]
-    public void Apply_JiraTrackerWithoutAssignee_KeepsAgentSmith()
+    public void Apply_JiraTrackerWithoutAssignee_GetsCodeably()
     {
         var tracker = new RawTrackerEntry { Type = TrackerType.Jira, OpenStates = ["To Do"] };
         var project = new RawProjectEntry { Tracker = "t", Resolution = new() { ["tag"] = "checkout" } };
 
         _builder.Apply("p", project, tracker);
 
-        project.JiraTrigger!.AssigneeName.Should().Be("Agent Smith",
-            "a project that never had a block always started on an issue assigned to Agent Smith");
+        project.JiraTrigger!.AssigneeName.Should().Be("codeably",
+            "2026-11-30-de1ed: a tracker naming none gets the new default; trackers stored before carry the 'Agent Smith' pin");
         project.JiraTrigger.Secret.Should().BeNull();
     }
 

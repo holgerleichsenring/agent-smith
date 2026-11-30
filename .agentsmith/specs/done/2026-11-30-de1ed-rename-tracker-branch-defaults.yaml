@@ -47,7 +47,7 @@ scope:
     <codeably@localhost>'; IsOurs also accepts the old email (commits are history). Checkpoint and wip subjects read '[checkpoint] codeably run' / '[wip] codeably run', no old form read
     (runs are drained before the upgrade).
     COMMAND: '/codeably' is a comment command beside the three existing forms, which stay (people type them); the
-    texts name '/codeably' (de1ee). A fourth spelling of one trigger, so it needs the operator's yes.
+    texts name '/codeably' (de1ee). A fourth spelling of one trigger; the operator said yes (2026-11-30).
     EXAMPLE: config/agentsmith.example.yml routes 'codeably:init' and keys '@codeably'.
   out: >
     Hidden markers (<!-- agentsmith:… -->, agentsmith:spec/note regions, open-questions HTML marker, principles

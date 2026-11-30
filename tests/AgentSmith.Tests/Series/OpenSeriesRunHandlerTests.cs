@@ -66,7 +66,7 @@ public sealed class OpenSeriesRunHandlerTests
     public void ARecordWithoutAReview_ReadsAsEndWithABranch_ElseEach()
     {
         SeriesRecords.Running().EffectiveReview.Should().Be(ReviewMode.Each);
-        (SeriesRecords.Running() with { IntegrationBranch = "agent-smith/series/sr-1" }).EffectiveReview.Should().Be(ReviewMode.End);
+        (SeriesRecords.Running() with { IntegrationBranch = "codeably/series/sr-1" }).EffectiveReview.Should().Be(ReviewMode.End);
         (SeriesRecords.Running() with { Review = ReviewMode.None, IntegrationBranch = "b" }).EffectiveReview.Should().Be(ReviewMode.None);
     }
 
@@ -97,7 +97,7 @@ public sealed class OpenSeriesRunHandlerTests
 
         _store.Records.Should().ContainSingle();
         result.Message.Should().Contain(opened.Id);
-        opened.IntegrationBranch.Should().Be($"agent-smith/series/{opened.Id}");
+        opened.IntegrationBranch.Should().Be($"codeably/series/{opened.Id}");
     }
 
     // 2026-11-24-f9c5b: a follow-up joins before it starts, so its claim finds the series; the step after adds nothing twice.

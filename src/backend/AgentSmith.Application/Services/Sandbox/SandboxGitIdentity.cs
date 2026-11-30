@@ -20,8 +20,12 @@ namespace AgentSmith.Application.Services.Sandbox;
 /// </summary>
 public sealed class SandboxGitIdentity(ILogger<SandboxGitIdentity> logger)
 {
-    public const string Name = "Agent Smith";
-    public const string Email = "agent-smith@noreply.local";
+    public const string Name = "codeably";
+    public const string Email = "codeably@noreply.local";
+
+    /// <summary>2026-11-30-de1ed: the email the framework committed under before; its commits stay ours for good —
+    /// commits are history on branches nobody rewrites.</summary>
+    public const string RetiredEmail = "agent-smith@noreply.local";
     private const int TimeoutSeconds = 60;
 
     /// <summary>
@@ -44,10 +48,11 @@ public sealed class SandboxGitIdentity(ILogger<SandboxGitIdentity> logger)
         return true;
     }
 
-    /// <summary>2026-11-25-9992h: whether a commit email is agent-smith's — the repository's machine email or the framework's
-    /// own, which every commit made before a machine identity was configured carries.</summary>
+    /// <summary>2026-11-25-9992h: whether a commit email is the framework's — the repository's machine email or the framework's
+    /// own, which every commit made before a machine identity was configured carries (2026-11-30-de1ed: current or retired).</summary>
     public static bool IsOurs(string? email, string? machineEmail) =>
         string.Equals(email, Email, StringComparison.OrdinalIgnoreCase)
+        || string.Equals(email, RetiredEmail, StringComparison.OrdinalIgnoreCase)
         || (!string.IsNullOrWhiteSpace(machineEmail) && string.Equals(email, machineEmail, StringComparison.OrdinalIgnoreCase));
 
     // `git config --get user.email` resolves local, global and system config, so an

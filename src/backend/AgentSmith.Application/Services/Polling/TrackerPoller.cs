@@ -84,8 +84,8 @@ public sealed class TrackerPoller(
         var pendingIds = pending.Select(p => p.Id.Value).ToHashSet(StringComparer.Ordinal);
         foreach (var t in claimable)
         {
-            var lifecycle = string.Join(",", (t.Labels ?? Array.Empty<string>())
-                .Where(l => l.StartsWith(LifecycleLabels.Prefix, StringComparison.Ordinal)));
+            // 2026-11-30-de1ed: this board's words and every one ever written
+            var lifecycle = string.Join(",", (t.Labels ?? []).Where(TicketLabelVocabulary.For(tracker).IsLifecycleLabel));
             logger.LogInformation(
                 "poll-claimable: tracker={Tracker} ticket={Ticket} state={State} lifecycle=[{Lifecycle}] source={Source}",
                 tracker.Name, t.Id.Value, t.Status,

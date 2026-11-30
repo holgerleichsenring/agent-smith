@@ -7,11 +7,12 @@ using AgentSmith.Domain.Models;
 namespace AgentSmith.Application.Services;
 
 /// <summary>
-/// Static helper for the agent-smith work-branch naming convention.
-/// Single-segment (<c>agent-smith/&lt;ticketId&gt;</c>) when no project context is provided —
+/// Static helper for the framework's work-branch naming convention.
+/// Single-segment (<c>codeably/&lt;ticketId&gt;</c>) when no project context is provided —
 /// sufficient for one-repo-per-ticket-system deployments (the reference deployment pattern).
 /// Future deployments can pass platform + projectName for the hierarchical
-/// <c>agent-smith/&lt;platform&gt;/&lt;projectSlug&gt;/&lt;ticketId&gt;</c> form.
+/// <c>codeably/&lt;platform&gt;/&lt;projectSlug&gt;/&lt;ticketId&gt;</c> form. Composing uses the current prefix only;
+/// reading (<see cref="TicketOf"/>, <see cref="RungOf"/>) accepts the retired one too (2026-11-30-de1ed).
 /// </summary>
 public static class TicketBranchNamer
 {
@@ -60,8 +61,8 @@ public static class TicketBranchNamer
     public static bool IsSeries(string? branch) => AgentSmith.Contracts.Providers.WorkBranches.IsSeries(branch);
 
     /// <summary>
-    /// 2026-11-24-f9c5b: the branch a run's parent names — a parent already under agent-smith/ (a series branch) is that
-    /// branch, any other is a ticket whose branch is agent-smith/&lt;ticket&gt;. Every reader of a run's base composes
+    /// 2026-11-24-f9c5b: the branch a run's parent names — a parent already under a framework prefix (a series branch) is
+    /// that branch, any other is a ticket whose branch is codeably/&lt;ticket&gt;. Every reader of a run's base composes
     /// through here, so the series branch is one more parent rather than a second base path.
     /// </summary>
     public static BranchName RungOf(string parent)
@@ -72,15 +73,15 @@ public static class TicketBranchNamer
     }
 
     /// <summary>
-    /// 2026-10-08-e8b9c: the ticket a pull request's head branch belongs to — <c>agent-smith/</c> plus
-    /// exactly ONE segment that is not <c>init</c>; null for anything else (a foreign branch, the init
-    /// branch, the unused hierarchical form). A <c>refs/heads/</c> prefix is ignored.
+    /// 2026-10-08-e8b9c: the ticket a pull request's head branch belongs to — <c>codeably/</c> (or, 2026-11-30-de1ed, the
+    /// retired <c>agent-smith/</c>) plus exactly ONE segment that is not <c>init</c>; null for anything else (a foreign
+    /// branch, the init branch, the unused hierarchical form). A <c>refs/heads/</c> prefix is ignored.
     /// </summary>
     public static string? TicketOf(string? headRef)
     {
         var name = BranchRef.ShortName(headRef);
-        if (name is null || !name.StartsWith(Prefix + "/", StringComparison.Ordinal)) return null;
-        var ticket = name[(Prefix.Length + 1)..];
+        if (AgentSmith.Contracts.Providers.WorkBranches.OwnerPrefixOf(name) is not { } prefix) return null;
+        var ticket = name![(prefix.Length + 1)..];
         return ticket.Length == 0 || ticket.Contains('/') || ticket == "init" ? null : ticket;
     }
 

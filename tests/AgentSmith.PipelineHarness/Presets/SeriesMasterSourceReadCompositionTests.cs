@@ -13,7 +13,7 @@ namespace AgentSmith.PipelineHarness.Presets;
 /// <summary>
 /// 2026-11-27-3532c: the series master reads its project's repository through the REAL server composition — the turn
 /// lists the addresses, read_file of &lt;repo&gt;/&lt;path&gt; answers the file at the default branch, and
-/// &lt;repo&gt;@&lt;key&gt;/&lt;path&gt; reads a scope checked out at the ticket's branch, agent-smith/&lt;ticket id&gt;.
+/// &lt;repo&gt;@&lt;key&gt;/&lt;path&gt; reads a scope checked out at the ticket's branch, codeably/&lt;ticket id&gt;.
 /// </summary>
 [Trait("Category", "PipelineHarness")]
 public sealed class SeriesMasterSourceReadCompositionTests
@@ -51,7 +51,7 @@ public sealed class SeriesMasterSourceReadCompositionTests
         await BeatAsync(scope.ServiceProvider, series.Id);
 
         harness.StubSandboxFactory!.Spawned.SelectMany(s => s.Sandbox.RanSteps)
-            .Should().Contain(s => s.Command == "git" && s.Args != null && s.Args.SequenceEqual(new[] { "checkout", $"agent-smith/{ticket.TicketId}" }));
+            .Should().Contain(s => s.Command == "git" && s.Args != null && s.Args.SequenceEqual(new[] { "checkout", $"codeably/{ticket.TicketId}" }));
         harness.ChatClient.CallMessages.SelectMany(m => m).SelectMany(m => m.Contents).OfType<FunctionResultContent>()
             .Should().Contain(r => r.Result!.ToString()!.Contains(ApiText));
     }

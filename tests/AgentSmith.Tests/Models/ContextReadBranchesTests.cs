@@ -19,7 +19,7 @@ public sealed class ContextReadBranchesTests
         var pipeline = new PipelineContext();
         pipeline.Set(ContextKeys.TicketId, new TicketId("4711"));
 
-        ContextReadBranches.For(pipeline, "api").Candidates.Should().Equal(new BranchName("agent-smith/4711"));
+        ContextReadBranches.For(pipeline, "api").Candidates.Should().Equal(new BranchName("codeably/4711"));
     }
 
     [Fact]
@@ -41,7 +41,7 @@ public sealed class ContextReadBranchesTests
             [FiledTicketLabels.ParentStamp("4700")]));
 
         ContextReadBranches.For(pipeline, "api").Candidates.Should()
-            .Equal(new BranchName("agent-smith/4712"), new BranchName("agent-smith/4700"));
+            .Equal(new BranchName("codeably/4712"), new BranchName("codeably/4700"));
     }
 
     // 2026-11-23-31dca: a stacked run reads each repo at that repo's own prerequisite branch.
@@ -53,8 +53,8 @@ public sealed class ContextReadBranchesTests
         pipeline.Set<object>(ContextKeys.StackedOnTicket, new Dictionary<string, string> { ["server"] = "4701" });
 
         ContextReadBranches.For(pipeline, "server").Candidates.Should()
-            .Equal(new BranchName("agent-smith/4712"), new BranchName("agent-smith/4701"));
-        ContextReadBranches.For(pipeline, "client").Candidates.Should().Equal(new BranchName("agent-smith/4712"));
+            .Equal(new BranchName("codeably/4712"), new BranchName("codeably/4701"));
+        ContextReadBranches.For(pipeline, "client").Candidates.Should().Equal(new BranchName("codeably/4712"));
     }
 
     [Fact]

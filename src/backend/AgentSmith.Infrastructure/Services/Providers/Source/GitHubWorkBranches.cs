@@ -4,7 +4,7 @@ using Octokit;
 namespace AgentSmith.Infrastructure.Services.Providers.Source;
 
 /// <summary>
-/// 2026-11-17-713ec: a GitHub repository's agent-smith/ branches, the pull requests from and into each, and the
+/// 2026-11-17-713ec: a GitHub repository's framework branches (2026-11-30-de1ed: under codeably/ and agent-smith/), the pull requests from and into each, and the
 /// delete — what a branch-cleanup run reads and writes. GitHub's refs listing matches by prefix, so a name that only
 /// starts with the prefix is filtered out; a repository with no such ref answers 404, read as none.
 /// </summary>
@@ -12,8 +12,16 @@ public sealed class GitHubWorkBranches(string owner, string repo, Func<IGitHubCl
 {
     public async Task<IReadOnlyList<WorkBranchTip>> ListWorkBranchesAsync(CancellationToken cancellationToken)
     {
+        var tips = new List<WorkBranchTip>();
+        foreach (var prefix in WorkBranches.Prefixes)
+            tips.AddRange(await ListUnderAsync(prefix));
+        return tips;
+    }
+
+    private async Task<IReadOnlyList<WorkBranchTip>> ListUnderAsync(string prefix)
+    {
         IReadOnlyList<Reference> refs;
-        try { refs = await client().Git.Reference.GetAllForSubNamespace(owner, repo, $"heads/{WorkBranches.Prefix}/"); }
+        try { refs = await client().Git.Reference.GetAllForSubNamespace(owner, repo, $"heads/{prefix}/"); }
         catch (NotFoundException) { return []; }
         return [.. refs.Select(r => new WorkBranchTip(Name(r.Ref), r.Object.Sha)).Where(t => WorkBranches.Owns(t.Name))];
     }

@@ -25,7 +25,7 @@ public sealed class GitLabTicketProviderListByLifecycleTests
         handler.LastRequest.Should().NotBeNull();
         var url = handler.LastRequest!.RequestUri!.ToString();
         url.Should().Contain("/api/v4/projects/group%2Fproj/issues");
-        url.Should().Contain("labels=agent-smith%3Apending");
+        url.Should().Contain("labels=codeably%3Apending");
         url.Should().Contain("state=opened");
     }
 

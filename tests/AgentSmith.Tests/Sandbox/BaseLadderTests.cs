@@ -14,7 +14,7 @@ namespace AgentSmith.Tests.Sandbox;
 public sealed class BaseLadderTests
 {
     private const string ParentTicket = "4711";
-    private const string Rung = "agent-smith/4711";
+    private const string Rung = "codeably/4711";
 
     /// <summary>
     /// Answers ref checks like a full clone: it holds the branches it was given, and

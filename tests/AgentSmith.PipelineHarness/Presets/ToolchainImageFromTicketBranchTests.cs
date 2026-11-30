@@ -31,7 +31,7 @@ public sealed class ToolchainImageFromTicketBranchTests
             HarnessProjectAnalyzerStub.Register(services);
             services.RemoveAll<ISourceProviderFactory>();
             services.AddSingleton<ISourceProviderFactory>(
-                new TicketBranchContextSourceProviderFactory("agent-smith/1", ContextYaml));
+                new TicketBranchContextSourceProviderFactory("codeably/1", ContextYaml));
         });
         harness.ChatClient.EnqueueScopeReply(ScopeReply);
         var runner = new PipelineRunner(harness.Services)

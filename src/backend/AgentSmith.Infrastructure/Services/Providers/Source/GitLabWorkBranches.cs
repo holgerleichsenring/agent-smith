@@ -5,7 +5,8 @@ using AgentSmith.Contracts.Providers;
 namespace AgentSmith.Infrastructure.Services.Providers.Source;
 
 /// <summary>
-/// 2026-11-17-713ec: a GitLab project's agent-smith/ branches (searched with an anchored prefix, paged), the merge
+/// 2026-11-17-713ec: a GitLab project's framework branches (2026-11-30-de1ed: codeably/ and agent-smith/, each searched
+/// with an anchored prefix, paged), the merge
 /// requests from and into each, and the delete. GitLab's branch delete takes no expected commit; the run read the
 /// branch's merge requests moments before.
 /// </summary>
@@ -17,17 +18,23 @@ public sealed class GitLabWorkBranches(
     public async Task<IReadOnlyList<WorkBranchTip>> ListWorkBranchesAsync(CancellationToken cancellationToken)
     {
         var tips = new List<WorkBranchTip>();
+        foreach (var prefix in WorkBranches.Prefixes)
+            await ListUnderAsync(prefix, tips, cancellationToken);
+        return [.. tips.Where(t => WorkBranches.Owns(t.Name))];
+    }
+
+    private async Task ListUnderAsync(string prefix, List<WorkBranchTip> tips, CancellationToken cancellationToken)
+    {
         for (var page = 1; ; page++)
         {
             using var doc = await GetAsync(
-                $"repository/branches?search=^{Uri.EscapeDataString(WorkBranches.Prefix + "/")}&per_page={PageSize}&page={page}",
+                $"repository/branches?search=^{Uri.EscapeDataString(prefix + "/")}&per_page={PageSize}&page={page}",
                 cancellationToken);
             var items = doc.RootElement.EnumerateArray().ToList();
             tips.AddRange(items.Select(b => new WorkBranchTip(
                 b.GetProperty("name").GetString()!, b.GetProperty("commit").GetProperty("id").GetString()!)));
             if (items.Count < PageSize) break;
         }
-        return [.. tips.Where(t => WorkBranches.Owns(t.Name))];
     }
 
     public async Task<BranchPullRequests> PullRequestsOfAsync(string branch, CancellationToken cancellationToken)

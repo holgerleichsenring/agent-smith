@@ -43,6 +43,7 @@ public sealed class RunStoreMigrator(
         if (before.Count == 0)
         {
             logger.LogInformation("Data migrations: none applied to a store this migrate created, it holds no rows to change");
+            await dataMigrations.RecordCreatedAsync(db, storeMigrations.Concat(more), ct); // 2026-11-30-de1ed
             return;
         }
         await dataMigrations.RunAsync(db, before, storeMigrations.Concat(more), ct);

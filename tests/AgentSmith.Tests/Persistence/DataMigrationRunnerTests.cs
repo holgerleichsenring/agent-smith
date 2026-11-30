@@ -111,6 +111,24 @@ public sealed class DataMigrationRunnerTests : IDisposable
             "an empty ledger keeps the store an empty archive-import target");
     }
 
+    [Fact]
+    public async Task RecordCreatedAsync_StoreThisMigrateCreates_RecordsTheFlaggedOneProven_AndNeverRunsIt()
+    {
+        await using var empty = new SqliteConnection("Data Source=:memory:");
+        await empty.OpenAsync();
+        var pin = new CountingMigration("test-pin", provenOnCreatedStore: true);
+        var other = new CountingMigration("test-other");
+        var options = new DbContextOptionsBuilder<AgentSmithDbContext>().UseSqlite(empty).Options;
+
+        await using (var db = new AgentSmithDbContext(options)) await Migrator().MigrateAsync(db, [pin, other], CancellationToken.None);
+        await using (var db = new AgentSmithDbContext(options)) await Migrator().MigrateAsync(db, [pin, other], CancellationToken.None);
+
+        pin.Runs.Should().Be(0, "2026-11-30-de1ed: a new store's rows were all written after the release it preserves");
+        other.Runs.Should().Be(1, "an ordinary migration still fills in over the new rows on the next migrate");
+        await using var read = new AgentSmithDbContext(options);
+        (await read.Set<DataMigrationRecord>().SingleAsync(r => r.Id == "test-pin")).Proven.Should().BeTrue();
+    }
+
     public void Dispose()
     {
         _connection.Dispose();
@@ -139,8 +157,11 @@ public sealed class DataMigrationRunnerTests : IDisposable
         new(new DbContextOptionsBuilder<AgentSmithDbContext>().UseSqlite(_connection).Options);
 
     private sealed class CountingMigration(
-        string id, string? shippedWith = null, bool completes = true, bool recordsItself = false) : IDataMigration
+        string id, string? shippedWith = null, bool completes = true, bool recordsItself = false,
+        bool provenOnCreatedStore = false) : IDataMigration
     {
+        public bool ProvenOnCreatedStore => provenOnCreatedStore;
+
         public int Runs { get; private set; }
 
         public string Id => id;

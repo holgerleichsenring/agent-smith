@@ -14,8 +14,9 @@ namespace AgentSmith.Contracts.Tickets;
 /// and a reader that forgets them misreads history on the day it ships.
 /// </para>
 /// <para>
-/// An operator who configures nothing gets <see cref="Default"/>, which is today's vocabulary
-/// exactly — silence must not change a board.
+/// An operator who configures nothing gets <see cref="Default"/>. Silence must not change a board:
+/// 2026-11-30-de1ed moved the default to the <c>codeably:</c> words only after <c>database migrate</c>
+/// pinned the old <c>agent-smith:</c> words on every tracker that existed, so only a new board gets the new words.
 /// </para>
 /// </summary>
 public sealed class TicketLabelVocabulary
@@ -38,7 +39,7 @@ public sealed class TicketLabelVocabulary
         }
     }
 
-    /// <summary>Today's names, and what a tracker that configures nothing gets.</summary>
+    /// <summary>The current names, and what a tracker that configures nothing gets.</summary>
     public static TicketLabelVocabulary Default { get; } = new();
 
     /// <summary>The vocabulary of one tracker, spelled in one place.</summary>

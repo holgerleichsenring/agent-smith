@@ -24,6 +24,21 @@ public sealed class DataMigrationRunner(
         return ran;
     }
 
+    /// <summary>2026-11-30-de1ed: on a store this migrate created, records every migration that a new store must never
+    /// have as proven, without running it; returns how many were recorded.</summary>
+    public async Task<int> RecordCreatedAsync(AgentSmithDbContext db, IEnumerable<IDataMigration> migrations, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(migrations);
+        var recorded = 0;
+        foreach (var migration in migrations.Where(m => m.ProvenOnCreatedStore))
+        {
+            await ledger.RecordAsync(db, migration.Id, proven: true, ct);
+            logger.LogInformation("Data migration {Id}: a store created by this migrate never needs it; recorded", migration.Id);
+            recorded++;
+        }
+        return recorded;
+    }
+
     private async Task<bool> ApplyAsync(
         AgentSmithDbContext db, IReadOnlyCollection<string> appliedBefore, IDataMigration migration, CancellationToken ct)
     {

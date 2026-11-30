@@ -283,11 +283,11 @@
     },
     "branch_cleanup": {
       "type": "object",
-      "description": "How often the server starts a branch-cleanup run per project, which deletes every agent-smith/ branch whose pull request merged or closed and that has not moved since. A person's merge on GitHub or Azure Repos and every closed pull request leave the branch behind, and nothing reports either. Global.",
+      "description": "How often the server starts a branch-cleanup run per project, which deletes every codeably/ (or older agent-smith/) branch whose pull request merged or closed and that has not moved since. A person's merge on GitHub or Azure Repos and every closed pull request leave the branch behind, and nothing reports either. Global.",
       "additionalProperties": false,
       "properties": {
         "enabled": { "type": "boolean", "description": "Whether the server starts branch-cleanup runs. Default true." },
-        "interval_seconds": { "type": "integer", "minimum": 1, "description": "Seconds between two branch-cleanup runs of a project. Each run lists every agent-smith/ branch and its pull requests over the host API, so a short interval spends that host's rate limit; how often is the operator's choice. Zero or less is refused. Default 86400." }
+        "interval_seconds": { "type": "integer", "minimum": 1, "description": "Seconds between two branch-cleanup runs of a project. Each run lists every codeably/ and agent-smith/ branch and its pull requests over the host API, so a short interval spends that host's rate limit; how often is the operator's choice. Zero or less is refused. Default 86400." }
       }
     },
     "tickets": {
@@ -989,7 +989,7 @@
         "comment_keyword": { "type": "string", "description": "2026-10-29-6bd3a: the word in a ticket or PR comment that asks for a run." },
         "pr_trigger_label": { "type": "string", "description": "2026-10-29-6bd3a, GitHub and GitLab: the PR label that asks for a review, beside the historical 'security-review'." },
         "in_progress_status": { "type": "string", "description": "2026-10-29-6bd3a: the status a ticket returns to when its parked run resumes. Must sit outside trigger_statuses." },
-        "assignee_name": { "type": "string", "description": "2026-10-29-6bd3a, Jira: the user an issue is assigned to to start a run. Unset: Agent Smith." },
+        "assignee_name": { "type": "string", "description": "2026-10-29-6bd3a, Jira: the user an issue is assigned to to start a run. Unset: codeably (2026-11-30-de1ed; a tracker stored before carries Agent Smith from database migrate)." },
         "webhook_secret": { "type": "string", "description": "2026-10-29-6bd3a, Jira: the secret webhook deliveries are signed with, as a ${name} reference." },
         "extra_fields": { "type": "array", "items": {"type": "string"} },
         "zero_match_comment": {
@@ -1225,7 +1225,7 @@
       "description": "The Jira trigger: the shared trigger block plus the assignee a ticket is handed to.",
       "allOf": [{"$ref": "#/$defs/triggerFields"}],
       "properties": {
-        "assignee_name": { "type": "string", "description": "Default Agent Smith." },
+        "assignee_name": { "type": "string", "description": "Default codeably." },
         "secret": { "type": "string", "description": "The webhook secret." }
       },
       "unevaluatedProperties": false
