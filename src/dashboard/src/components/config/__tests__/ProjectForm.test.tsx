@@ -130,6 +130,15 @@ beforeEach(() => {
 const openTab = (key: string) => fireEvent.click(screen.getByTestId(`form-tab-${key}`));
 
 describe("ProjectForm", () => {
+  // 2026-11-30-9f35c: the ninth tab, after machine; a project not saved yet has no secrets to show.
+  it("ProjectForm_HasASecretsTab_AfterMachine", () => {
+    render(<Harness />);
+    const tabs = screen.getAllByRole("tab").map((tab) => tab.getAttribute("data-testid"));
+    expect(tabs.slice(-2)).toEqual(["form-tab-machine", "form-tab-secrets"]);
+    openTab("secrets");
+    expect(screen.getByTestId("project-secrets-save-first")).toBeInTheDocument();
+  });
+
   it("ProjectForm_RefsPickedFromCatalog_NeverFreeText", () => {
     render(<Harness />);
     // agent + tracker refs are <select>s (pick-only), never text inputs.

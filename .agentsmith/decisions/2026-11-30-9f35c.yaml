@@ -17,3 +17,15 @@ decisions:
       decider: operator, 2026-11-30 (answer 3). A person holding secrets.write only through a binding uses the routes and
       the question card; a project page outside the config studio that shows the tab to binding holders is a later spec,
       named here in prose.
+  - category: Scope
+    chose: "Built without publishing the tab mock for a yes first"
+    over: "Stopping for the operator's yes on a mock (the spec's step 'mock')"
+    reason: "decider: agent, under operator's go-ahead 2026-11-30 — the series was built in one non-interactive session the operator asked to run through; the tab follows DESIGN.md's Dashboard rules (neutral row buttons, the dialog's Save stays the one primary, sources as '● word' in state colours) and its look is open to change in review."
+  - category: Implementation
+    chose: "GET /api/projects/{name}/secrets also says whether each stored value opens (readable)"
+    over: "Showing an unused stored name always as a project value"
+    reason: "decider: agent, from the review — an unused value the master keys cannot open would otherwise read as a green project value."
+  - category: Implementation
+    chose: "The link to the installation's secrets opens a new tab"
+    over: "Navigating inside the studio"
+    reason: "decider: agent, from the review — the studio keeps the open project dialog in its own state, so an in-place link would not leave the dialog."

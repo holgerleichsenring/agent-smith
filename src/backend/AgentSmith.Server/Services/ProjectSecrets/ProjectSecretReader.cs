@@ -15,7 +15,7 @@ internal sealed class ProjectSecretReader(
         if (await rows.IdOfAsync(name, ct) is not { } id) return null;
         var states = await vault.StatesAsync(SecretScope.Project(id), ct);
         return new ProjectSecretsView(
-            [.. states.OrderBy(s => s.Name, StringComparer.Ordinal).Select(s => new ProjectSecretStateView(s.Name, s.SetBy, s.SetAt))],
+            [.. states.OrderBy(s => s.Name, StringComparer.Ordinal).Select(s => new ProjectSecretStateView(s.Name, s.SetBy, s.SetAt, s.Readable))],
             [.. references.Of(name).Select(ProjectSecretReferenceView.Of)]);
     }
 }

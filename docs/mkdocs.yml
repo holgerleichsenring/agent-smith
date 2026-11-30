@@ -118,6 +118,7 @@ nav:
     - Where configuration lives: configure-it/index.md
     - The Config studio:         configure-it/config-studio.md
     - Secrets:                   configure-it/secrets.md
+    - Project secrets:           configure-it/project-secrets.md
     - Project templates:         configure-it/templates.md
     - Deployment templates:      configure-it/deployment-templates.md
     - Settings:                  configure-it/settings.md
