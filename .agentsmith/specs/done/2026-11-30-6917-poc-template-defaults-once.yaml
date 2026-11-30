@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-11-30-6917
+goal: "Install writes the default app template only into an empty <template_path>/app/, so an operator's own template is never topped up with the defaults it replaced."
+
+applies_to: "default (PocAppTemplateWrite, install tests, docs)"
+
+requires: [2026-11-30-c7d6]
+
+upgrade_impact: "A template folder that holds any file is left alone at install. A folder missing some of the six defaults no longer gets them back."
+
+facts:
+  - claim: "PocAppTemplateWrite writes every default file the folder does not hold, so a folder holding only an operator's application.yaml gets the six defaults back at the next install."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocAppTemplateWrite.cs:19-23"
+  - claim: "Since 2026-11-30-c7d6 the render fills every YAML file under app/ and requires none of the defaults, so re-added defaults would be rendered and deployed beside the operator's template."
+    evidence: "observed: 2026-11-30, .agentsmith/specs/done/2026-11-30-c7d6-poc-template-fill-only.yaml scope RENDER"
+
+scope:
+  in: "PocAppTemplateWrite writes the defaults only when the listing of <template_path>/app/ is empty; otherwise it writes nothing and says the folder already holds a template. Docs: the defaults are a starting point written once into an empty folder."
+  out: "Migrating existing template folders."
+
+steps:
+  - id: write
+    action: "Empty-folder rule in PocAppTemplateWrite; tests; docs sentence."
+
+tests:
+  - "PocTargetInstall: a folder holding only application.yaml gets no default file"
+  - "PocTargetInstall: an empty folder gets the six defaults once (existing test)"
+
+done:
+  - "An install over a template folder holding only an operator's application.yaml writes nothing into it."
