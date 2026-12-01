@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-7d26
+
+decisions:
+  - category: Implementation
+    chose: "A window CustomEvent per saved settings key, announced by useSetting and heard by usePocsFeature"
+    over: "Lifting usePocsFeature into a provider with a reload(), or polling GET /api/pocs"
+    reason: "The save and the sidebar live in different subtrees; one event joins them without a new provider, and nothing polls."
