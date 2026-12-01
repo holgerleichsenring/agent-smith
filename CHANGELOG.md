@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.240.0](https://github.com/codeably-ai/codeably/compare/v0.239.0...v0.240.0) (2026-12-01)
+
+
+### Features
+
+* **pocs:** a PoC target names a source repo and a GitOps repo, each PoC's code lives on its own branch, and Install creates the Azure DevOps pipeline with the registry push credential as secret variables (2026-12-01-ebf3a, 2026-12-01-ebf3b) ([abe1b6d](https://github.com/codeably-ai/codeably/commit/abe1b6d556869c6eb30a2b4bee0b964eb57d9a41))
+* **pocs:** a PoC-only caller gets a shell with the PoCs area alone, no global loads, no internal links, and a neutral name refusal (2026-12-01-7cfbb) ([1e829e3](https://github.com/codeably-ai/codeably/commit/1e829e309c8b60cff81e7a55256ac9b765550de2))
+* **pocs:** a PoC's detail page tells each revision's way from upload to its live address, updated while a run is live (2026-12-01-7cfbc) ([a7ce93e](https://github.com/codeably-ai/codeably/commit/a7ce93edd9dda213bd128ba7e1e6ef96403bc299))
+* **pocs:** a signed-in person without access sees a plain no-access screen; docs for granting PoC makers ahead of time (2026-12-01-7cfba) ([6eec6d0](https://github.com/codeably-ai/codeably/commit/6eec6d037238a9c3ad517e86fbe071e6211789e3))
+* **pocs:** codeably holds no registry credential — the registry block names where images live, the build trusts the push job's digest, the cluster pulls by itself (2026-12-01-3515a) ([ea5bdb0](https://github.com/codeably-ai/codeably/commit/ea5bdb0d343e1acf932bff4e9d714f5bb20859aa))
+* **pocs:** PoC makers see only their PoCs, and each PoC's chain from upload to live (2026-12-01-7cfba/b/c) ([69bf629](https://github.com/codeably-ai/codeably/commit/69bf629ba8848d85bce52efba558aa81db4a1984))
+* **pocs:** PoC targets with a source and a GitOps repo, a branch per PoC, Install-created pipeline, lean settings (2026-12-01-3515a, ebf3a/b/c, 82f2) ([b63b8f5](https://github.com/codeably-ai/codeably/commit/b63b8f58f6e79f41bb0c9ae1270518fee8f8b0cd))
+* **pocs:** the ingress, auth, network, quota and container settings leave the target, Install writes one Gateway API starter, and Check template fills the GitOps template for an example PoC (2026-12-01-ebf3c) ([c23a93c](https://github.com/codeably-ai/codeably/commit/c23a93c550e0e748e9026844f034125d4cd495fd))
+
+
+### Bug Fixes
+
+* **pocs:** a PoC maker sees no degraded banner and no target strip (2026-12-01-82f2) ([581e53c](https://github.com/codeably-ai/codeably/commit/581e53cd93ea957a6ff03825be9ae43194e54c89))
+
 ## [0.239.0](https://github.com/codeably-ai/codeably/compare/v0.238.0...v0.239.0) (2026-11-30)
 
 
