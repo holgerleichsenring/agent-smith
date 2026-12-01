@@ -9,5 +9,7 @@ public sealed class NoPocUploadPurgeStore : IPocUploadPurgeStore
 
     public Task<IReadOnlyList<long>> DeletedWithVariablesAsync(CancellationToken ct) => Task.FromResult<IReadOnlyList<long>>([]);
 
+    public Task<int> PurgeDeletedImagesAsync(CancellationToken ct) => Task.FromResult(0);
+
     public Task ClearPlainVariablesAsync(long pocId, CancellationToken ct) => Task.CompletedTask;
 }

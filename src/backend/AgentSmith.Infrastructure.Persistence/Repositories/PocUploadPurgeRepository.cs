@@ -36,6 +36,19 @@ public sealed class PocUploadPurgeRepository(IUnitOfWork unitOfWork)
         return [.. deleted.Where(p => p.HasPlain || withSecrets.Contains(p.Id)).Select(p => p.Id).Order()];
     }
 
+    /// <summary>2026-12-01-b518c: every deleted PoC's picture — the column cleared, then its 'poc-image:&lt;id&gt;' files
+    /// deleted; how many PoCs had one.</summary>
+    public async Task<int> PurgeDeletedImagesAsync(CancellationToken ct)
+    {
+        var ids = await unitOfWork.Set<Poc>().AsNoTracking()
+            .Where(p => p.State == AgentSmith.Contracts.Pocs.PocStates.Deleted && p.ImageSetId != null).Select(p => p.Id).ToListAsync(ct);
+        if (ids.Count == 0) return 0;
+        await unitOfWork.Set<Poc>().Where(p => ids.Contains(p.Id)).ExecuteUpdateAsync(set => set.SetProperty(p => p.ImageSetId, (string?)null), ct);
+        var sessions = ids.Select(PocImageRepository.SessionOf).ToList();
+        await unitOfWork.Set<ReferenceFile>().Where(f => sessions.Contains(f.SessionId)).ExecuteDeleteAsync(ct);
+        return ids.Count;
+    }
+
     public Task ClearPlainVariablesAsync(long pocId, CancellationToken ct) =>
         unitOfWork.Set<Poc>().Where(p => p.Id == pocId).ExecuteUpdateAsync(set => set.SetProperty(p => p.PlainVariablesJson, (string?)null), ct);
 }

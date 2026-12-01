@@ -6,7 +6,10 @@ namespace AgentSmith.Application.Services.Pocs.Pipeline;
 /// <summary>2026-11-23-933dd: a target's repos as the repositories they name — a repos-catalog name, or connection/name of
 /// a configured connection, built as a project's exact connection reference is, stamped with pocs.machine.
 /// 2026-12-01-ebf3a: two of them — the source repo (code, one branch per PoC, the build pipeline) and the GitOps repo
-/// (app template, deploy folders), which is the source repo when gitops_repo is empty.</summary>
+/// (app template, deploy folders), which is the source repo when gitops_repo is empty.
+/// 2026-12-01-b518a: every repo it answers carries no DefaultBranch (a Local repo excepted, which has no host to ask), so
+/// each PoC step works on the repo's own default branch — ISourceProvider.GetDefaultBranchAsync asks the host, a clone
+/// takes the remote HEAD. A configured default_branch is the working branch of ordinary projects, never a PoC's.</summary>
 public sealed class PocTargetRepos(IConnectionRepoUrlBuilder urls)
 {
     public (RepoConnection? Repo, string? Problem) Source(AgentSmithConfig config, PocTargetConfig target)
@@ -27,11 +30,14 @@ public sealed class PocTargetRepos(IConnectionRepoUrlBuilder urls)
         ArgumentNullException.ThrowIfNull(config);
         // 2026-11-25-0873: the repository acts under pocs.machine.
         if (config.Repos.FirstOrDefault(r => ConfigNames.Comparer.Equals(r.Key, reference)).Value is { } catalogued)
-            return (PocMachine.Stamp(config.Pocs, catalogued), null);
+            return (OwnBranch(PocMachine.Stamp(config.Pocs, catalogued)), null);
         var slash = reference.IndexOf('/');
         if (slash > 0 && config.Connections.FirstOrDefault(c => ConfigNames.Comparer.Equals(c.Key, reference[..slash])).Value is { } connection)
-            return (PocMachine.Stamp(config.Pocs, urls.Build(connection, reference[(slash + 1)..], null)), null);
+            return (OwnBranch(PocMachine.Stamp(config.Pocs, urls.Build(connection, reference[(slash + 1)..], null))), null);
         return (null, $"{key} names '{reference}', which is neither a repos-catalog name nor connection/name of a configured "
             + "connection");
     }
+
+    private static RepoConnection OwnBranch(RepoConnection repo) =>
+        repo.Type == RepoType.Local ? repo : repo with { DefaultBranch = null };
 }

@@ -30,10 +30,11 @@ internal sealed class PocUploadAdmission(
         if (admitted.Refusal is { } refusal)
             return (null, new PocRefusal(StatusCodes.Status422UnprocessableEntity, refusal));
         var uploadId = await store.ReplaceAsync(PocUploadKey.For(user), upload.FileName, upload.Archive, ct);
-        var proposal = PocNameProposal.From(upload.FileName);
+        var address = PocNameProposal.From(upload.FileName); // 2026-12-01-b518d: an address and a title are proposed
+        var title = PocNameProposal.Title(upload.FileName, pocs.Display.TitleMaxChars);
         return (new PocUploadAnswer(uploadId, upload.FileName, target.Name, admitted.Dockerfile!.Port, admitted.Entries.Count,
-            admitted.UnpackedBytes, proposal, PocArchiveChecks.Admission,
-            await MatchAsync(user, target.Name, proposal, admitted, pocs.Archive, ct)), null);
+            admitted.UnpackedBytes, title, address, PocArchiveChecks.Admission,
+            await MatchAsync(user, target.Name, address, admitted, pocs.Archive, ct)), null);
     }
 
     private async Task<PocMatchView?> MatchAsync(
@@ -44,6 +45,6 @@ internal sealed class PocUploadAdmission(
         var answer = await identity.CompareAsync(poc.Id, admitted, limits, ct);
         var m = answer.Match;
         return new PocMatchView(poc.Id, poc.Name, answer.Revision, m.Added, m.Changed, m.Removed, m.Unchanged, m.RatioPercent,
-            m.PortChanged, m.EntrypointChanged, answer.PreviousPort, m.Verdict);
+            m.PortChanged, m.EntrypointChanged, answer.PreviousPort, m.Verdict) { Title = poc.Title };
     }
 }

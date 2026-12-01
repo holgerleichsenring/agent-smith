@@ -16,7 +16,7 @@ public sealed class PocLifetimeReasons
             PocLifetimeCases.SeenDelete => new(PocActs.Expired, "deleted after the owner saw a reminder"),
             PocLifetimeCases.UnseenDelete => new(PocActs.Expired, $"deleted {pocs.Lifetime.UnseenDeleteAfterDays} days after its expiry "
                 + $"stop: no reminder was seen and it was not extended ({PocLifetimeConfig.UnseenDeleteAfterDaysKey})"),
-            PocLifetimeCases.Removal => new(PocActs.Deleted, "removed with its upload: blocked and never deployed, the upload was "
+            PocLifetimeCases.Removal => new(PocActs.Deleted, "removed with its upload: never deployed, the upload was "
                 + $"purged after {pocs.BlockedRetentionDays} days ({PocsConfig.BlockedRetentionDaysKey})"),
             _ => throw new ArgumentOutOfRangeException(nameof(lifetimeCase), lifetimeCase, "not a PoC lifetime case"),
         };

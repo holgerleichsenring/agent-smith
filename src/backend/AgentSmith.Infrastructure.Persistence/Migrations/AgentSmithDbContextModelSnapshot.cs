@@ -941,6 +941,11 @@ namespace AgentSmith.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(63)
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("TEXT");
 
@@ -957,6 +962,10 @@ namespace AgentSmith.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("ImageDigest")
                         .HasMaxLength(71)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ImageSetId")
+                        .HasMaxLength(191)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("LastRunId")
@@ -1014,6 +1023,11 @@ namespace AgentSmith.Infrastructure.Persistence.Migrations
                     b.Property<string>("Target")
                         .IsRequired()
                         .HasMaxLength(63)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
                     b.Property<DateTimeOffset>("UpdatedAt")

@@ -13,7 +13,7 @@ export function ComparedPanel({ match, port }: { match: PocUploadMatch; port: nu
     <section className="poc-box" data-testid="poc-import-compared">
       <h2>
         {match.revision === null
-          ? t("pocs.import.compared.titleNoRevision", { name: match.pocName })
+          ? t("pocs.import.compared.titleNoRevision", { name: (match.title ?? match.pocName) })
           : t("pocs.import.compared.title", { revision: match.revision })}
       </h2>
       <div className="poc-diffnums">

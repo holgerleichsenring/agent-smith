@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-b518b
+goal: "A PoC whose run failed says so: never deployed it reads 'failed' (not 'importing'), deployed it keeps its state; card and detail show the run's sentence. A global admin sees every PoC (proved)."
+
+applies_to: "default (PocLastRun, PocStates, PocLifetimeRepository/Plan, PocListReader, PocDetailReader, models, tests) + dashboard (PocCard, PocHeader/detail banner, pocsApi types, i18n)"
+
+requires: [2026-11-23-c81ec, 2026-11-23-c81ee, 2026-12-01-7cfbc]
+
+upgrade_impact: "Behind pocs.enabled. GET /api/pocs and /api/pocs/{id} answer 'failed' for a PoC that never deployed and whose last run ended without success, and carry a new lastFailure {runId, sentence, at} (null otherwise). The stored state is unchanged. The lifetime pass now removes every never-deployed importing PoC once its upload was purged (pocs.blocked_retention_days), as it removes a blocked one — a failed import stops holding its owner's slot and name; a live run is skipped by the pass. The removal's audit reason reads 'never deployed' instead of 'blocked and never deployed'. Known gap: a run orphaned without finishing (FinishedAt null) keeps the PoC 'importing' with no failure line until the purge removes it."
+
+facts:
+  - claim: "After the source-commit failure the row stays 'importing': state 'failed' is written only by the rollout follow (and blocked/importing by scan, build and intake)."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Rollout/PocRolloutRecord.cs:55, src/backend/AgentSmith.Infrastructure.Persistence/Repositories/PocBuildRepository.cs:23-31, src/backend/AgentSmith.Infrastructure.Persistence/Repositories/PocScanRepository.cs:51"
+  - claim: "Revision null with state ready/stopped/failed MEANS 'delete commit landed, follow not settled': IsDeletePending, IsGone and the re-upload refusal read it so."
+    evidence: "src/backend/AgentSmith.Contracts/Pocs/PocActSubject.cs:10, src/backend/AgentSmith.Contracts/Pocs/PocGitOpsSubject.cs:26-27, src/backend/AgentSmith.Server/Services/Pocs/Import/PocImportChoice.cs:33"
+  - claim: "A PoC's runs are serialised through Poc.LastRunId; a finished run's row holds Status and Summary (the failing step's sentence, humanised)."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/PocRunGate.cs:19-20, src/backend/AgentSmith.Infrastructure.Persistence/Services/RunFinalizationProjection.cs:74-80, src/backend/AgentSmith.Application/Services/ExecutePipelineUseCase.cs:591-600"
+  - claim: "PocLastRun (Id, Pipeline, Status, FinishedAt) is read per run id by PocLifetimeRunRepository.RunsAsync for the lifetime pass."
+    evidence: "src/backend/AgentSmith.Contracts/Pocs/PocLastRun.cs:5, src/backend/AgentSmith.Infrastructure.Persistence/Repositories/PocLifetimeRunRepository.cs:12-15"
+  - claim: "IsLive: every state but refused and deleted holds the name and the per-person slot; importing and failed both do."
+    evidence: "src/backend/AgentSmith.Contracts/Pocs/PocStates.cs:23"
+  - claim: "The lifetime plan removes a never-deployed PoC only when it is blocked and its upload is gone; an importing one is left forever. UploadGone is read only for blocked rows."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Lifetime/PocLifetimePlan.cs:27, src/backend/AgentSmith.Infrastructure.Persistence/Repositories/PocLifetimeRepository.cs:38-42"
+  - claim: "The list and detail answers carry the row state verbatim; the card and header show state and dot only."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/PocListReader.cs:45, src/backend/AgentSmith.Server/Services/Pocs/Detail/PocDetailReader.cs:30-32, src/dashboard/src/components/pocs/PocCard.tsx:34-37, src/dashboard/src/components/pocs/detail/PocHeader.tsx:26-29"
+  - claim: "Admin role = Permissions.All, unioned from a person grant like from a group; the scope middleware passes a global holder of the route's permissions; PocActAccess admits pocs.admin; the list reads every project for a global runs.read holder."
+    evidence: "src/backend/AgentSmith.Server/Security/BuiltInRoles.cs:51, src/backend/AgentSmith.Server/Security/CallerIdentityResolver.cs:60-66, src/backend/AgentSmith.Server/Security/ProjectScopeMiddleware.cs:27-31, src/backend/AgentSmith.Server/Security/PocActAccess.cs:23-24, src/backend/AgentSmith.Server/Security/CallerProjectScope.cs:17-23"
+  - claim: "A person-granted admin (no group, no binding) reads list, detail, revisions, revision page, rollout page and variables of another person's PoC and starts an act there: green on the code before this spec."
+    evidence: "observed: 2026-12-01, tests/AgentSmith.Tests/Pocs/Acts/PocAdminViewTests.cs run against unchanged src (2 passed)"
+
+scope:
+  in: >
+    DERIVED, NOT WRITTEN: PocLastRun gains Summary (init) and HasFailed (finished and not delivered: failed or cancelled,
+    including an operator cancel before start; queued/waiting runs have no FinishedAt). PocStates.ImportFailed(state, revision, lastRun) = importing, no revision, last run failed; PocStates.Shown =
+    failed when ImportFailed, else the row state — the one definition, read by the list, the detail and the Rollout
+    page. 'Never deployed' means no revision on the row: a run that fails after the GitOps commit set one keeps
+    'importing' with the failure line. Act refusals (PocActPlan.WhyNot) keep naming the stored state; the detail page offers
+    such a PoC only delete, so no contradicting refusal is reachable from it. PocLifetimeRunRepository.RunsAsync projects Summary. The stored row stays 'importing', so IsDeletePending,
+    IsGone, the acts table and a re-upload (ReplaceAsync) behave as for any never-deployed PoC.
+    ANSWERS: PocListItem and PocDetailAnswer carry State = Shown and LastFailure (PocLastFailureView: RunId, Pipeline,
+    Sentence = the run's Summary or null, At = FinishedAt) whenever the last run failed, deployed or not; PocRolloutAnswer
+    carries State = Shown.
+    PURGE: independent of the last run (the removal run itself becomes the last run before its re-check, reviewer
+    finding 1): PocLifetimeRepository reads UploadGone for blocked and importing never-deployed rows; PocLifetimePlan.CaseOf
+    removes either once its upload is gone; reason and re-check wording say 'never deployed'.
+    DASHBOARD: PocRow/PocDetail gain lastFailure; the card shows 'Last run failed: <sentence>' (or a generic line when
+    the run left none), linking the PoC's Rollout page of that run only for a poc-deploy (another act's run has no rollout
+    of its own there, reviewer finding 5); the detail page shows the same as an alert under the
+    header. en/de keys.
+    ADMIN: PocsAuthorityFixture gains a person-granted admin; PocAdminViewTests prove every PoC route for them.
+  out: "Writing PocStates.Failed on the failure path. A new PoC state. The card's picture block (2026-12-01-b518c)."
+
+steps:
+  - id: contracts
+    action: "PocLastRun.Summary/HasFailed, PocStates.ImportFailed/Shown, PocLifetimeSubject.ImportFailed."
+  - id: persistence
+    action: "RunsAsync Summary; PocLifetimeRepository ImportFailed + UploadGone; plan CaseOf."
+  - id: server
+    action: "PocLastFailureView; list and detail readers."
+  - id: dashboard
+    action: "Types, card line, detail alert, i18n, tests."
+  - id: tests
+    action: "Below."
+
+tests:
+  - "PocStatesTests: Shown is failed only for importing + no revision + finished non-delivered run; a live or successful run, a revision, or blocked keeps the row state; HasFailed for failed/cancelled, not for success/shortfall/unfinished"
+  - "PocLifetimePlanTests: an importing never-deployed PoC with its upload gone → Removal; with its upload kept → nothing"
+  - "PocLifetimeStoreTests: UploadGone read for importing never-deployed rows; PocActLifetimeTests: a removal whose PoC got a new upload meanwhile ends green doing nothing"
+  - "PocAdminViewTests: person-granted admin reads every PoC route and acts; an importing PoC whose last run failed lists and details as failed with lastFailure.sentence = the run summary; a ready PoC with a failed last run stays ready with lastFailure"
+  - "Dashboard PocCard/PocDetail tests: the failure line and the alert show the sentence and link the rollout page; none without lastFailure"
+
+done:
+  - "The incident's PoC lists as Failed with 'Revision 1 … could not be committed …' on its card and detail page; affected tests and the full gate green."

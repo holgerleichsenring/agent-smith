@@ -1,3 +1,4 @@
+using AgentSmith.Contracts.Models.Configuration;
 using System.Security.Claims;
 using AgentSmith.Application.Services.Pocs.Acts;
 using AgentSmith.Contracts.Pocs;
@@ -16,25 +17,30 @@ namespace AgentSmith.Server.Services.Pocs.Detail;
 /// </summary>
 internal sealed class PocDetailReader(
     PocRepository pocs, PocAuditRepository audit, PocActAccess access, PocActPlan plan, TicketProjects projects,
-    Lifetime.PocExpiry expiry, Lifetime.PocLifetimeViews lifetimes, PocRunGate gate)
+    Lifetime.PocExpiry expiry, Lifetime.PocLifetimeViews lifetimes, PocRunGate gate, PocLifetimeRunRepository runs)
 {
     public async Task<PocDetailAnswer?> ReadAsync(ClaimsPrincipal user, long pocId, CancellationToken ct)
     {
         if (await pocs.FindAsync(pocId, ct) is not { } poc) return null;
         var config = projects.Config().Pocs;
-        var pattern = config.Targets.FirstOrDefault(t => string.Equals(t.Name, poc.Target, StringComparison.OrdinalIgnoreCase))?.DomainPattern;
-        var host = string.IsNullOrWhiteSpace(pattern) ? null : pattern.Replace("{app}", poc.Name, StringComparison.Ordinal);
+        var host = config.Targets.FirstOrDefault(t => string.Equals(t.Name, poc.Target, StringComparison.OrdinalIgnoreCase))
+            ?.HostOf(poc.Address); // 2026-12-01-b518d
         var subject = expiry.Subject(poc);
         var mayAct = access.MayAct(user, poc);
         var entries = await audit.ListAsync(poc.Id, ct);
+        var last = poc.LastRunId is { } runId && (await runs.RunsAsync([runId], ct)).TryGetValue(runId, out var run) ? run : null;
         var expired = entries.Where(e => e.Act == PocActs.Expired).Select(e => (long?)e.AtTicks).Max(); // 2026-11-23-c81ee
         return new PocDetailAnswer(poc.Id, poc.Name, poc.Project, poc.Target, host,
-            poc.State == PocStates.Ready && host is not null ? $"https://{host}" : null, poc.State, poc.OwnerName, poc.LastRunId,
+            poc.State == PocStates.Ready && host is not null ? $"https://{host}" : null, PocStates.Shown(poc.State, poc.Revision, last),
+            poc.OwnerName, poc.LastRunId,
             new PocDesiredView(poc.Replicas, poc.Revision, poc.ImageDigest, poc.ReadinessPath), subject.IsDeletePending, mayAct,
             Acts(subject, mayAct), config.ReadinessPathMaxChars,
             [.. entries.Select(e => new PocAuditView(new DateTimeOffset(e.AtTicks, TimeSpan.Zero), e.Actor, e.Act, e.Reason, e.RunId))])
         {
             Lifetime = lifetimes.Of(user, poc, config, expired), LiveRunId = await gate.LiveRunAsync(poc, ct), // 2026-12-01-7cfbc
+            LastFailure = Models.PocLastFailureView.Map(last), // 2026-12-01-b518b
+            ImageVersion = poc.ImageSetId, // 2026-12-01-b518c
+            Title = poc.Title, Address = poc.Address, // 2026-12-01-b518d
         };
     }
 

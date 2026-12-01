@@ -12,7 +12,7 @@ public sealed class PocGitOpsRepository(IUnitOfWork unitOfWork)
     public Task<PocGitOpsSubject?> ReadAsync(long pocId, CancellationToken ct) =>
         unitOfWork.Set<Poc>().AsNoTracking().Where(p => p.Id == pocId)
             .Select(p => new PocGitOpsSubject(p.Id, p.Name, p.Project, p.Target, p.Replicas, p.Revision, p.ImageDigest,
-                p.ReadinessPath, p.SealFingerprint, p.PlainVariablesJson)
+                p.ReadinessPath, p.SealFingerprint, p.PlainVariablesJson, p.Address)
             {
                 State = p.State, Lifetime = new PocLifetimeFacts(p.CreatedAt, p.ExpiresAtTicks, p.ReminderSeenAtTicks, p.Extensions), // c81ee
                 SourceSha = unitOfWork.Set<PocRevision>().Where(r => r.PocId == p.Id && r.CommitSha != null) // 2026-12-01-ebf3a

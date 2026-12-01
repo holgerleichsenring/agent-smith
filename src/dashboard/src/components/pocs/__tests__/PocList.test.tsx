@@ -12,7 +12,7 @@ const TARGETS = [{ name: "main", sourceRepo: "github/poc-source", root: "pocs" }
 
 function poc(id: number, name: string, state: string, lastRunId: string | null = null, latestRevision: number | null = null): PocRow {
   return {
-    id, name, project: "poc-ann", target: "main", host: `${name}.poc.example.internal`, state, ownerName: "Ann", lastRunId,
+    id, name, title: name, address: name, project: "poc-ann", target: "main", host: `${name}.poc.example.internal`, state, ownerName: "Ann", lastRunId,
     latestRevision,
   };
 }
@@ -93,7 +93,7 @@ describe("PocList", () => {
 
   // 2026-12-01-7cfbc: a ready PoC's address opens it.
   it("PocCard_WithUrl_LinksTheAddress", () => {
-    render(<PocCard poc={{ id: 7, name: "todo", project: "poc-ann", target: "main", host: "todo.poc.example.internal",
+    render(<PocCard poc={{ id: 7, name: "todo", title: "todo", address: "todo", project: "poc-ann", target: "main", host: "todo.poc.example.internal",
       state: "ready", ownerName: "Ann", lastRunId: null, latestRevision: 1, url: "https://todo.poc.example.internal" }} />);
     expect(screen.getByTestId("poc-card-7-url")).toHaveAttribute("href", "https://todo.poc.example.internal");
   });
@@ -102,5 +102,36 @@ describe("PocList", () => {
   it("PocList_PocOnlyCaller_ShowsNoTargetStrip", () => {
     render(<ShellScopeContext.Provider value="pocs"><PocList list={list([])} showSettings={false} /></ShellScopeContext.Provider>);
     expect(screen.queryByTestId("pocs-target-main")).not.toBeInTheDocument();
+  });
+
+  // 2026-12-01-b518b: a failed last run is said on the card with the run's sentence; a deploy links its Rollout page.
+  it("PocCard_ALastFailure_SaysTheSentence_AndLinksTheDeploysSteps", () => {
+    const failed = { ...poc(5, "todo", "failed", "r-5"), lastFailure: { runId: "r-5", pipeline: "poc-deploy", sentence: "Cloning failed", at: "2026-12-01T10:00:00Z" } };
+    const view = render(<PocCard poc={failed} />);
+    expect(screen.getByTestId("poc-card-5-failure")).toHaveTextContent("The last run failed: Cloning failed");
+    expect(screen.getByTestId("poc-card-5-failure-steps")).toHaveAttribute("href", "/pocs/5/rollouts/r-5");
+    view.unmount();
+    const stop = { ...failed, lastFailure: { ...failed.lastFailure, pipeline: "poc-stop", sentence: null } };
+    const again = render(<PocCard poc={stop} />);
+    expect(screen.getByTestId("poc-card-5-failure")).toHaveTextContent("The last run failed.");
+    expect(screen.queryByTestId("poc-card-5-failure-steps")).not.toBeInTheDocument();
+    again.unmount();
+    render(<PocCard poc={poc(6, "fine", "ready")} />);
+    expect(screen.queryByTestId("poc-card-6-failure")).not.toBeInTheDocument();
+  });
+
+  // 2026-12-01-b518c: a card without a picture shows the built-in app icon, never the grey placeholder block.
+  it("PocCard_WithoutAPicture_ShowsTheAppIcon_NoPlaceholder", () => {
+    const { container } = render(<PocCard poc={poc(7, "plain", "ready")} />);
+    expect(screen.getByTestId("poc-picture-7")).toHaveAttribute("data-picture", "icon");
+    expect(screen.getByTestId("poc-app-icon")).toBeInTheDocument();
+    expect(container.querySelector(".poc-shot")).toBeNull();
+  });
+
+  // 2026-12-01-b518d: the card names the PoC by its title, the technical key in small type beneath.
+  it("PocCard_ShowsTheTitle_AndTheKeyBeneath", () => {
+    render(<PocCard poc={{ ...poc(8, "8-shop", "ready"), title: "Shop", address: "shop" }} />);
+    expect(screen.getByTestId("poc-card-8-detail")).toHaveTextContent("Shop");
+    expect(screen.getByTestId("poc-card-8-key")).toHaveTextContent("8-shop");
   });
 });

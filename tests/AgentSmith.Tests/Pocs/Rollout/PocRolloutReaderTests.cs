@@ -54,7 +54,8 @@ public sealed class PocRolloutReaderTests : IDisposable
             Repos = new() { ["poc-src"] = new RepoConnection { Name = "poc-src", Type = RepoType.GitHub, Url = "https://github.com/example/poc-src.git" } },
         };
         var projects = new TicketProjects(Mock.Of<IConfigurationLoader>(l => l.LoadConfig(It.IsAny<string>()) == config), new ServerContext("c.yml"));
-        return new PocRolloutReader(new PocRepository(_db), new PocRolloutRepository(_db), projects, new PocTargetRepos(Mock.Of<IConnectionRepoUrlBuilder>()));
+        return new PocRolloutReader(new PocRepository(_db), new PocRolloutRepository(_db), projects, new PocTargetRepos(Mock.Of<IConnectionRepoUrlBuilder>()),
+            new PocLifetimeRunRepository(_db));
     }
 
     public void Dispose()

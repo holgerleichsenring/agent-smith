@@ -21,7 +21,7 @@ public sealed class PocLifetimeRecheck(
         var due = plan.CaseOf(poc, state, pocs.Lifetime, now);
         if (due == lifetimeCase) return (reasons.Of(lifetimeCase, pocs), null);
         return (null, lifetimeCase == PocLifetimeCases.Removal
-            ? $"'{poc.Name}' is no longer a blocked PoC without its upload (it is {poc.State}, revision {poc.Revision?.ToString() ?? "none"})"
+            ? $"'{poc.Name}' is no longer a never-deployed PoC without its upload (it is {poc.State}, revision {poc.Revision?.ToString() ?? "none"})"
             : state is { IsExpired: false }
                 ? $"'{poc.Name}' is no longer expired: it expires on {state.ExpiresAt:yyyy-MM-dd}"
                 : $"'{poc.Name}' is no longer due for {lifetimeCase} (due now: {due ?? "nothing"})");

@@ -15,7 +15,7 @@ internal static class PocRows
     {
         return new Poc
         {
-            Name = name, LiveName = deleted ? null : name, Project = project, Target = target,
+            Name = name, Title = name, Address = name, LiveName = deleted ? null : name, Project = project, Target = target, // b518d
             Folder = $"pocs/{project}/{name}", Owner = $"{project}-sub", OwnerName = project, State = deleted ? PocStates.Deleted : PocStates.Ready,
             Revision = deleted ? null : 1, ImageDigest = deleted ? null : Digest,
         };

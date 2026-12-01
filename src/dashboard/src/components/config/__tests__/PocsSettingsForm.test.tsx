@@ -87,7 +87,18 @@ describe("PocsSettingsForm", () => {
       runWallTimeSeconds: 2700,
       readinessPathMaxChars: 256,
       lifetime: { intervalSeconds: 3600, extendDays: 90, maxOwnerExtensions: 2, unseenDeleteAfterDays: 30 },
+      display: { imageMaxKb: 512, titleMaxChars: 80 }, // 2026-12-01-b518c, b518d
     });
+  });
+
+  // 2026-12-01-b518c: the picture's bound is a field of its own and saves as pocs.display.image_max_kb.
+  it("PocsSettingsForm_DisplayImageMaxKb_SavesTheBound", () => {
+    const seen: SettingValue[] = [];
+    render(<Harness seen={seen} />);
+    fireEvent.click(screen.getByTestId("setting-pocs-rollout-toggle"));
+    expect(screen.getByTestId("setting-pocs-display-imageMaxKb")).toHaveValue(512);
+    fireEvent.change(screen.getByTestId("setting-pocs-display-imageMaxKb"), { target: { value: "256" } });
+    expect((seen[seen.length - 1] as PocsSetting).display).toEqual({ imageMaxKb: 256, titleMaxChars: 80 });
   });
 
   it("PocsSettingsForm_NewTarget_HasNoAddressDefault_OnlyAPlaceholder_AndCanBeRemoved", () => {

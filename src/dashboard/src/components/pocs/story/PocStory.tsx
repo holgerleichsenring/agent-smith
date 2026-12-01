@@ -26,7 +26,7 @@ export function PocStory({ poc, revisions, mayRollBack, busy, onAct }: {
   });
   return (
     <section className="poc-box poc-story" data-testid="poc-detail-revisions" aria-label={t("pocs.story.title")}>
-      <h2>{t("pocs.story.title")}</h2>
+      <h2>{t("pocs.story.titleOf", { title: poc.title })}</h2>
       {poc.liveRunId && <p className="poc-meta" data-testid="poc-story-live">{t("pocs.story.live")}</p>}
       {revisions.length === 0 ? <p className="poc-meta">{t("pocs.story.none")}</p> : revisions.map((row) => (
         <RevisionStory key={row.number} pocId={poc.id} row={row} steps={row.runId ? steps[row.runId] ?? null : null}

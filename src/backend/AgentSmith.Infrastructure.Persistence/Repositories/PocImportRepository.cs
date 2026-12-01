@@ -21,9 +21,10 @@ public sealed class PocImportRepository(IUnitOfWork unitOfWork, IUniqueViolation
             .Where(r => r.PocId == pocId && r.State == PocRevisionStates.Validated)
             .OrderByDescending(r => r.Number).FirstOrDefaultAsync(ct);
 
-    /// <summary>The PoC holding <paramref name="name"/> on <paramref name="target"/>, deleted ones left out.</summary>
-    public Task<Poc?> HolderOfAsync(string target, string name, CancellationToken ct) =>
-        unitOfWork.Set<Poc>().AsNoTracking().FirstOrDefaultAsync(p => p.Target == target && p.LiveName == name, ct);
+    /// <summary>The PoC holding the address <paramref name="address"/> on <paramref name="target"/>, deleted ones left out
+    /// (2026-12-01-b518d: LiveName holds the live address).</summary>
+    public Task<Poc?> HolderOfAsync(string target, string address, CancellationToken ct) =>
+        unitOfWork.Set<Poc>().AsNoTracking().FirstOrDefaultAsync(p => p.Target == target && p.LiveName == address, ct);
 
     public Task<int> LiveCountAsync(string owner, string target, CancellationToken ct) =>
         unitOfWork.Set<Poc>().CountAsync(
@@ -33,11 +34,13 @@ public sealed class PocImportRepository(IUnitOfWork unitOfWork, IUniqueViolation
     public Task<bool> OwnsInProjectAsync(string owner, string project, CancellationToken ct) =>
         unitOfWork.Set<Poc>().AnyAsync(p => p.Owner == owner && p.Project == project, ct);
 
-    /// <summary>Inserts <paramref name="poc"/>; with a <paramref name="limit"/>, rolls back when the owner's live PoCs on
-    /// the target then exceed it.</summary>
-    public async Task<PocInsertOutcome> InsertAsync(Poc poc, int? limit, CancellationToken ct)
+    /// <summary>Inserts <paramref name="poc"/>, then — its id known, in the same transaction — <paramref name="mint"/> sets its
+    /// key and folder (2026-12-01-b518d), refused as KeyTaken when an older non-deleted PoC on the target carries that key;
+    /// with a <paramref name="limit"/>, rolls back when the owner's live PoCs on the target then exceed it.</summary>
+    public async Task<PocInsertOutcome> InsertAsync(Poc poc, int? limit, Action<Poc> mint, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(poc);
+        ArgumentNullException.ThrowIfNull(mint);
         await using var transaction = await unitOfWork.BeginTransactionAsync(ct);
         var entry = unitOfWork.Add(poc);
         try
@@ -47,22 +50,34 @@ public sealed class PocImportRepository(IUnitOfWork unitOfWork, IUniqueViolation
         catch (DbUpdateException ex) when (violations.IsUniqueViolation(ex))
         {
             entry.State = EntityState.Detached;
-            return PocInsertOutcome.NameTaken;
+            return PocInsertOutcome.AddressTaken;
         }
-        if (limit is { } most && await LiveCountAsync(poc.Owner, poc.Target, ct) > most)
+        var refused = await MintAsync(poc, mint, limit, ct);
+        if (refused is { } outcome)
         {
             await transaction.RollbackAsync(ct);
             entry.State = EntityState.Detached;
-            return PocInsertOutcome.OverLimit;
+            return outcome;
         }
         await transaction.CommitAsync(ct);
         return PocInsertOutcome.Inserted;
     }
 
-    /// <summary>A refused PoC of the same owner and name, imported again, goes back to importing.</summary>
-    public Task ReviveAsync(long pocId, CancellationToken ct) =>
+    private async Task<PocInsertOutcome?> MintAsync(Poc poc, Action<Poc> mint, int? limit, CancellationToken ct)
+    {
+        mint(poc);
+        if (await unitOfWork.Set<Poc>().AnyAsync(p => p.Target == poc.Target && p.Name == poc.Name && p.Id != poc.Id
+                && p.State != PocStates.Deleted, ct))
+            return PocInsertOutcome.KeyTaken;
+        await unitOfWork.SaveChangesAsync(ct);
+        return limit is { } most && await LiveCountAsync(poc.Owner, poc.Target, ct) > most ? PocInsertOutcome.OverLimit : null;
+    }
+
+    /// <summary>A refused PoC of the same owner and address, imported again, goes back to importing under the new title
+    /// (2026-12-01-b518d); its key and folder stay.</summary>
+    public Task ReviveAsync(long pocId, string title, CancellationToken ct) =>
         unitOfWork.Set<Poc>().Where(p => p.Id == pocId && p.State == PocStates.Refused)
-            .ExecuteUpdateAsync(set => set.SetProperty(p => p.State, PocStates.Importing), ct);
+            .ExecuteUpdateAsync(set => set.SetProperty(p => p.State, PocStates.Importing).SetProperty(p => p.Title, title), ct);
 
     /// <summary>The PoC's next revision, admitted; the (PocId, Number) index refuses a number taken concurrently.</summary>
     public async Task<PocRevision> AddRevisionAsync(long pocId, string session, string uploadId, string actor, CancellationToken ct)

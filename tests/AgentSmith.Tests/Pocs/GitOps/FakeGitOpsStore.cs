@@ -5,7 +5,7 @@ namespace AgentSmith.Tests.Pocs.GitOps;
 /// <summary>2026-11-23-c81eb: one PoC row and its revisions in memory.</summary>
 internal sealed class FakeGitOpsStore : IPocGitOpsStore
 {
-    public PocGitOpsSubject Poc { get; set; } = new(7, "shop", "poc-ann", "main", 1, null, null, null, null, null);
+    public PocGitOpsSubject Poc { get; set; } = new(7, "shop", "poc-ann", "main", 1, null, null, null, null, null, "shop");
 
     public Dictionary<int, PocRenderRevision> Revisions { get; } = new() { [2] = new(2, 8080, "abc", PocRenderRig.Digest) };
 

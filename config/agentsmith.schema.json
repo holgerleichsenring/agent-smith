@@ -388,12 +388,21 @@
         "lifetime": {
           "type": "object",
           "additionalProperties": false,
-          "description": "How a PoC's lifetime is kept: the lifetime pass stops an expired PoC whose owner saw no reminder and deletes it later, deletes one whose owner saw a reminder, and removes a blocked PoC that never deployed once its upload is purged. Absent reads as the defaults.",
+          "description": "How a PoC's lifetime is kept: the lifetime pass stops an expired PoC whose owner saw no reminder and deletes it later, deletes one whose owner saw a reminder, and removes a blocked or importing PoC that never deployed once its upload is purged. Absent reads as the defaults.",
           "properties": {
             "interval_seconds": { "type": "integer", "minimum": 300, "description": "Seconds between two lifetime passes; each reads every PoC, and reminders count in days. Default 3600." },
             "extend_days": { "type": "integer", "minimum": 1, "description": "Days one extension adds to the later of now and the PoC's expiry. Default 90." },
             "max_owner_extensions": { "type": "integer", "minimum": 0, "description": "Extensions an owner may make; past them only a pocs.admin holder extends, because a PoC is not a product. Default 2." },
             "unseen_delete_after_days": { "type": "integer", "minimum": 1, "description": "Days after its recorded expiry stop an expired PoC whose owner saw no reminder is deleted unless extended. Default 30." }
+          }
+        },
+        "display": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "How a PoC is shown on its card and its page. Absent reads as the defaults.",
+          "properties": {
+            "image_max_kb": { "type": "integer", "minimum": 1, "maximum": 5120, "description": "The largest picture (PNG, JPEG or WebP) an owner may give a PoC, in KB: every card of the PoCs list loads it and the database holds it. Default 512." },
+            "title_max_chars": { "type": "integer", "minimum": 1, "maximum": 200, "description": "The longest title of a PoC: one line on its card and the head of its page. Default 80." }
           }
         },
         "targets": {
@@ -410,7 +419,7 @@
               "root": { "type": "string", "description": "The folder of PoC sources inside the source repo; a PoC lives in <root>/<project>/<poc>/ on its branch. Default pocs." },
               "deploy_root": { "type": "string", "description": "Where each PoC's one file <deploy_root>/<poc>.yaml is written in the GitOps repo; empty is the repo root (the settings form proposes it for a new target). Point your app-of-apps Application at it, non-recursive. Changing it leaves the files already written where they are. Default deploy." },
               "template_path": { "type": "string", "description": "The folder of the GitOps repo the app template is written to. Default poc-template." },
-              "domain_pattern": { "type": ["string", "null"], "description": "A host name with exactly one {app}, e.g. {app}.poc.example.internal. No default." },
+              "domain_pattern": { "type": ["string", "null"], "description": "A host name with exactly one {app}, e.g. {app}.poc.example.internal; its {app} is a PoC's address. No default." },
               "lifetime_days": { "type": "integer", "minimum": 1, "description": "How many days a PoC lives. Default 90." },
               "reminder_days": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "description": "Days before expiry the owner is reminded, each below lifetime_days. Default [14, 7, 1]." },
               "per_person_limit": { "type": "integer", "minimum": 1, "description": "The most live PoCs one person holds on this target; pocs.admin is not bound by it. Default 3." },

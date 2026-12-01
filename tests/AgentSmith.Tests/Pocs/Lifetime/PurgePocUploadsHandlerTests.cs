@@ -32,6 +32,8 @@ public sealed class PurgePocUploadsHandlerTests : IDisposable
         public Task<IReadOnlyList<long>> DeletedWithVariablesAsync(CancellationToken ct) => repository.DeletedWithVariablesAsync(ct);
 
         public Task ClearPlainVariablesAsync(long pocId, CancellationToken ct) => repository.ClearPlainVariablesAsync(pocId, ct);
+
+        public Task<int> PurgeDeletedImagesAsync(CancellationToken ct) => repository.PurgeDeletedImagesAsync(ct);
     }
 
     private PurgePocUploadsHandler Handler()
@@ -101,6 +103,31 @@ public sealed class PurgePocUploadsHandlerTests : IDisposable
         await using (var db = _rig.Db())
             (await db.Set<Poc>().AsNoTracking().SingleAsync(p => p.Id == gone.Id)).PlainVariablesJson.Should().BeNull();
         second.Message.Should().Contain("0 secret value(s) and the plain variables of 0 deleted PoC(s) removed");
+    }
+
+    // 2026-12-01-b518c: a deleted PoC's picture goes with the purge, a live one's stays.
+    [Fact]
+    public async Task Purge_ClearsADeletedPocsPicture_NotALiveOnes()
+    {
+        var gone = await _rig.PocAsync("gone-pic", "poc-ann");
+        var live = await _rig.PocAsync("live-pic", "poc-ann");
+        await using (var db = _rig.Db())
+        {
+            var images = new PocImageRepository(db, new ReferenceFileRepository(db));
+            await images.ReplaceAsync(gone.Id, "image/png", [1, 2], default);
+            await images.ReplaceAsync(live.Id, "image/png", [3, 4], default);
+            await db.Set<Poc>().Where(p => p.Id == gone.Id).ExecuteUpdateAsync(s => s.SetProperty(p => p.State, PocStates.Deleted)
+                .SetProperty(p => p.LiveName, (string?)null));
+        }
+
+        var result = await RunAsync();
+
+        result.Message.Should().Contain("the pictures of 1 deleted PoC(s) removed");
+        await using var read = _rig.Db();
+        (await read.Set<Poc>().AsNoTracking().SingleAsync(p => p.Id == gone.Id)).ImageSetId.Should().BeNull();
+        (await read.Set<Poc>().AsNoTracking().SingleAsync(p => p.Id == live.Id)).ImageSetId.Should().NotBeNull();
+        (await read.Set<ReferenceFile>().AsNoTracking().Select(f => f.SessionId).ToListAsync())
+            .Should().Equal(PocImageRepository.SessionOf(live.Id));
     }
 
     public void Dispose() => _rig.Dispose();

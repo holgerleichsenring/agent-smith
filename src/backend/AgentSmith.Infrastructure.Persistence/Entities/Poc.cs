@@ -9,11 +9,20 @@ public sealed class Poc : EntityBase, IProjectOwned
 {
     public long Id { get; set; }
 
-    /// <summary>A DNS label, unique per target among the live PoCs.</summary>
+    /// <summary>2026-12-01-b518d: the TECHNICAL KEY, fixed at creation — '&lt;id&gt;-&lt;slug of the title&gt;' for a new PoC, its
+    /// old name for one created before (so its resources never move). It names the branch, the namespace poc-&lt;key&gt; (and
+    /// the Argo CD Application), the GitOps file, the image repository and {app} in templates.</summary>
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>The name while the PoC is not deleted, null once deleted, so a deleted PoC frees its name and host.
-    /// Only c81ed's settled delete clears it.</summary>
+    /// <summary>2026-12-01-b518d: what people call the PoC — free text, set at import, editable; two PoCs may share it.</summary>
+    public string Title { get; set; } = string.Empty;
+
+    /// <summary>2026-12-01-b518d: the subdomain the PoC is reached at — a DNS label put into the target's domain_pattern for
+    /// {host}; unique per target among non-deleted PoCs through <see cref="LiveName"/>; editable.</summary>
+    public string Address { get; set; } = string.Empty;
+
+    /// <summary>The ADDRESS while the PoC is not deleted (2026-12-01-b518d; before, the name, which equalled it), null once
+    /// deleted, so a deleted PoC frees its address. Only c81ed's settled delete clears it. The column keeps its old name.</summary>
     public string? LiveName { get; set; }
 
     /// <summary>The owner's poc- project.</summary>
@@ -63,4 +72,8 @@ public sealed class Poc : EntityBase, IProjectOwned
     /// <summary>2026-11-23-933dg: the seal fingerprint of the sealed files the GitOps branch holds; written only by
     /// 2026-11-23-c81eb's GitOps commit after the commit landed. A keyed digest: it reveals nothing of a value.</summary>
     public string? SealFingerprint { get; set; }
+
+    /// <summary>2026-12-01-b518c: the set id of the picture its owner gave it — one ReferenceFile of kind 'image' under the
+    /// session key 'poc-image:&lt;id&gt;'; null shows the built-in app icon. It is the picture's cache version too.</summary>
+    public string? ImageSetId { get; set; }
 }

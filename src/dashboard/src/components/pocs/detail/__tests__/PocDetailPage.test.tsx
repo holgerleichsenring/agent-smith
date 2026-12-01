@@ -29,7 +29,19 @@ vi.mock("@/lib/pocsApi", () => ({
   putPocVariables: (...args: unknown[]) => putVariables(...args),
   postPocReminderSeen: (...args: unknown[]) => postSeen(...args),
   postPocExtend: (...args: unknown[]) => postExtend(...args),
+  getPocImage: (...args: unknown[]) => getImage(...args),
+  putPocImage: (...args: unknown[]) => putImage(...args),
+  putPocTitle: (...args: unknown[]) => putTitle(...args),
+  putPocAddress: (...args: unknown[]) => putAddress(...args),
+  checkPocAddress: (...args: unknown[]) => checkAddress(...args),
+  deletePocImage: (...args: unknown[]) => deleteImage(...args),
 }));
+const getImage = vi.fn();
+const putImage = vi.fn();
+const deleteImage = vi.fn();
+const putTitle = vi.fn();
+const putAddress = vi.fn();
+const checkAddress = vi.fn();
 
 const fetchSteps = vi.fn();
 vi.mock("@/lib/runStepsApi", () => ({ fetchRunSteps: (...args: unknown[]) => fetchSteps(...args) }));
@@ -38,7 +50,7 @@ const DIGEST = "sha256:" + "4b1e".repeat(16);
 
 function detail(over: Partial<PocDetail> = {}): PocDetail {
   return {
-    id: 4, name: "todo", project: "poc-ann", target: "main", host: "todo.poc.example.internal",
+    id: 4, name: "todo", title: "todo", address: "todo", project: "poc-ann", target: "main", host: "todo.poc.example.internal",
     url: "https://todo.poc.example.internal", state: "ready", ownerName: "Ann", lastRunId: "r-9",
     desired: { replicas: 1, revision: 3, imageDigest: DIGEST, readinessPath: "/health" },
     deletePending: false, mayAct: true,
@@ -66,7 +78,7 @@ const REVISIONS = [
 ];
 
 beforeEach(() => {
-  for (const mock of [getDetail, getRevisions, postAct, getVariables, putVariables, postSeen, postExtend, fetchSteps]) mock.mockReset();
+  for (const mock of [getDetail, getRevisions, postAct, getVariables, putVariables, postSeen, postExtend, fetchSteps, getImage, putImage, deleteImage, putTitle, putAddress, checkAddress]) mock.mockReset();
   fetchSteps.mockResolvedValue([]);
   postSeen.mockResolvedValue(undefined);
   getDetail.mockResolvedValue(detail());
@@ -95,6 +107,59 @@ describe("PocDetailPage", () => {
     getDetail.mockResolvedValue(detail({ deletePending: true }));
     await shown();
     expect(screen.getByTestId("poc-detail-delete-pending")).toHaveTextContent("Delete pending");
+  });
+
+  // 2026-12-01-b518b: an import whose run failed reads failed and says the run's sentence as an alert.
+  it("PocDetailPage_LastFailure_ShowsTheSentenceAsAnAlert", async () => {
+    getDetail.mockResolvedValue(detail({
+      state: "failed", lastFailure: { runId: "r-9", pipeline: "poc-deploy", sentence: "Cloning failed", at: "2026-12-01T10:00:00Z" },
+    }));
+    await shown();
+    expect(screen.getByTestId("poc-detail-state")).toHaveTextContent("Failed");
+    expect(screen.getByRole("alert")).toHaveTextContent("The last run failed: Cloning failed");
+    expect(screen.getByTestId("poc-detail-failure-steps")).toHaveAttribute("href", "/pocs/4/rollouts/r-9");
+  });
+
+  // 2026-12-01-b518c: the header shows the app icon without a picture; who may act gives one, the page reads itself again.
+  it("PocDetailPage_Picture_IconWithoutOne_AndAnOwnerAddsOne", async () => {
+    putImage.mockResolvedValue({ imageVersion: "v1" });
+    await shown();
+    expect(screen.getByTestId("poc-picture-4")).toHaveAttribute("data-picture", "icon");
+    expect(screen.queryByTestId("poc-image-remove")).not.toBeInTheDocument();
+    const file = new File([new Uint8Array([0x89, 0x50])], "pic.png", { type: "image/png" });
+    fireEvent.change(screen.getByTestId("poc-image-file"), { target: { files: [file] } });
+    await waitFor(() => expect(putImage).toHaveBeenCalledWith(4, file));
+    await waitFor(() => expect(getDetail).toHaveBeenCalledTimes(2));
+  });
+
+  it("PocDetailPage_MayNotAct_OffersNoPictureSetting", async () => {
+    getDetail.mockResolvedValue(detail({ mayAct: false, imageVersion: "v1" }));
+    getImage.mockResolvedValue(new Blob([new Uint8Array([1])], { type: "image/png" }));
+    await shown();
+    expect(screen.queryByTestId("poc-image-setting")).not.toBeInTheDocument();
+    await waitFor(() => expect(getImage).toHaveBeenCalledWith(4, "v1"));
+  });
+
+  // 2026-12-01-b518d: the header names the title, shows the key with its (i), and who may act renames and moves it.
+  it("PocDetailPage_Naming_TitleKey_RenameAndMove", async () => {
+    getDetail.mockResolvedValue(detail({ name: "4-todo", title: "To-do", address: "todo" }));
+    putTitle.mockResolvedValue(undefined);
+    putAddress.mockResolvedValue({ address: "todo-2", host: "todo-2.poc.example.internal", applyRunId: "r-10" });
+    checkAddress.mockResolvedValue({ available: true, reason: null, host: "todo-2.poc.example.internal" });
+    await shown();
+    expect(screen.getByTestId("poc-detail-title")).toHaveTextContent("To-do");
+    expect(screen.getByTestId("poc-detail-key")).toHaveTextContent("4-todo");
+
+    fireEvent.click(screen.getByTestId("poc-naming-edit-title"));
+    fireEvent.change(screen.getByTestId("poc-naming-title"), { target: { value: "Rota" } });
+    fireEvent.click(screen.getByTestId("poc-naming-save"));
+    await waitFor(() => expect(putTitle).toHaveBeenCalledWith(4, "Rota"));
+
+    fireEvent.click(await screen.findByTestId("poc-naming-edit-address"));
+    fireEvent.change(screen.getByTestId("poc-naming-address"), { target: { value: "todo-2" } });
+    await waitFor(() => expect(screen.getByTestId("poc-naming-address-host")).toHaveTextContent("todo-2.poc.example.internal"));
+    fireEvent.click(screen.getByTestId("poc-naming-save"));
+    await waitFor(() => expect(putAddress).toHaveBeenCalledWith(4, "todo-2"));
   });
 
   it("PocDetailPage_404_ShowsNotFound", async () => {

@@ -972,6 +972,11 @@ namespace AgentSmith.Infrastructure.Persistence.Postgresql.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(63)
+                        .HasColumnType("character varying(63)");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -989,6 +994,10 @@ namespace AgentSmith.Infrastructure.Persistence.Postgresql.Migrations
                     b.Property<string>("ImageDigest")
                         .HasMaxLength(71)
                         .HasColumnType("character varying(71)");
+
+                    b.Property<string>("ImageSetId")
+                        .HasMaxLength(191)
+                        .HasColumnType("character varying(191)");
 
                     b.Property<string>("LastRunId")
                         .HasMaxLength(191)
@@ -1046,6 +1055,11 @@ namespace AgentSmith.Infrastructure.Persistence.Postgresql.Migrations
                         .IsRequired()
                         .HasMaxLength(63)
                         .HasColumnType("character varying(63)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");

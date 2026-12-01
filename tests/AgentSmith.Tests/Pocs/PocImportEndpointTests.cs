@@ -49,7 +49,7 @@ public sealed class PocImportEndpointTests(PocImportFixture fixture) : IClassFix
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var answer = (await response.Content.ReadFromJsonAsync<PocImportClient.UploadAnswer>())!;
-        (answer.Port, answer.EntryCount, answer.ProposedName).Should().Be((8000, 2, "my-cool-app-2"));
+        (answer.Port, answer.EntryCount, answer.ProposedAddress, answer.ProposedTitle).Should().Be((8000, 2, "my-cool-app-2", "My Cool App (2)"));
         answer.Checks.Should().Equal("paths", "kinds", "bounds", "forbidden", "dockerfile", "expose");
         answer.Match.Should().BeNull();
     }
@@ -59,12 +59,15 @@ public sealed class PocImportEndpointTests(PocImportFixture fixture) : IClassFix
     {
         var upload = await _client.UploadIdAsync(Ann, PocZips.App());
 
-        var response = await _client.StartAsync(Ann, upload, new { choice = "new", name = "first-app" });
+        var response = await _client.StartAsync(Ann, upload, new { choice = "new", title = "first-app", address = "first-app" });
 
         response.StatusCode.Should().Be(HttpStatusCode.Created);
         var started = (await response.Content.ReadFromJsonAsync<PocImportClient.StartAnswer>())!;
         var poc = await _client.ReadAsync(db => db.Set<Poc>().AsNoTracking().SingleAsync(p => p.Id == started.PocId));
         (poc.State, poc.LastRunId, poc.Owner).Should().Be((PocStates.Importing, started.RunId, "ann-person"));
+        // 2026-12-01-b518d: the key is minted from the id and the title; the folder follows it.
+        (poc.Name, poc.Title, poc.Address, poc.LiveName).Should().Be(($"{poc.Id}-first-app", "first-app", "first-app", "first-app"));
+        poc.Folder.Should().EndWith($"/{poc.Id}-first-app");
         poc.Project.Should().StartWith("poc-u");
         fixture.Projects.Should().Contain(p => p.Id == poc.Project && p.Repos.Contains("gh/poc-src"));
         var revision = await _client.ReadAsync(db => db.Set<PocRevision>().AsNoTracking().SingleAsync(r => r.UploadId == upload));
@@ -78,15 +81,15 @@ public sealed class PocImportEndpointTests(PocImportFixture fixture) : IClassFix
     public async Task Start_Retried_ReusesItsRows_AndAPurgedUploadIs410WritingNothing()
     {
         var upload = await _client.UploadIdAsync(Ann, PocZips.App());
-        var first = await (await _client.StartAsync(Ann, upload, new { choice = "new", name = "retry-app" }))
+        var first = await (await _client.StartAsync(Ann, upload, new { choice = "new", title = "retry-app", address = "retry-app" }))
             .Content.ReadFromJsonAsync<PocImportClient.StartAnswer>();
 
-        var again = await _client.StartAsync(Ann, upload, new { choice = "new", name = "retry-app" });
+        var again = await _client.StartAsync(Ann, upload, new { choice = "new", title = "retry-app", address = "retry-app" });
 
         (await again.Content.ReadFromJsonAsync<PocImportClient.StartAnswer>()).Should().Be(first);
         await _client.ReadAsync(db => db.Set<ReferenceFile>().Where(f => f.SetId == upload).ExecuteDeleteAsync());
         var counts = await CountsAsync();
-        var purged = await _client.StartAsync(Ann, upload, new { choice = "new", name = "retry-app" });
+        var purged = await _client.StartAsync(Ann, upload, new { choice = "new", title = "retry-app", address = "retry-app" });
         purged.StatusCode.Should().Be(HttpStatusCode.Gone);
         (await purged.Content.ReadAsStringAsync()).Should().Contain("revision 1").And.Contain("after 7 days")
             .And.Contain("pocs.blocked_retention_days");
@@ -98,7 +101,7 @@ public sealed class PocImportEndpointTests(PocImportFixture fixture) : IClassFix
     {
         var upload = await _client.UploadIdAsync(Bob, PocZips.App());
 
-        var response = await _client.StartAsync(Ann, upload, new { choice = "new", name = "stolen" });
+        var response = await _client.StartAsync(Ann, upload, new { choice = "new", title = "stolen", address = "stolen" });
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         (await response.Content.ReadAsStringAsync()).Should().BeEmpty();
@@ -110,7 +113,7 @@ public sealed class PocImportEndpointTests(PocImportFixture fixture) : IClassFix
         var first = await _client.UploadIdAsync(Ann, PocZips.App());
         await _client.UploadIdAsync(Ann, PocZips.App());
 
-        (await _client.StartAsync(Ann, first, new { choice = "new", name = "gone-app" })).StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await _client.StartAsync(Ann, first, new { choice = "new", title = "gone-app", address = "gone-app" })).StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
     [Fact]
@@ -155,8 +158,8 @@ public sealed class PocImportEndpointTests(PocImportFixture fixture) : IClassFix
         var refused = await SeedAsync("again-app", "poc-ann", "ann-person", PocStates.Refused);
         var upload = await _client.UploadIdAsync(Ann, PocZips.App());
 
-        var taken = await _client.StartAsync(Ann, upload, new { choice = "new", name = "taken-app" });
-        var reused = await _client.StartAsync(Ann, upload, new { choice = "new", name = "again-app" });
+        var taken = await _client.StartAsync(Ann, upload, new { choice = "new", title = "taken-app", address = "taken-app" });
+        var reused = await _client.StartAsync(Ann, upload, new { choice = "new", title = "again-app", address = "again-app" });
 
         taken.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await taken.Content.ReadAsStringAsync()).Should().Contain("'taken-app' can't be used").And.NotContain("is taken"); // 2026-12-01-7cfbb
@@ -165,16 +168,33 @@ public sealed class PocImportEndpointTests(PocImportFixture fixture) : IClassFix
         (await _client.ReadAsync(db => db.Set<Poc>().AsNoTracking().SingleAsync(p => p.Id == refused.Id))).State.Should().Be(PocStates.Importing);
     }
 
+    // 2026-12-01-b518d: a title is no identity — two people import under one title at two addresses.
+    [Fact]
+    public async Task Start_New_TwoPocsShareATitle_AtTwoAddresses_EachWithItsOwnKey()
+    {
+        var ann = await _client.StartAsync(Ann, await _client.UploadIdAsync(Ann, PocZips.App()), new { choice = "new", title = "Shop", address = "shop-ann" });
+        var bob = await _client.StartAsync(Bob, await _client.UploadIdAsync(Bob, PocZips.App()), new { choice = "new", title = "Shop", address = "shop-bob" });
+        var noTitle = await _client.StartAsync(Ann, await _client.UploadIdAsync(Ann, PocZips.App()), new { choice = "new", title = " ", address = "shop-x" });
+
+        ann.StatusCode.Should().Be(HttpStatusCode.Created, await ann.Content.ReadAsStringAsync());
+        bob.StatusCode.Should().Be(HttpStatusCode.Created, await bob.Content.ReadAsStringAsync());
+        var ids = new[] { (await ann.Content.ReadFromJsonAsync<PocImportClient.StartAnswer>())!.PocId, (await bob.Content.ReadFromJsonAsync<PocImportClient.StartAnswer>())!.PocId };
+        var keys = await _client.ReadAsync(db => db.Set<Poc>().AsNoTracking().Where(p => ids.Contains(p.Id)).Select(p => p.Name).ToListAsync());
+        keys.Should().BeEquivalentTo([$"{ids[0]}-shop", $"{ids[1]}-shop"]);
+        noTitle.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await noTitle.Content.ReadAsStringAsync()).Should().Contain("pocs.display.title_max_chars");
+    }
+
     // 2026-12-01-7cfbb: another person's PoC name is refused without saying a PoC holds it; an admin is told plainly.
     [Fact]
     public async Task Start_New_ANameAnotherPersonHolds_NeutralForAnOwner_TakenForAnAdmin()
     {
         await SeedAsync("bobs-app", "poc-bob", "bob-person", PocStates.Ready);
-        var ann = await _client.StartAsync(Ann, await _client.UploadIdAsync(Ann, PocZips.App()), new { choice = "new", name = "bobs-app" });
-        var admin = await _client.StartAsync(Admins, await _client.UploadIdAsync(Admins, PocZips.App()), new { choice = "new", name = "bobs-app" });
+        var ann = await _client.StartAsync(Ann, await _client.UploadIdAsync(Ann, PocZips.App()), new { choice = "new", title = "bobs-app", address = "bobs-app" });
+        var admin = await _client.StartAsync(Admins, await _client.UploadIdAsync(Admins, PocZips.App()), new { choice = "new", title = "bobs-app", address = "bobs-app" });
 
         ann.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ann.Content.ReadAsStringAsync()).Should().Contain("The name 'bobs-app' can't be used on target 'main'; choose another.").And.NotContain("is taken");
+        (await ann.Content.ReadAsStringAsync()).Should().Contain("The address 'bobs-app' can't be used on target 'main'; choose another.").And.NotContain("is taken");
         admin.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await admin.Content.ReadAsStringAsync()).Should().Contain("'bobs-app' is taken on target 'main'");
     }
@@ -190,7 +210,7 @@ public sealed class PocImportEndpointTests(PocImportFixture fixture) : IClassFix
             .ExecuteUpdateAsync(set => set.SetProperty(p => p.Revision, (int?)null).SetProperty(p => p.ImageDigest, (string?)null)));
         var upload = await _client.UploadIdAsync(Ann, PocZips.App());
 
-        var freed = await _client.StartAsync(Ann, upload, new { choice = "new", name = "freed-app" });
+        var freed = await _client.StartAsync(Ann, upload, new { choice = "new", title = "freed-app", address = "freed-app" });
         var replace = await _client.StartAsync(Ann, await _client.UploadIdAsync(Ann, PocZips.App()),
             new { choice = "replace", pocId = pending.Id, confirmed = true });
 
@@ -205,8 +225,8 @@ public sealed class PocImportEndpointTests(PocImportFixture fixture) : IClassFix
         var ann = await _client.UploadIdAsync(Ann, PocZips.App());
         var bob = await _client.UploadIdAsync(Bob, PocZips.App());
 
-        var answers = await Task.WhenAll(_client.StartAsync(Ann, ann, new { choice = "new", name = "race-app" }),
-            _client.StartAsync(Bob, bob, new { choice = "new", name = "race-app" }));
+        var answers = await Task.WhenAll(_client.StartAsync(Ann, ann, new { choice = "new", title = "race-app", address = "race-app" }),
+            _client.StartAsync(Bob, bob, new { choice = "new", title = "race-app", address = "race-app" }));
 
         answers.Select(a => a.StatusCode).Should().BeEquivalentTo([HttpStatusCode.Created, HttpStatusCode.Conflict]);
         (await answers.Single(a => a.StatusCode == HttpStatusCode.Conflict).Content.ReadAsStringAsync()).Should().Contain("race-app");
@@ -221,8 +241,8 @@ public sealed class PocImportEndpointTests(PocImportFixture fixture) : IClassFix
         var bob = await _client.UploadIdAsync(Bob, PocZips.App());
         var admin = await _client.UploadIdAsync(Admins, PocZips.App());
 
-        var refused = await _client.StartAsync(Bob, bob, new { choice = "new", name = "fourth" });
-        var passed = await _client.StartAsync(Admins, admin, new { choice = "new", name = "admin-app" });
+        var refused = await _client.StartAsync(Bob, bob, new { choice = "new", title = "fourth", address = "fourth" });
+        var passed = await _client.StartAsync(Admins, admin, new { choice = "new", title = "admin-app", address = "admin-app" });
 
         refused.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await refused.Content.ReadAsStringAsync()).Should().Contain("pocs.targets[].per_person_limit").And.Contain("share one cluster");
@@ -235,8 +255,8 @@ public sealed class PocImportEndpointTests(PocImportFixture fixture) : IClassFix
     {
         var upload = await _client.UploadIdAsync(Ann, PocZips.App());
 
-        var answers = await Task.WhenAll(_client.StartAsync(Ann, upload, new { choice = "new", name = "twice-a" }),
-            _client.StartAsync(Ann, upload, new { choice = "new", name = "twice-b" }));
+        var answers = await Task.WhenAll(_client.StartAsync(Ann, upload, new { choice = "new", title = "twice-a", address = "twice-a" }),
+            _client.StartAsync(Ann, upload, new { choice = "new", title = "twice-b", address = "twice-b" }));
 
         answers.Should().OnlyContain(a => a.StatusCode == HttpStatusCode.Created);
         (await _client.ReadAsync(db => db.Set<PocRevision>().CountAsync(r => r.UploadId == upload))).Should().Be(1);
@@ -249,7 +269,7 @@ public sealed class PocImportEndpointTests(PocImportFixture fixture) : IClassFix
         fixture.Pocs.Targets.Add(new AgentSmith.Contracts.Models.Configuration.PocTargetConfig { Name = "second", SourceRepo = "gh/two" });
         try
         {
-            var response = await _client.StartAsync(Ann, upload, new { choice = "new", name = "no-target" });
+            var response = await _client.StartAsync(Ann, upload, new { choice = "new", title = "no-target", address = "no-target" });
 
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
             (await response.Content.ReadAsStringAsync()).Should().Contain("pocs.targets");

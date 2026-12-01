@@ -6,4 +6,8 @@ namespace AgentSmith.Server.Services.Pocs.Rollouts;
 /// a web URL.</summary>
 internal sealed record PocRolloutAnswer(
     long PocId, string Name, string RunId, int? Revision, string State, string? RolloutState, DateTimeOffset? RolloutAt,
-    string? Url, string? PipelineUrl, string? SourceCommitSha, string? GitopsCommitSha, string? GitopsCommitUrl);
+    string? Url, string? PipelineUrl, string? SourceCommitSha, string? GitopsCommitSha, string? GitopsCommitUrl)
+{
+    /// <summary>2026-12-01-b518d: what people call the PoC (Name is its technical key).</summary>
+    public string? Title { get; init; }
+}

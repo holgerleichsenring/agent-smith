@@ -23,7 +23,7 @@ export function LifetimeBanner({ poc, lifetime, busy, onExtend, onDelete, childr
       data-testid="poc-detail-banner" data-lifetime={lifetime.expired ? "expired" : "expiring"}>
       {lifetime.expired ? (
         <>
-          <h2>{t("pocs.detail.banner.expired", { name: poc.name, date })}</h2>
+          <h2>{t("pocs.detail.banner.expired", { name: poc.title, date })}</h2>
           <p data-testid="poc-detail-banner-why">
             {lifetime.deletesAt
               ? t("pocs.detail.banner.expiredUnseen", { date: pocDate(lifetime.deletesAt, language) })
@@ -33,7 +33,7 @@ export function LifetimeBanner({ poc, lifetime, busy, onExtend, onDelete, childr
         </>
       ) : (
         <>
-          <h2>{t("pocs.detail.banner.expiring", { name: poc.name, date, count: lifetime.daysLeft })}</h2>
+          <h2>{t("pocs.detail.banner.expiring", { name: poc.title, date, count: lifetime.daysLeft })}</h2>
           <p>{t("pocs.detail.banner.expiringHelp")}</p>
         </>
       )}

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type {
-  PocArchiveSetting, PocGitOpsSetting, PocLifetimeSetting, PocRolloutSetting, PocScanSetting, PocsSetting, PocTargetSetting, PocVariablesSetting, SettingValue, StudioEntity,
+  PocArchiveSetting, PocDisplaySetting, PocGitOpsSetting, PocLifetimeSetting, PocRolloutSetting, PocScanSetting, PocsSetting, PocTargetSetting, PocVariablesSetting, SettingValue, StudioEntity,
 } from "@/lib/configApi";
 import { useT } from "@/hooks/useT";
 import type { TextKey } from "@/lib/i18n/translate";
@@ -75,6 +75,9 @@ export const POC_RUN_WALL_TIME_SECONDS_DEFAULT = 2700;
 /** 2026-11-23-c81ed: the server's default of pocs.readiness_path_max_chars (PocsConfig); always sent like the rest. */
 export const POC_READINESS_PATH_MAX_CHARS_DEFAULT = 256;
 
+/** 2026-12-01-b518c: the server's display defaults (PocDisplayConfig); always sent back like the rest. */
+export const POC_DISPLAY_DEFAULTS: PocDisplaySetting = { imageMaxKb: 512, titleMaxChars: 80 };
+
 /** 2026-11-23-c81ee: the server's lifetime defaults (PocLifetimeConfig); like archive, always sent back. */
 export const POC_LIFETIME_DEFAULTS: PocLifetimeSetting = {
   intervalSeconds: 3600, extendDays: 90, maxOwnerExtensions: 2, unseenDeleteAfterDays: 30,
@@ -105,6 +108,7 @@ export function PocsSettingsForm({ value, onChange, catalog, saveError = null }:
   const runWallTimeSeconds = value.runWallTimeSeconds ?? POC_RUN_WALL_TIME_SECONDS_DEFAULT;
   const readinessPathMaxChars = value.readinessPathMaxChars ?? POC_READINESS_PATH_MAX_CHARS_DEFAULT;
   const lifetime = value.lifetime ?? POC_LIFETIME_DEFAULTS;
+  const display = value.display ?? POC_DISPLAY_DEFAULTS;
   // 2026-11-23-933dg: a target read without a secrets block is given the defaults and sends them back;
   // 2026-11-23-c81eb: so is one without an ingress, auth, network, quota or container block. 2026-11-30-c7d6: argo is
   // optional, so a target without it stays without it until its Argo section is edited.
@@ -117,7 +121,7 @@ export function PocsSettingsForm({ value, onChange, catalog, saveError = null }:
   const set = (patch: Partial<PocsSetting>) =>
     onChange({
       ...value, archive, scan, blockedRetentionDays, variables, gitops, rollout, runWallTimeSeconds, readinessPathMaxChars,
-      lifetime, targets, ...patch,
+      lifetime, display, targets, ...patch,
     });
   const setAt = (i: number, patch: Partial<PocTargetSetting>) =>
     set({ targets: targets.map((target, j) => (j === i ? { ...target, ...patch } : target)) });
@@ -196,6 +200,12 @@ export function PocsSettingsForm({ value, onChange, catalog, saveError = null }:
         <NumberField label={t("config.pocs.readinessPathMaxChars")} value={readinessPathMaxChars}
           testId="setting-pocs-readinessPathMaxChars" help={t("config.pocs.readinessPathMaxChars.help")}
           onChange={(v) => set({ readinessPathMaxChars: keep(v, readinessPathMaxChars) })} />
+        <NumberField label={t("config.pocs.display.imageMaxKb")} value={display.imageMaxKb}
+          testId="setting-pocs-display-imageMaxKb" help={t("config.pocs.display.imageMaxKb.help")}
+          onChange={(v) => set({ display: { ...display, imageMaxKb: keep(v, display.imageMaxKb) } })} />
+        <NumberField label={t("config.pocs.display.titleMaxChars")} value={display.titleMaxChars ?? POC_DISPLAY_DEFAULTS.titleMaxChars}
+          testId="setting-pocs-display-titleMaxChars" help={t("config.pocs.display.titleMaxChars.help")}
+          onChange={(v) => set({ display: { ...display, titleMaxChars: keep(v, display.titleMaxChars ?? POC_DISPLAY_DEFAULTS.titleMaxChars) } })} />
       </DrawerSection>
       <DrawerSection title={t("config.pocs.lifetime.title")} testId="setting-pocs-lifetime">
         <span className="help">{t("config.pocs.lifetime.help")}</span>

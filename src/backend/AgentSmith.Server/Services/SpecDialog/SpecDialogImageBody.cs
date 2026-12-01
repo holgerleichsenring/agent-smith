@@ -28,43 +28,46 @@ public sealed class SpecDialogImageBody(ILogger<SpecDialogImageBody> logger)
     /// The uploaded bytes, or null when the upload is over the bound. Null is a refusal the
     /// caller answers with; it is never an empty image.
     /// </summary>
-    public async Task<byte[]?> ReadAsync(HttpContext context, CancellationToken cancellationToken)
+    public Task<byte[]?> ReadAsync(HttpContext context, CancellationToken cancellationToken) =>
+        ReadAsync(context, Bytes, cancellationToken);
+
+    /// <summary>2026-12-01-b518c: the same, at a smaller <paramref name="bound"/> — a PoC's picture at
+    /// pocs.display.image_max_kb. A bound over <see cref="Bytes"/> reads as <see cref="Bytes"/>.</summary>
+    public async Task<byte[]?> ReadAsync(HttpContext context, long bound, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
-        Lower(context);
-        if (context.Request.ContentLength is { } declared && declared > Bytes)
+        bound = Math.Min(bound, Bytes);
+        Lower(context, bound);
+        if (context.Request.ContentLength is { } declared && declared > bound)
         {
             logger.LogInformation(
-                "A design-conversation image upload declared {Declared} byte(s), over the "
-                + "{Bound}-byte bound — refused without reading the body.", declared, Bytes);
+                "An image upload declared {Declared} byte(s), over the {Bound}-byte bound — refused without reading the body.",
+                declared, bound);
             return null;
         }
 
         var read = new MemoryStream();
-        var copied = await CopyBoundedAsync(context.Request.Body, read, cancellationToken);
-        if (copied) return read.ToArray();
-        logger.LogInformation(
-            "A design-conversation image upload passed the {Bound}-byte bound while being "
-            + "read — refused.", Bytes);
+        if (await CopyBoundedAsync(context.Request.Body, read, bound, cancellationToken)) return read.ToArray();
+        logger.LogInformation("An image upload passed the {Bound}-byte bound while being read — refused.", bound);
         return null;
     }
 
     // One byte over the bound is enough to refuse, so the read never holds more than that.
     private static async Task<bool> CopyBoundedAsync(
-        Stream body, Stream into, CancellationToken cancellationToken)
+        Stream body, Stream into, long bound, CancellationToken cancellationToken)
     {
         var buffer = new byte[81920];
         int read;
         while ((read = await body.ReadAsync(buffer, cancellationToken)) > 0)
         {
-            if (into.Length + read > Bytes) return false;
+            if (into.Length + read > bound) return false;
             await into.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
         }
         return true;
     }
 
     // Where the server enforces a ceiling at all, it is the server that refuses first.
-    private void Lower(HttpContext context)
+    private void Lower(HttpContext context, long bound)
     {
         var limit = context.Features.Get<IHttpMaxRequestBodySizeFeature>();
         if (limit is null || limit.IsReadOnly)
@@ -75,6 +78,6 @@ public sealed class SpecDialogImageBody(ILogger<SpecDialogImageBody> logger)
             return;
         }
 
-        limit.MaxRequestBodySize = Bytes;
+        limit.MaxRequestBodySize = bound;
     }
 }

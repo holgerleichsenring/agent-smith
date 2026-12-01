@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-b518d
+goal: "A PoC's name stops being its identity: a free title and an editable address (the subdomain, unique per target) beside a fixed technical key '<id>-<slug>' that names branch, namespace, file and image."
+
+applies_to: "default (Poc entity + three migrations, key minting, import/address check, title and address routes, host from the address in one place, answers, docs, schema, example) + dashboard (import form, card, detail header with edits and (i), story heading, pocsApi, i18n)"
+
+requires: [2026-11-23-933da, 2026-11-23-933db, 2026-11-23-c81eb, 2026-11-23-c81ed, 2026-12-01-ebf3a, 2026-12-01-f674, 2026-12-01-b518c]
+
+upgrade_impact: "Behind pocs.enabled. Migration on SQLite, SQL Server and PostgreSQL: Pocs gains Title and Address (filled from Name for every existing row); the column LiveName keeps its name and index and now holds the live ADDRESS (equal to the name for every existing row, so no data changes). Existing PoCs keep their key = their old name, so a deployed PoC keeps its branch, namespace, GitOps file, image repository and Argo CD Application; nothing moves. New PoCs get the key '<id>-<slug of the title>'. {app} in templates is the key (as before for existing PoCs); {host} and the domain_pattern's {app} take the address. POST /api/pocs/uploads/{id}/import takes title and address instead of name (reload an open import page after the upgrade); new routes GET /api/pocs/address-check, PUT /api/pocs/{pocId}/title and PUT /api/pocs/{pocId}/address. New key pocs.display.title_max_chars (80, at most 200). An address change of a deployed PoC starts a poc-apply run that commits its file again; between that commit and Argo CD's sync the old host still answers, and the old address is free again at once."
+
+facts:
+  - claim: "Today Name is everything: a DNS label of at most 40 characters proposed from the ZIP name, unique per target among live PoCs through LiveName and the unique index (Target, LiveName); a refused PoC of the same owner holding it is revived."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/PocNameProposal.cs:9-37, src/backend/AgentSmith.Infrastructure.Persistence/Configurations/PocConfiguration.cs:26-39, src/backend/AgentSmith.Server/Services/Pocs/Import/PocImportChoice.cs:38-50,58-64"
+  - claim: "Name derives the branch, the namespace (= the Argo CD Application), the image repository, the seal namespace and {app}; the host is domain_pattern with {app} replaced by Name, computed in six places (the domain_pattern check in PocTargetConfig only validates it)."
+    evidence: "src/backend/AgentSmith.Contracts/Pocs/PocGitOpsSubject.cs:22, src/backend/AgentSmith.Contracts/Pocs/PocScanSubject.cs:20, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocRenderInputs.cs:28-30, src/backend/AgentSmith.Application/Services/Pocs/Sealing/PocSealPlanner.cs:23, src/backend/AgentSmith.Application/Services/Pocs/Rollout/PocRolloutExpectation.cs:21, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocPlaceholders.cs:24-26, src/backend/AgentSmith.Application/Services/Handlers/PocRolloutFollowHandler.cs:53, src/backend/AgentSmith.Server/Services/Pocs/PocListReader.cs:50, src/backend/AgentSmith.Server/Services/Pocs/Detail/PocDetailReader.cs:26, src/backend/AgentSmith.Server/Services/Pocs/Rollouts/PocRolloutReader.cs:26, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocTemplateExample.cs:24"
+  - claim: "A new row is inserted in one transaction that re-checks the per-person limit; a unique violation reads as a taken name."
+    evidence: "src/backend/AgentSmith.Infrastructure.Persistence/Repositories/PocImportRepository.cs:37-60"
+  - claim: "The upload answer proposes a name from the file name and compares the upload with the caller's live PoC holding that name."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Import/PocUploadAdmission.cs:32-46"
+  - claim: "A variable change on a deployed PoC starts a poc-apply run through PocActLauncher; apply re-renders and commits the PoC's file with replicas kept."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Variables/PocVariableApply.cs:14-26, src/backend/AgentSmith.Application/Services/Pocs/Acts/PocActPlan.cs:25-33"
+  - claim: "The import form asks one name (NameField) prefilled from proposedName; the card and header show poc.name."
+    evidence: "src/dashboard/src/components/pocs/import/PocImport.tsx:59-83,154, src/dashboard/src/components/pocs/PocCard.tsx:27-29, src/dashboard/src/components/pocs/detail/PocHeader.tsx:27-30"
+  - claim: "Operator 2026-12-01: a PoC's name must not be its identity — title free and editable, address unique per target and editable (cheap: only {host} changes), technical key '<id>-<slug>' fixed; existing rows may keep key = old name."
+    evidence: "observed: 2026-12-01, operator decision relayed by the coordinator"
+
+scope:
+  in: >
+    MODEL: Poc.Name stays the column and becomes the TECHNICAL KEY (unchanged for existing rows). A new row is inserted
+    with a placeholder Name and Folder; right after that save, inside the same transaction and before the per-person
+    re-check, PocImportRepository.InsertAsync sets Name = '<id>-<slug>' and Folder = '<root>/<project>/<key>' and saves
+    again. A first-save unique violation reads as AddressTaken (renamed from NameTaken). A minted key that a non-deleted
+    PoC on the target already carries (an old name spelled like '<digits>-<word>') rolls back as KeyTaken, refused
+    'choose another title' — no namespace, Application or image repository is ever shared. PocNameProposal gains Key(id, title): the title folded like a
+    name, cut so the key stays within its 40 characters (the bound that keeps poc-<key> and every derived name inside a
+    63-character DNS label), slug 'app' when the title has no letter or digit. New Poc.Title (required, at most
+    pocs.display.title_max_chars, column 200) and Poc.Address (a PoC name: DNS label of at most 40). LiveName keeps its
+    column and index but holds the LIVE ADDRESS (the address while not deleted): the unique (Target, LiveName) index makes
+    the address unique per target among non-deleted PoCs, the settled delete frees it. No rename: the SQL Server index is
+    filtered, and renaming buys nothing but three risky migrations. Migration: add Title and Address, fill both from
+    Name, on all three providers.
+    BRANCH: PocBranch stays poc/<target>/<project>/<key> — existing PoCs' branches are unchanged, and project and target
+    keep every key spelled the same in a listing; the key alone would also be unique, but nothing is gained by moving.
+    HOST, ONE PLACE: PocTargetConfig.HostOf(address) = domain_pattern with {app} replaced by the address (null without a
+    pattern); used by the render inputs, the rollout follow, the list, detail and Rollout readers and the template
+    example. PocGitOpsSubject gains Address as a required positional field (the persistence read fills it). Templates: {app} = key, {host} = HostOf(address).
+    IMPORT: PocImportRequest's Name is replaced by Title and Address (no second request shape). New: title required and
+    bounded, address checked by PocAddressCheck (one class: label rule, free on the target, the taken / unavailable
+    sentences, now about the address), per-person limit unchanged; a refused PoC of the same owner at that address is
+    revived, keeps its key and folder and takes the new title (ReviveAsync sets Title). Replace: title and address kept. The upload answer proposes the title (the file name's
+    proposal) and the address (the same folding); the comparison looks for the caller's PoC at that address.
+    ADDRESS CHECK: GET /api/pocs/address-check?target=&address=&pocId= (pocs.write, global): {available, reason} — the
+    label rule's sentence, or the taken/unavailable sentence (revealing nothing else); the PoC named by pocId holding it
+    counts as available.
+    EDITS (PocAddressEndpoints, its own file): PUT /api/pocs/{pocId:long}/title {title} and PUT
+    /api/pocs/{pocId:long}/address {address}, pocs.write + runs.read in the PoC's project + MayAct (empty 404 otherwise);
+    a deleted or delete-pending PoC is refused. The title is written directly (database only). The address: refused 409
+    naming the run while a run of the PoC is live (PocRunGate.LiveRunAsync); checked by PocAddressCheck; written (Address
+    and LiveName; a concurrent taker's unique violation reads as taken). A PoC with no revision yet takes it at its first
+    deploy. A deployed PoC gets a poc-apply run through PocActLauncher at once; when that launch is refused (a run won the
+    slot meanwhile, or apply is not admitted) the old address is written back and the refusal answered — the database
+    never names an address the cluster will not get.
+    ANSWERS: list, detail, Rollout and revision answers and the import match view carry Title and Address beside Name
+    (the key). Run sentences on the server keep naming a PoC by its key (they name the technical thing that failed).
+    The delete confirmation keeps typing the key, which the dialog shows.
+    DASHBOARD: import form asks Title (prefilled from the proposal) and Address (prefilled from a slug of the title until
+    edited; availability asked as the person types, debounced, its sentence shown; Start disabled while taken); each with
+    (i). Card: title, then the host, then the key in small type. Detail header: title (editable inline: Edit, Save,
+    Cancel), host, address editable with its availability, key with (i) 'fixed: names branch, namespace, file and image';
+    story heading, breadcrumbs (detail, revision, Rollout pages), the expiry banner, the picture's alt text and the
+    import's compared panel name the title. Settings: a NumberField for display.title_max_chars. en/de keys. The three new
+    routes join route-permission-baseline.tsv: address-check needs pocs.write globally (whoever may import may ask), the
+    edits pocs.write,runs.read scoped to the PoC.
+    DOCS: settings.md (title, address, key; placeholders {app} = key, {host} = address host), agentsmith-yml.md
+    (display.title_max_chars, domain_pattern's {app} = address), how-it-works/pocs.md, upgrading.md, schema, example.
+  out: "Moving an existing PoC to a '<id>-<slug>' key. Changing a key after creation. An audit entry for a title or address edit (audit entries are written by run projections; the address change's apply run is audited as an apply)."
+
+steps:
+  - id: model
+    action: "Entity, configuration, PocNameProposal.Key, PocDisplayConfig.TitleMaxChars, three migrations with the fill and the rename."
+  - id: host
+    action: "PocTargetConfig.HostOf; PocGitOpsSubject.Address; every host computation through it."
+  - id: import
+    action: "Request, choice (title, address, key minting, revive), admission proposals, address-check route."
+  - id: edits
+    action: "Title and address routes; apply after an address change."
+  - id: answers
+    action: "Title/Address on list, detail, Rollout, revision answers."
+  - id: dashboard
+    action: "Import form, card, header edits, story heading, api, i18n, tests."
+  - id: docs
+    action: "Docs, schema, example, upgrading."
+
+tests:
+  - "PocNameProposalTests: Key(12, 'My Shop!') = '12-my-shop'; a long title is cut so the key has at most 40 characters; a title without letters gives '<id>-app'"
+  - "PocImportEndpointTests: a new import with title and address stores both and the key '<id>-<slug>' with folder <root>/<project>/<key>; a taken address answers taken (own) / can't be used (another person's); two PoCs may share a title; a minted key an existing PoC carries is refused"
+  - "PocAddressEndpointTests: address-check answers available/taken/invalid and treats the PoC's own address as available; a title edit by the owner and a person-granted admin, Bob's empty 404, an over-long title refused naming the key; an address change of a deployed PoC queues poc-apply and frees the old address; to a taken one is refused; while a run is live refused naming it; a never-deployed PoC's change queues nothing"
+  - "PocRenderInputs / rollout follow: the host comes from the address, the namespace and image from the key"
+  - "Migration: an existing row reads Title = Address = Name after migrate (store tests run the migrations)"
+  - "Dashboard: import form sends title and address and shows a taken address; card shows title and key; header edits title and address"
+
+done:
+  - "Two people can import an app under the same title; each picks a free address; a deployed PoC's address change re-commits its file; existing PoCs keep their resources; affected tests and the full gate green."

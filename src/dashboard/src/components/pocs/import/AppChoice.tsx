@@ -15,7 +15,7 @@ export function AppChoice({ match, choice, onChoice }: {
       <h2>{t("pocs.import.app.title")}</h2>
       <div className="poc-choices" role="radiogroup">
         <Choice on={choice === "replace"} onPick={() => onChoice("replace")} testId="poc-import-app-replace"
-          title={t("pocs.import.app.replace", { name: match.pocName })} hint={t("pocs.import.app.replace.hint", { name: match.pocName })} />
+          title={t("pocs.import.app.replace", { name: (match.title ?? match.pocName) })} hint={t("pocs.import.app.replace.hint", { name: (match.title ?? match.pocName) })} />
         <Choice on={choice === "new"} onPick={() => onChoice("new")} testId="poc-import-app-new"
           title={t("pocs.import.app.new")} hint={t("pocs.import.app.new.hint")} />
       </div>

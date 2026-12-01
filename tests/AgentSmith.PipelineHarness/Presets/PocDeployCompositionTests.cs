@@ -46,7 +46,7 @@ public sealed class PocDeployCompositionTests
         var (upload, refused) = await sp.GetRequiredService<PocUploadAdmission>().AdmitAsync(Lee, new PocUpload("todo.zip", Zip(), null), default);
         upload.Should().NotBeNull(refused?.Reason);
         var (started, notStarted) = await sp.GetRequiredService<PocImportLauncher>()
-            .ImportAsync(Lee, upload!.UploadId, new PocImportRequest("new", null, "todo", null, false), default);
+            .ImportAsync(Lee, upload!.UploadId, new PocImportRequest("new", null, "todo", "todo", null, false), default);
         started.Should().NotBeNull(notStarted?.Reason);
 
         sp.GetRequiredService<IConfigStore>().GetProjects().Should().ContainSingle(p => p.Id == "poc-lee")
@@ -63,9 +63,10 @@ public sealed class PocDeployCompositionTests
         var revision = await sp.GetRequiredService<AgentSmithDbContext>().Set<PocRevision>().AsNoTracking().SingleAsync(r => r.PocId == started!.PocId);
         (revision.State, revision.Port).Should().Be((PocRevisionStates.Built, 8000), "933dd: the run ends after the image is pushed");
         revision.ManifestJson.Should().Contain("app.py");
-        revision.CommitSha.Should().Be(await repo.OriginAsync("rev-parse", "poc/main/poc-lee/todo"),
+        var pocKey = $"{started!.PocId}-todo"; // 2026-12-01-b518d: the technical key minted from the id and the title
+        revision.CommitSha.Should().Be(await repo.OriginAsync("rev-parse", $"poc/main/poc-lee/{pocKey}"),
             "933dc: a clean revision is committed; 2026-12-01-ebf3a: on the PoC's own branch");
-        repo.Build.Starts.Single().Ref.Should().Be("poc/main/poc-lee/todo", "2026-12-01-ebf3a: the pipeline runs on the PoC's branch");
+        repo.Build.Starts.Single().Ref.Should().Be($"poc/main/poc-lee/{pocKey}", "2026-12-01-ebf3a: the pipeline runs on the PoC's branch");
         revision.Digest.Should().Be(PocHarnessBuildHost.Digest, "933dd: the pushed digest the push job reported");
         repo.Build.Starts.Single().Inputs["sha"].Should().Be(revision.CommitSha);
         // 2026-12-01-3515a: a PoC without secret variables seals nothing — codeably delivers no pull secret.
@@ -73,7 +74,7 @@ public sealed class PocDeployCompositionTests
         (seal.Files.Count, seal.SealFingerprint).Should().Be((0, null));
         // 2026-11-23-c81eb: and commits the rendered PoC onto main (2026-12-01-f674: one file); a second run commits nothing.
         var head = await repo.OriginAsync("rev-parse", "main");
-        (await repo.OriginAsync("show", "main:deploy/todo.yaml")).Should().Contain($"@{PocHarnessBuildHost.Digest}").And.Contain("replicas: 1")
+        (await repo.OriginAsync("show", $"main:deploy/{pocKey}.yaml")).Should().Contain($"@{PocHarnessBuildHost.Digest}").And.Contain("replicas: 1")
             .And.Contain("kind: HTTPRoute").And.NotContain("kind: SealedSecret");
         runner.LastContext!.Get<string>(ContextKeys.PocCommitSha).Should().Be(head);
         var poc = await sp.GetRequiredService<AgentSmithDbContext>().Set<Poc>().AsNoTracking().SingleAsync(p => p.Id == started!.PocId);
@@ -106,7 +107,7 @@ public sealed class PocDeployCompositionTests
         {
             var (upload, _) = await sp.GetRequiredService<PocUploadAdmission>().AdmitAsync(Lee, new PocUpload($"{name}.zip", Zip(), null), default);
             var (import, refused) = await sp.GetRequiredService<PocImportLauncher>()
-                .ImportAsync(Lee, upload!.UploadId, new PocImportRequest("new", null, name, null, false), default);
+                .ImportAsync(Lee, upload!.UploadId, new PocImportRequest("new", null, name, name, null, false), default);
             import.Should().NotBeNull(refused?.Reason);
             started.Add(import!.PocId);
         }
@@ -120,7 +121,7 @@ public sealed class PocDeployCompositionTests
         var results = await Task.WhenAll(runs);
 
         results.Should().OnlyContain(r => r.IsSuccess, string.Join(" | ", results.Select(r => r.Message)));
-        (await repo.OriginAsync("ls-tree", "--name-only", "main", "deploy/")).Should().Contain("deploy/todo.yaml").And.Contain("deploy/shop.yaml");
+        (await repo.OriginAsync("ls-tree", "--name-only", "main", "deploy/")).Should().Contain($"deploy/{started[0]}-todo.yaml").And.Contain($"deploy/{started[1]}-shop.yaml");
         var db = sp.GetRequiredService<AgentSmithDbContext>();
         (await db.Set<Poc>().AsNoTracking().Where(p => started.Contains(p.Id)).Select(p => p.State).ToListAsync()).Should().Equal(PocStates.Ready, PocStates.Ready);
     }
@@ -136,7 +137,7 @@ public sealed class PocDeployCompositionTests
         var sp = scope.ServiceProvider;
         var (upload, _) = await sp.GetRequiredService<PocUploadAdmission>().AdmitAsync(Lee, new PocUpload("todo.zip", Zip(), null), default);
         var (started, _) = await sp.GetRequiredService<PocImportLauncher>()
-            .ImportAsync(Lee, upload!.UploadId, new PocImportRequest("new", null, "todo", null, false), default);
+            .ImportAsync(Lee, upload!.UploadId, new PocImportRequest("new", null, "todo", "todo", null, false), default);
         var runner = new PipelineRunner(harness.Services) { RepoOverride = repo.Repo };
         foreach (var (key, value) in repo.Queued.Single().Context!) runner.RequestContext[key] = value;
 
@@ -161,7 +162,7 @@ public sealed class PocDeployCompositionTests
         var sp = scope.ServiceProvider;
         var (upload, _) = await sp.GetRequiredService<PocUploadAdmission>().AdmitAsync(Lee, new PocUpload("todo.zip", Zip(), null), default);
         var (started, _) = await sp.GetRequiredService<PocImportLauncher>()
-            .ImportAsync(Lee, upload!.UploadId, new PocImportRequest("new", null, "todo", null, false), default);
+            .ImportAsync(Lee, upload!.UploadId, new PocImportRequest("new", null, "todo", "todo", null, false), default);
         var acts = sp.GetRequiredService<AgentSmith.Server.Services.Acts.IActRun>();
 
         var deployed = await acts.RunAsync(LeesProject, PipelinePresets.PocDeployName, queued.Single().Context!, runId: started!.RunId);

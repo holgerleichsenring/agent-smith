@@ -19,7 +19,10 @@ import { ComparedPanel } from "./ComparedPanel";
 import { DropZone } from "./DropZone";
 import { ImportChecks } from "./ImportChecks";
 import { MismatchAlert } from "./MismatchAlert";
-import { NameField } from "./NameField";
+import { AddressField } from "../naming/AddressField";
+import { addressSlug } from "../naming/addressSlug";
+import { TitleField } from "../naming/TitleField";
+import { useAddressCheck } from "../naming/useAddressCheck";
 import { PocVariablesTable, variablesToSend, withoutSecretValues } from "./PocVariablesTable";
 import "@/styles/pocs.css";
 
@@ -60,11 +63,15 @@ export function PocImportFlow({ targets }: { targets: PocTarget[] }) {
   const [busy, setBusy] = useState(false);
   const [upload, setUpload] = useState<PocUpload | null>(null);
   const [choice, setChoice] = useState<PocImportChoice>("new");
-  const [name, setName] = useState("");
+  // 2026-12-01-b518d: a new PoC's title and address; the address follows the title until the person edits it.
+  const [title, setTitle] = useState("");
+  const [address, setAddress] = useState("");
+  const [addressEdited, setAddressEdited] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
   const [variables, setVariables] = useState<PocVariableInput[]>([]);
   const [started, setStarted] = useState<{ imported: PocImported; name: string } | null>(null);
+  const addressCheck = useAddressCheck(upload && choice === "new" ? upload.target : "", address);
 
   const reset = () => {
     setUpload(null);
@@ -79,7 +86,9 @@ export function PocImportFlow({ targets }: { targets: PocTarget[] }) {
       const answer = await uploadPocZip(file, targets.length > 1 ? target : undefined);
       setUpload(answer);
       setChoice(answer.match ? "replace" : "new");
-      setName(answer.proposedName);
+      setTitle(answer.proposedTitle);
+      setAddress(answer.proposedAddress);
+      setAddressEdited(false);
     } catch (err) {
       setRefusal(refusalText(t, err));
     } finally {
@@ -109,20 +118,21 @@ export function PocImportFlow({ targets }: { targets: PocTarget[] }) {
 
   const match = upload?.match ?? null;
   const asks = choice === "replace" && match?.verdict === "ask" && !confirmed;
-  const canStart = !!upload && !busy && !asks && (choice === "replace" || name.trim() !== "");
+  const named = title.trim() !== "" && address.trim() !== "" && addressCheck?.available !== false;
+  const canStart = !!upload && !busy && !asks && (choice === "replace" || named);
 
   const start = async () => {
     if (!upload) return;
     const body: PocImportBody = choice === "replace" && match
       ? { choice: "replace", pocId: match.pocId, ...(confirmed ? { confirmed: true } : {}) }
-      : { choice: "new", target: upload.target, name: name.trim() };
+      : { choice: "new", target: upload.target, title: title.trim(), address: address.trim() };
     const sent = variablesToSend(variables);
     if (sent.length > 0) body.variables = sent;
     setBusy(true);
     setRefusal(null);
     try {
       const imported = await importPocUpload(upload.uploadId, body);
-      setStarted({ imported, name: body.choice === "replace" && match ? match.pocName : name.trim() });
+      setStarted({ imported, name: body.choice === "replace" && match ? match.title ?? match.pocName : title.trim() });
     } catch (err) {
       setRefusal(refusalText(t, err));
       // A purged or foreign upload cannot be imported any more; the ZIP goes up again.
@@ -141,7 +151,14 @@ export function PocImportFlow({ targets }: { targets: PocTarget[] }) {
           onFile={(file) => void onFile(file)} onAnother={reset} />
         {refusal && <div className="poc-refusal" role="alert" data-testid="poc-import-refusal">{refusal}</div>}
         {upload && match && <AppChoice match={match} choice={choice} onChoice={setChoice} />}
-        {upload && choice === "new" && <NameField value={name} onChange={setName} />}
+        {upload && choice === "new" && (
+          <>
+            <TitleField id="poc-import-title" value={title} testId="poc-import-title"
+              onChange={(next) => { setTitle(next); if (!addressEdited) setAddress(addressSlug(next)); }} />
+            <AddressField id="poc-import-address" value={address} check={addressCheck}
+              testId="poc-import-address" onChange={(next) => { setAddress(next); setAddressEdited(true); }} />
+          </>
+        )}
         {upload && match && choice === "replace" && <ComparedPanel match={match} port={upload.port} />}
         {upload && match && asks && (
           <MismatchAlert match={match} port={upload.port}
@@ -150,7 +167,7 @@ export function PocImportFlow({ targets }: { targets: PocTarget[] }) {
             onAnother={reset} />
         )}
         {upload && match && choice === "replace" && confirmed && (
-          <div className="poc-meta" data-testid="poc-import-confirmed">{t("pocs.import.mismatch.confirmed", { name: match.pocName })}</div>
+          <div className="poc-meta" data-testid="poc-import-confirmed">{t("pocs.import.mismatch.confirmed", { name: match.title ?? match.pocName })}</div>
         )}
         {upload && <PocVariablesTable rows={variables} onChange={setVariables} disabled={busy} />}
       </div>

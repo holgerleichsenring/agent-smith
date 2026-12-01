@@ -11,7 +11,12 @@ export type PocState = "importing" | "refused" | "blocked" | "ready" | "failed" 
 
 export interface PocRow {
   id: number;
+  /** 2026-12-01-b518d: the technical key — fixed; names the branch, namespace, file and image. */
   name: string;
+  /** 2026-12-01-b518d: what people call it; editable, not unique. */
+  title: string;
+  /** 2026-12-01-b518d: the subdomain it is reached at (host = the target's domain pattern with it); editable, unique per target. */
+  address: string;
   project: string;
   target: string;
   /** The address from the target's domain pattern; null while the target names none. */
@@ -26,6 +31,19 @@ export interface PocRow {
   lifetime?: PocLifetime | null;
   /** 2026-12-01-7cfbc: https://host while the PoC is ready and has a host; the card links it. */
   url?: string | null;
+  /** 2026-12-01-b518b: its last run, when that finished without success. */
+  lastFailure?: PocLastFailure | null;
+  /** 2026-12-01-b518c: the version of its picture; null shows the built-in app icon. */
+  imageVersion?: string | null;
+}
+
+/** 2026-12-01-b518b: a PoC's last run that failed — its sentence is null when the run left none. */
+export interface PocLastFailure {
+  runId: string;
+  pipeline: string;
+  sentence: string | null;
+  /** ISO timestamp. */
+  at: string;
 }
 
 /** 2026-11-23-c81ee: a PoC's lifetime as the server computed it. */
@@ -81,6 +99,8 @@ export type PocCheckKey = "paths" | "kinds" | "bounds" | "forbidden" | "dockerfi
 export interface PocUploadMatch {
   pocId: number;
   pocName: string;
+  /** 2026-12-01-b518d: what people call that PoC. */
+  title?: string | null;
   revision: number | null;
   added: number;
   changed: number;
@@ -101,7 +121,9 @@ export interface PocUpload {
   port: number;
   entryCount: number;
   unpackedBytes: number;
-  proposedName: string;
+  /** 2026-12-01-b518d: a title and an address proposed from the file name. */
+  proposedTitle: string;
+  proposedAddress: string;
   checks: string[];
   match: PocUploadMatch | null;
 }
@@ -111,8 +133,9 @@ export type PocImportChoice = "new" | "replace";
 export interface PocImportBody {
   choice: PocImportChoice;
   target?: string;
-  /** For a new PoC. */
-  name?: string;
+  /** 2026-12-01-b518d: for a new PoC — what people call it, and the address it is reached at. */
+  title?: string;
+  address?: string;
   /** For a replace. */
   pocId?: number;
   /** Replace although the upload's verdict was "ask". */
@@ -189,6 +212,8 @@ export interface PocScanVerdict {
 export interface PocRevisionView {
   pocId: number;
   name: string;
+  /** 2026-12-01-b518d: what people call the PoC. */
+  title?: string | null;
   revision: number;
   latestRevision: number;
   state: PocRevisionState | string;
@@ -333,6 +358,8 @@ export type PocRolloutState = "healthy" | "failed";
 export interface PocRolloutView {
   pocId: number;
   name: string;
+  /** 2026-12-01-b518d: what people call the PoC. */
+  title?: string | null;
   runId: string;
   revision: number | null;
   /** The Poc row's state (importing, ready, failed, stopped, …). */
@@ -388,7 +415,10 @@ export interface PocAuditEntry {
 
 export interface PocDetail {
   id: number;
+  /** 2026-12-01-b518d: see PocRow — name is the key, title and address what people see and edit. */
   name: string;
+  title: string;
+  address: string;
   project: string;
   target: string;
   host: string | null;
@@ -408,6 +438,10 @@ export interface PocDetail {
   lifetime?: PocLifetime | null;
   /** 2026-12-01-7cfbc: the PoC's run still under way, or null — the page re-reads while it is set. */
   liveRunId?: string | null;
+  /** 2026-12-01-b518b: see PocRow.lastFailure. */
+  lastFailure?: PocLastFailure | null;
+  /** 2026-12-01-b518c: see PocRow.imageVersion. */
+  imageVersion?: string | null;
 }
 
 export interface PocRevisionRow {
@@ -502,4 +536,72 @@ export async function postPocExtend(pocId: number, signal?: AbortSignal): Promis
   const res = await apiFetch(path, { method: "POST", signal });
   if (!res.ok) throw await refusedAsSaid(res, path);
   return readJson<PocExtended>(res, path);
+}
+
+// 2026-12-01-b518c: a PoC's picture — read with the bearer token (never a public URL), replaced with the raw image as the
+// body, removed. A refusal (400 kind, 413 size, 404 not the caller's) carries the server's sentence.
+
+export function pocImagePath(pocId: number): string {
+  return `${pocDetailPath(pocId)}/image`;
+}
+
+/** The picture's bytes at this version. */
+export async function getPocImage(pocId: number, version: string, signal?: AbortSignal): Promise<Blob> {
+  const path = `${pocImagePath(pocId)}?v=${encodeURIComponent(version)}`;
+  const res = await apiFetch(path, { signal });
+  if (!res.ok) throw await refused(res, path);
+  return res.blob();
+}
+
+/** Gives the PoC this picture; answers its new version. */
+export async function putPocImage(pocId: number, file: Blob, signal?: AbortSignal): Promise<{ imageVersion: string }> {
+  const path = pocImagePath(pocId);
+  const res = await apiFetch(path, { method: "PUT", body: file, headers: { "Content-Type": "application/octet-stream" }, signal });
+  if (!res.ok) throw await refused(res, path);
+  return readJson<{ imageVersion: string }>(res, path);
+}
+
+/** Takes the picture away; the app icon shows again. */
+export async function deletePocImage(pocId: number, signal?: AbortSignal): Promise<void> {
+  const path = pocImagePath(pocId);
+  const res = await apiFetch(path, { method: "DELETE", signal });
+  if (!res.ok) throw await refused(res, path);
+}
+
+// 2026-12-01-b518d: a PoC's title and address. The address check answers whether an address is free for the caller on a
+// target (a PoC's own address is free for it); the edits answer what was written — an address change of a deployed PoC
+// names the poc-apply run that commits it.
+
+export interface PocAddressCheck {
+  available: boolean;
+  reason: string | null;
+  /** The host the address gives on the target, when it is free. */
+  host: string | null;
+}
+
+export interface PocAddressChanged {
+  address: string;
+  host: string | null;
+  applyRunId: string | null;
+}
+
+export async function checkPocAddress(target: string, address: string, pocId?: number, signal?: AbortSignal): Promise<PocAddressCheck> {
+  const query = new URLSearchParams({ target, address, ...(pocId ? { pocId: String(pocId) } : {}) });
+  const path = `${POCS_PATH}/address-check?${query.toString()}`;
+  const res = await apiFetch(path, { signal });
+  if (!res.ok) throw await refused(res, path);
+  return readJson<PocAddressCheck>(res, path);
+}
+
+export async function putPocTitle(pocId: number, title: string, signal?: AbortSignal): Promise<void> {
+  const path = `${pocDetailPath(pocId)}/title`;
+  const res = await apiFetch(path, { method: "PUT", body: JSON.stringify({ title }), headers: { "Content-Type": "application/json" }, signal });
+  if (!res.ok) throw await refused(res, path);
+}
+
+export async function putPocAddress(pocId: number, address: string, signal?: AbortSignal): Promise<PocAddressChanged> {
+  const path = `${pocDetailPath(pocId)}/address`;
+  const res = await apiFetch(path, { method: "PUT", body: JSON.stringify({ address }), headers: { "Content-Type": "application/json" }, signal });
+  if (!res.ok) throw await refused(res, path);
+  return readJson<PocAddressChanged>(res, path);
 }

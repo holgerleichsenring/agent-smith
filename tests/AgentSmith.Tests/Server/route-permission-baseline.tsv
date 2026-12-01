@@ -12,6 +12,7 @@ DELETE	/api/config/secret-values/{name}	secrets.write	-
 DELETE	/api/config/secrets/{id}	secrets.write	-
 DELETE	/api/config/trackers/{id}	config.write	-
 DELETE	/api/identity/tokens/{id}	identity.read	-
+DELETE	/api/pocs/{pocId:long}/image	pocs.write,runs.read	poc
 DELETE	/api/projects/{name}/memories/{slug}	runs.control	route:name
 DELETE	/api/runs	runs.delete	across
 DELETE	/api/runs/{runId}	runs.delete	run
@@ -72,7 +73,9 @@ GET	/api/mcp/manifest	identity.read	-
 GET	/api/mcp/oauth-protected-resource	anonymous	-
 GET	/api/openapi.json	anonymous	-
 GET	/api/pocs	pocs.read	-
+GET	/api/pocs/address-check	pocs.write	-
 GET	/api/pocs/{pocId:long}	pocs.read,runs.read	poc
+GET	/api/pocs/{pocId:long}/image	pocs.read,runs.read	poc
 GET	/api/pocs/{pocId:long}/revisions	pocs.read,runs.read	poc
 GET	/api/pocs/{pocId:long}/revisions/{n:int}	pocs.read,runs.read	poc
 GET	/api/pocs/{pocId:long}/rollouts/{runId}	pocs.read,runs.read	poc
@@ -214,5 +217,8 @@ PUT	/api/config/secret-values/{name}	secrets.write	-
 PUT	/api/config/secrets/{id}	secrets.write	-
 PUT	/api/config/settings/{type}	config.write	-
 PUT	/api/config/trackers/{id}	config.write	-
+PUT	/api/pocs/{pocId:long}/address	pocs.write,runs.read	poc
+PUT	/api/pocs/{pocId:long}/image	pocs.write,runs.read	poc
+PUT	/api/pocs/{pocId:long}/title	pocs.write,runs.read	poc
 PUT	/api/pocs/{pocId:long}/variables	pocs.write,runs.read	poc
 PUT	/api/projects/{name}/secrets	secrets.write	route:name

@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-b518c
+
+decisions:
+  - category: Scope
+    chose: "A PoC card shows a picture: the one its owner (or a pocs.admin holder) uploaded on the detail page, else a built-in app icon drawn as inline SVG in the dashboard; the grey placeholder block is gone"
+    over: "Only removing the placeholder block"
+    reason: "decider: operator — 2026-12-01 (picture per PoC, default app icon, own SVG with no third-party file or external URL, PNG/JPEG/WebP, size bound in config, existing byte store, pocs.read-guarded route) / agent (the icon's drawing)."
+  - category: Architecture
+    chose: "The picture is a conversation image's kind: one ReferenceFile of kind 'image' under 'poc-image:<pocId>' (ReferenceFileRepository.AddAsync, ImageBySetAsync), its kind decided by the existing ImageKindFromBytes, its raw body bounded by SpecDialogImageBody given a smaller bound; Poc.ImageSetId names it and is its cache version"
+    over: "Kind 'site' through ReferenceSetRepository, an own byte sniffer, multipart through PocUploadBody (the spec's first draft)"
+    reason: "decider: agent. No second path (reviewer findings 2-4): each piece already exists for conversation images. The session key keeps it out of the upload purge's 'poc-upload:' prefix and out of every conversation sweep (exact session ids)."
+  - category: Implementation
+    chose: "Replace adds the new file, points ImageSetId at it, then deletes the session's other files; remove clears the column first; the daily purge clears the column of deleted PoCs and deletes their files"
+    over: "Deleting first, or leaving a deleted PoC's column set"
+    reason: "decider: agent. A crash between the steps leaves an orphan file the next replace sweeps, never a PoC naming a missing picture; a deleted PoC stays listed, so its column must not point at a purged file (reviewer finding 5)."
+  - category: Implementation
+    chose: "pocs.display.image_max_kb (default 512, 1..5120); GIF refused although ImageKindFromBytes knows it; the picture routes write the database directly"
+    over: "A fixed bound, accepting GIF, a run per picture change"
+    reason: "decider: operator (PNG, JPEG or WebP; bound in config) / agent (512 KB default: every card of the list loads it; 5120 = the estate's image bound the body reader never exceeds; no tracker or repository is written, so no run is needed — ServerWritesRatchetTests gates only those)."

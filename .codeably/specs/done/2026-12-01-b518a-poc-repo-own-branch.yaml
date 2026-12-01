@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-b518a
+goal: "Every PoC step works on the source and GitOps repos' own default branch as the host reports it (a clone: the remote HEAD), never the connection's or catalog's configured default_branch."
+
+applies_to: "default (PocTargetRepos, PocSparseCheckout doc, tests)"
+
+requires: [2026-12-01-ebf3a, 2026-12-01-ebf3b, 2026-12-01-f674]
+
+upgrade_impact: "Behind pocs.enabled. A PoC target whose source or GitOps repo sits on a connection (or catalog entry) with a configured default_branch now clones, cuts and writes on the repo's own default branch. Where the two agree nothing changes; where they disagreed the source commit failed before (its clone named a branch the repo does not hold) — install, checks and GitOps writes already asked the host. When the host names no default branch (an empty repo, a failed API call) a GitHub, GitLab or Azure DevOps provider now falls back to 'main' (DefaultBranchResolver.LastResort) instead of the configured branch. A Local repo keeps its configured branch (it has no host to ask)."
+
+facts:
+  - claim: "Incident on release 0.242.0: poc-deploy failed at the source commit with 'Remote branch develop not found in upstream origin'; the connection's DefaultBranch is develop (its other projects work on develop), the PoC source repo holds only main."
+    evidence: "observed: 2026-12-01, operator's run log in the session brief"
+  - claim: "The source commit's sparse clone passes repo.DefaultBranch as --branch; a null branch clones the remote HEAD."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Commit/PocSparseCheckout.cs:24, src/backend/AgentSmith.Application/Services/Handlers/CheckoutStepFactory.cs:35-36"
+  - claim: "Every PoC path gets its repos from PocTargetRepos.Source/GitOps: source commit, build, install, build check, template check, GitOps commit/delete and the source branch delete, rollout reader (URL only)."
+    evidence: "src/backend/AgentSmith.Application/Services/Handlers/PocSourceCommitHandler.cs:39, src/backend/AgentSmith.Application/Services/Handlers/PocPipelineBuildHandler.cs:46, src/backend/AgentSmith.Application/Services/Handlers/PocTargetInstallHandler.cs:34-36, src/backend/AgentSmith.Application/Services/Pocs/Pipeline/PocBuildCheck.cs:27, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocTemplateCheck.cs:30, src/backend/AgentSmith.Application/Services/Handlers/GitOpsCommitHandler.cs:42,62, src/backend/AgentSmith.Server/Services/Pocs/Rollouts/PocRolloutReader.cs:25"
+  - claim: "PocTargetRepos copies the configured branch in: a catalog entry as configured, a connection ref through ConnectionRepoUrlBuilder which sets DefaultBranch = conn.DefaultBranch."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Pipeline/PocTargetRepos.cs:25-35, src/backend/AgentSmith.Infrastructure.Core/Services/Configuration/ConnectionRepoUrlBuilder.cs:28"
+  - claim: "Provider writes and reads (pipeline file, app template, GitOps commit/delete, template/build check, pipeline definition repoint) use ISourceProvider.GetDefaultBranchAsync, which for GitHub, GitLab and Azure DevOps asks the host first and falls back to the configured branch, then 'main'; LocalSourceProvider answers its configured branch or 'main'."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Pipeline/PocPipelineWrite.cs:21, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocAppTemplateWrite.cs:21,42, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocGitOpsCommit.cs:26, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocGitOpsDelete.cs:23, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocTemplateCheck.cs:33, src/backend/AgentSmith.Application/Services/Pocs/Pipeline/PocBuildCheck.cs:57, src/backend/AgentSmith.Application/Services/Pocs/Pipeline/PocPipelineDefinition.cs:53, src/backend/AgentSmith.Infrastructure/Services/Providers/Source/DefaultBranchResolver.cs:59-73, src/backend/AgentSmith.Infrastructure/Services/Providers/Source/LocalSourceProvider.cs:84-85"
+  - claim: "The PoC build is queued on the PoC's own branch; the GitHub/GitLab runners use repo.DefaultBranch only when an order names no ref. The Azure DevOps definition is created without a branch (the host's default applies)."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Build/PocBuildInputs.cs:37, src/backend/AgentSmith.Infrastructure/Services/Factories/PipelineRunnerFactory.cs:41,49, src/backend/AgentSmith.Infrastructure/Services/Providers/Pipelines/AzurePipelineDefinitions.cs:31-40"
+
+scope:
+  in: >
+    ONE RULE, ONE PLACE: PocTargetRepos.Resolve returns every PoC repo (catalog or connection ref, source or GitOps) with
+    DefaultBranch = null after the pocs.machine stamp, a Local repo excepted. Consequences, unchanged code: the sparse clone takes the remote
+    HEAD and the PoC branch is cut from it, the pipeline file is carried from it; every provider read/write asks the host
+    (GetDefaultBranchAsync) and falls back to 'main', never to the configured working branch. PocSparseCheckout's doc
+    says the branch is the remote HEAD. Ordinary projects keep their configured DefaultBranch untouched.
+  out: "Changing DefaultBranchResolver or any non-PoC path. A per-target branch setting."
+
+steps:
+  - id: rule
+    action: "PocTargetRepos: clear DefaultBranch on both resolve paths; doc; PocSparseCheckout doc."
+  - id: tests
+    action: "Unit + real-git tests below."
+
+tests:
+  - "PocTargetReposTests (new, real ConnectionRepoUrlBuilder): a catalog entry and a connection ref configured with default_branch develop resolve with DefaultBranch null, for Source and GitOps, machine stamp kept; a Local repo keeps its branch"
+  - "PocSourceCommitHandlerTests (real git): the target's catalog repo configured with default_branch 'develop' while the origin holds only main — the commit lands on the PoC branch cut from main (the incident, red before)"
+
+done:
+  - "A source repo on a connection configured develop that holds only main takes a PoC commit; the affected tests and the full gate are green."

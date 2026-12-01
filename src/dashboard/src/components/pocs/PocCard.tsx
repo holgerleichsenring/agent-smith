@@ -6,6 +6,8 @@ import { pocDetailPagePath, pocRevisionPagePath } from "@/lib/pocRevisionPath";
 import type { PocRow } from "@/lib/pocsApi";
 import { runPath } from "@/lib/runPath";
 import { useShellScope } from "@/hooks/useShellScope";
+import { PocFailureLine } from "./PocFailureLine";
+import { PocPicture } from "./PocPicture";
 import { pocDot } from "./pocStates";
 import { PocStateLabel } from "./PocStateLabel";
 
@@ -14,16 +16,18 @@ import { PocStateLabel } from "./PocStateLabel";
 // 2026-11-23-933dc: a blocked PoC links to its latest revision's page, which says why.
 // 2026-11-23-c81ee: a badge while its reminder window is open ("Expires in N days") and once it expired.
 // 2026-12-01-7cfbb: the last run links the generic run page only for a caller the whole shell is for.
+// 2026-12-01-b518b: a failed last run is said with its sentence.
+// 2026-12-01-b518c: its picture (the owner's, or the built-in app icon) in place of the grey placeholder block.
 
 export function PocCard({ poc }: { poc: PocRow }) {
   const t = useT();
   const full = useShellScope() === "full";
   return (
     <article className="poc-card" data-testid={`poc-card-${poc.id}`} data-state={poc.state}>
-      <div className="poc-shot" aria-hidden="true"><i /><i /><span /></div>
+      <PocPicture pocId={poc.id} version={poc.imageVersion} name={poc.title} size={56} className="poc-pic" />
       <div className="poc-body">
         <h2 className="poc-name">
-          <Link href={pocDetailPagePath(poc.id)} data-testid={`poc-card-${poc.id}-detail`}>{poc.name}</Link>
+          <Link href={pocDetailPagePath(poc.id)} data-testid={`poc-card-${poc.id}-detail`}>{poc.title}</Link>
         </h2>
         {/* 2026-12-01-7cfbc: the address opens the PoC once it is ready (the server's url). */}
         <div className="poc-host">
@@ -45,11 +49,14 @@ export function PocCard({ poc }: { poc: PocRow }) {
             </span>
           ) : null}
         </div>
+        {poc.lastFailure && <PocFailureLine pocId={poc.id} failure={poc.lastFailure} testId={`poc-card-${poc.id}-failure`} />}
         {poc.state === "blocked" && poc.latestRevision != null && (
           <Link className="poc-why" href={pocRevisionPagePath(poc.id, poc.latestRevision)} data-testid={`poc-card-${poc.id}-why`}>
             {t("pocs.card.whyBlocked")} →
           </Link>
         )}
+        {/* 2026-12-01-b518d: the technical key in small type beneath the address. */}
+        <div className="poc-key mono" data-testid={`poc-card-${poc.id}-key`}>{poc.name}</div>
         <div className="poc-foot">
           <span className="poc-project">{poc.project}</span>
           {poc.lastRunId && full

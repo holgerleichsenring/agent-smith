@@ -57,11 +57,13 @@ public sealed class PocLifetimePlanTests
     }
 
     [Fact]
-    public void CaseOf_BlockedNeverDeployed_RemovedOnlyOnceItsUploadIsGone()
+    public void CaseOf_BlockedOrImportingNeverDeployed_RemovedOnlyOnceItsUploadIsGone()
     {
         Case(Subject(PocStates.Blocked, revision: null, uploadGone: true), Created.AddDays(8)).Should().Be(PocLifetimeCases.Removal);
         Case(Subject(PocStates.Blocked, revision: null), Created.AddDays(8)).Should().BeNull("the upload is kept");
-        Case(Subject(PocStates.Importing, revision: null, uploadGone: true), Created.AddDays(200)).Should().BeNull();
+        // 2026-12-01-b518b: an import that failed before deploying no longer holds its slot forever.
+        Case(Subject(PocStates.Importing, revision: null, uploadGone: true), Created.AddDays(200)).Should().Be(PocLifetimeCases.Removal);
+        Case(Subject(PocStates.Importing, revision: null), Created.AddDays(200)).Should().BeNull("the upload is kept");
         Case(Subject(PocStates.Ready, revision: null), Created.AddDays(200)).Should().BeNull("a pending delete");
     }
 

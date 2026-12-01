@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-b518a
+
+decisions:
+  - category: Architecture
+    chose: "Series 2026-12-01-b518a..d for the first PoC upload's findings: a = own default branch, b = a failed run reads failed (+ the admin-view proof), c = the card picture, d = title, address and technical key"
+    over: "One spec for everything"
+    reason: "decider: operator — 2026-12-01 (a series 'as fits') / agent (the cut). The parts touch different layers and the later two carry a migration; each commit is gated on its own."
+  - category: Implementation
+    chose: "PocTargetRepos clears DefaultBranch on every PoC repo it resolves (catalog and connection ref, source and GitOps), Local excepted; the clone then takes the remote HEAD and every provider call asks the host"
+    over: "Passing null only at PocSparseCheckout's clone (reviewer finding 1), or a branch rule inside each PoC step"
+    reason: "decider: operator (the rule: never the configured working branch, the host's own) / agent (the place). PocTargetRepos is the one door every PoC path resolves its repos through, so the rule lives once. Cost, accepted and stated in upgrade_impact: when the host names no default (empty repo, failed call) the fallback is 'main' rather than the configured branch — the configured one is the working branch of ordinary projects and was exactly what broke the incident. Local is exempt because LocalSourceProvider has no host to ask (reviewer finding 2)."

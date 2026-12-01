@@ -30,19 +30,26 @@ public sealed class PurgePocUploadsHandler(
         var days = config.Current().BlockedRetentionDays;
         var files = await store.PurgeUploadsAsync(clock.GetUtcNow().AddDays(-days), cancellationToken);
         var runId = context.Pipeline.TryGet<string>(ContextKeys.RunId, out var id) ? id ?? string.Empty : string.Empty;
-        var (pocs, values, refused) = (0, 0, new List<string>());
-        foreach (var pocId in await store.DeletedWithVariablesAsync(cancellationToken))
-        {
-            var (deleted, failed) = await DeleteSecretsAsync(pocId, runId, cancellationToken);
-            values += deleted;
-            refused.AddRange(failed);
-            await store.ClearPlainVariablesAsync(pocId, cancellationToken);
-            pocs++;
-        }
+        var (pocs, values, refused) = await DeleteVariablesAsync(runId, cancellationToken);
+        var images = await store.PurgeDeletedImagesAsync(cancellationToken); // 2026-12-01-b518c
         logger.LogInformation("PoC purge: {Files} upload file(s), {Values} secret value(s) of {Pocs} deleted PoC(s)", files, values, pocs);
         var said = $"{files} stored PoC upload file(s) older than {days} days ({PocsConfig.BlockedRetentionDaysKey}) deleted; "
-            + $"{values} secret value(s) and the plain variables of {pocs} deleted PoC(s) removed.";
+            + $"{values} secret value(s) and the plain variables of {pocs} deleted PoC(s) removed; the pictures of {images} deleted PoC(s) removed.";
         return refused.Count == 0 ? CommandResult.Ok(said) : CommandResult.Fail($"{said} Not deleted: {string.Join(" ", refused)}");
+    }
+
+    private async Task<(int Pocs, int Values, List<string> Refused)> DeleteVariablesAsync(string runId, CancellationToken ct)
+    {
+        var (pocs, values, refused) = (0, 0, new List<string>());
+        foreach (var pocId in await store.DeletedWithVariablesAsync(ct))
+        {
+            var (deleted, failed) = await DeleteSecretsAsync(pocId, runId, ct);
+            values += deleted;
+            refused.AddRange(failed);
+            await store.ClearPlainVariablesAsync(pocId, ct);
+            pocs++;
+        }
+        return (pocs, values, refused);
     }
 
     private async Task<(int Deleted, IReadOnlyList<string> Failed)> DeleteSecretsAsync(long pocId, string runId, CancellationToken ct)

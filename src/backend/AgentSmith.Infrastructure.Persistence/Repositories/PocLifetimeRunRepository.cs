@@ -12,7 +12,7 @@ public sealed class PocLifetimeRunRepository(IUnitOfWork unitOfWork)
     public async Task<IReadOnlyDictionary<string, PocLastRun>> RunsAsync(IReadOnlyList<string> runIds, CancellationToken ct) =>
         runIds.Count == 0 ? new Dictionary<string, PocLastRun>()
             : await unitOfWork.Set<Run>().AsNoTracking().Where(r => runIds.Contains(r.Id))
-                .Select(r => new PocLastRun(r.Id, r.Pipeline, r.Status, r.FinishedAt)).ToDictionaryAsync(r => r.Id, ct);
+                .Select(r => new PocLastRun(r.Id, r.Pipeline, r.Status, r.FinishedAt) { Summary = r.Summary }).ToDictionaryAsync(r => r.Id, ct);
 
     public Task<PocLastRun?> LatestAsync(string project, string pipeline, CancellationToken ct) =>
         unitOfWork.Set<Run>().AsNoTracking().Where(r => r.Project == project && r.Pipeline == pipeline).OrderByDescending(r => r.Id)
