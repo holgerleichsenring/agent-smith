@@ -161,7 +161,7 @@ export function PocDetailView({ poc, revisions, reread }: { poc: PocDetail; revi
   const retry = poc.retryRevision ?? null;
 
   const deleteDialog = poc.acts.delete
-    ? <DeleteDialog name={poc.name} busy={busy} onAct={onAct} onClose={() => setDeleteFrom(null)} />
+    ? <DeleteDialog name={poc.title || poc.name} busy={busy} onAct={onAct} onClose={() => setDeleteFrom(null)} />
     : null;
 
   return (

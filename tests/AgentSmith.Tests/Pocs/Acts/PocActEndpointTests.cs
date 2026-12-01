@@ -95,6 +95,25 @@ public sealed class PocActEndpointTests(PocVariablesFixture fixture) : IClassFix
         rollback.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
+    // 2026-12-01-7adec: a person confirms with the title the page shows; another text is refused naming the title.
+    [Fact]
+    public async Task Delete_ConfirmedByTheTitle_QueuesPocDelete_AnotherTextNamesTheTitle()
+    {
+        var poc = await _client.ReadAsync(async db =>
+        {
+            var row = PocRows.Poc("12-weather-app", "poc-ann");
+            (row.Owner, row.State, row.Title) = ("ann-person", PocStates.Ready, "Weather App");
+            return await PocRows.AddAsync(db, row);
+        });
+
+        var wrong = await _client.CallAsync(Ann, HttpMethod.Post, $"/api/pocs/{poc.Id}/acts/delete", new { confirmName = "weather" });
+        var right = await _client.CallAsync(Ann, HttpMethod.Post, $"/api/pocs/{poc.Id}/acts/delete", new { confirmName = " Weather App " });
+
+        wrong.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await wrong.Content.ReadAsStringAsync()).Should().Contain("title 'Weather App'");
+        right.StatusCode.Should().Be(HttpStatusCode.Created);
+    }
+
     [Fact]
     public async Task Delete_WithAWrongName_IsRefused_WithTheName_QueuesPocDelete()
     {

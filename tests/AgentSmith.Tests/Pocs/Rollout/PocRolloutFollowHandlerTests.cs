@@ -160,6 +160,51 @@ public sealed class PocRolloutFollowHandlerTests
         _store.Deleted.Should().Equal(7L);
     }
 
+    // 2026-12-01-7adec: a delete that committed nothing (the file was already gone) deletes the PoC without asking Argo CD —
+    // a refusing Argo would otherwise fail a PoC that never deployed.
+    [Fact]
+    public async Task Execute_ADeleteThatCommittedNothing_DeletesThePoc_WithoutReadingArgo()
+    {
+        var context = Context();
+        context.Pipeline.Set(ContextKeys.PocRolloutAbsent, true);
+        context.Pipeline.Set(ContextKeys.PocCommitSha, string.Empty);
+        _argo.Refusal = new AgentSmith.Contracts.Exceptions.ArgoCdException("answered status 403");
+
+        var result = await Handler().ExecuteAsync(context, default);
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        result.Message.Should().Contain("already gone").And.Contain("is deleted");
+        _store.Deleted.Should().Equal(7L);
+        (_argo.Polls, _argo.Refreshed.Count).Should().Be((0, 0));
+    }
+
+    [Fact]
+    public async Task Execute_ACommittedDelete_ApplicationAnswers404_DeletesThePoc()
+    {
+        var context = Context();
+        context.Pipeline.Set(ContextKeys.PocRolloutAbsent, true);
+
+        var result = await Handler().ExecuteAsync(context, default); // no reading: the Application answers 404 (null)
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        result.Message.Should().Contain("is gone");
+        _store.Deleted.Should().Equal(7L);
+    }
+
+    [Fact]
+    public async Task Execute_ACommittedDelete_ArgoRefuses403_FailsAndDeletesNothing()
+    {
+        var context = Context();
+        context.Pipeline.Set(ContextKeys.PocRolloutAbsent, true);
+        _argo.Refusal = new AgentSmith.Contracts.Exceptions.ArgoCdException("answered status 403");
+
+        var result = await Handler().ExecuteAsync(context, default);
+
+        result.IsSuccess.Should().BeFalse();
+        result.Message.Should().Contain("403");
+        _store.Deleted.Should().BeEmpty();
+    }
+
     [Fact]
     public async Task Execute_NoChecksumPlaced_SettlesWhateverTheAnnotation()
     {

@@ -261,6 +261,24 @@ describe("PocDetailPage", () => {
     await waitFor(() => expect(screen.queryByTestId("poc-detail-delete-dialog")).not.toBeInTheDocument());
   });
 
+  // 2026-12-01-7adec: the dialog asks for the title the header shows, never the technical key.
+  it("PocDetailPage_Delete_AsksForTheTitle_NotTheKey", async () => {
+    getDetail.mockResolvedValue(detail({ name: "2-weather-app", title: "Weather App" }));
+    postAct.mockResolvedValue({ pocId: 4, act: "delete", runId: "r-22" });
+    await shown();
+    fireEvent.click(screen.getByTestId("poc-detail-act-delete"));
+    const confirm = screen.getByTestId("poc-detail-delete-confirm");
+    expect(screen.getByTestId("poc-detail-delete-dialog")).toHaveTextContent("Type the title Weather App to confirm");
+
+    fireEvent.change(screen.getByTestId("poc-detail-delete-name"), { target: { value: "2-weather-app" } });
+    expect(confirm).toBeDisabled();
+    fireEvent.change(screen.getByTestId("poc-detail-delete-name"), { target: { value: "Weather App" } });
+    expect(confirm).toBeEnabled();
+    fireEvent.click(confirm);
+
+    await waitFor(() => expect(postAct).toHaveBeenCalledWith(4, "delete", { confirmName: "Weather App" }));
+  });
+
   it("PocDetailPage_Revisions_LinkTheRolloutPages_RollBackOnlyWhereAllowed", async () => {
     postAct.mockResolvedValue({ pocId: 4, act: "rollback", runId: "r-22" });
     await shown();

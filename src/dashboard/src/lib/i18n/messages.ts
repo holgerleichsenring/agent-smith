@@ -2185,10 +2185,10 @@ export const coreMessages = {
   "pocs.detail.started.delete": { en: "The PoC is being deleted.", de: "Der PoC wird gelöscht." },
   "pocs.detail.delete.title": { en: "Delete {name}", de: "{name} löschen" },
   "pocs.detail.delete.help": {
-    en: "This removes the PoC from the cluster and deletes its source branch; its name can be taken again afterwards.",
-    de: "Das entfernt den PoC aus dem Cluster und löscht seinen Source-Branch; sein Name ist danach wieder frei.",
+    en: "This removes the PoC from the cluster and deletes its source branch; its address can be taken again afterwards.",
+    de: "Das entfernt den PoC aus dem Cluster und löscht seinen Source-Branch; seine Adresse ist danach wieder frei.",
   },
-  "pocs.detail.delete.label": { en: "Type {name} to confirm", de: "Zum Bestätigen {name} eingeben" },
+  "pocs.detail.delete.label": { en: "Type the title {name} to confirm", de: "Zum Bestätigen den Titel {name} eingeben" },
   "pocs.detail.delete.confirm": { en: "Delete the PoC", de: "PoC löschen" },
   "pocs.detail.delete.cancel": { en: "Cancel", de: "Abbrechen" },
   "pocs.detail.readiness.title": { en: "Readiness", de: "Readiness" },

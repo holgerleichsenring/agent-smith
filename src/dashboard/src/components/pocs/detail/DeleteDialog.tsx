@@ -6,6 +6,7 @@ import type { RunAct } from "./actRefusal";
 
 // 2026-11-23-c81ed: deleting a PoC asks for its name first; the server checks the name it is sent against the PoC's.
 // The delete removes the PoC's folder from the GitOps repo; 2026-12-01-ebf3a: and deletes its source branch.
+// 2026-12-01-7adec: name is the TITLE the header shows (the key only for a PoC without one) — never the technical key.
 
 export function DeleteDialog({ name, busy, onAct, onClose }: {
   name: string; busy: boolean; onAct: RunAct; onClose: () => void;
@@ -27,7 +28,7 @@ export function DeleteDialog({ name, busy, onAct, onClose }: {
           data-testid="poc-detail-delete-name" onChange={(e) => setTyped(e.target.value)} />
       </div>
       <div className="poc-bar">
-        <button type="button" className="btn danger" disabled={busy || typed !== name} data-testid="poc-detail-delete-confirm"
+        <button type="button" className="btn danger" disabled={busy || typed.trim() !== name.trim()} data-testid="poc-detail-delete-confirm"
           onClick={() => void submit()}>
           {t("pocs.detail.delete.confirm")}
         </button>

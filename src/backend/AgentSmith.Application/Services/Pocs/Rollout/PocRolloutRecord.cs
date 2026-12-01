@@ -38,6 +38,15 @@ public sealed class PocRolloutRecord(IPocRolloutStore store, TimeProvider clock)
         return CommandResult.Ok($"Revision {revision} of '{name}' is committed; {notFollowed}. The PoC is {state} as committed.");
     }
 
+    /// <summary>2026-12-01-7adec: a delete that removed nothing from GitOps — the file was already gone, so there is nothing
+    /// for Argo CD to prune; the PoC is deleted and its name is free.</summary>
+    public async Task<CommandResult> NothingToPruneAsync(long pocId, string name, CancellationToken ct)
+    {
+        await store.RecordDeletedAsync(pocId, ct);
+        return CommandResult.Ok($"The deployment file of '{name}' was already gone, so Argo CD has nothing to prune; the rollout is not "
+            + "followed. The PoC is deleted and its name is free.");
+    }
+
     private async Task<CommandResult> FailedAsync(PocRolloutEnd end, CancellationToken ct)
     {
         var why = end.Reading.Kind == PocRolloutReadingKind.Failed
