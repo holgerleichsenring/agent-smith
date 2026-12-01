@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-e317
+
+decisions:
+  - category: Implementation
+    chose: "The detail page's actions are weighted by how often they are used: Rename and Change address are pencil icon buttons beside what they edit, small icon tools on the picture, Upload new version is the header's one primary button, and Delete is a separate red danger-zone card at the end of the rail"
+    over: "One row of equal text buttons under the header and Delete as the fourth button of the Actions box"
+    reason: "decider: operator (approved mock; rule: rare edits small, the regular upload primary, the rarest and dangerous delete set apart in red like a repository's danger zone)."
+  - category: Implementation
+    chose: "Small icon buttons on the picture's corner: '+' (add) without a picture, pencil (replace) and bin (remove, after a small Remove/Keep confirm) with one"
+    over: "Text buttons Add/Replace/Remove picture under the picture, or a picture-as-button opening a panel of them"
+    reason: "decider: operator (live test: the text buttons were too heavy for a rare act). A confirm rather than an undo: the remove is a server delete with nothing to restore from."
+  - category: Implementation
+    chose: "The header edits (pencils, picture) and the danger zone show to who may act on a PoC whose delete is not pending and that is not deleted"
+    over: "Showing them on mayAct alone, as the Rename/Address/picture buttons did"
+    reason: "decider: operator (task statement: nothing while a delete is pending). The server still checks every edit and act itself."
+  - category: Implementation
+    chose: "The variables table's Save keeps its primary style; only the header holds one primary"
+    over: "Demoting it in this spec"
+    reason: "Out of the approved mock's scope; it is a form's own save, disabled until something changed."
+  - category: Implementation
+    chose: "The story re-reads the steps when the page read finds the run ended (liveRunId went from a run to none or another): the newest revision's and the ended run's, once"
+    over: "Subscribing the page to a run-ended hub event, or re-reading every open revision's steps on every page read"
+    reason: "decider: operator (live test: the story stayed on Build until a reload). Header, failure banner, desired state and revisions already come from that one read (getPocDetail + getPocRevisions); only the steps lagged, because they were re-read only while liveRunId was set. One signal, no second refresh path."

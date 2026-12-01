@@ -19,9 +19,17 @@
 .mock-pocs .poc-card[data-state="stopped"] .poc-pic, .mock-pocs .poc-card[data-state="deleted"] .poc-pic { opacity: 0.55; }
 .mock-pocs .poc-card > .poc-pic { height: 96px; display: flex; align-items: center; justify-content: center; background: var(--bg); border-bottom: 1px solid var(--line-2); color: var(--accent, currentColor); }
 .mock-pocs .poc-pic img { display: block; object-fit: cover; border-radius: var(--r-s); }
-.mock-pocs .poc-detail-pic { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-right: 16px; }
-.mock-pocs .poc-detail-pic > .poc-pic { color: var(--accent, currentColor); }
-.mock-pocs .poc-image-setting { display: flex; flex-wrap: wrap; gap: 6px; max-width: 220px; }
+.mock-pocs .poc-detail-pic { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.mock-pocs .poc-detail-pic .poc-pic { color: var(--accent, currentColor); }
+.mock-pocs .poc-image-setting { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; max-width: 220px; }
+/* 2026-12-01-e317: small icon buttons on the picture's lower corner — "+" without a picture, pencil and bin with one. */
+.mock-pocs .poc-pic-frame { position: relative; }
+.mock-pocs .poc-pic-tools { position: absolute; right: -6px; bottom: -6px; display: flex; gap: 2px; padding: 2px; border: 1px solid var(--line-2); border-radius: 99px; background: var(--panel); }
+.mock-pocs .poc-pic-tool { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 99px; background: none; color: var(--ink-3); cursor: pointer; }
+.mock-pocs .poc-pic-tool:hover:not([disabled]) { background: var(--panel-2); color: var(--ink); }
+.mock-pocs .poc-pic-tool:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; color: var(--ink); }
+.mock-pocs .poc-pic-tool[disabled] { opacity: 0.5; cursor: not-allowed; }
+.mock-pocs .poc-pic-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); }
 .mock-pocs .poc-body { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; min-width: 0; }
 .mock-pocs .poc-name { margin: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
 .mock-pocs .poc-host { font-family: var(--mono); font-size: 12px; color: var(--ink-3); overflow-wrap: anywhere; }
@@ -160,6 +168,20 @@
 .mock-pocs .poc-name a { color: inherit; text-decoration: none; }
 .mock-pocs .poc-name a:hover { text-decoration: underline; }
 .mock-pocs .poc-detail-head { margin-bottom: 18px; }
+/* 2026-12-01-e317: picture | title, address and meta | the one primary action; on a phone the action goes full width. */
+.mock-pocs .m-head.poc-detail-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 20px; align-items: start; }
+.mock-pocs .poc-detail-main { min-width: 0; }
+.mock-pocs .poc-detail-host { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.mock-pocs .poc-detail-head .poc-meta { margin-top: 6px; }
+.mock-pocs .poc-detail-head .poc-key-inline { white-space: nowrap; }
+.mock-pocs .poc-edit { display: inline-grid; place-items: center; padding: 4px; border: 0; border-radius: var(--r-s); background: none; color: var(--ink-3); cursor: pointer; }
+.mock-pocs .poc-edit:hover { background: var(--panel-2); color: var(--ink); }
+.mock-pocs .poc-edit:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; color: var(--ink); }
+@media (max-width: 600px) {
+  .mock-pocs .m-head.poc-detail-head { grid-template-columns: auto minmax(0, 1fr); }
+  .mock-pocs .poc-detail-cta { grid-column: 1 / -1; }
+  .mock-pocs .poc-detail-cta .btn { display: block; width: 100%; text-align: center; }
+}
 .mock-pocs .poc-detail-head .msub a { color: var(--ink-2); text-decoration: none; }
 .mock-pocs .poc-detail-head .msub a:hover { color: var(--ink); }
 .mock-pocs .poc-detail-head .poc-meta a { color: var(--ink-2); }
@@ -181,7 +203,16 @@
 .mock-pocs .poc-kv div:first-child { border-top: 0; }
 .mock-pocs .poc-kv dt { color: var(--ink-3); }
 .mock-pocs .poc-kv dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
-.mock-pocs .poc-acts .poc-meta { margin-top: 12px; }
+.mock-pocs .poc-acts > .poc-meta { margin: -4px 0 10px; }
+/* 2026-12-01-e317: each cluster act with its one line; the danger zone apart, in red, like a repository's danger zone. */
+.mock-pocs .poc-act-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line-2); }
+.mock-pocs .poc-act-row:first-child { border-top: 0; }
+.mock-pocs .poc-act-row .btn { min-width: 84px; }
+.mock-pocs .poc-act-row .poc-meta { line-height: 1.4; }
+.mock-pocs .poc-danger { border-color: color-mix(in srgb, var(--bad) 45%, var(--line-2)); }
+.mock-pocs .poc-danger > h2 { color: var(--bad); }
+.mock-pocs .poc-danger .poc-delete { margin-top: 0; padding: 0; border: 0; background: none; }
+.mock-pocs .btn.danger:hover:not([disabled]) { background: var(--bad-wash); border-color: var(--bad); }
 .mock-pocs .btn.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
 .mock-pocs .btn[disabled] { opacity: 0.5; cursor: not-allowed; }
 .mock-pocs .poc-delete { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; border-color: color-mix(in srgb, var(--bad) 40%, var(--line-2)); }
