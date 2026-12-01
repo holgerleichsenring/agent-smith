@@ -43,10 +43,19 @@ internal sealed class PocUploadBody(ILogger<PocUploadBody> logger)
     private static async Task<PocUpload> PartAsync(IFormCollection form, CancellationToken ct)
     {
         var target = form.TryGetValue("target", out var value) ? value.ToString() : null;
-        if (form.Files.Count != 1) return new PocUpload(string.Empty, [], target);
+        var pocId = PocIdOf(form); // 2026-12-01-7adea
+        if (form.Files.Count != 1) return new PocUpload(string.Empty, [], target, pocId);
         using var into = new MemoryStream();
         await form.Files[0].CopyToAsync(into, ct);
-        return new PocUpload(form.Files[0].FileName, into.ToArray(), target);
+        return new PocUpload(form.Files[0].FileName, into.ToArray(), target, pocId);
+    }
+
+    // An id that is not a number names no PoC: 0 is never a row's id, so the admission answers the empty 404.
+    private static long? PocIdOf(IFormCollection form)
+    {
+        if (!form.TryGetValue("poc", out var value) || string.IsNullOrWhiteSpace(value.ToString())) return null;
+        return long.TryParse(value.ToString(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture,
+            out var id) ? id : 0;
     }
 
     private void Bound(HttpContext context, long ceiling)

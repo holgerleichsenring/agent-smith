@@ -8,7 +8,8 @@ import { portSentence } from "./ComparedPanel";
 // ways on: replace anyway (the import then says it was confirmed), import it as a new app, or choose another ZIP.
 
 export function MismatchAlert({ match, port, onReplace, onNew, onAnother }: {
-  match: PocUploadMatch; port: number; onReplace: () => void; onNew: () => void; onAnother: () => void;
+  // 2026-12-01-7adea: onNew is absent for an upload bound to its PoC — it is that PoC's next version or another ZIP.
+  match: PocUploadMatch; port: number; onReplace: () => void; onNew?: () => void; onAnother: () => void;
 }) {
   const t = useT();
   const differ = match.added + match.changed + match.removed;
@@ -25,9 +26,11 @@ export function MismatchAlert({ match, port, onReplace, onNew, onAnother }: {
         <button type="button" className="btn" onClick={onReplace} data-testid="poc-import-mismatch-replace">
           {t("pocs.import.mismatch.replace", { name: (match.title ?? match.pocName) })}
         </button>
-        <button type="button" className="btn" onClick={onNew} data-testid="poc-import-mismatch-new">
-          {t("pocs.import.mismatch.asNew")}
-        </button>
+        {onNew && (
+          <button type="button" className="btn" onClick={onNew} data-testid="poc-import-mismatch-new">
+            {t("pocs.import.mismatch.asNew")}
+          </button>
+        )}
         <button type="button" className="btn" onClick={onAnother} data-testid="poc-import-mismatch-another">
           {t("pocs.import.mismatch.another")}
         </button>

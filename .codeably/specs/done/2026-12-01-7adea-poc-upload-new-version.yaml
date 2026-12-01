@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-7adea
+goal: "A PoC maker uploads the next version of a PoC from its own detail page: the import flow bound to that PoC, no title or address, variables kept."
+
+applies_to: "dashboard (detail header button, import page ?poc=, upload call, blocked revision page link, i18n) + default (upload form field poc, PocUploadAdmission compares with that PoC, tests)"
+
+requires: [2026-11-23-933db, 2026-12-01-b518d]
+
+upgrade_impact: "Behind pocs.enabled. POST /api/pocs/uploads takes an optional form field 'poc' (a PoC id): the upload is compared with THAT PoC (its target is used) and a PoC the caller may not act on, or that is not live, answers an empty 404. Without the field nothing changes."
+
+facts:
+  - claim: "Start already takes choice 'replace' with pocId: the caller's live PoC on the target (MayAct, else empty 404), the different-app guard recomputed against it, 'ask' refused 409 unless confirmed."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Import/PocImportChoice.cs:26-36"
+  - claim: "The upload compares only with the caller's PoC holding the proposed address; the import page offers replace only when that matched."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Import/PocUploadAdmission.cs:37-46, src/dashboard/src/components/pocs/import/PocImport.tsx:82-90"
+  - claim: "PocActAccess.MayAct: everyone unenforced, pocs.admin anywhere, else pocs.write plus runs.read by a binding of the PoC's project."
+    evidence: "src/backend/AgentSmith.Server/Security/PocActAccess.cs:21-26"
+
+scope:
+  in: >
+    SERVER: PocUpload gains PocId (form field 'poc'); PocUploadAdmission with a PocId reads that PoC — missing, not live,
+    delete pending or not MayAct answers PocRefusal.NotFound — takes its target and answers the comparison with it (always
+    present, verdict 'same' when it has no validated revision). The Start route is unchanged: replace + pocId, its
+    server-side guard and MayAct check stay the one authority.
+    DASHBOARD: the detail header offers 'Upload new version' (a link to /pocs/import?poc={id}) beside the naming buttons for
+    who may act on a live PoC without a pending delete. The import page reads ?poc= and runs the SAME flow bound to it:
+    the upload sends poc, the choice is replace and never asked, no title/address fields, the comparison panel shows, and
+    the server's 'ask' verdict still shows the mismatch question (replace anyway / choose another ZIP; 'import as new' is
+    not offered). Start sends replace, pocId and target. The blocked revision page's 'Import fixed' links the bound flow.
+    The list page's plain Import is unchanged.
+  out: "A second import route or component. Changing the Start guard."
+
+steps:
+  - id: server
+    action: "PocUpload.PocId, PocUploadBody reads 'poc', PocUploadAdmission bound compare."
+  - id: dashboard
+    action: "uploadPocZip(file, target, pocId), PocImport ?poc, PocImportFlow pocId prop, header link, revision page link, i18n en/de."
+  - id: tests
+    action: "Below."
+
+tests:
+  - "PocImportEndpointTests: an upload naming the caller's PoC answers the comparison with it whatever the file name; naming another person's PoC is an empty 404; an admin's replace of another person's PoC is created"
+  - "PocImport.test: bound to a PoC the upload sends poc, no app choice or title field shows, Start posts replace with that pocId; an 'ask' verdict shows the mismatch question without 'as new'"
+  - "PocDetailPage.test: 'Upload new version' links /pocs/import?poc={id} for who may act, absent otherwise"
+
+done:
+  - "From a PoC's detail page a ZIP becomes its next revision; affected tests and the full gate green."

@@ -140,6 +140,23 @@ describe("PocDetailPage", () => {
     await waitFor(() => expect(getImage).toHaveBeenCalledWith(4, "v1"));
   });
 
+  // 2026-12-01-7adea: who may act on a live PoC uploads its next version through the import bound to it.
+  it("PocDetailPage_NewVersion_LinksTheBoundImport_OnlyForWhoMayAct", async () => {
+    await shown();
+    expect(screen.getByTestId("poc-detail-new-version")).toHaveAttribute("href", "/pocs/import?poc=4");
+  });
+
+  it("PocDetailPage_NewVersion_AbsentWithoutActOrWhileADeleteIsPending", async () => {
+    getDetail.mockResolvedValue(detail({ mayAct: false }));
+    const { unmount } = render(<PocDetailPage pocId={4} />);
+    await screen.findByTestId("poc-detail");
+    expect(screen.queryByTestId("poc-detail-new-version")).not.toBeInTheDocument();
+    unmount();
+    getDetail.mockResolvedValue(detail({ deletePending: true }));
+    await shown();
+    expect(screen.queryByTestId("poc-detail-new-version")).not.toBeInTheDocument();
+  });
+
   // 2026-12-01-b518d: the header names the title, shows the key with its (i), and who may act renames and moves it.
   it("PocDetailPage_Naming_TitleKey_RenameAndMove", async () => {
     getDetail.mockResolvedValue(detail({ name: "4-todo", title: "To-do", address: "todo" }));

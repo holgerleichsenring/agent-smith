@@ -1315,6 +1315,14 @@ export const coreMessages = {
     de: "Leg das ZIP ab, das du aus der Vorlage gebaut hast. Es wird geprüft, bevor etwas läuft.",
   },
   "pocs.import.crumb": { en: "Import", de: "Import" },
+  // 2026-12-01-7adea: the import bound to one PoC, reached from its page.
+  "pocs.import.version.title": { en: "Upload new version", de: "Neue Version hochladen" },
+  "pocs.import.version.crumb": { en: "Back to the PoC", de: "Zurück zum PoC" },
+  "pocs.import.version.sub": {
+    en: "Drop the new ZIP. It becomes the next revision of this PoC; its title, address and variables stay.",
+    de: "Leg das neue ZIP ab. Es wird die nächste Revision dieses PoCs; Titel, Adresse und Variablen bleiben.",
+  },
+  "pocs.detail.newVersion": { en: "Upload new version", de: "Neue Version hochladen" },
   "pocs.import.mayNot": { en: "You can't import PoCs.", de: "Du darfst keine PoCs importieren." },
   "pocs.import.noTarget": {
     en: "No target is set up yet, so nothing can be imported.",

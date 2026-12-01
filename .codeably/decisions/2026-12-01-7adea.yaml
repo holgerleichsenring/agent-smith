@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-7adea
+
+decisions:
+  - category: Architecture
+    chose: "One import flow bound by ?poc={id}: the same page and PocImportFlow with a pocId prop; the upload carries form field 'poc' so the server compares the ZIP with THAT PoC on its target"
+    over: "A second upload component on the detail page, or comparing only with the PoC holding the proposed address"
+    reason: "decider: operator chose the button on the PoC; agent chose the mechanism. One flow keeps checks, variables and the started screen identical; without the bound comparison a ZIP named differently than the PoC would get no comparison and no different-app question before Start."
+  - category: Implementation
+    chose: "The server's different-app verdict still asks when the person picked the PoC explicitly: the mismatch alert shows with 'replace anyway' and 'choose another ZIP', without 'import as new'"
+    over: "Dropping the question for an explicit pick"
+    reason: "decider: agent. Picking the PoC says which PoC, not that the ZIP is the right one; the guard protects against the wrong file. 'Import as new' is left out because the bound page is about this PoC — the list page's Import remains for new ones."
+  - category: Security
+    chose: "An upload naming a PoC the caller may not act on (or not live, or delete pending) answers the empty 404 before anything is stored; Start's replace keeps its own MayAct check as the authority"
+    over: "Trusting the bound PoC from the upload"
+    reason: "decider: agent. Makers act only on their own PoCs, pocs.admin on any (PocActAccess.MayAct); a test proves the foreign 404 for a maker and an admin's replace of another person's PoC."
+  - category: Implementation
+    chose: "A replace body now carries the upload's target"
+    over: "Leaving it out"
+    reason: "decider: agent. Start resolves the target before the choice; with several targets a replace without one was refused 400. Bound uploads use the PoC's target, so the body names it."

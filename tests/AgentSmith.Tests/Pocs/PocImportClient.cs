@@ -10,10 +10,11 @@ namespace AgentSmith.Tests.Pocs;
 /// back.</summary>
 internal sealed class PocImportClient(PocImportFixture fixture)
 {
-    public Task<HttpResponseMessage> UploadAsync(string group, byte[] zip, string fileName = "todo.zip", string? target = null)
+    public Task<HttpResponseMessage> UploadAsync(string group, byte[] zip, string fileName = "todo.zip", string? target = null, long? poc = null)
     {
         var form = new MultipartFormDataContent { { new ByteArrayContent(zip), "file", fileName } };
         if (target is not null) form.Add(new StringContent(target), "target");
+        if (poc is not null) form.Add(new StringContent(poc.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)), "poc"); // 2026-12-01-7adea
         return SendAsync(group, HttpMethod.Post, "/api/pocs/uploads", form);
     }
 
