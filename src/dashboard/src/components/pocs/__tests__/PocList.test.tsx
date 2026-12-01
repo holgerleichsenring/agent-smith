@@ -103,4 +103,20 @@ describe("PocList", () => {
     render(<ShellScopeContext.Provider value="pocs"><PocList list={list([])} showSettings={false} /></ShellScopeContext.Provider>);
     expect(screen.queryByTestId("pocs-target-main")).not.toBeInTheDocument();
   });
+
+  // 2026-12-01-b518b: a failed last run is said on the card with the run's sentence; a deploy links its Rollout page.
+  it("PocCard_ALastFailure_SaysTheSentence_AndLinksTheDeploysSteps", () => {
+    const failed = { ...poc(5, "todo", "failed", "r-5"), lastFailure: { runId: "r-5", pipeline: "poc-deploy", sentence: "Cloning failed", at: "2026-12-01T10:00:00Z" } };
+    const view = render(<PocCard poc={failed} />);
+    expect(screen.getByTestId("poc-card-5-failure")).toHaveTextContent("The last run failed: Cloning failed");
+    expect(screen.getByTestId("poc-card-5-failure-steps")).toHaveAttribute("href", "/pocs/5/rollouts/r-5");
+    view.unmount();
+    const stop = { ...failed, lastFailure: { ...failed.lastFailure, pipeline: "poc-stop", sentence: null } };
+    const again = render(<PocCard poc={stop} />);
+    expect(screen.getByTestId("poc-card-5-failure")).toHaveTextContent("The last run failed.");
+    expect(screen.queryByTestId("poc-card-5-failure-steps")).not.toBeInTheDocument();
+    again.unmount();
+    render(<PocCard poc={poc(6, "fine", "ready")} />);
+    expect(screen.queryByTestId("poc-card-6-failure")).not.toBeInTheDocument();
+  });
 });

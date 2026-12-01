@@ -21,4 +21,14 @@ public static class PocStates
     /// <summary>A PoC holds its name and a per-person slot unless its import was refused or it was deleted; a blocked
     /// PoC that never deployed stays live until c81ee removes it with its purged upload.</summary>
     public static bool IsLive(string state) => state is not (Refused or Deleted);
+
+    /// <summary>2026-12-01-b518b: an import that failed before anything was deployed — the row is importing, holds no
+    /// revision, and its last run finished without success. The row keeps 'importing': a stored 'failed' without a revision
+    /// would read as a pending delete (PocActSubject.IsDeletePending, PocGitOpsSubject.IsGone).</summary>
+    public static bool ImportFailed(string state, int? revision, PocLastRun? lastRun) =>
+        state == Importing && revision is null && lastRun is { HasFailed: true };
+
+    /// <summary>2026-12-01-b518b: the state a person is shown — failed for an <see cref="ImportFailed"/> PoC, else the row's.</summary>
+    public static string Shown(string state, int? revision, PocLastRun? lastRun) =>
+        ImportFailed(state, revision, lastRun) ? Failed : state;
 }

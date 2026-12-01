@@ -12,4 +12,7 @@ internal sealed record PocDetailAnswer(
 
     /// <summary>2026-12-01-7cfbc: the PoC's run still under way (PocRunGate), or null — the page re-reads while it is set.</summary>
     public string? LiveRunId { get; init; }
+
+    /// <summary>2026-12-01-b518b: its last run, when that failed — the page's failure alert.</summary>
+    public Models.PocLastFailureView? LastFailure { get; init; }
 }

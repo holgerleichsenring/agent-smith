@@ -62,12 +62,12 @@ public sealed class PocActLifetimeTests
     [Fact]
     public async Task Removal_OfAPocThatGotANewUploadMeanwhile_EndsGreenDoingNothing()
     {
-        Subject(PocStates.Importing, 1, null, Expired(), uploadGone: true);
+        Subject(PocStates.Importing, 1, null, Expired(), uploadGone: false); // 2026-12-01-b518b: the new upload is stored
 
         var (act, commit, pipeline) = await _rig.RunAsync(PipelinePresets.PocDeleteName, lifetimeCase: PocLifetimeCases.Removal);
 
         act.IsSuccess.Should().BeTrue();
-        act.Message.Should().Contain("no longer a blocked PoC without its upload").And.Contain("nothing is done");
+        act.Message.Should().Contain("no longer a never-deployed PoC without its upload").And.Contain("nothing is done");
         commit!.IsSuccess.Should().BeTrue();
         commit.Message.Should().StartWith("Nothing to commit");
         pipeline.TryGet<string>(ContextKeys.PocAct, out _).Should().BeFalse();

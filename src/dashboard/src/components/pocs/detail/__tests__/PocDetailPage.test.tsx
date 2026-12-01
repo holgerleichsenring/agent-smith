@@ -97,6 +97,17 @@ describe("PocDetailPage", () => {
     expect(screen.getByTestId("poc-detail-delete-pending")).toHaveTextContent("Delete pending");
   });
 
+  // 2026-12-01-b518b: an import whose run failed reads failed and says the run's sentence as an alert.
+  it("PocDetailPage_LastFailure_ShowsTheSentenceAsAnAlert", async () => {
+    getDetail.mockResolvedValue(detail({
+      state: "failed", lastFailure: { runId: "r-9", pipeline: "poc-deploy", sentence: "Cloning failed", at: "2026-12-01T10:00:00Z" },
+    }));
+    await shown();
+    expect(screen.getByTestId("poc-detail-state")).toHaveTextContent("Failed");
+    expect(screen.getByRole("alert")).toHaveTextContent("The last run failed: Cloning failed");
+    expect(screen.getByTestId("poc-detail-failure-steps")).toHaveAttribute("href", "/pocs/4/rollouts/r-9");
+  });
+
   it("PocDetailPage_404_ShowsNotFound", async () => {
     getDetail.mockResolvedValue(null);
     getRevisions.mockResolvedValue(null);

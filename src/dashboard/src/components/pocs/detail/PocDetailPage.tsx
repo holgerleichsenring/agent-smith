@@ -20,6 +20,7 @@ import { PocDetailVariables } from "./PocDetailVariables";
 import { PocHeader } from "./PocHeader";
 import { ReadinessSetting } from "./ReadinessSetting";
 import { PocStory } from "../story/PocStory";
+import { PocFailureLine } from "../PocFailureLine";
 import { ROLLOUT_POLL_INTERVAL_MS } from "../rollout/PocRolloutPage";
 import "@/styles/pocs.css";
 
@@ -162,6 +163,7 @@ export function PocDetailView({ poc, revisions, reread }: { poc: PocDetail; revi
           <Link href={pocRolloutPagePath(poc.id, acted.run.runId)} data-testid="poc-detail-acted-run">{t("pocs.rollout.title")} →</Link>
         </div>
       )}
+      {poc.lastFailure && <PocFailureLine pocId={poc.id} failure={poc.lastFailure} testId="poc-detail-failure" alert />}
       {refusal && <div className="poc-refusal" role="alert" data-testid="poc-detail-refusal">{refusal}</div>}
       <div className="poc-cols poc-detail-cols">
         <div className="poc-col-main">

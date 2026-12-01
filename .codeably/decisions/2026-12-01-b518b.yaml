@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-b518b
+
+decisions:
+  - category: Architecture
+    chose: "Derive what a person sees: PocStates.Shown answers 'failed' for an importing PoC with no revision whose last run finished without success; the stored row keeps 'importing'. Every PoC's failed last run is answered as lastFailure (run id, preset, sentence, time)"
+    over: "Writing PocStates.Failed on the run's failure path"
+    reason: "decider: agent (the operator left the choice). A stored 'failed' without a revision already MEANS 'delete commit landed, follow not settled': IsDeletePending and IsGone would turn true, the GitOps commit would be refused and a re-upload answered DeletePending (reviewer finding 8 confirmed). A run also fails where no handler runs (a killed sandbox, a cancel before start); the run row is the one record that always holds the outcome and the sentence."
+  - category: Implementation
+    chose: "The lifetime purge removes a never-deployed PoC in state blocked OR importing once its upload is gone, independent of its last run"
+    over: "Removing only an import whose last run failed"
+    reason: "decider: agent. The removal claims the PoC's slot, so at its re-check the last run is the removal itself and the 'failed' condition is false — the removal would end green doing nothing and the PoC would keep its slot forever (reviewer finding 1, blocking). Upload age (pocs.blocked_retention_days) is the same clock that removes a blocked PoC; a live run is skipped by the pass."
+  - category: Implementation
+    chose: "The failure line links the PoC's Rollout page only when the failed run is a poc-deploy"
+    over: "Always linking the Rollout page"
+    reason: "decider: agent. The Rollout reader falls back to the current revision for a run that owns none, so a failed stop would show a healthy rollout under its id (reviewer finding 5). The header keeps the generic last-run link for a full-shell caller."
+  - category: Scope
+    chose: "The admin report is answered by a test, not a change: a person-granted global admin reads list, detail, revisions, revision page, Rollout page and variables of another person's PoC and acts on it, green on the unchanged code"
+    over: "Changing route authorization"
+    reason: "decider: agent. Authorization admits the admin; what the operator saw was the card saying 'Importing' beside a grey placeholder block that reads as a loading skeleton, and a detail page that said nothing about the failed run — nothing to look at. This spec makes the failure visible; 2026-12-01-b518c replaces the placeholder block."

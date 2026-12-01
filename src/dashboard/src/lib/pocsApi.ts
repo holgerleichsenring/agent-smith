@@ -26,6 +26,17 @@ export interface PocRow {
   lifetime?: PocLifetime | null;
   /** 2026-12-01-7cfbc: https://host while the PoC is ready and has a host; the card links it. */
   url?: string | null;
+  /** 2026-12-01-b518b: its last run, when that finished without success. */
+  lastFailure?: PocLastFailure | null;
+}
+
+/** 2026-12-01-b518b: a PoC's last run that failed — its sentence is null when the run left none. */
+export interface PocLastFailure {
+  runId: string;
+  pipeline: string;
+  sentence: string | null;
+  /** ISO timestamp. */
+  at: string;
 }
 
 /** 2026-11-23-c81ee: a PoC's lifetime as the server computed it. */
@@ -408,6 +419,8 @@ export interface PocDetail {
   lifetime?: PocLifetime | null;
   /** 2026-12-01-7cfbc: the PoC's run still under way, or null — the page re-reads while it is set. */
   liveRunId?: string | null;
+  /** 2026-12-01-b518b: see PocRow.lastFailure. */
+  lastFailure?: PocLastFailure | null;
 }
 
 export interface PocRevisionRow {

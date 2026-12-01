@@ -9,8 +9,9 @@ namespace AgentSmith.Application.Services.Pocs.Lifetime;
 /// 2026-11-23-c81ee: what the lifetime pass does for one PoC — pure, in memory, writing nothing. With a deployed revision:
 /// expired and seen -> delete; expired, unseen, no 'expired' entry at or after the expiry -> stop (also at 0 replicas, so
 /// every unseen expiry gets one recorded stop); expired, unseen, with that entry -> nothing until unseen_delete_after_days
-/// have passed since it, then delete. Without a revision: a blocked PoC whose latest upload was purged is removed; any
-/// other (importing, a blocked PoC whose upload is kept, a pending delete) is left. The step's re-check reads the same
+/// have passed since it, then delete. Without a revision: a blocked or importing PoC whose latest upload was purged is
+/// removed (2026-12-01-b518b: importing too — an import that failed before deploying held its slot forever; a live run is
+/// skipped by the pass); any other (one whose upload is kept, a pending delete) is left. The step's re-check reads the same
 /// <see cref="CaseOf"/>; only the pass skips a PoC for its last run (<see cref="Skips"/>).
 /// </summary>
 public sealed class PocLifetimePlan
@@ -24,7 +25,8 @@ public sealed class PocLifetimePlan
         ArgumentNullException.ThrowIfNull(poc);
         ArgumentNullException.ThrowIfNull(config);
         if (!PocStates.IsLive(poc.State)) return null;
-        if (poc.Revision is null) return poc.State == PocStates.Blocked && poc.UploadGone ? PocLifetimeCases.Removal : null;
+        if (poc.Revision is null) // 2026-12-01-b518b: an import that never deployed goes like a blocked one, its run long over
+            return poc.State is PocStates.Blocked or PocStates.Importing && poc.UploadGone ? PocLifetimeCases.Removal : null;
         if (state is not { IsExpired: true }) return null;
         if (state.IsSeen) return PocLifetimeCases.SeenDelete;
         if (poc.LatestExpiredAtTicks is not { } at || at < state.ExpiresAt.UtcTicks) return PocLifetimeCases.ExpiryStop;

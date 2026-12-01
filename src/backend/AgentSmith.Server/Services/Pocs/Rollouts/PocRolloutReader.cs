@@ -10,20 +10,23 @@ namespace AgentSmith.Server.Services.Pocs.Rollouts;
 /// 2026-11-23-c81ec: one run of a PoC for its Rollout page. The route already required runs.read in the PoC's project.
 /// The URL is given only once the revision rolled out healthy and the PoC is ready; the GitOps commit's link is
 /// &lt;GitOps repo web URL&gt;/commit/&lt;sha&gt; (2026-12-01-ebf3a) (GitHub, Azure DevOps and GitLab all answer it) when the repo has an
-/// http(s) URL.
+/// http(s) URL. 2026-12-01-b518b: the state is the one a person is shown (PocStates.Shown), as on the list and detail.
 /// </summary>
-internal sealed class PocRolloutReader(PocRepository pocs, PocRolloutRepository rollouts, TicketProjects projects, PocTargetRepos repos)
+internal sealed class PocRolloutReader(PocRepository pocs, PocRolloutRepository rollouts, TicketProjects projects, PocTargetRepos repos,
+    PocLifetimeRunRepository runs)
 {
     public async Task<PocRolloutAnswer?> ReadAsync(long pocId, string runId, CancellationToken ct)
     {
         if (await pocs.FindAsync(pocId, ct) is not { } poc) return null;
         var revision = await rollouts.RevisionOfRunAsync(poc, runId, ct);
+        var last = poc.LastRunId is { } lastId && (await runs.RunsAsync([lastId], ct)).TryGetValue(lastId, out var run) ? run : null;
         var config = projects.Config();
         var target = config.Pocs.Targets.FirstOrDefault(t => string.Equals(t.Name, poc.Target, StringComparison.OrdinalIgnoreCase));
         var healthy = revision?.RolloutState == PocRolloutStates.Healthy && poc.State == PocStates.Ready;
         var host = target?.DomainPattern?.Replace("{app}", poc.Name, StringComparison.Ordinal);
         var repoUrl = target is null ? null : repos.GitOps(config, target).Repo?.Url;
-        return new PocRolloutAnswer(poc.Id, poc.Name, runId, revision?.Number, poc.State, revision?.RolloutState,
+        return new PocRolloutAnswer(poc.Id, poc.Name, runId, revision?.Number, PocStates.Shown(poc.State, poc.Revision, last),
+            revision?.RolloutState,
             revision?.RolloutAtTicks is { } ticks ? new DateTimeOffset(ticks, TimeSpan.Zero) : null,
             healthy && !string.IsNullOrWhiteSpace(host) ? $"https://{host}" : null, revision?.PipelineUrl, revision?.CommitSha,
             revision?.RolloutCommitSha, CommitUrl(repoUrl, revision?.RolloutCommitSha));

@@ -30,6 +30,10 @@ public class PocsAuthorityFixture : AuthorityFixture
     /// <summary>2026-11-23-933dc: hold pocs.overrule and the global reader role.</summary>
     public const string ReadingOverrulers = "reading-overrulers";
 
+    /// <summary>2026-12-01-b518: a person an administrator granted the admin role by their 'sub' (a person grant), with no
+    /// group the mapping knows and no project binding.</summary>
+    public const string GrantedAdmin = "granted-admin";
+
     internal PocsConfig Pocs { get; } = new()
     {
         Enabled = true, ProjectAgent = "claude", ProjectTracker = "issues",
@@ -95,6 +99,7 @@ public class PocsAuthorityFixture : AuthorityFixture
             [Overrulers] = ["overruler"], [ReadingOverrulers] = ["overruler", BuiltInRoles.Reader],
         },
         Roles = new() { ["overruler"] = [Permissions.PocsOverrule, Permissions.PocsRead] },
+        PersonGrants = [new() { Claim = "sub", Value = $"{GrantedAdmin}-person", Roles = [BuiltInRoles.Admin] }],
         ProjectBindings =
         [
             new() { Project = "poc-ann", Groups = [Ann], Roles = [BuiltInRoles.Reader] },

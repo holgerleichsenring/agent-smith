@@ -1441,6 +1441,10 @@ export const coreMessages = {
   "pocs.card.owner": { en: "by {owner}", de: "von {owner}" },
   "pocs.card.lastRun": { en: "Last run", de: "Letzter Run" },
   "pocs.card.noRun": { en: "No run yet", de: "Noch kein Run" },
+  // 2026-12-01-b518b: a PoC whose last run failed says so, with the run's own sentence.
+  "pocs.failure.said": { en: "The last run failed: {sentence}", de: "Der letzte Run ist fehlgeschlagen: {sentence}" },
+  "pocs.failure.silent": { en: "The last run failed.", de: "Der letzte Run ist fehlgeschlagen." },
+  "pocs.failure.steps": { en: "See its steps", de: "Schritte ansehen" },
   // 2026-11-23-c81ee: the lifetime badge on a PoC card.
   "pocs.card.expiresIn": {
     en: { one: "Expires in 1 day", other: "Expires in {count} days" },

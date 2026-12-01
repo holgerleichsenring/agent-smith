@@ -21,10 +21,10 @@ public sealed class PocLifetimeStoreTests : IDisposable
 
     public PocLifetimeStoreTests() => _db = MigratedStoreTemplate.Context(_connection);
 
-    private async Task<Poc> BlockedAsync(string name, bool keepUpload)
+    private async Task<Poc> BlockedAsync(string name, bool keepUpload, string state = PocStates.Blocked)
     {
         var poc = PocRows.Poc(name, "poc-ann");
-        (poc.State, poc.Revision, poc.ImageDigest) = (PocStates.Blocked, null, null);
+        (poc.State, poc.Revision, poc.ImageDigest) = (state, null, null);
         await PocRows.AddAsync(_db, poc);
         _db.Add(new PocRevision { PocId = poc.Id, Number = 1, UploadSession = "poc-upload:aa", UploadId = $"{name}-1", State = PocRevisionStates.Blocked, Actor = "ann" });
         if (keepUpload)
@@ -51,6 +51,18 @@ public sealed class PocLifetimeStoreTests : IDisposable
         (live[1].UploadGone, live[2].UploadGone).Should().Be((false, true));
         (await new PocLifetimeRepository(_db).ReadAsync(kept.Id, default))!.Revision.Should().BeNull();
         gone.Id.Should().Be(live[2].PocId);
+    }
+
+    // 2026-12-01-b518b: an import that never deployed is read like a blocked one.
+    [Fact]
+    public async Task Live_ReadsWhetherANeverDeployedImportsUploadIsGone()
+    {
+        await BlockedAsync("imp-kept", keepUpload: true, PocStates.Importing);
+        await BlockedAsync("imp-gone", keepUpload: false, PocStates.Importing);
+
+        var live = await new PocLifetimeRepository(_db).LiveAsync(default);
+
+        live.Select(s => (s.Name, s.UploadGone)).Should().Equal(("imp-kept", false), ("imp-gone", true));
     }
 
     [Fact]

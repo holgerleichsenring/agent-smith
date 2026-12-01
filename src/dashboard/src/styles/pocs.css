@@ -248,3 +248,6 @@
   .mock-pocs .poc-stage-time { grid-column: 2; text-align: left; }
   .mock-pocs .poc-stage-line { grid-column: 2; }
 }
+/* 2026-12-01-b518b: a PoC whose last run failed says so on its card and its detail page. */
+.mock-pocs .poc-failure { margin: 6px 0; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--bad) 45%, var(--bg)); background: var(--bad-wash); border-radius: var(--r-s); font-size: 13px; overflow-wrap: anywhere; }
+.mock-pocs .poc-detail > .poc-failure { margin-bottom: 12px; }

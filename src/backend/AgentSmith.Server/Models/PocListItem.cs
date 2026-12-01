@@ -10,4 +10,7 @@ public sealed record PocListItem(
 
     /// <summary>2026-12-01-7cfbc: https://host while the PoC is ready and has a host — the card's link.</summary>
     public string? Url { get; init; }
+
+    /// <summary>2026-12-01-b518b: its last run, when that failed — the card's failure line.</summary>
+    public PocLastFailureView? LastFailure { get; init; }
 }
