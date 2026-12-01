@@ -455,6 +455,79 @@ export interface PocDetail {
   imageVersion?: string | null;
   /** 2026-12-01-7adeb: the revision Retry starts again, or null when none is offered. */
   retryRevision?: number | null;
+  /** 2026-12-01-bfd2b: whether the caller may hand the PoC over to a project (pocs.admin). */
+  mayTransfer?: boolean;
+  /** 2026-12-01-bfd2b: its hand-overs, newest first. */
+  transfers?: PocTransfer[];
+}
+
+// 2026-12-01-bfd2b: an admin hands a PoC over to a project — GET /api/pocs/{id}/transfer lists the projects it may go to,
+// POST starts the transfer (a run copies the code onto a branch, then a Work it out conversation starts) and answers 202
+// with the run and the conversation; a refusal is one plain sentence (403, 400, 409, 422).
+
+/** One hand-over; sessionId and dialogId only for the admin who owns the conversation. */
+export interface PocTransfer {
+  project: string;
+  by: string;
+  /** ISO timestamp. */
+  at: string;
+  repo: string;
+  branch: string;
+  sessionId: string | null;
+  dialogId: string | null;
+}
+
+export interface PocTransferTarget {
+  project: string;
+  repos: string[];
+}
+
+/** Where the code lands in any project's repo, and the projects the caller may hand the PoC to. */
+export interface PocTransferChoices {
+  branch: string;
+  folder: string;
+  projects: PocTransferTarget[];
+}
+
+export interface PocTransferBody {
+  project: string;
+  repo?: string;
+  note?: string;
+}
+
+export interface PocTransferred {
+  pocId: number;
+  runId: string;
+  sessionId: string;
+  dialogId: string;
+  project: string;
+  repo: string;
+  branch: string;
+  folder: string;
+  /** What did not work out after the copy, such as files not attached to the conversation. */
+  notes: string[];
+}
+
+export function pocTransferPath(pocId: number): string {
+  return `${pocDetailPath(pocId)}/transfer`;
+}
+
+/** The projects the caller may hand the PoC to; a refusal throws with the server's sentence. */
+export async function getPocTransferTargets(pocId: number, signal?: AbortSignal): Promise<PocTransferChoices> {
+  const path = pocTransferPath(pocId);
+  const res = await apiFetch(path, { signal });
+  if (!res.ok) throw await refusedAsSaid(res, path);
+  return readJson<PocTransferChoices>(res, path);
+}
+
+/** Hand the PoC over; a refusal throws with the server's sentence as its reason. */
+export async function postPocTransfer(pocId: number, body: PocTransferBody, signal?: AbortSignal): Promise<PocTransferred> {
+  const path = pocTransferPath(pocId);
+  const res = await apiFetch(path, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal,
+  });
+  if (!res.ok) throw await refusedAsSaid(res, path);
+  return readJson<PocTransferred>(res, path);
 }
 
 export interface PocRevisionRow {

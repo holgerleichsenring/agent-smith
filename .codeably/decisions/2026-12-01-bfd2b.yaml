@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-bfd2b
+
+decisions:
+  - category: Implementation
+    chose: "A 'Hand over to a project' card in the right rail above the danger zone that turns into the dialog in place"
+    over: "A button in the header's secondary area; a modal"
+    reason: "decider: operator (task statement: not in the danger zone; a small card of its own is named as an option). In place, like the danger zone's delete dialog, so the page keeps one dialog pattern."
+  - category: Implementation
+    chose: "The dialog's summary names the branch and folder the server answers with the project list (GET returns branch, folder, projects)"
+    over: "Deriving poc-transfer/<key> in the dashboard"
+    reason: "One place owns the convention (PocTransferSpot); the page cannot drift from it."
+  - category: Implementation
+    chose: "The transferred mark sits under the header for every viewer, with 'Open the conversation' only when the detail carries the session"
+    over: "Showing it only in the audit list"
+    reason: "decider: operator (task statement: the page shows 'Transferred to <project> · <conversation link>' by whom and when; makers see the mark, no link)."
