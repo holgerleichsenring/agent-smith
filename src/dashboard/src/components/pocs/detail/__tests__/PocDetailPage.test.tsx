@@ -31,6 +31,9 @@ vi.mock("@/lib/pocsApi", () => ({
   postPocExtend: (...args: unknown[]) => postExtend(...args),
 }));
 
+const fetchSteps = vi.fn();
+vi.mock("@/lib/runStepsApi", () => ({ fetchRunSteps: (...args: unknown[]) => fetchSteps(...args) }));
+
 const DIGEST = "sha256:" + "4b1e".repeat(16);
 
 function detail(over: Partial<PocDetail> = {}): PocDetail {
@@ -63,7 +66,8 @@ const REVISIONS = [
 ];
 
 beforeEach(() => {
-  for (const mock of [getDetail, getRevisions, postAct, getVariables, putVariables, postSeen, postExtend]) mock.mockReset();
+  for (const mock of [getDetail, getRevisions, postAct, getVariables, putVariables, postSeen, postExtend, fetchSteps]) mock.mockReset();
+  fetchSteps.mockResolvedValue([]);
   postSeen.mockResolvedValue(undefined);
   getDetail.mockResolvedValue(detail());
   getRevisions.mockResolvedValue({ revisions: REVISIONS });
@@ -405,5 +409,36 @@ describe("pocDate", () => {
     expect(pocDate("2026-12-07T12:00:00Z", "en")).toBe("7 December 2026");
     expect(pocDate("2026-12-07T12:00:00Z", "de")).toBe("7. Dezember 2026");
     expect(pocDate("soon", "en")).toBe("soon");
+  });
+
+  // 2026-12-01-7cfbc: the revisions are the PoC's story — the newest and the current one open with their ten stages.
+  it("PocStory_NewestAndCurrentOpen_OlderOpensOnClickAndReadsItsSteps", async () => {
+    await shown();
+    expect(screen.getByTestId("poc-detail-revision-3-chain")).toBeInTheDocument();
+    expect(screen.queryByTestId("poc-detail-revision-2-chain")).not.toBeInTheDocument();
+    expect(screen.getByTestId("poc-detail-revision-3-chain-live-url")).toHaveAttribute("href", "https://todo.poc.example.internal");
+    await waitFor(() => expect(fetchSteps).toHaveBeenCalledWith("r-3", expect.anything()));
+    expect(fetchSteps).not.toHaveBeenCalledWith("r-2", expect.anything());
+
+    fireEvent.click(screen.getByTestId("poc-detail-revision-2-toggle"));
+
+    expect(screen.getByTestId("poc-detail-revision-2-chain-live")).toHaveTextContent("Was live until a newer revision took over.");
+    await waitFor(() => expect(fetchSteps).toHaveBeenCalledWith("r-2", expect.anything()));
+  });
+
+  it("PocDetailPage_LiveRun_ReReadsUntilItEnded", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      getDetail.mockResolvedValueOnce(detail({ liveRunId: "r-3" })).mockResolvedValue(detail({ liveRunId: null }));
+      await shown();
+      expect(screen.getByTestId("poc-story-live")).toBeInTheDocument();
+      await vi.advanceTimersByTimeAsync(3100);
+      await waitFor(() => expect(getDetail).toHaveBeenCalledTimes(2));
+      await vi.advanceTimersByTimeAsync(9000);
+      expect(getDetail).toHaveBeenCalledTimes(2);
+      expect(screen.queryByTestId("poc-story-live")).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

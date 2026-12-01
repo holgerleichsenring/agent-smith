@@ -23,6 +23,16 @@ The target install, the source and GitOps commits and the builds run under the m
 
 The built-in `poc` role holds `pocs.read` and `pocs.write`, so a person who only hosts PoCs gets that role. Operators hold `pocs.read`; admins hold all four. Each person's PoCs live in their own `poc-<person>` project, created at their first import, and which PoCs you see follows the projects you read runs in. See [Access control](../reference/security/access-control.md).
 
+## Letting PoC makers in
+
+Signing in grants nothing. A person who signs in before an admin gave them a role sees one screen: they are signed in and have no access yet, with the name they signed in as and a link to what their sign-in sent. Grant the `poc` role ahead of time, one of three ways, and sign-in must be enforced (`auth.enforce: true`), because without enforcement nothing is checked:
+
+1. **An app role (preferred on Entra ID).** On the app registration the dashboard signs in with, add an app role whose value is `poc`. In the matching Enterprise Application, under **Users and groups**, assign the people or groups who may make PoCs to that role. Entra sends it in the `roles` claim, which is the default `role_claim`, so nothing else is configured here. New people are added in Entra, not here.
+2. **A group.** Map the directory group's value onto `poc` on the Access page's **Groups** pane (`role_mapping.group_roles`). On Entra ID the value is the group's object id. A token carries at most about 200 groups; past that Entra leaves the groups out and the identity page reports it (see [A directory that hides its groups](../reference/security/access-control.md#a-directory-that-hides-its-groups)), so prefer the app role for large tenants.
+3. **A person grant.** On the Access page's **People** pane, add the person by the value of the name claim before they ever sign in and grant `poc`.
+
+After their first import each person also holds their own `poc-<person>` project, and they see only their own PoCs.
+
 ## Upload a PoC
 
 On **PoCs**, choose **Import ZIP**. Drop one ZIP with a `Dockerfile` at the top level and pick the target. The page checks the archive at once and lists what it checked:
@@ -51,13 +61,13 @@ The run is a `poc-deploy` run in your `poc-` project. Its steps:
 
 ## What you see
 
-**PoCs** lists your PoCs as cards with their state (Importing, Refused, Blocked, Ready, Failed, Stopped, Deleted), their address, the last run and, near the end of their lifetime, an "expires in N days" badge. A filter narrows the list by state.
+**PoCs** lists your PoCs as cards with their state (Importing, Refused, Blocked, Ready, Failed, Stopped, Deleted), their address (a link once the PoC is ready), the last run and, near the end of their lifetime, an "expires in N days" badge. A filter narrows the list by state.
 
-A blocked revision's page lists each block (a secret, a vulnerability or a note) with how to fix it. A secret block can never be lifted. A vulnerability block can be lifted by someone holding `pocs.overrule`, who gives a reason; otherwise import a fixed ZIP. The revision page also shows each step of the run, the image digest once it is built, and the build pipeline's link.
+A blocked revision's page lists each block (a secret, a vulnerability or a note) with how to fix it. A secret block can never be lifted. A vulnerability block can be lifted by someone holding `pocs.overrule`, who gives a reason; otherwise import a fixed ZIP. The revision page also shows the ten stages of the revision as the run has them, from upload to live, and the image digest once it is built; someone who works on more than PoCs also sees the run and the build pipeline's link.
 
 A rollout's page shows one line per reading of Argo CD (sync, health, image, replicas) and, once healthy, the address the PoC runs at.
 
-The PoC's detail page shows its desired state (replicas, revision, image digest, readiness probe), its revisions, its variables, its history and its lifetime. Its actions are **Stop**, **Start**, **Roll back** to an earlier healthy revision, **Apply** (for example a new readiness path) and **Delete**, which you confirm by typing the name. Each is a run that commits the PoC's desired state to the GitOps repository; Argo CD carries it out. Only the PoC's owner or someone holding `pocs.admin` acts on it.
+The PoC's detail page tells its story: every revision with its ten stages (upload, code scan, source commit, build, image scan, push, seal, deployment commit, rollout, live), each with its state, its time and one sentence, the newest and the running revision open, older ones a click away. While a run of the PoC is under way the page updates itself every few seconds. Beside the story it shows its desired state (replicas, revision, image digest, readiness probe), its variables, its history and its lifetime. Its actions are **Stop**, **Start**, **Roll back** to an earlier healthy revision, **Apply** (for example a new readiness path) and **Delete**, which you confirm by typing the name. Each is a run that commits the PoC's desired state to the GitOps repository; Argo CD carries it out. Only the PoC's owner or someone holding `pocs.admin` acts on it.
 
 ## Lifetime
 

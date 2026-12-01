@@ -7,6 +7,8 @@ import {
   getPocVariables, putPocVariables, type PocVariableInput, type PocVariablesChange, type PocVariablesWritten, type PocVariableView,
 } from "@/lib/pocsApi";
 import { runPath } from "@/lib/runPath";
+import { pocRolloutPagePath } from "@/lib/pocRevisionPath";
+import { useShellScope } from "@/hooks/useShellScope";
 import { PocVariablesTable, variablesToSend, withoutSecretValues } from "../import/PocVariablesTable";
 import { actRefusal } from "./actRefusal";
 
@@ -36,6 +38,7 @@ type Load = { status: "loading" } | { status: "failed"; message: string } | { st
 
 export function PocDetailVariables({ pocId, mayAct, onSaved }: { pocId: number; mayAct: boolean; onSaved: () => void }) {
   const t = useT();
+  const full = useShellScope() === "full"; // 2026-12-01-7cfbb: generic run pages only for a caller the whole shell is for
   const [load, setLoad] = useState<Load>({ status: "loading" });
   const [rows, setRows] = useState<PocVariableInput[]>([]);
   const [busy, setBusy] = useState(false);
@@ -104,11 +107,11 @@ export function PocDetailVariables({ pocId, mayAct, onSaved }: { pocId: number; 
         {written && (
           <div className="poc-meta" data-testid="poc-detail-variables-written">
             <span>{written.line}</span>{" "}
-            <Link href={runPath(written.runId)} data-testid="poc-detail-variables-run">{t("pocs.revision.run")} →</Link>
+            {full && <Link href={runPath(written.runId)} data-testid="poc-detail-variables-run">{t("pocs.revision.run")} →</Link>}
             {written.applyRunId ? (
               <span data-testid="poc-detail-variables-apply">
                 {" "}{t("pocs.detail.variables.applying")}{" "}
-                <Link href={runPath(written.applyRunId)} data-testid="poc-detail-variables-apply-run">{t("pocs.detail.variables.applyRun")} →</Link>
+                <Link href={full ? runPath(written.applyRunId) : pocRolloutPagePath(pocId, written.applyRunId)} data-testid="poc-detail-variables-apply-run">{t("pocs.detail.variables.applyRun")} →</Link>
               </span>
             ) : written.applyNote ? (
               <span className="poc-apply-note" data-testid="poc-detail-variables-apply-note">{written.applyNote}</span>

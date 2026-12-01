@@ -11,11 +11,13 @@ import { useT } from "@/hooks/useT";
 import type { T } from "@/lib/i18n/translate";
 import { ticketBucketHref } from "@/lib/TicketBucketFilter";
 import { useTicketList } from "@/lib/tickets/TicketListProvider";
+import { useShellScope } from "@/hooks/useShellScope";
 
 // 2026-11-16-0440c: the bar above every page — one search field and the bell. The field goes to
 // a page by name: its suggestions are the places table the shell already keeps, and ⌘K (Ctrl K)
 // puts the cursor in it. Searching tickets and runs is a later spec. The bell has no feed behind
 // it yet; it opens what waits on you and carries a dot while anything does.
+// 2026-12-01-7cfbb: both are for a caller the whole shell is for; anyone else gets the bar empty.
 
 type Place = { name: string; path: string };
 
@@ -46,6 +48,11 @@ export function placeForQuery(query: string, places: ReadonlyArray<Place> = SEAR
 }
 
 export function AppTopBar() {
+  if (useShellScope() !== "full") return <header className="app-topbar" data-testid="app-topbar" />;
+  return <SearchAndBell />;
+}
+
+function SearchAndBell() {
   const router = useRouter();
   const t = useT();
   const places = searchablePlaces(t);

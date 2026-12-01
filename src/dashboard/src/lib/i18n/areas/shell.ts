@@ -104,6 +104,18 @@ export const shellMessages = {
     de: "Mit deiner Anmeldung erreichst du auf dieser Installation kein Projekt. Projekte vergibt ein Administrator unter Zugriff → Projekte.",
   },
 
+  // --- 2026-12-01-7cfba: signed in, nothing granted yet ---
+  "shell.noAccess.title": {
+    en: "You're signed in, but you don't have access yet.",
+    de: "Du bist angemeldet, hast aber noch keinen Zugang.",
+  },
+  "shell.noAccess.body": {
+    en: "An administrator has to give you access first. Then reload this page.",
+    de: "Zuerst muss dir ein Administrator Zugang geben. Lade die Seite danach neu.",
+  },
+  "shell.noAccess.name": { en: "Signed in as {name}", de: "Angemeldet als {name}" },
+  "shell.noAccess.identity": { en: "See what your sign-in sent", de: "Ansehen, was deine Anmeldung mitgeschickt hat" },
+
   // --- a surface that failed or was refused ---
   "shell.failed.title": { en: "The {surface} could not be rendered.", de: "„{surface}“ ließ sich nicht darstellen." },
   "shell.failed.body": {

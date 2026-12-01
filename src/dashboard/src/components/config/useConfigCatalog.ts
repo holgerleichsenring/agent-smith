@@ -77,7 +77,8 @@ function byId<T extends { id: string }>(rows: T[]): T[] {
     a.id.localeCompare(b.id, undefined, { sensitivity: "base" }));
 }
 
-export function useConfigCatalog(): UseConfigCatalog {
+/** 2026-12-01-7cfbb: enabled false reads nothing until it turns true. */
+export function useConfigCatalog(enabled = true): UseConfigCatalog {
   const [catalog, setCatalog] = useState<ConfigCatalog>(EMPTY);
   const [inheritedSandbox, setInheritedSandbox] = useState<InheritedSandboxProjection | null>(null);
   const [loading, setLoading] = useState(true);
@@ -132,10 +133,11 @@ export function useConfigCatalog(): UseConfigCatalog {
   }, []);
 
   useEffect(() => {
+    if (!enabled) return;
     const controller = new AbortController();
     void load(controller.signal);
     return () => controller.abort();
-  }, [load]);
+  }, [load, enabled]);
 
   const reload = useCallback(() => load(), [load]);
   const refresh = useCallback(() => load(undefined, true), [load]);

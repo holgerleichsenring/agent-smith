@@ -7,4 +7,7 @@ public sealed record PocListItem(
 {
     /// <summary>2026-11-23-c81ee: its lifetime — the card's 'expires in N days' and 'expired' badge.</summary>
     public PocLifetimeView? Lifetime { get; init; }
+
+    /// <summary>2026-12-01-7cfbc: https://host while the PoC is ready and has a host — the card's link.</summary>
+    public string? Url { get; init; }
 }

@@ -58,7 +58,8 @@ export interface UseJobsHubResult {
   systemActivity: SystemActivitySnapshot | null;
 }
 
-export function useJobsHub(): UseJobsHubResult {
+/** 2026-12-01-7cfbb: enabled false reads no runs and joins no group — a caller the overview is not for. */
+export function useJobsHub(enabled = true): UseJobsHubResult {
   const client = useMemo(() => getJobsHubClient(HUB_URL), []);
   const [connectionState, setConnectionState] = useState<HubConnectionState>(client.state());
   const [runs, setRuns] = useState<RunList | null>(null);
@@ -70,7 +71,7 @@ export function useJobsHub(): UseJobsHubResult {
     // hidden frame that lives about a second. A second live hub connection from
     // that document joins the groups the tab above already holds and then closes
     // them again, and everything it fetches the tab has already fetched.
-    if (isSilentReturnFrame()) return;
+    if (isSilentReturnFrame() || !enabled) return;
     let cancelled = false;
     let inFlight: AbortController | null = null;
     let coalesceTimer: ReturnType<typeof setTimeout> | null = null;
@@ -134,7 +135,7 @@ export function useJobsHub(): UseJobsHubResult {
       offNudge();
       cancelOverview?.();
     };
-  }, [client]);
+  }, [client, enabled]);
 
   const overview = useMemo<OverviewSnapshot | null>(() => {
     if (!runs) return null;

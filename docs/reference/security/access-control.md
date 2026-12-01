@@ -26,6 +26,8 @@ out of a directory console.
 | `admin` | every permission in the catalog, configuration, secrets, access, archives, the admin assistant and repairs included |
 | `poc` | `pocs.read`, `pocs.write` and its own identity: a person who hosts [PoCs](../../how-it-works/pocs.md) and nothing else |
 
+Signing in grants no role. A signed-in person who holds none sees a "no access yet" screen in the dashboard; how to grant PoC makers ahead of their first sign-in is in [Letting PoC makers in](../../how-it-works/pocs.md#letting-poc-makers-in).
+
 `reader` deliberately holds no `config.read`: the configuration is where credentials,
 trackers and repositories are named, and "may look at the run list" is not "may read the
 installation".

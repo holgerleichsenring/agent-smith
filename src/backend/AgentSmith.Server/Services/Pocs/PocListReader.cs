@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using AgentSmith.Contracts.Models.Configuration;
+using AgentSmith.Contracts.Pocs;
 using AgentSmith.Infrastructure.Persistence.Entities;
 using AgentSmith.Infrastructure.Persistence.Repositories;
 using AgentSmith.Server.Models;
@@ -41,6 +42,9 @@ internal sealed class PocListReader(
         var pattern = pocs.Targets.FirstOrDefault(t => string.Equals(t.Name, poc.Target, StringComparison.OrdinalIgnoreCase))
             ?.DomainPattern;
         var host = string.IsNullOrWhiteSpace(pattern) ? null : pattern.Replace("{app}", poc.Name, StringComparison.Ordinal);
-        return new PocListItem(poc.Id, poc.Name, poc.Project, poc.Target, host, poc.State, poc.OwnerName, poc.LastRunId);
+        return new PocListItem(poc.Id, poc.Name, poc.Project, poc.Target, host, poc.State, poc.OwnerName, poc.LastRunId)
+        {
+            Url = poc.State == PocStates.Ready && host is not null ? $"https://{host}" : null, // 2026-12-01-7cfbc, as the detail
+        };
     }
 }

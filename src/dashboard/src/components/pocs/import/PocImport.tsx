@@ -11,6 +11,8 @@ import {
   type PocImportBody, type PocImportChoice, type PocImported, type PocTarget, type PocUpload, type PocVariableInput,
 } from "@/lib/pocsApi";
 import { runPath } from "@/lib/runPath";
+import { pocDetailPagePath } from "@/lib/pocRevisionPath";
+import { useShellScope } from "@/hooks/useShellScope";
 import { pocsUnavailable } from "../PocsHome";
 import { AppChoice } from "./AppChoice";
 import { ComparedPanel } from "./ComparedPanel";
@@ -23,6 +25,8 @@ import "@/styles/pocs.css";
 
 // 2026-11-23-933db: /pocs/import — drop one ZIP, read what the server checked, say which app it is, and start the run
 // that checks it again. A refusal is shown as the server worded it. Nothing is committed in this release.
+// 2026-12-01-7cfbb: once started it leads to the PoC's own page; the generic run page only for a caller the whole shell
+// is for.
 
 export const POCS_PATH = "/pocs";
 
@@ -51,6 +55,7 @@ export function PocImport() {
 
 export function PocImportFlow({ targets }: { targets: PocTarget[] }) {
   const t = useT();
+  const full = useShellScope() === "full";
   const [target, setTarget] = useState(targets.length === 1 ? targets[0].name : "");
   const [busy, setBusy] = useState(false);
   const [upload, setUpload] = useState<PocUpload | null>(null);
@@ -88,9 +93,14 @@ export function PocImportFlow({ targets }: { targets: PocTarget[] }) {
         <h2>{t("pocs.import.started.title")}</h2>
         <p>{t("pocs.import.started.body", { name: started.name, revision: started.imported.revision })}</p>
         <div className="poc-bar">
-          <Link className="btn primary" href={runPath(started.imported.runId)} data-testid="poc-import-run">
-            {t("pocs.import.started.run")} →
+          <Link className="btn primary" href={pocDetailPagePath(started.imported.pocId)} data-testid="poc-import-follow">
+            {t("pocs.import.started.follow")} →
           </Link>
+          {full && (
+            <Link className="btn" href={runPath(started.imported.runId)} data-testid="poc-import-run">
+              {t("pocs.import.started.run")} →
+            </Link>
+          )}
           <Link className="btn" href={POCS_PATH} data-testid="poc-import-list">{t("pocs.import.started.list")}</Link>
         </div>
       </section>

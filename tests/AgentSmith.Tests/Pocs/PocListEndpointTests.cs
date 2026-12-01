@@ -31,6 +31,7 @@ public sealed class PocListEndpointTests(PocsAuthorityFixture fixture) : IClassF
 
         ann.Pocs.Select(p => p.Name).Should().Contain("ann-todo").And.NotContain("bob-shop");
         ann.Pocs.Single(p => p.Name == "ann-todo").Host.Should().Be("ann-todo.poc.example.internal");
+        ann.Pocs.Single(p => p.Name == "ann-todo").Url.Should().Be("https://ann-todo.poc.example.internal", "2026-12-01-7cfbc: a ready PoC's card links it");
         ann.MayImport.Should().BeTrue("the poc role holds pocs.write");
         ann.Targets.Should().ContainSingle().Which.Should().Be(new PocTargetView("main", "gh/poc-src", "pocs"));
         op.Pocs.Select(p => p.Name).Should().Contain(["ann-todo", "bob-shop"]);

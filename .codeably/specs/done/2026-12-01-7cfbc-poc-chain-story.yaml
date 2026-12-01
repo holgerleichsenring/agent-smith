@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-7cfbc
+goal: "A PoC's detail page tells its story per revision, upload to live URL, each stage with state, time and one sentence, updated live; the revision strip shows the real deploy state."
+
+applies_to: "dashboard (PoC detail story, chain model, revision strip, rollout page jobs, list card, polling) + default (revision row and answer fields, live run on detail and revision answers, list url)"
+
+requires: [2026-12-01-7cfbb, 2026-11-23-c81ed, 2026-11-23-c81ec, 2026-11-23-933dd]
+
+upgrade_impact: "The detail page's revisions table becomes the story: each revision a collapsible block (the newest and the one that runs open) with ten stages; Roll back, the revision page and the Rollout page stay on each block. The detail and revision pages re-read every 3 s while the server says a run of the PoC is live and stop once it is not. The revision strip reads the run's steps, so seal, deployment commit, rollout and live show their real state instead of a fixed pending deploy. Additive JSON: revision rows gain uploadedAt and blockedStage; the detail and revision answers gain liveRunId; the revision answer gains uploadedAt, rolloutState and rolloutAt; list rows gain url. The list card's address is a link once the PoC is ready. No route is added; route-permission-baseline.tsv is unchanged."
+
+facts:
+  - claim: "poc-deploy runs, in order, PocIntake, PocCodeScan, PocSourceCommit, PocPipelineBuild, SealPocVariables, GitOpsCommit and PocRolloutFollow after LoadCatalog."
+    evidence: "src/backend/AgentSmith.Contracts/Commands/PipelinePresets.Poc.cs:10-20"
+  - claim: "GET /api/runs/{runId}/steps answers each step's command, status, duration, result sentence and planned flag; it needs runs.read in the run's project, which the PoC owner holds through their poc- binding; the Rollout page reads it already."
+    evidence: "src/dashboard/src/lib/runStepsApi.ts:10-41, src/dashboard/src/lib/runStepsApi.ts:72-76, tests/AgentSmith.Tests/Server/route-permission-baseline.tsv:104, src/dashboard/src/components/pocs/rollout/PocRolloutPage.tsx:70-71"
+  - claim: "A step finishes success or failed; a blocked code scan, an image block and a refused intake each fail their step; stepState also knows error and treats any other finished status as done."
+    evidence: "src/backend/AgentSmith.Application/Services/PipelineStepRunner.cs:72, src/dashboard/src/components/jobs/runlog/runSections.ts:55-60"
+  - claim: "A run that dies mid-step can keep its step running; the PoC's live run is answered by PocRunGate.LiveRunAsync with the reaper's staleness."
+    evidence: "src/backend/AgentSmith.Infrastructure.Persistence/Services/RunStepProjection.cs:50-55, src/backend/AgentSmith.Server/Services/Pocs/PocRunGate.cs:18-20"
+  - claim: "The revision strip derives every step from the revision alone and always shows deploy pending; it has no seal, GitOps or rollout step; the Rollout page reuses it for the pipeline jobs."
+    evidence: "src/dashboard/src/components/pocs/blocked/StepStrip.tsx:20-47, src/dashboard/src/components/pocs/rollout/PocRolloutPage.tsx:202-215"
+  - claim: "The detail and revision pages read once on mount and never again."
+    evidence: "src/dashboard/src/components/pocs/detail/PocDetailPage.tsx:44-60, src/dashboard/src/components/pocs/blocked/PocRevisionPage.tsx:31-41"
+  - claim: "The detail page lists revisions in a table with state, rollout, digest, a Rollout link and Roll back."
+    evidence: "src/dashboard/src/components/pocs/detail/PocDetailPage.tsx:151-153, src/dashboard/src/components/pocs/detail/RevisionTable.tsx:28-87"
+  - claim: "A revision row carries number, state, digest, rollout state and time, run id, commit, may-roll-back and current; the revision answer carries no rollout or upload time."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Detail/PocRevisionRow.cs:5-7, src/backend/AgentSmith.Server/Services/Pocs/Detail/PocDetailReader.cs:41-50, src/backend/AgentSmith.Server/Services/Pocs/Revisions/PocRevisionReader.cs:25-30"
+  - claim: "The revision entity has CreatedAt (its import), BlockedStage and the latest follow's rollout state and time."
+    evidence: "src/backend/AgentSmith.Infrastructure.Persistence/Entities/EntityBase.cs:8-12, src/backend/AgentSmith.Infrastructure.Persistence/Entities/PocRevision.cs:69-77"
+  - claim: "The detail answer's url is https://host only while the PoC is ready; the list row has the host alone and the card shows it as text."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Detail/PocDetailReader.cs:31-32, src/backend/AgentSmith.Server/Services/Pocs/PocListReader.cs:39-45, src/dashboard/src/components/pocs/PocCard.tsx:25"
+  - claim: "Operator: a static mock of the story view is reviewed in parallel; the build follows it."
+    evidence: "observed: 2026-12-01, operator; mock poc-story-mock.html in the session scratchpad"
+
+scope:
+  in: >
+    BACKEND (additive): PocRevisionRow + UploadedAt (CreatedAt) + BlockedStage; PocDetailAnswer.LiveRunId and
+    PocRevisionAnswer.LiveRunId from PocRunGate.LiveRunAsync; PocRevisionAnswer + UploadedAt, RolloutState, RolloutAt;
+    PocListItem.Url built like the detail's (ready and a host). CHAIN lib/pocChain.ts (pure) over a narrow ChainRevision
+    (state, blockedStage, commitSha, digest, rolloutState, rolloutAt, uploadedAt, current): pocChain(revision, steps |
+    null, url) -> ten stages upload (PocIntake), codeScan, sourceCommit, build, imageScan, push (PocPipelineBuild),
+    seal, gitops, rollout (PocRolloutFollow), live; each {id, look done | running | pending | bad, time, sentence key,
+    values, message}. With steps the step decides (planned/absent pending, running, failed/error/cancelled bad, other
+    finished done); PocPipelineBuild running: build running; done: all three done; bad with blockedStage image: build
+    done, image scan bad; bad otherwise: build bad. A bad code scan on a blocked revision reads 'blocked, see why'. A
+    failed step not explained by a block carries its result message. Without steps the row decides (refused: upload bad;
+    blocked: the blocked stage bad; commit, digest; seal, gitops and rollout done on a healthy rollout, rollout bad on a
+    failed one). live: done when the revision is current with a healthy rollout ('open it' with the url when the PoC is
+    ready, else 'not serving now'); 'was live' for an older healthy one. Pending after a bad stage reads 'not reached'.
+    Time: upload = uploaded time, a step = its duration, rollout = rollout time when no duration. STORY
+    components/pocs/story: PocStory replaces RevisionTable (one RevisionStory per revision; the newest and the current
+    open; a closed one reads its steps once when opened), RevisionStory (summary: number, state, uploaded, mini bar,
+    gist, current mark, Roll back, revision page and Rollout page links, keeping RevisionTable's test ids), ChainStages.
+    StepStrip renders the chain's ten stages as chips; PocRolloutPage's pipeline jobs read the chain; revisionSteps is
+    removed. POLLING: the detail page re-reads detail, revisions and the newest revision's steps every
+    ROLLOUT_POLL_INTERVAL_MS while detail.liveRunId is set; the revision page re-reads its view and steps while its
+    liveRunId is set; both stop on unmount. CARD: host links url when set. Keys en+de in messages.ts beside the pocs
+    keys. No generic run or external link is added.
+  out: "Hub events for PoCs (none exist; the PoC pages poll). Act runs as stories (their Rollout pages stay). Step start times (the steps route has durations). A block count on the row."
+
+decisions:
+  - "Steps from the existing /api/runs/{runId}/steps read, not a new PoC chain route: the owner may read their own run and no route or baseline row is added."
+  - "Polling stops on the server's live-run answer (PocRunGate, reaper staleness), never on step states alone: a dead run's step can stay running and a PoC whose build failed stays importing."
+  - "The story replaces the revisions table: two lists of the same revisions would disagree."
+  - "On a deploy run the PocRolloutFollow step decides the rollout stage; the row's rollout state (the latest follow, act runs included) only when there are no steps."
+  - "Built from the mock without waiting for review (operator instruction)."
+
+steps:
+  - id: backend
+    action: "PocRevisionRow, PocDetailAnswer, PocRevisionAnswer, PocListItem fields; readers (PocRunGate injected); endpoint tests."
+  - id: chain
+    action: "lib/pocChain.ts + tests; pocsApi types; messages.ts keys."
+  - id: story
+    action: "components/pocs/story (PocStory, RevisionStory, ChainStages) replacing RevisionTable; detail polling; pocs.css; PocDetailPage tests with runStepsApi mocked and fake timers."
+  - id: strip
+    action: "StepStrip from the chain; PocRevisionPage steps + polling; PocRolloutPage jobs from the chain; remove revisionSteps; PocCard url; PocRevisionPage, PocRolloutPage and PocList tests."
+
+tests:
+  - "Revisions_Row_CarriesUploadedAtAndBlockedStage"
+  - "Detail_LiveRunId_SetWhileARunIsLive"
+  - "PocList_ReadyPoc_HasUrl"
+  - "pocChain: running pipeline step -> build running, image scan to live pending"
+  - "pocChain: all steps done + healthy + current + url -> ten done, live carries the url"
+  - "pocChain: failed code scan on a blocked revision -> code scan bad 'blocked', later stages not reached"
+  - "pocChain: pipeline failed with blockedStage image -> build done, image scan bad"
+  - "pocChain: cancelled step -> bad; no steps -> row decides; refused -> upload bad"
+  - "pocChain: an unexplained failure carries the result message; a step's time is its duration"
+  - "PocStory: newest and current open, older collapsed and read on open; Roll back still posts rollback"
+  - "PocDetailPage: polls while liveRunId is set and stops once it is null"
+  - "PocRevisionPage: strip shows seal and rollout from steps; polls while liveRunId is set"
+  - "PocCard: a row with url links it; without url the host is text"
+
+done:
+  - given: "an owner imported a new revision"
+    when: "they stay on the PoC's detail page"
+    then: "the newest revision's ten stages advance without a reload, each with its time and sentence, and the last stage links the live https address once the rollout is healthy"
+  - "An older revision opens on click and shows where it stopped (for example the code scan 'blocked' with a link to why), later stages 'not reached'."
+  - "Polling ends when the run ends, also when it failed or died; the revision page's strip shows seal, deployment commit and rollout as the run has them; a ready PoC's card address opens the PoC."

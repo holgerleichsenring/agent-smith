@@ -7,7 +7,10 @@ import type { T } from "@/lib/i18n/translate";
 import { pocRevisionPagePath } from "@/lib/pocRevisionPath";
 import { blockingVerdict } from "@/lib/pocBlockingVerdict";
 import { getPocRevision, type PocRevisionView } from "@/lib/pocsApi";
+import { fetchRunSteps, type RunStepRow } from "@/lib/runStepsApi";
+import { ROLLOUT_POLL_INTERVAL_MS } from "../rollout/PocRolloutPage";
 import { runPath } from "@/lib/runPath";
+import { useShellScope } from "@/hooks/useShellScope";
 import { AgentExplanation } from "./AgentExplanation";
 import { BlockingFinding } from "./BlockingFinding";
 import { OverruleBox } from "./OverruleBox";
@@ -17,11 +20,24 @@ import "@/styles/pocs.css";
 
 // 2026-11-23-933dc: /pocs/{pocId}/revisions/{n} — why a revision is blocked, or what its scan noted and where it was
 // committed. The overrule box is there only when the server says the caller may overrule; otherwise its sentence why not.
+// 2026-12-01-7cfbb: the run and pipeline links only for a caller the whole shell is for.
+// 2026-12-01-7cfbc: the strip reads the revision's run steps, and the page re-reads both while the server names a run of
+// the PoC under way (liveRunId); it stops once none is.
 
 const POCS_LIST_PATH = "/pocs";
 const POCS_IMPORT_PATH = "/pocs/import";
 
-type Load = { status: "loading" } | { status: "missing" } | { status: "failed"; message: string } | { status: "ok"; view: PocRevisionView };
+type Load =
+  | { status: "loading" } | { status: "missing" } | { status: "failed"; message: string }
+  | { status: "ok"; view: PocRevisionView; steps: RunStepRow[] | null };
+
+/** The revision and its run's steps; a failed steps read is null, and the revision decides its stages. */
+async function readRevision(pocId: number, revision: number, signal: AbortSignal): Promise<Load> {
+  const view = await getPocRevision(pocId, revision, signal);
+  if (!view) return { status: "missing" };
+  const steps = view.runId ? await fetchRunSteps(view.runId, signal).catch(() => null) : null;
+  return { status: "ok", view, steps };
+}
 
 export function PocRevisionPage({ pocId, revision }: { pocId: number; revision: number }) {
   const t = useT();
@@ -31,16 +47,25 @@ export function PocRevisionPage({ pocId, revision }: { pocId: number; revision: 
   useEffect(() => {
     if (!valid) return;
     const abort = new AbortController();
-    getPocRevision(pocId, revision, abort.signal)
-      .then((view) => setLoad(view ? { status: "ok", view } : { status: "missing" }))
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const read = () => readRevision(pocId, revision, abort.signal)
+      .then((next) => {
+        if (abort.signal.aborted) return;
+        setLoad(next);
+        if (next.status === "ok" && next.view.liveRunId) timer = setTimeout(() => void read(), ROLLOUT_POLL_INTERVAL_MS);
+      })
       .catch((err: unknown) => {
         if (abort.signal.aborted) return;
         setLoad({ status: "failed", message: err instanceof Error ? err.message : String(err) });
       });
-    return () => abort.abort();
+    void read();
+    return () => {
+      abort.abort();
+      if (timer) clearTimeout(timer);
+    };
   }, [pocId, revision, valid]);
 
-  if (load.status === "ok") return <PocRevisionDetail view={load.view} />;
+  if (load.status === "ok") return <PocRevisionDetail view={load.view} steps={load.steps} />;
   const sentence = !valid || load.status === "missing" ? t("pocs.revision.notFound")
     : load.status === "failed" ? t("pocs.revision.failed", { message: load.message })
     : t("pocs.revision.loading");
@@ -53,8 +78,9 @@ export function PocRevisionPage({ pocId, revision }: { pocId: number; revision: 
   );
 }
 
-export function PocRevisionDetail({ view }: { view: PocRevisionView }) {
+export function PocRevisionDetail({ view, steps = null }: { view: PocRevisionView; steps?: RunStepRow[] | null }) {
   const t = useT();
+  const full = useShellScope() === "full";
   const blocked = view.state === "blocked";
   const imageStage = view.blockedStage === "image";
   const blocks = (blocked ? blockingVerdict(view)?.blocks : view.verdict?.blocks) ?? [];
@@ -81,8 +107,8 @@ export function PocRevisionDetail({ view }: { view: PocRevisionView }) {
               : view.commitSha
                 ? t("pocs.revision.sub.committed", { sha: view.commitSha.slice(0, 12) })
                 : t("pocs.revision.sub.notCommitted")}
-            {view.runId && <> <Link href={runPath(view.runId)} data-testid="poc-revision-run">{t("pocs.revision.run")} →</Link></>}
-            {view.pipelineUrl && (
+            {full && view.runId && <> <Link href={runPath(view.runId)} data-testid="poc-revision-run">{t("pocs.revision.run")} →</Link></>}
+            {full && view.pipelineUrl && (
               <> <a href={view.pipelineUrl} target="_blank" rel="noreferrer" data-testid="poc-revision-pipeline">{t("pocs.revision.pipeline")} ↗</a></>
             )}
           </div>
@@ -97,7 +123,7 @@ export function PocRevisionDetail({ view }: { view: PocRevisionView }) {
           <Link className="btn primary" href={POCS_IMPORT_PATH} data-testid="poc-revision-import">{t("pocs.revision.importFixed")}</Link>
         )}
       </div>
-      <StepStrip view={view} />
+      <StepStrip view={view} steps={steps} />
       <div className="poc-cols">
         <div className="poc-col-main">
           {blocks.map((finding) => <BlockingFinding key={finding.id} finding={finding} />)}

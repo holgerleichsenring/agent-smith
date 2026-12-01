@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { fetchChanges } from "@/lib/configApi";
+import { useShellScope } from "@/hooks/useShellScope";
 import { useConfigCatalog, type UseConfigCatalog } from "./useConfigCatalog";
 
 // p0353: ONE shared catalog instance for the whole config surface. The left rail
@@ -12,6 +13,7 @@ import { useConfigCatalog, type UseConfigCatalog } from "./useConfigCatalog";
 // count) above both subtrees in the shell layout, so one `reload()` refreshes
 // BOTH panes at once. Mirrors useCapabilities' single-source-of-truth intent,
 // but as reactive context because reload() must re-render every consumer.
+// 2026-12-01-7cfbb: read (on mount and on tab focus) only for a caller the whole shell is for.
 
 interface ConfigCatalogContextValue extends UseConfigCatalog {
   /** Number of audit-log entries — the rail's History "Changes" badge. Null while
@@ -22,7 +24,8 @@ interface ConfigCatalogContextValue extends UseConfigCatalog {
 const ConfigCatalogContext = createContext<ConfigCatalogContextValue | null>(null);
 
 export function ConfigCatalogProvider({ children }: { children: React.ReactNode }) {
-  const { catalog, inheritedSandbox, loading, error, reload: reloadCatalog, refresh } = useConfigCatalog();
+  const enabled = useShellScope() === "full";
+  const { catalog, inheritedSandbox, loading, error, reload: reloadCatalog, refresh } = useConfigCatalog(enabled);
   const [changesCount, setChangesCount] = useState<number | null>(null);
 
   const loadChanges = useCallback(
@@ -36,22 +39,24 @@ export function ConfigCatalogProvider({ children }: { children: React.ReactNode 
   );
 
   useEffect(() => {
+    if (!enabled) return;
     const controller = new AbortController();
     void loadChanges(controller.signal);
     return () => controller.abort();
-  }, [loadChanges]);
+  }, [loadChanges, enabled]);
 
   // 2026-10-29-6bd3b: a tracker created in another tab was never offered by a project form left
   // open here — the catalog was read on mount and after this tab's own saves. Coming back into
   // view re-reads it quietly.
   useEffect(() => {
+    if (!enabled) return;
     const onVisible = () => {
       if (document.visibilityState !== "visible") return;
       void Promise.all([refresh(), loadChanges()]);
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
-  }, [refresh, loadChanges]);
+  }, [refresh, loadChanges, enabled]);
 
   // One reload() refreshes the catalog AND the changes count, so an import or a
   // revert updates the rail's per-kind badges and the History count together.

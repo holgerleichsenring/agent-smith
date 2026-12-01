@@ -1,7 +1,8 @@
 namespace AgentSmith.Server.Services.Pocs.Detail;
 
 /// <summary>2026-11-23-c81ed: one revision on a PoC's detail page — its state, pushed digest, how its latest rollout ended,
-/// the run that took it in, its source commit, whether the caller may roll back to it, and whether the row runs it.</summary>
+/// the run that took it in, its source commit, whether the caller may roll back to it, and whether the row runs it.
+/// 2026-12-01-7cfbc: when it was uploaded and the stage it is blocked at, for the PoC's story.</summary>
 internal sealed record PocRevisionRow(
     int Number, string State, string? Digest, string? RolloutState, DateTimeOffset? RolloutAt, string? RunId, string? CommitSha,
-    bool MayRollBack, bool Current);
+    bool MayRollBack, bool Current, DateTimeOffset UploadedAt, string? BlockedStage);

@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-7cfbb
+
+decisions:
+  - category: Architecture
+    chose: "Hide by shell scope in the dashboard; the server keeps refusing by permission"
+    over: "New server-side refusals for the routes the shell hides"
+    reason: "Every hidden route already answers 403/404 to a PoC-only caller; the shell only stops offering and loading them."
+  - category: Implementation
+    chose: "isPocOnly tightened (global permissions within pocs.read, pocs.write, identity.read; grants only in poc- projects) and reused by the scope"
+    over: "A second PoC-only predicate for the route gate"
+    reason: "A custom role with pocs.read beside config or dialog permissions would otherwise be locked out of routes it may use (review finding); one predicate keeps sidebar and gate in step."
+  - category: Implementation
+    chose: "Findings: a caller without global diagnostics.read on an enforcing installation gets the auth and build findings listed, degraded and the counts unchanged"
+    over: "Cutting the filter; filtering the counts too"
+    reason: "Installation health is diagnostics.read business, while monitors without a token alert on degraded (server-resilience.md); auth and build are what a signed-out dashboard needs."
+  - category: Implementation
+    chose: "Another person's PoC name is refused with 'can't be used', pocs.admin and the holder keep 'is taken'"
+    over: "Keeping 'is taken' for everyone"
+    reason: "Names are unique per target, so a refusal cannot be hidden, but it need not say another person's PoC holds the name."
+  - category: Implementation
+    chose: "Internal links hidden in the UI only; the PoC API answers keep pipeline and commit URLs"
+    over: "Stripping the URLs from the answers for PoC-only callers"
+    reason: "They describe the caller's own PoC, not anyone else's; the operator asked that the pages not lead there."
+  - category: Implementation
+    chose: "The import's started box leads to the PoC's detail page for everyone; the run link stays for full scope"
+    over: "The run page as the only next step"
+    reason: "The detail page is where the PoC's own story lives (2026-12-01-7cfbc); a PoC-only caller has no run page to go to."

@@ -10,14 +10,16 @@ import type { TextKey } from "@/lib/i18n/translate";
 import { pocRevisionPagePath } from "@/lib/pocRevisionPath";
 import { getPocRevision, getPocRollout, type PocRevisionView, type PocRolloutView } from "@/lib/pocsApi";
 import { runPath } from "@/lib/runPath";
+import { useShellScope } from "@/hooks/useShellScope";
 import { fetchRunSteps, type RunStepRow } from "@/lib/runStepsApi";
-import { revisionSteps } from "../blocked/StepStrip";
+import { pocChain } from "@/lib/pocChain";
 import "@/styles/pocs.css";
 
 // 2026-11-23-c81ec: /pocs/{pocId}/rollouts/{runId} — the steps of the run that deploys a PoC, in order, each with its
 // live lines: validate, code scan, source commit, the host pipeline's three jobs, sealing, the GitOps commit and the
 // rollout itself, whose lines are one per Argo CD reading. The PoC's address shows once the rollout settled healthy.
 // The page re-reads while the run is live and stops once it has ended.
+// 2026-12-01-7cfbb: the run page, the pipeline and the GitOps commit are linked only for a caller the whole shell is for.
 
 const POCS_LIST_PATH = "/pocs";
 
@@ -102,6 +104,7 @@ export function PocRolloutDetail({ view, steps, revision }: {
   view: PocRolloutView; steps: RunStepRow[]; revision: PocRevisionView | null;
 }) {
   const t = useT();
+  const full = useShellScope() === "full";
   const live = !rolloutEnded(view, steps);
   const shown = steps.filter((s) => commandKey(s) in STEP_LABELS).sort((a, b) => a.stepIndex - b.stepIndex);
   const failed = view.rolloutState === "failed" || steps.some((s) => stepState(s) === "bad");
@@ -133,14 +136,14 @@ export function PocRolloutDetail({ view, steps, revision }: {
                 {t("pocs.rollout.revision", { revision: view.revision })}
               </Link>
             )}{" "}
-            <Link href={runPath(view.runId)} data-testid="poc-rollout-run">{t("pocs.revision.run")} →</Link>
+            {full && <Link href={runPath(view.runId)} data-testid="poc-rollout-run">{t("pocs.revision.run")} →</Link>}
           </div>
         </div>
       </div>
       <ol className="poc-rollout-steps" aria-label={t("pocs.revision.steps")} data-testid="poc-rollout-steps">
         {shown.map((row) => (
           // Keyed by status too: a step that ends is read again whole, so its last lines are not lost between polls.
-          <RolloutStep key={`${row.stepIndex}:${row.status ?? "planned"}`} row={row} view={view} revision={revision} live={live} />
+          <RolloutStep key={`${row.stepIndex}:${row.status ?? "planned"}`} row={row} view={view} revision={revision} steps={steps} live={live} />
         ))}
       </ol>
     </div>
@@ -156,11 +159,12 @@ const LOOK_KEYS: Record<SectionState, TextKey> = {
   bad: "pocs.rollout.look.bad",
 };
 
-function RolloutStep({ row, view, revision, live }: {
-  row: RunStepRow; view: PocRolloutView; revision: PocRevisionView | null; live: boolean;
+function RolloutStep({ row, view, revision, steps, live }: {
+  row: RunStepRow; view: PocRolloutView; revision: PocRevisionView | null; steps: RunStepRow[]; live: boolean;
 }) {
   const t = useT();
   const locale = useDateLocale();
+  const full = useShellScope() === "full";
   const key = commandKey(row);
   const state = row.planned ? "pending" : stepState(row);
   const reached = !row.planned && !!row.status;
@@ -176,15 +180,15 @@ function RolloutStep({ row, view, revision, live }: {
         {key === "PocSourceCommit" && view.sourceCommitSha && (
           <span className="mono" data-testid={`${testId}-sha`}>{view.sourceCommitSha.slice(0, 7)}</span>
         )}
-        {key === "PocPipelineBuild" && view.pipelineUrl && (
+        {full && key === "PocPipelineBuild" && view.pipelineUrl && (
           <a href={view.pipelineUrl} target="_blank" rel="noreferrer" data-testid={`${testId}-pipeline`}>{t("pocs.revision.pipeline")} ↗</a>
         )}
-        {key === "GitOpsCommit" && view.gitopsCommitSha && (view.gitopsCommitUrl
+        {key === "GitOpsCommit" && view.gitopsCommitSha && (full && view.gitopsCommitUrl
           ? <a href={view.gitopsCommitUrl} target="_blank" rel="noreferrer" className="mono" data-testid={`${testId}-commit`}>
               {view.gitopsCommitSha.slice(0, 7)} ↗</a>
           : <span className="mono" data-testid={`${testId}-commit`}>{view.gitopsCommitSha.slice(0, 7)}</span>)}
       </div>
-      {key === "PocPipelineBuild" && revision && <PipelineJobs revision={revision} testId={`${testId}-jobs`} />}
+      {key === "PocPipelineBuild" && revision && <PipelineJobs revision={revision} steps={steps} testId={`${testId}-jobs`} />}
       {row.resultMessage && <div className="poc-meta" data-testid={`${testId}-result`}>{row.resultMessage}</div>}
       {reached && (lines.length > 0 ? (
         <ul className="poc-rollout-lines" data-testid={`${testId}-lines`}>
@@ -199,15 +203,16 @@ function RolloutStep({ row, view, revision, live }: {
   );
 }
 
-// 2026-11-23-933dd: the host pipeline's build, image scan and push, marked from the revision as its page marks them.
-function PipelineJobs({ revision, testId }: { revision: PocRevisionView; testId: string }) {
+// 2026-11-23-933dd: the host pipeline's build, image scan and push. 2026-12-01-7cfbc: marked by the PoC chain from the
+// run's steps and the revision, as the revision page and the story mark them.
+function PipelineJobs({ revision, steps, testId }: { revision: PocRevisionView; steps: RunStepRow[]; testId: string }) {
   const t = useT();
-  const jobs = revisionSteps(revision).filter((step) => PIPELINE_JOBS.has(step.id));
+  const jobs = pocChain({ ...revision, current: true }, steps, null).filter((stage) => PIPELINE_JOBS.has(stage.id));
   return (
     <ol className="poc-strip" data-testid={testId}>
       {jobs.map((job) => (
         <li key={job.id} className={`poc-chip ${job.look}`} data-testid={`${testId}-${job.id}`} data-look={job.look}>
-          {t(job.label)}
+          {t(`pocs.story.stage.${job.id}` as TextKey)}
         </li>
       ))}
     </ol>
