@@ -71,12 +71,6 @@ public sealed partial class PocTargetConfig
 
     private bool IsRootDeploy => string.IsNullOrWhiteSpace(DeployRoot) || DeployRoot.Trim().Trim('/').Length == 0;
 
-    /// <summary>2026-12-01-ebf3a: the GitOps repo's ref — gitops_repo, or the source repo when it is empty.</summary>
-    public string GitOpsRepoRef() => string.IsNullOrWhiteSpace(GitopsRepo) ? SourceRepo : GitopsRepo.Trim();
-
-    /// <summary>2026-12-01-ebf3a: whether the source and the GitOps repo are one ref (compared as written).</summary>
-    public bool SharesOneRepo() => string.Equals(SourceRepo.Trim(), GitOpsRepoRef(), StringComparison.OrdinalIgnoreCase);
-
     private string Key(string field) => $"pocs.targets[].{field} of target '{Name}'";
 
     private IEnumerable<string> NameProblems()

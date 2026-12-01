@@ -73,7 +73,7 @@ public sealed class GitOpsCommitHandler(
             return await delete.RunAsync(new PocGitOpsDeleteJob(context.Pipeline, poc, repo, PocDeployPaths.Of(target, poc.Name), bounds,
                 context.Seeds.Actor, target), ct);
         }
-        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException)
+        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or MissingCredentialException) // d644b: a push token with no value
         {
             logger.LogWarning(ex, "The delete commit of PoC {PocId} failed", poc.PocId);
             return CommandResult.Fail($"The deployment file of '{poc.Name}' was not removed: {ex.Message}");
@@ -91,7 +91,7 @@ public sealed class GitOpsCommitHandler(
             return await commit.RunAsync(new PocGitOpsJob(context.Pipeline, poc, desiredState.State, desiredState.FromAct, input, repo,
                 PocDeployPaths.Of(target, poc.Name), bounds, context.Seeds.Actor), ct);
         }
-        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException)
+        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or MissingCredentialException) // d644b: a push token with no value
         {
             logger.LogWarning(ex, "The GitOps commit of PoC {PocId} failed", poc.PocId);
             return CommandResult.Fail($"Revision {desiredState.State.Revision} of '{poc.Name}' was not committed: {ex.Message}");

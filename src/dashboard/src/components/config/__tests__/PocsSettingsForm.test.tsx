@@ -54,6 +54,19 @@ describe("PocsSettingsForm", () => {
     expect(saved.targets![0].gitopsRepo).toBe("poc-source");
   });
 
+  // 2026-12-01-d644b: the GitOps push token is picked from the secrets catalog; none picked pushes with the connection's.
+  it("PocsSettingsForm_AGitOpsPushToken_IsPickedFromTheSecrets", () => {
+    const seen: SettingValue[] = [];
+    render(<Harness seen={seen} />);
+
+    fireEvent.click(screen.getByTestId("setting-pocs-target-add"));
+    fireEvent.change(screen.getByTestId("setting-pocs-target-0-gitops-push-secret"), { target: { value: "poc_pull_token" } });
+    expect((JSON.parse(JSON.stringify(seen[seen.length - 1])) as PocsSetting).targets![0].gitopsPushSecret).toBe("poc_pull_token");
+
+    fireEvent.change(screen.getByTestId("setting-pocs-target-0-gitops-push-secret"), { target: { value: "" } });
+    expect((JSON.parse(JSON.stringify(seen[seen.length - 1])) as PocsSetting).targets![0].gitopsPushSecret).toBeNull();
+  });
+
   it("PocsSettingsForm_SwitchAndATarget_RoundTripToTheWireShape", () => {
     const seen: SettingValue[] = [];
     render(<Harness seen={seen} />);

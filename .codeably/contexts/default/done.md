@@ -3,6 +3,7 @@
 One line per finished spec, newest first: `- {id}: {what shipped, in what area} -> {pointer to the spec}`.
 Search it for the area you touch; never read it front to back. Merged with merge=union (.gitattributes):
 add or replace your own line, never reorder the others.
+- 2026-12-01-d644b: PoC target gitops_push_secret (dashboard 'GitOps push token') pushes the GitOps writes; the connection's token stays the read credential, empty falls back to it; Install proves it with a dry-run push and names the failing credential; unknown secret is a load finding -> .codeably/specs/done/2026-12-01-d644b-pocs-gitops-push-secret.yaml
 - 2026-12-01-d644a: PoC GitOps reads and writes (deploy file, delete, Install template, Check template) go through a sparse git clone in a no-secret sandbox and a plain push rebased up to commit_attempts; GitOpsDelivery commit mode removed; GitLab draft check names a token without api scope -> .codeably/specs/done/2026-12-01-d644a-pocs-gitops-git-push.yaml
 
 - 2026-12-01-7adec: a PoC delete is confirmed by its title (key still accepted, lifetime pass); a delete whose GitOps step found the file already gone deletes the PoC without following Argo CD; a committed delete still treats 404 as gone and fails on 403 -> .codeably/specs/done/2026-12-01-7adec-poc-delete-title.yaml

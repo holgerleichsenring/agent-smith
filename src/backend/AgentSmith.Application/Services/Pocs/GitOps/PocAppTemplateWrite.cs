@@ -1,3 +1,5 @@
+using AgentSmith.Application.Services.Pocs.Pipeline;
+using AgentSmith.Contracts.Exceptions;
 using AgentSmith.Contracts.Models.Configuration;
 using AgentSmith.Contracts.Providers;
 
@@ -10,7 +12,8 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 /// folder holding anything → nothing written, and that is said. 2026-12-01-ebf3c: the starter is the Gateway API set, so
 /// an empty folder needs the target's gateway name and namespace; Install asks <see cref="StarterRefusalAsync"/> before it
 /// writes anything. 2026-12-01-d644a: the folder is read from a sparse clone of the GitOps repo and the starter committed
-/// with a plain push (<see cref="IPocGitOpsSession"/>), no host API; a refused push is said, not thrown.
+/// with a plain push (<see cref="IPocGitOpsSession"/>), no host API; a refused push is said, not thrown. 2026-12-01-d644b: pushed
+/// with the target's gitops_push_secret, which <see cref="RefusalAsync"/> proves with a dry-run push first.
 /// </summary>
 public sealed class PocAppTemplateWrite(IPocGitOpsCheckout checkout, PocAppTemplateDefaults defaults)
 {
@@ -28,27 +31,45 @@ public sealed class PocAppTemplateWrite(IPocGitOpsCheckout checkout, PocAppTempl
         var files = defaults.Render(target).Select(f => new RepoFile($"{folder}/{f.Name}", f.Text)).ToList();
         try
         {
-            var sha = await tree.CommitAsync(files, $"poc app template for target {target.Name}", repo, bounds.CommitAttempts, ct);
+            var sha = await tree.CommitAsync(files, $"poc app template for target {target.Name}", PocTargetRepos.PushAs(repo, target), bounds.CommitAttempts, ct);
             return (true, $"The app template of target '{target.Name}' is commit {sha} in {repo.Name}:{folder}/ ({files.Count} file(s)).");
         }
-        catch (InvalidOperationException refused)
+        catch (Exception refused) when (refused is InvalidOperationException or MissingCredentialException)
         {
             return (false, $"The app template of target '{target.Name}' could not be written to {repo.Name}: {refused.Message}");
         }
     }
 
-    /// <summary>2026-12-01-ebf3c: why Install may not write the starter — the folder is empty and the target names no
-    /// gateway; null when the folder holds a template or the gateway is set.</summary>
-    public async Task<string?> StarterRefusalAsync(RepoConnection repo, PocTargetConfig target, int maxFiles, CancellationToken ct)
+    /// <summary>Why Install may write nothing, asked before it writes anything; null when it may. 2026-12-01-d644b: the GitOps
+    /// push credential cannot push (a dry-run push, naming which credential failed). 2026-12-01-ebf3c: the folder is empty
+    /// and the target names no gateway.</summary>
+    public async Task<string?> RefusalAsync(RepoConnection repo, PocTargetConfig target, int maxFiles, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(repo);
         ArgumentNullException.ThrowIfNull(target);
-        if (target.Gateway.IsSet) return null;
         var folder = PocTemplateRead.Folder(target);
         await using var tree = await checkout.OpenAsync(repo, target, [PocTemplateRead.Pattern(target)], ct);
+        if (await PushRefusalAsync(tree, repo, target, ct) is { } refused) return refused;
+        if (target.Gateway.IsSet) return null;
         var listing = await tree.ListFilesUnderAsync(folder, maxFiles, ct);
         return listing.Files.Count > 0 ? null : NoGateway(repo, target, folder);
     }
+
+    private static async Task<string?> PushRefusalAsync(IPocGitOpsSession tree, RepoConnection repo, PocTargetConfig target, CancellationToken ct)
+    {
+        try
+        {
+            return await tree.PushRefusalAsync(PocTargetRepos.PushAs(repo, target), ct) is { } said ? Refused(repo, target, said) : null;
+        }
+        catch (MissingCredentialException missing)
+        {
+            return Refused(repo, target, missing.Message);
+        }
+    }
+
+    private static string Refused(RepoConnection repo, PocTargetConfig target, string why) =>
+        $"{PocTargetRepos.PushCredential(repo, target)} cannot push to {repo.Name}, so no PoC of target '{target.Name}' could be "
+        + $"deployed; it needs write access to that repository (GitLab: write_repository). {why}";
 
     private static string NoGateway(RepoConnection repo, PocTargetConfig target, string folder) =>
         $"{repo.Name}:{folder}/ is empty, so Install would write the Gateway API starter, but {PocGatewayConfig.Key}.name and "

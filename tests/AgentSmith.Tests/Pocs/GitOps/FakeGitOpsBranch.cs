@@ -26,6 +26,11 @@ internal sealed class FakeGitOpsBranch(Dictionary<string, string>? files = null,
     /// <summary>2026-12-01-d644a: the repo (and so the credential) each push went as.</summary>
     public List<RepoConnection> PushedAs { get; } = [];
 
+    /// <summary>2026-12-01-d644b: what a dry-run push answers (null: it may push), and the repo each one went as.</summary>
+    public string? RefusePush { get; set; }
+
+    public List<RepoConnection> DryRunAs { get; } = [];
+
     public IPocGitOpsTree Tree() => new Session(this);
 
     public Task<IPocGitOpsSession> OpenAsync(RepoConnection repo, PocTargetConfig target, IReadOnlyList<string> paths, CancellationToken ct)
@@ -61,6 +66,12 @@ internal sealed class FakeGitOpsBranch(Dictionary<string, string>? files = null,
 
         public Task<string?> CommitAsync(IReadOnlyList<RepoFile> changes, string message, RepoConnection pushTo, int attempts, CancellationToken ct) =>
             Task.FromResult(branch.Commit(changes, pushTo));
+
+        public Task<string?> PushRefusalAsync(RepoConnection pushTo, CancellationToken ct)
+        {
+            branch.DryRunAs.Add(pushTo);
+            return Task.FromResult(branch.RefusePush);
+        }
 
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }

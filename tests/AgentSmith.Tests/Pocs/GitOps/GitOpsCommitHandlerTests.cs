@@ -78,6 +78,29 @@ public sealed class GitOpsCommitHandlerTests
         _rig.Branch.Opened.Should().ContainSingle().Which.Should().Equal("poc-template/app/", "deploy/shop.yaml", "deploy/shop/");
     }
 
+    // 2026-12-01-d644b: the deploy and the delete push with the target's GitOps push token; empty pushes as the repo.
+    [Fact]
+    public async Task Execute_DeployAndDelete_PushWithTheTargetsPushToken()
+    {
+        _rig.Pocs.Targets[0].GitopsRepo = "poc-ops";
+        _rig.Pocs.Targets[0].GitopsPushSecret = "ops_push";
+
+        (await _rig.RunAsync(PocRenderRig.Seal())).IsSuccess.Should().BeTrue();
+        var delete = _rig.Context(null, "run-2");
+        delete.Pipeline.Set(ContextKeys.PocRolloutAbsent, true);
+        (await _rig.Handler().ExecuteAsync(delete, default)).IsSuccess.Should().BeTrue();
+
+        _rig.Branch.PushedAs.Should().HaveCount(2).And.OnlyContain(r => r.Name == "poc-ops" && r.Auth == "ops_push" && r.Machine == null);
+    }
+
+    [Fact]
+    public async Task Execute_WithoutAPushToken_PushesWithTheRepositorysCredential()
+    {
+        (await _rig.RunAsync(PocRenderRig.Seal())).IsSuccess.Should().BeTrue();
+
+        _rig.Branch.PushedAs.Should().ContainSingle().Which.Auth.Should().BeEmpty("the catalog repo of the rig names no auth of its own");
+    }
+
     [Fact]
     public async Task Execute_AFailedWrite_LeavesTheRowUnchanged()
     {

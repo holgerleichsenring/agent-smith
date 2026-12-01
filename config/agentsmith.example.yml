@@ -742,6 +742,7 @@ pocs:
   #  - name: main
   #    source_repo: github/poc-sources
   #    gitops_repo: gitlab/poc-gitops
+  #    gitops_push_secret: poc_gitops_push   # 2026-12-01-d644b: the push token (GitLab write_repository); empty: the connection's token
   #    root: pocs
   #    deploy_root: ""          # 2026-12-01-f674: one file <deploy_root>/<poc>.yaml per PoC; "" is the repo root (absent reads deploy)
   #    template_path: poc-template

@@ -35,6 +35,9 @@ public static class PocTargetReferences
         foreach (var target in pocs.Targets.Where(t => t.Argo is { TokenSecret.Length: > 0 } a && Dangling(a.TokenSecret, config.Secrets.Keys)))
             yield return $"{PocArgoConfig.Key}.token_secret of target '{target.Name}' names '{target.Argo!.TokenSecret}', " // 2026-11-23-c81ec
                 + "which is not a secret of the secrets catalog; add the AppProject role token there";
+        foreach (var target in pocs.Targets.Where(t => Dangling(t.GitopsPushSecret?.Trim(), config.Secrets.Keys)))
+            yield return $"pocs.targets[].gitops_push_secret of target '{target.Name}' names '{target.GitopsPushSecret}', " // 2026-12-01-d644b
+                + "which is not a secret of the secrets catalog; add the GitOps push token there";
     }
 
     private static bool Dangling(string? name, IEnumerable<string> known) =>

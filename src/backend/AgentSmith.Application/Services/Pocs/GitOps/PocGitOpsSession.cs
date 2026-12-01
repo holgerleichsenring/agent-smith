@@ -51,5 +51,12 @@ public sealed class PocGitOpsSession(
         return await push.CommitAndPushAsync(sandbox, pushTo, branch, message, ct, attempts);
     }
 
+    public async Task<string?> PushRefusalAsync(RepoConnection pushTo, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(pushTo);
+        var (exit, said) = await git.ExitAsync(sandbox, ["push", "--dry-run", "--porcelain", "origin", $"HEAD:refs/heads/{branch}"], ct, pushTo);
+        return exit == 0 ? null : $"git push --dry-run failed (exit {exit}): {said}";
+    }
+
     public ValueTask DisposeAsync() => sandbox.DisposeAsync();
 }

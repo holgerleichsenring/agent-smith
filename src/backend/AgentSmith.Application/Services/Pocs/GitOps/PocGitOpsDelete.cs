@@ -1,3 +1,4 @@
+using AgentSmith.Application.Services.Pocs.Pipeline;
 using AgentSmith.Contracts.Commands;
 using AgentSmith.Contracts.Pocs;
 using AgentSmith.Domain.Models;
@@ -22,7 +23,7 @@ public sealed class PocGitOpsDelete(IPocGitOpsCheckout checkout, PocDeployRemova
         var (plan, refused, kept) = await planner.PlanAsync(tree, job.Paths, job.Bounds.MaxFolderFiles, ct);
         if (plan is null) return CommandResult.Fail($"The deployment file of '{job.Poc.Name}' was not removed: {refused}.");
         var sha = plan.IsEmpty ? null
-            : await tree.CommitAsync(plan.Changes, $"poc {job.Poc.Name}: delete", job.Repo, job.Bounds.CommitAttempts, ct);
+            : await tree.CommitAsync(plan.Changes, $"poc {job.Poc.Name}: delete", PocTargetRepos.PushAs(job.Repo, job.Target), job.Bounds.CommitAttempts, ct);
         await store.RecordAbsentAsync(job.Poc.PocId, ct);
         if (sha is not null) job.Pipeline.Set(ContextKeys.PocCommitSha, sha);
         await acted.PublishAsync(job.Pipeline, job.Poc.PocId, PocActKinds.Delete, null, sha, job.Actor, ct);

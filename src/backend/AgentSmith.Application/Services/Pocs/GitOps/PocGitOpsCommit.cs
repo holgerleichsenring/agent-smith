@@ -1,3 +1,4 @@
+using AgentSmith.Application.Services.Pocs.Pipeline;
 using AgentSmith.Contracts.Commands;
 using AgentSmith.Contracts.Pocs;
 using AgentSmith.Domain.Models;
@@ -26,7 +27,8 @@ public sealed class PocGitOpsCommit(
         if (plan is null) return CommandResult.Fail($"The deployment file of '{job.Poc.Name}' was not rendered: {refused}.");
         if (await LostAsync(job, plan) is { } lost) return CommandResult.Fail(lost);
         var sha = plan.IsEmpty ? null
-            : await tree.CommitAsync(plan.Changes, $"poc {job.Poc.Name}: revision {job.Desired.Revision}", job.Repo, job.Bounds.CommitAttempts, ct);
+            : await tree.CommitAsync(plan.Changes, $"poc {job.Poc.Name}: revision {job.Desired.Revision}", PocTargetRepos.PushAs(job.Repo, target),
+                job.Bounds.CommitAttempts, ct); // 2026-12-01-d644b: pushed with the target's GitOps push token
         await store.RecordDeployedAsync(job.Poc.PocId, job.Desired, job.Input.Seal.SealFingerprint, ct);
         if (sha is not null) job.Pipeline.Set(ContextKeys.PocCommitSha, sha);
         job.Pipeline.Set(ContextKeys.PocChecksumPlaced, placed);

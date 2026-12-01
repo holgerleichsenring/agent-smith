@@ -130,6 +130,47 @@ public sealed class PocGitOpsGitTests
         (await rig.OriginAsync("show", $"main:{File}")).Should().Be("kind: Deployment");
     }
 
+    // 2026-12-01-d644b: the clone and reads go with the connection's (read) token, the push and its dry run with the target's.
+    [Fact]
+    public async Task Commit_PushesWithThePushToken_TheCloneWithTheReadToken()
+    {
+        await using var rig = await SeededAsync();
+        if (rig is null) return;
+        var tokens = new List<(string Verb, string? Token)>();
+        rig.Wrap = s => new FaultingSandbox(s, step =>
+        {
+            if (step.Args?.FirstOrDefault(a => a is "clone" or "push") is { } verb) tokens.Add((verb, step.Env?.GetValueOrDefault("GIT_TOKEN")));
+            return null;
+        });
+        var read = rig.Repo with { Auth = "read" };
+        var push = Application.Services.Pocs.Pipeline.PocTargetRepos.PushAs(read, new PocTargetConfig { Name = "main", GitopsPushSecret = "push" });
+
+        await using var tree = await rig.GitOps(new TokenPerAuth()).OpenAsync(read, Target, [Template, File], default);
+        var refused = await tree.PushRefusalAsync(push, default);
+        await tree.CommitAsync([new RepoFile(File, "x\n")], "r1", push, 3, default);
+
+        refused.Should().BeNull();
+        tokens.Should().Equal(("clone", "token-read"), ("push", "token-push"), ("push", "token-push"));
+    }
+
+    [Fact]
+    public async Task PushRefusal_ARefusedDryRun_AnswersGitsMessage()
+    {
+        await using var rig = await SeededAsync();
+        if (rig is null) return;
+        rig.Wrap = s => new FaultingSandbox(s, step => step.Args?.Contains("--dry-run") == true
+            ? FaultingSandbox.Failed(step, "remote: You are not allowed to push code to this project.") : null);
+
+        await using var tree = await OpenAsync(rig);
+
+        (await tree.PushRefusalAsync(rig.Repo, default)).Should().Contain("git push --dry-run failed").And.Contain("not allowed to push");
+    }
+
+    private sealed class TokenPerAuth : AgentSmith.Contracts.Services.IGitTokenResolver
+    {
+        public GitCredential For(RepoConnection repo) => new($"token-{repo.Auth}");
+    }
+
     [Fact]
     public async Task Commit_ARefusedPush_FailsWithGitsMessage()
     {

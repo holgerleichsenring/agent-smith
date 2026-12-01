@@ -35,6 +35,10 @@ public sealed class PocTargetInstallTests
     private readonly List<IReadOnlyList<RepoFile>> _gitopsWrites = [];
     private readonly Dictionary<string, string> _gitopsHeld = new(StringComparer.Ordinal);
 
+    /// <summary>2026-12-01-d644b: what the dry-run push answers, and the fake branches it was asked on.</summary>
+    private string? _refusePush;
+    private readonly List<GitOps.FakeGitOpsBranch> _branches = [];
+
     public PocTargetInstallTests()
     {
         Fake(_gitops, _gitopsWrites, _gitopsHeld);
@@ -155,6 +159,33 @@ public sealed class PocTargetInstallTests
         _writes.Should().BeEmpty();
     }
 
+    // 2026-12-01-d644b: the GitOps push token is proven by a dry-run push before anything is written.
+    [Fact]
+    public async Task Execute_APushTokenThatCannotPush_FailsNamingIt_BeforeAnyWrite()
+    {
+        _edit = t => (t.GitopsRepo, t.GitopsPushSecret) = ("poc-ops", "ops_push");
+        _refusePush = "git push --dry-run failed (exit 128): remote: You are not allowed to push code to this project.";
+
+        var result = await Handler().ExecuteAsync(new PocTargetInstallContext(new PipelineContext(), "main"), default);
+
+        result.IsSuccess.Should().BeFalse();
+        result.Message.Should().Contain("pocs.targets[].gitops_push_secret 'ops_push' of target 'main' cannot push to poc-ops")
+            .And.Contain("write_repository").And.Contain("not allowed to push");
+        (_writes.Count, _gitopsWrites.Count).Should().Be((0, 0));
+        _branches.SelectMany(b => b.DryRunAs).Should().ContainSingle().Which.Auth.Should().Be("ops_push");
+    }
+
+    [Fact]
+    public async Task Execute_WithAPushToken_WritesTheTemplateAsIt()
+    {
+        _edit = t => (t.GitopsRepo, t.GitopsPushSecret) = ("poc-ops", "ops_push");
+
+        var result = await Handler().ExecuteAsync(new PocTargetInstallContext(new PipelineContext(), "main"), default);
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        _branches.SelectMany(b => b.PushedAs).Should().ContainSingle().Which.Auth.Should().Be("ops_push");
+    }
+
     [Fact]
     public async Task Execute_AnOperatorEditedTemplateFile_IsNeverOverwritten()
     {
@@ -244,8 +275,9 @@ public sealed class PocTargetInstallTests
     /// <summary>2026-12-01-d644a: the app template goes through git — a clone of the GitOps repo over the same files.</summary>
     private IPocGitOpsCheckout Checkout()
     {
-        var source = new GitOps.FakeGitOpsBranch(_held, _writes);
-        var gitops = new GitOps.FakeGitOpsBranch(_gitopsHeld, _gitopsWrites);
+        var source = new GitOps.FakeGitOpsBranch(_held, _writes) { RefusePush = _refusePush };
+        var gitops = new GitOps.FakeGitOpsBranch(_gitopsHeld, _gitopsWrites) { RefusePush = _refusePush };
+        _branches.AddRange([source, gitops]);
         var checkout = new Mock<IPocGitOpsCheckout>();
         checkout.Setup(c => c.OpenAsync(It.IsAny<RepoConnection>(), It.IsAny<PocTargetConfig>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<CancellationToken>()))
             .Returns((RepoConnection repo, PocTargetConfig target, IReadOnlyList<string> paths, CancellationToken ct) =>

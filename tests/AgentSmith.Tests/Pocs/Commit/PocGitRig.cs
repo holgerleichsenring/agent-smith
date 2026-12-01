@@ -5,6 +5,7 @@ using AgentSmith.Application.Services.Sandbox;
 using AgentSmith.Contracts.Events;
 using AgentSmith.Contracts.Models.Configuration;
 using AgentSmith.Contracts.Sandbox;
+using AgentSmith.Contracts.Services;
 using AgentSmith.Infrastructure.Services.Sandbox;
 using AgentSmith.Sandbox.Wire;
 using AgentSmith.Tests.Integration;
@@ -64,16 +65,18 @@ internal sealed class PocGitRig : IAsyncDisposable
     }
 
     /// <summary>2026-12-01-d644a: the GitOps checkout over the same origin and sandboxes.</summary>
-    internal AgentSmith.Application.Services.Pocs.GitOps.PocGitOpsCheckout GitOps()
+    internal AgentSmith.Application.Services.Pocs.GitOps.PocGitOpsCheckout GitOps(IGitTokenResolver? credentials = null)
     {
+        var tokens = credentials ?? TestGitCredentials.Resolver; // 2026-12-01-d644b: a resolver per auth name proves which token went
         var files = new SandboxFileReaderFactory();
-        var git = new PocGit(TestGitCredentials.Resolver);
-        var operations = SeriesDoubles.Git(files);
-        return new(Sandbox(), new PocSparseCheckout(git, TestGitCredentials.Resolver), git, files, Push(git, operations), operations);
+        var git = new PocGit(tokens);
+        var operations = new SandboxGitOperations(TestPushers.Plain(), tokens, NullLogger<SandboxGitOperations>.Instance, files,
+            new SandboxGitIdentity(NullLogger<SandboxGitIdentity>.Instance));
+        return new(Sandbox(), new PocSparseCheckout(git, tokens), git, files, Push(git, operations, tokens), operations);
     }
 
-    private static PocFolderPush Push(PocGit git, SandboxGitOperations operations) =>
-        new(operations, AgentSmith.Tests.TestSupport.TestPushers.Plain(), git, TestGitCredentials.Resolver);
+    private static PocFolderPush Push(PocGit git, SandboxGitOperations operations, IGitTokenResolver? tokens = null) =>
+        new(operations, AgentSmith.Tests.TestSupport.TestPushers.Plain(), git, tokens ?? TestGitCredentials.Resolver);
 
     // Each sandbox a fresh directory under the rig, optionally wrapped.
     private PocGitSandbox Sandbox()

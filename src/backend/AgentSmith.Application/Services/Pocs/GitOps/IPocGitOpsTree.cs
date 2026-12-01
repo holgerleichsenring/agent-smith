@@ -24,6 +24,11 @@ public interface IPocGitOpsSession : IPocGitOpsTree, IAsyncDisposable
     /// <summary>The commit's sha, or null when the changes leave the branch as it is. <paramref name="pushTo"/> is the repo
     /// the push and its rebase fetch authenticate as.</summary>
     Task<string?> CommitAsync(IReadOnlyList<RepoFile> changes, string message, RepoConnection pushTo, int attempts, CancellationToken ct);
+
+    /// <summary>2026-12-01-d644b: whether <paramref name="pushTo"/>'s credential may push to the branch — a dry-run push of
+    /// the head, which the host authorises as a push; git's refusal, or null when it may. A branch protection the host
+    /// checks only on a real update is not seen.</summary>
+    Task<string?> PushRefusalAsync(RepoConnection pushTo, CancellationToken ct);
 }
 
 /// <summary>2026-12-01-d644a: opens a PoC target's GitOps repo for one job — see <see cref="PocGitOpsCheckout"/>.</summary>

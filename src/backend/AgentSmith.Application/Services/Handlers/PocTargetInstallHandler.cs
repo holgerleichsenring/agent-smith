@@ -35,8 +35,8 @@ public sealed class PocTargetInstallHandler(
         if (repo is null) return CommandResult.Fail(unresolved!);
         var (gitops, unresolvedGitOps) = repos.GitOps(all, target);
         if (gitops is null) return CommandResult.Fail(unresolvedGitOps!);
-        if (await appTemplate.StarterRefusalAsync(gitops, target, all.Pocs.Gitops.MaxFolderFiles, cancellationToken) is { } noStarter)
-            return CommandResult.Fail(noStarter); // 2026-12-01-ebf3c: before anything is written
+        if (await appTemplate.RefusalAsync(gitops, target, all.Pocs.Gitops.MaxFolderFiles, cancellationToken) is { } noStarter)
+            return CommandResult.Fail(noStarter); // 2026-12-01-ebf3c, d644b: before anything is written
         var pipeline = await PipelineAsync(repo, target, all.Pocs.Scan, cancellationToken);
         if (!pipeline.IsSuccess) return pipeline;
         var (written, said) = await appTemplate.WriteAsync(gitops, target, all.Pocs.Gitops, cancellationToken);

@@ -6,7 +6,7 @@ import type {
 } from "@/lib/configApi";
 import { useT } from "@/hooks/useT";
 import type { TextKey } from "@/lib/i18n/translate";
-import { CheckField, DrawerSection, NumberField, RefSelect, TextField, keep } from "./formFields";
+import { CheckField, DrawerSection, NumberField, RefSelect, SelectField, TextField, keep } from "./formFields";
 import { newPocRegistry, PocRegistryFields } from "./PocRegistryFields";
 import { PocBuildFields } from "./PocBuildFields";
 import { newPocSecrets, PocSecretsFields } from "./PocSecretsFields";
@@ -291,7 +291,7 @@ function PocScanFields({ scan, blockedRetentionDays, onScan, onRetention }: {
 // 2026-12-01-ebf3c: target blocks the server no longer reads; a loaded target drops them, so the next save removes them.
 const RETIRED_TARGET_BLOCKS = ["ingress", "auth", "network", "quota", "container"];
 
-const PLACED_TARGET_FIELDS = ["name", "source_repo", "gitops_repo", "gateway"];
+const PLACED_TARGET_FIELDS = ["name", "source_repo", "gitops_repo", "gitops_push_secret", "gateway"];
 
 function PocTargetFields({ target, index, catalog, enabled, problems, onChange }: {
   target: PocTargetSetting; index: number; catalog: PocsCatalog; enabled: boolean;
@@ -316,6 +316,12 @@ function PocTargetFields({ target, index, catalog, enabled, problems, onChange }
         value={target.gitopsRepo ?? ""} repos={catalog.repos} connections={catalog.connections} testId={`${id}-gitops`}
         notes={<PocsFieldNotes testId={`${id}-gitops`} problems={problems.gitops_repo} />}
         onChange={(v) => onChange({ gitopsRepo: v || null })} />
+      {/* 2026-12-01-d644b: the token the GitOps writes push with; the connection's token stays the read credential. */}
+      <SelectField label={t("config.pocs.target.gitopsPushSecret")} info={t("config.pocs.target.gitopsPushSecret.info")}
+        value={target.gitopsPushSecret ?? ""} options={catalog.secrets.map((s) => s.id)} placeholder={t("config.pocs.target.gitopsPushSecret.none")}
+        testId={`${id}-gitops-push-secret`} help={t("config.pocs.target.gitopsPushSecret.help")}
+        onChange={(v) => onChange({ gitopsPushSecret: v || null })} />
+      <PocsFieldNotes testId={`${id}-gitops-push-secret`} problems={problems.gitops_push_secret} />
       <TextField label={t("config.pocs.target.root")} info={t("config.pocs.target.root.info")} value={target.root} mono testId={`${id}-root`}
         help={t("config.pocs.target.root.help")} onChange={(v) => onChange({ root: v })} />
       <TextField label={t("config.pocs.target.deployRoot")} info={t("config.pocs.target.deployRoot.info")} value={target.deployRoot} mono testId={`${id}-deploy-root`}

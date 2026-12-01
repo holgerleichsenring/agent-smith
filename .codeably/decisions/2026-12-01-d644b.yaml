@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-d644b
+
+decisions:
+  - category: Security
+    chose: "A PoC target names its GitOps push token by secret name (pocs.targets[].gitops_push_secret), used only by the push and its rebase fetch of the deploy file, the delete and Install's template; the connection's token stays the read credential (clone, template reads, Check template)"
+    over: "One token for reading and writing, or a write credential on the connection"
+    reason: "decider: operator (2026-12-01: a token that is there to write is not the same as one to list). It follows the registry push credential's shape (registry.push_password, a secret name on the target, picked in the form from the secrets list)."
+  - category: Implementation
+    chose: "The push credential is the GitOps repo with the secret as its Auth and the machine identity dropped (PocTargetRepos.PushAs), resolved by the existing IGitTokenResolver"
+    over: "A second credential path beside IGitTokenResolver"
+    reason: "decider: agent. The resolver already turns a repo's Auth name into a git credential (bearer on Azure Repos included); dropping Machine makes the named secret answer rather than pocs.machine."
+  - category: Implementation
+    chose: "An empty gitops_push_secret pushes with the connection's token"
+    over: "Requiring the field"
+    reason: "decider: operator (task statement). A fallback, not a second path: the push goes the same way, only the credential differs, so existing targets keep working."
+  - category: Implementation
+    chose: "Install proves the push credential with `git push --dry-run` of the default head before it writes anything (PocAppTemplateWrite.RefusalAsync, one clone with the starter check) and names which credential failed; a deploy that cannot push fails naming git's message"
+    over: "ls-remote, or no check"
+    reason: "decider: operator (task statement). A dry-run push asks the host for the receive-pack advertisement, which it authorises as a push, while ls-remote only proves reading. Limitation: a branch protection the host applies only to a real update is not seen."
+  - category: Implementation
+    chose: "Check template stays a read with the connection's token and does not test the push token"
+    over: "A dry-run push from Check template"
+    reason: "decider: agent. Check template checks an unsaved target's template; the push token is proven where it is first needed, at Install, before anything is written."
