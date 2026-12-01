@@ -69,7 +69,7 @@ Install, the commits and the builds all run under the machine identity in `pocs.
 
 ## Build agents
 
-The image is built, scanned and pushed by the source repo's own pipeline. On Azure DevOps that pipeline runs on Microsoft-hosted `ubuntu-latest` agents unless you give the target an agent pool.
+The image is built, scanned and pushed by the source repo's own pipeline. On Azure DevOps and GitHub it runs on the host's own `ubuntu-latest` agents unless the target names an agent pool (on GitHub, a runner label); GitLab keeps its shared runners.
 
 ### Why you usually need a self-hosted pool
 
@@ -81,7 +81,7 @@ client with IP '203.0.113.10' is not allowed access.
 Refer https://aka.ms/acr/firewall to grant access.
 ```
 
-The build and the scan go through; only the push stops. The fix is an agent that runs inside your network, in a pool such as `poc-build-pool`, and the target's agent pool setting (`build.agent_pool`) naming it.
+The build and the scan go through; only the push stops. The fix is an agent that runs inside your network, in a pool such as `poc-build-pool`, and the target's agent pool (`agent_pool`) naming it. Run Install again after you change it, because the pool is written into the pipeline file.
 
 ### What an agent needs
 

@@ -11,9 +11,9 @@ decisions:
     over: "Folding the walkthrough into the settings reference, or duplicating the key descriptions"
     reason: "decider: agent. The settings section is a per-key reference and the PoC page is the maker's view; a platform team needs the order of steps and the failure symptoms, which neither carries. Linking keeps one copy of each key's description."
   - category: Implementation
-    chose: "Describe the self-hosted agent pool as the target's build.agent_pool setting"
+    chose: "Describe the self-hosted agent pool as the target's agent_pool setting, the key 2026-12-01-86a1 shipped"
     over: "Waiting for 2026-12-01-86a1 to merge before documenting build agents"
-    reason: "decider: operator. 86a1 adds the setting in parallel; the security advice (a dedicated pool for untrusted builds) holds either way. The key name is re-checked once 86a1 lands."
+    reason: "decider: operator. 86a1 added the setting in parallel and merged before this spec; the key was checked against PocTargetConfig.AgentPool. The security advice (a dedicated pool for untrusted builds) is this guide's."
   - category: Implementation
     chose: "The sample lives in samples/poc-weather, outside src/ and docs/"
     over: "Putting it under docs/ or tests/"
