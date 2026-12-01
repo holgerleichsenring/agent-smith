@@ -35,7 +35,7 @@ env:
   POC_SECRET_RULES: ${{ inputs.secret_rules }}
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: @@RUNS_ON@@
     timeout-minutes: @@BUILD_MINUTES@@
     steps:
       - name: Check the inputs
@@ -58,7 +58,7 @@ jobs:
           compression-level: 0
   scan:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: @@RUNS_ON@@
     timeout-minutes: @@SCAN_MINUTES@@
     steps:
       - name: Check the inputs
@@ -79,7 +79,7 @@ jobs:
           retention-days: 1
   push:
     needs: scan
-    runs-on: ubuntu-latest
+    runs-on: @@RUNS_ON@@
     timeout-minutes: @@PUSH_MINUTES@@
     environment: @@GITHUB_ENVIRONMENT@@
     steps:

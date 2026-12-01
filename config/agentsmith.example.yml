@@ -743,6 +743,7 @@ pocs:
   #    source_repo: github/poc-sources
   #    gitops_repo: gitlab/poc-gitops
   #    gitops_push_secret: poc_gitops_push   # 2026-12-01-d644b: the push token (GitLab write_repository); empty: the connection's token
+  #    agent_pool: k8s-build-pool   # 2026-12-01-86a1: a self-hosted pool (agents need Docker); empty: Microsoft-hosted ubuntu-latest
   #    root: pocs
   #    deploy_root: ""          # 2026-12-01-f674: one file <deploy_root>/<poc>.yaml per PoC; "" is the repo root (absent reads deploy)
   #    template_path: poc-template

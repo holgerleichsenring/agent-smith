@@ -291,7 +291,7 @@ function PocScanFields({ scan, blockedRetentionDays, onScan, onRetention }: {
 // 2026-12-01-ebf3c: target blocks the server no longer reads; a loaded target drops them, so the next save removes them.
 const RETIRED_TARGET_BLOCKS = ["ingress", "auth", "network", "quota", "container"];
 
-const PLACED_TARGET_FIELDS = ["name", "source_repo", "gitops_repo", "gitops_push_secret", "gateway"];
+const PLACED_TARGET_FIELDS = ["name", "source_repo", "gitops_repo", "gitops_push_secret", "gateway", "agent_pool"];
 
 function PocTargetFields({ target, index, catalog, enabled, problems, onChange }: {
   target: PocTargetSetting; index: number; catalog: PocsCatalog; enabled: boolean;
@@ -345,7 +345,8 @@ function PocTargetFields({ target, index, catalog, enabled, problems, onChange }
         help={t("config.pocs.target.limit.help")} onChange={(v) => onChange({ perPersonLimit: keep(v, target.perPersonLimit) })} />
       <PocRegistryFields registry={target.registry} host={host} secrets={catalog.secrets} testId={`${id}-registry`}
         onChange={(registry) => onChange({ registry })} />
-      <PocBuildFields target={target} host={host} enabled={enabled} testId={`${id}-build`} />
+      <PocBuildFields target={target} host={host} enabled={enabled} testId={`${id}-build`} problems={problems.agent_pool}
+        onChange={onChange} />
       <PocSecretsFields secrets={target.secrets} testId={`${id}-secrets`} onChange={(secrets) => onChange({ secrets })} />
       <PocTemplateCheckPanel target={target} testId={`${id}-template`} />
       <PocArgoFields argo={target.argo} target={target.name} secrets={catalog.secrets} testId={id} onChange={(argo) => onChange({ argo })} />

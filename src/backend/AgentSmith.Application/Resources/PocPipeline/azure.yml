@@ -22,7 +22,7 @@ jobs:
   - job: build
     timeoutInMinutes: @@BUILD_MINUTES@@
     pool:
-      vmImage: ubuntu-latest
+      @@POOL@@
     steps:
       - checkout: none
       - bash: |
@@ -50,7 +50,7 @@ jobs:
     dependsOn: build
     timeoutInMinutes: @@SCAN_MINUTES@@
     pool:
-      vmImage: ubuntu-latest
+      @@POOL@@
     steps:
       - checkout: none
       - bash: |
@@ -78,7 +78,7 @@ jobs:
     dependsOn: scan
     timeoutInMinutes: @@PUSH_MINUTES@@
     pool:
-      vmImage: ubuntu-latest
+      @@POOL@@
     steps:
       - checkout: none
       - bash: |

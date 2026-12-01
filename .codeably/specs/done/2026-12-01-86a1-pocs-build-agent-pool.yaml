@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-86a1
+goal: "A PoC target's build pipeline can run on a named self-hosted agent pool (agent_pool) instead of Microsoft-hosted ubuntu-latest, so its push reaches a firewalled registry."
+
+applies_to: "default (PocTargetConfig, Pocs/Pipeline, build check, tests) + dashboard (PocBuildFields, i18n, types)"
+
+requires: [2026-12-01-ebf3b]
+
+upgrade_impact: "Behind pocs.enabled. An empty agent_pool renders the pipeline byte for byte as before. After setting it, run the target's Install again; the next commit of a PoC carries the new file onto its branch."
+
+facts:
+  - claim: "The Azure DevOps template hardcodes 'pool: vmImage: ubuntu-latest' on build, scan and push; GitHub's has 'runs-on: ubuntu-latest' on its three jobs."
+    evidence: "src/backend/AgentSmith.Application/Resources/PocPipeline/azure.yml, src/backend/AgentSmith.Application/Resources/PocPipeline/github.yml"
+  - claim: "The build block is retired (pocs.targets.*.build in RetiredPocConfigKeys), so the setting is a flat target key."
+    evidence: "src/backend/AgentSmith.Infrastructure.Core/Services/Configuration/Retired/RetiredPocConfigKeys.cs:40"
+  - claim: "Install rewrites the pipeline file when its content differs (PocPipelineWrite); the Azure definition names only the file, so a pool needs no definition change."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Pipeline/PocPipelineWrite.cs, src/backend/AgentSmith.Application/Services/Handlers/PocTargetInstallHandler.cs"
+  - claim: "Each PoC commit refreshes the PoC branch's pipeline file from the default branch."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Commit/PocFolderWrite.cs"
+
+scope:
+  in: >
+    CONFIG: pocs.targets[].agent_pool, a pool name (letters, digits, space, '-', '_', '.'); empty = Microsoft-hosted.
+    RENDER: Azure DevOps renders 'pool: name: <pool>' (single-quoted) on all three jobs; GitHub renders it as the runs-on
+    label; a name outside the pattern is refused at render. CHECK: the build status check fails the file step when the
+    file on the default branch differs from what Install writes now, naming Install. DASHBOARD: an "Agent pool" field in
+    the build section, en + de.
+  out: "GitLab runner tags (its jobs keep the shared runners); a pool per job."
+
+steps:
+  - id: config
+    action: "Field, validation, schema, example, docs."
+  - id: render
+    action: "Pool block in azure.yml, runs-on scalar in github.yml, refusal at render."
+  - id: check
+    action: "Build check compares the held file with the render."
+  - id: dashboard
+    action: "Field, i18n, types."
+  - id: tests
+    action: "Below."
+
+tests:
+  - "Render: empty → vmImage ubuntu-latest on every Azure job; set → pool name on all three; an injected value is refused"
+  - "Validation: a pool name with a quote or newline is a problem naming agent_pool"
+  - "Build check: a marked file that differs from the render fails naming Install"
+  - "Dashboard: the build section saves agentPool"
+
+done:
+  - "Affected tests and the full gate green."

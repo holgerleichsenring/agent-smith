@@ -1741,6 +1741,15 @@ export const coreMessages = {
     de: "liest das gespeicherte Ziel: die Pipeline-Datei, auf Azure DevOps dazu die Pipeline und ihre Push-Variablen",
   },
   "config.pocs.build.installFailed": { en: "Install failed: {message}", de: "Installation fehlgeschlagen: {message}" },
+  "config.pocs.build.agentPool": { en: "Agent pool", de: "Agent-Pool" },
+  "config.pocs.build.agentPool.help": {
+    en: "Empty runs on Microsoft-hosted agents. Name a self-hosted pool when the registry only admits your network; the agents need Docker. Install again after changing it.",
+    de: "Leer läuft auf von Microsoft gehosteten Agents. Nenne einen selbst gehosteten Pool, wenn die Registry nur dein Netz zulässt; die Agents brauchen Docker. Nach einer Änderung erneut installieren.",
+  },
+  "config.pocs.build.agentPool.info": {
+    en: "agent_pool: the pool all three jobs (build, scan, push) run on: an Azure DevOps pool name, or the runner label on GitHub. GitLab keeps its shared runners. Letters, digits, spaces, '-', '_' and '.'.",
+    de: "agent_pool: der Pool, auf dem alle drei Jobs (Build, Scan, Push) laufen: ein Azure-DevOps-Poolname oder auf GitHub das Runner-Label. GitLab bleibt bei seinen Shared Runnern. Buchstaben, Ziffern, Leerzeichen, '-', '_' und '.'.",
+  },
   "config.pocs.build.wallTime": {
     en: "A build may take 23 minutes (3 queue + 12 build + 5 scan + 3 push); with the code scan, the rollout deadline and the commit allowance it must stay below the PoC run wall time, or loading refuses it.",
     de: "Ein Build darf 23 Minuten dauern (3 Queue + 12 Build + 5 Scan + 3 Push); mit Code-Scan, Rollout-Frist und Commit-Zuschlag muss das unter der Laufzeitgrenze eines PoC-Runs bleiben, sonst lehnt das Laden ab.",

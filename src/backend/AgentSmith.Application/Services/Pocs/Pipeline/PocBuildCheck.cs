@@ -12,11 +12,12 @@ namespace AgentSmith.Application.Services.Pocs.Pipeline;
 /// 2026-12-01-ebf3b: the build section's read-only status of a saved PoC target — the pipeline file on the source repo's
 /// default branch carries codeably's marker; on Azure DevOps the pipeline poc-build-&lt;target&gt; exists, runs that file
 /// from this repository, and holds both push variables. Steps stop at the first failure; a host error is that step's
-/// failure in the host's words.
+/// failure in the host's words. 2026-12-01-86a1: a marked file that differs from what Install would write now (a changed
+/// setting such as agent_pool, or a newer template) fails the file step and names Install.
 /// </summary>
 public sealed class PocBuildCheck(
     PocsConfigSource config, PocTargetRepos repos, ISourceProviderFactory sources, IPipelineDefinitionsFactory definitions,
-    ILogger<PocBuildCheck> logger) : IPocBuildCheck
+    PocPipelineTemplate template, ILogger<PocBuildCheck> logger) : IPocBuildCheck
 {
     public async Task<DraftCheckReport> RunAsync(PocBuildCheckRequest request, CancellationToken cancellationToken)
     {
@@ -28,7 +29,9 @@ public sealed class PocBuildCheck(
         if (repo is null) return new([Step.Fail(Step.Values, unresolved!)]);
         if (PocPipelineTemplate.PathOf(repo.Type, target.Root) is not { } path)
             return new([Step.Fail(Step.Values, $"a {repo.Type} repository's host runs no pipeline, so it cannot build PoC images.")]);
-        return new(await CollectAsync(StepsAsync(repo, target, path, cancellationToken), target.Name));
+        var (file, refused) = template.Render(repo.Type, PocPipelineValues.Of(target, all.Pocs.Scan));
+        if (file is null) return new([Step.Fail(Step.Values, $"The build pipeline cannot be rendered: {refused}.")]);
+        return new(await CollectAsync(StepsAsync(repo, target, file, cancellationToken), target.Name));
     }
 
     private async Task<List<Step>> CollectAsync(IAsyncEnumerable<Step> source, string target)
@@ -50,14 +53,16 @@ public sealed class PocBuildCheck(
         return steps;
     }
 
-    private async IAsyncEnumerable<Step> StepsAsync(RepoConnection repo, PocTargetConfig target, string path,
+    private async IAsyncEnumerable<Step> StepsAsync(RepoConnection repo, PocTargetConfig target, PocPipelineFile file,
         [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
     {
         var provider = sources.Create(repo);
+        var path = file.Path;
         var held = await provider.TryReadFileAsync(path, await provider.GetDefaultBranchAsync(ct), ct);
         yield return held is null ? Step.Fail(Step.PipelineFile, $"{repo.Name} holds no {path}; run Install.")
-            : PocPipelineTemplate.IsOurs(held) ? Step.Pass(Step.PipelineFile, $"{repo.Name}:{path} was written by Install.")
-            : Step.Fail(Step.PipelineFile, $"{repo.Name}:{path} was not written by codeably; move it away and run Install.");
+            : !PocPipelineTemplate.IsOurs(held) ? Step.Fail(Step.PipelineFile, $"{repo.Name}:{path} was not written by codeably; move it away and run Install.")
+            : held != file.Content ? Step.Fail(Step.PipelineFile, $"{repo.Name}:{path} differs from what Install writes now (a setting such as the agent pool changed); run Install.")
+            : Step.Pass(Step.PipelineFile, $"{repo.Name}:{path} was written by Install and is current.");
         if (definitions.Create(repo) is not { } azure) yield break;
         await foreach (var step in AzureStepsAsync(azure, repo, PocBuildDefaults.PipelineName(target.Name), path, ct)) yield return step;
     }
