@@ -401,7 +401,8 @@
           "additionalProperties": false,
           "description": "How a PoC is shown on its card and its page. Absent reads as the defaults.",
           "properties": {
-            "image_max_kb": { "type": "integer", "minimum": 1, "maximum": 5120, "description": "The largest picture (PNG, JPEG or WebP) an owner may give a PoC, in KB: every card of the PoCs list loads it and the database holds it. Default 512." }
+            "image_max_kb": { "type": "integer", "minimum": 1, "maximum": 5120, "description": "The largest picture (PNG, JPEG or WebP) an owner may give a PoC, in KB: every card of the PoCs list loads it and the database holds it. Default 512." },
+            "title_max_chars": { "type": "integer", "minimum": 1, "maximum": 200, "description": "The longest title of a PoC: one line on its card and the head of its page. Default 80." }
           }
         },
         "targets": {
@@ -418,7 +419,7 @@
               "root": { "type": "string", "description": "The folder of PoC sources inside the source repo; a PoC lives in <root>/<project>/<poc>/ on its branch. Default pocs." },
               "deploy_root": { "type": "string", "description": "Where each PoC's one file <deploy_root>/<poc>.yaml is written in the GitOps repo; empty is the repo root (the settings form proposes it for a new target). Point your app-of-apps Application at it, non-recursive. Changing it leaves the files already written where they are. Default deploy." },
               "template_path": { "type": "string", "description": "The folder of the GitOps repo the app template is written to. Default poc-template." },
-              "domain_pattern": { "type": ["string", "null"], "description": "A host name with exactly one {app}, e.g. {app}.poc.example.internal. No default." },
+              "domain_pattern": { "type": ["string", "null"], "description": "A host name with exactly one {app}, e.g. {app}.poc.example.internal; its {app} is a PoC's address. No default." },
               "lifetime_days": { "type": "integer", "minimum": 1, "description": "How many days a PoC lives. Default 90." },
               "reminder_days": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "description": "Days before expiry the owner is reminded, each below lifetime_days. Default [14, 7, 1]." },
               "per_person_limit": { "type": "integer", "minimum": 1, "description": "The most live PoCs one person holds on this target; pocs.admin is not bound by it. Default 3." },

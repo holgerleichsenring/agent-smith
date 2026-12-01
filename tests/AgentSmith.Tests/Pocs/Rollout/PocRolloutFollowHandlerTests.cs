@@ -30,7 +30,7 @@ public sealed class PocRolloutFollowHandlerTests
     private readonly List<L1StepDetailEvent> _lines = [];
     private readonly FakeGitOpsStore _pocs = new()
     {
-        Poc = new PocGitOpsSubject(7, "todo", "poc-ann", "main", 1, 2, PocRolloutVerdictTests.Digest, null, null, null),
+        Poc = new PocGitOpsSubject(7, "todo", "poc-ann", "main", 1, 2, PocRolloutVerdictTests.Digest, null, null, null, "todo"),
     };
 
     [Fact]

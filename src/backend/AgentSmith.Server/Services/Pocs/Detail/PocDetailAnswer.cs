@@ -18,4 +18,9 @@ internal sealed record PocDetailAnswer(
 
     /// <summary>2026-12-01-b518c: see PocListItem.ImageVersion.</summary>
     public string? ImageVersion { get; init; }
+
+    /// <summary>2026-12-01-b518d: see PocListItem.Title and Address.</summary>
+    public string Title { get; init; } = string.Empty;
+
+    public string Address { get; init; } = string.Empty;
 }

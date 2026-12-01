@@ -24,10 +24,10 @@ export function PocCard({ poc }: { poc: PocRow }) {
   const full = useShellScope() === "full";
   return (
     <article className="poc-card" data-testid={`poc-card-${poc.id}`} data-state={poc.state}>
-      <PocPicture pocId={poc.id} version={poc.imageVersion} name={poc.name} size={56} className="poc-pic" />
+      <PocPicture pocId={poc.id} version={poc.imageVersion} name={poc.title} size={56} className="poc-pic" />
       <div className="poc-body">
         <h2 className="poc-name">
-          <Link href={pocDetailPagePath(poc.id)} data-testid={`poc-card-${poc.id}-detail`}>{poc.name}</Link>
+          <Link href={pocDetailPagePath(poc.id)} data-testid={`poc-card-${poc.id}-detail`}>{poc.title}</Link>
         </h2>
         {/* 2026-12-01-7cfbc: the address opens the PoC once it is ready (the server's url). */}
         <div className="poc-host">
@@ -55,6 +55,8 @@ export function PocCard({ poc }: { poc: PocRow }) {
             {t("pocs.card.whyBlocked")} →
           </Link>
         )}
+        {/* 2026-12-01-b518d: the technical key in small type beneath the address. */}
+        <div className="poc-key mono" data-testid={`poc-card-${poc.id}-key`}>{poc.name}</div>
         <div className="poc-foot">
           <span className="poc-project">{poc.project}</span>
           {poc.lastRunId && full

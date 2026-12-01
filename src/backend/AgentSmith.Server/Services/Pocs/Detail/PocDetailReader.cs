@@ -1,3 +1,4 @@
+using AgentSmith.Contracts.Models.Configuration;
 using System.Security.Claims;
 using AgentSmith.Application.Services.Pocs.Acts;
 using AgentSmith.Contracts.Pocs;
@@ -22,8 +23,8 @@ internal sealed class PocDetailReader(
     {
         if (await pocs.FindAsync(pocId, ct) is not { } poc) return null;
         var config = projects.Config().Pocs;
-        var pattern = config.Targets.FirstOrDefault(t => string.Equals(t.Name, poc.Target, StringComparison.OrdinalIgnoreCase))?.DomainPattern;
-        var host = string.IsNullOrWhiteSpace(pattern) ? null : pattern.Replace("{app}", poc.Name, StringComparison.Ordinal);
+        var host = config.Targets.FirstOrDefault(t => string.Equals(t.Name, poc.Target, StringComparison.OrdinalIgnoreCase))
+            ?.HostOf(poc.Address); // 2026-12-01-b518d
         var subject = expiry.Subject(poc);
         var mayAct = access.MayAct(user, poc);
         var entries = await audit.ListAsync(poc.Id, ct);
@@ -39,6 +40,7 @@ internal sealed class PocDetailReader(
             Lifetime = lifetimes.Of(user, poc, config, expired), LiveRunId = await gate.LiveRunAsync(poc, ct), // 2026-12-01-7cfbc
             LastFailure = Models.PocLastFailureView.Map(last), // 2026-12-01-b518b
             ImageVersion = poc.ImageSetId, // 2026-12-01-b518c
+            Title = poc.Title, Address = poc.Address, // 2026-12-01-b518d
         };
     }
 

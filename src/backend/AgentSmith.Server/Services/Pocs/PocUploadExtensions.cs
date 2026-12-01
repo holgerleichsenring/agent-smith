@@ -7,7 +7,7 @@ internal static class PocUploadExtensions
 {
     internal static IServiceCollection AddPocImports(this IServiceCollection services) =>
         services.AddSingleton<PocUploadBody>().AddScoped<PocUploadStore>().AddScoped<PocIdentity>().AddScoped<PocUploadAdmission>()
-            .AddScoped<PocProjectProvisioner>().AddScoped<PocRunGate>().AddScoped<PocImportChoice>().AddScoped<PocImportLauncher>()
+            .AddScoped<PocProjectProvisioner>().AddScoped<PocRunGate>().AddScoped<PocImportChoice>().AddScoped<PocImportLauncher>().AddScoped<PocAddressCheck>().AddScoped<Naming.PocAddressChange>()
             .AddSingleton<PocPrefixFindings>().AddSingleton<PocSandboxFinding>()
             .AddSingleton<Revisions.PocOverruleRule>().AddScoped<Revisions.PocRevisionReader>().AddScoped<Rollouts.PocRolloutReader>().AddScoped<Revisions.PocOverruleLauncher>()
             .AddScoped<Targets.PocTargetInstallLauncher>() // 2026-11-23-933dd

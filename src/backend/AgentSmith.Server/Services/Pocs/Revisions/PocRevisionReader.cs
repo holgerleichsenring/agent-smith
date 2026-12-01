@@ -29,6 +29,7 @@ internal sealed class PocRevisionReader(
             BlockedStage = row.BlockedStage, ImageVerdict = PocScanVerdict.FromJson(row.ImageVerdictJson), Digest = row.Digest,
             PipelineUrl = row.PipelineUrl, UploadedAt = row.CreatedAt, RolloutState = row.RolloutState, // 2026-12-01-7cfbc
             RolloutAt = row.RolloutAtTicks is { } at ? new DateTimeOffset(at, TimeSpan.Zero) : null, LiveRunId = await gate.LiveRunAsync(poc, ct),
+            Title = poc.Title, // 2026-12-01-b518d
         };
     }
 }

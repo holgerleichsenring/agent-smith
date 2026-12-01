@@ -20,8 +20,8 @@ public sealed class PocTemplateExample(IEnumerable<IPocSecretProvider> providers
         ArgumentNullException.ThrowIfNull(target);
         var registry = target.Registry is { LoginServer.Length: > 0 } set ? set : new PocRegistryConfig { LoginServer = "registry.example.internal" };
         var image = registry.Reference(Name, "0000000").WithDigest(Digest).ToString();
-        var domain = string.IsNullOrWhiteSpace(target.DomainPattern) ? FallbackDomain : target.DomainPattern;
-        var host = domain.Replace("{app}", Name, StringComparison.Ordinal);
+        // 2026-12-01-b518d: the example's address equals its key.
+        var host = target.HostOf(Name) ?? FallbackDomain.Replace("{app}", Name, StringComparison.Ordinal);
         var sealedFile = providers.FirstOrDefault(p => p.Name == target.Secrets.Provider)?.FileNameOf(PocSecretNames.Secrets)
             ?? $"{PocSecretNames.Secrets}.sealed.yaml";
         var sealedText = $"apiVersion: bitnami.com/v1alpha1\nkind: SealedSecret\nmetadata:\n  name: {PocSecretNames.Secrets}\n  "

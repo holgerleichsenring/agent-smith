@@ -1348,11 +1348,6 @@ export const coreMessages = {
   "pocs.import.app.replace.hint": { en: "Replaces the code of your PoC {name}.", de: "Ersetzt den Code deines PoCs {name}." },
   "pocs.import.app.new": { en: "New app", de: "Neue App" },
   "pocs.import.app.new.hint": { en: "Gets its own folder and address.", de: "Bekommt einen eigenen Ordner und eine eigene Adresse." },
-  "pocs.import.name.label": { en: "Name", de: "Name" },
-  "pocs.import.name.help": {
-    en: "lowercase letters, digits and dashes; it becomes part of the address",
-    de: "Kleinbuchstaben, Ziffern und Bindestriche; der Name wird Teil der Adresse",
-  },
   "pocs.import.compared.title": { en: "Compared with r{revision}", de: "Verglichen mit r{revision}" },
   "pocs.import.compared.titleNoRevision": { en: "Compared with {name}", de: "Verglichen mit {name}" },
   "pocs.import.compared.added": { en: "+{count} added", de: "+{count} hinzugefügt" },
@@ -1444,6 +1439,30 @@ export const coreMessages = {
   // 2026-12-01-b518b: a PoC whose last run failed says so, with the run's own sentence.
   "pocs.failure.said": { en: "The last run failed: {sentence}", de: "Der letzte Run ist fehlgeschlagen: {sentence}" },
   "pocs.failure.silent": { en: "The last run failed.", de: "Der letzte Run ist fehlgeschlagen." },
+  // 2026-12-01-b518d: a PoC's title, address and technical key.
+  "pocs.naming.title.label": { en: "Title", de: "Titel" },
+  "pocs.naming.title.info": {
+    en: "What people call the PoC. Free text; two PoCs may share a title. You can change it any time.",
+    de: "Wie Menschen das PoC nennen. Freier Text; zwei PoCs dürfen denselben Titel tragen. Jederzeit änderbar.",
+  },
+  "pocs.naming.address.label": { en: "Address", de: "Adresse" },
+  "pocs.naming.address.info": {
+    en: "The subdomain the PoC is reached at: lower-case letters, digits and '-', at most 40. It is unique on the target. Changing it later only moves the address: the PoC is deployed again, its namespace, branch, file and image stay.",
+    de: "Die Subdomain, unter der das PoC erreichbar ist: Kleinbuchstaben, Ziffern und '-', höchstens 40. Sie ist auf dem Ziel eindeutig. Eine spätere Änderung verschiebt nur die Adresse: das PoC wird neu ausgerollt, Namespace, Branch, Datei und Image bleiben.",
+  },
+  "pocs.naming.address.help": { en: "Lower-case letters, digits and '-'.", de: "Kleinbuchstaben, Ziffern und '-'." },
+  "pocs.naming.address.free": { en: "Free — reached at {host}", de: "Frei — erreichbar unter {host}" },
+  "pocs.naming.key": { en: "Technical name: {key}", de: "Technischer Name: {key}" },
+  "pocs.naming.key.label": { en: "Technical name", de: "Technischer Name" },
+  "pocs.naming.key.info": {
+    en: "Fixed when the PoC was created. It names its branch, its namespace poc-<name>, its GitOps file and its image, so it never changes; the title and the address can.",
+    de: "Beim Anlegen festgelegt. Er benennt Branch, Namespace poc-<Name>, GitOps-Datei und Image und ändert sich daher nie; Titel und Adresse schon.",
+  },
+  "pocs.naming.editTitle": { en: "Rename", de: "Umbenennen" },
+  "pocs.naming.editAddress": { en: "Change address", de: "Adresse ändern" },
+  "pocs.naming.save": { en: "Save", de: "Speichern" },
+  "pocs.naming.cancel": { en: "Cancel", de: "Abbrechen" },
+  "pocs.story.titleOf": { en: "Story of {title}", de: "Verlauf von {title}" },
   // 2026-12-01-b518c: a PoC's picture on its page.
   "pocs.image.add": { en: "Add picture", de: "Bild hinzufügen" },
   "pocs.image.replace": { en: "Replace picture", de: "Bild ersetzen" },
@@ -1976,6 +1995,11 @@ export const coreMessages = {
   "config.pocs.rollout.commitAllowanceSeconds.help": {
     en: "0 or more; sealing and the GitOps commit run between the build and the follow",
     de: "0 oder mehr; Versiegeln und der GitOps-Commit laufen zwischen dem Build und dem Verfolgen",
+  },
+  "config.pocs.display.titleMaxChars": { en: "Longest PoC title (characters)", de: "Längster PoC-Titel (Zeichen)" },
+  "config.pocs.display.titleMaxChars.help": {
+    en: "A PoC's title is one line on its card and the head of its page. 1 to 200.",
+    de: "Der Titel eines PoCs ist eine Zeile auf seiner Karte und der Kopf seiner Seite. 1 bis 200.",
   },
   "config.pocs.display.imageMaxKb": { en: "Largest PoC picture (KB)", de: "Größtes PoC-Bild (KB)" },
   "config.pocs.display.imageMaxKb.help": {

@@ -114,7 +114,7 @@ export function PocRolloutDetail({ view, steps, revision }: {
   return (
     <div data-testid="poc-rollout" data-rollout={view.rolloutState ?? "following"}>
       <div className="poc-crumb">
-        <Link href={POCS_LIST_PATH}>{t("pocs.title")}</Link> / {view.name} / {t("pocs.rollout.title")}
+        <Link href={POCS_LIST_PATH}>{t("pocs.title")}</Link> / {view.title ?? view.name} / {t("pocs.rollout.title")}
       </div>
       <div className="m-head">
         <div>

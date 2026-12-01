@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-b518d
+
+decisions:
+  - category: Architecture
+    chose: "Three names: a free, editable title; an editable address (the subdomain, unique per target, checked live and at import); a fixed technical key '<id>-<slug of the title>' that names branch, namespace, Argo CD Application, GitOps file, image repository and {app}"
+    over: "The PoC's name as its identity (the earlier (B): an editable display title beside a fixed name)"
+    reason: "decider: operator — 2026-12-01, replacing (B): two uploads or two people may want the same name, so the name must not be the identity. {app} = key, {host} = address."
+  - category: Implementation
+    chose: "Existing PoCs keep key = their old name (Title and Address filled from Name by the migration); only new rows get '<id>-<slug>'"
+    over: "Re-keying existing PoCs to '<id>-<slug>'"
+    reason: "decider: agent (the operator asked for the safest, recorded). A deployed PoC's branch, namespace, Argo CD Application, file and image are named by its name; re-keying would move all of them for no gain. The one existing failed PoC has nothing deployed either way."
+  - category: Implementation
+    chose: "Poc.Name stays the column and becomes the key; the column LiveName keeps its name and unique (Target, LiveName) index and holds the live ADDRESS"
+    over: "Renaming LiveName to LiveAddress"
+    reason: "decider: agent (reviewer finding 9). For every existing row the address equals the name, so no data moves; the SQL Server index is filtered, and a rename would mean drop, rename, recreate on three providers for a better spelling only. The entity documents the meaning."
+  - category: Implementation
+    chose: "The branch stays poc/<target>/<project>/<key>"
+    over: "poc/<key> now that the key alone is unique"
+    reason: "decider: agent (operator asked to decide). Existing PoCs' branches stay where they are, and one formula serves old and new keys; a shorter branch gains nothing."
+  - category: Implementation
+    chose: "The key is minted after the insert, in the same transaction, before the per-person re-check; a key an older non-deleted PoC on the target carries rolls back and asks for another title"
+    over: "No guard, or a unique index on (Target, Name)"
+    reason: "decider: agent (reviewer finding 1). An old name spelled like '<digits>-<word>' could equal a minted key and share a namespace; a unique index is impossible because deleted PoCs keep their names and a name was reusable after a delete."
+  - category: Implementation
+    chose: "An address change is refused while a run of the PoC is live; a deployed PoC gets a poc-apply run at once and, when that launch is refused, the old address is written back; a never-deployed PoC takes it at its first deploy"
+    over: "Writing the address and letting it apply at the next deploy"
+    reason: "decider: agent (reviewer findings 2-3). The database must never name an address the cluster will not get. Accepted and stated: between the apply's commit and Argo CD's sync the old host still answers while the old address is already free."
+  - category: Scope
+    chose: "The import request carries title and address instead of name (no fallback); run sentences keep naming a PoC by its key; the delete confirmation types the key the dialog shows; no audit entry for a title or address edit"
+    over: "Accepting name as both; titles in every server sentence; an audit entry per edit"
+    reason: "decider: agent. No second request shape (reviewer finding 8). Server sentences name the technical thing that failed. Audit entries are written by run projections; an address change's apply run is audited as an apply, a title is presentation."
+  - category: Implementation
+    chose: "pocs.display.title_max_chars (default 80, 1..200, the column width) with a studio field; the address keeps the existing PoC-name rule (DNS label of at most 40)"
+    over: "A fixed title bound, or 63-character addresses"
+    reason: "decider: operator (title bound in config) / agent (the 40 rule moves from the name to the address unchanged, so existing names stay valid addresses)."

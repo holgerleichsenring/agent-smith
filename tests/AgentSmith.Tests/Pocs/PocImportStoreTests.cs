@@ -33,20 +33,20 @@ public sealed class PocImportStoreTests : IDisposable
     }
 
     [Fact]
-    public async Task Insert_ANameALivePocHolds_IsTaken_AndWritesNothing()
+    public async Task Insert_AnAddressALivePocHolds_IsTaken_AndWritesNothing()
     {
         await PocRows.AddAsync(_db, PocRows.Poc("todo", "poc-bob"));
 
-        (await Imports().InsertAsync(New("todo", "ann-sub"), null, _ct)).Should().Be(PocInsertOutcome.NameTaken);
+        (await Imports().InsertAsync(New("todo", "ann-sub"), null, Keep, _ct)).Should().Be(PocInsertOutcome.AddressTaken);
         (await _db.Set<Poc>().CountAsync()).Should().Be(1);
     }
 
     [Fact]
     public async Task Insert_PastThePerPersonLimit_RollsBack()
     {
-        await Imports().InsertAsync(New("one", "ann-sub"), 1, _ct);
+        await Imports().InsertAsync(New("one", "ann-sub"), 1, Keep, _ct);
 
-        (await Imports().InsertAsync(New("two", "ann-sub"), 1, _ct)).Should().Be(PocInsertOutcome.OverLimit);
+        (await Imports().InsertAsync(New("two", "ann-sub"), 1, Keep, _ct)).Should().Be(PocInsertOutcome.OverLimit);
         (await _db.Set<Poc>().AsNoTracking().Select(p => p.Name).ToListAsync()).Should().Equal("one");
         (await Imports().LiveCountAsync("ann-sub", "main", _ct)).Should().Be(1);
     }
@@ -73,9 +73,10 @@ public sealed class PocImportStoreTests : IDisposable
         poc.State = PocStates.Refused;
         await PocRows.AddAsync(_db, poc);
 
-        await Imports().ReviveAsync(poc.Id, _ct);
+        await Imports().ReviveAsync(poc.Id, "To-do again", _ct);
 
-        (await _db.Set<Poc>().AsNoTracking().SingleAsync()).State.Should().Be(PocStates.Importing);
+        var revived = await _db.Set<Poc>().AsNoTracking().SingleAsync();
+        (revived.State, revived.Title, revived.Name).Should().Be((PocStates.Importing, "To-do again", "todo"), "the key stays");
     }
 
     [Fact]
@@ -138,9 +139,31 @@ public sealed class PocImportStoreTests : IDisposable
 
     private static ReferenceFile File() => new() { RelativePath = "app.zip", MediaType = "application/zip", Content = [1] };
 
+    // 2026-12-01-b518d: the key a test row keeps — its name.
+    private static readonly Action<Poc> Keep = _ => { };
+
     private static Poc New(string name, string owner) => new()
     {
-        Name = name, LiveName = name, Project = "poc-ann", Target = "main", Folder = $"pocs/poc-ann/{name}", Owner = owner,
-        OwnerName = owner, State = PocStates.Importing,
+        Name = name, Title = name, Address = name, LiveName = name, Project = "poc-ann", Target = "main",
+        Folder = $"pocs/poc-ann/{name}", Owner = owner, OwnerName = owner, State = PocStates.Importing,
     };
+
+    // 2026-12-01-b518d: a new row's key is minted from its id and title in the insert's transaction; a key an older
+    // non-deleted PoC carries is refused and nothing is written.
+    [Fact]
+    public async Task Insert_MintsTheKeyFromTheIdAndTitle_AndRefusesAKeyAnOlderPocCarries()
+    {
+        var poc = New("shop", "ann-sub");
+        poc.Title = "My Shop";
+        var mint = (Action<Poc>)(p => { p.Name = AgentSmith.Application.Services.Pocs.PocNameProposal.Key(p.Id, p.Title); p.Folder = $"pocs/poc-ann/{p.Name}"; });
+
+        (await Imports().InsertAsync(poc, null, mint, _ct)).Should().Be(PocInsertOutcome.Inserted);
+        var stored = await _db.Set<Poc>().AsNoTracking().SingleAsync();
+        (stored.Name, stored.Folder).Should().Be(($"{stored.Id}-my-shop", $"pocs/poc-ann/{stored.Id}-my-shop"));
+
+        var clash = New("other", "ann-sub");
+        clash.Title = "Shop";
+        (await Imports().InsertAsync(clash, null, p => p.Name = stored.Name, _ct)).Should().Be(PocInsertOutcome.KeyTaken);
+        (await _db.Set<Poc>().CountAsync()).Should().Be(1);
+    }
 }

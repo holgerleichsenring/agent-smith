@@ -49,7 +49,7 @@ internal sealed class PocImportClient(PocImportFixture fixture)
         return fixture.Server.Client.SendAsync(request);
     }
 
-    public sealed record UploadAnswer(string UploadId, int Port, int EntryCount, string ProposedName, string[] Checks, MatchAnswer? Match);
+    public sealed record UploadAnswer(string UploadId, int Port, int EntryCount, string ProposedTitle, string ProposedAddress, string[] Checks, MatchAnswer? Match);
 
     public sealed record MatchAnswer(long PocId, string Verdict, bool PortChanged);
 

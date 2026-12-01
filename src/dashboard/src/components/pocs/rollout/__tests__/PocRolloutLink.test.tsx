@@ -10,7 +10,7 @@ vi.mock("@/lib/pocsApi", () => ({ fetchPocs: (...args: unknown[]) => fetchPocs(.
 
 function poc(over: Partial<PocRow>): PocRow {
   return {
-    id: 1, name: "todo", project: "poc-todo", target: "main", host: null, state: "ready", ownerName: "a person",
+    id: 1, name: "todo", title: "todo", address: "todo", project: "poc-todo", target: "main", host: null, state: "ready", ownerName: "a person",
     lastRunId: null, latestRevision: 1, ...over,
   };
 }

@@ -1,3 +1,4 @@
+using AgentSmith.Contracts.Models.Configuration;
 using AgentSmith.Application.Services.Pocs.Pipeline;
 using AgentSmith.Contracts.Pocs;
 using AgentSmith.Infrastructure.Persistence.Entities;
@@ -23,13 +24,13 @@ internal sealed class PocRolloutReader(PocRepository pocs, PocRolloutRepository 
         var config = projects.Config();
         var target = config.Pocs.Targets.FirstOrDefault(t => string.Equals(t.Name, poc.Target, StringComparison.OrdinalIgnoreCase));
         var healthy = revision?.RolloutState == PocRolloutStates.Healthy && poc.State == PocStates.Ready;
-        var host = target?.DomainPattern?.Replace("{app}", poc.Name, StringComparison.Ordinal);
+        var host = target?.HostOf(poc.Address); // 2026-12-01-b518d
         var repoUrl = target is null ? null : repos.GitOps(config, target).Repo?.Url;
         return new PocRolloutAnswer(poc.Id, poc.Name, runId, revision?.Number, PocStates.Shown(poc.State, poc.Revision, last),
             revision?.RolloutState,
             revision?.RolloutAtTicks is { } ticks ? new DateTimeOffset(ticks, TimeSpan.Zero) : null,
             healthy && !string.IsNullOrWhiteSpace(host) ? $"https://{host}" : null, revision?.PipelineUrl, revision?.CommitSha,
-            revision?.RolloutCommitSha, CommitUrl(repoUrl, revision?.RolloutCommitSha));
+            revision?.RolloutCommitSha, CommitUrl(repoUrl, revision?.RolloutCommitSha)) { Title = poc.Title };
     }
 
     private static string? CommitUrl(string? repoUrl, string? sha)

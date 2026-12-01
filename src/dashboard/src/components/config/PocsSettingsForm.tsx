@@ -76,7 +76,7 @@ export const POC_RUN_WALL_TIME_SECONDS_DEFAULT = 2700;
 export const POC_READINESS_PATH_MAX_CHARS_DEFAULT = 256;
 
 /** 2026-12-01-b518c: the server's display defaults (PocDisplayConfig); always sent back like the rest. */
-export const POC_DISPLAY_DEFAULTS: PocDisplaySetting = { imageMaxKb: 512 };
+export const POC_DISPLAY_DEFAULTS: PocDisplaySetting = { imageMaxKb: 512, titleMaxChars: 80 };
 
 /** 2026-11-23-c81ee: the server's lifetime defaults (PocLifetimeConfig); like archive, always sent back. */
 export const POC_LIFETIME_DEFAULTS: PocLifetimeSetting = {
@@ -203,6 +203,9 @@ export function PocsSettingsForm({ value, onChange, catalog, saveError = null }:
         <NumberField label={t("config.pocs.display.imageMaxKb")} value={display.imageMaxKb}
           testId="setting-pocs-display-imageMaxKb" help={t("config.pocs.display.imageMaxKb.help")}
           onChange={(v) => set({ display: { ...display, imageMaxKb: keep(v, display.imageMaxKb) } })} />
+        <NumberField label={t("config.pocs.display.titleMaxChars")} value={display.titleMaxChars ?? POC_DISPLAY_DEFAULTS.titleMaxChars}
+          testId="setting-pocs-display-titleMaxChars" help={t("config.pocs.display.titleMaxChars.help")}
+          onChange={(v) => set({ display: { ...display, titleMaxChars: keep(v, display.titleMaxChars ?? POC_DISPLAY_DEFAULTS.titleMaxChars) } })} />
       </DrawerSection>
       <DrawerSection title={t("config.pocs.lifetime.title")} testId="setting-pocs-lifetime">
         <span className="help">{t("config.pocs.lifetime.help")}</span>

@@ -14,7 +14,7 @@ export function MismatchAlert({ match, port, onReplace, onNew, onAnother }: {
   const differ = match.added + match.changed + match.removed;
   return (
     <div className="poc-alert" role="alert" data-testid="poc-import-mismatch">
-      <h2>{t("pocs.import.mismatch.title", { name: match.pocName })}</h2>
+      <h2>{t("pocs.import.mismatch.title", { name: (match.title ?? match.pocName) })}</h2>
       <p>
         {t("pocs.import.mismatch.body", { differ, total: differ + match.unchanged })}
         {match.portChanged && <> {portSentence(t, match, port)}</>}
@@ -23,7 +23,7 @@ export function MismatchAlert({ match, port, onReplace, onNew, onAnother }: {
       </p>
       <div className="poc-bar">
         <button type="button" className="btn" onClick={onReplace} data-testid="poc-import-mismatch-replace">
-          {t("pocs.import.mismatch.replace", { name: match.pocName })}
+          {t("pocs.import.mismatch.replace", { name: (match.title ?? match.pocName) })}
         </button>
         <button type="button" className="btn" onClick={onNew} data-testid="poc-import-mismatch-new">
           {t("pocs.import.mismatch.asNew")}

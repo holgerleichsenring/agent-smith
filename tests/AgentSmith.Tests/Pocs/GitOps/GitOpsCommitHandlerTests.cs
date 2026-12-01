@@ -26,6 +26,19 @@ public sealed class GitOpsCommitHandlerTests
         _rig.Published.Should().ContainSingle().Which.CommitSha.Should().Be("sha1");
     }
 
+    // 2026-12-01-b518d: {host} comes from the address, the namespace, file and image from the key.
+    [Fact]
+    public async Task Execute_TheHostComesFromTheAddress_TheNamespaceAndFileFromTheKey()
+    {
+        _rig.Store.Poc = _rig.Store.Poc with { Address = "storefront" };
+
+        var result = await _rig.RunAsync(PocRenderRig.Seal(secrets: true));
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        var file = _rig.Branch.Files["deploy/shop.yaml"];
+        file.Should().Contain("storefront.").And.Contain("namespace: poc-shop").And.NotContain("shop.poc");
+    }
+
     // 2026-12-01-ebf3a: the manifests go to the target's GitOps repo, never the project's (source) repo.
     [Fact]
     public async Task Execute_WithAGitOpsRepo_CommitsToIt_NotToTheProjectsRepo()

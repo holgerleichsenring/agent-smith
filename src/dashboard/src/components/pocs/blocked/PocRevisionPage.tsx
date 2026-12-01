@@ -88,7 +88,7 @@ export function PocRevisionDetail({ view, steps = null }: { view: PocRevisionVie
   return (
     <div data-testid="poc-revision" data-state={view.state}>
       <div className="poc-crumb">
-        <Link href={POCS_LIST_PATH}>{t("pocs.title")}</Link> / {view.name} / {t("pocs.revision.crumb", { revision: view.revision })}
+        <Link href={POCS_LIST_PATH}>{t("pocs.title")}</Link> / {view.title ?? view.name} / {t("pocs.revision.crumb", { revision: view.revision })}
       </div>
       <div className="m-head">
         <div>

@@ -856,6 +856,7 @@ pocs:
   # without one its card shows an app icon.
   # display:
   #   image_max_kb: 512
+  #   title_max_chars: 80   # 2026-12-01-b518d: a PoC's title; its address fills domain_pattern's {app}
   # 2026-11-23-933dg: PoC variables (set at import, or later on the PoC): secret ones are stored
   # encrypted under the PoC's scope and sealed at deploy, plain ones are committed as a ConfigMap.
   # A Kubernetes Secret or ConfigMap holds at most 1 MiB. Defaults shown.

@@ -45,14 +45,14 @@ internal sealed class PocListReader(
     // 2026-12-01-b518b: the state shown (PocStates.Shown) and the last run's failure.
     private static PocListItem Item(Poc poc, PocsConfig pocs, PocLastRun? last)
     {
-        var pattern = pocs.Targets.FirstOrDefault(t => string.Equals(t.Name, poc.Target, StringComparison.OrdinalIgnoreCase))
-            ?.DomainPattern;
-        var host = string.IsNullOrWhiteSpace(pattern) ? null : pattern.Replace("{app}", poc.Name, StringComparison.Ordinal);
+        var host = pocs.Targets.FirstOrDefault(t => string.Equals(t.Name, poc.Target, StringComparison.OrdinalIgnoreCase))
+            ?.HostOf(poc.Address); // 2026-12-01-b518d
         return new PocListItem(poc.Id, poc.Name, poc.Project, poc.Target, host, PocStates.Shown(poc.State, poc.Revision, last), poc.OwnerName,
             poc.LastRunId)
         {
             LastFailure = PocLastFailureView.Map(last),
             ImageVersion = poc.ImageSetId, // 2026-12-01-b518c
+            Title = poc.Title, Address = poc.Address, // 2026-12-01-b518d
             Url = poc.State == PocStates.Ready && host is not null ? $"https://{host}" : null, // 2026-12-01-7cfbc, as the detail
         };
     }

@@ -16,4 +16,9 @@ public sealed record PocListItem(
 
     /// <summary>2026-12-01-b518c: the version of its picture (GET /api/pocs/{id}/image), null for the built-in icon.</summary>
     public string? ImageVersion { get; init; }
+
+    /// <summary>2026-12-01-b518d: what people call it (Name is its technical key) and the address its host is made from.</summary>
+    public string Title { get; init; } = string.Empty;
+
+    public string Address { get; init; } = string.Empty;
 }

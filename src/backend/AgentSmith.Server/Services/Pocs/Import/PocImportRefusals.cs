@@ -11,16 +11,26 @@ internal static class PocImportRefusals
     public static PocRefusal InProgress(Poc poc, string? runId) =>
         PocRefusal.Conflict($"A run of '{poc.Name}' is in progress (run {runId}); start again once it has ended.");
 
-    public static PocRefusal BadName(string name) =>
-        PocRefusal.BadRequest($"'{name}' is not a PoC name: use lower-case letters, digits and '-', at most "
+    // 2026-12-01-b518d: the name rule and the taken check are about a PoC's ADDRESS now.
+    public static PocRefusal BadAddress(string address) =>
+        PocRefusal.BadRequest($"'{address}' is not a PoC address: use lower-case letters, digits and '-', at most "
             + $"{PocNameProposal.MaxNameChars} characters, starting and ending with a letter or digit.");
 
-    public static PocRefusal NameTaken(string name, string target) =>
-        PocRefusal.Conflict($"The name '{name}' is taken on target '{target}'; choose another.");
+    public static PocRefusal AddressTaken(string address, string target) =>
+        PocRefusal.Conflict($"The address '{address}' is taken on target '{target}'; choose another.");
 
-    /// <summary>2026-12-01-7cfbb: a name somebody else's PoC holds, said without saying that a PoC holds it.</summary>
-    public static PocRefusal NameUnavailable(string name, string target) =>
-        PocRefusal.Conflict($"The name '{name}' can't be used on target '{target}'; choose another.");
+    /// <summary>2026-12-01-7cfbb: an address somebody else's PoC holds, said without saying that a PoC holds it.</summary>
+    public static PocRefusal AddressUnavailable(string address, string target) =>
+        PocRefusal.Conflict($"The address '{address}' can't be used on target '{target}'; choose another.");
+
+    /// <summary>2026-12-01-b518d: a title is required and bounded.</summary>
+    public static PocRefusal BadTitle(int maxChars) =>
+        PocRefusal.BadRequest($"A PoC's title is required and at most {maxChars} characters ({PocDisplayConfig.TitleMaxCharsKey}), "
+            + "because it is one line on its card and the head of its page.");
+
+    /// <summary>2026-12-01-b518d: the technical key minted from this title is carried by an older PoC.</summary>
+    public static PocRefusal KeyTaken(string target) =>
+        PocRefusal.Conflict($"The technical name made from this title is already used on target '{target}'; choose another title.");
 
     public static PocRefusal OverLimit(PocTargetConfig target, int live) =>
         PocRefusal.Conflict($"You hold {live} live PoCs on target '{target.Name}', the most pocs.targets[].per_person_limit "

@@ -10,9 +10,12 @@ import { PocImportFlow } from "../PocImport";
 const upload = vi.fn();
 const importUpload = vi.fn();
 
+const checkAddress = vi.fn();
+
 vi.mock("@/lib/pocsApi", () => ({
   uploadPocZip: (...args: unknown[]) => upload(...args),
   importPocUpload: (...args: unknown[]) => importUpload(...args),
+  checkPocAddress: (...args: unknown[]) => checkAddress(...args),
 }));
 
 const ONE: PocTarget[] = [{ name: "main", sourceRepo: "github/poc-source", root: "pocs" }];
@@ -28,7 +31,7 @@ function match(over: Partial<PocUploadMatch> = {}): PocUploadMatch {
 function answer(over: Partial<PocUpload> = {}): PocUpload {
   return {
     uploadId: "u-1", fileName: "shift-planner-v4.zip", target: "main", port: 8000, entryCount: 214,
-    unpackedBytes: 6 * 1024 * 1024, proposedName: "shift-planner-v4",
+    unpackedBytes: 6 * 1024 * 1024, proposedTitle: "shift-planner-v4", proposedAddress: "shift-planner-v4",
     checks: ["paths", "kinds", "bounds", "forbidden", "dockerfile", "expose"], match: null, ...over,
   };
 }
@@ -61,26 +64,43 @@ describe("PocImportFlow", () => {
     expect(screen.getByTestId("poc-import-next")).not.toHaveTextContent("later releases");
   });
 
-  it("PocImport_NameField_ShowsTheProposal_AndCanBeEdited", async () => {
+  // 2026-12-01-b518d: a title and an address, both proposed; the address follows the title until it is edited itself.
+  it("PocImport_TitleAndAddress_ShowTheProposal_AndTheAddressFollowsTheTitle", async () => {
     upload.mockResolvedValue(answer());
     await drop();
 
     expect(screen.queryByTestId("poc-import-app")).not.toBeInTheDocument();
-    expect(screen.getByTestId("poc-import-name")).toHaveValue("shift-planner-v4");
-    fireEvent.change(screen.getByTestId("poc-import-name"), { target: { value: "rota" } });
-    expect(screen.getByTestId("poc-import-name")).toHaveValue("rota");
+    expect(screen.getByTestId("poc-import-title")).toHaveValue("shift-planner-v4");
+    expect(screen.getByTestId("poc-import-address")).toHaveValue("shift-planner-v4");
+    fireEvent.change(screen.getByTestId("poc-import-title"), { target: { value: "Rota Planner" } });
+    expect(screen.getByTestId("poc-import-address")).toHaveValue("rota-planner");
+    fireEvent.change(screen.getByTestId("poc-import-address"), { target: { value: "rota" } });
+    fireEvent.change(screen.getByTestId("poc-import-title"), { target: { value: "Rota" } });
+    expect(screen.getByTestId("poc-import-address")).toHaveValue("rota");
+  });
+
+  it("PocImport_ATakenAddress_SaysWhy_AndStartWaits", async () => {
+    upload.mockResolvedValue(answer());
+    checkAddress.mockResolvedValue({ available: false, reason: "The address 'rota' is taken on target 'main'; choose another.", host: null });
+    await drop();
+
+    fireEvent.change(screen.getByTestId("poc-import-address"), { target: { value: "rota" } });
+
+    expect(await screen.findByTestId("poc-import-address-taken")).toHaveTextContent("is taken");
+    expect(checkAddress).toHaveBeenCalledWith("main", "rota", undefined, expect.anything());
+    expect(screen.getByTestId("poc-import-start")).toBeDisabled();
   });
 
   it("PocImport_StartNew_PostsTheNameAndTarget_ThenLinksTheRun", async () => {
     upload.mockResolvedValue(answer());
     importUpload.mockResolvedValue({ pocId: 9, revision: 1, runId: "r-42" });
     await drop();
-    fireEvent.change(screen.getByTestId("poc-import-name"), { target: { value: "rota" } });
+    fireEvent.change(screen.getByTestId("poc-import-title"), { target: { value: "Rota" } });
 
     fireEvent.click(screen.getByTestId("poc-import-start"));
 
     await screen.findByTestId("poc-import-started");
-    expect(importUpload).toHaveBeenCalledWith("u-1", { choice: "new", target: "main", name: "rota" });
+    expect(importUpload).toHaveBeenCalledWith("u-1", { choice: "new", target: "main", title: "Rota", address: "rota" });
     expect(screen.getByTestId("poc-import-run")).toHaveAttribute("href", "/jobs/r-42");
     expect(screen.getByTestId("poc-import-follow")).toHaveAttribute("href", "/pocs/9"); // 2026-12-01-7cfbb
     expect(screen.getByTestId("poc-import-list")).toHaveAttribute("href", "/pocs");
@@ -133,7 +153,7 @@ describe("PocImportFlow", () => {
 
     fireEvent.click(screen.getByTestId("poc-import-mismatch-new"));
     expect(screen.getByTestId("poc-import-app-new")).toBeChecked();
-    expect(screen.getByTestId("poc-import-name")).toHaveValue("shift-planner-v4");
+    expect(screen.getByTestId("poc-import-title")).toHaveValue("shift-planner-v4");
     expect(screen.queryByTestId("poc-import-mismatch")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("poc-import-app-replace"));
@@ -164,7 +184,7 @@ describe("PocImportFlow", () => {
     expect(upload).toHaveBeenCalledWith(expect.any(File), "lab");
 
     fireEvent.click(screen.getByTestId("poc-import-start"));
-    await waitFor(() => expect(importUpload).toHaveBeenCalledWith("u-1", { choice: "new", target: "lab", name: "shift-planner-v4" }));
+    await waitFor(() => expect(importUpload).toHaveBeenCalledWith("u-1", { choice: "new", target: "lab", title: "shift-planner-v4", address: "shift-planner-v4" }));
   });
 
   // 2026-11-23-933dg: the variables table — sent with Start, secret values cleared afterwards whether Start was taken or
@@ -191,7 +211,7 @@ describe("PocImportFlow", () => {
 
     expect(await screen.findByTestId("poc-import-refusal")).toHaveTextContent("Variable 'mode' is not a valid name");
     expect(importUpload).toHaveBeenCalledWith("u-1", {
-      choice: "new", target: "main", name: "shift-planner-v4",
+      choice: "new", target: "main", title: "shift-planner-v4", address: "shift-planner-v4",
       variables: [{ name: "API_KEY", secret: true, value: "s3cr3t-value" }, { name: "mode", secret: false, value: "demo" }],
     });
     expect(screen.getByTestId("poc-variables-row-0-value")).toHaveValue("");
@@ -222,6 +242,6 @@ describe("PocImportFlow", () => {
 
     fireEvent.click(screen.getByTestId("poc-import-start"));
     await screen.findByTestId("poc-import-started");
-    expect(importUpload).toHaveBeenCalledWith("u-1", { choice: "new", target: "main", name: "shift-planner-v4" });
+    expect(importUpload).toHaveBeenCalledWith("u-1", { choice: "new", target: "main", title: "shift-planner-v4", address: "shift-planner-v4" });
   });
 });

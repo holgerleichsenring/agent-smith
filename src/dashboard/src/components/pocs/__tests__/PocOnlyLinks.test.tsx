@@ -16,7 +16,7 @@ import { PocRevisionDetail } from "../blocked/PocRevisionPage";
 import { PocRolloutDetail } from "../rollout/PocRolloutPage";
 
 const ROW: PocRow = {
-  id: 4, name: "todo", project: "poc-ann", target: "lab", host: "todo.poc.example.internal", state: "ready",
+  id: 4, name: "todo", title: "todo", address: "todo", project: "poc-ann", target: "lab", host: "todo.poc.example.internal", state: "ready",
   ownerName: "Ann", lastRunId: "r-7", latestRevision: 2,
 };
 
@@ -47,7 +47,7 @@ function pages() {
   return render(
     <>
       <PocCard poc={ROW} />
-      <PocHeader poc={DETAIL} />
+      <PocHeader poc={DETAIL} onImageChanged={() => undefined} />
       <PocRevisionDetail view={REVISION} />
       <PocRolloutDetail view={ROLLOUT} steps={STEPS} revision={REVISION} />
     </>,

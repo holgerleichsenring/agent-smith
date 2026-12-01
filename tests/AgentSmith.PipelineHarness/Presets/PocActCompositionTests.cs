@@ -31,21 +31,22 @@ public sealed class PocActCompositionTests
         await using var scope = harness.Services.CreateAsyncScope();
         var sp = scope.ServiceProvider;
         var pocId = await DeployAsync(sp, harness.Services, repo);
+        var key = $"{pocId}-todo"; // 2026-12-01-b518d: the technical key minted from the id and the title
 
         await ActAsync(harness.Services, repo, PipelinePresets.PocStopName, pocId);
-        (await repo.OriginAsync("show", "main:deploy/todo.yaml")).Should().Contain("replicas: 0");
+        (await repo.OriginAsync("show", $"main:deploy/{key}.yaml")).Should().Contain("replicas: 0");
         (await RowAsync(sp, pocId)).State.Should().Be(PocStates.Stopped);
 
         await ActAsync(harness.Services, repo, PipelinePresets.PocStartName, pocId);
-        (await repo.OriginAsync("show", "main:deploy/todo.yaml")).Should().Contain("replicas: 1");
+        (await repo.OriginAsync("show", $"main:deploy/{key}.yaml")).Should().Contain("replicas: 1");
         (await RowAsync(sp, pocId)).State.Should().Be(PocStates.Ready);
 
         var head = await repo.OriginAsync("rev-parse", "main");
         await ActAsync(harness.Services, repo, PipelinePresets.PocDeleteName, pocId);
         (await repo.OriginAsync("rev-list", "--count", $"{head}..main")).Trim().Should().Be("1", "a delete is one commit");
-        (await repo.OriginAsync("ls-tree", "-r", "--name-only", "main")).Should().NotContain("deploy/todo");
+        (await repo.OriginAsync("ls-tree", "-r", "--name-only", "main")).Should().NotContain($"deploy/{key}");
         // 2026-12-01-ebf3a: the source lives on the PoC's branch; a local repository's branches are not deleted by codeably.
-        (await repo.OriginAsync("ls-tree", "-r", "--name-only", "poc/main/poc-lee/todo")).Should().Contain("app.py");
+        (await repo.OriginAsync("ls-tree", "-r", "--name-only", $"poc/main/poc-lee/{key}")).Should().Contain("app.py");
         var deleted = await RowAsync(sp, pocId);
         (deleted.State, deleted.LiveName, deleted.Revision).Should().Be((PocStates.Deleted, (string?)null, (int?)null));
     }
@@ -65,7 +66,7 @@ public sealed class PocActCompositionTests
     {
         var (upload, _) = await sp.GetRequiredService<PocUploadAdmission>().AdmitAsync(Lee, new PocUpload("todo.zip", Zip(), null), default);
         var (started, refused) = await sp.GetRequiredService<PocImportLauncher>()
-            .ImportAsync(Lee, upload!.UploadId, new PocImportRequest("new", null, "todo", null, false), default);
+            .ImportAsync(Lee, upload!.UploadId, new PocImportRequest("new", null, "todo", "todo", null, false), default);
         started.Should().NotBeNull(refused?.Reason);
         var runner = new PipelineRunner(services) { RepoOverride = repo.Repo };
         foreach (var (key, value) in repo.Queued.Single().Context!) runner.RequestContext[key] = value;

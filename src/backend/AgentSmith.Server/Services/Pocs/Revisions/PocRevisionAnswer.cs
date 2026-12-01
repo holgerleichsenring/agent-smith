@@ -28,4 +28,7 @@ internal sealed record PocRevisionAnswer(
     public DateTimeOffset? RolloutAt { get; init; }
 
     public string? LiveRunId { get; init; }
+
+    /// <summary>2026-12-01-b518d: what people call the PoC (Name is its technical key).</summary>
+    public string? Title { get; init; }
 }

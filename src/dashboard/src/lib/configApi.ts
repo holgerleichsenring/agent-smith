@@ -1230,6 +1230,8 @@ export interface PocRolloutSetting {
 /** 2026-12-01-b518c: agentsmith.yml pocs.display — the largest picture an owner may give a PoC, in KB. */
 export interface PocDisplaySetting {
   imageMaxKb: number;
+  /** 2026-12-01-b518d: the longest title of a PoC. */
+  titleMaxChars: number;
 }
 
 /** 2026-11-23-c81ee: agentsmith.yml pocs.lifetime — how often the poc-lifetime pass runs, how many days one Extend

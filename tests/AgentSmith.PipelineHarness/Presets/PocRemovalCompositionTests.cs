@@ -83,7 +83,7 @@ public sealed class PocRemovalCompositionTests
     private static async Task<(PocImportAnswer? Answer, PocRefusal? Refusal)> ImportAsync(IServiceProvider sp)
     {
         var (upload, _) = await sp.GetRequiredService<PocUploadAdmission>().AdmitAsync(Lee, new PocUpload("todo.zip", Zip(), null), default);
-        return await sp.GetRequiredService<PocImportLauncher>().ImportAsync(Lee, upload!.UploadId, new PocImportRequest("new", null, "todo", null, false), default);
+        return await sp.GetRequiredService<PocImportLauncher>().ImportAsync(Lee, upload!.UploadId, new PocImportRequest("new", null, "todo", "todo", null, false), default);
     }
 
     private static async Task DueAsync(IServiceProvider sp, long pocId)

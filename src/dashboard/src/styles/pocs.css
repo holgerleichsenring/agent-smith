@@ -253,3 +253,8 @@
 /* 2026-12-01-b518b: a PoC whose last run failed says so on its card and its detail page. */
 .mock-pocs .poc-failure { margin: 6px 0; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--bad) 45%, var(--bg)); background: var(--bad-wash); border-radius: var(--r-s); font-size: 13px; overflow-wrap: anywhere; }
 .mock-pocs .poc-detail > .poc-failure { margin-bottom: 12px; }
+/* 2026-12-01-b518d: the technical key beneath a PoC's address, and the rename / address controls. */
+.mock-pocs .poc-key { font-size: 11px; color: var(--muted, inherit); opacity: 0.8; overflow-wrap: anywhere; }
+.mock-pocs .poc-naming { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.mock-pocs .poc-naming-open { flex-direction: column; align-items: stretch; max-width: 420px; }
+.mock-pocs .poc-bad { color: var(--bad); }

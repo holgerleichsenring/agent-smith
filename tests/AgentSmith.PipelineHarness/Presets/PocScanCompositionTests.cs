@@ -43,11 +43,12 @@ public sealed class PocScanCompositionTests
             .Which.MaskedSnippet.Should().Be("KEY = \"<secret at src/config.py:1>\"");
         blockedRevision.VerdictJson.Should().NotContain("AKIAABCDEFGHIJKLMNOP");
         clean.IsSuccess.Should().BeTrue(clean.Message);
+        var (cleanKey, leakyKey) = ($"{cleanRevision.PocId}-clean", $"{blockedRevision.PocId}-leaky"); // 2026-12-01-b518d
         // 2026-12-01-ebf3a: the clean revision is committed on its PoC's branch; the blocked one never reaches git.
-        (await repo.OriginAsync("rev-parse", "poc/main/poc-lee/clean")).Should().Be(cleanRevision.CommitSha);
-        (await repo.OriginAsync("ls-tree", "-r", "--name-only", "poc/main/poc-lee/clean")).Split('\n')
-            .Should().Contain("pocs/poc-lee/clean/src/config.py").And.NotContain(p => p.Contains("leaky"));
-        (await repo.OriginAsync("branch", "--list", "poc/main/poc-lee/leaky")).Should().BeEmpty();
+        (await repo.OriginAsync("rev-parse", $"poc/main/poc-lee/{cleanKey}")).Should().Be(cleanRevision.CommitSha);
+        (await repo.OriginAsync("ls-tree", "-r", "--name-only", $"poc/main/poc-lee/{cleanKey}")).Split('\n')
+            .Should().Contain($"pocs/poc-lee/{cleanKey}/src/config.py").And.NotContain(p => p.Contains("leaky"));
+        (await repo.OriginAsync("branch", "--list", $"poc/main/poc-lee/{leakyKey}")).Should().BeEmpty();
     }
 
     private static async Task<(CommandResult Result, PocRevision Revision)> ImportAndRunAsync(
@@ -60,7 +61,7 @@ public sealed class PocScanCompositionTests
         var (upload, refused) = await sp.GetRequiredService<PocUploadAdmission>().AdmitAsync(Lee, new PocUpload($"{name}.zip", Zip(file), null), default);
         upload.Should().NotBeNull(refused?.Reason);
         var (started, notStarted) = await sp.GetRequiredService<PocImportLauncher>()
-            .ImportAsync(Lee, upload!.UploadId, new PocImportRequest("new", null, name, null, false), default);
+            .ImportAsync(Lee, upload!.UploadId, new PocImportRequest("new", null, name, name, null, false), default);
         started.Should().NotBeNull(notStarted?.Reason);
         var request = JsonSerializer.Deserialize<PipelineRequest>(JsonSerializer.Serialize(repo.Queued.Single()))!;
         var runner = new PipelineRunner(harness.Services) { RepoOverride = repo.Repo };

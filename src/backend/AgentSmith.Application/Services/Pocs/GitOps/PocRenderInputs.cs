@@ -26,7 +26,7 @@ public sealed class PocRenderInputs(IPocGitOpsStore store)
         if (!ImageReference.IsDigest(desired.ImageDigest))
             return (null, $"'{desired.ImageDigest}' is not a sha256 digest; a PoC is deployed by digest only.");
         var image = registry.Reference(poc.Name, sha).WithDigest(desired.ImageDigest).ToString();
-        var host = target.DomainPattern.Replace("{app}", poc.Name, StringComparison.Ordinal);
+        var host = target.HostOf(poc.Address)!; // 2026-12-01-b518d: the address, not the key
         return (new PocRenderInput(poc.Name, PocNamespace.For(poc.Name), host, port, image, desired, target, seal, poc.Plain), null);
     }
 }

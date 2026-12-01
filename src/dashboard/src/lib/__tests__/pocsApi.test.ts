@@ -110,7 +110,7 @@ describe("importPocUpload", () => {
   it("importPocUpload_404Empty_ThrowsWithNoReason", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(plain(404, "")));
 
-    const thrown = await importPocUpload("u-1", { choice: "new", name: "a" }).catch((err: unknown) => err);
+    const thrown = await importPocUpload("u-1", { choice: "new", title: "a", address: "a" }).catch((err: unknown) => err);
 
     expect((thrown as ApiResponseError).status).toBe(404);
     expect((thrown as ApiResponseError).reason).toBeNull();
@@ -207,9 +207,9 @@ describe("PoC variables", () => {
     vi.stubGlobal("fetch", fetchMock);
     const variables = [{ name: "API_KEY", secret: true, value: "s3cr3t-value" }, { name: "MODE", secret: false, value: "demo" }];
 
-    await importPocUpload("u-1", { choice: "new", target: "main", name: "rota", variables });
+    await importPocUpload("u-1", { choice: "new", target: "main", title: "Rota", address: "rota", variables });
 
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body as string)).toEqual({ choice: "new", target: "main", name: "rota", variables });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body as string)).toEqual({ choice: "new", target: "main", title: "Rota", address: "rota", variables });
   });
 
   it("getPocVariables_ReadsTheList", async () => {
