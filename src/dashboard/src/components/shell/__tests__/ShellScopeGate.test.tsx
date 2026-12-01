@@ -5,9 +5,9 @@ import type { ShellScope } from "@/lib/shellScope";
 
 // 2026-12-01-7cfba: the routes as far as the caller's scope reaches.
 
-const state = vi.hoisted(() => ({ scope: "full" as ShellScope, path: "/" }));
+const state = vi.hoisted(() => ({ scope: "full" as ShellScope, path: "/", replace: vi.fn() }));
 vi.mock("@/hooks/useShellScope", () => ({ useShellScope: () => state.scope }));
-vi.mock("next/navigation", () => ({ usePathname: () => state.path }));
+vi.mock("next/navigation", () => ({ usePathname: () => state.path, useRouter: () => ({ replace: state.replace }) }));
 vi.mock("@/hooks/useKnownIdentity", () => ({
   useKnownIdentity: () => ({
     authenticated: true, subject: "ada@example.org", issuer: "i", roleClaim: "roles", groupClaim: "groups",
@@ -15,7 +15,7 @@ vi.mock("@/hooks/useKnownIdentity", () => ({
   }),
 }));
 
-import { isOpenToEveryone, ShellScopeGate } from "../ShellScopeGate";
+import { isOpenToEveryone, isPocsRoute, ShellScopeGate } from "../ShellScopeGate";
 
 function renderGate() {
   return render(<ShellScopeGate><p data-testid="the-route">route</p></ShellScopeGate>);
@@ -26,6 +26,28 @@ describe("ShellScopeGate", () => {
     resetLanguage("en");
     state.scope = "full";
     state.path = "/";
+    state.replace.mockClear();
+  });
+
+  // 2026-12-01-7cfbb: a PoC-only caller stays in the PoCs area.
+  it("ShellScopeGate_PocsOnAnotherRoute_GoesToPocsAndRendersNothing", () => {
+    state.scope = "pocs";
+    state.path = "/runs";
+    const view = renderGate();
+    expect(view.container).toBeEmptyDOMElement();
+    expect(state.replace).toHaveBeenCalledWith("/pocs");
+  });
+
+  it("ShellScopeGate_PocsOnAPocOrIdentityRoute_Renders", () => {
+    state.scope = "pocs";
+    for (const path of ["/pocs", "/pocs/1", "/identity"]) {
+      state.path = path;
+      const view = renderGate();
+      expect(screen.getByTestId("the-route")).toBeInTheDocument();
+      view.unmount();
+    }
+    expect(state.replace).not.toHaveBeenCalled();
+    expect(isPocsRoute("/pocsx")).toBe(false);
   });
 
   it("ShellScopeGate_None_ShowsNoAccessYetInsteadOfTheRoute", () => {

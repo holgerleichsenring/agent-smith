@@ -18,6 +18,10 @@ internal static class PocImportRefusals
     public static PocRefusal NameTaken(string name, string target) =>
         PocRefusal.Conflict($"The name '{name}' is taken on target '{target}'; choose another.");
 
+    /// <summary>2026-12-01-7cfbb: a name somebody else's PoC holds, said without saying that a PoC holds it.</summary>
+    public static PocRefusal NameUnavailable(string name, string target) =>
+        PocRefusal.Conflict($"The name '{name}' can't be used on target '{target}'; choose another.");
+
     public static PocRefusal OverLimit(PocTargetConfig target, int live) =>
         PocRefusal.Conflict($"You hold {live} live PoCs on target '{target.Name}', the most pocs.targets[].per_person_limit "
             + $"allows ({target.PerPersonLimit}), because each person's PoCs share one cluster. Delete one, or ask an admin.");

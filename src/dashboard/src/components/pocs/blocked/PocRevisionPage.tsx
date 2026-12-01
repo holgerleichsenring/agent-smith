@@ -8,6 +8,7 @@ import { pocRevisionPagePath } from "@/lib/pocRevisionPath";
 import { blockingVerdict } from "@/lib/pocBlockingVerdict";
 import { getPocRevision, type PocRevisionView } from "@/lib/pocsApi";
 import { runPath } from "@/lib/runPath";
+import { useShellScope } from "@/hooks/useShellScope";
 import { AgentExplanation } from "./AgentExplanation";
 import { BlockingFinding } from "./BlockingFinding";
 import { OverruleBox } from "./OverruleBox";
@@ -17,6 +18,7 @@ import "@/styles/pocs.css";
 
 // 2026-11-23-933dc: /pocs/{pocId}/revisions/{n} — why a revision is blocked, or what its scan noted and where it was
 // committed. The overrule box is there only when the server says the caller may overrule; otherwise its sentence why not.
+// 2026-12-01-7cfbb: the run and pipeline links only for a caller the whole shell is for.
 
 const POCS_LIST_PATH = "/pocs";
 const POCS_IMPORT_PATH = "/pocs/import";
@@ -55,6 +57,7 @@ export function PocRevisionPage({ pocId, revision }: { pocId: number; revision: 
 
 export function PocRevisionDetail({ view }: { view: PocRevisionView }) {
   const t = useT();
+  const full = useShellScope() === "full";
   const blocked = view.state === "blocked";
   const imageStage = view.blockedStage === "image";
   const blocks = (blocked ? blockingVerdict(view)?.blocks : view.verdict?.blocks) ?? [];
@@ -81,8 +84,8 @@ export function PocRevisionDetail({ view }: { view: PocRevisionView }) {
               : view.commitSha
                 ? t("pocs.revision.sub.committed", { sha: view.commitSha.slice(0, 12) })
                 : t("pocs.revision.sub.notCommitted")}
-            {view.runId && <> <Link href={runPath(view.runId)} data-testid="poc-revision-run">{t("pocs.revision.run")} →</Link></>}
-            {view.pipelineUrl && (
+            {full && view.runId && <> <Link href={runPath(view.runId)} data-testid="poc-revision-run">{t("pocs.revision.run")} →</Link></>}
+            {full && view.pipelineUrl && (
               <> <a href={view.pipelineUrl} target="_blank" rel="noreferrer" data-testid="poc-revision-pipeline">{t("pocs.revision.pipeline")} ↗</a></>
             )}
           </div>

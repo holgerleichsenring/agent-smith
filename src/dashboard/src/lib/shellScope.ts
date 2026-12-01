@@ -1,13 +1,16 @@
 import type { CallerIdentity } from "@/lib/identityApi";
+import { isPocOnly } from "@/lib/pocAccess";
 
 // 2026-12-01-7cfba: how much of the product the shell offers this caller. full is everything (the server decides, as
 // before); none is a signed-in caller an administrator has not given access yet; pending is not known yet, so the
 // routes render nothing rather than a page that would flash and load for a caller who may not see it.
 //
+// 2026-12-01-7cfbb: pocs is a PoC-only caller (isPocOnly), whose shell is the PoCs area alone.
+//
 // Only an enforcing server makes a caller's grants matter: without enforcement nothing is checked, so 'no access' would
 // be false and the scope is full.
 
-export type ShellScope = "full" | "none" | "pending";
+export type ShellScope = "full" | "pocs" | "none" | "pending";
 
 export const IDENTITY_READ = "identity.read";
 
@@ -39,5 +42,6 @@ export function shellScope(input: ShellScopeInput): ShellScope {
   if (!input.tokenHeld) return "full";
   if (!input.identityAnswered) return "pending";
   if (input.enforced !== true || !input.identity) return "full";
-  return holdsNothing(input.identity) ? "none" : "full";
+  if (holdsNothing(input.identity)) return "none";
+  return isPocOnly(input.identity) ? "pocs" : "full";
 }

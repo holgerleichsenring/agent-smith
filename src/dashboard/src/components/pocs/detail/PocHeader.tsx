@@ -4,16 +4,19 @@ import Link from "next/link";
 import { useT } from "@/hooks/useT";
 import type { PocDetail } from "@/lib/pocsApi";
 import { runPath } from "@/lib/runPath";
+import { useShellScope } from "@/hooks/useShellScope";
 import { pocDot } from "../pocStates";
 import { PocStateLabel } from "../PocStateLabel";
 
 // 2026-11-23-c81ed: the PoC's name, its address (a link once it has one), its state with its dot, a delete that has
-// not settled yet, its owner and its last run.
+// not settled yet, its owner and its last run (2026-12-01-7cfbb: a generic run page, so only for a caller the whole
+// shell is for).
 
 const POCS_LIST_PATH = "/pocs";
 
 export function PocHeader({ poc }: { poc: PocDetail }) {
   const t = useT();
+  const full = useShellScope() === "full";
   return (
     <>
       <div className="poc-crumb"><Link href={POCS_LIST_PATH}>{t("pocs.title")}</Link> / {poc.name}</div>
@@ -38,7 +41,7 @@ export function PocHeader({ poc }: { poc: PocDetail }) {
           </div>
           <div className="poc-meta">
             {t("pocs.card.owner", { owner: poc.ownerName })} · <span className="mono">{poc.project}</span>
-            {poc.lastRunId && (
+            {poc.lastRunId && full && (
               <>{" · "}<Link href={runPath(poc.lastRunId)} data-testid="poc-detail-last-run">{t("pocs.card.lastRun")} →</Link></>
             )}
           </div>

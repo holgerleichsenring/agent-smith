@@ -9,6 +9,7 @@ import { useJobsHub } from "@/hooks/useJobsHub";
 import { useAccessToken } from "@/hooks/useAccessToken";
 import { useSessionEnd } from "@/hooks/useSessionEnd";
 import { useCallerIdentity } from "@/hooks/useCallerIdentity";
+import { useShellScope } from "@/hooks/useShellScope";
 import { useLanguage, useT } from "@/hooks/useT";
 import { chooseLanguage } from "@/lib/i18n/language";
 import { LANGUAGES, type Language, type TextKey } from "@/lib/i18n/translate";
@@ -23,6 +24,8 @@ import { cn } from "@/lib/utils";
 // installation, the running system and the caller's identity. It replaces the header's gear and
 // account. As before (2026-08-25-4530), an installation with no authority shows no account and
 // mounts no identity hook: the foot then names the installation alone.
+// 2026-12-01-7cfbb: the settings and the connection status are for a caller the whole shell is for; anyone else (a
+// PoC-only caller, one holding nothing yet, or before that is known) sees their identity, the language and sign-out.
 
 const SETTINGS: ReadonlyArray<{ id: string; label: TextKey; href: string; icon: LucideIcon }> = [
   { id: "settings", label: "shell.profile.settings", href: "/config", icon: Settings },
@@ -48,8 +51,9 @@ export function ProfileMenu({ collapsed }: { collapsed: boolean }) {
   const t = useT();
   const language = useLanguage();
   const { auth } = useRuntimeSettings();
-  const { connectionState } = useJobsHub();
-  const connected = connectionState === HubConnectionState.Connected;
+  const full = useShellScope() === "full";
+  const { connectionState } = useJobsHub(full);
+  const connected = full ? connectionState === HubConnectionState.Connected : null;
   // The document says which language it is in, so a screen reader speaks it in that voice.
   useEffect(() => {
     document.documentElement.lang = language;
@@ -60,7 +64,7 @@ export function ProfileMenu({ collapsed }: { collapsed: boolean }) {
   return <Account collapsed={collapsed} connected={connected} />;
 }
 
-function Account({ collapsed, connected }: { collapsed: boolean; connected: boolean }) {
+function Account({ collapsed, connected }: { collapsed: boolean; connected: boolean | null }) {
   const t = useT();
   const token = useAccessToken();
   const ended = useSessionEnd();
@@ -85,7 +89,8 @@ interface FootProps {
   collapsed: boolean;
   name: string;
   role?: string;
-  connected: boolean;
+  /** Null hides the connection status and the settings entries. */
+  connected: boolean | null;
   note?: string;
   children?: ReactNode;
 }
@@ -138,7 +143,8 @@ function Foot({ collapsed, name, role, connected, note, children }: FootProps) {
       document.removeEventListener("keydown", close);
     };
   }, [open]);
-  const status = note ?? [t(connected ? "shell.profile.connected" : "shell.profile.offline"), role].filter(Boolean).join(" · ");
+  const shown = connected === null ? undefined : t(connected ? "shell.profile.connected" : "shell.profile.offline");
+  const status = note ?? [shown, role].filter(Boolean).join(" · ");
   // 2026-11-23-31dci: an admin sees how many admin holds wait under System → Needs attention, on System and on the foot.
   const adminHolds = useAdminHoldCount();
 
@@ -146,11 +152,11 @@ function Foot({ collapsed, name, role, connected, note, children }: FootProps) {
     <div className="sb-foot" ref={root} data-testid="profile">
       {open && anchor && createPortal(
         <div className="sb-menu" role="menu" ref={menu} style={anchor} data-testid="profile-menu" onClick={() => setOpen(false)}>
-          {SETTINGS.map((item) => (
+          {connected !== null && SETTINGS.map((item) => (
             <MenuLink key={item.href} icon={item.icon} label={t(item.label)} href={item.href} testId={`profile-${item.id}`}
               count={item.id === "system" ? adminHolds : undefined} />
           ))}
-          <div className="sb-menu-rule" role="separator" />
+          {connected !== null && <div className="sb-menu-rule" role="separator" />}
           <LanguageSwitch />
           {children && <div className="sb-menu-rule" role="separator" />}
           {children}
@@ -174,7 +180,7 @@ function Foot({ collapsed, name, role, connected, note, children }: FootProps) {
           <span className="sb-who-text">
             <span className="sb-who-name" data-testid="profile-name">{name}</span>
             <span className="sb-who-sub" data-testid="profile-status">
-              <span className={cn("sb-live", connected && "on")} data-testid="profile-connection" aria-hidden="true" />
+              {connected !== null && <span className={cn("sb-live", connected && "on")} data-testid="profile-connection" aria-hidden="true" />}
               {status}
             </span>
           </span>

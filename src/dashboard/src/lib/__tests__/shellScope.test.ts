@@ -58,4 +58,10 @@ describe("shellScope", () => {
     expect(holdsNothing({ ...nobody, authenticated: false })).toBe(false);
     expect(holdsNothing(identity(["identity.read"], { billing: [] }))).toBe(true);
   });
+
+  // 2026-12-01-7cfbb
+  it("shellScope_PocOnlyIdentity_IsPocs", () => {
+    expect(shellScope(input({ identity: identity(["identity.read", "pocs.read", "pocs.write"], { "poc-ada": ["runs.read"] }) })))
+      .toBe("pocs");
+  });
 });

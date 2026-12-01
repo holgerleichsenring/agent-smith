@@ -1395,6 +1395,7 @@ export const coreMessages = {
   "pocs.import.started.title": { en: "Import started", de: "Import gestartet" },
   "pocs.import.started.body": { en: "{name}, revision r{revision}, is being checked.", de: "{name}, Revision r{revision}, wird geprüft." },
   "pocs.import.started.run": { en: "Follow the run", de: "Run verfolgen" },
+  "pocs.import.started.follow": { en: "Watch it go live", de: "Zusehen, wie es live geht" }, // 2026-12-01-7cfbb
   "pocs.import.started.list": { en: "Back to PoCs", de: "Zurück zu den PoCs" },
   "pocs.import.refused.unsaid": {
     en: "The server refused this without saying why (HTTP {status}).",

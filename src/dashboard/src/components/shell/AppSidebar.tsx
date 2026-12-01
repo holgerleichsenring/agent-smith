@@ -27,6 +27,7 @@ import { yourMoveCount } from "@/components/tickets/holds/holdWords";
 import { useHoldsAdmin } from "@/hooks/useHoldsAdmin";
 import { useKnownIdentity } from "@/hooks/useKnownIdentity";
 import { usePocsFeature } from "@/hooks/usePocsFeature";
+import { POCS_HOME } from "@/lib/pocAccess";
 import { useShellScope } from "@/hooks/useShellScope";
 import { sidebarItems, type SidebarItemId } from "./sidebarItems";
 import { ProfileMenu } from "./ProfileMenu";
@@ -53,18 +54,21 @@ export function AppSidebar() {
   // 2026-11-17-d762a: and so does Work it out, whose conversations are its bar.
   const ownBar = hasSectionBar(pathname);
   const collapsed = chosen || ownBar;
+  // 2026-12-01-7cfbb: the counts and the runs overview are read only for a caller the whole shell is for.
+  const scope = useShellScope();
+  const full = scope === "full";
   const tickets = useTicketList().list?.counts;
   const yourMoves = yourMoveCount(tickets, useHoldsAdmin()); // 2026-11-23-31dcg: an admin's Your move adds the admin holds
   const ticketFilter = useTicketBucketFilter();
   const runFilter = useRunBucketFilter();
-  const { overview } = useJobsHub();
-  const openPrs = useOpenPrCount();
-  const runningSeries = useSeriesRunCount(pathname); // 2026-11-23-31dcc
+  const { overview } = useJobsHub(full);
+  const openPrs = useOpenPrCount(full);
+  const runningSeries = useSeriesRunCount(pathname, full); // 2026-11-23-31dcc
   const t = useT();
   const recent = useRecentPlaces(pathname);
   // 2026-11-23-933da: what this caller sees — sidebarItems decides, from the known identity and GET /api/pocs.
   // 2026-12-01-7cfba: and the shell scope: nothing while it is unknown or the caller holds nothing yet.
-  const visible = new Set<SidebarItemId>(sidebarItems(useKnownIdentity(), usePocsFeature().status, useShellScope()));
+  const visible = new Set<SidebarItemId>(sidebarItems(useKnownIdentity(), usePocsFeature().status, scope));
   const show = (item: SidebarItemId) => visible.has(item);
 
   // The same merge, system-run toggle (2026-11-24-35ff) and bucketing the runs list renders, so the count matches it.
@@ -96,7 +100,7 @@ export function AppSidebar() {
       <div className="sb-brand">
         {/* 2026-11-18-73ca: the brand is the way back to home. 2026-11-30-a950: the codeably.ai wordmark; collapsed (or on a
             narrow screen) the icon. */}
-        <Link href="/" className="sb-brand-link" aria-label={t("shell.nav.home")} data-testid="sidebar-home">
+        <Link href={scope === "pocs" ? POCS_HOME : "/"} className="sb-brand-link" aria-label={t("shell.nav.home")} data-testid="sidebar-home">
           <Terminal size={20} strokeWidth={2} aria-hidden="true" className="sb-brand-icon" />
           {!collapsed && (
             <span className="sb-brand-name" data-testid="sidebar-wordmark">

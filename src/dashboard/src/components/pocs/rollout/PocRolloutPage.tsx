@@ -10,6 +10,7 @@ import type { TextKey } from "@/lib/i18n/translate";
 import { pocRevisionPagePath } from "@/lib/pocRevisionPath";
 import { getPocRevision, getPocRollout, type PocRevisionView, type PocRolloutView } from "@/lib/pocsApi";
 import { runPath } from "@/lib/runPath";
+import { useShellScope } from "@/hooks/useShellScope";
 import { fetchRunSteps, type RunStepRow } from "@/lib/runStepsApi";
 import { revisionSteps } from "../blocked/StepStrip";
 import "@/styles/pocs.css";
@@ -18,6 +19,7 @@ import "@/styles/pocs.css";
 // live lines: validate, code scan, source commit, the host pipeline's three jobs, sealing, the GitOps commit and the
 // rollout itself, whose lines are one per Argo CD reading. The PoC's address shows once the rollout settled healthy.
 // The page re-reads while the run is live and stops once it has ended.
+// 2026-12-01-7cfbb: the run page, the pipeline and the GitOps commit are linked only for a caller the whole shell is for.
 
 const POCS_LIST_PATH = "/pocs";
 
@@ -102,6 +104,7 @@ export function PocRolloutDetail({ view, steps, revision }: {
   view: PocRolloutView; steps: RunStepRow[]; revision: PocRevisionView | null;
 }) {
   const t = useT();
+  const full = useShellScope() === "full";
   const live = !rolloutEnded(view, steps);
   const shown = steps.filter((s) => commandKey(s) in STEP_LABELS).sort((a, b) => a.stepIndex - b.stepIndex);
   const failed = view.rolloutState === "failed" || steps.some((s) => stepState(s) === "bad");
@@ -133,7 +136,7 @@ export function PocRolloutDetail({ view, steps, revision }: {
                 {t("pocs.rollout.revision", { revision: view.revision })}
               </Link>
             )}{" "}
-            <Link href={runPath(view.runId)} data-testid="poc-rollout-run">{t("pocs.revision.run")} →</Link>
+            {full && <Link href={runPath(view.runId)} data-testid="poc-rollout-run">{t("pocs.revision.run")} →</Link>}
           </div>
         </div>
       </div>
@@ -161,6 +164,7 @@ function RolloutStep({ row, view, revision, live }: {
 }) {
   const t = useT();
   const locale = useDateLocale();
+  const full = useShellScope() === "full";
   const key = commandKey(row);
   const state = row.planned ? "pending" : stepState(row);
   const reached = !row.planned && !!row.status;
@@ -176,10 +180,10 @@ function RolloutStep({ row, view, revision, live }: {
         {key === "PocSourceCommit" && view.sourceCommitSha && (
           <span className="mono" data-testid={`${testId}-sha`}>{view.sourceCommitSha.slice(0, 7)}</span>
         )}
-        {key === "PocPipelineBuild" && view.pipelineUrl && (
+        {full && key === "PocPipelineBuild" && view.pipelineUrl && (
           <a href={view.pipelineUrl} target="_blank" rel="noreferrer" data-testid={`${testId}-pipeline`}>{t("pocs.revision.pipeline")} ↗</a>
         )}
-        {key === "GitOpsCommit" && view.gitopsCommitSha && (view.gitopsCommitUrl
+        {key === "GitOpsCommit" && view.gitopsCommitSha && (full && view.gitopsCommitUrl
           ? <a href={view.gitopsCommitUrl} target="_blank" rel="noreferrer" className="mono" data-testid={`${testId}-commit`}>
               {view.gitopsCommitSha.slice(0, 7)} ↗</a>
           : <span className="mono" data-testid={`${testId}-commit`}>{view.gitopsCommitSha.slice(0, 7)}</span>)}

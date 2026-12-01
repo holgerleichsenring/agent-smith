@@ -159,10 +159,24 @@ public sealed class PocImportEndpointTests(PocImportFixture fixture) : IClassFix
         var reused = await _client.StartAsync(Ann, upload, new { choice = "new", name = "again-app" });
 
         taken.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await taken.Content.ReadAsStringAsync()).Should().Contain("'taken-app' is taken");
+        (await taken.Content.ReadAsStringAsync()).Should().Contain("'taken-app' can't be used").And.NotContain("is taken"); // 2026-12-01-7cfbb
         reused.StatusCode.Should().Be(HttpStatusCode.Created);
         (await reused.Content.ReadFromJsonAsync<PocImportClient.StartAnswer>())!.PocId.Should().Be(refused.Id);
         (await _client.ReadAsync(db => db.Set<Poc>().AsNoTracking().SingleAsync(p => p.Id == refused.Id))).State.Should().Be(PocStates.Importing);
+    }
+
+    // 2026-12-01-7cfbb: another person's PoC name is refused without saying a PoC holds it; an admin is told plainly.
+    [Fact]
+    public async Task Start_New_ANameAnotherPersonHolds_NeutralForAnOwner_TakenForAnAdmin()
+    {
+        await SeedAsync("bobs-app", "poc-bob", "bob-person", PocStates.Ready);
+        var ann = await _client.StartAsync(Ann, await _client.UploadIdAsync(Ann, PocZips.App()), new { choice = "new", name = "bobs-app" });
+        var admin = await _client.StartAsync(Admins, await _client.UploadIdAsync(Admins, PocZips.App()), new { choice = "new", name = "bobs-app" });
+
+        ann.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await ann.Content.ReadAsStringAsync()).Should().Contain("The name 'bobs-app' can't be used on target 'main'; choose another.").And.NotContain("is taken");
+        admin.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await admin.Content.ReadAsStringAsync()).Should().Contain("'bobs-app' is taken on target 'main'");
     }
 
     // 2026-11-23-c81ed: a settled delete cleared LiveName, so the name is free on the target again; a pending delete

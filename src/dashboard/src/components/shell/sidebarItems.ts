@@ -21,9 +21,9 @@ const WORK: SidebarItemId[] = ["series", "your-move", "tickets", "runs", "pull-r
 const INSIGHT: SidebarItemId[] = ["insight", "overview", "delivery"];
 
 export function sidebarItems(identity: CallerIdentity | null, pocs: PocsStatus, scope: ShellScope = "full"): SidebarItemId[] {
-  if (scope !== "full") return [];
   const pocsItem: SidebarItemId[] = pocs === "on" ? ["pocs"] : [];
-  if (isPocOnly(identity)) return pocsItem;
+  if (scope === "pocs" || isPocOnly(identity)) return pocsItem;
+  if (scope !== "full") return [];
   const reads = identity === null || holdsInAnyProject(identity, RUNS_READ);
   const designs = identity === null || holdsInAnyProject(identity, DIALOG_WRITE);
   return [
