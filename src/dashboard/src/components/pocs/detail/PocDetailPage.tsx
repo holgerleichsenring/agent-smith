@@ -13,6 +13,7 @@ import { ActButtons } from "./ActButtons";
 import { actRefusal } from "./actRefusal";
 import { AuditList } from "./AuditList";
 import { DeleteDialog } from "./DeleteDialog";
+import { DeleteZone } from "./DeleteZone";
 import { DesiredState } from "./DesiredState";
 import { LifetimeBanner } from "./LifetimeBanner";
 import { LifetimePanel } from "./LifetimePanel";
@@ -104,8 +105,8 @@ export function PocDetailView({ poc, revisions, reread }: { poc: PocDetail; revi
   const [acted, setActed] = useState<{ act: PocAct; run: PocActed } | null>(null);
   const [extended, setExtended] = useState<PocExtended | null>(null);
   const [retried, setRetried] = useState<PocOverruled | null>(null);
-  // The delete dialog opens where it was asked for: the actions box or the expiry banner.
-  const [deleteFrom, setDeleteFrom] = useState<"acts" | "banner" | null>(null);
+  // The delete dialog opens where it was asked for: the danger zone or the expiry banner.
+  const [deleteFrom, setDeleteFrom] = useState<"zone" | "banner" | null>(null);
   const seenPosted = useRef(false);
   const lifetime = poc.lifetime ?? null;
   const reminderOpen = !!lifetime && lifetime.windowOpen && !lifetime.expired;
@@ -200,10 +201,12 @@ export function PocDetailView({ poc, revisions, reread }: { poc: PocDetail; revi
         <div className="poc-col-side">
           {lifetime && <LifetimePanel lifetime={lifetime} busy={busy} extended={extended} onExtend={() => void onExtend()} />}
           <DesiredState desired={poc.desired} />
-          <ActButtons poc={poc} busy={busy} onAct={onAct} deleting={deleteFrom === "acts"}
-            setDeleting={(open) => setDeleteFrom(open ? "acts" : null)} />
+          <ActButtons poc={poc} busy={busy} onAct={onAct} />
           <ReadinessSetting key={poc.desired.readinessPath ?? "tcp"} current={poc.desired.readinessPath}
             maxChars={poc.readinessPathMaxChars} enabled={poc.acts.apply} busy={busy} onAct={onAct} />
+          {/* 2026-12-01-e317: the rarest and only irreversible act, apart at the end of the rail. */}
+          <DeleteZone poc={poc} busy={busy} onAct={onAct} deleting={deleteFrom === "zone"}
+            setDeleting={(open) => setDeleteFrom(open ? "zone" : null)} />
         </div>
       </div>
     </div>

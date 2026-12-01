@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-e317
+goal: "The PoC detail page weights its actions by use: edits sit beside what they edit, Upload new version is the one primary, Delete lives in a danger zone."
+
+applies_to: "dashboard (pocs/detail: PocHeader, PocNamingSetting, PocImageSetting, ActButtons, DeleteZone, PocDetailPage; pocs/story/PocStory; pocs.css, i18n)"
+
+requires: [2026-12-01-7adea, 2026-12-01-7adec, 2026-12-01-b518c, 2026-12-01-b518d]
+
+upgrade_impact: "Dashboard only, behind pocs.enabled. No API or data change."
+
+facts:
+  - claim: "Rename and Change address are two text buttons under the header; Add/Replace/Remove picture sit under the picture."
+    evidence: "src/dashboard/src/components/pocs/detail/PocNamingSetting.tsx:38-45, src/dashboard/src/components/pocs/detail/PocImageSetting.tsx:29-40"
+  - claim: "Delete is the fourth button of the Actions box; the expiry banner opens the same dialog."
+    evidence: "src/dashboard/src/components/pocs/detail/ActButtons.tsx:14-19, src/dashboard/src/components/pocs/detail/PocDetailPage.tsx:171-172,203"
+  - claim: "The story re-reads the newest revision's steps only while liveRunId is set, so the read that finds the run ended leaves its steps as they were mid-run."
+    evidence: "src/dashboard/src/components/pocs/story/PocStory.tsx:46-71"
+  - claim: "The dashboard has one primary button per page, filled in the brand."
+    evidence: "DESIGN.md:630"
+
+scope:
+  in: >
+    HEADER (operator-approved mock): a pencil icon button beside the title (Rename) and beside the address (Change
+    address) opens the existing editor; small icon buttons on the picture's corner — a "+" (add) without a picture, a
+    pencil (replace) and a bin (remove, after a small confirm) with one; Upload new version is the page's one primary button at the
+    header's right (full width on phones); the technical name moves into the meta line. Edits show to who may act on a
+    PoC whose delete is not pending.
+    ACTIONS: heading "In the cluster"; Stop, Start, Apply each with one line on what happens; no Delete.
+    DANGER ZONE: a red-bordered "Delete this PoC" card at the end of the right rail, for who may act while no delete is
+    pending; its "Delete PoC…" button opens the existing DeleteDialog (title confirmation). The expiry banner keeps
+    opening the dialog.
+    REFRESH: the page read that finds the PoC's run ended reads the story's steps once more (the newest revision's and
+    the ended run's), so the story settles with the header state and the failure banner from that same read.
+  out: "Server changes. The failure banner (already one compact line with Retry)."
+
+steps:
+  - id: header
+    action: "PocHeader grid, pencils (PocNamingSetting), picture button (PocImageSetting), primary upload, meta line."
+  - id: rail
+    action: "ActButtons with explanations, DeleteZone card, PocDetailPage wiring."
+  - id: copy
+    action: "i18n en + de, pocs.css."
+  - id: tests
+    action: "Below."
+
+tests:
+  - "PocDetailPage.test: the pencils open the title and address editors and save as before"
+  - "PocDetailPage.test: Upload new version is the primary button; absent without act or while a delete is pending"
+  - "PocDetailPage.test: '+' opens the chooser without a picture; pencil opens it and the bin removes after a confirm with one; no picture tools for who may not act"
+  - "PocDetailPage.test: a poll that finds the run ended moves the story's build stage from running to failed with the header and banner"
+  - "PocDetailPage.test: the acts box has no delete; the danger zone opens the dialog; no zone without act or while a delete is pending"
+
+done:
+  - "Affected vitest files and pnpm build green; full gate green at the spec commit."
