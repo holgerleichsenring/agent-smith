@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-ebf3b
+
+decisions:
+  - category: Security
+    chose: "codeably holds the registry PUSH credential (registry.push_user plain, registry.push_password a secrets-catalog entry) and hands it to the Azure DevOps pipeline at Install as secret definition variables POC_REGISTRY_USER/POC_REGISTRY_PASSWORD, mapped only into the push step"
+    over: "A Docker registry service connection, or a Library variable group the operator creates (the drafted 3515b)"
+    reason: "decider: operator — 2026-12-01: nothing to configure in the host; no service connection, no variable group. This narrows 3515a's 'no registry credential' to 'no pull credential'. Recorded consequence (reviewer finding): a definition variable belongs to the pipeline, not to one job or branch — any YAML run under the pipeline could map it, unlike a GitHub environment or GitLab protected variable; said in settings.md."
+  - category: Architecture
+    chose: "Install creates or updates the Azure DevOps pipeline by REST: find by name in any folder (as the runner finds it), create through the pipelines API, update as a full GET + PUT of the build definition JSON (revision and unknown properties kept), repoint only from a file carrying codeably's marker; another repository's pipeline, an unmarked file or two of the name are refused"
+    over: "The TFS client's typed BuildDefinition (drops properties it does not model; needs an agent queue to create)"
+    reason: "decider: operator (behaviour, from the 3515b review) / agent (raw JSON round-trip through PipelineHttp): a raw JSON round-trip cannot lose a property the operator set."
+  - category: Implementation
+    chose: "The Azure DevOps pipeline is named poc-build-<target>"
+    over: "One fixed name poc-build"
+    reason: "decider: agent — reviewer finding: the definition now carries a target's push credential, and two targets on one Azure DevOps project would otherwise overwrite each other's pipeline and credential. Deviation from the 3515b draft's poc-build; said in upgrade notes."
+  - category: Implementation
+    chose: "The build block is retired whole (RetiredConfigKeys row pocs.targets.*.build); names and timings live in PocBuildDefaults; its file joins the hard-coded-limit baseline"
+    over: "Keeping the timings in config, or marking them 'not a limit'"
+    reason: "decider: operator — 2026-12-01: 'they become fixed defaults in code'. HardCodedLimitRatchetTests forbids a new file with bounds; the operator's ruling overrides rule 4 here, so the file is listed as debt (6 lines) with a comment naming this decision rather than disguised as no limit. The wall-time finding now names the fixed sum and says to raise pocs.run_wall_time_seconds."
+  - category: Implementation
+    chose: "push_user and push_password are required only for an Azure DevOps source repo (blocking while PoCs are on), and the form shows them only for an Azure DevOps or unknown host"
+    over: "Required on every target while PoCs are on"
+    reason: "decider: agent — deviation from the brief's 'required while PoCs are on': on GitHub and GitLab the push secret stays in the host (the brief's own ruling), so codeably never reads the fields there; requiring them would make the operator store an unused credential."
+  - category: Implementation
+    chose: "The credential is resolved before anything is written; a missing value fails Install naming the key. The Azure push step refuses a variable still reading '$(' (not set) naming it"
+    over: "Resolving after the YAML write"
+    reason: "decider: agent — reviewer finding: a late failure would leave a new YAML that expects variables the pipeline does not hold."
+  - category: Implementation
+    chose: "The follow asks IPipelineRunner.AwaitsApprovalAsync (default false; Azure reads the build timeline for an open Checkpoint* record) on every pending read past the queue time, and ends with a sentence naming the run's link"
+    over: "Waiting for the overall deadline"
+    reason: "decider: operator — 'a first run that waits on any ADO approval/checkpoint must end with a sentence naming that'. Without a service connection or variable group the usual live case is a new pipeline's first use of the agent pool."
+  - category: Implementation
+    chose: "The build status check reads the SAVED target by name (POST /api/config/pocs/build/check {target}); the push-credential findings live in Application beside PocTargetReferences, with the host lookup moved to Contracts (PocRepoHoster) and shared with PocMachineFindings"
+    over: "A draft check of the unsaved form; a second copy of the host lookup in Infrastructure.Core"
+    reason: "decider: agent — the build section has no fields left to draft, and Install works on the saved configuration too; one host lookup instead of two."
+  - category: Scope
+    chose: "The PoC rows of RetiredConfigKeys move to RetiredPocConfigKeys, spread into the one table"
+    over: "Growing RetiredConfigKeys past 120 lines"
+    reason: "decider: agent — FileLengthRatchetTests; the table stays the one mechanism."

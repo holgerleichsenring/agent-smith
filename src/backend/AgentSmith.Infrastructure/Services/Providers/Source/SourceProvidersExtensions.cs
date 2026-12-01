@@ -25,10 +25,8 @@ public static class SourceProvidersExtensions
         services.AddSingleton<IPrDiffProviderFactory, PrDiffProviderFactory>();
         services.AddSingleton<IHostSourceCloner, HostSourceCloner>();
         services.AddSingleton<IPipelineRunnerFactory, PipelineRunnerFactory>(); // 2026-11-18-3863e
+        services.AddSingleton<IPipelineDefinitionsFactory, PipelineDefinitionsFactory>(); // 2026-12-01-ebf3b
         services.AddSingleton<AgentSmith.Contracts.Reviews.IPullRequestCiTriggerFactory, PullRequestCiTriggerFactory>(); // 2026-11-24-f9c5d
-        services.AddSingleton<IContainerRegistryFactory, ContainerRegistryFactory>(); // 2026-11-23-933de
-        services.AddHttpClient(ContainerRegistryFactory.ClientName)
-            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
         services.AddSingleton<IArgoCdClientFactory, ArgoCdClientFactory>(); // 2026-11-23-c81ec
         services.AddHttpClient(ArgoCdClientFactory.ClientName)
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });

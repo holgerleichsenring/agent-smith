@@ -1,5 +1,3 @@
-using AgentSmith.Contracts.Models.Configuration;
-using AgentSmith.Contracts.Pocs;
 using YamlDotNet.RepresentationModel;
 using static AgentSmith.Application.Services.Pocs.GitOps.PocYamlTree;
 
@@ -7,8 +5,9 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 
 /// <summary>
 /// 2026-11-23-c81eb: sets the fields codeably owns on the Deployment 'app' as typed nodes — replicas a plain integer,
-/// the sync wave after the sealed secrets, the pod labels the selectors match, the variables checksum, the pull secret,
-/// and on container 'app' the image by digest, the readiness probe, envFrom and the proxy variables.
+/// the sync wave after the sealed secrets, the pod labels the selectors match, the variables checksum, and on container
+/// 'app' the image by digest, the readiness probe and envFrom. 2026-12-01-3515a: imagePullSecrets
+/// stay as the template has them — the cluster pulls by itself.
 /// </summary>
 public sealed class PocDeploymentFields(PocContainerFields container)
 {
@@ -26,7 +25,6 @@ public sealed class PocDeploymentFields(PocContainerFields container)
         Labels(Map(metadata, "labels"), input.Name);
         Set(Map(metadata, "annotations"), PocManifestNames.ChecksumAnnotation, PocYamlText.Text(input.Seal.VariablesChecksum));
         var pod = Map(template, "spec");
-        PullSecret(pod, input.Target);
         return Items(pod, "containers").FirstOrDefault(c => Text(c, "name") == PocManifestNames.App) is { } app
             ? container.Apply(app, input)
             : $"the Deployment '{PocManifestNames.App}' has no container '{PocManifestNames.App}' (spec.template.spec.containers)";
@@ -38,13 +36,4 @@ public sealed class PocDeploymentFields(PocContainerFields container)
         Set(labels, PocManifestNames.PocLabel, PocYamlText.Text(poc));
     }
 
-    private static void PullSecret(YamlMappingNode pod, PocTargetConfig target)
-    {
-        if (target.Registry?.PullMode != PocRegistryConfig.PullSecretMode)
-        {
-            Remove(pod, "imagePullSecrets");
-            return;
-        }
-        Set(pod, "imagePullSecrets", new YamlSequenceNode(new YamlMappingNode { { "name", PocYamlText.Text(PocSecretNames.Pull) } }));
-    }
 }

@@ -15,6 +15,8 @@ public sealed class PocGitOpsRepository(IUnitOfWork unitOfWork)
                 p.ReadinessPath, p.SealFingerprint, p.PlainVariablesJson)
             {
                 State = p.State, Lifetime = new PocLifetimeFacts(p.CreatedAt, p.ExpiresAtTicks, p.ReminderSeenAtTicks, p.Extensions), // c81ee
+                SourceSha = unitOfWork.Set<PocRevision>().Where(r => r.PocId == p.Id && r.CommitSha != null) // 2026-12-01-ebf3a
+                    .OrderByDescending(r => r.Number).Select(r => r.CommitSha).FirstOrDefault(),
             })
             .FirstOrDefaultAsync(ct);
 

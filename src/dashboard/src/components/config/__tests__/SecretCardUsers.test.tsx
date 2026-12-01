@@ -31,13 +31,13 @@ describe("secretUsers", () => {
     expect(secretUsers(translator("en"), CATALOG, REGISTRIES, "FEED")).toEqual([]);
   });
 
-  // 2026-11-23-933de: a PoC target's registry pull token is a use too, read from the fetched pocs setting.
-  it("names a PoC target whose registry pull_auth is the secret", () => {
+  // 2026-12-01-3515a: a PoC target's Argo CD token is a use, read from the fetched pocs setting (no pull token any more).
+  it("names a PoC target whose argo token_secret is the secret", () => {
     const targets = [
-      { name: "main", registry: { pullAuth: "POC_PULL" } },
-      { name: "legacy", registry: null },
+      { name: "main", registry: { loginServer: "r.example.internal", repository: "pocs" }, argo: { tokenSecret: "POC_ARGO" } },
+      { name: "legacy", registry: null, argo: null },
     ] as unknown as Parameters<typeof secretUsers>[4];
-    expect(secretUsers(translator("en"), CATALOG, REGISTRIES, "poc_pull", targets)).toEqual(["PoC target main"]);
+    expect(secretUsers(translator("en"), CATALOG, REGISTRIES, "poc_argo", targets)).toEqual(["PoC target main"]);
     expect(secretUsers(translator("en"), CATALOG, REGISTRIES, "OTHER", targets)).toEqual([]);
   });
 
@@ -69,10 +69,10 @@ describe("secret card", () => {
     expect(screen.getByTestId("config-secret-redaction-FEED_TOKEN")).toHaveTextContent("used by registry npm.example.com");
   });
 
-  it("reads 'used by PoC target <name>' for a registry pull token", () => {
-    const targets = [{ name: "main", registry: { pullAuth: "POC_PULL" } }] as unknown as Parameters<typeof secretUsers>[4];
-    render(<EntityCard kind="secrets" entity={{ id: "POC_PULL" }} catalog={CATALOG} onEdit={() => {}} pocTargets={targets} />);
-    expect(screen.getByTestId("config-secret-redaction-POC_PULL")).toHaveTextContent("used by PoC target main");
+  it("reads 'used by PoC target <name>' for an Argo CD token", () => {
+    const targets = [{ name: "main", argo: { tokenSecret: "POC_ARGO" } }] as unknown as Parameters<typeof secretUsers>[4];
+    render(<EntityCard kind="secrets" entity={{ id: "POC_ARGO" }} catalog={CATALOG} onEdit={() => {}} pocTargets={targets} />);
+    expect(screen.getByTestId("config-secret-redaction-POC_ARGO")).toHaveTextContent("used by PoC target main");
   });
 
   // 2026-11-23-78d7: the card says where the value comes from.

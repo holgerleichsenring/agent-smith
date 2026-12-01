@@ -21,7 +21,7 @@ public sealed class PocScanRepository(IUnitOfWork unitOfWork)
         return new PocScanSubject(poc.Id, poc.Name, poc.State, poc.Folder, row.Number, row.State, latest, row.UploadSession,
             row.UploadId, row.ManifestJson, row.VerdictJson, row.OverruledIdsJson, row.CommitSha)
         {
-            Target = poc.Target, BlockedStage = row.BlockedStage, ImageVerdictJson = row.ImageVerdictJson, Digest = row.Digest,
+            Target = poc.Target, Project = poc.Project, BlockedStage = row.BlockedStage, ImageVerdictJson = row.ImageVerdictJson, Digest = row.Digest,
             PipelineRunId = row.PipelineRunId, PipelineUrl = row.PipelineUrl,
         };
     }

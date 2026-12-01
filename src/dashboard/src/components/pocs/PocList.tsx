@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useT } from "@/hooks/useT";
+import { useShellScope } from "@/hooks/useShellScope";
 import type { PocList as PocListAnswer } from "@/lib/pocsApi";
 import { cn } from "@/lib/utils";
 import { PocCard } from "./PocCard";
@@ -20,6 +21,7 @@ export const POCS_IMPORT_PATH = "/pocs/import";
 
 export function PocList({ list, showSettings }: { list: PocListAnswer; showSettings: boolean }) {
   const t = useT();
+  const scope = useShellScope();
   const [state, setState] = useState(ALL);
   const states = statesPresent(list.pocs.map((poc) => poc.state));
   const shown = state === ALL ? list.pocs : list.pocs.filter((poc) => poc.state === state);
@@ -56,7 +58,8 @@ export function PocList({ list, showSettings }: { list: PocListAnswer; showSetti
           {shown.map((poc) => <PocCard key={poc.id} poc={poc} />)}
         </div>
       )}
-      <PocTargetStrip targets={list.targets} showSettings={showSettings} />
+      {/* 2026-12-01-82f2: the target's repositories and folders are operator detail; a PoC maker never sees them. */}
+      {scope !== "pocs" && <PocTargetStrip targets={list.targets} showSettings={showSettings} />}
     </>
   );
 }

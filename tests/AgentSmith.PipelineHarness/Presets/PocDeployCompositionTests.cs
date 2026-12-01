@@ -63,17 +63,18 @@ public sealed class PocDeployCompositionTests
         var revision = await sp.GetRequiredService<AgentSmithDbContext>().Set<PocRevision>().AsNoTracking().SingleAsync(r => r.PocId == started!.PocId);
         (revision.State, revision.Port).Should().Be((PocRevisionStates.Built, 8000), "933dd: the run ends after the image is pushed");
         revision.ManifestJson.Should().Contain("app.py");
-        revision.CommitSha.Should().Be(await repo.OriginAsync("rev-parse", "main~1"), "933dc: a clean revision is committed; c81eb: the GitOps commit follows it");
-        revision.Digest.Should().Be(PocHarnessBuildHost.Digest, "933dd: the pushed digest the registry confirmed");
+        revision.CommitSha.Should().Be(await repo.OriginAsync("rev-parse", "poc/main/poc-lee/todo"),
+            "933dc: a clean revision is committed; 2026-12-01-ebf3a: on the PoC's own branch");
+        repo.Build.Starts.Single().Ref.Should().Be("poc/main/poc-lee/todo", "2026-12-01-ebf3a: the pipeline runs on the PoC's branch");
+        revision.Digest.Should().Be(PocHarnessBuildHost.Digest, "933dd: the pushed digest the push job reported");
         repo.Build.Starts.Single().Inputs["sha"].Should().Be(revision.CommitSha);
-        // 2026-11-23-933dg: the run ends sealing the target's pull secret for the namespace; nothing is committed yet.
+        // 2026-12-01-3515a: a PoC without secret variables seals nothing — codeably delivers no pull secret.
         var seal = runner.LastContext!.Get<PocSealResult>(ContextKeys.PocSeal);
-        seal.Files.Should().ContainSingle().Which.FileName.Should().Be("poc-pull.sealed.yaml");
-        seal.Files[0].Content.Should().Contain("namespace: poc-todo").And.Contain("kubernetes.io/dockerconfigjson").And.NotContain(PocHarnessRepo.PullToken);
-        // 2026-11-23-c81eb: and commits the rendered folder with the sealed pull secret onto main; a second run commits nothing.
+        (seal.Files.Count, seal.SealFingerprint).Should().Be((0, null));
+        // 2026-11-23-c81eb: and commits the rendered folder onto main; a second run commits nothing.
         var head = await repo.OriginAsync("rev-parse", "main");
         (await repo.OriginAsync("show", "main:deploy/todo/deployment.yaml")).Should().Contain($"@{PocHarnessBuildHost.Digest}").And.Contain("replicas: 1");
-        (await repo.OriginAsync("ls-tree", "--name-only", "main", "deploy/todo/")).Should().Contain("poc-pull.sealed.yaml").And.Contain("networkpolicy.yaml");
+        (await repo.OriginAsync("ls-tree", "--name-only", "main", "deploy/todo/")).Should().Contain("httproute.yaml").And.NotContain("poc-pull.sealed.yaml");
         runner.LastContext!.Get<string>(ContextKeys.PocCommitSha).Should().Be(head);
         var poc = await sp.GetRequiredService<AgentSmithDbContext>().Set<Poc>().AsNoTracking().SingleAsync(p => p.Id == started!.PocId);
         (poc.Revision, poc.ImageDigest, poc.SealFingerprint).Should().Be((1, PocHarnessBuildHost.Digest, seal.SealFingerprint));

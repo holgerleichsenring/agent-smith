@@ -1,6 +1,8 @@
 using AgentSmith.Application.Models;
 using AgentSmith.Application.Services.Pocs;
+using AgentSmith.Application.Services.Pocs.Commit;
 using AgentSmith.Application.Services.Pocs.GitOps;
+using AgentSmith.Application.Services.Pocs.Pipeline;
 using AgentSmith.Contracts.Commands;
 using AgentSmith.Contracts.Exceptions;
 using AgentSmith.Contracts.Models.Configuration;
@@ -18,10 +20,13 @@ namespace AgentSmith.Application.Services.Handlers;
 /// run of it writes meanwhile.
 /// <para>2026-11-23-c81ed: a delete (ContextKeys.PocRolloutAbsent) renders nothing and needs no seal: it goes to
 /// <see cref="PocGitOpsDelete"/>, which removes the folder.</para>
+/// <para>2026-12-01-ebf3a: commits to the target's GitOps repo (<see cref="PocTargetRepos"/>), no longer the project's first
+/// repo; a delete then deletes the PoC's source branch (<see cref="PocSourceBranchDelete"/>), never failing on it.</para>
 /// </summary>
 public sealed class GitOpsCommitHandler(
     IPocGitOpsStore store, PocsConfigSource config, PocDesiredStates desired, PocRenderInputs inputs, PocGitOpsCommit commit,
-    PocGitOpsDelete delete, ILogger<GitOpsCommitHandler> logger) : ICommandHandler<GitOpsCommitContext>
+    PocGitOpsDelete delete, PocTargetRepos repos, PocSourceBranchDelete branches, ILogger<GitOpsCommitHandler> logger)
+    : ICommandHandler<GitOpsCommitContext>
 {
     public async Task<CommandResult> ExecuteAsync(GitOpsCommitContext context, CancellationToken cancellationToken)
     {
@@ -30,14 +35,14 @@ public sealed class GitOpsCommitHandler(
             return CommandResult.Ok($"Nothing to commit: {settled}."); // 2026-11-23-c81ee
         if (context.Seeds.PocId is not { } pocId || await store.ReadAsync(pocId, cancellationToken) is not { } poc)
             return CommandResult.Fail("A PoC run's GitOps commit needs the PoC it was seeded with; none was found.");
-        var pocs = config.Current();
+        var all = config.All();
+        var pocs = all.Pocs;
         if (pocs.Targets.FirstOrDefault(t => string.Equals(t.Name, poc.Target, StringComparison.OrdinalIgnoreCase)) is not { } target)
             return CommandResult.Fail($"'{poc.Name}' names the target '{poc.Target}', which pocs.targets no longer holds.");
-        if (context.Project.Repos.FirstOrDefault() is not { } projectRepo)
-            return CommandResult.Fail($"The project '{context.Project.Name}' names no source repo to commit '{poc.Name}' to.");
-        var repo = PocMachine.Stamp(pocs, projectRepo); // 2026-11-25-0873
+        var (repo, noRepo) = repos.GitOps(all, target); // 2026-12-01-ebf3a
+        if (repo is null) return CommandResult.Fail($"The manifests of '{poc.Name}' are not committed: {noRepo}.");
         if (context.Pipeline.TryGet<bool>(ContextKeys.PocRolloutAbsent, out var absent) && absent)
-            return await DeleteAsync(context, poc, repo, $"{target.DeployRoot.TrimEnd('/')}/{poc.Name}", pocs.Gitops, cancellationToken);
+            return await RemoveAsync(context, poc, (all, target), repo, cancellationToken);
         if (poc.IsGone) return CommandResult.Fail($"'{poc.Name}' is {(poc.State == PocStates.Deleted ? "deleted" : "being deleted")}; nothing is rendered into its deploy folder.");
         if (!context.Pipeline.TryGet<PocSealResult>(ContextKeys.PocSeal, out var seal) || seal is null)
             return CommandResult.Fail($"The manifests of '{poc.Name}' are not rendered: the seal step did not run (SealPocVariables comes first).");
@@ -45,6 +50,20 @@ public sealed class GitOpsCommitHandler(
         if (state is null) return CommandResult.Fail(unresolved!);
         var result = await CommitAsync(context, poc, (state, fromAct), target, seal, repo, pocs.Gitops, cancellationToken);
         return note is not null && result.IsSuccess ? CommandResult.Ok(note + result.Message) : result; // 2026-11-23-c81ee
+    }
+
+    // 2026-12-01-ebf3a: the deploy folder removed, then the PoC's source branch — which never fails the run.
+    private async Task<CommandResult> RemoveAsync(
+        GitOpsCommitContext context, PocGitOpsSubject poc, (AgentSmithConfig All, PocTargetConfig Target) at, RepoConnection repo,
+        CancellationToken ct)
+    {
+        var folder = $"{at.Target.DeployRoot.TrimEnd('/')}/{poc.Name}";
+        var removed = await DeleteAsync(context, poc, repo, folder, at.All.Pocs.Gitops, ct);
+        if (!removed.IsSuccess) return removed;
+        var (source, unresolved) = repos.Source(at.All, at.Target);
+        var branch = source is null ? $"Its source branch {poc.Branch} stays: {unresolved}."
+            : await branches.DeleteAsync(source, poc.Branch, poc.SourceSha, ct);
+        return CommandResult.Ok($"{removed.Message} {branch}");
     }
 
     private async Task<CommandResult> DeleteAsync(
@@ -73,7 +92,7 @@ public sealed class GitOpsCommitHandler(
             return await commit.RunAsync(new PocGitOpsJob(context.Pipeline, poc, desiredState.State, desiredState.FromAct, input, repo,
                 folder, bounds, context.Seeds.Actor), ct);
         }
-        catch (Exception ex) when (ex is ContainerRegistryException or HttpRequestException or InvalidOperationException)
+        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException)
         {
             logger.LogWarning(ex, "The GitOps commit of PoC {PocId} failed", poc.PocId);
             return CommandResult.Fail($"Revision {desiredState.State.Revision} of '{poc.Name}' was not committed: {ex.Message}");

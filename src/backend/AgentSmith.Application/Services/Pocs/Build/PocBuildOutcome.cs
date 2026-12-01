@@ -8,17 +8,11 @@ namespace AgentSmith.Application.Services.Pocs.Build;
 /// <summary>
 /// 2026-11-23-933dd: what a build ended as. Red with the gate failed AND a blocking finding: the revision is blocked at
 /// the image stage (a PoC that never reached ready with it). Red otherwise: the step fails with the run's failures.
-/// Green: the report's findings are kept as notes, the pushed digest is read and must be what the registry resolves the
-/// tag to; the revision is built and the digest published for the GitOps step.
+/// Green: the report's findings are kept as notes, the pushed digest is read and, a sha256 digest, trusted
+/// (2026-12-01-3515a: codeably reads no registry); the revision is built and the digest published for the GitOps step.
 /// </summary>
-public sealed class PocBuildOutcome(PocBuildReport reports, PocBuildRegistry registry, IPocBuildStore store, PocBuildOverrule overrule)
+public sealed class PocBuildOutcome(PocBuildReport reports, IPocBuildStore store, PocBuildOverrule overrule)
 {
-    public async Task<CommandResult> TakenAsync(PocBuildJob job, string digest, CancellationToken ct)
-    {
-        var notes = job.Subject.ImageVerdictJson ?? new PocScanVerdict([], []).ToJson();
-        return await BuiltAsync(job, digest, notes, "is already in the registry; no pipeline was started", ct);
-    }
-
     public async Task<CommandResult?> BlockedAsync(IPipelineRunner runner, string runId, PocBuildJob job, CancellationToken ct)
     {
         var report = await reports.ReadAsync(runner, runId, job, ct);
@@ -36,7 +30,7 @@ public sealed class PocBuildOutcome(PocBuildReport reports, PocBuildRegistry reg
         var pushed = await runner.ReadArtifactTextAsync(runId, PocBuildArtifacts.Digest, PocBuildArtifacts.SmallFileBytes, ct);
         if (pushed?.Text?.Trim() is not { Length: > 0 } digest)
             return Fail(job, "the build ended green but left no digest (artifact poc-image, digest.txt)");
-        if (await registry.VerifyAsync(job, digest, ct) is { } mismatch) return Fail(job, mismatch);
+        if (!ImageReference.IsDigest(digest)) return Fail(job, $"the push job reported '{digest}', which is not a sha256 digest");
         var verdict = report.Verdict ?? new PocScanVerdict([], []);
         var notes = new PocScanVerdict([], [.. verdict.Notes, .. verdict.Blocks.Select(b => b with { Kind = PocScanFindingKinds.Note })]);
         await overrule.RecordAsync(job, ct);

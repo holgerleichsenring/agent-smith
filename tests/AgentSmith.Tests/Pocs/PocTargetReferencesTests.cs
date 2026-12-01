@@ -36,15 +36,17 @@ public sealed class PocTargetReferencesTests
             .And.Contain(r => r.Contains("pocs.targets[].source_repo of target 'main' names 'gitlab/poc-src'"));
     }
 
-    // 2026-11-23-933de
+    // 2026-12-01-ebf3a: a gitops_repo that names nothing is found like a source_repo.
     [Fact]
-    public void PocTargetReferences_UnknownPullAuth_FindingNamingKey()
+    public void Findings_AnUnknownGitOpsRepo_NamesItsKey()
     {
         var pocs = PocsConfigTests.Sound();
-        pocs.Targets[0].Registry!.PullAuth = "GHOST_TOKEN";
+        pocs.Targets[0].GitopsRepo = "poc-src";
+        PocTargetReferences.Findings(Config(pocs)).Should().BeEmpty();
 
-        PocTargetReferences.Findings(Config(pocs)).Should().ContainSingle().Which.Reason.Should()
-            .StartWith("pocs.targets[].registry.pull_auth of target 'main' names 'GHOST_TOKEN'").And.Contain("secrets catalog");
+        pocs.Targets[0].GitopsRepo = "gitlab/ops";
+        PocTargetReferences.Findings(Config(pocs)).Should().ContainSingle().Which.Reason
+            .Should().Contain("pocs.targets[].gitops_repo of target 'main' names 'gitlab/ops'");
     }
 
     [Fact]

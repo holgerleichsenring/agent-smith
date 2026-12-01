@@ -8,9 +8,9 @@ namespace AgentSmith.Infrastructure.Persistence.Services.Secrets;
 /// <summary>
 /// 2026-11-23-933dg: the seal fingerprint — HMAC-SHA256 under a key HKDF-derived from the current master key
 /// ('as-poc-seal/v1') over the provider, the certificate's fingerprint, the namespace, every secret name and value in
-/// name order, pull_mode and, for a pull secret, login server, pull user and token — each field length-prefixed. Keyed,
-/// so a stored digest reveals nothing of a short value; it changes when any input does (an environment-held token
-/// too), not on a re-wrap; a master-key rotation changes every fingerprint once.
+/// name order — each field length-prefixed. Keyed, so a stored digest reveals nothing of a short value; it changes when
+/// any input does, not on a re-wrap; a master-key rotation changes every fingerprint once. 2026-12-01-3515a: no pull
+/// mode or registry inputs any more.
 /// </summary>
 public sealed class PocSealFingerprint(MasterKeyRing keys) : IPocSealFingerprint
 {
@@ -39,12 +39,10 @@ public sealed class PocSealFingerprint(MasterKeyRing keys) : IPocSealFingerprint
     private static string Canonical(PocSealInputs inputs)
     {
         var text = new StringBuilder();
-        foreach (var field in new[] { inputs.Provider, inputs.CertificateFingerprint, inputs.Namespace, inputs.PullMode })
+        foreach (var field in new[] { inputs.Provider, inputs.CertificateFingerprint, inputs.Namespace })
             Field(text, field);
         foreach (var (name, value) in inputs.Secrets.OrderBy(s => s.Key, StringComparer.Ordinal))
             Field(Field(text, name), value.Reveal());
-        foreach (var field in new[] { inputs.LoginServer, inputs.PullUser, inputs.PullToken?.Reveal() })
-            Field(text, field ?? "-");
         return text.ToString();
     }
 

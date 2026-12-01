@@ -7,16 +7,17 @@ using FluentAssertions;
 namespace AgentSmith.Tests.Pocs.Registry;
 
 /// <summary>
-/// 2026-11-23-933de: a target's registry block states its own rule — ACR login-server shape, a registry path, pull user
-/// and pull token required (with cluster_pulls too), a known pull mode — and every target needs one.
+/// 2026-11-23-933de: a target's registry block states its own rule and every target needs one. 2026-12-01-3515a: it only
+/// names where the images live — a registry host and a path — and holds no credential.
 /// </summary>
 public sealed class PocRegistryConfigTests
 {
     [Theory]
-    [InlineData("registry.example.com")]
-    [InlineData("abc.azurecr.io")]
+    [InlineData("")]
+    [InlineData("localhost")]
     [InlineData("Poc.azurecr.io")]
-    [InlineData("pocregistry.azurecr.io.evil.example")]
+    [InlineData("https://registry.example.internal")]
+    [InlineData("registry.example.internal/pocs")]
     public void PocRegistryConfig_BadLoginServer_Refused(string loginServer)
     {
         var registry = PocsConfigTests.SoundRegistry();
@@ -29,9 +30,9 @@ public sealed class PocRegistryConfigTests
     [Theory]
     [InlineData("pocregistry.azurecr.io")]
     [InlineData("pocregistry-e4cqa8ewdcfyabhc.azurecr.io")]
-    [InlineData("pocregistry.azurecr.us")]
-    [InlineData("pocregistry.azurecr.cn")]
-    public void PocRegistryConfig_HashLabelAndSovereignSuffix_Accepted(string loginServer)
+    [InlineData("registry.example.internal")]
+    [InlineData("registry.example.internal:5000")]
+    public void PocRegistryConfig_AnyRegistryHost_Accepted(string loginServer)
     {
         var registry = PocsConfigTests.SoundRegistry();
         registry.LoginServer = loginServer;
@@ -40,36 +41,29 @@ public sealed class PocRegistryConfigTests
     }
 
     [Fact]
-    public void PocRegistryConfig_EmptyPullUser_Refused()
+    public void PocRegistryConfig_BadRepository_RefusedNamingKey()
     {
         var registry = PocsConfigTests.SoundRegistry();
-        registry.PullUser = " ";
+        registry.Repository = "Pocs/../x";
 
-        registry.Problems().Should().ContainSingle().Which.Should().StartWith("pocs.targets[].registry.pull_user is empty");
+        registry.Problems().Should().ContainSingle().Which.Should().StartWith("pocs.targets[].registry.repository is 'Pocs/../x'");
+    }
+
+    // 2026-12-01-ebf3b: a push user with whitespace is refused; none passes (only an Azure DevOps target needs one).
+    [Fact]
+    public void PocRegistryConfig_APushUserWithASpace_IsRefused()
+    {
+        new PocRegistryConfig { LoginServer = "registry.example.internal" }.Problems().Should().BeEmpty();
+        new PocRegistryConfig { LoginServer = "registry.example.internal", PushUser = "push er" }.Problems()
+            .Should().ContainSingle().Which.Should().Contain("push_user is 'push er'");
     }
 
     [Fact]
-    public void PocRegistryConfig_EmptyPullAuthWithClusterPulls_Refused()
+    public void Reference_FormsLoginServerRepositoryPocAndTag()
     {
         var registry = PocsConfigTests.SoundRegistry();
-        registry.PullMode = PocRegistryConfig.ClusterPullsMode;
-        registry.PullAuth = "";
 
-        registry.Problems().Should().ContainSingle().Which.Should().StartWith("pocs.targets[].registry.pull_auth is empty");
-    }
-
-    [Theory]
-    [InlineData("type", "ecr", "pocs.targets[].registry.type is 'ecr'")]
-    [InlineData("repository", "Pocs/../x", "pocs.targets[].registry.repository is 'Pocs/../x'")]
-    [InlineData("mode", "kubelet", "pocs.targets[].registry.pull_mode is 'kubelet'")]
-    public void PocRegistryConfig_UnknownTypeBadRepositoryOrMode_RefusedNamingKey(string field, string value, string expected)
-    {
-        var registry = PocsConfigTests.SoundRegistry();
-        if (field == "type") registry.Type = value;
-        else if (field == "repository") registry.Repository = value;
-        else registry.PullMode = value;
-
-        registry.Problems().Should().ContainSingle().Which.Should().StartWith(expected);
+        registry.Reference("todo", "abc123").ToString().Should().Be("pocregistry.azurecr.io/pocs/todo:abc123");
     }
 
     [Fact]
@@ -85,7 +79,7 @@ public sealed class PocRegistryConfigTests
     public void PocsConfig_ABadRegistryBlock_IsRefusedNamingTheTarget()
     {
         var pocs = PocsConfigTests.Sound();
-        pocs.Targets[0].Registry!.PullUser = "";
+        pocs.Targets[0].Registry!.Repository = "";
 
         pocs.Problems().Should().ContainSingle().Which.Should().EndWith("(target 'main')");
     }
@@ -94,7 +88,7 @@ public sealed class PocRegistryConfigTests
     public void SettingsBlockRule_ImportOfABadRegistryBlock_IsRefused()
     {
         var pocs = PocsConfigTests.Sound();
-        pocs.Targets[0].Registry!.LoginServer = "registry.example.com";
+        pocs.Targets[0].Registry!.LoginServer = "localhost";
 
         var import = () => SettingsBlockRule.Validate(new RawAgentSmithConfig { Pocs = pocs });
 
@@ -102,18 +96,17 @@ public sealed class PocRegistryConfigTests
     }
 
     [Fact]
-    public void Load_ARegistryBlock_BindsFromYaml()
+    public void Load_ARegistryBlockWithRetiredPullKeys_BindsTheTwoFieldsAndIgnoresTheRest()
     {
         var file = Path.Combine(Path.GetTempPath(), $"agentsmith-registry-{Guid.NewGuid():N}.yml");
         try
         {
             File.WriteAllText(file, "projects: {}\npocs:\n  targets:\n    - name: main\n      source_repo: gh/poc-src\n"
-                + "      registry:\n        login_server: pocregistry.azurecr.io\n        pull_user: poc-pull\n"
+                + "      registry:\n        type: acr\n        login_server: pocregistry.azurecr.io\n        pull_user: poc-pull\n"
                 + "        pull_auth: poc_pull_token\n        pull_mode: cluster_pulls\n");
             var registry = PocsConfigTests.LoadFile(file).Pocs.Targets.Single().Registry!;
 
-            (registry.Type, registry.LoginServer, registry.Repository, registry.PullMode)
-                .Should().Be(("acr", "pocregistry.azurecr.io", "pocs", "cluster_pulls"));
+            (registry.LoginServer, registry.Repository).Should().Be(("pocregistry.azurecr.io", "pocs"));
         }
         finally
         {

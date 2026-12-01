@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-3515a
+
+decisions:
+  - category: Security
+    chose: "codeably holds no registry credential for PoCs: pull_user, pull_auth, pull_mode, the poc-pull sealed secret, the registry seam (OCI client, ACR reader, factory), the registry draft check and its route are removed"
+    over: "Keeping a pull-only token to resolve and verify digests and to deliver an imagePullSecret"
+    reason: "decider: operator — 2026-12-01: the ACR is needed exactly once, by the pipeline's push job; the cluster pulls by itself."
+  - category: Implementation
+    chose: "The build trusts the sha256 digest the green pipeline's push job reports; no registry read before or after the build"
+    over: "Resolving <poc>:<sha> before the build and confirming the digest after the push"
+    reason: "decider: operator — 2026-12-01. Consequence recorded in upgrade_impact: a new revision of an already-built commit sha is built and pushed again; a tag-locking registry refuses that push."
+  - category: Implementation
+    chose: "A rollback is planned without an image existence check; a purged image surfaces in the rollout follow (unhealthy at the deadline)"
+    over: "Keeping PocRollbackImage, which needs the pull credential"
+    reason: "decider: operator — 2026-12-01. Reviewer noted that a target without argo follows no rollout, so there nothing notices; said in upgrade_impact, settings.md and upgrading.md rather than kept as a credentialed check."
+  - category: Implementation
+    chose: "Retire the removed keys through RetiredConfigKeys rows (pocs.targets.*.registry.type|pull_user|pull_auth|pull_mode): stored and hand-written configs keep loading with an advisory finding, the next save drops them"
+    over: "A data migration that rewrites stored config rows, or silently ignoring the keys"
+    reason: "decider: agent — 'Retiring a name vs migrating content': the keys' content (a secret name, a mode) has no new home, because codeably needs no credential; the token stays in the secrets catalog for the operator to delete. RetiredConfigKeys is the repo's one mechanism, so an import no longer calls the keys a misspelling."
+  - category: Implementation
+    chose: "type goes with the pull keys; login_server is any registry host (DNS labels with a dot, optional :port)"
+    over: "Keeping type: acr and the ACR-only login-server shape"
+    reason: "decider: agent — the ACR shape existed so the pull token was only ever sent to an ACR host; with no token sent, the host only names the image, and the brief keeps login_server and repository only."
+  - category: Implementation
+    chose: "The registry draft check is deleted whole (route, interface, runner, dashboard Test button)"
+    over: "Keeping a check of the values only"
+    reason: "decider: agent — without a credential the probe has nothing to ask; the values are already refused on save by Problems(). Deviation from the brief's 'credential part': nothing else remained."
+  - category: Implementation
+    chose: "The render leaves imagePullSecrets as the template has them"
+    over: "Removing imagePullSecrets from the Deployment 'app' (the old cluster_pulls behaviour)"
+    reason: "decider: agent — a template or platform chart may name a pull secret the cluster provides; codeably owns no pull secret any more, so it has nothing to remove."
+  - category: Implementation
+    chose: "PocSealKeyFindings is deleted; the sealer's master-key refusal speaks of the PoC's secret variables"
+    over: "A startup finding per target without a master key"
+    reason: "decider: agent — the finding existed because pull_secret targets always sealed; now only a PoC with a secret variable seals, which the sealer refuses at that run naming the variable."
+  - category: Implementation
+    chose: "The secret card names a PoC target whose argo.token_secret is the secret"
+    over: "Dropping PoC targets from the card's users"
+    reason: "decider: agent — the card's PoC-target line lost its only source; the Argo token is the secret a target does use, and listing it is one line."

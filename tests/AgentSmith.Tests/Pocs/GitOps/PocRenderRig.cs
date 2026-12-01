@@ -16,19 +16,22 @@ internal static class PocRenderRig
     public static PocAppRender Render() =>
         new(new PocDeploymentFields(new PocContainerFields()), new PocIngressFields(), new PocConfigMapRender());
 
-    public static PocTemplate DefaultTemplate(PocTargetConfig? target = null) =>
+    /// <summary>2026-12-01-ebf3c: the six-file template installed before the Gateway API starter (<see cref="PocLegacyTemplate"/>);
+    /// the starter itself is <see cref="StarterTemplate"/>.</summary>
+    public static PocTemplate DefaultTemplate(PocTargetConfig? target = null) => new(PocLegacyTemplate.Files, []);
+
+    public static PocTemplate StarterTemplate(PocTargetConfig? target = null) =>
         new(new PocAppTemplateDefaults(new PocYamlFill()).Render(target ?? Target()), []);
 
     public static PocSealResult Seal(bool secrets = false, bool unchanged = false) =>
         new(unchanged, unchanged ? [] : Files(secrets), "hmac-sha256:" + new string('a', 64), "checksum-1")
         {
             HasSecrets = secrets,
-            NeededFiles = secrets ? ["poc-secrets.sealed.yaml", "poc-pull.sealed.yaml"] : ["poc-pull.sealed.yaml"],
+            NeededFiles = secrets ? ["poc-secrets.sealed.yaml"] : [],
         };
 
     private static List<PocSecretFile> Files(bool secrets) =>
-        [.. secrets ? [new PocSecretFile("poc-secrets.sealed.yaml", "kind: SealedSecret # secrets\n")] : Array.Empty<PocSecretFile>(),
-            new PocSecretFile("poc-pull.sealed.yaml", "kind: SealedSecret # pull\n")];
+        secrets ? [new PocSecretFile("poc-secrets.sealed.yaml", "kind: SealedSecret # secrets\n")] : [];
 
     public static PocRenderInput Input(
         string name = "shop", int replicas = 1, string? readiness = null, PocTargetConfig? target = null, PocSealResult? seal = null,

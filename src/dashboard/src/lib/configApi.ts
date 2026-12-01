@@ -387,16 +387,24 @@ export async function checkTrackerDraft(
   return sendJson<DraftCheckReport>("POST", `/api/config/trackers/check`, draft, signal);
 }
 
-/** 2026-11-23-933de: a PoC target's unsaved registry block — values, pull token, then whether it may pull the prefix. */
-export async function checkPocRegistryDraft(
-  draft: PocRegistrySetting,
-  signal?: AbortSignal,
-): Promise<DraftCheckReport> {
-  return sendJson<DraftCheckReport>("POST", `/api/config/pocs/registry/check`, draft, signal);
-}
-
 /** 2026-11-23-c81ec: a PoC target's unsaved Argo block — values, token secret and expiry, host, scope, then the
  *  ApplicationSet as it is on Argo CD now. */
+/** 2026-12-01-ebf3c: what Check template answers — the template filled for an example PoC, and the checklist. */
+export interface PocTemplateCheckReport {
+  files: { name: string; text: string }[];
+  items: { key: string; ok: boolean; sentence: string }[];
+}
+
+/** 2026-12-01-ebf3c: fills the UNSAVED target's template (as the GitOps repo's default branch holds it) for an example PoC. */
+export async function checkPocTemplate(target: PocTargetSetting, signal?: AbortSignal): Promise<PocTemplateCheckReport> {
+  return sendJson<PocTemplateCheckReport>("POST", `/api/config/pocs/template/check`, { target }, signal);
+}
+
+/** 2026-12-01-ebf3b: the build section's read-only status of a SAVED PoC target. */
+export async function checkPocBuild(target: string, signal?: AbortSignal): Promise<DraftCheckReport> {
+  return sendJson<DraftCheckReport>("POST", `/api/config/pocs/build/check`, { target }, signal);
+}
+
 export async function checkPocArgoDraft(
   target: string,
   draft: PocArgoSetting,
@@ -1181,6 +1189,8 @@ export interface HoldsSetting {
 export interface PocTargetSetting {
   name: string;
   sourceRepo: string;
+  /** 2026-12-01-ebf3a: the repo of the app template and the deploy folders; null or empty reads the source repo. */
+  gitopsRepo?: string | null;
   root: string;
   deployRoot: string;
   templatePath: string;
@@ -1190,17 +1200,11 @@ export interface PocTargetSetting {
   perPersonLimit: number;
   /** 2026-11-23-933de: the container registry PoC images are read from; required, null on a target saved before it. */
   registry: PocRegistrySetting | null;
-  /** 2026-11-23-933dd: how the source repo host's pipeline builds, scans and pushes; absent reads as the defaults. */
-  build?: PocBuildSetting | null;
   /** 2026-11-23-933dg: how a PoC's secret variables and pull secret are sealed; absent reads as the defaults. */
   secrets?: PocSecretsSetting | null;
-  /** 2026-11-23-c81eb: how its PoCs are reached, put behind auth and confined; each absent block reads as the defaults
-   *  and is always sent back, because a save without it resets it on the server. */
-  ingress?: PocIngressSetting | null;
-  auth?: PocAuthSetting | null;
-  network?: PocNetworkSetting | null;
-  quota?: PocQuotaSetting | null;
-  container?: PocContainerSetting | null;
+  /** 2026-12-01-ebf3c: the Gateway the starter's HTTPRoute attaches to (the ingress, auth, network, quota and container
+   *  blocks are retired). */
+  gateway?: PocGatewaySetting | null;
   /** 2026-11-23-c81ec: the Argo CD that deploys its PoC folders. 2026-11-30-c7d6: optional — null when the form's Argo
    *  section is untouched; without it no rollout is followed. */
   argo?: PocArgoSetting | null;
@@ -1239,50 +1243,10 @@ export interface PocLifetimeSetting {
   unseenDeleteAfterDays: number;
 }
 
-/** 2026-11-23-c81eb: agentsmith.yml pocs.targets[].ingress — the ingress class and an optional cert-manager issuer. */
-export interface PocIngressSetting {
-  class: string | null;
-  tlsIssuer: string | null;
-}
-
-/** 2026-11-23-c81eb: agentsmith.yml pocs.targets[].auth — the annotations set on every PoC's Ingress, verbatim. */
-export interface PocAuthSetting {
-  ingressAnnotations: Record<string, string>;
-}
-
-/** 2026-11-23-c81eb: agentsmith.yml pocs.targets[].network — what each PoC's NetworkPolicy admits. */
-export interface PocNetworkSetting {
-  ingressControllerNamespace: string | null;
-  dnsNamespace: string;
-  dnsPodLabels: Record<string, string>;
-  egressProxy: PocEgressProxySetting;
-}
-
-/** 2026-11-23-c81eb: agentsmith.yml pocs.targets[].network.egress_proxy — named by namespace + pod labels or by cidr. */
-export interface PocEgressProxySetting {
-  url: string | null;
-  port: number;
+/** 2026-12-01-ebf3c: agentsmith.yml pocs.targets[].gateway — the Gateway API Gateway, a DNS subdomain in a namespace. */
+export interface PocGatewaySetting {
+  name: string | null;
   namespace: string | null;
-  podLabels: Record<string, string>;
-  cidr: string | null;
-  noProxy: string;
-}
-
-/** 2026-11-23-c81eb: agentsmith.yml pocs.targets[].quota — each PoC namespace's ResourceQuota, Kubernetes quantities. */
-export interface PocQuotaSetting {
-  cpu: string;
-  memory: string;
-  pods: number;
-  ephemeralStorage: string;
-}
-
-/** 2026-11-23-c81eb: agentsmith.yml pocs.targets[].container — the PoC container's requests and limits. */
-export interface PocContainerSetting {
-  cpuRequest: string;
-  cpuLimit: string;
-  memoryRequest: string;
-  memoryLimit: string;
-  ephemeralLimit: string;
 }
 
 /** 2026-11-23-c81eb: agentsmith.yml pocs.gitops — how a PoC's manifests are committed. */
@@ -1305,34 +1269,14 @@ export interface PocVariablesSetting {
   maxValueKb: number;
 }
 
-/** 2026-11-23-933dd: agentsmith.yml pocs.targets[].build — the names the pipeline's push job uses, the job timeouts in
- *  minutes, how often a build is read and the largest scan report read back. */
-export interface PocBuildSetting {
-  pipeline: string;
-  githubEnvironment: string;
-  gitlabEnvironment: string;
-  pushUserSecret: string;
-  pushPasswordSecret: string;
-  azureServiceConnection: string;
-  queueMinutes: number;
-  buildTimeoutMinutes: number;
-  scanTimeoutMinutes: number;
-  pushTimeoutMinutes: number;
-  pollSeconds: number;
-  reportKb: number;
-}
-
-export type PocPullMode = "pull_secret" | "cluster_pulls";
-
-/** 2026-11-23-933de: agentsmith.yml pocs.targets[].registry — a container registry (not the package-feed registries),
- *  read with one pull-only token whose secret pullAuth names. */
+/** 2026-11-23-933de: agentsmith.yml pocs.targets[].registry — a container registry (not the package-feed registries).
+ *  2026-12-01-3515a: where the images live, no credential. */
 export interface PocRegistrySetting {
-  type: "acr";
   loginServer: string;
   repository: string;
-  pullUser: string;
-  pullAuth: string;
-  pullMode: PocPullMode;
+  /** 2026-12-01-ebf3b: the push user and the catalog secret Install hands an Azure DevOps pipeline; unused elsewhere. */
+  pushUser?: string | null;
+  pushPassword?: string | null;
 }
 
 /** 2026-11-23-933da: the PoCs feature (agentsmith.yml pocs:) — the switch, what every poc- project names, the targets. */

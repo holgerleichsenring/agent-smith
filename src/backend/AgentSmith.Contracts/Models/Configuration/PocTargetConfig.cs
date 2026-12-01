@@ -12,15 +12,21 @@ public sealed partial class PocTargetConfig
     /// <summary>A DNS label: it becomes part of names on the target.</summary>
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>One exact project repo ref: a repos-catalog name or connection/name. A glob is refused.</summary>
+    /// <summary>One exact project repo ref: a repos-catalog name or connection/name. A glob is refused. 2026-12-01-ebf3a:
+    /// the repo of the PoCs' code (one branch per PoC) and of the build pipeline.</summary>
     public string SourceRepo { get; set; } = string.Empty;
 
+    /// <summary>2026-12-01-ebf3a: the repo of the app template and the deploy folders, the same ref shape as
+    /// <see cref="SourceRepo"/>; empty reads the source repo.</summary>
+    public string? GitopsRepo { get; set; }
+
+    /// <summary>The source repo's folder a PoC's code lives under, &lt;root&gt;/&lt;project&gt;/&lt;poc&gt;/.</summary>
     public string Root { get; set; } = "pocs";
 
-    /// <summary>Where c81eb writes &lt;deploy_root&gt;/&lt;poc&gt;/.</summary>
+    /// <summary>Where c81eb writes &lt;deploy_root&gt;/&lt;poc&gt;/, in the GitOps repo.</summary>
     public string DeployRoot { get; set; } = "deploy";
 
-    /// <summary>Where 933dd and c81eb write the app template.</summary>
+    /// <summary>Where c81eb writes the app template, in the GitOps repo.</summary>
     public string TemplatePath { get; set; } = "poc-template";
 
     /// <summary>A host pattern with exactly one {app}, e.g. '{app}.poc.example.internal'. No default.</summary>
@@ -36,22 +42,12 @@ public sealed partial class PocTargetConfig
     /// <summary>2026-11-23-933de: the container registry PoC images are read from. Required.</summary>
     public PocRegistryConfig? Registry { get; set; }
 
-    /// <summary>2026-11-23-933dd: how the source repo host's pipeline builds, scans and pushes the image.</summary>
-    public PocBuildConfig Build { get; set; } = new();
-
-    /// <summary>2026-11-23-933dg: how the PoCs' secret variables and pull secret reach the target.</summary>
+    /// <summary>2026-11-23-933dg: how the PoCs' secret variables reach the target.</summary>
     public PocSecretsConfig Secrets { get; set; } = new();
 
-    /// <summary>2026-11-23-c81eb: how its PoCs are reached, put behind auth and confined.</summary>
-    public PocIngressConfig Ingress { get; set; } = new();
-
-    public PocAuthConfig Auth { get; set; } = new();
-
-    public PocNetworkConfig Network { get; set; } = new();
-
-    public PocQuotaConfig Quota { get; set; } = new();
-
-    public PocContainerConfig Container { get; set; } = new();
+    /// <summary>2026-12-01-ebf3c: the Gateway the starter template's HTTPRoute attaches to; needed only when Install writes
+    /// the starter. (The ingress, auth, network, quota and container blocks are retired: they filled the old starter.)</summary>
+    public PocGatewayConfig Gateway { get; set; } = new();
 
     /// <summary>2026-11-23-c81ec: the Argo CD that deploys its PoCs. 2026-11-30-c7d6: optional — without it no rollout is
     /// followed.</summary>
@@ -60,9 +56,15 @@ public sealed partial class PocTargetConfig
     /// <summary>This target's value problems, one sentence each naming the key, the value and the reason. 2026-11-30-c7d6:
     /// no deploy key is required while pocs are on any more; set values are checked.</summary>
     public IEnumerable<string> Problems() =>
-        [.. NameProblems(), .. SourceRepoProblems(), .. new PocTargetFolders(this).Problems(), .. DomainProblems(),
-            .. LifetimeProblems(), .. RegistryProblems(), .. Build.Problems(Name),
-            .. Secrets.Problems(Name), .. new PocTargetExposure(this).Problems(), .. new PocTargetResources(this).Problems(), .. (Argo?.Problems(Name) ?? [])];
+        [.. NameProblems(), .. new PocTargetRepoRefs(this).Problems(), .. new PocTargetFolders(this).Problems(), .. DomainProblems(),
+            .. LifetimeProblems(), .. RegistryProblems(),
+            .. Secrets.Problems(Name), .. Gateway.Problems(Name), .. (Argo?.Problems(Name) ?? [])];
+
+    /// <summary>2026-12-01-ebf3a: the GitOps repo's ref — gitops_repo, or the source repo when it is empty.</summary>
+    public string GitOpsRepoRef() => string.IsNullOrWhiteSpace(GitopsRepo) ? SourceRepo : GitopsRepo.Trim();
+
+    /// <summary>2026-12-01-ebf3a: whether the source and the GitOps repo are one ref (compared as written).</summary>
+    public bool SharesOneRepo() => string.Equals(SourceRepo.Trim(), GitOpsRepoRef(), StringComparison.OrdinalIgnoreCase);
 
     private string Key(string field) => $"pocs.targets[].{field} of target '{Name}'";
 
@@ -71,15 +73,6 @@ public sealed partial class PocTargetConfig
         if (!DnsLabel().IsMatch(Name))
             yield return $"pocs.targets[].name is '{Name}'; it must be a DNS label (lower-case letters, digits and '-', at "
                 + "most 63), because it becomes part of names on the target";
-    }
-
-    private IEnumerable<string> SourceRepoProblems()
-    {
-        if (string.IsNullOrWhiteSpace(SourceRepo))
-            yield return $"{Key("source_repo")} is empty; name the repository PoC sources are committed to";
-        else if (SourceRepo.Contains('*'))
-            yield return $"{Key("source_repo")} is '{SourceRepo}'; it must name one repository exactly, because a glob "
-                + "would bind every poc- project to many repositories";
     }
 
     private IEnumerable<string> DomainProblems()

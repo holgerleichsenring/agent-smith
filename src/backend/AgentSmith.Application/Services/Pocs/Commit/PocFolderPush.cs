@@ -29,4 +29,12 @@ public sealed class PocFolderPush(SandboxGitOperations operations, GitBranchPush
         }
         return await operations.GetHeadCommitAsync(sandbox, ct);
     }
+
+    /// <summary>2026-12-01-ebf3a: a new PoC branch whose folder already matched the default branch — pushed as it was cut,
+    /// so the build finds its ref; answers its head.</summary>
+    public async Task<string> PushBranchAsync(ISandbox sandbox, RepoConnection repo, string branch, CancellationToken ct)
+    {
+        await pusher.PushPlainAsync(sandbox, branch, GitStepCredentials.Helper, credentials.For(repo), ct);
+        return await operations.GetHeadCommitAsync(sandbox, ct);
+    }
 }

@@ -1479,6 +1479,11 @@ export const coreMessages = {
     en: "one repo: from the catalog, or a repo on a connection",
     de: "ein Repo: aus dem Katalog oder ein Repo einer Verbindung",
   },
+  "config.pocs.target.gitopsRepo": { en: "GitOps repository", de: "GitOps-Repository" },
+  "config.pocs.target.gitopsRepo.help": {
+    en: "where the template and the deploy folders live; none picked: the source repository",
+    de: "wo Vorlage und Deploy-Ordner liegen; keins gewählt: das Quell-Repository",
+  },
   "config.pocs.source.none": { en: "no repository picked", de: "kein Repository gewählt" },
   "config.pocs.source.catalog": { en: "from the catalog", de: "aus dem Katalog" },
   "config.pocs.source.connection": { en: "or a repo on a connection", de: "oder ein Repo einer Verbindung" },
@@ -1491,11 +1496,24 @@ export const coreMessages = {
     en: "required while PoCs are on",
     de: "Pflicht, solange PoCs eingeschaltet sind",
   },
-  "config.pocs.target.root": { en: "Source folder", de: "Quellordner" },
+  "config.pocs.target.root": { en: "Code folder (source repo)", de: "Code-Ordner (Quell-Repo)" },
   "config.pocs.target.root.help": { en: "a PoC's code goes to <folder>/<project>/<PoC>/", de: "der Code eines PoCs liegt in <Ordner>/<Projekt>/<PoC>/" },
-  "config.pocs.target.deployRoot": { en: "Deploy folder", de: "Deploy-Ordner" },
+  "config.pocs.target.deployRoot": { en: "Deploy folder (GitOps repo)", de: "Deploy-Ordner (GitOps-Repo)" },
   "config.pocs.target.deployRoot.help": { en: "a PoC's manifests go to <folder>/<PoC>/", de: "die Manifeste eines PoCs liegen in <Ordner>/<PoC>/" },
-  "config.pocs.target.templatePath": { en: "Template folder", de: "Vorlagenordner" },
+  "config.pocs.target.templatePath": { en: "Kubernetes template folder (GitOps repo)", de: "Kubernetes-Vorlagenordner (GitOps-Repo)" },
+  "config.pocs.target.gatewayName": { en: "Gateway name", de: "Gateway-Name" },
+  "config.pocs.target.gatewayName.help": {
+    en: "needed when Install writes the starter template into an empty folder",
+    de: "nötig, wenn Install die Startvorlage in einen leeren Ordner schreibt",
+  },
+  "config.pocs.target.gatewayNamespace": { en: "Gateway namespace", de: "Gateway-Namespace" },
+  "config.pocs.template.title": { en: "Kubernetes template", de: "Kubernetes-Vorlage" },
+  "config.pocs.template.help": {
+    en: "fills the template the GitOps repo holds for an example PoC, as a deploy would, and checks what a deploy needs; nothing is written",
+    de: "füllt die Vorlage aus dem GitOps-Repo für einen Beispiel-PoC, wie ein Deploy es täte, und prüft, was ein Deploy braucht; nichts wird geschrieben",
+  },
+  "config.pocs.template.check": { en: "Check template", de: "Vorlage prüfen" },
+  "config.pocs.template.warning": { en: "needs a look", de: "bitte prüfen" },
   "config.pocs.target.domainPattern": { en: "Address", de: "Adresse" },
   "config.pocs.target.domainPattern.help": { en: "{app} becomes the PoC's name", de: "{app} wird zum Namen des PoCs" },
   "config.pocs.target.lifetime": { en: "Lifetime (days)", de: "Laufzeit (Tage)" },
@@ -1505,40 +1523,27 @@ export const coreMessages = {
   "config.pocs.target.limit.help": { en: "admins have no limit", de: "für Admins gilt keine Grenze" },
   "config.pocs.registry.title": { en: "Container registry", de: "Container-Registry" },
   "config.pocs.registry.help": {
-    en: "Where this target's PoC images live, as <login server>/<repository>/<PoC>. Not the package feeds under Registries. codeably only reads it, with a pull-only token.",
-    de: "Wo die PoC-Images dieses Ziels liegen, als <Login-Server>/<Repository>/<PoC>. Nicht die Paket-Feeds unter Registries. codeably liest sie nur, mit einem Token, das nur pullen darf.",
+    en: "Where this target's PoC images live, as <login server>/<repository>/<PoC>. Not the package feeds under Registries. The cluster pulls by itself; codeably holds no pull credential. On Azure DevOps, Install hands the push user and password to the pipeline; on GitHub and GitLab the push secret stays in the host.",
+    de: "Wo die PoC-Images dieses Ziels liegen, als <Login-Server>/<Repository>/<PoC>. Nicht die Paket-Feeds unter Registries. Der Cluster zieht selbst; codeably hält keine Pull-Zugangsdaten. Auf Azure DevOps übergibt Install Push-User und -Passwort an die Pipeline; auf GitHub und GitLab bleibt das Push-Secret im Host.",
   },
-  "config.pocs.registry.type": { en: "Registry type", de: "Registry-Typ" },
   "config.pocs.registry.loginServer": { en: "Login server", de: "Login-Server" },
   "config.pocs.registry.loginServer.help": {
-    en: "<name>.azurecr.io, also with a -<hash> label or on .azurecr.us and .azurecr.cn",
-    de: "<Name>.azurecr.io, auch mit -<Hash>-Label oder auf .azurecr.us und .azurecr.cn",
+    en: "the registry host, optionally with :<port>, e.g. pocregistry.azurecr.io",
+    de: "der Host der Registry, optional mit :<Port>, z. B. pocregistry.azurecr.io",
   },
   "config.pocs.registry.repository": { en: "Repository prefix", de: "Repository-Präfix" },
   "config.pocs.registry.repository.help": { en: "every PoC image goes under it", de: "alle PoC-Images liegen darunter" },
-  "config.pocs.registry.pullUser": { en: "Pull user", de: "Pull-Benutzer" },
-  "config.pocs.registry.pullUser.help": { en: "on ACR, the name of the repository-scoped token", de: "bei ACR der Name des repository-bezogenen Tokens" },
-  "config.pocs.registry.pullAuth": { en: "Pull token", de: "Pull-Token" },
-  "config.pocs.registry.pullAuth.help": {
-    en: "a secret holding a token that may only pull <prefix>/*; needed in both pull modes",
-    de: "ein Secret mit einem Token, das nur <Präfix>/* pullen darf; in beiden Pull-Modi nötig",
+  "config.pocs.registry.pushUser": { en: "Push user", de: "Push-User" },
+  "config.pocs.registry.pushUser.help": { en: "Azure DevOps: required while PoCs are on", de: "Azure DevOps: Pflicht, solange PoCs eingeschaltet sind" },
+  "config.pocs.registry.pushPassword": { en: "Push password", de: "Push-Passwort" },
+  "config.pocs.registry.pushPassword.help": {
+    en: "a secret of the catalog; to rotate it, save a new value and run Install again",
+    de: "ein Secret des Katalogs; zum Wechseln einen neuen Wert speichern und Install erneut ausführen",
   },
-  "config.pocs.registry.pullMode": { en: "How the cluster pulls", de: "Wie der Cluster pullt" },
-  "config.pocs.registry.pullMode.pull_secret": { en: "Deliver a pull secret", de: "Pull-Secret mitliefern" },
-  "config.pocs.registry.pullMode.pull_secret.help": {
-    en: "the pull token goes into each PoC namespace as an imagePullSecret",
-    de: "das Pull-Token kommt als imagePullSecret in jeden PoC-Namespace",
-  },
-  "config.pocs.registry.pullMode.cluster_pulls": { en: "Cluster can already pull", de: "Cluster kann schon pullen" },
-  "config.pocs.registry.pullMode.cluster_pulls.help": {
-    en: "the target cluster has its own access to the registry; no pull secret is delivered",
-    de: "der Ziel-Cluster hat eigenen Zugriff auf die Registry; es wird kein Pull-Secret mitgeliefert",
-  },
-  "config.pocs.registry.test": { en: "Test connection", de: "Verbindung testen" },
-  "config.pocs.registry.test.help": {
-    en: "checks the values in this form, PoCs on or off; nothing is saved",
-    de: "prüft die Werte in diesem Formular, ob PoCs an sind oder nicht; nichts wird gespeichert",
-  },
+
+
+
+
   "config.pocs.archive.title": { en: "Archive", de: "Archiv" },
   "config.pocs.archive.help": {
     en: "The bounds an imported ZIP is checked against, and when replacing a PoC asks first.",
@@ -1657,8 +1662,8 @@ export const coreMessages = {
   },
   "config.pocs.build.title": { en: "Image build", de: "Image-Build" },
   "config.pocs.build.help": {
-    en: "A pipeline of the source repo's host builds, scans and pushes each PoC image; codeably starts it and reads the outcome back. Only the push job can reach the registry credential, which lives in the host under the names below. The names and job timeouts are written into the pipeline, so install again after changing them.",
-    de: "Eine Pipeline des Hosts des Quell-Repos baut, scannt und pusht jedes PoC-Image; codeably startet sie und liest das Ergebnis zurück. Nur der Push-Job erreicht die Registry-Zugangsdaten, die unter den Namen unten im Host liegen. Namen und Job-Timeouts werden in die Pipeline geschrieben, also nach einer Änderung erneut installieren.",
+    en: "A pipeline of the source repo's host builds, scans and pushes each PoC image on the PoC's branch; codeably starts it and reads the outcome back. Its names and timeouts are fixed; install again after a new codeably version or a changed push credential.",
+    de: "Eine Pipeline des Hosts des Quell-Repos baut, scannt und pusht jedes PoC-Image auf dem Branch des PoCs; codeably startet sie und liest das Ergebnis zurück. Ihre Namen und Timeouts sind fest; nach einer neuen codeably-Version oder geänderten Push-Zugangsdaten erneut installieren.",
   },
   "config.pocs.build.install": { en: "Install the build pipeline", de: "Build-Pipeline installieren" },
   "config.pocs.build.installing": { en: "Installing…", de: "Wird installiert…" },
@@ -1667,22 +1672,23 @@ export const coreMessages = {
     en: "Writes the pipeline into the source repo's default branch, from the saved settings: save first.",
     de: "Schreibt die Pipeline in den Default-Branch des Quell-Repos, aus den gespeicherten Einstellungen: zuerst speichern.",
   },
+  "config.pocs.build.azureNothing": {
+    en: "Nothing to set up in Azure DevOps: Install creates the pipeline and stores the push credential in it.",
+    de: "In Azure DevOps ist nichts einzurichten: Install legt die Pipeline an und speichert die Push-Zugangsdaten darin.",
+  },
+  "config.pocs.build.azureIdentity": {
+    en: "codeably's Azure DevOps identity needs Edit build pipeline on the project.",
+    de: "Die Azure-DevOps-Identität von codeably braucht Edit build pipeline auf dem Projekt.",
+  },
+  "config.pocs.build.check": { en: "Check build setup", de: "Build-Einrichtung prüfen" },
+  "config.pocs.build.check.help": {
+    en: "reads the saved target: the pipeline file, and on Azure DevOps the pipeline and its push variables",
+    de: "liest das gespeicherte Ziel: die Pipeline-Datei, auf Azure DevOps dazu die Pipeline und ihre Push-Variablen",
+  },
   "config.pocs.build.installFailed": { en: "Install failed: {message}", de: "Installation fehlgeschlagen: {message}" },
-  "config.pocs.build.pipeline": { en: "Azure DevOps pipeline name", de: "Azure-DevOps-Pipelinename" },
-  "config.pocs.build.githubEnvironment": { en: "GitHub push environment", de: "GitHub-Push-Environment" },
-  "config.pocs.build.gitlabEnvironment": { en: "GitLab push environment", de: "GitLab-Push-Environment" },
-  "config.pocs.build.pushUserSecret": { en: "Push user secret or variable", de: "Secret oder Variable für den Push-User" },
-  "config.pocs.build.pushPasswordSecret": { en: "Push password secret or variable", de: "Secret oder Variable für das Push-Passwort" },
-  "config.pocs.build.azureServiceConnection": { en: "Azure DevOps registry service connection", de: "Azure-DevOps-Registry-Service-Connection" },
-  "config.pocs.build.queueMinutes": { en: "Queue time (minutes)", de: "Wartezeit in der Queue (Minuten)" },
-  "config.pocs.build.buildTimeoutMinutes": { en: "Build job timeout (minutes)", de: "Timeout des Build-Jobs (Minuten)" },
-  "config.pocs.build.scanTimeoutMinutes": { en: "Scan job timeout (minutes)", de: "Timeout des Scan-Jobs (Minuten)" },
-  "config.pocs.build.pushTimeoutMinutes": { en: "Push job timeout (minutes)", de: "Timeout des Push-Jobs (Minuten)" },
-  "config.pocs.build.pollSeconds": { en: "Read the build every (seconds)", de: "Build abfragen alle (Sekunden)" },
-  "config.pocs.build.reportKb": { en: "Largest scan report (KB)", de: "Größter Scan-Bericht (KB)" },
   "config.pocs.build.wallTime": {
-    en: "Queue + build + scan + push minutes, times 60, plus the code scan's time limit must stay below the run wall time (orchestrator.max_run_wall_time_seconds), or loading refuses it.",
-    de: "Queue- + Build- + Scan- + Push-Minuten mal 60 plus das Zeitlimit des Code-Scans müssen unter der Laufzeitgrenze eines Runs bleiben (orchestrator.max_run_wall_time_seconds), sonst lehnt das Laden ab.",
+    en: "A build may take 23 minutes (3 queue + 12 build + 5 scan + 3 push); with the code scan, the rollout deadline and the commit allowance it must stay below the PoC run wall time, or loading refuses it.",
+    de: "Ein Build darf 23 Minuten dauern (3 Queue + 12 Build + 5 Scan + 3 Push); mit Code-Scan, Rollout-Frist und Commit-Zuschlag muss das unter der Laufzeitgrenze eines PoC-Runs bleiben, sonst lehnt das Laden ab.",
   },
   "config.pocs.secrets.title": { en: "Secrets", de: "Secrets" },
   "config.pocs.secrets.help": {
@@ -1768,59 +1774,42 @@ export const coreMessages = {
     en: "a deploy folder or the app template holds a handful of manifests; one with more is refused rather than cleaned up in one huge commit",
     de: "ein Deploy-Ordner oder die App-Vorlage enthält eine Handvoll Manifeste; mehr wird abgelehnt statt in einem riesigen Commit aufgeräumt",
   },
-  "config.pocs.ingress.title": { en: "Ingress", de: "Ingress" },
-  "config.pocs.ingress.help": {
-    en: "Optional. How an Ingress named app in the template is served, on the address above. Leave it empty when your cluster owns routing.",
-    de: "Optional. Wie ein Ingress namens app in der Vorlage bedient wird, unter der Adresse oben. Leer lassen, wenn dein Cluster das Routing übernimmt.",
-  },
-  "config.pocs.ingress.class": { en: "Ingress class", de: "Ingress-Klasse" },
-  "config.pocs.ingress.class.help": {
-    en: "the class your ingress controller answers to; empty keeps the template's own",
-    de: "die Klasse, auf die dein Ingress-Controller hört; leer bleibt die der Vorlage",
-  },
-  "config.pocs.ingress.tlsIssuer": { en: "TLS issuer (optional)", de: "TLS-Aussteller (optional)" },
-  "config.pocs.ingress.tlsIssuer.help": {
-    en: "a cert-manager ClusterIssuer; set, every PoC gets a TLS certificate in the secret app-tls",
-    de: "ein ClusterIssuer von cert-manager; gesetzt, bekommt jeder PoC ein TLS-Zertifikat im Secret app-tls",
-  },
-  "config.pocs.auth.title": { en: "Auth", de: "Anmeldung" },
-  "config.pocs.auth.help": {
-    en: "Optional. With annotations, every PoC is behind auth: your ingress controller asks your auth proxy before it forwards a request (forward auth), and these annotations tell it how. With ingress-nginx that is auth-url and auth-signin; another controller has its own.",
-    de: "Optional. Mit Annotationen liegt jeder PoC hinter einer Anmeldung: Dein Ingress-Controller fragt deinen Auth-Proxy, bevor er eine Anfrage weiterleitet (Forward Auth), und diese Annotationen sagen ihm, wie. Bei ingress-nginx sind das auth-url und auth-signin; ein anderer Controller hat eigene.",
-  },
-  "config.pocs.auth.annotations": { en: "Ingress annotations", de: "Ingress-Annotationen" },
-  "config.pocs.auth.annotations.help": {
-    en: "set on every PoC's Ingress as written",
-    de: "werden so, wie sie hier stehen, an den Ingress jedes PoC gesetzt",
-  },
-  "config.pocs.auth.open": {
-    en: "Without annotations every PoC is reachable without sign-in.",
-    de: "Ohne Annotations ist jeder PoC ohne Anmeldung erreichbar.",
-  },
   // 2026-11-30-4b84c: the (i) text of every PoC target field — what it is, what reads it, an example.
   "config.pocs.target.name.info": {
     en: "The target's name, a DNS label. It names the ApplicationSet (pocs-<name>) and shows on every PoC of this target. Example: main",
     de: "Der Name des Ziels, ein DNS-Label. Er benennt das ApplicationSet (pocs-<name>) und steht an jedem PoC dieses Ziels. Beispiel: main",
   },
   "config.pocs.target.sourceRepo.info": {
-    en: "The one repository PoC code is committed to: its host's pipeline builds the image, and Argo CD reads the deploy folder from it. A catalog repo or a repo on a connection. Example: platform/poc-source",
-    de: "Das eine Repository, in das PoC-Code committet wird: die Pipeline seines Hosts baut das Image, und Argo CD liest den Deploy-Ordner daraus. Ein Katalog-Repo oder ein Repo einer Verbindung. Beispiel: platform/poc-source",
+    en: "The repository PoC code is committed to, each PoC on its own branch poc/<target>/<project>/<PoC> that codeably never merges; its host's pipeline builds the image from that branch. A catalog repo or a repo on a connection. Example: platform/poc-source",
+    de: "Das Repository, in das PoC-Code committet wird, jeder PoC auf einem eigenen Branch poc/<Ziel>/<Projekt>/<PoC>, den codeably nie mergt; die Pipeline seines Hosts baut das Image von diesem Branch. Ein Katalog-Repo oder ein Repo einer Verbindung. Beispiel: platform/poc-source",
+  },
+  "config.pocs.target.gitopsRepo.info": {
+    en: "The repository holding the Kubernetes template and the deploy folders, which Argo CD reads; it may be on another host and connection than the source repository. The build pipeline never touches it; codeably commits there after the build. Empty: the source repository. Example: platform/poc-gitops",
+    de: "Das Repository mit der Kubernetes-Vorlage und den Deploy-Ordnern, die Argo CD liest; es darf auf einem anderen Host und einer anderen Verbindung liegen als das Quell-Repository. Die Build-Pipeline fasst es nie an; codeably committet nach dem Build dorthin. Leer: das Quell-Repository. Beispiel: platform/poc-gitops",
   },
   "config.pocs.target.root.info": {
-    en: "The folder in the source repo each upload is committed to, as <folder>/<project>/<PoC>/; the build pipeline reads the code there. Example: pocs",
-    de: "Der Ordner im Quell-Repo, in den jeder Upload committet wird, als <Ordner>/<Projekt>/<PoC>/; die Build-Pipeline liest den Code dort. Beispiel: pocs",
+    en: "The folder in the source repo each upload is committed to, as <folder>/<project>/<PoC>/ on the PoC's branch; the build pipeline reads the code there. Example: pocs",
+    de: "Der Ordner im Quell-Repo, in den jeder Upload committet wird, als <Ordner>/<Projekt>/<PoC>/ auf dem Branch des PoCs; die Build-Pipeline liest den Code dort. Beispiel: pocs",
   },
   "config.pocs.target.deployRoot.info": {
-    en: "The folder in the source repo holding each PoC's rendered manifests, <folder>/<PoC>/; the ApplicationSet deploys every subfolder. Example: deploy",
-    de: "Der Ordner im Quell-Repo mit den gerenderten Manifesten jedes PoC, <Ordner>/<PoC>/; das ApplicationSet deployt jeden Unterordner. Beispiel: deploy",
+    en: "The folder in the GitOps repo holding each PoC's rendered manifests, <folder>/<PoC>/; the ApplicationSet deploys every subfolder. Example: deploy",
+    de: "Der Ordner im GitOps-Repo mit den gerenderten Manifesten jedes PoC, <Ordner>/<PoC>/; das ApplicationSet deployt jeden Unterordner. Beispiel: deploy",
   },
   "config.pocs.target.templatePath.info": {
-    en: "The folder in the source repo with the app template every PoC is rendered from. Install writes a default there once; after that it is yours to edit. Example: poc-template",
-    de: "Der Ordner im Quell-Repo mit der App-Vorlage, aus der jeder PoC gerendert wird. Install schreibt einmal eine Vorgabe hinein; danach bearbeitest du sie dort. Beispiel: poc-template",
+    en: "The folder in the GitOps repo with the Kubernetes template every PoC is rendered from, <folder>/app/. Install writes the Gateway API starter there once, only into an empty folder; after that it is yours to edit. Check template shows it filled for an example PoC. Example: poc-template",
+    de: "Der Ordner im GitOps-Repo mit der Kubernetes-Vorlage, aus der jeder PoC gerendert wird, <Ordner>/app/. Install schreibt die Gateway-API-Startvorlage einmal hinein, nur in einen leeren Ordner; danach bearbeitest du sie dort. Vorlage prüfen zeigt sie für einen Beispiel-PoC gefüllt. Beispiel: poc-template",
+  },
+  "config.pocs.target.gatewayName.info": {
+    en: "The Gateway API Gateway the starter template's HTTPRoute attaches to, a DNS subdomain. Its listener must admit routes from poc-* namespaces and its hostname must cover the address. Only the starter reads it; a template of your own routes as it likes. Example: poc-gateway",
+    de: "Das Gateway-API-Gateway, an das sich die HTTPRoute der Startvorlage hängt, eine DNS-Subdomain. Sein Listener muss Routen aus poc-*-Namespaces zulassen und sein Hostname die Adresse abdecken. Nur die Startvorlage liest es; eine eigene Vorlage routet, wie sie will. Beispiel: poc-gateway",
+  },
+  "config.pocs.target.gatewayNamespace.info": {
+    en: "The namespace the Gateway lives in, a DNS label; set together with the Gateway name. Example: gateway-system",
+    de: "Der Namespace, in dem das Gateway liegt, ein DNS-Label; zusammen mit dem Gateway-Namen zu setzen. Beispiel: gateway-system",
   },
   "config.pocs.target.domainPattern.info": {
-    en: "The address each PoC answers at: {app} becomes the PoC's name, and its Ingress gets this host. Your DNS needs a wildcard record for it. Example: {app}.poc.example.internal",
-    de: "Die Adresse, unter der jeder PoC antwortet: {app} wird zum Namen des PoC, und sein Ingress bekommt diesen Host. Dein DNS braucht dafür einen Wildcard-Eintrag. Beispiel: {app}.poc.example.internal",
+    en: "The address each PoC answers at: {app} becomes the PoC's name, and the template's {host} (the starter's HTTPRoute) gets this host. Your DNS needs a wildcard record for it. Example: {app}.poc.example.internal",
+    de: "Die Adresse, unter der jeder PoC antwortet: {app} wird zum Namen des PoC, und {host} der Vorlage (die HTTPRoute der Startvorlage) bekommt diesen Host. Dein DNS braucht dafür einen Wildcard-Eintrag. Beispiel: {app}.poc.example.internal",
   },
   "config.pocs.target.lifetime.info": {
     en: "How many days a new PoC lives before it is stopped. The owner is reminded before the end and may extend it. Example: 90",
@@ -1834,78 +1823,26 @@ export const coreMessages = {
     en: "How many PoCs one person may own on this target; admins have no limit. Example: 3",
     de: "Wie viele PoCs eine Person auf diesem Ziel besitzen darf; Admins haben kein Limit. Beispiel: 3",
   },
-  "config.pocs.registry.type.info": {
-    en: "The kind of container registry. Azure Container Registry is the one so far.",
-    de: "Die Art der Container-Registry. Bisher ist es Azure Container Registry.",
-  },
+
   "config.pocs.registry.loginServer.info": {
     en: "The registry's host name. Images are <login server>/<repository>/<PoC>:<sha>: the pipeline pushes there and the cluster pulls from there. Example: pocregistry.azurecr.io",
     de: "Der Hostname der Registry. Images heißen <Login-Server>/<Repository>/<PoC>:<sha>: die Pipeline pusht dorthin, der Cluster zieht von dort. Beispiel: pocregistry.azurecr.io",
   },
+  "config.pocs.registry.pushUser.info": {
+    en: "The registry user the Azure DevOps push job signs in as, for example an ACR token's name. Install writes it into the pipeline as the secret variable POC_REGISTRY_USER. Example: poc-push",
+    de: "Der Registry-User, als den sich der Push-Job in Azure DevOps anmeldet, etwa der Name eines ACR-Tokens. Install schreibt ihn als geheime Variable POC_REGISTRY_USER in die Pipeline. Beispiel: poc-push",
+  },
+  "config.pocs.registry.pushPassword.info": {
+    en: "The secrets-catalog entry holding the push password or token (push on <repository>/*). Install writes its value into the Azure DevOps pipeline as the secret variable POC_REGISTRY_PASSWORD, which only the push step maps. Example: poc_push_token",
+    de: "Der Eintrag im Secrets-Katalog mit dem Push-Passwort oder -Token (Push auf <Repository>/*). Install schreibt seinen Wert als geheime Variable POC_REGISTRY_PASSWORD in die Azure-DevOps-Pipeline, die nur der Push-Schritt einbindet. Beispiel: poc_push_token",
+  },
   "config.pocs.registry.repository.info": {
-    en: "The prefix every PoC image of this target lives under; the pull token is scoped to <prefix>/*. Example: pocs",
-    de: "Das Präfix, unter dem jedes PoC-Image dieses Ziels liegt; das Pull-Token gilt für <Präfix>/*. Beispiel: pocs",
+    en: "The prefix every PoC image of this target lives under; the push credential of the pipeline needs push on <prefix>/*. Example: pocs",
+    de: "Das Präfix, unter dem jedes PoC-Image dieses Ziels liegt; die Push-Zugangsdaten der Pipeline brauchen Push auf <Präfix>/*. Beispiel: pocs",
   },
-  "config.pocs.registry.pullUser.info": {
-    en: "The user name the pull token signs in with; on ACR, the name of the repository-scoped token. codeably and each PoC's pull secret use it. Example: poc-pull",
-    de: "Der Benutzername, mit dem sich das Pull-Token anmeldet; bei ACR der Name des repository-bezogenen Tokens. codeably und das Pull-Secret jedes PoC nutzen ihn. Beispiel: poc-pull",
-  },
-  "config.pocs.registry.pullAuth.info": {
-    en: "The secret (from Secrets) holding a token that may only pull <prefix>/*. codeably reads image digests with it; in pull-secret mode it is also sealed into each PoC's pull secret. Example: poc_pull_token",
-    de: "Das Secret (aus Secrets) mit einem Token, das nur <Präfix>/* ziehen darf. codeably liest damit Image-Digests; im Pull-Secret-Modus wird es zusätzlich in das Pull-Secret jedes PoC versiegelt. Beispiel: poc_pull_token",
-  },
-  "config.pocs.registry.pullMode.info": {
-    en: "How the cluster gets a PoC's image: with a sealed pull secret in each PoC namespace, or with the cluster's own pull identity (for example an AKS cluster attached to the ACR).",
-    de: "Wie der Cluster das Image eines PoC bekommt: mit einem versiegelten Pull-Secret in jedem PoC-Namespace, oder mit der eigenen Pull-Identität des Clusters (zum Beispiel ein an die ACR angebundener AKS-Cluster).",
-  },
-  "config.pocs.build.pipeline.info": {
-    en: "The name of the Azure DevOps pipeline you create once from azure-pipelines.poc-build.yml; codeably starts builds by this name. Example: poc-build",
-    de: "Der Name der Azure-DevOps-Pipeline, die du einmal aus azure-pipelines.poc-build.yml anlegst; codeably startet Builds unter diesem Namen. Beispiel: poc-build",
-  },
-  "config.pocs.build.githubEnvironment.info": {
-    en: "The GitHub environment holding the registry push secrets; only the push job of .github/workflows/poc-build.yml uses it. Example: poc-push",
-    de: "Das GitHub-Environment mit den Push-Secrets der Registry; nur der Push-Job von .github/workflows/poc-build.yml nutzt es. Beispiel: poc-push",
-  },
-  "config.pocs.build.gitlabEnvironment.info": {
-    en: "The GitLab environment the protected push variables are scoped to; only the push job of .gitlab-ci.yml declares it. Example: poc-push",
-    de: "Das GitLab-Environment, auf das die geschützten Push-Variablen beschränkt sind; nur der Push-Job von .gitlab-ci.yml deklariert es. Beispiel: poc-push",
-  },
-  "config.pocs.build.pushUserSecret.info": {
-    en: "The name of the secret (GitHub) or protected variable (GitLab) holding the registry push user. You set the value in the host, not here. Example: POC_REGISTRY_USER",
-    de: "Der Name des Secrets (GitHub) oder der geschützten Variable (GitLab) mit dem Push-Benutzer der Registry. Den Wert setzt du im Host, nicht hier. Beispiel: POC_REGISTRY_USER",
-  },
-  "config.pocs.build.pushPasswordSecret.info": {
-    en: "The name of the secret or protected variable holding the registry push password or token. You set the value in the host. Example: POC_REGISTRY_PASSWORD",
-    de: "Der Name des Secrets oder der geschützten Variable mit dem Push-Passwort oder -Token der Registry. Den Wert setzt du im Host. Beispiel: POC_REGISTRY_PASSWORD",
-  },
-  "config.pocs.build.azureServiceConnection.info": {
-    en: "The name of the Docker registry service connection the push job signs in with. Create it once in Azure DevOps and permit the pipeline to use it. Example: poc-registry",
-    de: "Der Name der Docker-Registry-Dienstverbindung, mit der sich der Push-Job anmeldet. Leg sie einmal in Azure DevOps an und erlaube der Pipeline, sie zu nutzen. Beispiel: poc-registry",
-  },
-  "config.pocs.build.queueMinutes.info": {
-    en: "How long a build may wait for an agent before the run gives up; written into the pipeline at Install. Example: 3",
-    de: "Wie lange ein Build auf einen Agent warten darf, bevor der Lauf aufgibt; wird bei Install in die Pipeline geschrieben. Beispiel: 3",
-  },
-  "config.pocs.build.buildTimeoutMinutes.info": {
-    en: "The time limit of the build job (docker build); written into the pipeline at Install. Example: 12",
-    de: "Das Zeitlimit des Build-Jobs (docker build); wird bei Install in die Pipeline geschrieben. Beispiel: 12",
-  },
-  "config.pocs.build.scanTimeoutMinutes.info": {
-    en: "The time limit of the Trivy scan job; written into the pipeline at Install. Example: 5",
-    de: "Das Zeitlimit des Trivy-Scan-Jobs; wird bei Install in die Pipeline geschrieben. Beispiel: 5",
-  },
-  "config.pocs.build.pushTimeoutMinutes.info": {
-    en: "The time limit of the push job; written into the pipeline at Install. Example: 3",
-    de: "Das Zeitlimit des Push-Jobs; wird bei Install in die Pipeline geschrieben. Beispiel: 3",
-  },
-  "config.pocs.build.pollSeconds.info": {
-    en: "How often codeably reads the build's state from the host. Example: 15",
-    de: "Wie oft codeably den Stand des Builds beim Host abfragt. Beispiel: 15",
-  },
-  "config.pocs.build.reportKb.info": {
-    en: "The largest scan report codeably reads back; a larger one fails the build naming this field. Example: 1024",
-    de: "Der größte Scan-Bericht, den codeably zurückliest; ein größerer lässt den Build mit Hinweis auf dieses Feld scheitern. Beispiel: 1024",
-  },
+
+
+
   "config.pocs.secrets.provider.info": {
     en: "Who opens the sealed secrets in the cluster. Sealed Secrets (Bitnami) is the one so far.",
     de: "Wer die versiegelten Secrets im Cluster öffnet. Bisher ist es Sealed Secrets (Bitnami).",
@@ -1917,90 +1854,6 @@ export const coreMessages = {
   "config.pocs.secrets.certUrl.info": {
     en: "Where Fetch reads the certificate from; nothing reads it at run time. https, or http to a cluster service. Example: http://sealed-secrets.sealed-secrets.svc:8080/v1/cert.pem",
     de: "Wo Abrufen das Zertifikat liest; zur Laufzeit liest niemand diese Adresse. https, oder http zu einem Cluster-Service. Beispiel: http://sealed-secrets.sealed-secrets.svc:8080/v1/cert.pem",
-  },
-  "config.pocs.ingress.class.info": {
-    en: "The ingressClassName set on an Ingress named app in the template; your ingress controller serves only Ingresses of its class. Empty, the template's own class stays. Example: nginx",
-    de: "Der ingressClassName an einem Ingress namens app in der Vorlage; dein Ingress-Controller bedient nur Ingresses seiner Klasse. Leer, bleibt die Klasse der Vorlage. Beispiel: nginx",
-  },
-  "config.pocs.ingress.tlsIssuer.info": {
-    en: "A cert-manager ClusterIssuer. Set, each PoC's Ingress gets a certificate in the secret app-tls; empty, the template's own tls block stays. Example: letsencrypt",
-    de: "Ein ClusterIssuer von cert-manager. Gesetzt, bekommt der Ingress jedes PoC ein Zertifikat im Secret app-tls; leer, bleibt der tls-Block der Vorlage. Beispiel: letsencrypt",
-  },
-  "config.pocs.auth.annotations.info": {
-    en: "Annotations set on every PoC's Ingress as written; with ingress-nginx they make the controller ask your auth proxy first. Empty, every PoC is reachable without sign-in. Example: nginx.ingress.kubernetes.io/auth-url = https://auth.example.internal/oauth2/auth",
-    de: "Annotationen, die so, wie sie hier stehen, an den Ingress jedes PoC gesetzt werden; bei ingress-nginx fragt der Controller damit zuerst deinen Auth-Proxy. Leer, ist jeder PoC ohne Anmeldung erreichbar. Beispiel: nginx.ingress.kubernetes.io/auth-url = https://auth.example.internal/oauth2/auth",
-  },
-  "config.pocs.network.ingressControllerNamespace.info": {
-    en: "The namespace your ingress controller runs in; each PoC's NetworkPolicy accepts requests only from there. Fills the default template only. Example: ingress-nginx",
-    de: "Der Namespace, in dem dein Ingress-Controller läuft; die NetworkPolicy jedes PoC nimmt nur von dort Anfragen an. Füllt nur die Standard-Vorlage. Beispiel: ingress-nginx",
-  },
-  "config.pocs.network.dnsNamespace.info": {
-    en: "The namespace of the cluster DNS; the NetworkPolicy lets a PoC ask it on port 53. Fills the default template only. Example: kube-system",
-    de: "Der Namespace des Cluster-DNS; die NetworkPolicy lässt einen PoC ihn auf Port 53 fragen. Füllt nur die Standard-Vorlage. Beispiel: kube-system",
-  },
-  "config.pocs.network.dnsPodLabels.info": {
-    en: "The labels of the DNS pods in that namespace, for the NetworkPolicy's selector. Fills the default template only. Example: k8s-app = kube-dns",
-    de: "Die Labels der DNS-Pods in diesem Namespace, für den Selektor der NetworkPolicy. Füllt nur die Standard-Vorlage. Beispiel: k8s-app = kube-dns",
-  },
-  "config.pocs.network.egressProxy.url.info": {
-    en: "The proxy the container app of a Deployment named app gets as HTTP_PROXY and HTTPS_PROXY. Empty, no proxy variable is set. Example: http://egress-proxy.egress.svc.cluster.local:3128",
-    de: "Der Proxy, den der Container app eines Deployments namens app als HTTP_PROXY und HTTPS_PROXY bekommt. Leer, wird keine Proxy-Variable gesetzt. Beispiel: http://egress-proxy.egress.svc.cluster.local:3128",
-  },
-  "config.pocs.network.egressProxy.port.info": {
-    en: "The proxy pod's port, not its Service's; the NetworkPolicy opens it. Fills the default template only. Example: 3128",
-    de: "Der Port des Proxy-Pods, nicht seines Service; die NetworkPolicy öffnet ihn. Füllt nur die Standard-Vorlage. Beispiel: 3128",
-  },
-  "config.pocs.network.egressProxy.namespace.info": {
-    en: "The namespace the proxy pods run in, together with their labels below; leave it empty when you give a CIDR. Fills the default template only. Example: egress",
-    de: "Der Namespace, in dem die Proxy-Pods laufen, zusammen mit ihren Labels unten; leer lassen, wenn du einen CIDR angibst. Füllt nur die Standard-Vorlage. Beispiel: egress",
-  },
-  "config.pocs.network.egressProxy.podLabels.info": {
-    en: "The labels of the proxy pods, for the NetworkPolicy's selector. Fills the default template only. Example: app = egress-proxy",
-    de: "Die Labels der Proxy-Pods, für den Selektor der NetworkPolicy. Füllt nur die Standard-Vorlage. Beispiel: app = egress-proxy",
-  },
-  "config.pocs.network.egressProxy.cidr.info": {
-    en: "The address range of a proxy outside the cluster, for the NetworkPolicy's ipBlock; leave it empty when you name namespace and labels. Fills the default template only. Example: 10.0.42.0/24",
-    de: "Der Adressbereich eines Proxys außerhalb des Clusters, für den ipBlock der NetworkPolicy; leer lassen, wenn du Namespace und Labels angibst. Füllt nur die Standard-Vorlage. Beispiel: 10.0.42.0/24",
-  },
-  "config.pocs.network.egressProxy.noProxy.info": {
-    en: "The hosts every PoC container reaches without the proxy, given as NO_PROXY. Example: localhost,127.0.0.1,.svc,.cluster.local",
-    de: "Die Hosts, die jeder PoC-Container ohne Proxy erreicht, als NO_PROXY. Beispiel: localhost,127.0.0.1,.svc,.cluster.local",
-  },
-  "config.pocs.quota.cpu.info": {
-    en: "The CPU the whole PoC namespace may use (ResourceQuota); at least twice the container's CPU limit. Fills the default template only. Example: 1",
-    de: "Die CPU, die der ganze PoC-Namespace nutzen darf (ResourceQuota); mindestens das Doppelte des CPU-Limits des Containers. Füllt nur die Standard-Vorlage. Beispiel: 1",
-  },
-  "config.pocs.quota.memory.info": {
-    en: "The memory the whole PoC namespace may use; at least twice the container's memory limit. Fills the default template only. Example: 1Gi",
-    de: "Der Speicher, den der ganze PoC-Namespace nutzen darf; mindestens das Doppelte des Speicherlimits des Containers. Füllt nur die Standard-Vorlage. Beispiel: 1Gi",
-  },
-  "config.pocs.quota.ephemeralStorage.info": {
-    en: "The ephemeral storage the PoC namespace may use; at least twice the container's limit. Fills the default template only. Example: 2Gi",
-    de: "Der flüchtige Speicher, den der PoC-Namespace nutzen darf; mindestens das Doppelte des Container-Limits. Füllt nur die Standard-Vorlage. Beispiel: 2Gi",
-  },
-  "config.pocs.quota.pods.info": {
-    en: "The pods the PoC namespace may run; at least 2, because a rolling update runs the old and the new pod side by side. Fills the default template only. Example: 4",
-    de: "Die Pods, die der PoC-Namespace laufen lassen darf; mindestens 2, weil ein Rolling Update den alten und den neuen Pod nebeneinander laufen lässt. Füllt nur die Standard-Vorlage. Beispiel: 4",
-  },
-  "config.pocs.container.cpuRequest.info": {
-    en: "The CPU the scheduler reserves for each PoC container. Fills the default template only. Example: 50m",
-    de: "Die CPU, die der Scheduler für jeden PoC-Container reserviert. Füllt nur die Standard-Vorlage. Beispiel: 50m",
-  },
-  "config.pocs.container.cpuLimit.info": {
-    en: "The most CPU a PoC container may use. Fills the default template only. Example: 500m",
-    de: "Die meiste CPU, die ein PoC-Container nutzen darf. Füllt nur die Standard-Vorlage. Beispiel: 500m",
-  },
-  "config.pocs.container.memoryRequest.info": {
-    en: "The memory reserved for each PoC container. Fills the default template only. Example: 128Mi",
-    de: "Der Speicher, der für jeden PoC-Container reserviert wird. Füllt nur die Standard-Vorlage. Beispiel: 128Mi",
-  },
-  "config.pocs.container.memoryLimit.info": {
-    en: "The most memory a PoC container may use; above it the container is restarted. Fills the default template only. Example: 512Mi",
-    de: "Der meiste Speicher, den ein PoC-Container nutzen darf; darüber wird der Container neu gestartet. Füllt nur die Standard-Vorlage. Beispiel: 512Mi",
-  },
-  "config.pocs.container.ephemeralLimit.info": {
-    en: "The most scratch disk (/tmp and logs) a PoC container may use. Fills the default template only. Example: 256Mi",
-    de: "Der meiste flüchtige Speicher (/tmp und Logs), den ein PoC-Container nutzen darf. Füllt nur die Standard-Vorlage. Beispiel: 256Mi",
   },
   "config.pocs.argo.url.info": {
     en: "The Argo CD server codeably reads rollouts from and Install writes the ApplicationSet to; the role token is sent there. https, or http to a cluster service. Example: http://argocd-server.argocd.svc",
@@ -2039,100 +1892,26 @@ export const coreMessages = {
     de: "Wie oft der Git-Generator des ApplicationSets nach neuen oder entfernten PoC-Ordnern sieht, 10 bis 180. Beispiel: 30",
   },
   "config.pocs.build.intro.azuredevops": {
-    en: "Install writes <template folder>/azure-pipelines.poc-build.yml. Once in Azure DevOps: create the pipeline from that file under the name below, and a Docker registry service connection under the name below that the pipeline may use.",
-    de: "Install schreibt <Vorlagen-Ordner>/azure-pipelines.poc-build.yml. Einmal in Azure DevOps: leg die Pipeline aus dieser Datei unter dem Namen unten an, dazu eine Docker-Registry-Dienstverbindung unter dem Namen unten, die die Pipeline nutzen darf.",
+    en: "Install writes <source folder>/azure-pipelines.poc-build.yml and creates the pipeline poc-build-<target> from it, with the registry's push user and password as secret variables.",
+    de: "Install schreibt <Quellordner>/azure-pipelines.poc-build.yml und legt daraus die Pipeline poc-build-<Ziel> an, mit Push-User und -Passwort der Registry als geheimen Variablen.",
   },
   "config.pocs.build.intro.github": {
-    en: "Install writes .github/workflows/poc-build.yml. Once in GitHub: create the environment below with the two push secrets (a registry token that may push <repository>/*).",
-    de: "Install schreibt .github/workflows/poc-build.yml. Einmal in GitHub: leg das Environment unten mit den beiden Push-Secrets an (ein Registry-Token, das <Repository>/* pushen darf).",
+    en: "Install writes .github/workflows/poc-build.yml. Once in GitHub: create the environment poc-push with the secrets POC_REGISTRY_USER and POC_REGISTRY_PASSWORD (a registry token that may push <repository>/*); allow the branches poc/*.",
+    de: "Install schreibt .github/workflows/poc-build.yml. Einmal in GitHub: leg das Environment poc-push mit den Secrets POC_REGISTRY_USER und POC_REGISTRY_PASSWORD an (ein Registry-Token, das <Repository>/* pushen darf); erlaube die Branches poc/*.",
   },
   "config.pocs.build.intro.gitlab": {
-    en: "Install writes .gitlab-ci.yml at the root. Once in GitLab: add the two push variables, protected and scoped to the environment below; the runner needs privileged = true.",
-    de: "Install schreibt .gitlab-ci.yml ins Wurzelverzeichnis. Einmal in GitLab: leg die beiden Push-Variablen an, geschützt und auf das Environment unten beschränkt; der Runner braucht privileged = true.",
+    en: "Install writes .gitlab-ci.yml at the root. Once in GitLab: add POC_REGISTRY_USER and POC_REGISTRY_PASSWORD, protected and scoped to the environment poc-push, and protect the branches poc/*; the runner needs privileged = true.",
+    de: "Install schreibt .gitlab-ci.yml ins Wurzelverzeichnis. Einmal in GitLab: leg POC_REGISTRY_USER und POC_REGISTRY_PASSWORD an, geschützt und auf das Environment poc-push beschränkt, und schütze die Branches poc/*; der Runner braucht privileged = true.",
   },
   "config.pocs.build.unknownHost": {
-    en: "The source repo's host is not known here (a catalog repo, or a connection of an unknown type), so the names of every host are shown.",
-    de: "Der Host des Quell-Repos ist hier nicht bekannt (ein Katalog-Repo oder eine Verbindung unbekannter Art), deshalb stehen die Namen aller Hosts da.",
+    en: "The source repo's host is not known here (a catalog repo, or a connection of an unknown type). On Azure DevOps Install creates the pipeline; on GitHub and GitLab create the environment poc-push with POC_REGISTRY_USER and POC_REGISTRY_PASSWORD.",
+    de: "Der Host des Quell-Repos ist hier nicht bekannt (ein Katalog-Repo oder eine Verbindung unbekannter Art). Auf Azure DevOps legt Install die Pipeline an; auf GitHub und GitLab das Environment poc-push mit POC_REGISTRY_USER und POC_REGISTRY_PASSWORD anlegen.",
   },
   "config.pocs.pairs.name": { en: "Name", de: "Name" },
   "config.pocs.pairs.value": { en: "Value", de: "Wert" },
   "config.pocs.pairs.add": { en: "Add row", de: "Zeile hinzufügen" },
   "config.pocs.pairs.remove": { en: "Remove", de: "Entfernen" },
   "config.pocs.pairs.none": { en: "None yet.", de: "Noch keine." },
-  "config.pocs.network.title": { en: "Network", de: "Netzwerk" },
-  "config.pocs.network.help": {
-    en: "Optional. What the default template's NetworkPolicy lets through: requests from the ingress controller, and out only to the cluster DNS and the egress proxy. The NetworkPolicy rules are written into the app template at Install (edit them there afterwards); the proxy URL and no_proxy apply at every commit. Leave it empty when your cluster owns the network.",
-    de: "Optional. Was die NetworkPolicy der Standard-Vorlage durchlässt: Anfragen vom Ingress-Controller, und nach außen nur zum Cluster-DNS und zum Egress-Proxy. Die NetworkPolicy-Regeln werden beim Installieren in die App-Vorlage geschrieben (danach dort ändern); Proxy-URL und no_proxy gelten bei jedem Commit. Leer lassen, wenn dein Cluster das Netzwerk übernimmt.",
-  },
-  "config.pocs.network.ingressControllerNamespace": {
-    en: "Ingress controller namespace",
-    de: "Namespace des Ingress-Controllers",
-  },
-  "config.pocs.network.ingressControllerNamespace.help": {
-    en: "the only namespace a PoC accepts requests from",
-    de: "der einzige Namespace, von dem ein PoC Anfragen annimmt",
-  },
-  "config.pocs.network.dnsNamespace": { en: "DNS namespace", de: "DNS-Namespace" },
-  "config.pocs.network.dnsNamespace.help": { en: "where the cluster DNS runs", de: "wo das Cluster-DNS läuft" },
-  "config.pocs.network.dnsPodLabels": { en: "DNS pod labels", de: "Labels der DNS-Pods" },
-  "config.pocs.network.dnsPodLabels.help": {
-    en: "the labels of the DNS pods a PoC may ask on port 53",
-    de: "die Labels der DNS-Pods, die ein PoC auf Port 53 fragen darf",
-  },
-  "config.pocs.network.egressProxy.help": {
-    en: "Optional. With the default template a PoC reaches the outside only through the egress proxy. Name where it runs either by namespace and pod labels or by CIDR, not both.",
-    de: "Optional. Mit der Standard-Vorlage erreicht ein PoC die Außenwelt nur über den Egress-Proxy. Gib an, wo er läuft, entweder über Namespace und Pod-Labels oder über einen CIDR, nicht beides.",
-  },
-  "config.pocs.network.egressProxy.url": { en: "Egress proxy URL", de: "URL des Egress-Proxys" },
-  "config.pocs.network.egressProxy.url.help": {
-    en: "an http(s) URL the container app gets as HTTP_PROXY and HTTPS_PROXY; empty sets no proxy variable",
-    de: "eine http(s)-URL, die der Container app als HTTP_PROXY und HTTPS_PROXY bekommt; leer wird keine Proxy-Variable gesetzt",
-  },
-  "config.pocs.network.egressProxy.port": { en: "Egress proxy pod port", de: "Pod-Port des Egress-Proxys" },
-  "config.pocs.network.egressProxy.port.help": {
-    en: "the port on the proxy pod, not on its Service: a NetworkPolicy sees the pod port",
-    de: "der Port am Proxy-Pod, nicht an seinem Service: eine NetworkPolicy sieht den Pod-Port",
-  },
-  "config.pocs.network.egressProxy.namespace": { en: "Egress proxy namespace", de: "Namespace des Egress-Proxys" },
-  "config.pocs.network.egressProxy.namespace.help": {
-    en: "with the pod labels below; leave empty when you use a CIDR",
-    de: "zusammen mit den Pod-Labels unten; leer lassen, wenn du einen CIDR nutzt",
-  },
-  "config.pocs.network.egressProxy.podLabels": { en: "Egress proxy pod labels", de: "Pod-Labels des Egress-Proxys" },
-  "config.pocs.network.egressProxy.podLabels.help": {
-    en: "the labels of the proxy pods in that namespace",
-    de: "die Labels der Proxy-Pods in diesem Namespace",
-  },
-  "config.pocs.network.egressProxy.cidr": { en: "Egress proxy CIDR", de: "CIDR des Egress-Proxys" },
-  "config.pocs.network.egressProxy.cidr.help": {
-    en: "for a proxy outside the cluster; leave empty when you use namespace and pod labels",
-    de: "für einen Proxy außerhalb des Clusters; leer lassen, wenn du Namespace und Pod-Labels nutzt",
-  },
-  "config.pocs.network.egressProxy.noProxy": { en: "Bypass the proxy for", de: "Proxy umgehen für" },
-  "config.pocs.network.egressProxy.noProxy.help": {
-    en: "comma-separated, given to every PoC container as NO_PROXY",
-    de: "durch Kommas getrennt, an jeden PoC-Container als NO_PROXY übergeben",
-  },
-  "config.pocs.quota.title": { en: "Namespace quota", de: "Namespace-Kontingent" },
-  "config.pocs.quota.help": {
-    en: "The ResourceQuota of each PoC's namespace, as Kubernetes quantities. It must hold at least twice each container limit below, because a rolling update runs the old and the new pod side by side. Written into the app template at Install, so it fills the default template only; once the template exists, edit it there.",
-    de: "Die ResourceQuota im Namespace jedes PoC, als Kubernetes-Mengenangaben. Sie muss mindestens das Doppelte jedes Container-Limits unten fassen, weil bei einem Rolling Update der alte und der neue Pod nebeneinander laufen. Wird beim Installieren in die App-Vorlage geschrieben und füllt nur die Standard-Vorlage; danach dort ändern.",
-  },
-  "config.pocs.quota.cpu": { en: "CPU", de: "CPU" },
-  "config.pocs.quota.memory": { en: "Memory", de: "Arbeitsspeicher" },
-  "config.pocs.quota.ephemeralStorage": { en: "Ephemeral storage", de: "Flüchtiger Speicher" },
-  "config.pocs.quota.pods": { en: "Pods", de: "Pods" },
-  "config.pocs.quota.pods.help": { en: "at least 2, for the same reason", de: "mindestens 2, aus demselben Grund" },
-  "config.pocs.container.title": { en: "Container resources", de: "Container-Ressourcen" },
-  "config.pocs.container.help": {
-    en: "The requests and limits of each PoC's container, as Kubernetes quantities such as 500m or 512Mi. Written into the app template at Install, so they fill the default template only; once the template exists, edit it there.",
-    de: "Die Requests und Limits des Containers jedes PoC, als Kubernetes-Mengenangaben wie 500m oder 512Mi. Wird beim Installieren in die App-Vorlage geschrieben und füllt nur die Standard-Vorlage; danach dort ändern.",
-  },
-  "config.pocs.container.cpuRequest": { en: "CPU request", de: "CPU-Request" },
-  "config.pocs.container.cpuLimit": { en: "CPU limit", de: "CPU-Limit" },
-  "config.pocs.container.memoryRequest": { en: "Memory request", de: "Speicher-Request" },
-  "config.pocs.container.memoryLimit": { en: "Memory limit", de: "Speicher-Limit" },
-  "config.pocs.container.ephemeralLimit": { en: "Ephemeral storage limit", de: "Limit für flüchtigen Speicher" },
   // --- PoC Argo CD and rollout (2026-11-23-c81ec) ---
   "config.pocs.argo.title": { en: "Argo CD", de: "Argo CD" },
   "config.pocs.argo.help": {
@@ -2175,8 +1954,8 @@ export const coreMessages = {
   },
   "config.pocs.argo.repoUrl": { en: "Repository URL", de: "Repository-URL" },
   "config.pocs.argo.repoUrl.help": {
-    en: "the source repo as Argo CD's repository credential names it; the AppProject's sourceRepos must include it",
-    de: "das Source-Repo so, wie die Repository-Credential von Argo CD es nennt; die sourceRepos des AppProject müssen es enthalten",
+    en: "the GitOps repo as Argo CD's repository credential names it; the AppProject's sourceRepos must include it",
+    de: "das GitOps-Repo so, wie die Repository-Credential von Argo CD es nennt; die sourceRepos des AppProject müssen es enthalten",
   },
   "config.pocs.argo.applicationSet": { en: "ApplicationSet name", de: "Name des ApplicationSet" },
   "config.pocs.argo.applicationSet.help": {
@@ -2391,8 +2170,8 @@ export const coreMessages = {
   "pocs.detail.started.delete": { en: "The PoC is being deleted.", de: "Der PoC wird gelöscht." },
   "pocs.detail.delete.title": { en: "Delete {name}", de: "{name} löschen" },
   "pocs.detail.delete.help": {
-    en: "This removes the PoC from the cluster. Its source folder stays, and its name can be taken again afterwards.",
-    de: "Das entfernt den PoC aus dem Cluster. Sein Source-Ordner bleibt, und sein Name ist danach wieder frei.",
+    en: "This removes the PoC from the cluster and deletes its source branch; its name can be taken again afterwards.",
+    de: "Das entfernt den PoC aus dem Cluster und löscht seinen Source-Branch; sein Name ist danach wieder frei.",
   },
   "pocs.detail.delete.label": { en: "Type {name} to confirm", de: "Zum Bestätigen {name} eingeben" },
   "pocs.detail.delete.confirm": { en: "Delete the PoC", de: "PoC löschen" },

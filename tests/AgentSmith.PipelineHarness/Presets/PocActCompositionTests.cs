@@ -43,7 +43,9 @@ public sealed class PocActCompositionTests
         var head = await repo.OriginAsync("rev-parse", "main");
         await ActAsync(harness.Services, repo, PipelinePresets.PocDeleteName, pocId);
         (await repo.OriginAsync("rev-list", "--count", $"{head}..main")).Trim().Should().Be("1", "a delete is one commit");
-        (await repo.OriginAsync("ls-tree", "-r", "--name-only", "main")).Should().NotContain("deploy/todo/").And.Contain("app.py");
+        (await repo.OriginAsync("ls-tree", "-r", "--name-only", "main")).Should().NotContain("deploy/todo/");
+        // 2026-12-01-ebf3a: the source lives on the PoC's branch; a local repository's branches are not deleted by codeably.
+        (await repo.OriginAsync("ls-tree", "-r", "--name-only", "poc/main/poc-lee/todo")).Should().Contain("app.py");
         var deleted = await RowAsync(sp, pocId);
         (deleted.State, deleted.LiveName, deleted.Revision).Should().Be((PocStates.Deleted, (string?)null, (int?)null));
     }

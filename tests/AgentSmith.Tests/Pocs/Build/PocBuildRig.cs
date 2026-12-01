@@ -18,7 +18,7 @@ namespace AgentSmith.Tests.Pocs.Build;
 
 /// <summary>
 /// 2026-11-23-933dd: the build step with its real parts — the rules, the report reader, the start, the follow — over a
-/// faked host runner, a faked registry and the in-memory store. Revision 1 of 'todo' is validated and committed at
+/// faked host runner and the in-memory store (2026-12-01-3515a: no registry is read). Revision 1 of 'todo' is validated and committed at
 /// <see cref="Sha"/>; the catalog's secret confidences are the shipped ones for the mapped patterns.
 /// </summary>
 internal sealed class PocBuildRig
@@ -28,23 +28,18 @@ internal sealed class PocBuildRig
 
     internal FakeScanStore Store { get; } = new();
     internal Mock<IPipelineRunner> Runner { get; } = new();
-    internal Mock<IContainerRegistry> Registry { get; } = new();
     internal List<PipelineRunOrder> Starts { get; } = [];
     internal List<RunEvent> Events { get; } = [];
     internal SkippingClock Clock { get; } = new();
     internal PocsConfig Pocs { get; } = PocsConfigTests.Sound();
     internal RepoType Host { get; set; } = RepoType.GitHub;
     internal Dictionary<string, string?> Artifacts { get; } = [];
-    internal string? Tagged { get; set; }
+
+    internal RepoConnection SourceRepo => new() { Name = "poc-src", Type = Host, Url = "https://github.com/example/poc-src" };
 
     internal PocBuildRig()
     {
         Store.Rows[1] = new FakeScanStore.Row { State = PocRevisionStates.Validated, VerdictJson = new PocScanVerdict([], []).ToJson(), CommitSha = Sha };
-        Registry.Setup(r => r.Reference(It.IsAny<string>(), It.IsAny<string>()))
-            .Returns<string, string>((poc, tag) => new ImageReference("pocregistry.azurecr.io", $"pocs/{poc}", tag));
-        Registry.Setup(r => r.ResolveAsync(It.IsAny<ImageReference>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => Tagged);
-        Registry.Setup(r => r.ExistsAsync(It.IsAny<ImageReference>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((ImageReference r, CancellationToken _) => r.Digest == Tagged);
         Runner.Setup(r => r.StartAsync(It.IsAny<PipelineRunOrder>(), It.IsAny<CancellationToken>()))
             .Callback<PipelineRunOrder, CancellationToken>((o, _) => Starts.Add(o))
             .ReturnsAsync(() => new PipelineRunStart($"run-{Starts.Count}", $"https://host/runs/{Starts.Count}"));
@@ -84,20 +79,20 @@ internal sealed class PocBuildRig
         confidences.Setup(c => c.Read()).Returns((Confidences(), null));
         var secretRules = new PocTrivySecretRules(confidences.Object);
         var ignore = new PocTrivyIgnore();
-        var registries = Mock.Of<IContainerRegistryFactory>(f => f.Create(It.IsAny<PocRegistryConfig>()) == Registry.Object);
         var runners = Mock.Of<IPipelineRunnerFactory>(f => f.Create(It.IsAny<RepoConnection>()) == Runner.Object);
         var events = new Mock<IEventPublisher>();
         events.Setup(e => e.PublishAsync(It.IsAny<RunEvent>(), It.IsAny<CancellationToken>()))
             .Callback<RunEvent, CancellationToken>((e, _) => Events.Add(e)).Returns(Task.CompletedTask);
         var report = new PocBuildReport(new TrivyReportParser(), new PocImageRules(new PocVulnerabilityRule(ids), new PocSecretRule(ids), ids), secretRules, ignore);
-        var registry = new PocBuildRegistry(registries);
         var overrule = new PocBuildOverrule(Store, Store, new PocOverruledPublisher(events.Object, Clock));
-        var run = new PocBuildRun(registry, runners,
+        var run = new PocBuildRun(runners,
             new PocBuildStart(new PocBuildInputs(), ignore, secretRules, Store, NullLogger<PocBuildStart>.Instance),
-            new PocBuildFollow(Clock), new PocBuildOutcome(report, registry, Store, overrule), Store);
-        var config = new AgentSmithConfig { Pocs = Pocs };
+            new PocBuildFollow(Clock), new PocBuildOutcome(report, Store, overrule), Store);
+        // 2026-12-01-ebf3a: the target's source repo is resolved from the catalog, no longer the project's first repo.
+        var config = new AgentSmithConfig { Pocs = Pocs, Repos = new() { [Pocs.Targets[0].SourceRepo] = SourceRepo } };
         var source = new PocsConfigSource(Mock.Of<IConfigurationLoader>(l => l.LoadConfig(It.IsAny<string>()) == config), new ServerContext("agentsmith.yml"));
-        return new PocPipelineBuildHandler(Store, source, overrule, run, NullLogger<PocPipelineBuildHandler>.Instance);
+        return new PocPipelineBuildHandler(Store, source, overrule, run, new AgentSmith.Application.Services.Pocs.Pipeline.PocTargetRepos(
+            Mock.Of<IConnectionRepoUrlBuilder>()), NullLogger<PocPipelineBuildHandler>.Instance);
     }
 
     internal PocPipelineBuildContext Context(bool overrule = false, params string[] ids)
@@ -105,7 +100,7 @@ internal sealed class PocBuildRig
         var pipeline = new PipelineContext();
         pipeline.Set(AgentSmith.Contracts.Commands.ContextKeys.RunId, "as-run");
         return new PocPipelineBuildContext(pipeline,
-            new ResolvedProject { Name = "poc-ann", Repos = [new RepoConnection { Name = "poc-src", Type = Host, Url = "https://github.com/example/poc-src" }] },
+            new ResolvedProject { Name = "poc-ann", Repos = [SourceRepo] },
             new PocSeeds(7, 1, "ann-sub", overrule, overrule ? "a reason" : null, ids));
     }
 

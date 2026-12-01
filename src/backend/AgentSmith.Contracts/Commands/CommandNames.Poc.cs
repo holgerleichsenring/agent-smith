@@ -24,7 +24,7 @@ public static partial class CommandNames
     /// the Poc row — for the person the endpoint let write them.</summary>
     public const string WritePocVariables = "WritePocVariablesCommand";
 
-    /// <summary>2026-11-23-933dg: seals a PoC's secret variables and its pull secret to the target's certificate for the
+    /// <summary>2026-11-23-933dg: seals a PoC's secret variables to the target's certificate for the
     /// GitOps commit.</summary>
     public const string SealPocVariables = "SealPocVariablesCommand";
 

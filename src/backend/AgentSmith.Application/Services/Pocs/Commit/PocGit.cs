@@ -18,11 +18,22 @@ public sealed class PocGit(IGitTokenResolver credentials)
         ISandbox sandbox, string what, string[] args, CancellationToken ct, RepoConnection? remote = null)
     {
         ArgumentNullException.ThrowIfNull(sandbox);
+        return await RunStepAsync(sandbox, what, Git(args, remote), ct);
+    }
+
+    /// <summary>2026-12-01-ebf3a: a git command whose exit code is the answer (ls-remote --exit-code), with its output.</summary>
+    public async Task<(int ExitCode, string Output)> ExitAsync(ISandbox sandbox, string[] args, CancellationToken ct, RepoConnection? remote = null)
+    {
+        ArgumentNullException.ThrowIfNull(sandbox);
+        var result = await sandbox.RunStepAsync(Git(args, remote), null, ct);
+        return (result.ExitCode, (result.ErrorMessage ?? result.OutputContent ?? string.Empty).Trim());
+    }
+
+    private Step Git(string[] args, RepoConnection? remote)
+    {
         var credential = remote is null ? null : credentials.For(remote);
-        var env = credential?.Env();
         string[] argv = credential is null ? args : [.. GitStepCredentials.Args(credential), .. args]; // 2026-11-25-d0e2
-        return await RunStepAsync(sandbox, what, new Step(Step.CurrentSchemaVersion, Guid.NewGuid(), StepKind.Run,
-            Command: "git", Args: argv, Env: env), ct);
+        return new Step(Step.CurrentSchemaVersion, Guid.NewGuid(), StepKind.Run, Command: "git", Args: argv, Env: credential?.Env());
     }
 
     public async Task<string> RunStepAsync(ISandbox sandbox, string what, Step step, CancellationToken ct)

@@ -1,0 +1,110 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-ebf3c
+goal: "The target form loses ingress, auth, network, quota and container; Install's starter is one Gateway API set; 'Check template' renders the GitOps template with an example PoC."
+
+applies_to: "default (retired target sections, render setters trimmed, Gateway API starter + gateway keys, template check service + route, docs) + dashboard (form diet, labels, gateway fields, Check template panel)"
+
+requires: [2026-11-30-c7d6, 2026-11-30-6917, 2026-12-01-3515a, 2026-12-01-ebf3a, 2026-12-01-ebf3b]
+
+supersedes: [2026-12-01-3515c]
+
+upgrade_impact: "Behind pocs.enabled for Install; the check works while PoCs are off. pocs.targets[].ingress, auth, network (egress_proxy included), quota and container are retired (RetiredConfigKeys rows; every stored target carries them, so each shows the advisory until one save drops them). BEFORE upgrading, move what the render set at every commit into your template, because those values never lived in the template files: the ingress class (spec.ingressClassName), the auth annotations (metadata.annotations), TLS (the cert-manager.io/cluster-issuer annotation and spec.tls with secretName app-tls) on the Ingress 'app', and the proxy variables (HTTP_PROXY, HTTPS_PROXY, NO_PROXY and their lower-case forms) on container 'app'. Otherwise the next GitOps commit of each PoC (deploy, stop, start, a variable change, the lifetime pass) drops them: a PoC behind sign-in becomes reachable without it, and one behind the old NetworkPolicy loses outbound HTTP. Quota, container resources and network keys are already written into an installed template. Install's starter is now namespace.yaml, deployment.yaml, service.yaml and httproute.yaml (Gateway API) and needs the new target keys gateway.name and gateway.namespace only when it writes into an empty template folder; a folder holding anything is never touched. New route POST /api/config/pocs/template/check (config.write + diagnostics.probe)."
+facts:
+  - claim: "PocTargetConfig carries ingress, auth, network, quota and container; their problems come from PocTargetExposure and PocTargetResources (PocQuantity)."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocTargetConfig.cs:45-54, src/backend/AgentSmith.Contracts/Models/Configuration/PocTargetConfig.cs:62-65, src/backend/AgentSmith.Contracts/Models/Configuration/PocTargetExposure.cs:11-45, src/backend/AgentSmith.Contracts/Models/Configuration/PocTargetResources.cs:8-44"
+  - claim: "Their render readers: the Ingress setter (class, auth annotations, TLS issuer), the container setter (proxy variables), the starter fill (quota, container, network) and the GitOps commit's open-access sentence."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocIngressFields.cs:14-34, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocContainerFields.cs:24, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocAppTemplateDefaults.cs:21-49, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocGitOpsCommit.cs:69-86"
+  - claim: "The starter is six embedded files written only into an empty <template_path>/app/ of the (GitOps) repo; the embed is one csproj line."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocAppTemplateDefaults.cs:14-27, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocAppTemplateWrite.cs:14-28, src/backend/AgentSmith.Application/AgentSmith.Application.csproj:51"
+  - claim: "The render fills placeholders as text, parses each file, sets the Deployment 'app' (replicas, labels, sync wave, checksum, image, readiness, envFrom) and an Ingress 'app', adds configmap.yaml and reports whether the checksum was placed."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocAppRender.cs:17-63, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocDeploymentFields.cs:15-31, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocContainerFields.cs:15-26, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocPlaceholders.cs:14-25"
+  - claim: "The Deployment setter names poc-secrets (never optional) only when the seal has secrets; configmap.yaml always lands in poc-<name>, so a Namespace document is needed."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocContainerFields.cs:21-23, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocConfigMapRender.cs:17-23, src/backend/AgentSmith.Contracts/Pocs/PocNamespace.cs:9-15"
+  - claim: "The template is read at the branch head (*.yaml/*.yml under <template_path>/app/); a render needs domain_pattern and the registry block."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocTemplateRead.cs:16-38, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocRenderInputs.cs:21-30"
+  - claim: "The ApplicationSet names each Application poc-<name> in argo.project; with install_application_set false the template itself holds the Application the follow reads."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Argo/PocApplicationSet.cs:47-56, src/backend/AgentSmith.Contracts/Models/Configuration/PocArgoConfig.cs:37-39, src/backend/AgentSmith.Application/Services/Pocs/Rollout/PocRolloutExpectation.cs:21"
+  - claim: "The dashboard edits the five sections in PocDeployFields and lists the target fields in PocsSettingsForm."
+    evidence: "src/dashboard/src/components/config/PocDeployFields.tsx:1-40, src/dashboard/src/components/config/PocsSettingsForm.tsx:277-316"
+  - claim: "The ingress class, auth annotations, TLS and proxy variables are set only at render time; the starter files never held them."
+    evidence: "src/backend/AgentSmith.Application/Resources/PocAppTemplate/ingress.yaml:2, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocIngressFields.cs:21-32, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocContainerFields.cs:24, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocAppTemplateDefaults.cs:31-43"
+  - claim: "Tests and the harness render the real starter and set the removed sections."
+    evidence: "tests/AgentSmith.Tests/Pocs/GitOps/PocRenderRig.cs:19-20, tests/AgentSmith.Tests/Pocs/GitOps/GitOpsCommitRig.cs:40, tests/AgentSmith.Tests/Pocs/PocsConfigTests.cs:140, tests/AgentSmith.PipelineHarness/Composition/PocHarnessRepo.cs:74-75, tests/AgentSmith.PipelineHarness/Presets/PocDeployCompositionTests.cs:75"
+  - claim: "The render also refuses a reserved file name, a non-mapping document, a Deployment 'app' without container 'app' and an Ingress without rules; the read refuses a truncated listing and an unreadable file and skips non-YAML files."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocAppRender.cs:21-23, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocAppRender.cs:43-44, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocDeploymentFields.cs:28-30, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocIngressFields.cs:20, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocTemplateRead.cs:23-34"
+  - claim: "Install writes the pipeline before the template."
+    evidence: "src/backend/AgentSmith.Application/Services/Handlers/PocTargetInstallHandler.cs:34-37"
+  - claim: "Operator 2026-12-01: drop the five sections (they only filled the default template), one Gateway API starter with gateway.name/gateway.namespace, a 'Check template' that never refuses, relabelled folder fields with (i) texts, a lean target form."
+    evidence: "observed: 2026-12-01, operator ruling in the session brief"
+
+scope:
+  in: >
+    CONFIG: PocIngressConfig, PocAuthConfig, PocNetworkConfig, PocEgressProxyConfig, PocQuotaConfig, PocContainerConfig,
+    PocTargetExposure, PocTargetResources and PocQuantity are deleted (with their tests) and the five properties leave
+    PocTargetConfig; RetiredConfigKeys rows pocs.targets.*.ingress|auth|network|quota|container whose reason names the
+    YAML to carry over. New PocGatewayConfig {name, namespace} at gateway (optional); Problems(): set together, a set
+    name a DNS subdomain, a set namespace a DNS label. Schema, example, harness fixture and PocHarnessRepo, test Sound().
+    RENDER: PocIngressFields keeps the host on every rule only (decision: no HTTPRoute setter, {host} fills it and the
+    check's host item catches a literal); PocContainerFields drops the proxy; PocManifestNames drops the issuer and TLS
+    names; PocGitOpsCommit drops the open-access sentence. Typed setters otherwise unchanged (replicas, image,
+    readiness, envFrom, checksum, labels: Stop/Start, the follow and variable restarts need them). Doc comments follow.
+    STARTER: Resources/PocAppTemplate holds namespace.yaml, deployment.yaml (marker, hardening as today, image "{image}",
+    replicas {replicas}, containerPort {port}, envFrom poc-config and poc-secrets optional: true, pod annotation
+    agent-smith.io/variables-checksum "{variables_checksum}", fixed requests 50m/128Mi and limits 500m/512Mi, ephemeral
+    256Mi), service.yaml and httproute.yaml (gateway.networking.k8s.io/v1 HTTPRoute app, parentRefs [{name, namespace}]
+    from @@GATEWAY_NAME@@/@@GATEWAY_NAMESPACE@@ JSON-quoted, hostnames ["{host}"], backendRefs app:80); resourcequota,
+    ingress and networkpolicy go. PocAppTemplateDefaults.Render fills marker and gateway only. Install checks, BEFORE the
+    pipeline step, that a template folder that is empty has gateway.name and gateway.namespace, and fails naming them.
+    Test rigs that rendered the starter as "a template" get explicit fixtures where they assert Ingress or NetworkPolicy.
+    CHECK: PocTemplateCheck (Application) resolves the draft's GitOps repo (PocTargetRepos), reads the template at the
+    default branch head (PocTemplateRead) and renders it (PocAppRender) with PoC 'example' in poc-example, host from
+    domain_pattern (or example.example.internal), port 8080, image Reference('example','0000000') with digest
+    sha256:0…0 (registry.example.internal/pocs without a registry), replicas 1, plain variable EXAMPLE_PLAIN, a seal with
+    one secret (HasSecrets, NeededFiles the secret provider's poc-secrets file name), checksum 'example-checksum'. It
+    answers PocTemplateCheckReport {files [{name, text}], items [{key, ok, sentence}]} and never refuses: any refusal of
+    resolution, read or render, or a provider exception, answers no files and one ⚠ item with that sentence. Items:
+    image (in the output), replicas ({replicas} in the template or a Deployment 'app'), host (in the output), variables
+    (a Deployment 'app', or poc-config and poc-secrets referenced with poc-secrets optional: true), checksum
+    (ChecksumPlaced), namespace (a Namespace poc-example document), argo (only when argo is set and
+    install_application_set is false — with the ApplicationSet the Application is generated: an Application poc-example,
+    with spec.project equal to argo.project when that is set), skipped (non-YAML files named), domain_pattern set,
+    registry set; each ⚠ says what breaks. IPocTemplateCheck in Contracts; POST /api/config/pocs/template/check with the
+    unsaved target {target} (config.write + diagnostics.probe, outside PocsGate); baseline row and route-split test.
+    DASHBOARD: PocDeployFields, newPocDeployBlocks/withPocDeployBlocks and the five setting types and their i18n keys
+    go (callers: PocsSettingsForm, configApi, PocsSettingsForm.test, PocArgoFields.test); labels 'Code folder (source
+    repo)', 'Deploy folder (GitOps repo)', 'Kubernetes template folder (GitOps repo)' (de/en) with (i) texts; gateway
+    name and namespace fields; PLACED_TARGET_FIELDS gains gateway and the folder fields; a 'Check template' panel
+    (PocTemplateCheckPanel: the checklist and each filled file) in a Template section. Target form: name, source repo,
+    GitOps repo, code folder, deploy folder, template folder, address, gateway name/namespace, lifetime, reminders,
+    per-person limit; registry; secrets; argo; build (status); template (check).
+    DOCS: settings.md app template (Gateway starter, listener must admit routes from poc-* namespaces and cover the
+    domain pattern; what to carry over), agentsmith-yml.md, how-it-works/pocs.md, upgrading.md.
+  out: "Validating Kubernetes schemas or chart values. Rendering Helm. Changing a template already written (no carry-over step: the operator edits it). An Ingress starter."
+steps:
+  - id: config
+    action: "Delete the five sections and their checks; retired rows; gateway block; schema, example."
+  - id: render
+    action: "Trim the Ingress and container setters, names and the open-access sentence."
+  - id: starter
+    action: "Gateway API resources; defaults fill; install refusal without gateway keys."
+  - id: check
+    action: "PocTemplateCheck + checklist + report records + route + baseline."
+  - id: dashboard
+    action: "Form diet, labels, gateway fields, Check template panel, i18n, tests."
+  - id: docs
+    action: "settings.md, agentsmith-yml.md, how-it-works/pocs.md, upgrading.md."
+
+tests:
+  - "SettingsRoundTripTests: a stored target with ingress, auth, network, quota and container loads and saves without them"
+  - "PocTargetDeployConfigTests: a dotted gateway name passes; an upper-case one and a dotted namespace are refused naming the key"
+  - "PocAppRenderTests: an Ingress 'app' gets the host and no class, annotation or TLS; the container gets no proxy variables"
+  - "PocTargetInstallTests: an empty folder gets the four Gateway API files with the parentRefs filled; without gateway keys Install fails naming them before any pipeline write; a filled folder is untouched"
+  - "PocTargetDeployConfigTests: gateway.name without gateway.namespace is refused"
+  - "PocTemplateChecklistTests: the starter passes every item; an Application template without {variables_checksum} warns checksum and namespace; a non-optional poc-secrets reference warns; an Application in another project warns argo"
+  - "PocTemplateCheckTests: an empty folder answers one ⚠ naming Install and no files; an unreadable template and a Deployment 'app' without container 'app' each answer one ⚠, no refusal; a template named like the sealed file answers ⚠"
+  - "Harness: PocDeployCompositionTests asserts httproute.yaml instead of networkpolicy.yaml"
+  - "Server HTTP: POST /api/config/pocs/template/check answers with pocs off; baseline row"
+  - "Dashboard: no ingress/auth/network/quota/container fields; the folder labels; Check template shows items and files"
+
+done:
+  - "A new target with gateway.name/namespace set: Install writes the four Gateway API files; Check template shows each filled file and every item ✓; a template that is one Argo Application without {variables_checksum} shows ⚠ that variable changes do not restart the pods."

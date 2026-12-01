@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { PocLifetime, PocList as PocListAnswer, PocRow } from "@/lib/pocsApi";
 import { PocList } from "../PocList";
 import { PocCard } from "../PocCard";
+import { ShellScopeContext } from "@/components/shell/ShellScopeProvider";
 
 // 2026-11-23-933da: the PoCs list — the empty state, the target strip with its settings link for config readers, the
 // cards and the state pills that narrow them.
@@ -95,5 +96,11 @@ describe("PocList", () => {
     render(<PocCard poc={{ id: 7, name: "todo", project: "poc-ann", target: "main", host: "todo.poc.example.internal",
       state: "ready", ownerName: "Ann", lastRunId: null, latestRevision: 1, url: "https://todo.poc.example.internal" }} />);
     expect(screen.getByTestId("poc-card-7-url")).toHaveAttribute("href", "https://todo.poc.example.internal");
+  });
+
+  // 2026-12-01-82f2: a PoC maker sees no repositories or folders of the target.
+  it("PocList_PocOnlyCaller_ShowsNoTargetStrip", () => {
+    render(<ShellScopeContext.Provider value="pocs"><PocList list={list([])} showSettings={false} /></ShellScopeContext.Provider>);
+    expect(screen.queryByTestId("pocs-target-main")).not.toBeInTheDocument();
   });
 });

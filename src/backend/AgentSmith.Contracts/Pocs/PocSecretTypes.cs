@@ -4,5 +4,4 @@ namespace AgentSmith.Contracts.Pocs;
 public static class PocSecretTypes
 {
     public const string Opaque = "Opaque";
-    public const string DockerConfigJson = "kubernetes.io/dockerconfigjson";
 }

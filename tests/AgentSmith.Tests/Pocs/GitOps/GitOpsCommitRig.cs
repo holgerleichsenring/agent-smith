@@ -37,7 +37,7 @@ internal sealed class GitOpsCommitRig
 
     public GitOpsCommitRig()
     {
-        foreach (var file in new PocAppTemplateDefaults(new PocYamlFill()).Render(Pocs.Targets[0]))
+        foreach (var file in PocLegacyTemplate.Files) // 2026-12-01-ebf3c: the six-file template installed before the starter
             Branch.Files[$"poc-template/app/{file.Name}"] = file.Text;
     }
 
@@ -46,7 +46,15 @@ internal sealed class GitOpsCommitRig
         var events = new Mock<IEventPublisher>();
         events.Setup(e => e.PublishAsync(It.IsAny<RunEvent>(), It.IsAny<CancellationToken>()))
             .Callback<RunEvent, CancellationToken>((e, _) => Record(e)).Returns(Task.CompletedTask);
-        var config = new AgentSmithConfig { Pocs = Pocs };
+        var config = new AgentSmithConfig // 2026-12-01-ebf3a: the target's repos come from the catalog
+        {
+            Pocs = Pocs,
+            Repos = new()
+            {
+                [Pocs.Targets[0].SourceRepo] = new RepoConnection { Name = "poc-src", Type = RepoType.GitHub, Url = "https://github.com/example/poc-src" },
+                ["poc-ops"] = new RepoConnection { Name = "poc-ops", Type = RepoType.GitHub, Url = "https://github.com/example/poc-ops" },
+            },
+        };
         var source = new PocsConfigSource(Mock.Of<IConfigurationLoader>(l => l.LoadConfig(It.IsAny<string>()) == config), new ServerContext("c.yml"));
         var factory = Branch.Factory();
         var planner = new PocGitOpsPlanner(new PocTemplateRead(), PocRenderRig.Render(), new PocFolderPlan());
@@ -54,7 +62,9 @@ internal sealed class GitOpsCommitRig
         var acted = new PocActedPublisher(events.Object, TimeProvider.System);
         var commit = new PocGitOpsCommit(factory, planner, delivery, Store, new PocDeployedPublisher(events.Object, TimeProvider.System), acted);
         var delete = new PocGitOpsDelete(factory, new PocAbsentPlan(), delivery, Store, acted); // 2026-11-23-c81ed
-        return new GitOpsCommitHandler(Store, source, new PocDesiredStates(Store, source, new PocLifetime(), Clock), new PocRenderInputs(Store, Registries()), commit, delete,
+        return new GitOpsCommitHandler(Store, source, new PocDesiredStates(Store, source, new PocLifetime(), Clock), new PocRenderInputs(Store), commit, delete,
+            new PocTargetRepos(Mock.Of<IConnectionRepoUrlBuilder>()),
+            new AgentSmith.Application.Services.Pocs.Commit.PocSourceBranchDelete(factory, NullLogger<AgentSmith.Application.Services.Pocs.Commit.PocSourceBranchDelete>.Instance),
             NullLogger<GitOpsCommitHandler>.Instance);
     }
 
@@ -79,11 +89,4 @@ internal sealed class GitOpsCommitRig
 
     public Task<CommandResult> RunAsync(PocSealResult? seal, string runId = "run-1") => Handler().ExecuteAsync(Context(seal, runId), default);
 
-    private static IContainerRegistryFactory Registries()
-    {
-        var registry = new Mock<IContainerRegistry>();
-        registry.Setup(r => r.Reference(It.IsAny<string>(), It.IsAny<string>()))
-            .Returns((string poc, string tag) => new ImageReference("pocregistry.azurecr.io", $"pocs/{poc}", tag));
-        return Mock.Of<IContainerRegistryFactory>(f => f.Create(It.IsAny<PocRegistryConfig>()) == registry.Object);
-    }
 }

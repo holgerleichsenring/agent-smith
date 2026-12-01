@@ -61,18 +61,23 @@ public sealed class PocPipelineTemplateTests
     }
 
     [Fact]
-    public void Render_Azure_FetchesTheShaWithTheJobTokenInThatStepOnly_AndUsesTheServiceConnectionInPush()
+    public void Render_Azure_FetchesTheShaWithTheJobTokenInThatStepOnly_AndMapsThePushVariablesIntoPushOnly()
     {
-        var file = Template().Render(RepoType.AzureDevOps, Values() with { TemplatePath = "poc-template" }).File!;
+        var file = Template().Render(RepoType.AzureDevOps, Values()).File!;
         var yaml = file.Content;
 
-        file.Path.Should().Be("poc-template/azure-pipelines.poc-build.yml");
+        file.Path.Should().Be("apps.v2/pocs/azure-pipelines.poc-build.yml", "2026-12-01-ebf3a: in the source repo's code folder");
         yaml.Should().Contain("trigger: none\npr: none").And.Contain("- checkout: none")
             .And.Contain("POC_SHA: ${{ parameters.sha }}").And.Contain("git fetch -q --depth 1 --filter=blob:none origin \"$POC_SHA\"")
             .And.Contain("git checkout -q FETCH_HEAD").And.Contain("timeoutInMinutes: 12");
         yaml.Split("$(System.AccessToken)").Should().HaveCount(2, "only the fetch step maps the job token");
-        yaml.Split("containerRegistry: poc-registry").Should().HaveCount(2);
-        yaml.IndexOf("containerRegistry", StringComparison.Ordinal).Should().BeGreaterThan(yaml.IndexOf("- job: push", StringComparison.Ordinal));
+        // 2026-12-01-ebf3b: no service connection; the push step alone maps the secret definition variables and signs in.
+        yaml.Should().NotContain("Docker@2").And.NotContain("containerRegistry");
+        yaml.Split("POC_REGISTRY_PASSWORD: $(POC_REGISTRY_PASSWORD)").Should().HaveCount(2, "only the push step maps the password");
+        yaml.Split("POC_REGISTRY_USER: $(POC_REGISTRY_USER)").Should().HaveCount(2);
+        yaml.IndexOf("POC_REGISTRY_PASSWORD: $(", StringComparison.Ordinal).Should().BeGreaterThan(yaml.IndexOf("- job: push", StringComparison.Ordinal));
+        yaml.Should().Contain("| docker login \"pocregistry.azurecr.io\" -u \"$POC_REGISTRY_USER\" --password-stdin")
+            .And.Contain("is not set on the pipeline: run the target's Install again");
     }
 
     [Fact]

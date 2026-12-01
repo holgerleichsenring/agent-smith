@@ -8,7 +8,7 @@ namespace AgentSmith.Application.Services.Pocs.Acts;
 /// act + row -> desired state or refusal. Stop from ready or failed (0 replicas), start from stopped (1), rollback and
 /// apply from ready, stopped or failed (replicas kept), each only with a Revision on the row; delete from any state but
 /// deleted. A Revision null refuses every act but delete, so nothing re-renders the folder of a deleted PoC whose name a
-/// new PoC has taken. The registry check of a rollback's image is the step's (<see cref="PocRollbackImage"/>).
+/// new PoC has taken.
 /// </summary>
 public sealed class PocActPlan
 {

@@ -21,9 +21,9 @@ public sealed class PocFolderPlanTests
     public async Task Plan_AnUnchangedFolder_ChangesNothing()
     {
         _branch.Files["deploy/shop/deployment.yaml"] = "kind: Deployment\n";
-        _branch.Files["deploy/shop/poc-pull.sealed.yaml"] = "kind: SealedSecret # old\n";
+        _branch.Files["deploy/shop/poc-secrets.sealed.yaml"] = "kind: SealedSecret # old\n";
 
-        (await PlanAsync(unchanged: true)).IsEmpty.Should().BeTrue();
+        (await PlanAsync(unchanged: true, secrets: true)).IsEmpty.Should().BeTrue();
     }
 
     [Fact]
@@ -37,9 +37,9 @@ public sealed class PocFolderPlanTests
     [Fact]
     public async Task Plan_AnUnchangedSeal_KeepsTheSealedFilesAsTheBranchHoldsThem()
     {
-        _branch.Files["deploy/shop/poc-pull.sealed.yaml"] = "kind: SealedSecret # old\n";
+        _branch.Files["deploy/shop/poc-secrets.sealed.yaml"] = "kind: SealedSecret # old\n";
 
-        var plan = await PlanAsync(unchanged: true);
+        var plan = await PlanAsync(unchanged: true, secrets: true);
 
         plan.Changes.Should().NotContain(c => c.Path.EndsWith("sealed.yaml"));
         plan.Missing.Should().BeEmpty();

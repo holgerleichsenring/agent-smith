@@ -8,35 +8,21 @@ using Moq;
 
 namespace AgentSmith.Tests.Pocs.Build;
 
-/// <summary>2026-11-23-933dd: the build step over a faked host and registry — idempotent on retry, the run id stored
+/// <summary>2026-11-23-933dd: the build step over a faked host (2026-12-01-3515a: no registry) — idempotent on retry, the run id stored
 /// before the first read, blocked at the image stage only on the gate's failure plus a blocking finding.</summary>
 public sealed class PocPipelineBuildHandlerTests
 {
     private readonly PocBuildRig _rig = new();
 
     [Fact]
-    public async Task Execute_TagAlreadyInTheRegistry_StartsNoPipelineAndTakesItsDigest()
-    {
-        _rig.Tagged = PocBuildRig.Digest;
-        var context = _rig.Context();
-
-        var result = await _rig.Handler().ExecuteAsync(context, default);
-
-        result.IsSuccess.Should().BeTrue(result.Message);
-        _rig.Starts.Should().BeEmpty();
-        _rig.Store.Rows[1].State.Should().Be(PocRevisionStates.Built);
-        context.Pipeline.Get<string>(ContextKeys.PocImageDigest).Should().Be(PocBuildRig.Digest);
-    }
-
-    [Fact]
-    public async Task Execute_Green_StoresTheRunBeforeReadingIt_KeepsNotes_AndVerifiesTheDigest()
+    public async Task Execute_Green_StoresTheRunBeforeReadingIt_KeepsNotes_AndTrustsTheDigest()
     {
         _rig.States("run-1", CiStates.Pending, CiStates.Green);
         _rig.Report("run-1", "0", PocBuildRig.Vulnerability("CVE-2024-7", 7.5, severity: "CRITICAL"));
         _rig.Artifacts["run-1/digest.txt"] = PocBuildRig.Digest + "\n";
         _rig.Runner.Setup(r => r.ReadAsync("run-1", It.IsAny<CiReadRequest>(), It.IsAny<CancellationToken>()))
             .Callback(() => _rig.Store.Rows[1].PipelineRunId.Should().Be("run-1", "the run id is stored before the first read"))
-            .ReturnsAsync(() => { _rig.Tagged = PocBuildRig.Digest; return new PipelineRunState(CiStates.Green, "u", []); });
+            .ReturnsAsync(() => new PipelineRunState(CiStates.Green, "u", []));
 
         var result = await _rig.Handler().ExecuteAsync(_rig.Context(), default);
 
@@ -54,19 +40,16 @@ public sealed class PocPipelineBuildHandlerTests
     }
 
     [Fact]
-    public async Task Execute_GreenButTheRegistryResolvesAnotherDigest_IsRefusedNamingBoth()
+    public async Task Execute_GreenWithADigestOfTheWrongShape_IsRefusedNamingIt()
     {
         _rig.States("run-1", CiStates.Green);
         _rig.Report("run-1", "0");
-        _rig.Artifacts["run-1/digest.txt"] = PocBuildRig.Digest;
-        var other = "sha256:" + new string('2', 64);
-        _rig.Runner.Setup(r => r.ReadAsync("run-1", It.IsAny<CiReadRequest>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(() => { _rig.Tagged = other; return new PipelineRunState(CiStates.Green, "u", []); });
+        _rig.Artifacts["run-1/digest.txt"] = "latest";
 
         var result = await _rig.Handler().ExecuteAsync(_rig.Context(), default);
 
         result.IsSuccess.Should().BeFalse();
-        result.Message.Should().Contain(PocBuildRig.Digest).And.Contain(other);
+        result.Message.Should().Contain("'latest'").And.Contain("sha256");
         _rig.Store.Rows[1].State.Should().Be(PocRevisionStates.Validated);
     }
 
@@ -156,7 +139,7 @@ public sealed class PocPipelineBuildHandlerTests
         _rig.Report("run-1", "0");
         _rig.Artifacts["run-1/digest.txt"] = PocBuildRig.Digest;
         _rig.Runner.Setup(r => r.ReadAsync("run-1", It.IsAny<CiReadRequest>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(() => { _rig.Tagged = PocBuildRig.Digest; return new PipelineRunState(CiStates.Green, "u", []); });
+            .ReturnsAsync(() => new PipelineRunState(CiStates.Green, "u", []));
 
         var result = await _rig.Handler().ExecuteAsync(_rig.Context(), default);
 
@@ -167,16 +150,15 @@ public sealed class PocPipelineBuildHandlerTests
     [Theory]
     [InlineData(CiStates.Red)]
     [InlineData(CiStates.Green)]
-    public async Task Execute_AReportOverReportKb_FailsNamingTheKey(string state)
+    public async Task Execute_AReportOverTheFixedBound_FailsNamingIt(string state)
     {
-        _rig.Pocs.Targets[0].Build.ReportKb = 1;
         _rig.States("run-1", state);
-        _rig.Artifacts["run-1/report.json"] = new string(' ', 3000);
+        _rig.Artifacts["run-1/report.json"] = new string(' ', 1025 * 1024);
 
         var result = await _rig.Handler().ExecuteAsync(_rig.Context(), default);
 
         result.IsSuccess.Should().BeFalse();
-        result.Message.Should().Contain("the scan report is 3 KB").And.Contain("report_kb").And.Contain("raise it");
+        result.Message.Should().Contain("the scan report is 1025 KB").And.Contain("the largest report codeably reads (1024 KB)");
     }
 
     [Fact]
@@ -186,9 +168,37 @@ public sealed class PocPipelineBuildHandlerTests
 
         var result = await _rig.Handler().ExecuteAsync(_rig.Context(), default);
 
-        result.Message.Should().Contain("within 23 minutes").And.Contain("queue_minutes").And.Contain("push_timeout_minutes")
+        result.Message.Should().Contain("within 23 minutes").And.Contain("fixed queue, build, scan and push times")
             .And.Contain("never finished the build");
         _rig.Clock.Waits.Should().BeGreaterThan(80, "23 minutes polled every 15 seconds");
+    }
+
+    // 2026-12-01-ebf3b: a run still pending past the queue time that waits for a person ends at once, saying where.
+    [Fact]
+    public async Task Execute_ARunWaitingForAnApproval_EndsPastTheQueueTimeNamingIt()
+    {
+        _rig.States("run-1", CiStates.Pending);
+        _rig.Runner.Setup(r => r.AwaitsApprovalAsync("run-1", It.IsAny<CancellationToken>())).ReturnsAsync(true);
+
+        var result = await _rig.Handler().ExecuteAsync(_rig.Context(), default);
+
+        result.IsSuccess.Should().BeFalse();
+        result.Message.Should().Contain("waits for an approval or a permit in Azure DevOps").And.Contain("https://host/run-1");
+        _rig.Clock.Waits.Should().BeInRange(11, 13, "the queue time of 3 minutes polled every 15 seconds, then asked");
+    }
+
+    [Fact]
+    public async Task Execute_ARunWaitingForAnAgent_KeepsWaiting()
+    {
+        _rig.States("run-1", CiStates.Pending, CiStates.Pending, CiStates.Pending, CiStates.Pending, CiStates.Pending,
+            CiStates.Pending, CiStates.Pending, CiStates.Pending, CiStates.Pending, CiStates.Pending, CiStates.Pending,
+            CiStates.Pending, CiStates.Pending, CiStates.Pending, CiStates.Pending, CiStates.Green);
+        _rig.Artifacts["run-1/digest.txt"] = PocBuildRig.Digest;
+
+        var result = await _rig.Handler().ExecuteAsync(_rig.Context(), default);
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        _rig.Runner.Verify(r => r.AwaitsApprovalAsync("run-1", It.IsAny<CancellationToken>()), Times.AtLeastOnce());
     }
 
     [Fact]

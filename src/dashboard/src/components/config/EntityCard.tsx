@@ -45,7 +45,7 @@ export function EntityCard({
   onEdit: () => void;
   /** 2026-11-18-dafc: the registries setting, so a secret card can name the feeds using it. */
   registries?: RegistryEntry[];
-  /** 2026-11-23-933de: the PoC targets, so a secret card can name the targets whose registry pull token it is. */
+  /** 2026-11-23-933de: the PoC targets, so a secret card can name the targets whose Argo CD token it is (3515a). */
   pocTargets?: PocTargetSetting[];
   /** 2026-11-30-a950: the PoCs' machine identity, so a secret card can name it as a user. */
   pocMachine?: ProjectMachine | null;
@@ -253,7 +253,8 @@ export function secretSource(t: T, locale: string, state: SecretValueState): str
 // Which catalog entries reference this secret's env-name — real, client-derived
 // from the same catalog the pickers use — plus the registries whose token names it
 // (2026-11-18-dafc), as ${id} or the bare id, the way the loader resolves it — plus the PoC targets whose container
-// registry pull token it is (2026-11-23-933de), matched the way the server folds secret names, ignoring case.
+// registry pull token it was (2026-11-23-933de) — 2026-12-01-3515a: whose Argo CD token it is — matched the way the
+// server folds secret names, ignoring case.
 // 2026-11-30-a950: plus a catalog repository's auth, each project's machine identity and the PoCs' one — those were
 // missing, so a secret only they used read "not referenced yet".
 export function secretUsers(
@@ -277,7 +278,7 @@ export function secretUsers(
     if (token === id || token === `\${${id}}`) used.push(t("config.card.registry", { host: r.host }));
   }
   for (const target of pocTargets) {
-    if (target.registry?.pullAuth.trim().toLowerCase() === id.toLowerCase()) used.push(t("config.card.pocTarget", { name: target.name }));
+    if (same(target.argo?.tokenSecret) || same(target.registry?.pushPassword)) used.push(t("config.card.pocTarget", { name: target.name })); // ebf3b: + push password
   }
   return used;
 }

@@ -5,7 +5,7 @@ import { useT } from "@/hooks/useT";
 import type { RunAct } from "./actRefusal";
 
 // 2026-11-23-c81ed: deleting a PoC asks for its name first; the server checks the name it is sent against the PoC's.
-// The delete removes the PoC's folder from the GitOps repo; its source folder stays.
+// The delete removes the PoC's folder from the GitOps repo; 2026-12-01-ebf3a: and deletes its source branch.
 
 export function DeleteDialog({ name, busy, onAct, onClose }: {
   name: string; busy: boolean; onAct: RunAct; onClose: () => void;

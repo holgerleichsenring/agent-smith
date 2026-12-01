@@ -108,5 +108,6 @@ public static class RetiredConfigKeys
         new("projects.*.polling", "2026-11-28",
             "Polling belongs to the tracker entry, trackers.<name>.polling, and a project's own block was ignored since "
             + "p0140c. Set polling on the project's tracker and remove the block."),
+        .. RetiredPocConfigKeys.All, // 2026-12-01-ebf3b: the PoC rows, in a table of their own
     ];
 }

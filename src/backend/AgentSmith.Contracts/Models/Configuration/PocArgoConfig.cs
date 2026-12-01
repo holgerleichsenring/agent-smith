@@ -31,7 +31,8 @@ public sealed class PocArgoConfig
     /// <summary>The cluster the PoCs are deployed to, as Argo CD names it.</summary>
     public string DestinationServer { get; set; } = DefaultDestination;
 
-    /// <summary>The source repo's URL as Argo CD's repository credential names it.</summary>
+    /// <summary>The GitOps repo's URL as Argo CD's repository credential names it (2026-12-01-ebf3a: the repo of the deploy
+    /// folders, the source repo when gitops_repo is empty).</summary>
     public string RepoUrl { get; set; } = string.Empty;
 
     /// <summary>2026-11-30-c7d6: whether poc-target-install upserts the target's ApplicationSet. False when an operator's
@@ -86,7 +87,7 @@ public sealed class PocArgoConfig
             yield return $"{key("destination_server")} is '{DestinationServer}'; it must be the https URL Argo CD names the "
                 + "target cluster by, because every PoC Application is deployed there";
         if (string.IsNullOrWhiteSpace(RepoUrl))
-            yield return $"{key("repo_url")} is empty; name the source repo as Argo CD's repository credential names it, "
+            yield return $"{key("repo_url")} is empty; name the GitOps repo as Argo CD's repository credential names it, "
                 + "because the ApplicationSet's generator reads the deploy folders from it";
     }
 

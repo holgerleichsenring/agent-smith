@@ -13,8 +13,6 @@ public static class PocManifestNames
     public const string DeploymentWave = "1";
 
     public const string ChecksumAnnotation = "agent-smith.io/variables-checksum";
-    public const string IssuerAnnotation = "cert-manager.io/cluster-issuer";
-    public const string TlsSecret = "app-tls";
     public const string ConfigMapFile = "configmap.yaml";
     public const string AppFolder = "app";
 }

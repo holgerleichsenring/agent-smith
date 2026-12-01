@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DegradedBanner } from "../DegradedBanner";
+import { ShellScopeContext } from "../ShellScopeProvider";
 import type { StartupFindings } from "@/lib/findingsApi";
 
 // p0391a: the banner is the operator-visible half of "the server always starts" — a
@@ -64,5 +65,15 @@ describe("DegradedBanner", () => {
 
     await waitFor(() => expect(findingsRequest).toHaveBeenCalled());
     expect(screen.queryByTestId("degraded-banner")).toBeNull();
+  });
+
+  // 2026-12-01-82f2: a PoC-only caller is not shown the server's health.
+  it("a PoC-only caller sees no banner on a degraded server", async () => {
+    findingsRequest.mockResolvedValue(findings());
+
+    render(<ShellScopeContext.Provider value="pocs"><DegradedBanner /></ShellScopeContext.Provider>);
+
+    await waitFor(() => expect(findingsRequest).toHaveBeenCalled());
+    expect(screen.queryByTestId("degraded-banner")).not.toBeInTheDocument();
   });
 });

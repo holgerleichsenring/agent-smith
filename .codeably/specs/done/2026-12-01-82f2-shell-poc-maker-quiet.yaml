@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-82f2
+goal: "A PoC-only or not-yet-admitted caller sees no degraded-server banner, and a PoC-only caller sees no target strip with repositories and folders on the PoCs list."
+
+applies_to: "dashboard (DegradedBanner, PocList)"
+
+requires: [2026-12-01-7cfbb]
+
+upgrade_impact: "Dashboard only. Operators and admins see both as before."
+
+facts:
+  - claim: "The degraded banner renders for every caller whenever the findings say degraded; since 7cfbb a caller without diagnostics.read gets the auth and build findings only, so a PoC maker saw a banner with no findings beneath it."
+    evidence: "src/dashboard/src/components/shell/DegradedBanner.tsx:11-14"
+  - claim: "The PoCs list renders the target strip (source repo and folder per target) for every caller."
+    evidence: "src/dashboard/src/components/pocs/PocList.tsx:59"
+  - claim: "useShellScope tells full, pocs, none and pending apart."
+    evidence: "src/dashboard/src/lib/shellScope.ts:13"
+  - claim: "Operator 2026-12-01: PoC makers see nothing of the product but their own PoCs."
+    evidence: "observed: 2026-12-01, operator in the design conversation"
+
+scope:
+  in: "DegradedBanner renders only for scope full. PocList renders PocTargetStrip only when scope is not pocs."
+  out: "Changing what /api/config/findings or /api/pocs answer."
+
+steps:
+  - id: ui
+    action: "Scope checks in DegradedBanner and PocList; tests."
+
+tests:
+  - "DegradedBanner: a pocs-scope caller sees no banner on a degraded server"
+  - "PocList: a pocs-scope caller sees no target strip"
+
+done:
+  - "A PoC maker on a degraded server sees neither the banner nor the target strip; an admin sees both."

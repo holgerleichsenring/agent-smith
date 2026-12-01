@@ -1,0 +1,34 @@
+using AgentSmith.Contracts.Models.Configuration;
+using AgentSmith.Contracts.Pocs;
+
+namespace AgentSmith.Application.Services.Pocs.GitOps;
+
+/// <summary>
+/// 2026-12-01-ebf3c: the example PoC Check template fills a template with — 'example' in poc-example, the target's host
+/// pattern (or example.example.internal), port 8080, the target's registry (or registry.example.internal/pocs) at a fixed
+/// digest, one replica, one plain variable and one sealed secret named as the target's secret provider names it.
+/// </summary>
+public sealed class PocTemplateExample(IEnumerable<IPocSecretProvider> providers)
+{
+    public const string Name = "example";
+    public const string Checksum = "example-checksum";
+    public const string FallbackDomain = "{app}.example.internal";
+    public static readonly string Digest = "sha256:" + new string('0', 64);
+
+    public PocRenderInput For(PocTargetConfig target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        var registry = target.Registry is { LoginServer.Length: > 0 } set ? set : new PocRegistryConfig { LoginServer = "registry.example.internal" };
+        var image = registry.Reference(Name, "0000000").WithDigest(Digest).ToString();
+        var domain = string.IsNullOrWhiteSpace(target.DomainPattern) ? FallbackDomain : target.DomainPattern;
+        var host = domain.Replace("{app}", Name, StringComparison.Ordinal);
+        var sealedFile = providers.FirstOrDefault(p => p.Name == target.Secrets.Provider)?.FileNameOf(PocSecretNames.Secrets)
+            ?? $"{PocSecretNames.Secrets}.sealed.yaml";
+        var seal = new PocSealResult(false, [new PocSecretFile(sealedFile, "kind: SealedSecret\n")], "example-fingerprint", Checksum)
+        {
+            HasSecrets = true, NeededFiles = [sealedFile],
+        };
+        var plain = new PocPlainVariable("EXAMPLE_PLAIN", "example", "check", DateTimeOffset.UnixEpoch);
+        return new PocRenderInput(Name, PocNamespace.For(Name), host, 8080, image, new PocDesiredState(1, 1, Digest, null), target, seal, [plain]);
+    }
+}

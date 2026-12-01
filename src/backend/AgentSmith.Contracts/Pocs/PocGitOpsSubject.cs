@@ -14,6 +14,13 @@ public sealed record PocGitOpsSubject(
     /// <summary>2026-11-23-c81ee: what the PoC's lifetime is computed from — poc-deploy keeps an expired PoC stopped.</summary>
     public PocLifetimeFacts? Lifetime { get; init; }
 
+    /// <summary>2026-12-01-ebf3a: the sha of the PoC's latest committed revision — the tip of its source branch as codeably
+    /// left it; null when nothing was committed.</summary>
+    public string? SourceSha { get; init; }
+
+    /// <summary>2026-12-01-ebf3a: the source repo branch the PoC's code lives on.</summary>
+    public string Branch => PocBranch.Of(Target, Project, Name);
+
     /// <summary>2026-11-23-c81ed: a render must not reach the deploy folder — the PoC is deleted (a new PoC may own the
     /// folder's name) or its delete commit landed and the follow has not settled (ready, stopped or failed, no revision).</summary>
     public bool IsGone => State == PocStates.Deleted

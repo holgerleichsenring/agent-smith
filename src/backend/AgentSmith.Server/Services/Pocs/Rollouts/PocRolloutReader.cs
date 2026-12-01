@@ -9,10 +9,10 @@ namespace AgentSmith.Server.Services.Pocs.Rollouts;
 /// <summary>
 /// 2026-11-23-c81ec: one run of a PoC for its Rollout page. The route already required runs.read in the PoC's project.
 /// The URL is given only once the revision rolled out healthy and the PoC is ready; the GitOps commit's link is
-/// &lt;source repo web URL&gt;/commit/&lt;sha&gt; (GitHub, Azure DevOps and GitLab all answer it) when the repo has an
+/// &lt;GitOps repo web URL&gt;/commit/&lt;sha&gt; (2026-12-01-ebf3a) (GitHub, Azure DevOps and GitLab all answer it) when the repo has an
 /// http(s) URL.
 /// </summary>
-internal sealed class PocRolloutReader(PocRepository pocs, PocRolloutRepository rollouts, TicketProjects projects, PocSourceRepos repos)
+internal sealed class PocRolloutReader(PocRepository pocs, PocRolloutRepository rollouts, TicketProjects projects, PocTargetRepos repos)
 {
     public async Task<PocRolloutAnswer?> ReadAsync(long pocId, string runId, CancellationToken ct)
     {
@@ -22,7 +22,7 @@ internal sealed class PocRolloutReader(PocRepository pocs, PocRolloutRepository 
         var target = config.Pocs.Targets.FirstOrDefault(t => string.Equals(t.Name, poc.Target, StringComparison.OrdinalIgnoreCase));
         var healthy = revision?.RolloutState == PocRolloutStates.Healthy && poc.State == PocStates.Ready;
         var host = target?.DomainPattern?.Replace("{app}", poc.Name, StringComparison.Ordinal);
-        var repoUrl = target is null ? null : repos.Resolve(config, target).Repo?.Url;
+        var repoUrl = target is null ? null : repos.GitOps(config, target).Repo?.Url;
         return new PocRolloutAnswer(poc.Id, poc.Name, runId, revision?.Number, poc.State, revision?.RolloutState,
             revision?.RolloutAtTicks is { } ticks ? new DateTimeOffset(ticks, TimeSpan.Zero) : null,
             healthy && !string.IsNullOrWhiteSpace(host) ? $"https://{host}" : null, revision?.PipelineUrl, revision?.CommitSha,

@@ -1,0 +1,129 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-ebf3a
+goal: "A PoC target names a source repo (code, build pipeline) and a GitOps repo (template, deploy folders); each PoC's code lives on its own branch of the source repo."
+
+applies_to: "default (gitops_repo key, target repo resolver, per-PoC branch for commit/build/delete, install split, folder findings per repo, docs) + dashboard (GitOps repo field)"
+
+requires: [2026-11-23-933dc, 2026-11-23-933dd, 2026-11-23-c81eb, 2026-11-23-c81ec, 2026-11-23-c81ed, 2026-12-01-3515a]
+
+supersedes: [2026-12-01-3515b, 2026-12-01-3515c]
+
+upgrade_impact: "Behind pocs.enabled. New target key gitops_repo (same ref shape as source_repo); a target without it reads its source_repo, so template, deploy folders and ApplicationSet stay where they are. Every PoC's source is now committed to its own branch poc/<target>/<project>/<poc> of the source repo, cut from the default branch and never merged by codeably; each commit also refreshes the pipeline file from the default branch, and the build runs on that branch. Folders already committed to the default branch stay there untouched (delete them by hand when no longer wanted); a revision committed before the upgrade but not yet built must be uploaded again (its commit is not on the PoC branch). Deleting a PoC deletes its branch; a branch a host refuses to delete (a protected poc/* on GitLab, a moved branch on Azure DevOps) stays and the run says so, and a later PoC of the same name in the same project commits onto it. GitHub: an environment that limits deployment branches must allow poc/*; GitLab: protected push variables reach only protected branches, so protect poc/* (wildcard) and allow codeably to delete them. A ref named poc or poc/<target> in the source repo blocks the PoC branches. Two refs written differently for one repository are compared as different repos. Azure DevOps: the build YAML moves from <template_path>/azure-pipelines.poc-build.yml to <root>/azure-pipelines.poc-build.yml in the source repo; Install again (2026-12-01-ebf3b points the pipeline at it), then delete the old file."
+facts:
+  - claim: "A target has one source_repo; root, deploy_root and template_path are all folders of it; the one-repo nesting check spans all three."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocTargetConfig.cs:15-24, src/backend/AgentSmith.Contracts/Models/Configuration/PocTargetFolders.cs:10-26"
+  - claim: "Two targets are compared for overlapping folders only when their source_repo is equal, with every folder checked against the other's root and deploy_root."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocSharedRepoFolders.cs:12-26"
+  - claim: "source_repo resolves to a catalog repo or connection/name, stamped with pocs.machine; the load finding and the machine finding resolve the same way."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Pipeline/PocSourceRepos.cs:10-23, src/backend/AgentSmith.Application/Services/Configuration/PocTargetReferences.cs:28-30, src/backend/AgentSmith.Infrastructure.Core/Services/Configuration/PocMachineFindings.cs:16-32"
+  - claim: "A poc- project's repos are the target's source_repo; the source commit, the build and the GitOps commit all take the project's FIRST repo."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Import/PocProjectProvisioner.cs:60-63, src/backend/AgentSmith.Application/Services/Handlers/PocSourceCommitHandler.cs:33-35, src/backend/AgentSmith.Application/Services/Handlers/PocPipelineBuildHandler.cs:43-45, src/backend/AgentSmith.Application/Services/Handlers/GitOpsCommitHandler.cs:36-38"
+  - claim: "Install writes the pipeline, the app template and the ApplicationSet all to/through the one resolved source repo; the ApplicationSet's revision is that repo's default branch."
+    evidence: "src/backend/AgentSmith.Application/Services/Handlers/PocTargetInstallHandler.cs:30-39, src/backend/AgentSmith.Application/Services/Pocs/Argo/PocApplicationSetInstall.cs:30-31, src/backend/AgentSmith.Application/Services/Pocs/Argo/PocApplicationSet.cs:36-45"
+  - claim: "The Azure DevOps YAML is written to <template_path>/azure-pipelines.poc-build.yml; GitHub and GitLab files sit at fixed repo paths."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Pipeline/AzurePocPipeline.cs:22, src/backend/AgentSmith.Application/Services/Pocs/Pipeline/GitHubPocWorkflow.cs:11, src/backend/AgentSmith.Application/Services/Pocs/Pipeline/GitLabPocCi.cs:11, src/backend/AgentSmith.Application/Services/Pocs/Pipeline/PocPipelineValues.cs:16"
+  - claim: "The source commit clones the default branch sparsely (one folder), replaces the folder and pushes HEAD:<branch> plain with one fetch+rebase retry."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Commit/PocSparseCheckout.cs:15-24, src/backend/AgentSmith.Application/Services/Pocs/Commit/PocFolderWrite.cs:28-33, src/backend/AgentSmith.Application/Services/Pocs/Commit/PocFolderPush.cs:16-31, src/backend/AgentSmith.Application/Services/GitBranchPusher.cs:53-60"
+  - claim: "The build order names no ref (the default branch); the run order carries one and every runner passes it on; the pipeline fetches the folder by sha, so any branch holding the sha builds."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Build/PocBuildInputs.cs:30-36, src/backend/AgentSmith.Contracts/Providers/PipelineRunOrder.cs:3-8, src/backend/AgentSmith.Infrastructure/Services/Providers/Pipelines/AzurePipelineRunner.cs:27, src/backend/AgentSmith.Application/Resources/PocPipeline/checkout.sh:10-11"
+  - claim: "A PoC's folder is <root>/<project>/<name>; project and name are DNS labels; a live name is unique per target and freed at delete."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Import/PocImportChoice.cs:74, src/backend/AgentSmith.Server/Services/Pocs/Import/PocProjectName.cs:11-16, src/backend/AgentSmith.Infrastructure.Persistence/Configurations/PocConfiguration.cs:38, src/backend/AgentSmith.Infrastructure.Persistence/Repositories/PocRolloutRepository.cs:48-52"
+  - claim: "The scan subject carries name, folder and target but not the project; the GitOps subject carries the project; neither carries the source tip."
+    evidence: "src/backend/AgentSmith.Contracts/Pocs/PocScanSubject.cs:6-14, src/backend/AgentSmith.Infrastructure.Persistence/Repositories/PocScanRepository.cs:21-26, src/backend/AgentSmith.Infrastructure.Persistence/Repositories/PocGitOpsRepository.cs:12-19"
+  - claim: "A delete removes the deploy folder and says the source stays; nothing deletes a source folder or branch."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocGitOpsDelete.cs:35-38, src/backend/AgentSmith.Application/Services/Handlers/PocActHandler.cs:68-70"
+  - claim: "Branch deletion exists as a provider capability (GitHub, GitLab, Azure Repos); Azure deletes by compare-and-swap on the tip sha."
+    evidence: "src/backend/AgentSmith.Contracts/Providers/IWorkBranchCleanup.cs:8-21, src/backend/AgentSmith.Infrastructure/Services/Providers/Source/AzureReposWorkBranches.cs:41-47, src/backend/AgentSmith.Contracts/Providers/ISourceProvider.BranchRead.cs:21"
+  - claim: "The code scan reads the stored upload, not git; purge deletes uploads and a deleted PoC's variables; a rollback renders an earlier revision's image; none reads the source repo."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Scan/PocRevisionFiles.cs:6-18, src/backend/AgentSmith.Application/Services/Handlers/PurgePocUploadsHandler.cs:14-20, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocRenderInputs.cs:24-28"
+  - claim: "The source commit reuses a revision's stored sha without a clone; the folder write pushes only when something is staged."
+    evidence: "src/backend/AgentSmith.Application/Services/Handlers/PocSourceCommitHandler.cs:32, src/backend/AgentSmith.Application/Services/Pocs/Commit/PocFolderWrite.cs:30-33"
+  - claim: "PocGit.RunAsync throws on any non-zero exit; RunStepAsync returns the raw result only through it; the sparse clone is --single-branch."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Commit/PocGit.cs:17-36, src/backend/AgentSmith.Application/Services/Handlers/CheckoutStepFactory.cs:35-36"
+  - claim: "Branch deletes differ per host: GitHub throws on an absent branch, GitLab answers true on 404, Azure compares the tip."
+    evidence: "src/backend/AgentSmith.Infrastructure/Services/Providers/Source/GitHubWorkBranches.cs:39-44, src/backend/AgentSmith.Infrastructure/Services/Providers/Source/GitLabWorkBranches.cs:49-58, src/backend/AgentSmith.Infrastructure/Services/Providers/Source/AzureReposWorkBranches.cs:41-47"
+  - claim: "Tests pin the source commit on main and the Azure YAML under poc-template/."
+    evidence: "tests/AgentSmith.PipelineHarness/Presets/PocDeployCompositionTests.cs:69, tests/AgentSmith.PipelineHarness/Presets/PocActCompositionTests.cs:46, tests/AgentSmith.Tests/Pocs/Build/PocPipelineTemplateTests.cs:69"
+  - claim: "The delete dialog and docs say the source folder stays; the Azure intro names <template folder>/azure-pipelines.poc-build.yml."
+    evidence: "src/dashboard/src/lib/i18n/messages.ts:2313, src/dashboard/src/lib/i18n/messages.ts:2016-2017, docs/configure-it/settings.md:142, docs/configure-it/settings.md:167, docs/configure-it/settings.md:175, docs/how-it-works/pocs.md:64"
+  - claim: "The Rollout page links the GitOps commit through the source repo's URL."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Rollouts/PocRolloutReader.cs:25-29"
+  - claim: "argo.repo_url is described as the source repo; the dashboard form has source repo, root, deploy and template fields only."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocArgoConfig.cs:34-35, src/dashboard/src/components/config/PocsSettingsForm.tsx:277-301, src/dashboard/src/lib/configApi.ts:1173-1179"
+  - claim: "Operator 2026-12-01: two repos (source: code + pipeline; GitOps: template + deploy folder, own connection), a branch per PoC never merged at <root>/<project>/<poc>/, every source step follows the branch, the GitOps commit stays codeably's step after the build and needs no pipeline credential."
+    evidence: "observed: 2026-12-01, operator ruling in the session brief"
+
+assumptions:
+  - claim: "GitHub workflow_dispatch, Azure DevOps YAML runs and GitLab API pipelines read the pipeline file from the ref they run on, so a branch cut after Install carries it."
+    check: "Documented host behaviour; a branch cut before a re-install keeps the old file (said in docs)."
+
+scope:
+  in: >
+    CONFIG: PocTargetConfig.GitopsRepo (string?, wire gitops_repo) and GitOpsRepoRef() (gitops_repo or else source_repo);
+    a glob is refused as for source_repo. PocTargetFolders checks root against deploy_root/template_path only when the two
+    refs are equal (case-insensitive); deploy_root vs template_path always. PocSharedRepoFolders compares each folder
+    with its own repo (root: source ref; deploy_root, template_path: GitOps ref) against the other target's root and
+    deploy_root on the same repo, and template_path equality on the same GitOps repo; sentences name the repo.
+    PocTargetReferences: a dangling gitops_repo; PocMachineFindings: the GitOps repo's hoster too (both keep their own
+    resolution, as today). Schema, example.
+    REPOS: PocSourceRepos becomes PocTargetRepos with Source(config, target) and GitOps(config, target), one resolver;
+    callers migrated. The source commit, the build and the branch delete resolve Source by the PoC's target (no longer
+    the project's first repo, which is wrong for a person with PoCs on two targets); the GitOps commit resolves GitOps.
+    BRANCH: Contracts/Pocs/PocBranch.Of(target, project, poc) = 'poc/<target>/<project>/<poc>' — every segment a DNS
+    label, so a valid ref; unique per live PoC (live names unique per target; the target keeps two targets on one
+    source repo apart); a re-used name in the same project finds the branch gone (deleted with the PoC) or commits onto
+    it. PocScanSubject gains Project (init); PocGitOpsSubject gains SourceSha (init: the latest committed revision's sha).
+    COMMIT: PocFolderWrite takes the branch and the pipeline path; PocSparseCheckout clones the default branch sparsely,
+    records its head, asks 'ls-remote --exit-code origin refs/heads/<branch>' through RunStepAsync (exit 0: fetch it and
+    'checkout -B <branch> FETCH_HEAD'; 2: 'checkout -B <branch>' at the default head; else fail with git's words, which
+    name a blocking poc ref) and returns the PoC branch and whether it existed. PocPipelineRefresh adds the pipeline path
+    to the sparse set and, when the default head holds it (ls-tree), checks it out from there and stages it, so every
+    commit carries the current pipeline file. A new branch is pushed even when nothing is staged (its sha is HEAD).
+    BUILD: PocBuildInputs sets Ref = the PoC branch. A stored sha is still reused (a pre-upgrade unbuilt revision needs
+    a new upload; said in docs).
+    DELETE: after the deploy folder is removed (or already gone), PocSourceBranchDelete asks BranchExistsAsync, then
+    deletes through IWorkBranchCleanup with SourceSha as tip; absent says so; false, an exception (caught, logged) or a
+    host without the capability leaves the run green and says the branch stays and why. Delete sentences no longer say
+    the source stays.
+    GITOPS: GitOpsCommitHandler commits to PocTargetRepos.GitOps; install writes the pipeline to Source and the template
+    and ApplicationSet to/through GitOps; the Azure YAML path becomes <root>/azure-pipelines.poc-build.yml; the rollout
+    reader links the GitOps repo. Doc comments of the touched classes and PocArgoConfig.RepoUrl say GitOps repo.
+    DASHBOARD: gitopsRepo on PocTargetSetting, a GitOps repository picker under the source repo (empty: the source
+    repo), PLACED_TARGET_FIELDS gains gitops_repo; argo repo URL help, delete dialog and Azure intro texts follow;
+    en+de with info text.
+    DOCS: settings.md PoC sections (two repos, branch scheme, pipeline refresh, GitHub environment branch policy, GitLab
+    protected poc/*, the pipeline never touches the GitOps repo and needs no GitOps credential, a delete removes the
+    branch), agentsmith-yml.md, how-it-works/pocs.md, upgrading.md Unreleased.
+  out: "Labels of the folder fields (2026-12-01-ebf3c). Merging PoC branches anywhere. Moving folders already on the default branch. Adding the GitOps repo to the poc- project. Resolving two differently written refs to one repo. Two targets sharing one GitHub/GitLab pipeline file (unchanged). A harness with two origins (unit tests cover the split)."
+steps:
+  - id: config
+    action: "GitopsRepo + GitOpsRepoRef; folder checks per repo; references and machine findings; schema, example."
+  - id: repos
+    action: "PocTargetRepos replaces PocSourceRepos; callers; GitOps handler and install split; Azure YAML path."
+  - id: branch
+    action: "PocBranch; subject fields; sparse checkout and folder write on the branch; build ref."
+  - id: delete
+    action: "PocSourceBranchDelete wired into the delete path; sentences."
+  - id: dashboard
+    action: "GitOps repo field, types, i18n, tests."
+  - id: docs
+    action: "settings.md, agentsmith-yml.md, how-it-works/pocs.md, upgrading.md."
+
+tests:
+  - "PocBranchTests: Of forms poc/<target>/<project>/<poc>"
+  - "PocsConfigTests: GitOpsRepoRef falls back to source_repo; a glob gitops_repo is refused; root inside deploy_root passes when the repos differ and is refused when they are equal"
+  - "PocSharedRepoFoldersTests (in PocsConfigTests): two targets on one GitOps repo with different source repos and equal roots pass; equal deploy_root on one GitOps repo is refused naming that repo"
+  - "PocTargetReferencesTests: a dangling gitops_repo is named"
+  - "PocFolderWriteTests (real git): a first write creates the PoC branch from main and leaves main unchanged; a second write commits onto the existing branch; a new branch with nothing staged is still pushed; the pipeline file changed on main reaches the branch at the next write"
+  - "PocSourceCommitHandlerTests: the commit lands on poc/<target>/<project>/<poc>"
+  - "PocPipelineBuildHandlerTests: the start order carries the PoC branch as ref"
+  - "GitOpsCommitHandlerTests: with gitops_repo set the commit goes to the GitOps repo, not the project's repo"
+  - "PocTargetInstallTests: the pipeline lands in the source repo at the new Azure path; template and ApplicationSet use the GitOps repo"
+  - "PocSourceBranchDeleteTests: deletes with the tip; an absent branch and a refused delete are said, never fail"
+  - "PocRolloutReaderTests: the commit link uses the GitOps repo"
+  - "PocSourceCommitHandlerTests: a project whose repos are [other, A] commits to the target's A"
+  - "Harness: PocDeployCompositionTests and PocActCompositionTests read the PoC branch instead of main; PocPipelineTemplateTests pins <root>/azure-pipelines.poc-build.yml"
+  - "Dashboard: the GitOps repository field edits gitopsRepo; its problems show under it"
+
+done:
+  - "A target with source_repo A and gitops_repo B: a PoC upload commits to poc/<target>/<project>/<poc> on A, the pipeline runs on that branch, the manifests land in B's deploy folder, and a delete removes the folder on B and the branch on A."

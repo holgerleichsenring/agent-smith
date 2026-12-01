@@ -25,6 +25,8 @@ internal sealed class PocGitRig : IAsyncDisposable
 {
     internal const string Folder = "pocs/poc-ann/todo";
     internal const string OtherFolder = "pocs/poc-bob/shop";
+    internal const string Branch = "poc/main/poc-ann/todo";
+    internal const string Pipeline = ".github/workflows/poc-build.yml";
     private readonly string _root = Path.Combine(Path.GetTempPath(), "as-933dc-git-" + Guid.NewGuid().ToString("N"));
 
     internal string Origin => Path.Combine(_root, "origin.git");
@@ -43,6 +45,8 @@ internal sealed class PocGitRig : IAsyncDisposable
         Directory.CreateDirectory(Path.Combine(seed, OtherFolder));
         await File.WriteAllTextAsync(Path.Combine(seed, "README.md"), "root\n");
         await File.WriteAllTextAsync(Path.Combine(seed, OtherFolder, "app.py"), "print('bob')\n");
+        Directory.CreateDirectory(Path.Combine(seed, ".github", "workflows"));
+        await File.WriteAllTextAsync(Path.Combine(seed, Pipeline), "# pipeline v1\n");
         await rig.GitAsync(seed, "init", "-q", "-b", "main");
         await rig.CommitAllAsync(seed, "seed");
         await rig.GitAsync(rig._root, "clone", "-q", "--bare", seed, rig.Origin);
@@ -67,7 +71,7 @@ internal sealed class PocGitRig : IAsyncDisposable
             new SandboxSpecBuilder(new StubSandboxResourceResolver(), Mock.Of<IAgentImageResolver>(r => r.Resolve(It.IsAny<ResolvedProject>()) == "agent:test")),
             Mock.Of<IRunContextAccessor>(r => r.CurrentRunId == "run-1"), new PocSparseCheckout(git, TestGitCredentials.Resolver),
             new PocFolderReplace(git, new ReferenceSetMaterialiser(Mock.Of<IReferenceSetReader>(), files, new SandboxBinaryFileWriter())),
-            new PocFolderPush(operations, AgentSmith.Tests.TestSupport.TestPushers.Plain(), git, TestGitCredentials.Resolver), operations);
+            new PocPipelineRefresh(git), new PocFolderPush(operations, AgentSmith.Tests.TestSupport.TestPushers.Plain(), git, TestGitCredentials.Resolver), operations);
     }
 
     /// <summary>A commit to <see cref="OtherFolder"/> pushed to the origin from a clone of its own.</summary>
@@ -78,6 +82,29 @@ internal sealed class PocGitRig : IAsyncDisposable
         await File.WriteAllTextAsync(Path.Combine(clone, OtherFolder, "app.py"), text);
         await CommitAllAsync(clone, "bob's change");
         await GitAsync(clone, "push", "-q", "origin", "main");
+    }
+
+    /// <summary>2026-12-01-ebf3a: where the PoC 'todo' of poc-ann on target main commits, the pipeline file carried along.</summary>
+    internal static PocSourceSpot Spot => new(Folder, Branch, Pipeline);
+
+    /// <summary>2026-12-01-ebf3a: a commit to the pipeline file on main, as a later Install makes it.</summary>
+    internal async Task PushPipelineAsync(string text)
+    {
+        var clone = Path.Combine(_root, "install-" + Guid.NewGuid().ToString("N")[..8]);
+        await GitAsync(_root, "clone", "-q", Origin, clone);
+        await File.WriteAllTextAsync(Path.Combine(clone, Pipeline), text);
+        await CommitAllAsync(clone, "install");
+        await GitAsync(clone, "push", "-q", "origin", "main");
+    }
+
+    /// <summary>2026-12-01-ebf3a: someone else's commit onto a PoC branch, pushed from a clone of its own.</summary>
+    internal async Task PushToBranchAsync(string branch, string file, string text)
+    {
+        var clone = Path.Combine(_root, "branch-" + Guid.NewGuid().ToString("N")[..8]);
+        await GitAsync(_root, "clone", "-q", "--branch", branch, Origin, clone);
+        await File.WriteAllTextAsync(Path.Combine(clone, file), text);
+        await CommitAllAsync(clone, "someone else's change");
+        await GitAsync(clone, "push", "-q", "origin", branch);
     }
 
     internal Task<string> OriginAsync(params string[] args) => GitAsync(_root, ["--git-dir", Origin, .. args]);

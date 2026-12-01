@@ -22,15 +22,12 @@ using Moq;
 
 namespace AgentSmith.Tests.Pocs.Variables;
 
-/// <summary>2026-11-23-933dg: SealPocVariables over the real store and sealer — what it renders per pull mode and
-/// variables, the fingerprint that settles Unchanged, and every refusal before anything is sealed.</summary>
+/// <summary>2026-11-23-933dg: SealPocVariables over the real store and sealer — what it renders per variables, the fingerprint that settles Unchanged, and every refusal before anything is sealed.</summary>
 public sealed class SealPocVariablesHandlerTests : IDisposable
 {
-    private const string Token = "pull-token-value-1";
     private readonly SecretStoreRig _rig = new();
     private readonly RSA _key = RSA.Create(2048);
     private readonly PocTargetConfig _target;
-    private string _token = Token;
 
     public SealPocVariablesHandlerTests()
     {
@@ -44,23 +41,8 @@ public sealed class SealPocVariablesHandlerTests : IDisposable
     }
 
     [Fact]
-    public async Task Seal_PullSecret_RendersADockerConfigJsonPocPull_ForTheLoginServer_UnderItsEntryKey()
+    public async Task Seal_NoSecretVariable_RendersNone()
     {
-        var poc = await _rig.PocAsync("todo", "poc-ann");
-
-        var seal = await SealAsync(poc);
-
-        var pull = seal.Files.Should().ContainSingle().Which;
-        pull.FileName.Should().Be("poc-pull.sealed.yaml");
-        pull.Content.Should().Contain("kubernetes.io/dockerconfigjson").And.Contain("namespace: poc-todo").And.NotContain(Token);
-        var json = Open(pull.Content, PocSecretNames.DockerConfigJsonKey, "poc-todo", PocSecretNames.Pull);
-        json.Should().Contain("\"pocregistry.azurecr.io\"").And.Contain("\"username\":\"poc-pull\"").And.Contain(Token);
-    }
-
-    [Fact]
-    public async Task Seal_ClusterPulls_RendersNone_AndNoSecretVariableRendersNoPocSecrets()
-    {
-        _target.Registry!.PullMode = PocRegistryConfig.ClusterPullsMode;
         var poc = await _rig.PocAsync("todo", "poc-ann");
 
         var seal = await SealAsync(poc);
@@ -83,14 +65,15 @@ public sealed class SealPocVariablesHandlerTests : IDisposable
     }
 
     [Fact]
-    public async Task Seal_AnEqualFingerprint_AnswersUnchanged_ARotatedTokenChangesIt()
+    public async Task Seal_AnEqualFingerprint_AnswersUnchanged_AChangedSecretChangesIt()
     {
         var poc = await _rig.PocAsync("todo", "poc-ann");
+        await _rig.SetAsync(SecretScope.Poc(poc.Id), "OPENAI_API_KEY", "sk-live-value-1");
         var first = await SealAsync(poc);
         await RecordAsync(poc.Id, first.SealFingerprint);
 
         var again = await SealAsync(poc);
-        _token = "pull-token-value-2";
+        await _rig.SetAsync(SecretScope.Poc(poc.Id), "OPENAI_API_KEY", "sk-live-value-2");
         var rotated = await SealAsync(poc);
 
         (again.Unchanged, again.Files.Count, again.VariablesChecksum).Should().Be((true, 0, first.VariablesChecksum));
@@ -102,19 +85,21 @@ public sealed class SealPocVariablesHandlerTests : IDisposable
     {
         _target.Secrets.SealedSecretsCert = null;
         var poc = await _rig.PocAsync("todo", "poc-ann");
+        await _rig.SetAsync(SecretScope.Poc(poc.Id), "OPENAI_API_KEY", "sk-live-value-933dg");
 
         (await RunAsync(poc)).Message.Should().Contain("pocs.targets[].secrets.sealed_secrets_cert of target 'main' is empty");
     }
 
     [Fact]
-    public async Task Seal_PullSecretWithoutAMasterKey_IsRefusedNamingPullModeAndTheVariable_NothingSealed()
+    public async Task Seal_ASecretWithoutAMasterKey_IsRefusedNamingTheVariable_NothingSealed()
     {
         var poc = await _rig.PocAsync("todo", "poc-ann");
+        await _rig.SetAsync(SecretScope.Poc(poc.Id), "OPENAI_API_KEY", "sk-live-value-933dg");
         var context = Context(poc);
 
         var result = await Handler(new PocSealFingerprint(new MasterKeyRing(_ => null))).ExecuteAsync(context, default);
 
-        result.Message.Should().Contain("pocs.targets[].registry.pull_mode").And.Contain("AGENTSMITH_SECRET_MASTER_KEY");
+        result.Message.Should().Contain("secret variables").And.Contain("AGENTSMITH_SECRET_MASTER_KEY");
         context.Pipeline.Has(ContextKeys.PocSeal).Should().BeFalse();
     }
 
@@ -137,7 +122,7 @@ public sealed class SealPocVariablesHandlerTests : IDisposable
         var context = Context(poc);
         var result = await Handler().ExecuteAsync(context, default);
         result.IsSuccess.Should().BeTrue(result.Message);
-        result.Message.Should().Contain("nothing is committed before the GitOps commit step").And.NotContain(_token);
+        result.Message.Should().Contain("nothing is committed before the GitOps commit step").And.NotContain("sk-live-value");
         return context.Pipeline.Get<PocSealResult>(ContextKeys.PocSeal);
     }
 
@@ -147,11 +132,9 @@ public sealed class SealPocVariablesHandlerTests : IDisposable
     {
         var config = new AgentSmithConfig { Pocs = new PocsConfig { Targets = [_target] } };
         var source = new PocsConfigSource(Mock.Of<IConfigurationLoader>(l => l.LoadConfig(It.IsAny<string>()) == config), new ServerContext("c.yml"));
-        var credentials = new Mock<ICredentialResolver>();
-        credentials.Setup(c => c.Lookup("poc_pull_token")).Returns(() => CredentialLookup.Of(_token));
         var print = fingerprint ?? _rig.Fingerprint();
         var provider = new SealedSecretsProvider(new KubeSealer(new EmeOaep(), new RsaPublicOperation()), new KubeSealedSecretManifest());
-        return new SealPocVariablesHandler(_rig.Variables(), source, new PocSealPlanner([provider], _rig.PocValues(), credentials.Object, print),
+        return new SealPocVariablesHandler(_rig.Variables(), source, new PocSealPlanner([provider], _rig.PocValues()),
             new PocSealer(print), NullLogger<SealPocVariablesHandler>.Instance);
     }
 

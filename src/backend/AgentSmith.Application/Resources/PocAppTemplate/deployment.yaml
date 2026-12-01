@@ -1,6 +1,6 @@
 # @@MARKER@@
-# codeably sets replicas, the image (by digest), the readiness probe, envFrom, the proxy variables, the pull
-# secret, the pod labels, the sync wave and the variables checksum at every commit.
+# codeably sets replicas, the image (by digest), the readiness probe, envFrom, the pod labels, the sync wave and the
+# variables checksum on this Deployment 'app' at every commit; the placeholders keep the file right if you rename it.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/name: app
     agent-smith.io/poc: "{app}"
 spec:
-  replicas: 1
+  replicas: {replicas}
   progressDeadlineSeconds: 600
   strategy:
     type: RollingUpdate
@@ -26,6 +26,8 @@ spec:
       labels:
         app.kubernetes.io/name: app
         agent-smith.io/poc: "{app}"
+      annotations:
+        agent-smith.io/variables-checksum: "{variables_checksum}"
     spec:
       automountServiceAccountToken: false
       securityContext:
@@ -37,9 +39,16 @@ spec:
           type: RuntimeDefault
       containers:
         - name: app
+          image: "{image}"
           ports:
             - name: http
               containerPort: {port}
+          envFrom:
+            - configMapRef:
+                name: poc-config
+            - secretRef:
+                name: poc-secrets
+                optional: true
           securityContext:
             runAsNonRoot: true
             runAsUser: 10001
@@ -49,12 +58,12 @@ spec:
               drop: ["ALL"]
           resources:
             requests:
-              cpu: @@CPU_REQUEST@@
-              memory: @@MEMORY_REQUEST@@
+              cpu: "50m"
+              memory: "128Mi"
             limits:
-              cpu: @@CPU_LIMIT@@
-              memory: @@MEMORY_LIMIT@@
-              ephemeral-storage: @@EPHEMERAL_LIMIT@@
+              cpu: "500m"
+              memory: "512Mi"
+              ephemeral-storage: "256Mi"
           volumeMounts:
             - name: tmp
               mountPath: /tmp

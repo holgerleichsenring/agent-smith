@@ -347,7 +347,7 @@ function stateOf(states: SecretValueState[], id: string): SecretValueState | nul
   return states.find((s) => s.name.toLowerCase() === id.toLowerCase()) ?? null;
 }
 
-// 2026-11-23-933de: the pocs setting, whose targets' registry pull tokens are secrets too. A failed read leaves them out.
+// 2026-11-23-933de: the pocs setting, whose targets' Argo CD tokens are secrets too (3515a). A failed read leaves them out.
 // 2026-11-30-a950: and its machine identity's secrets.
 function useSecretPocs(active: boolean): { targets: PocTargetSetting[]; machine: ProjectMachine | null } {
   const [pocs, setPocs] = useState<{ targets: PocTargetSetting[]; machine: ProjectMachine | null }>({ targets: [], machine: null });

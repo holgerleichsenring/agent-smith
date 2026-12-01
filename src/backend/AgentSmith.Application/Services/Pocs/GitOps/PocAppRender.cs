@@ -9,8 +9,8 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 /// file is written in one stable serialisation, so equal input renders equal bytes.
 /// <para>2026-11-30-c7d6: the template is filled, not checked — any YAML the target's tooling deploys (an Argo
 /// Application over a chart, plain manifests). The typed setters run only on what exists: a Deployment 'app' and an
-/// Ingress 'app' get the fields codeably owns; neither is required, and nothing checks hardening, placement, a
-/// NetworkPolicy or a ResourceQuota.</para>
+/// Ingress 'app' (its host only, 2026-12-01-ebf3c) get the fields codeably owns; neither is required, and nothing checks
+/// hardening, placement, routing, a NetworkPolicy or a ResourceQuota.</para>
 /// </summary>
 public sealed class PocAppRender(PocDeploymentFields deployment, PocIngressFields ingress, PocConfigMapRender configMap)
 {
