@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-7adec
+
+decisions:
+  - category: Implementation
+    chose: "A delete is confirmed by the PoC's title (trimmed, ordinal), and the technical key stays accepted; the dialog asks for the title the header shows, the key only for a PoC without a title"
+    over: "Asking for the key, or accepting only the title"
+    reason: "decider: operator (the maker never sees the key since b518d). The key stays accepted because the lifetime pass confirms an expiry delete with row.Name."
+  - category: Architecture
+    chose: "The rollout follow of a delete whose GitOps step committed nothing (no PocCommitSha in the run: the deployment file was already gone) deletes the PoC without reading Argo CD (PocRolloutRecord.NothingToPruneAsync)"
+    over: "Following Argo CD anyway, or tolerating a 403 on a delete"
+    reason: "decider: operator (task statement). With the file absent the app-of-apps holds nothing of the PoC; a never-deployed PoC's delete then cannot fail on an Argo CD that is not set up. A delete that removed a file follows as before: an Application answering 404 is gone (success), a 403 fails the run as a real configuration problem. Known edge: a retried delete whose first run committed the removal but whose follow failed also commits nothing now and ends deleted without waiting for the prune."

@@ -36,7 +36,7 @@ export function ActButtons({ poc, busy, onAct, deleting, setDeleting }: {
       </div>
       <p className="poc-meta">{poc.mayAct ? t("pocs.detail.acts.note") : t("pocs.detail.acts.mayNot")}</p>
       {deleting && poc.acts.delete && (
-        <DeleteDialog name={poc.name} busy={busy} onAct={onAct} onClose={() => setDeleting(false)} />
+        <DeleteDialog name={poc.title || poc.name} busy={busy} onAct={onAct} onClose={() => setDeleting(false)} />
       )}
     </section>
   );

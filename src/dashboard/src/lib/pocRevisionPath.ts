@@ -13,3 +13,8 @@ export function pocRolloutPagePath(pocId: number, runId: string): string {
 export function pocDetailPagePath(pocId: number): string {
   return `/pocs/${encodeURIComponent(String(pocId))}`;
 }
+
+/** 2026-12-01-7adea: the import page bound to one PoC — the ZIP becomes its next revision. */
+export function pocNewVersionPath(pocId: number): string {
+  return `/pocs/import?poc=${encodeURIComponent(String(pocId))}`;
+}

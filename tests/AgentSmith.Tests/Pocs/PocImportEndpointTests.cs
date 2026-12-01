@@ -134,6 +134,29 @@ public sealed class PocImportEndpointTests(PocImportFixture fixture) : IClassFix
         (await confirmed.Content.ReadFromJsonAsync<PocImportClient.StartAnswer>())!.Revision.Should().Be(2);
     }
 
+    // 2026-12-01-7adea: an upload from a PoC's own page names it — compared with it whatever the file is called; another
+    // person's PoC is the empty 404 before anything is stored; an admin replaces any PoC.
+    [Fact]
+    public async Task Upload_NamingThePoc_ComparesWithIt_AnotherPersonsIs404_AnAdminReplacesAny()
+    {
+        var poc = await SeedValidatedAsync("bound-app", "poc-ann", "ann-person", port: 8000);
+        var bobs = await SeedValidatedAsync("bound-bob", "poc-bob", "bob-person", port: 8000);
+
+        var own = await _client.UploadAsync(Ann, PocZips.App(), "something-else.zip", poc: poc.Id);
+        var foreign = await _client.UploadAsync(Ann, PocZips.App(), "something-else.zip", poc: bobs.Id);
+        var admin = await _client.UploadAsync(Admins, PocZips.App(), "todo.zip", poc: bobs.Id);
+
+        own.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await own.Content.ReadFromJsonAsync<PocImportClient.UploadAnswer>())!.Match!.PocId.Should().Be(poc.Id);
+        foreign.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await foreign.Content.ReadAsStringAsync()).Should().BeEmpty();
+        var adminUpload = (await admin.Content.ReadFromJsonAsync<PocImportClient.UploadAnswer>())!;
+        adminUpload.Match!.PocId.Should().Be(bobs.Id);
+        var replaced = await _client.StartAsync(Admins, adminUpload.UploadId, new { choice = "replace", pocId = bobs.Id, confirmed = true });
+        replaced.StatusCode.Should().Be(HttpStatusCode.Created);
+        (await replaced.Content.ReadFromJsonAsync<PocImportClient.StartAnswer>())!.Revision.Should().Be(2);
+    }
+
     [Fact]
     public async Task Start_ASecondImportWhileTheFirstRuns_Answers409NamingTheRun()
     {

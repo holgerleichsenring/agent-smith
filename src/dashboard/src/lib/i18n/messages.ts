@@ -1315,6 +1315,14 @@ export const coreMessages = {
     de: "Leg das ZIP ab, das du aus der Vorlage gebaut hast. Es wird geprüft, bevor etwas läuft.",
   },
   "pocs.import.crumb": { en: "Import", de: "Import" },
+  // 2026-12-01-7adea: the import bound to one PoC, reached from its page.
+  "pocs.import.version.title": { en: "Upload new version", de: "Neue Version hochladen" },
+  "pocs.import.version.crumb": { en: "Back to the PoC", de: "Zurück zum PoC" },
+  "pocs.import.version.sub": {
+    en: "Drop the new ZIP. It becomes the next revision of this PoC; its title, address and variables stay.",
+    de: "Leg das neue ZIP ab. Es wird die nächste Revision dieses PoCs; Titel, Adresse und Variablen bleiben.",
+  },
+  "pocs.detail.newVersion": { en: "Upload new version", de: "Neue Version hochladen" },
   "pocs.import.mayNot": { en: "You can't import PoCs.", de: "Du darfst keine PoCs importieren." },
   "pocs.import.noTarget": {
     en: "No target is set up yet, so nothing can be imported.",
@@ -1468,6 +1476,9 @@ export const coreMessages = {
   "pocs.image.replace": { en: "Replace picture", de: "Bild ersetzen" },
   "pocs.image.remove": { en: "Remove picture", de: "Bild entfernen" },
   "pocs.failure.steps": { en: "See its steps", de: "Schritte ansehen" },
+  // 2026-12-01-7adeb: a failed revision's run again.
+  "pocs.retry": { en: "Retry", de: "Erneut versuchen" },
+  "pocs.retry.started": { en: "Retry of revision {revision} started.", de: "Neuer Versuch für Revision {revision} gestartet." },
   // 2026-11-23-c81ee: the lifetime badge on a PoC card.
   "pocs.card.expiresIn": {
     en: { one: "Expires in 1 day", other: "Expires in {count} days" },
@@ -2174,10 +2185,10 @@ export const coreMessages = {
   "pocs.detail.started.delete": { en: "The PoC is being deleted.", de: "Der PoC wird gelöscht." },
   "pocs.detail.delete.title": { en: "Delete {name}", de: "{name} löschen" },
   "pocs.detail.delete.help": {
-    en: "This removes the PoC from the cluster and deletes its source branch; its name can be taken again afterwards.",
-    de: "Das entfernt den PoC aus dem Cluster und löscht seinen Source-Branch; sein Name ist danach wieder frei.",
+    en: "This removes the PoC from the cluster and deletes its source branch; its address can be taken again afterwards.",
+    de: "Das entfernt den PoC aus dem Cluster und löscht seinen Source-Branch; seine Adresse ist danach wieder frei.",
   },
-  "pocs.detail.delete.label": { en: "Type {name} to confirm", de: "Zum Bestätigen {name} eingeben" },
+  "pocs.detail.delete.label": { en: "Type the title {name} to confirm", de: "Zum Bestätigen den Titel {name} eingeben" },
   "pocs.detail.delete.confirm": { en: "Delete the PoC", de: "PoC löschen" },
   "pocs.detail.delete.cancel": { en: "Cancel", de: "Abbrechen" },
   "pocs.detail.readiness.title": { en: "Readiness", de: "Readiness" },

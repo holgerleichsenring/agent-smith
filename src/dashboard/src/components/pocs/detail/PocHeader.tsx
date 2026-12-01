@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useT } from "@/hooks/useT";
 import type { PocDetail } from "@/lib/pocsApi";
 import { runPath } from "@/lib/runPath";
+import { pocNewVersionPath } from "@/lib/pocRevisionPath";
 import { useShellScope } from "@/hooks/useShellScope";
 import { pocDot } from "../pocStates";
 import { PocStateLabel } from "../PocStateLabel";
@@ -17,6 +18,12 @@ import { InfoTip } from "@/components/config/InfoTip";
 // shell is for).
 
 const POCS_LIST_PATH = "/pocs";
+
+/** 2026-12-01-7adea: whether the page offers a new version — who may act on a live PoC whose delete is not pending; the
+ *  server's replace checks the same again. */
+export function mayUploadVersion(poc: PocDetail): boolean {
+  return poc.mayAct && !poc.deletePending && poc.state !== "deleted" && poc.state !== "refused";
+}
 
 export function PocHeader({ poc, onImageChanged }: { poc: PocDetail; onImageChanged: () => void }) {
   // onImageChanged: the page reads itself again — after a picture, title or address change.
@@ -54,6 +61,12 @@ export function PocHeader({ poc, onImageChanged }: { poc: PocDetail; onImageChan
             {t("pocs.naming.key", { key: poc.name })} <InfoTip text={t("pocs.naming.key.info")} label={t("pocs.naming.key.label")} />
           </div>
           {poc.mayAct && <PocNamingSetting key={`${poc.title}/${poc.address}`} poc={poc} onChanged={onImageChanged} />}
+          {/* 2026-12-01-7adea: the next version of THIS PoC — the import flow bound to it. */}
+          {mayUploadVersion(poc) && (
+            <div className="poc-naming">
+              <Link className="btn" href={pocNewVersionPath(poc.id)} data-testid="poc-detail-new-version">{t("pocs.detail.newVersion")}</Link>
+            </div>
+          )}
           <div className="poc-meta">
             {t("pocs.card.owner", { owner: poc.ownerName })} · <span className="mono">{poc.project}</span>
             {poc.lastRunId && full && (

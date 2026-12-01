@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-7adec
+goal: "Deleting a PoC is confirmed by its title, and a delete that removed nothing from GitOps finishes without following Argo CD."
+
+applies_to: "default (PocActLauncher confirm, PocRolloutFollowHandler, PocRolloutRecord, tests) + dashboard (DeleteDialog, i18n)"
+
+requires: [2026-11-23-c81ed, 2026-12-01-b518d]
+
+upgrade_impact: "Behind pocs.enabled. A delete accepts the PoC's title as confirmation (the key still works). A delete run whose GitOps step found the deployment file already gone deletes the PoC without reading Argo CD."
+
+facts:
+  - claim: "The delete is confirmed against poc.Name, the technical key since b518d; the lifetime pass sends the name on expiry."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Acts/PocActLauncher.cs:36-37, src/dashboard/src/components/pocs/detail/DeleteDialog.tsx:30"
+  - claim: "A delete whose file is already gone commits nothing and sets no PocCommitSha; the follow then reads Argo CD and fails the run on a refusal (403)."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocGitOpsDelete.cs:27-41, src/backend/AgentSmith.Application/Services/Handlers/PocRolloutFollowHandler.cs:41-66"
+  - claim: "Argo CD answers 404 for an absent Application (the project named); the client reads it as null and the verdict judges a delete settled."
+    evidence: "src/backend/AgentSmith.Infrastructure/Services/Providers/Argo/ArgoCdClient.cs:28-30,51-53, src/backend/AgentSmith.Application/Services/Pocs/Rollout/PocRolloutRecord.cs:63-70"
+
+scope:
+  in: >
+    CONFIRM: a delete is confirmed by the title (trimmed, ordinal) or the key; the refusal names the title. The dialog asks
+    for the title shown in the header (the key for a PoC without one).
+    FOLLOW: a delete run (expected absent) with no PocCommitSha in the run committed nothing — the record deletes the PoC
+    (PocRolloutRecord.NothingToPruneAsync) and says so, without calling Argo CD. A delete that removed a file follows as
+    before: a 404 is gone (success), a 403 fails the run.
+  out: "Changing the lifetime pass. Retrying Argo refusals."
+
+steps:
+  - id: server
+    action: "PocActLauncher confirm, follow skip, record method."
+  - id: dashboard
+    action: "DeleteDialog title, i18n."
+  - id: tests
+    action: "Below."
+
+tests:
+  - "PocActEndpointTests: a delete confirmed by the title is queued; by the key too; another text is 400 naming the title"
+  - "Rollout follow tests: a delete with no commit deletes the PoC without an Argo call; a committed delete whose Application answers 404 deletes it; one refused 403 fails"
+  - "PocDetailPage.test: the dialog enables delete once the title is typed and posts it"
+
+done:
+  - "The never-deployed PoC deletes green; affected tests and the full gate green."

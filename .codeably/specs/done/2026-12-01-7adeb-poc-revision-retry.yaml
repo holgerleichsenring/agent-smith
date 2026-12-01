@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-7adeb
+goal: "A PoC whose latest revision's poc-deploy run failed offers Retry: a new poc-deploy run of the same revision, without a new upload."
+
+applies_to: "default (PocRetryRule, PocRetryLauncher, retry route, detail answer retryRevision, tests) + dashboard (Retry in the failure alert and on the revision, pocsApi, i18n)"
+
+requires: [2026-11-23-933db, 2026-11-23-933dc, 2026-12-01-b518b]
+
+upgrade_impact: "Behind pocs.enabled. New route POST /api/pocs/{pocId}/revisions/{n}/retry (pocs.write + runs.read in the PoC's project, then MayAct) answering 201 with the run; GET /api/pocs/{pocId} carries retryRevision (null when no retry is offered)."
+
+facts:
+  - claim: "Every poc-deploy step settles on what an earlier run recorded: the intake skips an evaluated revision, the code scan keeps its verdict, the source commit reuses a recorded sha without a clone, a built revision keeps its digest."
+    evidence: "src/backend/AgentSmith.Application/Services/Handlers/PocIntakeHandler.cs:27-28, src/backend/AgentSmith.Application/Services/Handlers/PocCodeScanHandler.cs:36-47, src/backend/AgentSmith.Application/Services/Handlers/PocSourceCommitHandler.cs:35, src/backend/AgentSmith.Application/Services/Handlers/PocPipelineBuildHandler.cs:30"
+  - claim: "PocRunGate.QueueDeployAsync claims the PoC's slot, moves Poc.LastRunId and the revision's RunId to the new run and queues poc-deploy; overrule re-queues a revision the same way."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/PocRunGate.cs:24-37, src/backend/AgentSmith.Infrastructure.Persistence/Repositories/PocRunGateRepository.cs:24-36, src/backend/AgentSmith.Server/Services/Pocs/Revisions/PocOverruleLauncher.cs:39-41"
+  - claim: "'failed' is derived from the last run (PocStates.Shown, HasFailed needs FinishedAt) and lastFailure from the same run, so a queued retry clears both."
+    evidence: "src/backend/AgentSmith.Contracts/Pocs/PocStates.cs:30-36, src/backend/AgentSmith.Contracts/Pocs/PocLastRun.cs:14"
+  - claim: "The lifetime pass removes a never-deployed PoC once its upload is purged (pocs.blocked_retention_days) and skips a PoC with a live run."
+    evidence: ".codeably/specs/done/2026-12-01-b518b-poc-last-run-failure.yaml (scope PURGE)"
+
+scope:
+  in: >
+    RULE (PocRetryRule.WhyNot, read by the detail answer and the route alike): the revision is the PoC's latest, its state
+    is not refused or blocked (a refused archive is uploaded again, a block is overruled), its RunId is the PoC's last run,
+    that run is a poc-deploy that finished without success (HasFailed), and, when the revision has no source commit yet,
+    its upload is still stored (the intake, scan and commit re-read it).
+    LAUNCHER: PoC found, live, no pending delete, rule passes, then PocRunGate.QueueDeployAsync for the SAME revision (a
+    live run answers 409); the run re-runs every step, each settling on what is recorded. Route needs pocs.write and
+    runs.read in the PoC's project, then MayAct (another person's PoC: empty 404) — the upload's permission.
+    DETAIL: PocDetailAnswer.RetryRevision = the latest revision when MayAct and the rule passes, else null.
+    DASHBOARD: Retry in the failure alert and on the story's revision row when retryRevision names it; once queued the page
+    reads itself again (the derived 'failed' and the alert clear because the last run is the new one).
+    PURGE: unchanged — a retry offered needs the upload (uncommitted) and the pass skips a PoC whose run is live; once the
+    upload is purged the PoC is removed and nothing is offered.
+  out: "Skipping completed steps by seeds. Retrying acts other than poc-deploy. A retry for a blocked revision (overrule)."
+
+steps:
+  - id: server
+    action: "PocRetryRule, PocRetryLauncher, PocRetryAnswer, route, DI, detail answer."
+  - id: dashboard
+    action: "postPocRetry, retryRevision, buttons, i18n en/de."
+  - id: tests
+    action: "Below."
+
+tests:
+  - "PocRetryRuleTests: offered for the latest validated revision whose poc-deploy last run failed; not for older, refused, blocked, live or successful runs, another pipeline, or an uncommitted revision whose upload is gone"
+  - "PocRetryEndpointTests: retry queues poc-deploy for the same revision with a new run id; another person's PoC is an empty 404; a refused rule answers 409"
+  - "PocDetailPage.test: Retry shows in the alert and on the revision when retryRevision names it and posts the retry"
+
+done:
+  - "A failed revision is retried from the detail page; affected tests and the full gate green."

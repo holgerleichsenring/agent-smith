@@ -33,16 +33,25 @@ import "@/styles/pocs.css";
 
 export const POCS_PATH = "/pocs";
 
-export function PocImport() {
+// 2026-12-01-7adea: with pocId (/pocs/import?poc={id}, from the PoC's own page) the same flow is bound to that PoC: the ZIP
+// becomes its next revision — no app choice, no title or address; the server's different-app question still asks.
+
+export function PocImport({ pocId }: { pocId?: number } = {}) {
   const t = useT();
   const { status, list, failed } = usePocsFeature();
+  const bound = pocId !== undefined;
   return (
     <>
-      <div className="poc-crumb"><Link href={POCS_PATH}>{t("pocs.title")}</Link> / {t("pocs.import.crumb")}</div>
+      <div className="poc-crumb">
+        <Link href={POCS_PATH}>{t("pocs.title")}</Link> /{" "}
+        {bound
+          ? <><Link href={pocDetailPagePath(pocId)} data-testid="poc-import-back">{t("pocs.import.version.crumb")}</Link> / {t("pocs.import.version.title")}</>
+          : t("pocs.import.crumb")}
+      </div>
       <div className="m-head">
         <div>
-          <h1>{t("pocs.import.title")}</h1>
-          <div className="msub">{t("pocs.import.sub")}</div>
+          <h1>{bound ? t("pocs.import.version.title") : t("pocs.import.title")}</h1>
+          <div className="msub">{bound ? t("pocs.import.version.sub") : t("pocs.import.sub")}</div>
         </div>
       </div>
       {status !== "on" || !list
@@ -51,12 +60,12 @@ export function PocImport() {
           ? <div className="msub note" data-testid="poc-import-may-not">{t("pocs.import.mayNot")}</div>
           : list.targets.length === 0
             ? <div className="msub note" data-testid="poc-import-no-target">{t("pocs.import.noTarget")}</div>
-            : <PocImportFlow targets={list.targets} />}
+            : <PocImportFlow targets={list.targets} pocId={pocId} />}
     </>
   );
 }
 
-export function PocImportFlow({ targets }: { targets: PocTarget[] }) {
+export function PocImportFlow({ targets, pocId }: { targets: PocTarget[]; pocId?: number }) {
   const t = useT();
   const full = useShellScope() === "full";
   const [target, setTarget] = useState(targets.length === 1 ? targets[0].name : "");
@@ -72,6 +81,7 @@ export function PocImportFlow({ targets }: { targets: PocTarget[] }) {
   const [variables, setVariables] = useState<PocVariableInput[]>([]);
   const [started, setStarted] = useState<{ imported: PocImported; name: string } | null>(null);
   const addressCheck = useAddressCheck(upload && choice === "new" ? upload.target : "", address);
+  const bound = pocId !== undefined;
 
   const reset = () => {
     setUpload(null);
@@ -83,9 +93,10 @@ export function PocImportFlow({ targets }: { targets: PocTarget[] }) {
     reset();
     setBusy(true);
     try {
-      const answer = await uploadPocZip(file, targets.length > 1 ? target : undefined);
+      // A bound upload goes to the PoC's own target, which the server reads from the PoC.
+      const answer = bound ? await uploadPocZip(file, undefined, pocId) : await uploadPocZip(file, targets.length > 1 ? target : undefined);
       setUpload(answer);
-      setChoice(answer.match ? "replace" : "new");
+      setChoice(answer.match || bound ? "replace" : "new");
       setTitle(answer.proposedTitle);
       setAddress(answer.proposedAddress);
       setAddressEdited(false);
@@ -119,12 +130,12 @@ export function PocImportFlow({ targets }: { targets: PocTarget[] }) {
   const match = upload?.match ?? null;
   const asks = choice === "replace" && match?.verdict === "ask" && !confirmed;
   const named = title.trim() !== "" && address.trim() !== "" && addressCheck?.available !== false;
-  const canStart = !!upload && !busy && !asks && (choice === "replace" || named);
+  const canStart = !!upload && !busy && !asks && (choice === "replace" ? !!match : named);
 
   const start = async () => {
     if (!upload) return;
     const body: PocImportBody = choice === "replace" && match
-      ? { choice: "replace", pocId: match.pocId, ...(confirmed ? { confirmed: true } : {}) }
+      ? { choice: "replace", target: upload.target, pocId: match.pocId, ...(confirmed ? { confirmed: true } : {}) }
       : { choice: "new", target: upload.target, title: title.trim(), address: address.trim() };
     const sent = variablesToSend(variables);
     if (sent.length > 0) body.variables = sent;
@@ -147,10 +158,11 @@ export function PocImportFlow({ targets }: { targets: PocTarget[] }) {
   return (
     <div className="poc-cols">
       <div className="poc-col-main">
-        <DropZone targets={targets} target={target} onTarget={setTarget} upload={upload} busy={busy && !upload}
+        {/* Bound to a PoC no target is asked: the server takes the PoC's. */}
+        <DropZone targets={bound ? [] : targets} target={target} onTarget={setTarget} upload={upload} busy={busy && !upload}
           onFile={(file) => void onFile(file)} onAnother={reset} />
         {refusal && <div className="poc-refusal" role="alert" data-testid="poc-import-refusal">{refusal}</div>}
-        {upload && match && <AppChoice match={match} choice={choice} onChoice={setChoice} />}
+        {upload && match && !bound && <AppChoice match={match} choice={choice} onChoice={setChoice} />}
         {upload && choice === "new" && (
           <>
             <TitleField id="poc-import-title" value={title} testId="poc-import-title"
@@ -163,7 +175,7 @@ export function PocImportFlow({ targets }: { targets: PocTarget[] }) {
         {upload && match && asks && (
           <MismatchAlert match={match} port={upload.port}
             onReplace={() => setConfirmed(true)}
-            onNew={() => setChoice("new")}
+            onNew={bound ? undefined : () => setChoice("new")}
             onAnother={reset} />
         )}
         {upload && match && choice === "replace" && confirmed && (

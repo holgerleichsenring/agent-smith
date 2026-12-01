@@ -176,6 +176,7 @@ POST	/api/pocs/{pocId:long}/acts/extend	pocs.write,runs.read	poc
 POST	/api/pocs/{pocId:long}/acts/{act}	pocs.write,runs.read	poc
 POST	/api/pocs/{pocId:long}/reminders/seen	pocs.read,runs.read	poc
 POST	/api/pocs/{pocId:long}/revisions/{n:int}/overrule	pocs.overrule,runs.read	poc
+POST	/api/pocs/{pocId:long}/revisions/{n:int}/retry	pocs.write,runs.read	poc
 POST	/api/projects/{name}/init	projects.init	route:name
 POST	/api/projects/{project}/deployments	runs.control	route:project
 POST	/api/runs/{runId}/answer	runs.control	run

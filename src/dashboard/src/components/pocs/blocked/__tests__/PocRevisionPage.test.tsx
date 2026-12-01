@@ -69,7 +69,7 @@ describe("PocRevisionDetail", () => {
     expect(text.querySelector("a")).toBeNull();
     expect(screen.getByTestId("poc-step-codeScan")).toHaveAttribute("data-look", "bad");
     expect(screen.getByTestId("poc-step-sourceCommit")).toHaveAttribute("data-look", "pending");
-    expect(screen.getByTestId("poc-revision-import")).toHaveAttribute("href", "/pocs/import");
+    expect(screen.getByTestId("poc-revision-import")).toHaveAttribute("href", "/pocs/import?poc=4");
   });
 
   it("PocRevisionDetail_WithoutMayOverrule_ShowsWhyNot_AndNoBox", () => {

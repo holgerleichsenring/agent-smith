@@ -36,6 +36,10 @@ public sealed class PocRolloutFollowHandler(
             return CommandResult.Fail($"'{poc.Name}' names the target '{poc.Target}', which pocs.targets no longer holds.");
         var (expected, refused) = expectation.Of(context.Pipeline, poc, target);
         if (expected is null) return CommandResult.Fail($"The rollout of '{poc.Name}' cannot be followed: {refused}.");
+        // 2026-12-01-7adec: a delete whose GitOps step found the file already gone committed nothing — no sha — so the
+        // app-of-apps holds nothing of the PoC for Argo CD to prune; the delete ends here without reading Argo CD.
+        if (expected.Absent && !(context.Pipeline.TryGet<string>(ContextKeys.PocCommitSha, out var removal) && !string.IsNullOrEmpty(removal)))
+            return await record.NothingToPruneAsync(poc.PocId, poc.Name, cancellationToken);
         if (target.Argo is not { } argo) return await record.UnfollowedAsync(poc.PocId, poc.Name, poc.Revision ?? 0, expected, cancellationToken);
         if (!expected.Absent && context.Pipeline.TryGet<string>(ContextKeys.PocCommitSha, out var sha) && !string.IsNullOrEmpty(sha))
             await store.RecordCommitAsync(poc.PocId, poc.Revision!.Value, sha, cancellationToken);

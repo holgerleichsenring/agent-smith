@@ -117,7 +117,39 @@ describe("PocImportFlow", () => {
     fireEvent.click(screen.getByTestId("poc-import-start"));
 
     await screen.findByTestId("poc-import-started");
-    expect(importUpload).toHaveBeenCalledWith("u-1", { choice: "replace", pocId: 7 });
+    expect(importUpload).toHaveBeenCalledWith("u-1", { choice: "replace", target: "main", pocId: 7 });
+  });
+
+  // 2026-12-01-7adea: bound to a PoC (from its page) — the upload names it, no app choice, no title or address, no target
+  // asked even with several; Start posts replace with that PoC.
+  it("PocImport_BoundToAPoc_UploadsForIt_NoChoiceNoTitle_StartsReplace", async () => {
+    upload.mockResolvedValue(answer({ target: "lab", match: match() }));
+    importUpload.mockResolvedValue({ pocId: 7, revision: 13, runId: "r-45" });
+    render(<PocImportFlow targets={TWO} pocId={7} />);
+    expect(screen.queryByTestId("poc-import-target")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByTestId("poc-import-input"), { target: { files: [new File(["zip"], "whatever.zip")] } });
+    await screen.findByTestId("poc-import-checks");
+
+    expect(upload).toHaveBeenCalledWith(expect.any(File), undefined, 7);
+    expect(screen.queryByTestId("poc-import-app")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("poc-import-title")).not.toBeInTheDocument();
+    expect(screen.getByTestId("poc-import-compared")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("poc-import-start"));
+
+    await screen.findByTestId("poc-import-started");
+    expect(importUpload).toHaveBeenCalledWith("u-1", { choice: "replace", target: "lab", pocId: 7 });
+  });
+
+  it("PocImport_BoundToAPoc_VerdictAsk_StillAsks_WithoutImportAsNew", async () => {
+    upload.mockResolvedValue(answer({ match: match({ verdict: "ask" }) }));
+    render(<PocImportFlow targets={ONE} pocId={7} />);
+    fireEvent.change(screen.getByTestId("poc-import-input"), { target: { files: [new File(["zip"], "whatever.zip")] } });
+    await screen.findByTestId("poc-import-checks");
+
+    expect(screen.getByTestId("poc-import-mismatch")).toBeInTheDocument();
+    expect(screen.getByTestId("poc-import-mismatch-replace")).toBeInTheDocument();
+    expect(screen.queryByTestId("poc-import-mismatch-new")).not.toBeInTheDocument();
+    expect(screen.getByTestId("poc-import-start")).toBeDisabled();
   });
 
   it("PocImport_VerdictAsk_ShowsTheAlertWithThreeChoices_AndHoldsStart", async () => {
@@ -144,7 +176,7 @@ describe("PocImportFlow", () => {
     fireEvent.click(screen.getByTestId("poc-import-start"));
 
     await screen.findByTestId("poc-import-started");
-    expect(importUpload).toHaveBeenCalledWith("u-1", { choice: "replace", pocId: 7, confirmed: true });
+    expect(importUpload).toHaveBeenCalledWith("u-1", { choice: "replace", target: "main", pocId: 7, confirmed: true });
   });
 
   it("PocImport_AlertImportAsNew_SwitchesToNew_AndChooseAnother_GoesBackToTheDropZone", async () => {

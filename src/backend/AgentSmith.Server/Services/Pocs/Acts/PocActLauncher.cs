@@ -9,7 +9,7 @@ namespace AgentSmith.Server.Services.Pocs.Acts;
 
 /// <summary>
 /// 2026-11-23-c81ed: a lifecycle act starts a run — the route never changes the PoC itself. The request's own rules (a
-/// rollback names a revision, a delete repeats the name, an apply's readiness is a '/' path or 'tcp') answer 400; the
+/// rollback names a revision, a delete repeats the title or key (7adec), an apply's readiness is a '/' path or 'tcp') answer 400; the
 /// act's precondition (<see cref="PocActPlan"/>, the table the run's step reads again) answers 409 naming the act and the
 /// state; then the PoC's slot is claimed through the run gate (a live run answers 409 naming it) and the act's preset is
 /// queued in the PoC's project with string seeds. 2026-11-23-c81ee: the lifetime pass launches through here too, with its
@@ -35,13 +35,19 @@ internal sealed class PocActLauncher(PocRunGate gate, PocActPlan plan, TicketPro
     private string? WhyBad(Poc poc, string act, PocActRequest request)
     {
         if (act == PocActKinds.Rollback && request.Revision is null) return "A rollback names the revision to roll back to.";
-        if (act == PocActKinds.Delete && !string.Equals(request.ConfirmName?.Trim(), poc.Name, StringComparison.Ordinal))
-            return $"A delete is confirmed by typing the PoC's name '{poc.Name}'; '{request.ConfirmName}' is not it.";
+        if (act == PocActKinds.Delete && !Confirms(poc, request.ConfirmName?.Trim()))
+            return $"A delete is confirmed by typing the PoC's title '{TitleOf(poc)}'; '{request.ConfirmName}' is not it.";
         if (request.Readiness is null) return null;
         if (act != PocActKinds.Apply) return "Only an apply sets the readiness probe.";
         var (_, _, refused) = plan.Readiness(request.Readiness, projects.Config().Pocs.ReadinessPathMaxChars);
         return refused is null ? null : Sentence(refused);
     }
+
+    // 2026-12-01-7adec: a person confirms with the title the page shows; the key stays accepted (the lifetime pass sends it).
+    private static bool Confirms(Poc poc, string? typed) =>
+        typed is not null && (string.Equals(typed, TitleOf(poc), StringComparison.Ordinal) || string.Equals(typed, poc.Name, StringComparison.Ordinal));
+
+    private static string TitleOf(Poc poc) => string.IsNullOrWhiteSpace(poc.Title) ? poc.Name : poc.Title.Trim();
 
     private static Dictionary<string, object> Seeds(Poc poc, string act, PocActRequest request, string actor)
     {

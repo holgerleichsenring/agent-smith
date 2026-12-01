@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useT } from "@/hooks/useT";
 import type { T } from "@/lib/i18n/translate";
-import { pocRevisionPagePath } from "@/lib/pocRevisionPath";
+import { pocNewVersionPath, pocRevisionPagePath } from "@/lib/pocRevisionPath";
 import { blockingVerdict } from "@/lib/pocBlockingVerdict";
 import { getPocRevision, type PocRevisionView } from "@/lib/pocsApi";
 import { fetchRunSteps, type RunStepRow } from "@/lib/runStepsApi";
@@ -25,7 +25,6 @@ import "@/styles/pocs.css";
 // the PoC under way (liveRunId); it stops once none is.
 
 const POCS_LIST_PATH = "/pocs";
-const POCS_IMPORT_PATH = "/pocs/import";
 
 type Load =
   | { status: "loading" } | { status: "missing" } | { status: "failed"; message: string }
@@ -120,7 +119,7 @@ export function PocRevisionDetail({ view, steps = null }: { view: PocRevisionVie
           )}
         </div>
         {blocked && (
-          <Link className="btn primary" href={POCS_IMPORT_PATH} data-testid="poc-revision-import">{t("pocs.revision.importFixed")}</Link>
+          <Link className="btn primary" href={pocNewVersionPath(view.pocId)} data-testid="poc-revision-import">{t("pocs.revision.importFixed")}</Link>
         )}
       </div>
       <StepStrip view={view} steps={steps} />

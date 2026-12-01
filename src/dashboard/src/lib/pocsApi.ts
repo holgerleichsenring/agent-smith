@@ -159,10 +159,12 @@ export interface PocImported {
 }
 
 /** One .zip, and the target when several are configured. A refusal throws with the server's sentence as its reason. */
-export async function uploadPocZip(file: File, target?: string, signal?: AbortSignal): Promise<PocUpload> {
+export async function uploadPocZip(file: File, target?: string, pocId?: number, signal?: AbortSignal): Promise<PocUpload> {
   const form = new FormData();
   form.append("file", file, file.name);
   if (target) form.append("target", target);
+  // 2026-12-01-7adea: the PoC this ZIP is the next version of — the upload is compared with it, on its target.
+  if (pocId !== undefined) form.append("poc", String(pocId));
   const res = await apiFetch(POC_UPLOADS_PATH, { method: "POST", body: form, signal });
   if (!res.ok) throw await refusedAsSaid(res, POC_UPLOADS_PATH);
   return readJson<PocUpload>(res, POC_UPLOADS_PATH);
@@ -268,6 +270,15 @@ export async function overrulePocRevision(pocId: number, n: number, reason: stri
   const res = await apiFetch(path, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason }), signal,
   });
+  if (!res.ok) throw await refusedAsSaid(res, path);
+  return readJson<PocOverruled>(res, path);
+}
+
+/** 2026-12-01-7adeb: start a failed revision's poc-deploy run again — the same revision, no new upload. The answer names
+ *  the run; a refusal throws with the server's sentence as its reason. */
+export async function retryPocRevision(pocId: number, n: number, signal?: AbortSignal): Promise<PocOverruled> {
+  const path = `${pocRevisionPath(pocId, n)}/retry`;
+  const res = await apiFetch(path, { method: "POST", signal });
   if (!res.ok) throw await refusedAsSaid(res, path);
   return readJson<PocOverruled>(res, path);
 }
@@ -442,6 +453,8 @@ export interface PocDetail {
   lastFailure?: PocLastFailure | null;
   /** 2026-12-01-b518c: see PocRow.imageVersion. */
   imageVersion?: string | null;
+  /** 2026-12-01-7adeb: the revision Retry starts again, or null when none is offered. */
+  retryRevision?: number | null;
 }
 
 export interface PocRevisionRow {

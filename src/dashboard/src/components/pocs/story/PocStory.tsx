@@ -11,8 +11,10 @@ import { RevisionStory } from "./RevisionStory";
 // open. An open revision's steps are read once; the newest one's again on every re-read of the page while the PoC's run
 // is under way, so its stages advance without a reload. A failed steps read leaves the revision to decide its stages.
 
-export function PocStory({ poc, revisions, mayRollBack, busy, onAct }: {
+export function PocStory({ poc, revisions, mayRollBack, busy, onAct, onRetry }: {
   poc: PocDetail; revisions: PocRevisionRow[]; mayRollBack: boolean; busy: boolean; onAct: RunAct;
+  /** 2026-12-01-7adeb: Retry for the revision the server names in retryRevision. */
+  onRetry?: (revision: number) => void;
 }) {
   const t = useT();
   const newest = revisions[0]?.number;
@@ -31,7 +33,8 @@ export function PocStory({ poc, revisions, mayRollBack, busy, onAct }: {
       {revisions.length === 0 ? <p className="poc-meta">{t("pocs.story.none")}</p> : revisions.map((row) => (
         <RevisionStory key={row.number} pocId={poc.id} row={row} steps={row.runId ? steps[row.runId] ?? null : null}
           url={poc.url} live={!!poc.liveRunId && row.number === newest} open={open.has(row.number)}
-          onToggle={() => toggle(row.number)} mayRollBack={mayRollBack} busy={busy} onAct={onAct} />
+          onToggle={() => toggle(row.number)} mayRollBack={mayRollBack} busy={busy} onAct={onAct}
+          onRetry={onRetry && poc.retryRevision === row.number ? () => onRetry(row.number) : undefined} />
       ))}
     </section>
   );

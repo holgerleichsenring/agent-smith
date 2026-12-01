@@ -6,8 +6,8 @@ import { useT } from "@/hooks/useT";
 import type { TextKey } from "@/lib/i18n/translate";
 import { pocRolloutPagePath } from "@/lib/pocRevisionPath";
 import {
-  getPocDetail, getPocRevisions, postPocAct, postPocExtend, postPocReminderSeen, type PocActed, type PocActBody, type PocAct,
-  type PocDetail, type PocExtended, type PocRevisionRow,
+  getPocDetail, getPocRevisions, postPocAct, postPocExtend, postPocReminderSeen, retryPocRevision, type PocActed, type PocActBody,
+  type PocAct, type PocDetail, type PocExtended, type PocOverruled, type PocRevisionRow,
 } from "@/lib/pocsApi";
 import { ActButtons } from "./ActButtons";
 import { actRefusal } from "./actRefusal";
@@ -103,6 +103,7 @@ export function PocDetailView({ poc, revisions, reread }: { poc: PocDetail; revi
   const [refusal, setRefusal] = useState<string | null>(null);
   const [acted, setActed] = useState<{ act: PocAct; run: PocActed } | null>(null);
   const [extended, setExtended] = useState<PocExtended | null>(null);
+  const [retried, setRetried] = useState<PocOverruled | null>(null);
   // The delete dialog opens where it was asked for: the actions box or the expiry banner.
   const [deleteFrom, setDeleteFrom] = useState<"acts" | "banner" | null>(null);
   const seenPosted = useRef(false);
@@ -144,8 +145,23 @@ export function PocDetailView({ poc, revisions, reread }: { poc: PocDetail; revi
     }
   };
 
+  // 2026-12-01-7adeb: a failed revision's poc-deploy run again; the page then reads itself and follows the new run.
+  const onRetry = async (revision: number) => {
+    setBusy(true);
+    setRefusal(null);
+    try {
+      setRetried(await retryPocRevision(poc.id, revision));
+      reread();
+    } catch (err) {
+      setRefusal(actRefusal(t, err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const retry = poc.retryRevision ?? null;
+
   const deleteDialog = poc.acts.delete
-    ? <DeleteDialog name={poc.name} busy={busy} onAct={onAct} onClose={() => setDeleteFrom(null)} />
+    ? <DeleteDialog name={poc.title || poc.name} busy={busy} onAct={onAct} onClose={() => setDeleteFrom(null)} />
     : null;
 
   return (
@@ -163,11 +179,21 @@ export function PocDetailView({ poc, revisions, reread }: { poc: PocDetail; revi
           <Link href={pocRolloutPagePath(poc.id, acted.run.runId)} data-testid="poc-detail-acted-run">{t("pocs.rollout.title")} →</Link>
         </div>
       )}
-      {poc.lastFailure && <PocFailureLine pocId={poc.id} failure={poc.lastFailure} testId="poc-detail-failure" alert />}
+      {retried && (
+        <div className="poc-acted" role="status" data-testid="poc-detail-retried">
+          {t("pocs.retry.started", { revision: retried.revision })}{" "}
+          <Link href={pocRolloutPagePath(poc.id, retried.runId)} data-testid="poc-detail-retried-run">{t("pocs.rollout.title")} →</Link>
+        </div>
+      )}
+      {poc.lastFailure && (
+        <PocFailureLine pocId={poc.id} failure={poc.lastFailure} testId="poc-detail-failure" alert busy={busy}
+          onRetry={retry !== null ? () => void onRetry(retry) : undefined} />
+      )}
       {refusal && <div className="poc-refusal" role="alert" data-testid="poc-detail-refusal">{refusal}</div>}
       <div className="poc-cols poc-detail-cols">
         <div className="poc-col-main">
-          <PocStory poc={poc} revisions={revisions} mayRollBack={poc.acts.rollback} busy={busy} onAct={onAct} />
+          <PocStory poc={poc} revisions={revisions} mayRollBack={poc.acts.rollback} busy={busy} onAct={onAct}
+            onRetry={(revision) => void onRetry(revision)} />
           <PocDetailVariables pocId={poc.id} mayAct={poc.mayAct} onSaved={reread} />
           <AuditList pocId={poc.id} audit={poc.audit} />
         </div>
