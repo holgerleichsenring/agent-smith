@@ -17,7 +17,8 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 /// </summary>
 public sealed class PocTemplateCheck(
     PocsConfigSource config, PocTargetRepos repos, ISourceProviderFactory sources, PocTemplateRead read, PocAppRender render,
-    PocTemplateExample example, PocTemplateChecklist checklist, PocDeployFile file, ILogger<PocTemplateCheck> logger) : IPocTemplateCheck
+    PocTemplateExample example, PocTemplateChecklist checklist, PocDeployFile file, PocSealedDocuments sealedDocuments,
+    ILogger<PocTemplateCheck> logger) : IPocTemplateCheck
 {
     public async Task<PocTemplateCheckReport> RunAsync(PocTemplateCheckRequest request, CancellationToken cancellationToken)
     {
@@ -35,7 +36,7 @@ public sealed class PocTemplateCheck(
             var input = example.For(target);
             var (rendered, refused) = render.Render(template, input);
             if (rendered is null) return Broken(refused!);
-            var text = file.Compose(input.Name, rendered.Documents, [.. input.Seal.Files.SelectMany(f => file.Documents(f.Content))]);
+            var text = file.Compose(input.Name, rendered.Documents, Sealed(input, rendered));
             return new([new PocTemplateCheckFile(target.DeployFile(input.Name), text)], checklist.Check(template, rendered, input, text));
         }
         catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or YamlException or ArgumentException)
@@ -43,6 +44,14 @@ public sealed class PocTemplateCheck(
             logger.LogInformation(ex, "The template of PoC target {Target} could not be checked", target.Name);
             return Broken(ex.Message);
         }
+    }
+
+    // 2026-12-01-6f93: a placed {sealed_variables} takes the example's ciphertext, and no SealedSecret is composed.
+    private IReadOnlyList<YamlDotNet.RepresentationModel.YamlMappingNode> Sealed(PocRenderInput input, PocRendered rendered)
+    {
+        if (!rendered.Placements.HasSealed) return [.. input.Seal.Files.SelectMany(f => file.Documents(f.Content))];
+        sealedDocuments.Placed(input.Seal, null, rendered.Placements);
+        return [];
     }
 
     private static PocTemplateCheckReport Broken(string why) =>

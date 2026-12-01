@@ -24,7 +24,7 @@ public sealed class PocDeployFilePlan(PocDeployFile file, PocSealedDocuments sea
         var (old, refused) = await legacy.FindAsync(provider, branch, paths.LegacyFolder, maxFiles, ct);
         if (refused is not null) return (null, refused);
         var (documents, missing) = await sealedDocuments.ResolveAsync(provider, branch, seal, current,
-            old.Count > 0 ? paths.LegacyFolder : null, ct);
+            old.Count > 0 ? paths.LegacyFolder : null, rendered.Placements, ct);
         var content = file.Compose(paths.Poc, rendered.Documents, documents);
         var changes = new List<RepoFile>();
         if (current != content) changes.Add(new RepoFile(paths.File, content));

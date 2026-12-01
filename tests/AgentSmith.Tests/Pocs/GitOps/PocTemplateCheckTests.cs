@@ -55,6 +55,33 @@ public sealed class PocTemplateCheckTests
         report.Items.Single(i => i.Key == "checksum").Sentence.Should().Contain("variable changes do not restart the pods");
     }
 
+    // 2026-12-01-6f93: a chart that takes the variables as maps — the example ciphertext fills the map, no ConfigMap or
+    // SealedSecret is composed, and a strict scope is a warning naming secrets.scope.
+    [Fact]
+    public async Task Run_TheChartTemplate_PlacesTheMaps_AndWarnsAStrictScope()
+    {
+        Seed(PocRenderRig.Chart().Files);
+        var target = Target();
+
+        var strict = await Sut().RunAsync(new PocTemplateCheckRequest(target), default);
+        target.Secrets.Scope = AgentSmith.Contracts.Pocs.PocSecretScopes.NamespaceWide;
+        var wide = await Sut().RunAsync(new PocTemplateCheckRequest(target), default);
+
+        strict.Files.Single().Text.Should().Contain("sealedSecret: {\"EXAMPLE_SECRET\": \"example-ciphertext\"}")
+            .And.Contain("configMap: {\"EXAMPLE_PLAIN\": \"example\"}").And.NotContain("kind: SealedSecret").And.NotContain("kind: ConfigMap");
+        strict.Items.Single(i => i.Key == "variables").Ok.Should().BeTrue();
+        strict.Items.Single(i => i.Key == "secrets_scope").Should().Match<PocTemplateCheckItem>(i => !i.Ok && i.Sentence.Contains("secrets.scope"));
+        wide.Items.Single(i => i.Key == "secrets_scope").Should().Match<PocTemplateCheckItem>(i => i.Ok && i.Sentence.Contains("namespace-wide"));
+    }
+
+    [Fact]
+    public async Task Run_TheGatewayStarter_HasNoScopeItem()
+    {
+        Seed(PocRenderRig.StarterTemplate().Files);
+
+        (await Sut().RunAsync(new PocTemplateCheckRequest(Target()), default)).Items.Should().NotContain(i => i.Key == "secrets_scope");
+    }
+
     [Fact]
     public async Task Run_AnEmptyFolder_AnswersOneWarningNamingInstall_AndNoFiles()
     {
@@ -94,6 +121,7 @@ public sealed class PocTemplateCheckTests
         };
         var source = new PocsConfigSource(Mock.Of<IConfigurationLoader>(l => l.LoadConfig(It.IsAny<string>()) == config), new ServerContext("c.yml"));
         return new PocTemplateCheck(source, new PocTargetRepos(Mock.Of<IConnectionRepoUrlBuilder>()), _branch.Factory(), new PocTemplateRead(),
-            PocRenderRig.Render(), new PocTemplateExample([]), new PocTemplateChecklist(), new PocDeployFile(), NullLogger<PocTemplateCheck>.Instance);
+            PocRenderRig.Render(), new PocTemplateExample([]), new PocTemplateChecklist(new PocVariablesReach(), new PocSealedScope()), new PocDeployFile(),
+            PocRenderRig.SealedDocuments(new PocDeployFile()), NullLogger<PocTemplateCheck>.Instance);
     }
 }

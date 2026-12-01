@@ -1702,6 +1702,14 @@ export const coreMessages = {
     de: "Die geheimen Variablen eines PoC und sein Registry-Pull-Secret werden mit dem Sealed-Secrets-Zertifikat des Clusters versiegelt, bevor sie committet werden; nur der Controller im Cluster kann sie öffnen. Nötig, bevor ein PoC mit geheimen Variablen oder mit Pull-Modus „Pull-Secret liefern“ deployt wird.",
   },
   "config.pocs.secrets.provider": { en: "Provider", de: "Provider" },
+  "config.pocs.secrets.scope": { en: "Seal scope", de: "Versiegelungs-Scope" },
+  "config.pocs.secrets.scope.strict": { en: "Strict: namespace and name", de: "Strict: Namespace und Name" },
+  "config.pocs.secrets.scope.namespace-wide": { en: "Namespace-wide: the PoC's namespace", de: "Namespace-wide: der Namespace des PoC" },
+  "config.pocs.secrets.scope.cluster-wide": { en: "Cluster-wide: anywhere", de: "Cluster-wide: überall" },
+  "config.pocs.secrets.scope.help": {
+    en: "Strict works with poc-secrets. A template that places {sealed_variables} for a chart needs namespace-wide or cluster-wide.",
+    de: "Strict passt zu poc-secrets. Ein Template, das {sealed_variables} für ein Chart einsetzt, braucht namespace-wide oder cluster-wide.",
+  },
   "config.pocs.secrets.cert": { en: "Sealed Secrets certificate (PEM)", de: "Sealed-Secrets-Zertifikat (PEM)" },
   "config.pocs.secrets.cert.help": {
     en: "The controller's public certificate, from kubeseal --fetch-cert. It is public, so it is stored as a plain field.",
@@ -1855,6 +1863,10 @@ export const coreMessages = {
   "config.pocs.secrets.provider.info": {
     en: "Who opens the sealed secrets in the cluster. Sealed Secrets (Bitnami) is the one so far.",
     de: "Wer die versiegelten Secrets im Cluster öffnet. Bisher ist es Sealed Secrets (Bitnami).",
+  },
+  "config.pocs.secrets.scope.info": {
+    en: "What a sealed value is bound to. Strict: the namespace poc-<name> and the secret poc-secrets, the narrowest. Namespace-wide: any secret name in poc-<name>, so a chart can name its own SealedSecret; the chart must deploy it into {namespace}. Cluster-wide: any name in any namespace, so whoever can create a SealedSecret anywhere in the cluster can decrypt a value copied from the GitOps repo. The chart's SealedSecret must declare the same scope (sealedsecrets.bitnami.com/<scope>: \"true\"). Changing it re-seals every PoC at its next deploy.",
+    de: "Woran ein versiegelter Wert gebunden ist. Strict: an den Namespace poc-<name> und das Secret poc-secrets, am engsten. Namespace-wide: an jeden Secret-Namen in poc-<name>, so kann ein Chart sein SealedSecret selbst benennen; das Chart muss es in {namespace} deployen. Cluster-wide: jeder Name in jedem Namespace, also kann jeder, der irgendwo im Cluster ein SealedSecret anlegen darf, einen aus dem GitOps-Repo kopierten Wert entschlüsseln. Das SealedSecret des Charts muss denselben Scope angeben (sealedsecrets.bitnami.com/<scope>: \"true\"). Eine Änderung versiegelt jeden PoC beim nächsten Deploy neu.",
   },
   "config.pocs.secrets.cert.info": {
     en: "The Sealed Secrets controller's public certificate. codeably seals each PoC's secret variables and pull secret with it before committing them. Get it with kubeseal --fetch-cert, or with Fetch below.",

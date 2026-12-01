@@ -13,6 +13,7 @@ public sealed class PocSecretsConfig
     public const string Key = "pocs.targets[].secrets";
     public const string SealedSecrets = "sealed_secrets";
     public const string CertKey = Key + ".sealed_secrets_cert";
+    public const string ScopeKey = Key + ".scope";
 
     public string Provider { get; set; } = SealedSecrets;
 
@@ -23,12 +24,19 @@ public sealed class PocSecretsConfig
     /// 2026-11-30-4b84d); nothing reads it at run time.</summary>
     public string? SealedSecretsCertUrl { get; set; }
 
+    /// <summary>2026-12-01-6f93: the Sealed Secrets scope the secret variables are sealed under (<see cref="PocSecretScopes"/>);
+    /// strict by default. A template that places {sealed_variables} needs namespace-wide or cluster-wide.</summary>
+    public string Scope { get; set; } = PocSecretScopes.Strict;
+
     /// <summary>What is wrong with these values, one sentence each naming the key, the value and the reason.</summary>
     public IEnumerable<string> Problems(string target)
     {
         if (!string.Equals(Provider, SealedSecrets, StringComparison.Ordinal))
             yield return $"{Key}.provider of target '{target}' is '{Provider}'; it must be '{SealedSecrets}', the one secret "
                 + "provider codeably writes so far";
+        if (!PocSecretScopes.All.Contains(Scope))
+            yield return $"{ScopeKey} of target '{target}' is '{Scope}'; it must be {string.Join(", ", PocSecretScopes.All)}, "
+                + "the scopes Sealed Secrets seals under";
         if (!string.IsNullOrWhiteSpace(SealedSecretsCert) && SealingCertificate.Problem(SealedSecretsCert) is { } problem)
             yield return $"{CertKey} of target '{target}' {problem}";
         if (!string.IsNullOrWhiteSpace(SealedSecretsCertUrl) && !PocServiceUrl.Accepts(SealedSecretsCertUrl))

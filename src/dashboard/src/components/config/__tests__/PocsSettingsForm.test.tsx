@@ -74,7 +74,7 @@ describe("PocsSettingsForm", () => {
         name: "main", sourceRepo: "poc-source", gitopsRepo: null, root: "pocs", deployRoot: "", templatePath: "poc-template",
         domainPattern: "{app}.poc.example.internal", lifetimeDays: 90, reminderDays: [10, 2], perPersonLimit: 3,
         registry: { loginServer: "", repository: "pocs" },
-        secrets: { provider: "sealed_secrets", sealedSecretsCert: null, sealedSecretsCertUrl: null },
+        secrets: { provider: "sealed_secrets", sealedSecretsCert: null, sealedSecretsCertUrl: null, scope: "strict" },
         gateway: { name: null, namespace: null },
         argo: null,
       }],
@@ -300,7 +300,23 @@ describe("PocsSettingsForm", () => {
     expect(screen.getByTestId(`${id}-not-after`)).toHaveTextContent("Valid until 2036-11-20");
     expect(screen.getByTestId(`${id}-age`)).toHaveTextContent("Issued 12 days ago");
     const saved = JSON.parse(JSON.stringify(seen[seen.length - 1])) as PocsSetting;
-    expect(saved.targets[0].secrets).toEqual({ provider: "sealed_secrets", sealedSecretsCert: pem, sealedSecretsCertUrl: null });
+    expect(saved.targets[0].secrets).toEqual({ provider: "sealed_secrets", sealedSecretsCert: pem, sealedSecretsCertUrl: null, scope: "strict" });
+  });
+
+  // 2026-12-01-6f93: the seal scope is a select with an (i) on the trade-off; strict for a new target.
+  it("PocsSettingsForm_SealScope_DefaultsToStrict_AndSavesTheChoice", () => {
+    const seen: SettingValue[] = [];
+    render(<Harness seen={seen} />);
+    fireEvent.click(screen.getByTestId("setting-pocs-target-add"));
+    const id = "setting-pocs-target-0-secrets";
+    fireEvent.click(screen.getByTestId(`${id}-toggle`));
+    expect(screen.getByTestId(`${id}-scope`)).toHaveValue("strict");
+    expect(screen.getByRole("button", { name: /Seal scope/ })).toHaveAccessibleDescription(/any namespace|whoever can create/);
+
+    fireEvent.change(screen.getByTestId(`${id}-scope`), { target: { value: "namespace-wide" } });
+
+    const saved = JSON.parse(JSON.stringify(seen[seen.length - 1])) as PocsSetting;
+    expect(saved.targets[0].secrets?.scope).toBe("namespace-wide");
   });
 
   it("PocsSettingsForm_CertificateFetch_PutsThePemInTheField_AndARefusalIsShownAsSaid", async () => {
@@ -326,7 +342,7 @@ describe("PocsSettingsForm", () => {
     expect(fetchCert).toHaveBeenCalledWith({ url });
     expect(screen.getByTestId(`${id}-not-after`)).toHaveTextContent("Expired on 2026-02-01");
     const saved = JSON.parse(JSON.stringify(seen[seen.length - 1])) as PocsSetting;
-    expect(saved.targets[0].secrets).toEqual({ provider: "sealed_secrets", sealedSecretsCert: pem, sealedSecretsCertUrl: url });
+    expect(saved.targets[0].secrets).toEqual({ provider: "sealed_secrets", sealedSecretsCert: pem, sealedSecretsCertUrl: url, scope: "strict" });
   });
 
   // 2026-11-23-c81eb: the GitOps commit bounds.

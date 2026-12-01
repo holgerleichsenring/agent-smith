@@ -20,6 +20,6 @@ public sealed class PocSealPlanner(IEnumerable<IPocSecretProvider> providers, IP
         var stored = await values.ReadAsync(poc.PocId, ct);
         if (stored.Unreadable.OrderBy(u => u.Key, StringComparer.Ordinal).FirstOrDefault() is { Key: { } name } unreadable)
             return (null, $"PoC variable {name} cannot be read: {unreadable.Value}; set it again.");
-        return (new PocSealPlan(provider, PocNamespace.For(poc.Name), stored.Values), null);
+        return (new PocSealPlan(provider, PocNamespace.For(poc.Name), target.Secrets.Scope, stored.Values), null);
     }
 }

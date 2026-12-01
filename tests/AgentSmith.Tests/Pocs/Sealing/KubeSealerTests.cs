@@ -11,7 +11,7 @@ namespace AgentSmith.Tests.Pocs.Sealing;
 public sealed class KubeSealerTests
 {
     private static readonly KubeSealer Sealer = new(new EmeOaep(), new RsaPublicOperation());
-    private static readonly byte[] Label = KubeSealer.Label("poc-demo", PocSecretNames.Secrets);
+    private static readonly byte[] Label = KubeSealer.Label(PocSecretScopes.Strict, "poc-demo", PocSecretNames.Secrets);
 
     [Fact]
     public void Seal_OpensWithMatchingPrivateKeyAndLabel()
@@ -29,8 +29,19 @@ public sealed class KubeSealerTests
         using var rsa = RSA.Create(2048);
         var sealedBytes = Sealer.Seal(rsa.ExportParameters(false), "value-933dg"u8.ToArray(), Label);
 
-        FluentActions.Invoking(() => KubeOpener.Open(rsa.ExportParameters(true), sealedBytes, KubeSealer.Label("poc-other", PocSecretNames.Secrets)))
+        FluentActions.Invoking(() => KubeOpener.Open(rsa.ExportParameters(true), sealedBytes, KubeSealer.Label(PocSecretScopes.Strict, "poc-other", PocSecretNames.Secrets)))
             .Should().Throw<CryptographicException>();
+    }
+
+    // 2026-12-01-6f93: Sealed Secrets' EncryptionLabel — namespace-wide is the namespace, cluster-wide empty.
+    [Fact]
+    public void Label_PerScope_IsSealedSecretsEncryptionLabel()
+    {
+        Encoding.UTF8.GetString(KubeSealer.Label(PocSecretScopes.NamespaceWide, "poc-demo", "web")).Should().Be("poc-demo");
+        KubeSealer.Label(PocSecretScopes.ClusterWide, "poc-demo", "web").Should().BeEmpty();
+        using var rsa = RSA.Create(2048);
+        var sealedBytes = Sealer.Seal(rsa.ExportParameters(false), "v"u8.ToArray(), KubeSealer.Label(PocSecretScopes.NamespaceWide, "poc-demo", "x"));
+        FluentActions.Invoking(() => KubeOpener.Open(rsa.ExportParameters(true), sealedBytes, Label)).Should().Throw<CryptographicException>();
     }
 
     [Fact]

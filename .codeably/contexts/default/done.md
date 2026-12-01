@@ -4,6 +4,7 @@ One line per finished spec, newest first: `- {id}: {what shipped, in what area} 
 Search it for the area you touch; never read it front to back. Merged with merge=union (.gitattributes):
 add or replace your own line, never reorder the others.
 
+- 2026-12-01-6f93: PoC template decides how variables reach the container: {variables}/{sealed_variables} place maps for a chart (no poc-config/poc-secrets then), ciphertexts kept from the branch file; secrets.scope strict/namespace-wide/cluster-wide (strict refused with {sealed_variables}); Check items; studio select -> .codeably/specs/done/2026-12-01-6f93-poc-template-variable-maps.yaml
 - 2026-12-01-f674: a PoC is one file <deploy_root>/<poc>.yaml (root allowed) for the operator's app-of-apps, moved from its folder at its next commit; ApplicationSet and its argo keys retired; argo.url/cert URL take http to any host (PocDeployFilePlan, PocArgoConfig, dashboard) -> .codeably/specs/done/2026-12-01-f674-poc-deploy-file-per-poc.yaml
 - 2026-12-01-7d26: saving the PoCs settings shows or hides the PoCs menu entry at once, no reload (settingSaved signal, useSetting, usePocsFeature) -> .codeably/specs/done/2026-12-01-7d26-shell-pocs-menu-live.yaml
 - 2026-12-01-82f2: a PoC-only or not-yet-admitted caller sees no degraded banner, and a PoC-only caller no target strip on the PoCs list (DegradedBanner, PocList) -> .codeably/specs/done/2026-12-01-82f2-shell-poc-maker-quiet.yaml

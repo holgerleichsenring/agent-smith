@@ -14,16 +14,17 @@ public sealed class PocDeployFilePlanTests
     private static readonly PocDeployPaths Paths = new("shop", "deploy/shop.yaml", "deploy/shop");
 
     private PocDeployFilePlan Plan() =>
-        new(_file, new PocSealedDocuments(_file), new PocLegacyDeployFolder(_file));
+        new(_file, PocRenderRig.SealedDocuments(_file), new PocLegacyDeployFolder(_file));
 
-    private async Task<(PocDeployChanges? Plan, string? Refusal)> RunAsync(PocSealResult seal, PocDeployPaths? paths = null) =>
-        await Plan().PlanAsync(_branch.Factory().Create(null!), new BranchName("main"), paths ?? Paths, Rendered(), seal, 500, default);
+    private async Task<(PocDeployChanges? Plan, string? Refusal)> RunAsync(PocSealResult seal, PocDeployPaths? paths = null, PocTemplate? template = null) =>
+        await Plan().PlanAsync(_branch.Factory().Create(null!), new BranchName("main"), paths ?? Paths, Rendered(template), seal, 500, default);
 
-    private static PocRendered Rendered() => PocRenderRig.Render().Render(PocRenderRig.StarterTemplate(), PocRenderRig.Input()).Rendered!;
+    private static PocRendered Rendered(PocTemplate? template = null) =>
+        PocRenderRig.Render().Render(template ?? PocRenderRig.StarterTemplate(), PocRenderRig.Input()).Rendered!;
 
-    private async Task<PocDeployChanges> PlannedAsync(PocSealResult seal)
+    private async Task<PocDeployChanges> PlannedAsync(PocSealResult seal, PocTemplate? template = null)
     {
-        var (plan, refused) = await RunAsync(seal);
+        var (plan, refused) = await RunAsync(seal, template: template);
         return plan ?? throw new InvalidOperationException(refused);
     }
 
@@ -117,5 +118,53 @@ public sealed class PocDeployFilePlanTests
 
         plan.Should().BeNull();
         refused.Should().Contain("deploy/shop/").And.Contain("pocs.gitops.max_folder_files");
+    }
+
+    // 2026-12-01-6f93: a placed {sealed_variables} takes the seal's ciphertexts, no SealedSecret is written, and an
+    // unchanged seal keeps the map the file holds, so a redeploy commits nothing.
+    [Fact]
+    public async Task Plan_SealedVariables_FillTheMap_ThenAnUnchangedSealPlansNothing()
+    {
+        var first = await PlannedAsync(PocRenderRig.Seal(secrets: true), PocRenderRig.Chart());
+        first.Changes.Single().Content.Should().Contain("sealedSecret: {\"API_KEY\": \"AgBy3i4OJSWK+PiTySYZZA==\"}")
+            .And.NotContain("kind: SealedSecret").And.NotContain("kind: ConfigMap");
+        Commit(first);
+
+        var again = await PlannedAsync(PocRenderRig.Seal(secrets: true, unchanged: true), PocRenderRig.Chart());
+
+        (again.IsEmpty, again.Missing.Count).Should().Be((true, 0));
+    }
+
+    [Fact]
+    public async Task Plan_SealedVariablesMoved_UnderAnUnchangedSeal_IsMissing()
+    {
+        Commit(await PlannedAsync(PocRenderRig.Seal(secrets: true), PocRenderRig.Chart()));
+        var moved = PocRenderRig.Chart(PocRenderRig.ChartTemplate.Replace("sealedSecret: {sealed_variables}", "secretMap: {sealed_variables}"));
+
+        (await PlannedAsync(PocRenderRig.Seal(secrets: true, unchanged: true), moved)).Missing.Should().Equal("{sealed_variables}");
+    }
+
+    [Fact]
+    public async Task Plan_SealedVariablesAfterAPocSecretsDocument_TakeItsCiphertexts()
+    {
+        Commit(await PlannedAsync(PocRenderRig.Seal(secrets: true)));
+
+        var plan = await PlannedAsync(PocRenderRig.Seal(secrets: true, unchanged: true), PocRenderRig.Chart());
+
+        plan.Missing.Should().BeEmpty();
+        plan.Changes.Single().Content.Should().Contain("\"API_KEY\": \"AgBy3i4OJSWK+PiTySYZZA==\"").And.NotContain("kind: SealedSecret");
+    }
+
+    [Fact]
+    public async Task Plan_PlacedVariablesWithAPocSecretsDocument_KeepItsTail_WithoutAConfigMapBoundary()
+    {
+        var chart = PocRenderRig.Chart(PocRenderRig.ChartTemplate.Replace("sealedSecret: {sealed_variables}", "other: x"));
+        var first = await PlannedAsync(PocRenderRig.Seal(secrets: true), chart);
+        first.Changes.Single().Content.Should().Contain("kind: SealedSecret").And.NotContain("kind: ConfigMap");
+        Commit(first);
+
+        var again = await PlannedAsync(PocRenderRig.Seal(secrets: true, unchanged: true), chart);
+
+        (again.IsEmpty, again.Missing.Count).Should().Be((true, 0));
     }
 }

@@ -131,6 +131,21 @@ public sealed class GitOpsCommitHandlerTests
         _rig.Branch.Writes.Should().BeEmpty();
     }
 
+    // 2026-12-01-6f93: a strict seal is bound to poc-secrets, which a chart placing {sealed_variables} never names.
+    [Fact]
+    public async Task Execute_SealedVariablesUnderAStrictScope_IsRefusedNamingTheKey_NothingCommitted()
+    {
+        foreach (var path in _rig.Branch.Files.Keys.Where(k => k.StartsWith("poc-template/app/", StringComparison.Ordinal)).ToList())
+            _rig.Branch.Files.Remove(path);
+        _rig.Branch.Files["poc-template/app/application.yaml"] = PocRenderRig.ChartTemplate;
+
+        var result = await _rig.RunAsync(PocRenderRig.Seal());
+
+        result.IsSuccess.Should().BeFalse();
+        result.Message.Should().Contain("pocs.targets[].secrets.scope of target").And.Contain("strict");
+        _rig.Branch.Writes.Should().BeEmpty();
+    }
+
     [Fact]
     public async Task Execute_SetsTheCommitSha()
     {

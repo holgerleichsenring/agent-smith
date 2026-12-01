@@ -15,9 +15,12 @@ import { InfoTip } from "./InfoTip";
 
 export const POC_SECRETS_PROVIDER = "sealed_secrets";
 
+/** 2026-12-01-6f93: the Sealed Secrets scopes; strict is the default. */
+export const POC_SECRET_SCOPES = ["strict", "namespace-wide", "cluster-wide"] as const;
+
 /** A target read without a secrets block is given these. */
 export function newPocSecrets(): PocSecretsSetting {
-  return { provider: POC_SECRETS_PROVIDER, sealedSecretsCert: null, sealedSecretsCertUrl: null };
+  return { provider: POC_SECRETS_PROVIDER, sealedSecretsCert: null, sealedSecretsCertUrl: null, scope: "strict" };
 }
 
 export const CERT_URL_PLACEHOLDER = "https://sealed-secrets.example.internal/v1/cert.pem";
@@ -76,6 +79,10 @@ export function PocSecretsFields({ secrets, testId, onChange }: {
       <SelectField label={t("config.pocs.secrets.provider")} info={t("config.pocs.secrets.provider.info")} value={value.provider || POC_SECRETS_PROVIDER}
         options={[{ value: POC_SECRETS_PROVIDER, label: "Sealed Secrets" }]} testId={`${testId}-provider`}
         onChange={() => set({ provider: POC_SECRETS_PROVIDER })} />
+      <SelectField label={t("config.pocs.secrets.scope")} info={t("config.pocs.secrets.scope.info")} help={t("config.pocs.secrets.scope.help")}
+        value={value.scope || "strict"} testId={`${testId}-scope`}
+        options={POC_SECRET_SCOPES.map((scope) => ({ value: scope, label: t(`config.pocs.secrets.scope.${scope}`) }))}
+        onChange={(scope) => set({ scope })} />
       <div className="field">
         <label>
           {t("config.pocs.secrets.cert")}

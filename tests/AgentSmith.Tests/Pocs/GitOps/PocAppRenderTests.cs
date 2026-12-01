@@ -247,4 +247,69 @@ public sealed class PocAppRenderTests
         rendered.Should().BeNull();
         refused.Should().Contain("own.yaml").And.Contain("ConfigMap poc-config");
     }
+
+    // 2026-12-01-6f93: the chart takes the variables as maps, so codeably writes no ConfigMap poc-config for it.
+    [Fact]
+    public void Render_TheChartTemplate_PlacesBothMaps_AndWritesNoConfigMap()
+    {
+        var plain = new[] { new PocPlainVariable("MODE", "on", "ann", DateTimeOffset.UnixEpoch) };
+        var (rendered, refused) = PocRenderRig.Render().Render(PocRenderRig.Chart(), PocRenderRig.Input(plain: plain, seal: PocRenderRig.Seal(secrets: true)));
+
+        refused.Should().BeNull();
+        rendered!.Placements.Variables.Should().BeTrue();
+        rendered.Placements.Sealed.Should().ContainSingle().Which.Name.Should().Be("poc-shop");
+        var text = PocYamlWriter.Write(rendered.Documents);
+        text.Should().Contain("configMap: {\"MODE\": \"on\"}").And.Contain("sealedSecret: {}").And.NotContain("kind: ConfigMap");
+    }
+
+    private const string OwnEnvFrom = """
+        apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: app
+        spec:
+          template:
+            spec:
+              containers:
+                - name: app
+                  envFrom:
+                    - configMapRef: { name: poc-config }
+                    - configMapRef: { name: own-config }
+        ---
+        apiVersion: v1
+        kind: ConfigMap
+        metadata:
+          name: own-config
+        data: {variables}
+        """;
+
+    [Fact]
+    public void Render_PlacedVariables_DropTheConfigMapRef_AndKeepTheTemplatesOwnEnvFrom()
+    {
+        var (rendered, _) = RenderOnly("app.yaml", OwnEnvFrom, PocRenderRig.Input(seal: PocRenderRig.Seal(secrets: true)));
+
+        var deployment = PocRenderRig.File(PocRenderRig.Named(rendered!), "deployment.yaml");
+        deployment.Should().NotContain("poc-config").And.Contain("name: poc-secrets").And.Contain("name: own-config");
+        deployment.IndexOf("poc-secrets", StringComparison.Ordinal).Should().BeLessThan(deployment.IndexOf("own-config", StringComparison.Ordinal));
+        PocRenderRig.Named(rendered!).Single(f => f.Name == "configmap.yaml").Content.Should().Contain("name: own-config").And.NotContain("poc-config");
+    }
+
+    [Fact]
+    public void Render_PlacedSealedVariables_DropTheSecretRef_AndKeepTheConfigMapRef()
+    {
+        var (rendered, _) = RenderOnly("app.yaml", OwnEnvFrom.Replace("data: {variables}", "data: {sealed_variables}"),
+            PocRenderRig.Input(seal: PocRenderRig.Seal(secrets: true)));
+
+        var deployment = PocRenderRig.File(PocRenderRig.Named(rendered!), "deployment.yaml");
+        deployment.Should().Contain("name: poc-config").And.NotContain("poc-secrets").And.Contain("name: own-config");
+    }
+
+    [Fact]
+    public void Render_ATemplateSealedSecretPocSecrets_IsRefused()
+    {
+        var (rendered, refused) = RenderOnly("own.yaml", "apiVersion: bitnami.com/v1alpha1\nkind: SealedSecret\nmetadata:\n  name: poc-secrets\n");
+
+        rendered.Should().BeNull();
+        refused.Should().Contain("own.yaml").And.Contain("SealedSecret poc-secrets");
+    }
 }

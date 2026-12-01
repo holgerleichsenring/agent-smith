@@ -1254,6 +1254,8 @@ export interface PocSecretsSetting {
   provider: string;
   sealedSecretsCert: string | null;
   sealedSecretsCertUrl: string | null;
+  /** 2026-12-01-6f93: the Sealed Secrets scope — strict (default), namespace-wide or cluster-wide. */
+  scope: string;
 }
 
 /** 2026-11-23-933dg: agentsmith.yml pocs.variables — how many variables one PoC holds and the largest value in KB. */

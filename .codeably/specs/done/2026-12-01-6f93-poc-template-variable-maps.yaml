@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-6f93
+goal: "The app template decides how a PoC's variables reach the container: {variables} and {sealed_variables} place them as maps, else poc-config/poc-secrets as today; secrets.scope picks the seal scope."
+
+applies_to: "default (placeholders {variables}/{sealed_variables}, render placements, container envFrom, file composition and sealed-value reuse, PocSecretsConfig.scope, scoped sealing + manifest annotations, seal fingerprint, Check template items, docs, schema, example) + dashboard (secrets.scope select with (i))"
+
+requires: [2026-11-23-933dg, 2026-11-23-c81eb, 2026-11-30-c7d6, 2026-12-01-ebf3c, 2026-12-01-f674]
+
+upgrade_impact: "Behind pocs.enabled. New key pocs.targets[].secrets.scope (strict | namespace-wide | cluster-wide, default strict = today). A strict target seals and fingerprints exactly as before, so nothing re-seals on upgrade. Changing the scope re-seals every PoC of the target at its next deploy (its pod restarts). A template without the new placeholders renders byte-equal to today. A template that places {sealed_variables} needs namespace-wide or cluster-wide; strict is refused at the deploy naming secrets.scope, and the chart's SealedSecret must declare the same scope (annotation sealedsecrets.bitnami.com/<scope>: \"true\"), so a scope change also needs the chart's annotation changed. Container 'app' of a Deployment 'app' now keeps the template's own envFrom items besides codeably's refs (before, they were replaced), so such a template's file changes once. With an unchanged seal, a template edit that moves {sealed_variables} or switches back to the poc-secrets document fails that deploy once, clearing the seal fingerprint, and the retry re-seals. A template document SealedSecret poc-secrets is now refused."
+
+facts:
+  - claim: "Placeholders are replaced as text before the file is parsed; {variables_checksum} is the seal's checksum."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocPlaceholders.cs:14-25, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocAppRender.cs:37-51"
+  - claim: "The render always appends the ConfigMap poc-config after the template documents; ChecksumPlaced reads the raw template text."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocAppRender.cs:27-35, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocConfigMapRender.cs:11-24"
+  - claim: "Container 'app' of a Deployment 'app' gets envFrom configMapRef poc-config and, with a secret variable, secretRef poc-secrets (not optional)."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocContainerFields.cs:14-24, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocDeploymentFields.cs:15-31"
+  - claim: "Only poc-secrets is sealed: the sealer renders one SealedSecret through the provider; on an unchanged fingerprint it hands no files and NeededFiles names the file the branch must keep."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Sealing/PocSealer.cs:14-49, src/backend/AgentSmith.Contracts/Pocs/PocSealResult.cs:11-20"
+  - claim: "Sealing is strict only: the OAEP label is '<namespace>/<name>' and the manifest carries no scope annotation."
+    evidence: "src/backend/AgentSmith.Infrastructure/Services/Pocs/Sealing/KubeSealer.cs:19-20, src/backend/AgentSmith.Infrastructure/Services/Pocs/Sealing/SealedSecretsProvider.cs:16-24, src/backend/AgentSmith.Infrastructure/Services/Pocs/Sealing/KubeSealedSecretManifest.cs:13-25"
+  - claim: "The seal fingerprint is an HMAC over provider, certificate fingerprint, namespace and the secrets; scope is no input."
+    evidence: "src/backend/AgentSmith.Infrastructure.Persistence/Services/Secrets/PocSealFingerprint.cs:39-47, src/backend/AgentSmith.Contracts/Pocs/PocSealInputs.cs:8-9, src/backend/AgentSmith.Application/Services/Pocs/Sealing/PocSealPlan.cs:8-13"
+  - claim: "Sealed Secrets: label strict '<ns>/<name>', namespace-wide '<ns>', cluster-wide ''; scope read from spec.template's annotations sealedsecrets.bitnami.com/namespace-wide or cluster-wide = \"true\" (kubeseal also writes them on metadata); raw mode needs the annotation set by hand."
+    evidence: "observed: 2026-12-01, sealed-secrets main pkg/apis/sealedsecrets/v1alpha1/sealedsecret_expansion.go EncryptionLabel + SealedSecret.Scope(), types.go annotation constants, README 'Scopes' and 'Raw mode'"
+  - claim: "SealedSecret encryptedData values are the raw (kubeseal --raw) ciphertexts, base64, so one sealed value serves the document and a raw map alike when the label agrees."
+    evidence: "src/backend/AgentSmith.Infrastructure/Services/Pocs/Sealing/SealedSecretsProvider.cs:20-23"
+  - claim: "The file is header, template documents, ConfigMap poc-config, sealed documents; the sealed tail is what follows poc-config; an unchanged seal keeps that tail (or the legacy folder's files), else Missing clears the fingerprint and fails."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocDeployFile.cs:16-38, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocSealedDocuments.cs:15-42, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocGitOpsCommit.cs:52-58"
+  - claim: "The planner reads, renders and plans; the commit and its re-plan both go through it."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocGitOpsPlanner.cs:11-21, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocGitOpsCommit.cs:27,62"
+  - claim: "String fields are requoted only where they read as non-strings; double-quoted scalars are left alone."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocStringFields.cs:10-41, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocYamlText.cs:25-29"
+  - claim: "Check template composes the example's file with its sealed document and checks 'variables' as Deployment 'app' or poc-config + optional poc-secrets in the text."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocTemplateCheck.cs:35-39, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocTemplateChecklist.cs:35-36, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocTemplateChecklist.cs:61-62, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocTemplateExample.cs:25-34"
+  - claim: "PocSecretsConfig has provider, sealed_secrets_cert, sealed_secrets_cert_url and Problems(); the dashboard edits them in PocSecretsFields."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocSecretsConfig.cs:11-37, src/dashboard/src/components/config/PocSecretsFields.tsx:73-99, src/dashboard/src/lib/configApi.ts:1253-1257, src/dashboard/src/lib/i18n/messages.ts:1699-1724"
+  - claim: "Docs: placeholder table, the generated poc-config/poc-secrets paragraph and the chart Application example."
+    evidence: "docs/configure-it/settings.md:180-208, docs/configure-it/settings.md:245-293, config/agentsmith.schema.json:437-447, config/agentsmith.example.yml:768-779"
+  - claim: "Operator 2026-12-01: the template decides how variables reach the container; a shared chart takes configMap/sealedSecret maps in valuesObject, cannot reference existing ConfigMaps/Secrets and has no pod annotations; secrets.scope with three values, strict default."
+    evidence: "observed: 2026-12-01, operator ruling in the session brief"
+
+scope:
+  in: >
+    PLACEHOLDERS: {variables} and {sealed_variables}, filled before parsing like the others, but to a sentinel plain
+    scalar that the parsed document replaces with a flow mapping (keys/values double-quoted, name order, {} when none).
+    Only a whole value (a mapping value or sequence item that is exactly the placeholder, quoted or not) places it; the
+    sentinel anywhere else (inside a longer scalar, as a key) is refused naming the file and the placeholder. A comment
+    holding it places nothing. The sentinel logic lives in the instance PocVariablePlacer; PocPlaceholders only swaps text.
+    {variables} = the plain variables; {sealed_variables} = each secret variable's ciphertext (encryptedData of the
+    seal's poc-secrets, the same bytes as kubeseal --raw under the scope's label), filled by the plan.
+    RENDER: PocVariablePlacer walks the parsed documents and returns PocPlacements(Variables bool, Sealed list of
+    placements: the empty map node, the document's kind+metadata.name, the key/index path). PocRendered gains
+    Placements. When Variables, no ConfigMap poc-config is rendered and container 'app' gets no configMapRef poc-config;
+    when Sealed is non-empty, no poc-secrets document is written and container 'app' gets no secretRef poc-secrets.
+    Each decided independently. ENVFROM: container 'app' keeps the template's envFrom items, drops refs to poc-config
+    and poc-secrets, and puts the refs codeably still owns first (the starter renders byte-equal). A template document
+    SealedSecret poc-secrets is refused like a ConfigMap poc-config (both modes), so the sealed tail stays unambiguous.
+    SCOPE: PocSecretsConfig.Scope (strict | namespace-wide | cluster-wide, default strict, Problems refuses others).
+    PocSecretScopes holds the values. Planner (and Check, as an item) refuses Sealed placements under strict:
+    "the app template places {sealed_variables}, which a chart seals under its own name; pocs.targets[].secrets.scope of
+    target '<t>' is strict, which binds each value to poc-secrets — set it to namespace-wide or cluster-wide". The
+    refusal is per target and template, also for a PoC without secret variables.
+    SEALING: PocSealPlan/PocSecretOrder/PocSealInputs carry Scope; KubeSealer.Label(scope, ns, name); the manifest writes
+    the scope annotation (value the string "true", quoted, surviving PocYamlWriter) on metadata and
+    spec.template.metadata for non-strict; the fingerprint adds a field
+    'scope=<scope>' only when not strict (strict fingerprints unchanged).
+    REUSE: PocSealedValues reads encryptedData of SealedSecret poc-secrets from documents, finds a placement's map in a
+    file by kind+name+path, and fills placements. PocSealedDocuments in sealed-placement mode: changed seal → values
+    from the seal's files; unchanged with nothing needed → {}; unchanged → the current file's map at a placement path,
+    else poc-secrets encryptedData of the current file's sealed tail, else Missing '{sealed_variables}' (no legacy
+    folder: its seal was strict, so placement mode never meets it unchanged). The commit's Missing sentence says the
+    template moved or switched the form. PocSealedValues is its own class; PocSealedDocuments delegates to it.
+    Sealed documents returned: none. PocDeployFile.SealedTail without a ConfigMap poc-config = the trailing SealedSecret
+    documents named poc-secrets.
+    CHECK: 'variables' item ✓ when plain ({variables} placed, Deployment 'app', or poc-config in the template) and secret
+    ({sealed_variables} placed, Deployment 'app', or an optional poc-secrets in the template) both reach the container,
+    the text naming which way, a Deployment 'app' counting only for the half codeably still wires; new 'secrets_scope'
+    item only with a {sealed_variables} placement: ⚠ with the refusal sentence under strict, ✓ otherwise saying the
+    chart's SealedSecret must declare that scope. The example file composes with the same PocSealedValues fill and
+    leaves out the example SealedSecret in placement mode. The variables decision is its own class
+    (PocVariablesReach) to keep the checklist small.
+    DASHBOARD: scope select (strict / namespace-wide / cluster-wide) with de/en labels, help and (i) on the trade-off
+    (cluster-wide: any namespace can decrypt; the chart's SealedSecret must declare the same scope);
+    PocSecretsSetting.scope; newPocSecrets scope strict.
+    DOCS: settings.md (two ways variables reach the container, placeholder rows, whole-value rule, scope, no restart
+    without pod annotations, Helm example with configMap: {variables} / sealedSecret: {sealed_variables} and the
+    chart's matching scope annotation, envFrom merge, Check items),
+    agentsmith-yml.md secrets keys, how-it-works/pocs.md, upgrading.md Unreleased, schema, example config.
+  out: "Persisting ciphertexts on the Poc row. Re-sealing inside the GitOps commit. A per-placement scope. Restarting pods when the template has no annotation. Other secret providers. Changing {variables_checksum}."
+
+steps:
+  - id: contracts
+    action: "PocSecretScopes, PocSecretsConfig.Scope + Problems, PocSealInputs/PocSecretOrder Scope."
+  - id: sealing
+    action: "PocSealPlan/Planner scope, KubeSealer.Label(scope,…), manifest annotations, fingerprint field."
+  - id: render
+    action: "Sentinels in PocPlaceholders, PocVariablePlacer, PocPlacements, PocRendered.Placements, render/container skip."
+  - id: reuse
+    action: "PocSealedValues, PocSealedDocuments mode, SealedTail without poc-config, planner scope refusal, DI."
+  - id: check
+    action: "Checklist variables + secrets_scope items, Check compose with placements."
+  - id: tests
+    action: "Unit tests below; rigs updated."
+  - id: dashboard
+    action: "Scope select, i18n, configApi, tests."
+  - id: docs
+    action: "settings.md, agentsmith-yml.md, pocs.md, upgrading.md, schema, example."
+
+tests:
+  - "PocVariablePlacerTests: whole value placed as flow map with quoted keys/values ('true', '8080', quotes, newline escaped); {} when none; inside a string, quoted, as a key → refused naming file and placeholder; sequence item placed; comment places nothing"
+  - "PocAppRenderTests: {variables} → no ConfigMap poc-config, no configMapRef on Deployment 'app'; {sealed_variables} → no secretRef; a template envFrom item of its own is kept; a template SealedSecret poc-secrets refused; without them the starter is byte-equal to before"
+  - "KubeSealerTests: namespace-wide label opens with '<ns>' label in another name; cluster-wide with empty label"
+  - "SealedSecretsProviderTests/KubeSealedSecretManifest: annotations for namespace-wide/cluster-wide on metadata and template, none for strict"
+  - "PocSealFingerprintTests: under a fixed test master key, strict equals a literal digest computed with the code before this spec; namespace-wide differs from strict and from cluster-wide"
+  - "PocSecretsConfig Problems: unknown scope refused naming the key"
+  - "PocSealedValuesTests: encryptedData read; map found by kind+name+path; absent → null"
+  - "PocDeployFilePlanTests: {sealed_variables} fresh seal fills map, no SealedSecret doc; then unchanged seal plans nothing (byte-stable); unchanged with map moved → Missing; unchanged after a poc-secrets document file → map from the tail; {variables} with poc-secrets doc and unchanged seal keeps the tail (no poc-config boundary)"
+  - "PocGitOpsPlanner/GitOpsCommitHandlerTests: strict + {sealed_variables} refused naming secrets.scope"
+  - "PocTemplateCheckTests: chart template with both placeholders → variables ✓, file holds the example ciphertext in the map and no SealedSecret, secrets_scope ⚠ under strict and ✓ under namespace-wide"
+  - "Dashboard: scope select saves scope; (i) present"
+
+done:
+  - "A template with configMap: {variables} and sealedSecret: {sealed_variables} renders maps and no poc-config/poc-secrets; a redeploy with unchanged variables commits nothing; strict is refused naming secrets.scope; a template without them is unchanged; full gate green."

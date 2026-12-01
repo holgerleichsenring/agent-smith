@@ -438,10 +438,11 @@
               "secrets": {
                 "type": "object",
                 "additionalProperties": false,
-                "description": "How the PoCs' secret variables reach this target. Sealed Secrets: each value is sealed in codeably to the controller's public certificate (strict scope, namespace poc-<name>); plaintext never lands in git.",
+                "description": "How the PoCs' secret variables reach this target. Sealed Secrets: each value is sealed in codeably to the controller's public certificate, in the seal scope (strict by default, namespace poc-<name>); plaintext never lands in git.",
                 "properties": {
                   "provider": { "type": "string", "enum": ["sealed_secrets"], "description": "The secret provider. Default sealed_secrets (Bitnami Sealed Secrets)." },
                   "sealed_secrets_cert": { "type": ["string", "null"], "description": "The Sealed Secrets controller's public certificate, PEM (kubeseal --fetch-cert). A plain field: it is public. Required before a PoC with a secret variable deploys." },
+                  "scope": { "type": "string", "enum": ["strict", "namespace-wide", "cluster-wide"], "default": "strict", "description": "The Sealed Secrets scope each value is sealed under. strict: bound to the namespace poc-<name> and the secret poc-secrets. namespace-wide: bound to poc-<name> under any secret name. cluster-wide: decryptable in any namespace under any name. A template that places {sealed_variables} needs namespace-wide or cluster-wide, and the chart's SealedSecret must carry the matching sealedsecrets.bitnami.com/<scope>: \"true\" annotation. Changing it re-seals every PoC at its next deploy." },
                   "sealed_secrets_cert_url": { "type": ["string", "null"], "description": "An http or https URL the settings form fetches the certificate from (e.g. the controller's /v1/cert.pem); nothing reads it at run time. Over http the certificate is public, but anyone on the network path could swap it, and the PoCs would be sealed to their key." }
                 }
               },

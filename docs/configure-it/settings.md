@@ -146,11 +146,11 @@ PoCs are small apps people upload to have them hosted. The feature is off until 
   - GitLab: the token needs `api`, the token's role must be allowed to set pipeline variables (a project restricting them answers 400/403), and the push variables `POC_REGISTRY_USER` and `POC_REGISTRY_PASSWORD` are protected and scoped to the environment `poc-push`, which only the push job declares. Protected variables reach only protected branches: protect `poc/*` (a wildcard) and allow codeably's identity to delete those branches, or a PoC delete keeps its branch. Build and push use a `docker:dind` service, so the runner needs `privileged = true` (gitlab.com's hosted runners have it). Self-managed GitLab limits artifacts to 100 MB by default; a larger image tar fails the build job with GitLab's words.
   - The pipeline runs uploaded Dockerfiles: run it on the host's ephemeral hosted agents. A self-hosted pool is your risk.
 - Old images: codeably deletes nothing in the registry. Schedule a purge there yourself. On ACR that is an ACR Task running `acr purge --filter '<repository>/.*:.*' --ago <N>d` (add `--untagged` to drop untagged manifests too), see Microsoft's [acr purge](https://learn.microsoft.com/azure/container-registry/container-registry-auto-purge) page. ACR's [retention policy](https://learn.microsoft.com/azure/container-registry/container-registry-retention-policy) deletes untagged manifests only, and every PoC image is tagged `<poc>:<sha>`, so it would delete nothing. Make `<N>` longer than the longest PoC lifetime including extensions: a shorter purge removes a running PoC's image, so the next pod restart fails to pull, or the image a rollback needs. Try it with `--dry-run` first.
-- Secrets (each target): how a PoC's secret variables reach the cluster. The provider is Sealed Secrets (Bitnami), the one so far. Paste the controller's public certificate, which `kubeseal --fetch-cert` prints (it is public, so it is a plain field), or name an http or https URL where the controller serves it (for example `http://sealed-secrets.sealed-secrets.svc:8080/v1/cert.pem`, or its `/v1/cert.pem` on an internal host name), and press Fetch. Over http the certificate is still public, but anyone on the network path could swap it, and the PoCs would then be sealed to their key: check the fingerprint the form shows against `kubeseal --fetch-cert`; the form then shows the certificate's SHA-256 fingerprint, when it expires and how old it is. codeably seals every value in process to that certificate, in strict scope for the PoC's namespace `poc-<name>`, the way `kubeseal` does, so plaintext never lands in git and only the controller in that cluster can open it. A PoC with a secret variable needs the certificate before it deploys; the deploy run refuses without it, naming the field. When the controller's key is renewed, paste the new certificate: each PoC is sealed again at its next deploy.
+- Secrets (each target): how a PoC's secret variables reach the cluster. The provider is Sealed Secrets (Bitnami), the one so far. Paste the controller's public certificate, which `kubeseal --fetch-cert` prints (it is public, so it is a plain field), or name an http or https URL where the controller serves it (for example `http://sealed-secrets.sealed-secrets.svc:8080/v1/cert.pem`, or its `/v1/cert.pem` on an internal host name), and press Fetch. Over http the certificate is still public, but anyone on the network path could swap it, and the PoCs would then be sealed to their key: check the fingerprint the form shows against `kubeseal --fetch-cert`; the form then shows the certificate's SHA-256 fingerprint, when it expires and how old it is. codeably seals every value in process to that certificate, the way `kubeseal` does, so plaintext never lands in git and only the controller in that cluster can open it. The seal scope (`scope`) decides what a sealed value is bound to: `strict` (the default) to the namespace `poc-<name>` and the secret `poc-secrets`; `namespace-wide` to the namespace `poc-<name>` under any secret name; `cluster-wide` to nothing, so anyone who may create a SealedSecret anywhere in the cluster can decrypt a value copied from the GitOps repo. A template that places `{sealed_variables}` needs `namespace-wide` or `cluster-wide`, because the chart names its SealedSecret itself (see [The app template](#the-app-template)); with `strict` every deploy is refused, naming the key. Changing the scope seals each PoC again at its next deploy. A PoC with a secret variable needs the certificate before it deploys; the deploy run refuses without it, naming the field. When the controller's key is renewed, paste the new certificate: each PoC is sealed again at its next deploy.
 - PoC variables: entered on the import page (and later on the PoC). A secret variable is stored encrypted in the secret store under the PoC's own scope (never in the catalog, never shown again, not even to its owner), must be at least 6 characters so it can be masked, and is masked in every run of the PoC's `poc-<person>` project — no other project's run sees it. A plain variable has no minimum, is shown back, and is committed in plain text as the ConfigMap `poc-config`, so never put a secret there. Names are environment-variable names (`^[A-Z_][A-Z0-9_]*$`, at most 200 characters); both kinds reach the container as environment variables, and a change applies at the PoC's next deploy, restarting the pod. A PoC holds at most 64 variables of at most 4 KB each (both fields), because a Kubernetes Secret or ConfigMap holds at most 1 MiB. A secret variable needs a master key; writing one without it is refused.
 - Source repo: a passed upload is one commit into `<root>/<project>/<poc>/` on the PoC's branch of the source repo (see Branches). The repo's token needs to create, push and delete `poc/*` branches; a host that refuses names its reason in the run.
 - Gateway (each target, optional): the Gateway API Gateway, name (a DNS subdomain) and namespace (a DNS label), set together. Install writes them into the starter template's HTTPRoute; it needs them only when it writes the starter into an empty template folder, and refuses before writing anything when they are missing then. The ingress, auth, network, quota and container settings are retired: the template carries routing, auth, the NetworkPolicy, the quota and the resources (see [The app template](#the-app-template)).
-- Template (each target): Check template fills the template the GitOps repo's default branch holds, for an example PoC (`example` in `poc-example`, port 8080, a fixed image digest, one plain and one secret variable), with the render a deploy uses, and shows the one file a deploy would write (`<deploy_root>/example.yaml`, the example's sealed secret included) and a checklist: the image and the host reach the output, replicas follow the PoC, `poc-config` and an optional `poc-secrets` reach the container, the variables checksum is placed, a Namespace `poc-example` is rendered, an Application `poc-example` (in `argo.project` when that is set) whenever Argo CD is set, because the rollout follow reads it, no file is skipped, and the address and registry are set. Each item says what breaks when it does not hold. It never refuses: a template that cannot be read or filled shows that one sentence. Nothing is written.
+- Template (each target): Check template fills the template the GitOps repo's default branch holds, for an example PoC (`example` in `poc-example`, port 8080, a fixed image digest, one plain and one secret variable), with the render a deploy uses, and shows the one file a deploy would write (`<deploy_root>/example.yaml`, the example's sealed secret included) and a checklist: the image and the host reach the output, replicas follow the PoC, the plain and the secret variables reach the container (each by `{variables}` or `{sealed_variables}`, by a Deployment `app`, or by a reference to `poc-config` or an optional `poc-secrets`), a placed `{sealed_variables}` has a scope other than `strict`, the variables checksum is placed, a Namespace `poc-example` is rendered, an Application `poc-example` (in `argo.project` when that is set) whenever Argo CD is set, because the rollout follow reads it, no file is skipped, and the address and registry are set. Each item says what breaks when it does not hold. It never refuses: a template that cannot be read or filled shows that one sentence. Nothing is written.
 - GitOps commit: how often one commit is written again when other commits moved the branch in between (3), and the most files the app template, or a PoC's old deploy folder that its next commit deletes, may hold (500); a folder with more is refused rather than cleaned up in one huge commit.
 - Argo CD (each target, optional): the Argo CD a PoC run follows its rollout on, read-only. Your own app-of-apps Application deploys each PoC's file (see [PoC targets on Argo CD](#poc-targets-on-argo-cd)); codeably writes nothing to Argo CD. Without it no rollout is followed: the run ends after the GitOps commit, saying so, and the PoC takes the state it committed.
   - URL: the Argo CD server, http or https to any host, because the role token is sent to it. Over plain http to a host outside the cluster the token travels unencrypted, and anyone on that network path can read and reuse it; Test connection says so in a line of its own. A self-signed https certificate is not skipped: use http on an internal host name, or a certificate the server trusts.
@@ -188,6 +188,10 @@ Placeholders are plain text substitution, made before the file is read:
 | `{image}` | the image by digest, `<login server>/<repository>/<name>:<commit>@sha256:…` |
 | `{replicas}` | the desired replica count: 1, or 0 for a stopped PoC |
 | `{variables_checksum}` | a checksum of the PoC's variables; put it into a pod annotation so a variable change restarts the pods |
+| `{variables}` | the PoC's plain variables as a YAML map, `{"NAME": "value", …}`, every key and value double-quoted; `{}` when it has none |
+| `{sealed_variables}` | the PoC's secret variables as a YAML map of ciphertexts, each what `kubeseal --raw` prints for the target's scope; `{}` when it has none |
+
+`{variables}` and `{sealed_variables}` stand only as a whole value, such as `configMap: {variables}` or a list item; quoting them (`"{variables}"`) is allowed. Inside a longer value or as a key they are refused, naming the file.
 
 The default template double-quotes the string placeholders (`"{app}"`), so a PoC named `123` stays a string. Leave `{replicas}` and `{port}` unquoted where the field takes an integer.
 
@@ -196,14 +200,19 @@ codeably sets some fields itself, whatever the template says, when the template 
 - `replicas`, as an integer.
 - pod labels `app.kubernetes.io/name: app` and `agent-smith.io/poc: <name>` (the Service selector matches them).
 - the Deployment's annotation `argocd.argoproj.io/sync-wave: "1"`. Everything else, the sealed secrets included, stays in wave 0, so they are applied and healthy before the pod starts.
-- container `app`: the image by digest; a readiness probe, `httpGet` on the PoC's readiness path or `tcpSocket` on the port when it has none; `envFrom` the ConfigMap `poc-config`, plus the Secret `poc-secrets` only when the PoC has a secret variable. Proxy variables are the template's own.
+- container `app`: the image by digest; a readiness probe, `httpGet` on the PoC's readiness path or `tcpSocket` on the port when it has none; `envFrom` the ConfigMap `poc-config` unless the template places `{variables}`, plus the Secret `poc-secrets` only when the PoC has a secret variable and the template does not place `{sealed_variables}`. The template's other `envFrom` items are kept after these; its own references to `poc-config` or `poc-secrets` are replaced. Proxy variables are the template's own.
 - the pod annotation `agent-smith.io/variables-checksum`, so a variable change restarts the pod.
 
 On an Ingress named `app`: the host on every rule; its class, annotations and TLS are the template's own. An HTTPRoute gets its host from `{host}`. A template without them is filled as it is.
 
-codeably also writes the ConfigMap `poc-config` in `poc-<name>` with one entry per plain variable, after the template's documents, and the sealed `poc-secrets` after it; when nothing is left to seal it is left out. A template may not hold a ConfigMap `poc-config` of its own. A chart can take them with `envFrom` on `poc-config` and `poc-secrets`.
+The variables reach the container one of two ways, and the template decides, for the plain and the secret ones separately:
 
-When neither a Deployment `app` nor `{variables_checksum}` carries the checksum, a variable change does not restart the pods, and each deploy's outcome says so.
+- **As objects codeably writes.** Without `{variables}`, codeably writes the ConfigMap `poc-config` in `poc-<name>` with one entry per plain variable, after the template's documents. Without `{sealed_variables}`, it writes the SealedSecret `poc-secrets` after that, when the PoC has a secret variable. Take them with `envFrom` on `poc-config` and an optional `poc-secrets` (a Deployment `app` gets that set for it).
+- **As values your chart turns into objects.** A chart that cannot reference an existing ConfigMap or Secret takes the variables inside its values: `{variables}` places the plain ones, and codeably then writes no `poc-config`; `{sealed_variables}` places the secret ones as ciphertexts, and codeably then writes no `poc-secrets`. The chart creates a ConfigMap and a SealedSecret of its own and mounts them. The SealedSecret must carry the annotation of the target's scope, `sealedsecrets.bitnami.com/namespace-wide: "true"` or `sealedsecrets.bitnami.com/cluster-wide: "true"`, because the controller opens each value only under the scope it was sealed for; with `namespace-wide` it must land in `{namespace}`. See the chart example in [PoC targets on Argo CD](#poc-targets-on-argo-cd).
+
+A template may not hold a ConfigMap `poc-config` or a SealedSecret `poc-secrets` of its own. An unchanged seal keeps the ciphertexts the PoC's file already holds, so a deploy with unchanged variables commits nothing. When a template edit moves `{sealed_variables}`, or switches between it and `poc-secrets`, while the seal is unchanged, that deploy fails once, saying so, and clears the seal fingerprint; the retry seals again.
+
+When neither a Deployment `app` nor `{variables_checksum}` carries the checksum, a variable change does not restart the pods, and each deploy's outcome says so. This holds for a chart without pod annotations too: a changed `configMap` or `sealedSecret` value changes the chart's objects, but pods read `envFrom` only when they start, so they keep the old values until something else restarts them.
 
 Quoting: every string value codeably writes (labels, annotations, ConfigMap data, env values) is double-quoted whenever it would otherwise read as a number, a boolean or null. A variable `DEBUG=true` or `PORT=8080` reaches the pod as a string.
 
@@ -289,6 +298,42 @@ spec:
       limit: 5
       backoff: { duration: 10s, factor: 2, maxDuration: 3m }
 ```
+
+A platform chart that creates its own ConfigMap and SealedSecret per deployment, and cannot reference `poc-config` or `poc-secrets`, takes the variables as maps instead, here with the target's `secrets.scope` set to `namespace-wide`:
+
+```yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: poc-{app}
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: pocs
+  source:
+    repoURL: https://git.example.internal/platform/charts.git
+    path: platform-chart
+    targetRevision: main
+    helm:
+      valuesObject:
+        deployments:
+          - name: web
+            image: "{image}"
+            replicas: {replicas}
+            configMap: {variables}
+            sealedSecret: {sealed_variables}
+            sealedSecretAnnotations:
+              sealedsecrets.bitnami.com/namespace-wide: "true"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: "{namespace}"
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]
+```
+
+In the PoC's file this becomes, for example, `configMap: {"LOG_LEVEL": "debug"}` and `sealedSecret: {"API_KEY": "AgB…"}`, and there is no `poc-config` or `poc-secrets` beside the Application. Whether the chart sets the scope annotation from a value, as `sealedSecretAnnotations` here, or always writes it, it must match the target's scope. Such a chart has no pod annotations, so a variable-only change does not restart the pods (see [The app template](#the-app-template)).
 
 The value names are your chart's; codeably only fills the placeholders. The ConfigMap `poc-config` and the sealed `poc-secrets` land in `poc-<name>` beside the Application, applied by the app-of-apps, so the namespace must exist before them: here `CreateNamespace` creates it on the Application's first sync and the retry settles the rest; a Namespace document in the template does it at once. The resources finalizer makes a delete prune what the Application deployed.
 
