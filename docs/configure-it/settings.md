@@ -128,7 +128,7 @@ The waits and caps around a ticket's links and pull requests. Every value is at 
 
 ## PoCs
 
-PoCs are small apps people upload to have them hosted. The feature is off until you switch it on. While it's off there is no PoCs item in the sidebar and every PoC route answers 404. What a PoC is and what its owner sees is on [PoCs](../how-it-works/pocs.md); this section is the settings.
+PoCs are small apps people upload to have them hosted. The feature is off until you switch it on. While it's off there is no PoCs item in the sidebar and every PoC route answers 404. What a PoC is and what its owner sees is on [PoCs](../how-it-works/pocs.md), and the setup in order is on [Set up the PoC platform](../host-it/pocs-platform.md); this section is the settings.
 
 - On: the switch. The other fields can be filled in while it's off.
 - Project agent and project tracker: every person gets their own `poc-<person>` project, and a project needs an agent and a tracker to resolve. Both are required while PoCs are on.
