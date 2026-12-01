@@ -872,6 +872,19 @@ export interface PocActedEvent extends RunEventBase {
   commitSha?: string | null;
   /** 2026-11-23-c81ee: the audit act an expiry, removal or extend run records in place of the act's own. */
   auditAct?: string | null;
+  /** 2026-12-01-bfd2a: where a transfer put the PoC (C# PocTransferMark); null for every other act. */
+  transfer?: {
+    project: string;
+    repo: string;
+    branch: string;
+    folder: string;
+    commitSha: string;
+    revision: number;
+    sessionId: string;
+    dialogId: string;
+    owner: string;
+    ownerName?: string | null;
+  } | null;
 }
 
 /** 2026-11-25-098f: a run pushed a head of its branch, recorded before the push. Mirrors C# BranchPushedEvent. */

@@ -16,7 +16,10 @@ public static class PocActs
     public const string Extended = "extended";
     public const string Expired = "expired";
 
+    /// <summary>2026-12-01-bfd2a: handed to a project — its code on a branch there and a conversation started.</summary>
+    public const string Transferred = "transferred";
+
     /// <summary>Every act.</summary>
     public static IReadOnlyList<string> All { get; } =
-        [Imported, Overruled, Deployed, Stopped, Started, RolledBack, Deleted, Extended, Expired];
+        [Imported, Overruled, Deployed, Stopped, Started, RolledBack, Deleted, Extended, Expired, Transferred];
 }

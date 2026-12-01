@@ -19,6 +19,7 @@ const ACTS: Record<string, TextKey> = {
   deleted: "pocs.detail.audit.deleted",
   extended: "pocs.detail.audit.extended",
   expired: "pocs.detail.audit.expired",
+  transferred: "pocs.detail.audit.transferred", // 2026-12-01-bfd2b
 };
 
 function when(iso: string): string {

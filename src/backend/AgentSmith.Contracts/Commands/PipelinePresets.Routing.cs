@@ -60,6 +60,7 @@ public static partial class PipelinePresets
         [ProjectSecretsName] = "it writes a project's secret values a person entered, and the server starts it in memory", // 9f35a
         [PocStopName] = PocActReason, [PocStartName] = PocActReason, [PocRollbackName] = PocActReason, // 2026-11-23-c81ed
         [PocApplyName] = PocActReason, [PocDeleteName] = PocActReason, [PocExtendName] = "it extends a PoC an owner chose on its detail page, and the server starts it", // c81ee
+        [PocTransferName] = "it hands a PoC an admin chose on its detail page to a project, and the server starts it", // 2026-12-01-bfd2a
         [BranchCleanupName] = "it sweeps a project's repositories, not a ticket, and the server starts it every "
             + "branch_cleanup.interval_seconds", // 2026-11-17-713ec
     };

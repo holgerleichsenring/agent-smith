@@ -78,4 +78,11 @@ public static partial class ContextKeys
     /// <summary>2026-11-23-c81ee: "true" when the person who asked for a poc-extend holds pocs.admin — the run cannot see
     /// the caller, so the route seeds it.</summary>
     public const string PocMayExceed = "PocMayExceed";
+
+    /// <summary>2026-12-01-bfd2a: the poc-transfer run's seed (PocTransferOrder) — in memory, the route runs it through IActRun.</summary>
+    public const string PocTransferOrder = "PocTransferOrder";
+
+    /// <summary>2026-12-01-bfd2a: the slot the PocTransfer step fills with what it copied and the files it read back, for the
+    /// route that started it — never checkpointed, it holds file contents.</summary>
+    public const string PocTransferReport = "PocTransferReport";
 }

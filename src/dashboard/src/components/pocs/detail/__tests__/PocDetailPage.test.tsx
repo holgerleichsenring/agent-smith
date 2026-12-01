@@ -105,6 +105,22 @@ describe("PocDetailPage", () => {
     expect(screen.getByTestId("poc-detail-desired-digest")).toHaveTextContent(shortDigest(DIGEST));
   });
 
+  // 2026-12-01-bfd2b: the hand-over card in the rail for an admin; the mark under the header for everyone.
+  it("PocDetailPage_HandOver_CardOnlyForAnAdmin_MarkForEveryone", async () => {
+    const transfers = [{ project: "shop", by: "Admin", at: "2026-11-30T10:00:00Z", repo: "product", branch: "poc-transfer/todo", sessionId: null, dialogId: null }];
+    getDetail.mockResolvedValue(detail({ mayTransfer: false, transfers }));
+    await shown();
+    expect(screen.queryByTestId("poc-transfer-card")).not.toBeInTheDocument();
+    expect(screen.getByTestId("poc-transferred")).toHaveTextContent("Handed over to shop by Admin");
+  });
+
+  it("PocDetailPage_HandOver_AnAdminSeesTheCard", async () => {
+    getDetail.mockResolvedValue(detail({ mayTransfer: true }));
+    await shown();
+    expect(screen.getByTestId("poc-transfer-card")).toBeInTheDocument();
+    expect(screen.queryByTestId("poc-transferred")).not.toBeInTheDocument();
+  });
+
   it("PocDetailPage_DeletePending_ShowsTheBadge", async () => {
     getDetail.mockResolvedValue(detail({ deletePending: true }));
     await shown();

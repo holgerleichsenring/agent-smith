@@ -31,6 +31,13 @@ public sealed class ReferenceSetUpload(
 
     public async Task<IResult> StoreAsync(
         string dialogId, string? project, ClaimsPrincipal user,
+        IReadOnlyList<ReferenceUploadPart> parts, CancellationToken ct) =>
+        (await KeepAsync(dialogId, project, user, parts, ct)).Answer;
+
+    /// <summary>2026-12-01-bfd2a: the upload's typed core — the stored set or the refusal sentence, with the route's answer —
+    /// so a server act (a PoC transfer) keeps a set through the same checks and learns what became of it.</summary>
+    public async Task<ReferenceSetKept> KeepAsync(
+        string dialogId, string? project, ClaimsPrincipal user,
         IReadOnlyList<ReferenceUploadPart> parts, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(parts);
@@ -52,20 +59,20 @@ public sealed class ReferenceSetUpload(
             [.. check.Files.Select(f => f.Path).Where(ReferenceCredentialFiles.Holds)]);
     }
 
-    private IResult Stored(
+    private ReferenceSetKept Stored(
         string dialogId, ReferenceSetSummary stored, IReadOnlyList<ReferenceLeftOut> leftOut, IReadOnlyList<string> credentials)
     {
         if (leftOut.Count > 0)
             logger.LogInformation("An upload on dialog {DialogId} stored {Files} file(s) and left out {LeftOut} "
                 + "entr(ies).", dialogId, stored.Files, leftOut.Count);
-        return Results.Ok(new ReferenceUploadView(stored.SetId, stored.Name, stored.Files, stored.Bytes, stored.At,
-            [.. leftOut.Take(ReferenceUploadLimits.MaxLeftOutListed)], leftOut.Count, credentials));
+        return new(stored, null, Results.Ok(new ReferenceUploadView(stored.SetId, stored.Name, stored.Files, stored.Bytes, stored.At,
+            [.. leftOut.Take(ReferenceUploadLimits.MaxLeftOutListed)], leftOut.Count, credentials)));
     }
 
-    private IResult Refused(string dialogId, string reason, IResult? answer = null)
+    private ReferenceSetKept Refused(string dialogId, string reason, IResult? answer = null)
     {
         logger.LogWarning("An upload on dialog {DialogId} was refused: {Reason}", dialogId, reason);
-        return answer ?? Results.BadRequest(reason);
+        return new(null, reason, answer ?? Results.BadRequest(reason));
     }
 
     // Exactly one archive is a delivery form and is unpacked; an archive among other files is

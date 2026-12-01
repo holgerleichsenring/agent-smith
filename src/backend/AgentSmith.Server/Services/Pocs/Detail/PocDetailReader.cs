@@ -43,6 +43,8 @@ internal sealed class PocDetailReader(
             ImageVersion = poc.ImageSetId, // 2026-12-01-b518c
             Title = poc.Title, Address = poc.Address, // 2026-12-01-b518d
             RetryRevision = mayAct && PocStates.IsLive(poc.State) && !subject.IsDeletePending ? await RetryAsync(poc, last, ct) : null,
+            MayTransfer = access.IsAdmin(user) && poc.State != PocStates.Deleted, // 2026-12-01-bfd2a
+            Transfers = PocTransferView.Of(entries, SpecDialog.SpecDialogOwnership.PrincipalOf(user)),
         };
     }
 

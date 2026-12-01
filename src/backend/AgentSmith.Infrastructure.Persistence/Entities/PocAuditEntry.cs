@@ -24,4 +24,7 @@ public sealed class PocAuditEntry : EntityBase
 
     /// <summary>2026-11-23-933dc: the finding ids an 'overruled' entry lifted (a JSON array), null for every other act.</summary>
     public string? FindingIdsJson { get; set; }
+
+    /// <summary>2026-12-01-bfd2a: where a 'transferred' entry put the PoC (PocTransferMark JSON), null for every other act.</summary>
+    public string? TransferJson { get; set; }
 }

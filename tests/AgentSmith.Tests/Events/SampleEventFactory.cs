@@ -63,6 +63,9 @@ internal static class SampleEventFactory
             return new[] { new AgentSmith.Contracts.Memory.MemoryCitation("api", "github.com/o/api", "build-order") };
         if (type == typeof(AgentSmith.Contracts.Memory.MemoryCitation))
             return new AgentSmith.Contracts.Memory.MemoryCitation("api", "github.com/o/api", "no-shims");
+        if (type == typeof(AgentSmith.Contracts.Pocs.PocTransferMark)) // 2026-12-01-bfd2a
+            return new AgentSmith.Contracts.Pocs.PocTransferMark("shop", "product", "poc-transfer/7-todo", "poc/7-todo", "abc123", 2,
+                "s-1", "d-1", "admin-sub", "Admin");
         if (type == typeof(AgentSmith.Domain.Models.EndDetail)) // 2026-11-16-f3fba
             return new AgentSmith.Domain.Models.EndDetail("Image node:22 (context default)", ["web"],
                 "Trusted image registries", "ghcr.io/, docker.io/library/", "/config/settings/sandbox");

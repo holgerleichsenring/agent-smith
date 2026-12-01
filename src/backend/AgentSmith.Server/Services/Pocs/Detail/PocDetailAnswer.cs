@@ -26,4 +26,10 @@ internal sealed record PocDetailAnswer(
 
     /// <summary>2026-12-01-7adeb: the revision Retry would start again (Revisions.PocRetryRule), or null when none is offered.</summary>
     public int? RetryRevision { get; init; }
+
+    /// <summary>2026-12-01-bfd2a: whether the caller may hand the PoC over to a project (pocs.admin, PoC not deleted).</summary>
+    public bool MayTransfer { get; init; }
+
+    /// <summary>2026-12-01-bfd2a: its hand-overs, newest first (PocTransferView).</summary>
+    public IReadOnlyList<PocTransferView> Transfers { get; init; } = [];
 }

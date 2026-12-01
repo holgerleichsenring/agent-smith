@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace AgentSmith.Infrastructure.Persistence.Services;
 
 /// <summary>2026-11-23-c81ed: a lifecycle act's GitOps commit becomes the PoC's audit entry — stopped, started,
-/// rolled-back, deleted, or deployed with the reason 'applied' — once per run and act: the existence check on (RunId, Act)
+/// rolled-back, deleted, or deployed with the reason 'applied' (2026-12-01-bfd2a: or transferred, with its mark) — once per run and act: the existence check on (RunId, Act)
 /// comes first, so a retry's second event and a replay insert nothing, and 933da's unique (RunId, Act) index backs it.</summary>
 public sealed class PocActedProjection : IRunEventFamily
 {
@@ -24,6 +24,7 @@ public sealed class PocActedProjection : IRunEventFamily
         uow.Add(new PocAuditEntry
         {
             PocId = e.PocId, AtTicks = e.Timestamp.UtcTicks, Actor = e.Actor, Act = act, RunId = e.RunId, Reason = Reason(e),
+            TransferJson = e.Transfer?.ToJson(), // 2026-12-01-bfd2a
         });
         await uow.SaveChangesAsync(ct);
     }
