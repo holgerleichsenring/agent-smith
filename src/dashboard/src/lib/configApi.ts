@@ -1227,6 +1227,11 @@ export interface PocRolloutSetting {
   commitAllowanceSeconds: number;
 }
 
+/** 2026-12-01-b518c: agentsmith.yml pocs.display — the largest picture an owner may give a PoC, in KB. */
+export interface PocDisplaySetting {
+  imageMaxKb: number;
+}
+
 /** 2026-11-23-c81ee: agentsmith.yml pocs.lifetime — how often the poc-lifetime pass runs, how many days one Extend
  *  adds, how many extensions an owner may make before an admin must, and when an expired PoC stopped unseen is deleted. */
 export interface PocLifetimeSetting {
@@ -1298,6 +1303,8 @@ export interface PocsSetting {
   readinessPathMaxChars: number;
   /** 2026-11-23-c81ee: the PoC lifetime pass, Extend and the unseen delete. */
   lifetime: PocLifetimeSetting;
+  /** 2026-12-01-b518c: how a PoC is shown — its picture's bound. */
+  display?: PocDisplaySetting;
   /** 2026-11-25-0873: the identity every PoC act runs under, for a poc- project with no machine block of its own. */
   machine?: ProjectMachine | null;
 }

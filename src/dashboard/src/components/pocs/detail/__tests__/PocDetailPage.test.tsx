@@ -29,7 +29,13 @@ vi.mock("@/lib/pocsApi", () => ({
   putPocVariables: (...args: unknown[]) => putVariables(...args),
   postPocReminderSeen: (...args: unknown[]) => postSeen(...args),
   postPocExtend: (...args: unknown[]) => postExtend(...args),
+  getPocImage: (...args: unknown[]) => getImage(...args),
+  putPocImage: (...args: unknown[]) => putImage(...args),
+  deletePocImage: (...args: unknown[]) => deleteImage(...args),
 }));
+const getImage = vi.fn();
+const putImage = vi.fn();
+const deleteImage = vi.fn();
 
 const fetchSteps = vi.fn();
 vi.mock("@/lib/runStepsApi", () => ({ fetchRunSteps: (...args: unknown[]) => fetchSteps(...args) }));
@@ -66,7 +72,7 @@ const REVISIONS = [
 ];
 
 beforeEach(() => {
-  for (const mock of [getDetail, getRevisions, postAct, getVariables, putVariables, postSeen, postExtend, fetchSteps]) mock.mockReset();
+  for (const mock of [getDetail, getRevisions, postAct, getVariables, putVariables, postSeen, postExtend, fetchSteps, getImage, putImage, deleteImage]) mock.mockReset();
   fetchSteps.mockResolvedValue([]);
   postSeen.mockResolvedValue(undefined);
   getDetail.mockResolvedValue(detail());
@@ -106,6 +112,26 @@ describe("PocDetailPage", () => {
     expect(screen.getByTestId("poc-detail-state")).toHaveTextContent("Failed");
     expect(screen.getByRole("alert")).toHaveTextContent("The last run failed: Cloning failed");
     expect(screen.getByTestId("poc-detail-failure-steps")).toHaveAttribute("href", "/pocs/4/rollouts/r-9");
+  });
+
+  // 2026-12-01-b518c: the header shows the app icon without a picture; who may act gives one, the page reads itself again.
+  it("PocDetailPage_Picture_IconWithoutOne_AndAnOwnerAddsOne", async () => {
+    putImage.mockResolvedValue({ imageVersion: "v1" });
+    await shown();
+    expect(screen.getByTestId("poc-picture-4")).toHaveAttribute("data-picture", "icon");
+    expect(screen.queryByTestId("poc-image-remove")).not.toBeInTheDocument();
+    const file = new File([new Uint8Array([0x89, 0x50])], "pic.png", { type: "image/png" });
+    fireEvent.change(screen.getByTestId("poc-image-file"), { target: { files: [file] } });
+    await waitFor(() => expect(putImage).toHaveBeenCalledWith(4, file));
+    await waitFor(() => expect(getDetail).toHaveBeenCalledTimes(2));
+  });
+
+  it("PocDetailPage_MayNotAct_OffersNoPictureSetting", async () => {
+    getDetail.mockResolvedValue(detail({ mayAct: false, imageVersion: "v1" }));
+    getImage.mockResolvedValue(new Blob([new Uint8Array([1])], { type: "image/png" }));
+    await shown();
+    expect(screen.queryByTestId("poc-image-setting")).not.toBeInTheDocument();
+    await waitFor(() => expect(getImage).toHaveBeenCalledWith(4, "v1"));
   });
 
   it("PocDetailPage_404_ShowsNotFound", async () => {

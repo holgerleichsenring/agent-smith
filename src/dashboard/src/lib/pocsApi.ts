@@ -28,6 +28,8 @@ export interface PocRow {
   url?: string | null;
   /** 2026-12-01-b518b: its last run, when that finished without success. */
   lastFailure?: PocLastFailure | null;
+  /** 2026-12-01-b518c: the version of its picture; null shows the built-in app icon. */
+  imageVersion?: string | null;
 }
 
 /** 2026-12-01-b518b: a PoC's last run that failed — its sentence is null when the run left none. */
@@ -421,6 +423,8 @@ export interface PocDetail {
   liveRunId?: string | null;
   /** 2026-12-01-b518b: see PocRow.lastFailure. */
   lastFailure?: PocLastFailure | null;
+  /** 2026-12-01-b518c: see PocRow.imageVersion. */
+  imageVersion?: string | null;
 }
 
 export interface PocRevisionRow {
@@ -515,4 +519,34 @@ export async function postPocExtend(pocId: number, signal?: AbortSignal): Promis
   const res = await apiFetch(path, { method: "POST", signal });
   if (!res.ok) throw await refusedAsSaid(res, path);
   return readJson<PocExtended>(res, path);
+}
+
+// 2026-12-01-b518c: a PoC's picture — read with the bearer token (never a public URL), replaced with the raw image as the
+// body, removed. A refusal (400 kind, 413 size, 404 not the caller's) carries the server's sentence.
+
+export function pocImagePath(pocId: number): string {
+  return `${pocDetailPath(pocId)}/image`;
+}
+
+/** The picture's bytes at this version. */
+export async function getPocImage(pocId: number, version: string, signal?: AbortSignal): Promise<Blob> {
+  const path = `${pocImagePath(pocId)}?v=${encodeURIComponent(version)}`;
+  const res = await apiFetch(path, { signal });
+  if (!res.ok) throw await refused(res, path);
+  return res.blob();
+}
+
+/** Gives the PoC this picture; answers its new version. */
+export async function putPocImage(pocId: number, file: Blob, signal?: AbortSignal): Promise<{ imageVersion: string }> {
+  const path = pocImagePath(pocId);
+  const res = await apiFetch(path, { method: "PUT", body: file, headers: { "Content-Type": "application/octet-stream" }, signal });
+  if (!res.ok) throw await refused(res, path);
+  return readJson<{ imageVersion: string }>(res, path);
+}
+
+/** Takes the picture away; the app icon shows again. */
+export async function deletePocImage(pocId: number, signal?: AbortSignal): Promise<void> {
+  const path = pocImagePath(pocId);
+  const res = await apiFetch(path, { method: "DELETE", signal });
+  if (!res.ok) throw await refused(res, path);
 }

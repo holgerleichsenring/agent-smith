@@ -38,6 +38,7 @@ internal sealed class PocDetailReader(
         {
             Lifetime = lifetimes.Of(user, poc, config, expired), LiveRunId = await gate.LiveRunAsync(poc, ct), // 2026-12-01-7cfbc
             LastFailure = Models.PocLastFailureView.Map(last), // 2026-12-01-b518b
+            ImageVersion = poc.ImageSetId, // 2026-12-01-b518c
         };
     }
 

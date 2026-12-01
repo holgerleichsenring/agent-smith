@@ -63,4 +63,8 @@ public sealed class Poc : EntityBase, IProjectOwned
     /// <summary>2026-11-23-933dg: the seal fingerprint of the sealed files the GitOps branch holds; written only by
     /// 2026-11-23-c81eb's GitOps commit after the commit landed. A keyed digest: it reveals nothing of a value.</summary>
     public string? SealFingerprint { get; set; }
+
+    /// <summary>2026-12-01-b518c: the set id of the picture its owner gave it — one ReferenceFile of kind 'image' under the
+    /// session key 'poc-image:&lt;id&gt;'; null shows the built-in app icon. It is the picture's cache version too.</summary>
+    public string? ImageSetId { get; set; }
 }

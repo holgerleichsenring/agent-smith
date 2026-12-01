@@ -1444,6 +1444,10 @@ export const coreMessages = {
   // 2026-12-01-b518b: a PoC whose last run failed says so, with the run's own sentence.
   "pocs.failure.said": { en: "The last run failed: {sentence}", de: "Der letzte Run ist fehlgeschlagen: {sentence}" },
   "pocs.failure.silent": { en: "The last run failed.", de: "Der letzte Run ist fehlgeschlagen." },
+  // 2026-12-01-b518c: a PoC's picture on its page.
+  "pocs.image.add": { en: "Add picture", de: "Bild hinzufügen" },
+  "pocs.image.replace": { en: "Replace picture", de: "Bild ersetzen" },
+  "pocs.image.remove": { en: "Remove picture", de: "Bild entfernen" },
   "pocs.failure.steps": { en: "See its steps", de: "Schritte ansehen" },
   // 2026-11-23-c81ee: the lifetime badge on a PoC card.
   "pocs.card.expiresIn": {
@@ -1972,6 +1976,11 @@ export const coreMessages = {
   "config.pocs.rollout.commitAllowanceSeconds.help": {
     en: "0 or more; sealing and the GitOps commit run between the build and the follow",
     de: "0 oder mehr; Versiegeln und der GitOps-Commit laufen zwischen dem Build und dem Verfolgen",
+  },
+  "config.pocs.display.imageMaxKb": { en: "Largest PoC picture (KB)", de: "Größtes PoC-Bild (KB)" },
+  "config.pocs.display.imageMaxKb.help": {
+    en: "A PoC's owner may give it a picture (PNG, JPEG or WebP) on its page. Every card of the PoCs list loads it and the database holds it, so keep it small. 1 to 5120.",
+    de: "Der Besitzer eines PoCs kann ihm auf seiner Seite ein Bild geben (PNG, JPEG oder WebP). Jede Karte der PoC-Liste lädt es und die Datenbank hält es, also klein halten. 1 bis 5120.",
   },
   "config.pocs.readinessPathMaxChars": { en: "Longest readiness path (characters)", de: "Längster Readiness-Pfad (Zeichen)" },
   "config.pocs.readinessPathMaxChars.help": {

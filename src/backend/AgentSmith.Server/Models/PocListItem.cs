@@ -13,4 +13,7 @@ public sealed record PocListItem(
 
     /// <summary>2026-12-01-b518b: its last run, when that failed — the card's failure line.</summary>
     public PocLastFailureView? LastFailure { get; init; }
+
+    /// <summary>2026-12-01-b518c: the version of its picture (GET /api/pocs/{id}/image), null for the built-in icon.</summary>
+    public string? ImageVersion { get; init; }
 }

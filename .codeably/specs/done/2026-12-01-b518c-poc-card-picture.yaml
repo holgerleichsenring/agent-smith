@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-b518c
+goal: "A PoC card shows a picture: one image its owner (or a pocs.admin holder) uploaded on the detail page, else a plain built-in app icon — never a grey placeholder that reads as loading."
+
+applies_to: "default (pocs.display config, Poc.ImageSetId + three migrations, PocImageStore/rules/routes, purge of deleted PoCs' images, answers) + dashboard (PocPicture with built-in SVG, card, detail header + image setting, settings field, i18n)"
+
+requires: [2026-11-23-933da, 2026-11-23-933db, 2026-11-23-c81ed, 2026-11-23-c81ee, 2026-12-01-b518b]
+
+upgrade_impact: "Behind pocs.enabled. New key pocs.display.image_max_kb (default 512). Pocs gains a nullable ImageSetId column (SQLite, SQL Server, PostgreSQL migration sets; MySQL runs the SQLite set); existing PoCs have none and show the built-in icon. The card's grey placeholder block is gone. New routes GET/PUT/DELETE /api/pocs/{id}/image. The daily poc-upload-purge run also deletes the images of deleted PoCs."
+
+facts:
+  - claim: "The card renders a decorative block of grey bars (poc-shot) that the operator read as a broken loading skeleton."
+    evidence: "src/dashboard/src/components/pocs/PocCard.tsx:25, src/dashboard/src/styles/pocs.css:18-22; observed: 2026-12-01, operator report"
+  - claim: "Small binary uploads are stored in the ReferenceFile byte store keyed by a session key and a set id: a PoC upload under 'poc-upload:<owner>' through ReferenceSetRepository (AddAsync stamps kind 'site'; DeleteSetsExceptAsync, ListAsync, EntriesAsync, FileAsync read and delete by session)."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Import/PocUploadStore.cs:12-30, src/backend/AgentSmith.Infrastructure.Persistence/Repositories/ReferenceSetRepository.cs:22-90"
+  - claim: "The daily upload purge deletes every ReferenceFile whose session starts with 'poc-upload:' by age, and clears a deleted PoC's variables."
+    evidence: "src/backend/AgentSmith.Infrastructure.Persistence/Repositories/PocUploadPurgeRepository.cs:14-36, src/backend/AgentSmith.Application/Services/Handlers/PurgePocUploadsHandler.cs:27-45, src/backend/AgentSmith.Contracts/Pocs/IPocUploadPurgeStore.cs:5-17"
+  - claim: "A conversation image is stored as one ReferenceFile of kind 'image' (ReferenceFileRepository.AddAsync) and read with ImageBySetAsync(session, set); its kind is decided from the leading bytes by ImageKindFromBytes (PNG, JPEG, GIF, WebP); its raw body is bounded before it is read by SpecDialogImageBody at a fixed 5 MB."
+    evidence: "src/backend/AgentSmith.Server/Services/References/SpecDialogImageUpload.cs:29-56, src/backend/AgentSmith.Infrastructure.Persistence/Repositories/ReferenceFileRepository.cs:21-26,68-71, src/backend/AgentSmith.Server/Services/SpecDialog/ImageKindFromBytes.cs:15-35, src/backend/AgentSmith.Server/Services/SpecDialog/SpecDialogImageBody.cs:21-50"
+  - claim: "The dashboard already fetches authorised bytes into a revoked object URL (useBlobUrl)."
+    evidence: "src/dashboard/src/hooks/useBlobUrl.ts:11-33"
+  - claim: "PoC-keyed routes declare Needs(..., RunsRead).InProject(ProjectFrom.Poc); a write also asks PocActAccess.MayAct (owner by binding, or pocs.admin)."
+    evidence: "src/backend/AgentSmith.Server/Extensions/PocVariableEndpoints.cs:20-37, src/backend/AgentSmith.Server/Security/PocActAccess.cs:21-26"
+  - claim: "Dashboard API calls go through apiFetch, which adds the bearer token; an <img src> to /api would carry none."
+    evidence: "src/dashboard/src/lib/apiResponse.ts:155-157"
+  - claim: "PocsConfig is 107 lines; sub-blocks (pocs.lifetime) carry their keys and Problems; the schema, the example and PocsSettingsForm list every key."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocsConfig.cs:66-95, src/backend/AgentSmith.Contracts/Models/Configuration/PocLifetimeConfig.cs:9-45, config/agentsmith.schema.json:388-397, src/dashboard/src/components/config/PocsSettingsForm.tsx:193-198"
+
+scope:
+  in: >
+    CONFIG: new block pocs.display (PocDisplayConfig) with image_max_kb (default 512, at least 1, at most 5120 — the
+    estate's image bound, TicketImageAttachment.MaxSizeBytes, which the body reader never exceeds): reason — the image is
+    read by every card of the PoCs list and held in the database, so it is a card picture, not a document.
+    Problems name value, reason and key; schema, example, studio NumberField with help.
+    STORE (no second path): the image is a conversation image's kind — one ReferenceFile of kind 'image' under the
+    session key 'poc-image:<pocId>' with a fresh set id, through ReferenceFileRepository.AddAsync, read with
+    ImageBySetAsync. Poc.ImageSetId (nullable, indexed-string length) names it and is the answer's cache version. Replace
+    order: add the new file, point ImageSetId at it, then delete the session's other sets
+    (ReferenceSetRepository.DeleteSetsExceptAsync) — a crash leaves an orphan the next replace sweeps, never a dangling id.
+    Remove: clear ImageSetId, then delete the session's sets. PocImageStore (Server): Replace, Remove, Read.
+    RULES: the media type is decided from the bytes by the existing ImageKindFromBytes; PocImageRules accepts PNG, JPEG and
+    WebP of it (the operator's list; GIF animates on every card and is refused), refuses anything else and an empty body,
+    and the size bound, each sentence naming pocs.display.image_max_kb where it applies. SVG is not an image kind there.
+    ROUTES (PocImageEndpoints on the PoCs group): GET /pocs/{pocId:long}/image Needs(pocs.read, runs.read) InProject(Poc)
+    → the bytes with their media type, Cache-Control private, nosniff; 404 when none. PUT (the raw image as the body, read
+    by SpecDialogImageBody given the bound in bytes — a new ReadAsync overload; the old one keeps its 5 MB) and DELETE
+    Needs(pocs.write, runs.read) InProject(Poc) + MayAct (another person's PoC: empty 404) → 200 {imageVersion} / 204; an
+    over-bound body 413, a refused kind 400. Direct server writes of the
+    database only (no tracker, no repository), like the upload store.
+    PURGE: IPocUploadPurgeStore.PurgeDeletedImagesAsync (PocUploadPurgeRepository, DbPocUploadPurgeStore,
+    NoPocUploadPurgeStore) clears ImageSetId of deleted PoCs and deletes their 'poc-image:<id>' files; the handler counts
+    them in its sentence through an extracted helper (its ExecuteAsync is at 20 lines).
+    ANSWERS: PocListItem and PocDetailAnswer carry ImageVersion (ImageSetId or null).
+    DASHBOARD: PocPicture renders the image (useBlobUrl keyed on imageVersion, getPocImage through apiFetch) or the
+    built-in app icon — also while it loads and when the load fails — — an inline SVG drawn here (rounded square with a 2x2 tile grid in currentColor), no third-party file, no
+    external URL; while the image loads the icon shows. The card's poc-shot block and its CSS are replaced by PocPicture
+    (poc-pic). The detail header shows a small PocPicture; PocImageSetting beside it (only when mayAct): choose a file
+    (accept png/jpeg/webp, PUT the file as the body), Remove, refusal sentence shown. en/de keys.
+  out: "Several images, cropping or resizing on the server, image in the import form, SVG uploads."
+
+steps:
+  - id: config
+    action: "PocDisplayConfig + Problems, PocsConfig.Display, schema, example, studio field."
+  - id: storage
+    action: "Poc.ImageSetId + configuration + three migrations (dotnet ef migrations add in each set); PocRepository.SetImageAsync."
+  - id: server
+    action: "PocImageRules, PocImageStore, PocImageEndpoints, answers, purge."
+  - id: dashboard
+    action: "PocPicture (+ built-in icon), card, header, PocImageSetting, pocsApi calls, i18n, CSS."
+  - id: tests
+    action: "Below."
+
+tests:
+  - "PocImageRulesTests: PNG/JPEG/WebP accepted from their bytes; a GIF, an SVG text, empty refused; SpecDialogImageBody with a bound refuses one byte over it"
+  - "PocDisplayConfig Problems: 0 and over 10240 refused naming the key"
+  - "PocImageEndpointTests (enforcing server): owner PUTs a PNG, the list and detail carry imageVersion, GET answers the bytes with image/png; Bob gets the empty 404 on PUT; a person-granted admin replaces it; DELETE clears it and GET 404s; a GIF answers 400"
+  - "Purge: a deleted PoC's image file is deleted and its ImageSetId cleared by the purge store, a live PoC's is kept"
+  - "Dashboard: PocCard shows the built-in icon without imageVersion and fetches the image with it; no poc-shot; PocImageSetting shown only with mayAct and posts the file"
+
+done:
+  - "A PoC card shows the owner's image or the app icon, no grey bars; owner/admin upload, replace and remove it on the detail page; affected tests and the full gate green."

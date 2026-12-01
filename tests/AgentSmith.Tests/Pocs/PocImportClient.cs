@@ -31,6 +31,10 @@ internal sealed class PocImportClient(PocImportFixture fixture)
     public Task<HttpResponseMessage> CallAsync(string group, HttpMethod method, string path, object? body = null) =>
         SendAsync(group, method, path, body is null ? null : JsonContent.Create(body));
 
+    /// <summary>2026-12-01-b518c: any call with a body of its own (a raw picture).</summary>
+    public Task<HttpResponseMessage> SendContentAsync(string group, HttpMethod method, string path, HttpContent content) =>
+        SendAsync(group, method, path, content);
+
     public async Task<T> ReadAsync<T>(Func<AgentSmithDbContext, Task<T>> read)
     {
         await using var scope = fixture.Server.Services.CreateAsyncScope();

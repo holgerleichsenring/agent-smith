@@ -990,6 +990,10 @@ namespace AgentSmith.Infrastructure.Persistence.SqlServer.Migrations
                         .HasMaxLength(71)
                         .HasColumnType("nvarchar(71)");
 
+                    b.Property<string>("ImageSetId")
+                        .HasMaxLength(191)
+                        .HasColumnType("nvarchar(191)");
+
                     b.Property<string>("LastRunId")
                         .HasMaxLength(191)
                         .HasColumnType("nvarchar(191)");

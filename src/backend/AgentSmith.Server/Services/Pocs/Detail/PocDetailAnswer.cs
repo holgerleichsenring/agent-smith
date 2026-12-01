@@ -15,4 +15,7 @@ internal sealed record PocDetailAnswer(
 
     /// <summary>2026-12-01-b518b: its last run, when that failed — the page's failure alert.</summary>
     public Models.PocLastFailureView? LastFailure { get; init; }
+
+    /// <summary>2026-12-01-b518c: see PocListItem.ImageVersion.</summary>
+    public string? ImageVersion { get; init; }
 }

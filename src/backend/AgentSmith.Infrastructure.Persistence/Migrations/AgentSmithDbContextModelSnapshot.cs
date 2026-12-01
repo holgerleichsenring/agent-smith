@@ -959,6 +959,10 @@ namespace AgentSmith.Infrastructure.Persistence.Migrations
                         .HasMaxLength(71)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ImageSetId")
+                        .HasMaxLength(191)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("LastRunId")
                         .HasMaxLength(191)
                         .HasColumnType("TEXT");

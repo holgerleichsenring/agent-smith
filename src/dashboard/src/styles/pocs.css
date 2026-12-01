@@ -15,11 +15,13 @@
 .mock-pocs .poc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
 .mock-pocs .poc-card { display: flex; flex-direction: column; min-width: 0; background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--r); overflow: hidden; }
 .mock-pocs .poc-card:hover { border-color: var(--line); }
-.mock-pocs .poc-card[data-state="stopped"] .poc-shot, .mock-pocs .poc-card[data-state="deleted"] .poc-shot { opacity: 0.55; }
-.mock-pocs .poc-shot { height: 112px; box-sizing: border-box; display: flex; flex-direction: column; gap: 7px; padding: 12px; background: var(--bg); border-bottom: 1px solid var(--line-2); }
-.mock-pocs .poc-shot i { display: block; height: 8px; border-radius: 4px; background: var(--panel-2); width: 42%; }
-.mock-pocs .poc-shot i + i { width: 68%; }
-.mock-pocs .poc-shot span { flex: 1; border-radius: var(--r-s); background: var(--panel); border: 1px solid var(--line-2); }
+/* 2026-12-01-b518c: a PoC's picture — the owner's image or the built-in app icon; never a placeholder that reads as loading. */
+.mock-pocs .poc-card[data-state="stopped"] .poc-pic, .mock-pocs .poc-card[data-state="deleted"] .poc-pic { opacity: 0.55; }
+.mock-pocs .poc-card > .poc-pic { height: 96px; display: flex; align-items: center; justify-content: center; background: var(--bg); border-bottom: 1px solid var(--line-2); color: var(--accent, currentColor); }
+.mock-pocs .poc-pic img { display: block; object-fit: cover; border-radius: var(--r-s); }
+.mock-pocs .poc-detail-pic { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-right: 16px; }
+.mock-pocs .poc-detail-pic > .poc-pic { color: var(--accent, currentColor); }
+.mock-pocs .poc-image-setting { display: flex; flex-wrap: wrap; gap: 6px; max-width: 220px; }
 .mock-pocs .poc-body { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; min-width: 0; }
 .mock-pocs .poc-name { margin: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
 .mock-pocs .poc-host { font-family: var(--mono); font-size: 12px; color: var(--ink-3); overflow-wrap: anywhere; }

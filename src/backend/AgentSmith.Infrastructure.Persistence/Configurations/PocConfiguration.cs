@@ -35,6 +35,7 @@ public sealed class PocConfiguration : IEntityTypeConfiguration<Poc>
         builder.Property(p => p.ReadinessPath); // 2026-11-23-c81ed: unbounded — pocs.readiness_path_max_chars bounds it, not the column
         builder.Property(p => p.LastRunId).HasMaxLength(PersistenceLimits.IndexedString);
         builder.Property(p => p.SealFingerprint).HasMaxLength(SealFingerprintLength);
+        builder.Property(p => p.ImageSetId).HasMaxLength(PersistenceLimits.IndexedString); // 2026-12-01-b518c
         builder.HasIndex(p => new { p.Target, p.LiveName }).IsUnique();
         builder.HasIndex(p => p.Project);
     }

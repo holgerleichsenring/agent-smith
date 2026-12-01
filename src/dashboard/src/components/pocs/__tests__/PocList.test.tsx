@@ -119,4 +119,12 @@ describe("PocList", () => {
     render(<PocCard poc={poc(6, "fine", "ready")} />);
     expect(screen.queryByTestId("poc-card-6-failure")).not.toBeInTheDocument();
   });
+
+  // 2026-12-01-b518c: a card without a picture shows the built-in app icon, never the grey placeholder block.
+  it("PocCard_WithoutAPicture_ShowsTheAppIcon_NoPlaceholder", () => {
+    const { container } = render(<PocCard poc={poc(7, "plain", "ready")} />);
+    expect(screen.getByTestId("poc-picture-7")).toHaveAttribute("data-picture", "icon");
+    expect(screen.getByTestId("poc-app-icon")).toBeInTheDocument();
+    expect(container.querySelector(".poc-shot")).toBeNull();
+  });
 });

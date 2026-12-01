@@ -150,7 +150,7 @@ export function PocDetailView({ poc, revisions, reread }: { poc: PocDetail; revi
 
   return (
     <div className="poc-detail" data-testid="poc-detail" data-state={poc.state}>
-      <PocHeader poc={poc} />
+      <PocHeader poc={poc} onImageChanged={reread} />
       {lifetime && (
         <LifetimeBanner poc={poc} lifetime={lifetime} busy={busy} onExtend={() => void onExtend()}
           onDelete={() => setDeleteFrom("banner")}>

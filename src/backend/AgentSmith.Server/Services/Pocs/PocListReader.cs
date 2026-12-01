@@ -52,6 +52,7 @@ internal sealed class PocListReader(
             poc.LastRunId)
         {
             LastFailure = PocLastFailureView.Map(last),
+            ImageVersion = poc.ImageSetId, // 2026-12-01-b518c
             Url = poc.State == PocStates.Ready && host is not null ? $"https://{host}" : null, // 2026-12-01-7cfbc, as the detail
         };
     }

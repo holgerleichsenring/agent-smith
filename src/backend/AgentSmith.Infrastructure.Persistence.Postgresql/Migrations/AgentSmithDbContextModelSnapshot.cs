@@ -990,6 +990,10 @@ namespace AgentSmith.Infrastructure.Persistence.Postgresql.Migrations
                         .HasMaxLength(71)
                         .HasColumnType("character varying(71)");
 
+                    b.Property<string>("ImageSetId")
+                        .HasMaxLength(191)
+                        .HasColumnType("character varying(191)");
+
                     b.Property<string>("LastRunId")
                         .HasMaxLength(191)
                         .HasColumnType("character varying(191)");

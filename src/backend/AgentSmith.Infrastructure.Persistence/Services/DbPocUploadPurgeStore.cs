@@ -11,6 +11,8 @@ public sealed class DbPocUploadPurgeStore(IServiceScopeFactory scopeFactory) : I
 
     public Task<IReadOnlyList<long>> DeletedWithVariablesAsync(CancellationToken ct) => With(r => r.DeletedWithVariablesAsync(ct));
 
+    public Task<int> PurgeDeletedImagesAsync(CancellationToken ct) => With(r => r.PurgeDeletedImagesAsync(ct)); // 2026-12-01-b518c
+
     public Task ClearPlainVariablesAsync(long pocId, CancellationToken ct) =>
         With(async r => { await r.ClearPlainVariablesAsync(pocId, ct); return true; });
 
