@@ -1478,6 +1478,11 @@ export const coreMessages = {
     en: "one repo: from the catalog, or a repo on a connection",
     de: "ein Repo: aus dem Katalog oder ein Repo einer Verbindung",
   },
+  "config.pocs.target.gitopsRepo": { en: "GitOps repository", de: "GitOps-Repository" },
+  "config.pocs.target.gitopsRepo.help": {
+    en: "where the template and the deploy folders live; none picked: the source repository",
+    de: "wo Vorlage und Deploy-Ordner liegen; keins gewählt: das Quell-Repository",
+  },
   "config.pocs.source.none": { en: "no repository picked", de: "kein Repository gewählt" },
   "config.pocs.source.catalog": { en: "from the catalog", de: "aus dem Katalog" },
   "config.pocs.source.connection": { en: "or a repo on a connection", de: "oder ein Repo einer Verbindung" },
@@ -1504,8 +1509,8 @@ export const coreMessages = {
   "config.pocs.target.limit.help": { en: "admins have no limit", de: "für Admins gilt keine Grenze" },
   "config.pocs.registry.title": { en: "Container registry", de: "Container-Registry" },
   "config.pocs.registry.help": {
-    en: "Where this target's PoC images live, as <login server>/<repository>/<PoC>. Not the package feeds under Registries. codeably holds no registry credential: the build pipeline's push job signs in, and the cluster pulls by itself.",
-    de: "Wo die PoC-Images dieses Ziels liegen, als <Login-Server>/<Repository>/<PoC>. Nicht die Paket-Feeds unter Registries. codeably hält keine Registry-Zugangsdaten: der Push-Job der Build-Pipeline meldet sich an, und der Cluster zieht selbst.",
+    en: "Where this target's PoC images live, as <login server>/<repository>/<PoC>. Not the package feeds under Registries. The cluster pulls by itself; codeably holds no pull credential. On Azure DevOps, Install hands the push user and password to the pipeline; on GitHub and GitLab the push secret stays in the host.",
+    de: "Wo die PoC-Images dieses Ziels liegen, als <Login-Server>/<Repository>/<PoC>. Nicht die Paket-Feeds unter Registries. Der Cluster zieht selbst; codeably hält keine Pull-Zugangsdaten. Auf Azure DevOps übergibt Install Push-User und -Passwort an die Pipeline; auf GitHub und GitLab bleibt das Push-Secret im Host.",
   },
   "config.pocs.registry.loginServer": { en: "Login server", de: "Login-Server" },
   "config.pocs.registry.loginServer.help": {
@@ -1514,6 +1519,13 @@ export const coreMessages = {
   },
   "config.pocs.registry.repository": { en: "Repository prefix", de: "Repository-Präfix" },
   "config.pocs.registry.repository.help": { en: "every PoC image goes under it", de: "alle PoC-Images liegen darunter" },
+  "config.pocs.registry.pushUser": { en: "Push user", de: "Push-User" },
+  "config.pocs.registry.pushUser.help": { en: "Azure DevOps: required while PoCs are on", de: "Azure DevOps: Pflicht, solange PoCs eingeschaltet sind" },
+  "config.pocs.registry.pushPassword": { en: "Push password", de: "Push-Passwort" },
+  "config.pocs.registry.pushPassword.help": {
+    en: "a secret of the catalog; to rotate it, save a new value and run Install again",
+    de: "ein Secret des Katalogs; zum Wechseln einen neuen Wert speichern und Install erneut ausführen",
+  },
 
 
 
@@ -1643,8 +1655,8 @@ export const coreMessages = {
   },
   "config.pocs.build.title": { en: "Image build", de: "Image-Build" },
   "config.pocs.build.help": {
-    en: "A pipeline of the source repo's host builds, scans and pushes each PoC image; codeably starts it and reads the outcome back. Only the push job can reach the registry credential, which lives in the host under the names below. The names and job timeouts are written into the pipeline, so install again after changing them.",
-    de: "Eine Pipeline des Hosts des Quell-Repos baut, scannt und pusht jedes PoC-Image; codeably startet sie und liest das Ergebnis zurück. Nur der Push-Job erreicht die Registry-Zugangsdaten, die unter den Namen unten im Host liegen. Namen und Job-Timeouts werden in die Pipeline geschrieben, also nach einer Änderung erneut installieren.",
+    en: "A pipeline of the source repo's host builds, scans and pushes each PoC image on the PoC's branch; codeably starts it and reads the outcome back. Its names and timeouts are fixed; install again after a new codeably version or a changed push credential.",
+    de: "Eine Pipeline des Hosts des Quell-Repos baut, scannt und pusht jedes PoC-Image auf dem Branch des PoCs; codeably startet sie und liest das Ergebnis zurück. Ihre Namen und Timeouts sind fest; nach einer neuen codeably-Version oder geänderten Push-Zugangsdaten erneut installieren.",
   },
   "config.pocs.build.install": { en: "Install the build pipeline", de: "Build-Pipeline installieren" },
   "config.pocs.build.installing": { en: "Installing…", de: "Wird installiert…" },
@@ -1653,22 +1665,23 @@ export const coreMessages = {
     en: "Writes the pipeline into the source repo's default branch, from the saved settings: save first.",
     de: "Schreibt die Pipeline in den Default-Branch des Quell-Repos, aus den gespeicherten Einstellungen: zuerst speichern.",
   },
+  "config.pocs.build.azureNothing": {
+    en: "Nothing to set up in Azure DevOps: Install creates the pipeline and stores the push credential in it.",
+    de: "In Azure DevOps ist nichts einzurichten: Install legt die Pipeline an und speichert die Push-Zugangsdaten darin.",
+  },
+  "config.pocs.build.azureIdentity": {
+    en: "codeably's Azure DevOps identity needs Edit build pipeline on the project.",
+    de: "Die Azure-DevOps-Identität von codeably braucht Edit build pipeline auf dem Projekt.",
+  },
+  "config.pocs.build.check": { en: "Check build setup", de: "Build-Einrichtung prüfen" },
+  "config.pocs.build.check.help": {
+    en: "reads the saved target: the pipeline file, and on Azure DevOps the pipeline and its push variables",
+    de: "liest das gespeicherte Ziel: die Pipeline-Datei, auf Azure DevOps dazu die Pipeline und ihre Push-Variablen",
+  },
   "config.pocs.build.installFailed": { en: "Install failed: {message}", de: "Installation fehlgeschlagen: {message}" },
-  "config.pocs.build.pipeline": { en: "Azure DevOps pipeline name", de: "Azure-DevOps-Pipelinename" },
-  "config.pocs.build.githubEnvironment": { en: "GitHub push environment", de: "GitHub-Push-Environment" },
-  "config.pocs.build.gitlabEnvironment": { en: "GitLab push environment", de: "GitLab-Push-Environment" },
-  "config.pocs.build.pushUserSecret": { en: "Push user secret or variable", de: "Secret oder Variable für den Push-User" },
-  "config.pocs.build.pushPasswordSecret": { en: "Push password secret or variable", de: "Secret oder Variable für das Push-Passwort" },
-  "config.pocs.build.azureServiceConnection": { en: "Azure DevOps registry service connection", de: "Azure-DevOps-Registry-Service-Connection" },
-  "config.pocs.build.queueMinutes": { en: "Queue time (minutes)", de: "Wartezeit in der Queue (Minuten)" },
-  "config.pocs.build.buildTimeoutMinutes": { en: "Build job timeout (minutes)", de: "Timeout des Build-Jobs (Minuten)" },
-  "config.pocs.build.scanTimeoutMinutes": { en: "Scan job timeout (minutes)", de: "Timeout des Scan-Jobs (Minuten)" },
-  "config.pocs.build.pushTimeoutMinutes": { en: "Push job timeout (minutes)", de: "Timeout des Push-Jobs (Minuten)" },
-  "config.pocs.build.pollSeconds": { en: "Read the build every (seconds)", de: "Build abfragen alle (Sekunden)" },
-  "config.pocs.build.reportKb": { en: "Largest scan report (KB)", de: "Größter Scan-Bericht (KB)" },
   "config.pocs.build.wallTime": {
-    en: "Queue + build + scan + push minutes, times 60, plus the code scan's time limit must stay below the run wall time (orchestrator.max_run_wall_time_seconds), or loading refuses it.",
-    de: "Queue- + Build- + Scan- + Push-Minuten mal 60 plus das Zeitlimit des Code-Scans müssen unter der Laufzeitgrenze eines Runs bleiben (orchestrator.max_run_wall_time_seconds), sonst lehnt das Laden ab.",
+    en: "A build may take 23 minutes (3 queue + 12 build + 5 scan + 3 push); with the code scan, the rollout deadline and the commit allowance it must stay below the PoC run wall time, or loading refuses it.",
+    de: "Ein Build darf 23 Minuten dauern (3 Queue + 12 Build + 5 Scan + 3 Push); mit Code-Scan, Rollout-Frist und Commit-Zuschlag muss das unter der Laufzeitgrenze eines PoC-Runs bleiben, sonst lehnt das Laden ab.",
   },
   "config.pocs.secrets.title": { en: "Secrets", de: "Secrets" },
   "config.pocs.secrets.help": {
@@ -1789,20 +1802,24 @@ export const coreMessages = {
     de: "Der Name des Ziels, ein DNS-Label. Er benennt das ApplicationSet (pocs-<name>) und steht an jedem PoC dieses Ziels. Beispiel: main",
   },
   "config.pocs.target.sourceRepo.info": {
-    en: "The one repository PoC code is committed to: its host's pipeline builds the image, and Argo CD reads the deploy folder from it. A catalog repo or a repo on a connection. Example: platform/poc-source",
-    de: "Das eine Repository, in das PoC-Code committet wird: die Pipeline seines Hosts baut das Image, und Argo CD liest den Deploy-Ordner daraus. Ein Katalog-Repo oder ein Repo einer Verbindung. Beispiel: platform/poc-source",
+    en: "The repository PoC code is committed to, each PoC on its own branch poc/<target>/<project>/<PoC> that codeably never merges; its host's pipeline builds the image from that branch. A catalog repo or a repo on a connection. Example: platform/poc-source",
+    de: "Das Repository, in das PoC-Code committet wird, jeder PoC auf einem eigenen Branch poc/<Ziel>/<Projekt>/<PoC>, den codeably nie mergt; die Pipeline seines Hosts baut das Image von diesem Branch. Ein Katalog-Repo oder ein Repo einer Verbindung. Beispiel: platform/poc-source",
+  },
+  "config.pocs.target.gitopsRepo.info": {
+    en: "The repository holding the Kubernetes template and the deploy folders, which Argo CD reads; it may be on another host and connection than the source repository. The build pipeline never touches it; codeably commits there after the build. Empty: the source repository. Example: platform/poc-gitops",
+    de: "Das Repository mit der Kubernetes-Vorlage und den Deploy-Ordnern, die Argo CD liest; es darf auf einem anderen Host und einer anderen Verbindung liegen als das Quell-Repository. Die Build-Pipeline fasst es nie an; codeably committet nach dem Build dorthin. Leer: das Quell-Repository. Beispiel: platform/poc-gitops",
   },
   "config.pocs.target.root.info": {
-    en: "The folder in the source repo each upload is committed to, as <folder>/<project>/<PoC>/; the build pipeline reads the code there. Example: pocs",
-    de: "Der Ordner im Quell-Repo, in den jeder Upload committet wird, als <Ordner>/<Projekt>/<PoC>/; die Build-Pipeline liest den Code dort. Beispiel: pocs",
+    en: "The folder in the source repo each upload is committed to, as <folder>/<project>/<PoC>/ on the PoC's branch; the build pipeline reads the code there. Example: pocs",
+    de: "Der Ordner im Quell-Repo, in den jeder Upload committet wird, als <Ordner>/<Projekt>/<PoC>/ auf dem Branch des PoCs; die Build-Pipeline liest den Code dort. Beispiel: pocs",
   },
   "config.pocs.target.deployRoot.info": {
-    en: "The folder in the source repo holding each PoC's rendered manifests, <folder>/<PoC>/; the ApplicationSet deploys every subfolder. Example: deploy",
-    de: "Der Ordner im Quell-Repo mit den gerenderten Manifesten jedes PoC, <Ordner>/<PoC>/; das ApplicationSet deployt jeden Unterordner. Beispiel: deploy",
+    en: "The folder in the GitOps repo holding each PoC's rendered manifests, <folder>/<PoC>/; the ApplicationSet deploys every subfolder. Example: deploy",
+    de: "Der Ordner im GitOps-Repo mit den gerenderten Manifesten jedes PoC, <Ordner>/<PoC>/; das ApplicationSet deployt jeden Unterordner. Beispiel: deploy",
   },
   "config.pocs.target.templatePath.info": {
-    en: "The folder in the source repo with the app template every PoC is rendered from. Install writes a default there once; after that it is yours to edit. Example: poc-template",
-    de: "Der Ordner im Quell-Repo mit der App-Vorlage, aus der jeder PoC gerendert wird. Install schreibt einmal eine Vorgabe hinein; danach bearbeitest du sie dort. Beispiel: poc-template",
+    en: "The folder in the GitOps repo with the app template every PoC is rendered from. Install writes a default there once; after that it is yours to edit. Example: poc-template",
+    de: "Der Ordner im GitOps-Repo mit der App-Vorlage, aus der jeder PoC gerendert wird. Install schreibt einmal eine Vorgabe hinein; danach bearbeitest du sie dort. Beispiel: poc-template",
   },
   "config.pocs.target.domainPattern.info": {
     en: "The address each PoC answers at: {app} becomes the PoC's name, and its Ingress gets this host. Your DNS needs a wildcard record for it. Example: {app}.poc.example.internal",
@@ -1825,6 +1842,14 @@ export const coreMessages = {
     en: "The registry's host name. Images are <login server>/<repository>/<PoC>:<sha>: the pipeline pushes there and the cluster pulls from there. Example: pocregistry.azurecr.io",
     de: "Der Hostname der Registry. Images heißen <Login-Server>/<Repository>/<PoC>:<sha>: die Pipeline pusht dorthin, der Cluster zieht von dort. Beispiel: pocregistry.azurecr.io",
   },
+  "config.pocs.registry.pushUser.info": {
+    en: "The registry user the Azure DevOps push job signs in as, for example an ACR token's name. Install writes it into the pipeline as the secret variable POC_REGISTRY_USER. Example: poc-push",
+    de: "Der Registry-User, als den sich der Push-Job in Azure DevOps anmeldet, etwa der Name eines ACR-Tokens. Install schreibt ihn als geheime Variable POC_REGISTRY_USER in die Pipeline. Beispiel: poc-push",
+  },
+  "config.pocs.registry.pushPassword.info": {
+    en: "The secrets-catalog entry holding the push password or token (push on <repository>/*). Install writes its value into the Azure DevOps pipeline as the secret variable POC_REGISTRY_PASSWORD, which only the push step maps. Example: poc_push_token",
+    de: "Der Eintrag im Secrets-Katalog mit dem Push-Passwort oder -Token (Push auf <Repository>/*). Install schreibt seinen Wert als geheime Variable POC_REGISTRY_PASSWORD in die Azure-DevOps-Pipeline, die nur der Push-Schritt einbindet. Beispiel: poc_push_token",
+  },
   "config.pocs.registry.repository.info": {
     en: "The prefix every PoC image of this target lives under; the push credential of the pipeline needs push on <prefix>/*. Example: pocs",
     de: "Das Präfix, unter dem jedes PoC-Image dieses Ziels liegt; die Push-Zugangsdaten der Pipeline brauchen Push auf <Präfix>/*. Beispiel: pocs",
@@ -1832,54 +1857,6 @@ export const coreMessages = {
 
 
 
-  "config.pocs.build.pipeline.info": {
-    en: "The name of the Azure DevOps pipeline you create once from azure-pipelines.poc-build.yml; codeably starts builds by this name. Example: poc-build",
-    de: "Der Name der Azure-DevOps-Pipeline, die du einmal aus azure-pipelines.poc-build.yml anlegst; codeably startet Builds unter diesem Namen. Beispiel: poc-build",
-  },
-  "config.pocs.build.githubEnvironment.info": {
-    en: "The GitHub environment holding the registry push secrets; only the push job of .github/workflows/poc-build.yml uses it. Example: poc-push",
-    de: "Das GitHub-Environment mit den Push-Secrets der Registry; nur der Push-Job von .github/workflows/poc-build.yml nutzt es. Beispiel: poc-push",
-  },
-  "config.pocs.build.gitlabEnvironment.info": {
-    en: "The GitLab environment the protected push variables are scoped to; only the push job of .gitlab-ci.yml declares it. Example: poc-push",
-    de: "Das GitLab-Environment, auf das die geschützten Push-Variablen beschränkt sind; nur der Push-Job von .gitlab-ci.yml deklariert es. Beispiel: poc-push",
-  },
-  "config.pocs.build.pushUserSecret.info": {
-    en: "The name of the secret (GitHub) or protected variable (GitLab) holding the registry push user. You set the value in the host, not here. Example: POC_REGISTRY_USER",
-    de: "Der Name des Secrets (GitHub) oder der geschützten Variable (GitLab) mit dem Push-Benutzer der Registry. Den Wert setzt du im Host, nicht hier. Beispiel: POC_REGISTRY_USER",
-  },
-  "config.pocs.build.pushPasswordSecret.info": {
-    en: "The name of the secret or protected variable holding the registry push password or token. You set the value in the host. Example: POC_REGISTRY_PASSWORD",
-    de: "Der Name des Secrets oder der geschützten Variable mit dem Push-Passwort oder -Token der Registry. Den Wert setzt du im Host. Beispiel: POC_REGISTRY_PASSWORD",
-  },
-  "config.pocs.build.azureServiceConnection.info": {
-    en: "The name of the Docker registry service connection the push job signs in with. Create it once in Azure DevOps and permit the pipeline to use it. Example: poc-registry",
-    de: "Der Name der Docker-Registry-Dienstverbindung, mit der sich der Push-Job anmeldet. Leg sie einmal in Azure DevOps an und erlaube der Pipeline, sie zu nutzen. Beispiel: poc-registry",
-  },
-  "config.pocs.build.queueMinutes.info": {
-    en: "How long a build may wait for an agent before the run gives up; written into the pipeline at Install. Example: 3",
-    de: "Wie lange ein Build auf einen Agent warten darf, bevor der Lauf aufgibt; wird bei Install in die Pipeline geschrieben. Beispiel: 3",
-  },
-  "config.pocs.build.buildTimeoutMinutes.info": {
-    en: "The time limit of the build job (docker build); written into the pipeline at Install. Example: 12",
-    de: "Das Zeitlimit des Build-Jobs (docker build); wird bei Install in die Pipeline geschrieben. Beispiel: 12",
-  },
-  "config.pocs.build.scanTimeoutMinutes.info": {
-    en: "The time limit of the Trivy scan job; written into the pipeline at Install. Example: 5",
-    de: "Das Zeitlimit des Trivy-Scan-Jobs; wird bei Install in die Pipeline geschrieben. Beispiel: 5",
-  },
-  "config.pocs.build.pushTimeoutMinutes.info": {
-    en: "The time limit of the push job; written into the pipeline at Install. Example: 3",
-    de: "Das Zeitlimit des Push-Jobs; wird bei Install in die Pipeline geschrieben. Beispiel: 3",
-  },
-  "config.pocs.build.pollSeconds.info": {
-    en: "How often codeably reads the build's state from the host. Example: 15",
-    de: "Wie oft codeably den Stand des Builds beim Host abfragt. Beispiel: 15",
-  },
-  "config.pocs.build.reportKb.info": {
-    en: "The largest scan report codeably reads back; a larger one fails the build naming this field. Example: 1024",
-    de: "Der größte Scan-Bericht, den codeably zurückliest; ein größerer lässt den Build mit Hinweis auf dieses Feld scheitern. Beispiel: 1024",
-  },
   "config.pocs.secrets.provider.info": {
     en: "Who opens the sealed secrets in the cluster. Sealed Secrets (Bitnami) is the one so far.",
     de: "Wer die versiegelten Secrets im Cluster öffnet. Bisher ist es Sealed Secrets (Bitnami).",
@@ -2013,20 +1990,20 @@ export const coreMessages = {
     de: "Wie oft der Git-Generator des ApplicationSets nach neuen oder entfernten PoC-Ordnern sieht, 10 bis 180. Beispiel: 30",
   },
   "config.pocs.build.intro.azuredevops": {
-    en: "Install writes <template folder>/azure-pipelines.poc-build.yml. Once in Azure DevOps: create the pipeline from that file under the name below, and a Docker registry service connection under the name below that the pipeline may use.",
-    de: "Install schreibt <Vorlagen-Ordner>/azure-pipelines.poc-build.yml. Einmal in Azure DevOps: leg die Pipeline aus dieser Datei unter dem Namen unten an, dazu eine Docker-Registry-Dienstverbindung unter dem Namen unten, die die Pipeline nutzen darf.",
+    en: "Install writes <source folder>/azure-pipelines.poc-build.yml and creates the pipeline poc-build-<target> from it, with the registry's push user and password as secret variables.",
+    de: "Install schreibt <Quellordner>/azure-pipelines.poc-build.yml und legt daraus die Pipeline poc-build-<Ziel> an, mit Push-User und -Passwort der Registry als geheimen Variablen.",
   },
   "config.pocs.build.intro.github": {
-    en: "Install writes .github/workflows/poc-build.yml. Once in GitHub: create the environment below with the two push secrets (a registry token that may push <repository>/*).",
-    de: "Install schreibt .github/workflows/poc-build.yml. Einmal in GitHub: leg das Environment unten mit den beiden Push-Secrets an (ein Registry-Token, das <Repository>/* pushen darf).",
+    en: "Install writes .github/workflows/poc-build.yml. Once in GitHub: create the environment poc-push with the secrets POC_REGISTRY_USER and POC_REGISTRY_PASSWORD (a registry token that may push <repository>/*); allow the branches poc/*.",
+    de: "Install schreibt .github/workflows/poc-build.yml. Einmal in GitHub: leg das Environment poc-push mit den Secrets POC_REGISTRY_USER und POC_REGISTRY_PASSWORD an (ein Registry-Token, das <Repository>/* pushen darf); erlaube die Branches poc/*.",
   },
   "config.pocs.build.intro.gitlab": {
-    en: "Install writes .gitlab-ci.yml at the root. Once in GitLab: add the two push variables, protected and scoped to the environment below; the runner needs privileged = true.",
-    de: "Install schreibt .gitlab-ci.yml ins Wurzelverzeichnis. Einmal in GitLab: leg die beiden Push-Variablen an, geschützt und auf das Environment unten beschränkt; der Runner braucht privileged = true.",
+    en: "Install writes .gitlab-ci.yml at the root. Once in GitLab: add POC_REGISTRY_USER and POC_REGISTRY_PASSWORD, protected and scoped to the environment poc-push, and protect the branches poc/*; the runner needs privileged = true.",
+    de: "Install schreibt .gitlab-ci.yml ins Wurzelverzeichnis. Einmal in GitLab: leg POC_REGISTRY_USER und POC_REGISTRY_PASSWORD an, geschützt und auf das Environment poc-push beschränkt, und schütze die Branches poc/*; der Runner braucht privileged = true.",
   },
   "config.pocs.build.unknownHost": {
-    en: "The source repo's host is not known here (a catalog repo, or a connection of an unknown type), so the names of every host are shown.",
-    de: "Der Host des Quell-Repos ist hier nicht bekannt (ein Katalog-Repo oder eine Verbindung unbekannter Art), deshalb stehen die Namen aller Hosts da.",
+    en: "The source repo's host is not known here (a catalog repo, or a connection of an unknown type). On Azure DevOps Install creates the pipeline; on GitHub and GitLab create the environment poc-push with POC_REGISTRY_USER and POC_REGISTRY_PASSWORD.",
+    de: "Der Host des Quell-Repos ist hier nicht bekannt (ein Katalog-Repo oder eine Verbindung unbekannter Art). Auf Azure DevOps legt Install die Pipeline an; auf GitHub und GitLab das Environment poc-push mit POC_REGISTRY_USER und POC_REGISTRY_PASSWORD anlegen.",
   },
   "config.pocs.pairs.name": { en: "Name", de: "Name" },
   "config.pocs.pairs.value": { en: "Value", de: "Wert" },
@@ -2149,8 +2126,8 @@ export const coreMessages = {
   },
   "config.pocs.argo.repoUrl": { en: "Repository URL", de: "Repository-URL" },
   "config.pocs.argo.repoUrl.help": {
-    en: "the source repo as Argo CD's repository credential names it; the AppProject's sourceRepos must include it",
-    de: "das Source-Repo so, wie die Repository-Credential von Argo CD es nennt; die sourceRepos des AppProject müssen es enthalten",
+    en: "the GitOps repo as Argo CD's repository credential names it; the AppProject's sourceRepos must include it",
+    de: "das GitOps-Repo so, wie die Repository-Credential von Argo CD es nennt; die sourceRepos des AppProject müssen es enthalten",
   },
   "config.pocs.argo.applicationSet": { en: "ApplicationSet name", de: "Name des ApplicationSet" },
   "config.pocs.argo.applicationSet.help": {
@@ -2310,8 +2287,8 @@ export const coreMessages = {
   "pocs.detail.started.delete": { en: "The PoC is being deleted.", de: "Der PoC wird gelöscht." },
   "pocs.detail.delete.title": { en: "Delete {name}", de: "{name} löschen" },
   "pocs.detail.delete.help": {
-    en: "This removes the PoC from the cluster. Its source folder stays, and its name can be taken again afterwards.",
-    de: "Das entfernt den PoC aus dem Cluster. Sein Source-Ordner bleibt, und sein Name ist danach wieder frei.",
+    en: "This removes the PoC from the cluster and deletes its source branch; its name can be taken again afterwards.",
+    de: "Das entfernt den PoC aus dem Cluster und löscht seinen Source-Branch; sein Name ist danach wieder frei.",
   },
   "pocs.detail.delete.label": { en: "Type {name} to confirm", de: "Zum Bestätigen {name} eingeben" },
   "pocs.detail.delete.confirm": { en: "Delete the PoC", de: "PoC löschen" },

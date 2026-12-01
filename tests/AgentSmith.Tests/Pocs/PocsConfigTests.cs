@@ -48,6 +48,32 @@ public sealed class PocsConfigTests : IDisposable
         pocs.Problems().Should().ContainSingle().Which.Should().Contain("pocs.targets[].source_repo").And.Contain("'gh/poc-*'");
     }
 
+    // 2026-12-01-ebf3a: the GitOps repo is the source repo unless gitops_repo names another; a glob is refused.
+    [Fact]
+    public void GitOpsRepo_FallsBackToTheSourceRepo_AndAGlobIsRefused()
+    {
+        var pocs = Sound();
+        pocs.Targets[0].GitOpsRepoRef().Should().Be("gh/poc-src");
+        pocs.Targets[0].GitopsRepo = "gl/ops";
+        pocs.Targets[0].GitOpsRepoRef().Should().Be("gl/ops");
+        pocs.Problems().Should().BeEmpty();
+
+        pocs.Targets[0].GitopsRepo = "gl/ops-*";
+        pocs.Problems().Should().ContainSingle().Which.Should().Contain("pocs.targets[].gitops_repo").And.Contain("'gl/ops-*'");
+    }
+
+    // 2026-12-01-ebf3a: root lies in the source repo, deploy_root in the GitOps repo — apart only when they are one repo.
+    [Fact]
+    public void Folders_RootInsideDeployRoot_PassesOnTwoRepos_AndIsRefusedOnOne()
+    {
+        var pocs = Sound();
+        (pocs.Targets[0].Root, pocs.Targets[0].DeployRoot) = ("deploy/code", "deploy");
+        pocs.Problems().Should().ContainSingle().Which.Should().Contain("root").And.Contain("lies inside deploy_root");
+
+        pocs.Targets[0].GitopsRepo = "gl/ops";
+        pocs.Problems().Should().BeEmpty();
+    }
+
     [Theory]
     [InlineData("Main_1", null, "pocs.targets[].name is 'Main_1'")]
     [InlineData("main", "", "source_repo of target 'main' is empty")]

@@ -64,6 +64,16 @@ public sealed class AzurePipelineRunner(
         return await PipelineArtifactZip.ReadAsync(zip, artifact, maxBytes, cancellationToken);
     }
 
+    /// <summary>2026-12-01-ebf3b: a run waiting for a person carries an open checkpoint record (an approval, a check or a
+    /// resource permit) in its timeline; no timeline yet answers false.</summary>
+    public async Task<bool> AwaitsApprovalAsync(string runId, CancellationToken cancellationToken)
+    {
+        var client = await builds(cancellationToken);
+        var timeline = await client.GetBuildTimelineAsync(project, int.Parse(runId, CultureInfo.InvariantCulture), cancellationToken: cancellationToken);
+        return timeline?.Records?.Any(r => r.RecordType?.StartsWith("Checkpoint", StringComparison.OrdinalIgnoreCase) == true
+            && r.State != TimelineRecordState.Completed) == true;
+    }
+
     private async Task<BuildDefinitionReference> DefinitionAsync(BuildHttpClient client, string pipeline, CancellationToken ct)
     {
         var cut = pipeline.LastIndexOf('\\');

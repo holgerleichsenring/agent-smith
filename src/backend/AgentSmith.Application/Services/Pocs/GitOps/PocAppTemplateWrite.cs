@@ -4,7 +4,7 @@ using AgentSmith.Contracts.Providers;
 namespace AgentSmith.Application.Services.Pocs.GitOps;
 
 /// <summary>
-/// 2026-11-23-c81eb: puts the default app template into &lt;template_path&gt;/app/ of the target's source repo in one
+/// 2026-11-23-c81eb: puts the default app template into &lt;template_path&gt;/app/ of the target's GitOps repo in one
 /// checkout-free write; once written the files are the operator's. 2026-11-30-6917: only into an EMPTY folder — the
 /// render fills every file there, so topping up an operator's own template with the defaults it replaced would deploy
 /// them beside it. A folder holding anything → nothing written, and that is said.

@@ -105,6 +105,27 @@ public sealed class PocTargetDeployConfigTests
         pocs.Problems().Should().ContainSingle(p => p.Contains("template_path of targets 'main' and 'second'"));
     }
 
+    // 2026-12-01-ebf3a: each folder is compared on its own repo.
+    [Fact]
+    public void SharedRepo_TwoTargetsOnOneGitOpsRepoWithOtherSourceRepos_MayShareARootName()
+    {
+        var pocs = Sound();
+        pocs.Targets[0].GitopsRepo = "gl/ops";
+        pocs.Targets.Add(Second(t => (t.SourceRepo, t.GitopsRepo, t.Root) = ("gh/other-src", "gl/ops", "pocs")));
+
+        pocs.Problems().Should().NotContain(p => p.Contains("shared repo"));
+    }
+
+    [Fact]
+    public void SharedRepo_AnEqualDeployRootOnOneGitOpsRepo_IsRefusedNamingThatRepo()
+    {
+        var pocs = Sound();
+        pocs.Targets[0].GitopsRepo = "gl/ops";
+        pocs.Targets.Add(Second(t => (t.SourceRepo, t.GitopsRepo, t.DeployRoot) = ("gh/other-src", "gl/ops", "deploy")));
+
+        pocs.Problems().Should().Contain(p => p.Contains("deploy_root of target 'second'") && p.Contains("shared repo 'gl/ops'"));
+    }
+
     [Fact]
     public void Gitops_AbsentReadsTheDefaults_AndZeroAttemptsIsRefused()
     {

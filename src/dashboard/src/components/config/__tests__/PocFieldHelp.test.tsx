@@ -10,12 +10,11 @@ import { PocBuildFields } from "../PocBuildFields";
 import { InfoTip } from "../InfoTip";
 import { pocSourceHost } from "../pocSourceHost";
 
-// 2026-11-30-4b84c: the build section shows the source host's names only, and every PoC target field carries an (i).
+// 2026-11-30-4b84c: every PoC target field carries an (i). 2026-12-01-ebf3b: the build section holds no fields.
 
 const connection = (id: string, type: string) => ({ id, type, authSecret: "TOKEN" }) as StudioEntity;
 const CONNECTIONS = [connection("azdo", "azure_devops"), connection("gh", "github"), connection("lab", "gitlab"), connection("odd", "svn")];
 const REPOS = [{ id: "poc-source", name: "poc-source", branch: "main" } as StudioEntity];
-const BUILD_NAMES = ["pipeline", "githubEnvironment", "gitlabEnvironment", "pushUserSecret", "pushPasswordSecret", "azureServiceConnection"];
 
 describe("pocSourceHost", () => {
   it("pocSourceHost_ConnectionValue_TakesTheConnectionsType", () => {
@@ -34,32 +33,28 @@ describe("pocSourceHost", () => {
 
 describe("PocBuildFields", () => {
   const target = (sourceRepo: string): PocTargetSetting => ({ ...newPocTarget(), name: "main", sourceRepo });
-  const shown = () => BUILD_NAMES.filter((key) => screen.queryByTestId(`b-${key}`) !== null);
 
-  it("PocBuildFields_AzureDevOpsSource_ShowsPipelineAndServiceConnectionOnly", () => {
-    render(<PocBuildFields target={target("azdo/poc-source")} host="azuredevops" enabled testId="b" onChange={() => {}} />);
+  // 2026-12-01-ebf3b: no names or numbers any more — Install, the status check, and on Azure DevOps the one sentence.
+  it("PocBuildFields_AzureDevOps_SaysNothingIsToSetUp_AndOffersInstallAndTheCheck", () => {
+    render(<PocBuildFields target={target("azdo/poc-source")} host="azuredevops" enabled testId="b" />);
     fireEvent.click(screen.getByTestId("b-toggle"));
 
-    expect(shown()).toEqual(["pipeline", "azureServiceConnection"]);
     expect(screen.getByTestId("b-intro")).toHaveTextContent("azure-pipelines.poc-build.yml");
-    expect(screen.queryByTestId("b-unknown-host")).toBeNull();
+    expect(screen.getByTestId("b-nothing")).toHaveTextContent(
+      "Nothing to set up in Azure DevOps: Install creates the pipeline and stores the push credential in it.");
+    expect(screen.getByTestId("b-install")).toBeInTheDocument();
+    expect(screen.getByTestId("b-check-run")).toHaveTextContent("Check build setup");
+    expect(screen.queryByTestId("b-pipeline")).toBeNull();
   });
 
-  it("PocBuildFields_GitHubAndGitLab_ShowTheirEnvironmentAndThePushNames", () => {
-    const { unmount } = render(<PocBuildFields target={target("gh/x")} host="github" enabled testId="b" onChange={() => {}} />);
+  it("PocBuildFields_GitHubOrUnknown_NamesTheHostSteps_WithoutTheAzureSentence", () => {
+    const { unmount } = render(<PocBuildFields target={target("gh/x")} host="github" enabled testId="b" />);
     fireEvent.click(screen.getByTestId("b-toggle"));
-    expect(shown()).toEqual(["githubEnvironment", "pushUserSecret", "pushPasswordSecret"]);
+    expect(screen.getByTestId("b-intro")).toHaveTextContent("POC_REGISTRY_PASSWORD");
+    expect(screen.queryByTestId("b-nothing")).toBeNull();
     unmount();
-    render(<PocBuildFields target={target("lab/x")} host="gitlab" enabled testId="b" onChange={() => {}} />);
+    render(<PocBuildFields target={target("poc-source")} host={null} enabled testId="b" />);
     fireEvent.click(screen.getByTestId("b-toggle"));
-    expect(shown()).toEqual(["gitlabEnvironment", "pushUserSecret", "pushPasswordSecret"]);
-  });
-
-  it("PocBuildFields_UnknownHost_ShowsAllSixUnderTheUnknownLine", () => {
-    render(<PocBuildFields target={target("poc-source")} host={null} enabled testId="b" onChange={() => {}} />);
-    fireEvent.click(screen.getByTestId("b-toggle"));
-
-    expect(shown()).toEqual(BUILD_NAMES);
     expect(screen.getByTestId("b-unknown-host")).toBeInTheDocument();
   });
 });
@@ -109,7 +104,7 @@ describe("PocsSettingsForm field help", () => {
       .filter((field) => !field.parentElement?.closest(".field") && !field.dataset.testid?.endsWith("-check"))
       .filter((field) => field.querySelector(":scope > label"));
 
-    expect(fields.length).toBeGreaterThan(50);
+    expect(fields.length).toBeGreaterThan(40);
     for (const field of fields) {
       const label = field.querySelector(":scope > label")!;
       expect(within(label as HTMLElement).queryByTestId("infotip"), label.textContent ?? "").not.toBeNull();

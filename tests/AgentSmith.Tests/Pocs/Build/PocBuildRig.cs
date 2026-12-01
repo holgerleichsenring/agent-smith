@@ -35,6 +35,8 @@ internal sealed class PocBuildRig
     internal RepoType Host { get; set; } = RepoType.GitHub;
     internal Dictionary<string, string?> Artifacts { get; } = [];
 
+    internal RepoConnection SourceRepo => new() { Name = "poc-src", Type = Host, Url = "https://github.com/example/poc-src" };
+
     internal PocBuildRig()
     {
         Store.Rows[1] = new FakeScanStore.Row { State = PocRevisionStates.Validated, VerdictJson = new PocScanVerdict([], []).ToJson(), CommitSha = Sha };
@@ -86,9 +88,11 @@ internal sealed class PocBuildRig
         var run = new PocBuildRun(runners,
             new PocBuildStart(new PocBuildInputs(), ignore, secretRules, Store, NullLogger<PocBuildStart>.Instance),
             new PocBuildFollow(Clock), new PocBuildOutcome(report, Store, overrule), Store);
-        var config = new AgentSmithConfig { Pocs = Pocs };
+        // 2026-12-01-ebf3a: the target's source repo is resolved from the catalog, no longer the project's first repo.
+        var config = new AgentSmithConfig { Pocs = Pocs, Repos = new() { [Pocs.Targets[0].SourceRepo] = SourceRepo } };
         var source = new PocsConfigSource(Mock.Of<IConfigurationLoader>(l => l.LoadConfig(It.IsAny<string>()) == config), new ServerContext("agentsmith.yml"));
-        return new PocPipelineBuildHandler(Store, source, overrule, run, NullLogger<PocPipelineBuildHandler>.Instance);
+        return new PocPipelineBuildHandler(Store, source, overrule, run, new AgentSmith.Application.Services.Pocs.Pipeline.PocTargetRepos(
+            Mock.Of<IConnectionRepoUrlBuilder>()), NullLogger<PocPipelineBuildHandler>.Instance);
     }
 
     internal PocPipelineBuildContext Context(bool overrule = false, params string[] ids)
@@ -96,7 +100,7 @@ internal sealed class PocBuildRig
         var pipeline = new PipelineContext();
         pipeline.Set(AgentSmith.Contracts.Commands.ContextKeys.RunId, "as-run");
         return new PocPipelineBuildContext(pipeline,
-            new ResolvedProject { Name = "poc-ann", Repos = [new RepoConnection { Name = "poc-src", Type = Host, Url = "https://github.com/example/poc-src" }] },
+            new ResolvedProject { Name = "poc-ann", Repos = [SourceRepo] },
             new PocSeeds(7, 1, "ann-sub", overrule, overrule ? "a reason" : null, ids));
     }
 

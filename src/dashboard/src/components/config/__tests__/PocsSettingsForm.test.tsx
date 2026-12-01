@@ -11,7 +11,6 @@ import {
 } from "../PocsSettingsForm";
 import { newPocDeployBlocks } from "../PocDeployFields";
 import { newPocArgo } from "../PocArgoFields";
-import { POC_BUILD_DEFAULTS } from "../PocBuildFields";
 import { newPocSecrets } from "../PocSecretsFields";
 
 // 2026-11-23-933da: the PoCs settings form edits the switch, the poc- projects' agent and tracker, and the targets,
@@ -44,6 +43,18 @@ describe("PocsSettingsForm", () => {
     vi.restoreAllMocks();
   });
 
+  // 2026-12-01-ebf3a: the template and deploy folders may live in another repo.
+  it("PocsSettingsForm_AGitOpsRepo_IsPickedLikeTheSourceRepo", () => {
+    const seen: SettingValue[] = [];
+    render(<Harness seen={seen} />);
+
+    fireEvent.click(screen.getByTestId("setting-pocs-target-add"));
+    fireEvent.change(screen.getByTestId("setting-pocs-target-0-gitops-catalog"), { target: { value: "poc-source" } });
+
+    const saved = JSON.parse(JSON.stringify(seen[seen.length - 1])) as PocsSetting;
+    expect(saved.targets![0].gitopsRepo).toBe("poc-source");
+  });
+
   it("PocsSettingsForm_SwitchAndATarget_RoundTripToTheWireShape", () => {
     const seen: SettingValue[] = [];
     render(<Harness seen={seen} />);
@@ -61,10 +72,9 @@ describe("PocsSettingsForm", () => {
     expect(saved).toEqual({
       enabled: true, projectAgent: "claude", projectTracker: "jira",
       targets: [{
-        name: "main", sourceRepo: "poc-source", root: "pocs", deployRoot: "deploy", templatePath: "poc-template",
+        name: "main", sourceRepo: "poc-source", gitopsRepo: null, root: "pocs", deployRoot: "deploy", templatePath: "poc-template",
         domainPattern: "{app}.poc.example.internal", lifetimeDays: 90, reminderDays: [10, 2], perPersonLimit: 3,
         registry: { loginServer: "", repository: "pocs" },
-        build: POC_BUILD_DEFAULTS,
         secrets: { provider: "sealed_secrets", sealedSecretsCert: null, sealedSecretsCertUrl: null },
         ingress: { class: null, tlsIssuer: null },
         auth: { ingressAnnotations: {} },
@@ -202,23 +212,24 @@ describe("PocsSettingsForm", () => {
     expect(screen.queryByTestId(`${id}-check-run`)).toBeNull();
   });
 
-  // 2026-11-23-933dd: the Trivy image, the build block of a target and the Install action.
-  it("PocsSettingsForm_TrivyImageAndBuildFields_EditAndRoundTrip", () => {
+  // 2026-11-23-933dd: the Trivy image and the Install action. 2026-12-01-ebf3b: the build has no fields of its own;
+  // the registry's push user and password are edited for an Azure DevOps or unknown host.
+  it("PocsSettingsForm_TrivyImageAndPushCredential_EditAndRoundTrip", () => {
     const seen: SettingValue[] = [];
     render(<Harness seen={seen} />);
     fireEvent.click(screen.getByTestId("setting-pocs-scan-toggle"));
     fireEvent.click(screen.getByTestId("setting-pocs-target-add"));
     fireEvent.click(screen.getByTestId("setting-pocs-target-0-build-toggle"));
+    expect(screen.queryByTestId("setting-pocs-target-0-build-buildTimeoutMinutes")).toBeNull();
 
     const trivy = "aquasec/trivy@sha256:" + "b".repeat(64);
     fireEvent.change(screen.getByTestId("setting-pocs-scan-trivyImage"), { target: { value: trivy } });
-    expect(screen.getByTestId("setting-pocs-target-0-build-buildTimeoutMinutes")).toHaveValue(12);
-    fireEvent.change(screen.getByTestId("setting-pocs-target-0-build-buildTimeoutMinutes"), { target: { value: "15" } });
-    fireEvent.change(screen.getByTestId("setting-pocs-target-0-build-githubEnvironment"), { target: { value: "registry-push" } });
+    fireEvent.change(screen.getByTestId("setting-pocs-target-0-registry-push-user"), { target: { value: "pusher" } });
 
     const saved = JSON.parse(JSON.stringify(seen[seen.length - 1])) as PocsSetting;
     expect(saved.scan.trivyImage).toBe(trivy);
-    expect(saved.targets[0].build).toEqual({ ...POC_BUILD_DEFAULTS, buildTimeoutMinutes: 15, githubEnvironment: "registry-push" });
+    expect(saved.targets[0].registry?.pushUser).toBe("pusher");
+    expect(saved.targets[0]).not.toHaveProperty("build");
   });
 
   it("PocsSettingsForm_Install_IsOffWhileThePocsSwitchIs_AndSaysTheRunsOutcome", async () => {

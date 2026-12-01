@@ -92,16 +92,13 @@ jobs:
           downloadType: single
           artifactName: poc-image-tar
           downloadPath: $(System.DefaultWorkingDirectory)
-      - task: Docker@2
-        displayName: Sign in to the registry, in this job only
-        inputs:
-          command: login
-          containerRegistry: @@AZURE_SERVICE_CONNECTION@@
       - bash: |
           @@PUSH@@
-        displayName: Push the image
+        displayName: Sign in to the registry and push the image
         env:
           @@ENV@@
+          POC_REGISTRY_USER: $(@@PUSH_USER@@)
+          POC_REGISTRY_PASSWORD: $(@@PUSH_PASSWORD@@)
       - task: PublishBuildArtifacts@1
         inputs:
           PathtoPublish: out

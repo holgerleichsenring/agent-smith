@@ -278,7 +278,7 @@ export function secretUsers(
     if (token === id || token === `\${${id}}`) used.push(t("config.card.registry", { host: r.host }));
   }
   for (const target of pocTargets) {
-    if (same(target.argo?.tokenSecret)) used.push(t("config.card.pocTarget", { name: target.name }));
+    if (same(target.argo?.tokenSecret) || same(target.registry?.pushPassword)) used.push(t("config.card.pocTarget", { name: target.name })); // ebf3b: + push password
   }
   return used;
 }

@@ -36,7 +36,7 @@ internal sealed class FakeScanStore : IPocScanStore, IPocIntakeStore, IPocBuildS
             ? new PocScanSubject(pocId, "todo", PocState, "pocs/poc-ann/todo", revision, r.State, Rows.Keys.Max(), "s", revision.ToString(),
                 r.ManifestJson, r.VerdictJson, r.OverruledIdsJson, r.CommitSha)
             {
-                Target = "main", BlockedStage = r.BlockedStage, ImageVerdictJson = r.ImageVerdictJson, Digest = r.Digest,
+                Target = "main", Project = "poc-ann", BlockedStage = r.BlockedStage, ImageVerdictJson = r.ImageVerdictJson, Digest = r.Digest,
                 PipelineRunId = r.PipelineRunId, PipelineUrl = r.PipelineUrl,
             }
             : null);

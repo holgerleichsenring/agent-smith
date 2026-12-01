@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-ebf3a
+
+decisions:
+  - category: Architecture
+    chose: "A PoC target names two repos: source_repo (code, one branch per PoC, build pipeline) and gitops_repo (template, deploy folders, ApplicationSet generator), each on its own connection; an empty gitops_repo reads the source repo"
+    over: "One repo holding code, pipeline, template and deploy folders"
+    reason: "decider: operator — 2026-12-01: sources never land in the GitOps repo; the two may live on different hosts and connections. An existing target keeps its behaviour."
+  - category: Architecture
+    chose: "Each PoC's code lives on its own branch of the source repo, cut from the default branch and never merged by codeably, at <root>/<project>/<poc>/; every source step (commit, build, delete) follows the branch"
+    over: "All PoC folders on the default branch"
+    reason: "decider: operator — 2026-12-01: an operator may merge branches into a develop branch for an overview without conflicts, because each folder path stays unique."
+  - category: Implementation
+    chose: "Branch name poc/<target>/<project>/<poc>"
+    over: "poc/<project>/<poc> (the operator's example), or the PoC's row id in the name"
+    reason: "decider: agent — every segment is a DNS label, so the ref is always valid; a live name is unique per target, and the target keeps two targets on one source repo apart (the operator's shape would collide there). The row id would make a re-used name never meet an old branch, but the operator's default (delete the branch with the PoC) already gives a clean start; a branch a host refused to delete is committed onto, the folder replaced exactly."
+  - category: Implementation
+    chose: "A delete deletes the PoC's source branch after the deploy folder is gone, through IWorkBranchCleanup with the tip codeably last committed; a refusal, an error or a host without branch deletes leaves the run green and says the branch stays"
+    over: "Keeping the branch, or failing the delete run when the branch cannot be deleted"
+    reason: "decider: operator — 2026-12-01, the brief's default: delete it with the PoC so a re-used name starts clean; the series report names it for the operator to confirm. The branch delete never fails the run, because the PoC is already gone from the cluster; Azure DevOps deletes by compare-and-swap on the tip, so a branch someone else pushed to stays."
+  - category: Implementation
+    chose: "Every commit on a PoC branch carries the build pipeline file from the default branch (sparse set + checkout from the default head)"
+    over: "Building with ref null (default-branch pipeline fetching the sha), or leaving the branch's pipeline file as cut"
+    reason: "decider: agent — the operator ruled the pipeline runs on the PoC's branch, and hosts run the pipeline file of the branch they build; a branch cut before a re-install would otherwise keep an outdated file forever (reviewer finding). A rebuild without a new commit still runs the branch's file; said in docs."
+  - category: Implementation
+    chose: "The source commit, the build and the branch delete resolve the target's source repo from the configuration (PocTargetRepos.Source), the GitOps commit its GitOps repo; none takes the poc- project's first repo any more"
+    over: "Keeping context.Project.Repos.FirstOrDefault()"
+    reason: "decider: agent — reviewer finding: a person with PoCs on two targets has both source repos in one project, so the first repo was the wrong one for the second target. PocSourceRepos became PocTargetRepos with Source and GitOps, one resolver."
+  - category: Implementation
+    chose: "Folder checks compare each folder on its own repo (root on the source ref, deploy_root/template_path on the GitOps ref), refs compared as written"
+    over: "Resolving both refs to URLs before comparing"
+    reason: "decider: agent — Contracts cannot resolve refs; two spellings of one repo are compared as two (documented). The resolution copies in PocTargetReferences and PocMachineFindings are kept and extended rather than merged (Infrastructure.Core cannot reference Application)."
+  - category: Implementation
+    chose: "The Azure DevOps YAML moves to <root>/azure-pipelines.poc-build.yml in the source repo"
+    over: "<template_path>/azure-pipelines.poc-build.yml"
+    reason: "decider: agent — template_path is now a folder of the GitOps repo, and the pipeline file must be in the source repo; 2026-12-01-ebf3b repoints the definition at Install."
+  - category: Scope
+    chose: "A revision committed before the upgrade but not built needs a new upload; folders already on the default branch stay"
+    over: "Re-committing a stored sha onto the PoC branch, or moving old folders"
+    reason: "decider: agent — reviewer finding; the edge needs an in-flight, unbuilt revision at upgrade time, and a new upload settles it. Said in upgrade_impact and upgrading.md."
+  - category: Scope
+    chose: "The drafts 2026-12-01-3515b (Azure build setup with a Library variable group) and 2026-12-01-3515c (template check with a starter switch) are deleted unbuilt"
+    over: "Building them as drafted"
+    reason: "decider: operator — 2026-12-01: superseded by the series 2026-12-01-ebf3 (ebf3b replaces 3515b without a variable group, ebf3c replaces 3515c with one Gateway API starter); their reviewer findings were carried into ebf3b and ebf3c."

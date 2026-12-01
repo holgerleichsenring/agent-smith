@@ -36,6 +36,19 @@ public sealed class PocTargetReferencesTests
             .And.Contain(r => r.Contains("pocs.targets[].source_repo of target 'main' names 'gitlab/poc-src'"));
     }
 
+    // 2026-12-01-ebf3a: a gitops_repo that names nothing is found like a source_repo.
+    [Fact]
+    public void Findings_AnUnknownGitOpsRepo_NamesItsKey()
+    {
+        var pocs = PocsConfigTests.Sound();
+        pocs.Targets[0].GitopsRepo = "poc-src";
+        PocTargetReferences.Findings(Config(pocs)).Should().BeEmpty();
+
+        pocs.Targets[0].GitopsRepo = "gitlab/ops";
+        PocTargetReferences.Findings(Config(pocs)).Should().ContainSingle().Which.Reason
+            .Should().Contain("pocs.targets[].gitops_repo of target 'main' names 'gitlab/ops'");
+    }
+
     [Fact]
     public void Findings_WhileOff_AreAdvisory()
     {

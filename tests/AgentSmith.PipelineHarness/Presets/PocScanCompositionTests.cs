@@ -43,9 +43,11 @@ public sealed class PocScanCompositionTests
             .Which.MaskedSnippet.Should().Be("KEY = \"<secret at src/config.py:1>\"");
         blockedRevision.VerdictJson.Should().NotContain("AKIAABCDEFGHIJKLMNOP");
         clean.IsSuccess.Should().BeTrue(clean.Message);
-        (await repo.OriginAsync("rev-parse", "main~1")).Should().Be(cleanRevision.CommitSha); // c81eb: the GitOps commit follows it
-        (await repo.OriginAsync("ls-tree", "-r", "--name-only", "main")).Split('\n')
+        // 2026-12-01-ebf3a: the clean revision is committed on its PoC's branch; the blocked one never reaches git.
+        (await repo.OriginAsync("rev-parse", "poc/main/poc-lee/clean")).Should().Be(cleanRevision.CommitSha);
+        (await repo.OriginAsync("ls-tree", "-r", "--name-only", "poc/main/poc-lee/clean")).Split('\n')
             .Should().Contain("pocs/poc-lee/clean/src/config.py").And.NotContain(p => p.Contains("leaky"));
+        (await repo.OriginAsync("branch", "--list", "poc/main/poc-lee/leaky")).Should().BeEmpty();
     }
 
     private static async Task<(CommandResult Result, PocRevision Revision)> ImportAndRunAsync(

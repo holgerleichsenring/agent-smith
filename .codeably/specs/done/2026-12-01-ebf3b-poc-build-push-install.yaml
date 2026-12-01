@@ -1,0 +1,128 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-ebf3b
+goal: "The registry block holds the push credential; on Azure DevOps Install creates the pipeline and its secret push variables; the build block and its keys leave the config."
+
+applies_to: "default (registry push keys, build block retired, fixed build values, Azure pipeline definition seam + REST, install step, build status route, approval sentence in the follow, docs) + dashboard (registry push fields, build section status only)"
+
+requires: [2026-11-23-933dd, 2026-11-30-4b84c, 2026-12-01-3515a, 2026-12-01-ebf3a]
+
+supersedes: [2026-12-01-3515b]
+
+upgrade_impact: "Behind pocs.enabled. pocs.targets[].build is retired whole (RetiredConfigKeys row; every stored target carries the block, so each shows the advisory until one save drops it): the Azure DevOps pipeline is now poc-build-<target>, the GitHub/GitLab environment poc-push, the variable names POC_REGISTRY_USER/POC_REGISTRY_PASSWORD and the timings (queue 3, build 12, scan 5, push 3 minutes, a read every 15 s, a report up to 1024 KB) are fixed; a target that had renamed the GitHub/GitLab environment or push secrets must rename them in the host to these. registry gains push_user and push_password (a secrets-catalog name): for an Azure DevOps source repo both are required while PoCs are on, a blocking finding until saved. Azure DevOps: Install now creates or repoints the pipeline poc-build-<target> and writes the two push variables into it as secret definition variables (visible to every job that maps them, unlike a GitHub environment or GitLab protected variable); codeably's Azure DevOps identity needs Edit build pipeline (project level). The Docker registry service connection, its permit and a pipeline you created as poc-build are no longer used: delete them. Rotation: save a new password and run Install again. A PoC branch keeps its old pipeline file until its next commit. New route POST /api/config/pocs/build/check (config.write + diagnostics.probe)."
+facts:
+  - claim: "PocBuildConfig holds pipeline, both environments, both push names, azure_service_connection and six numbers; its doc says the numbers are read by every build."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocBuildConfig.cs:5-48"
+  - claim: "Its readers: install scalars and values, build inputs (pipeline), follow (deadline, poll), report (report_kb), the wall-time finding and the install sentence."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Pipeline/PocTemplateScalars.cs:12-22, src/backend/AgentSmith.Application/Services/Pocs/Pipeline/PocPipelineValues.cs:8-18, src/backend/AgentSmith.Application/Services/Pocs/Build/PocBuildInputs.cs:30-35, src/backend/AgentSmith.Application/Services/Pocs/Build/PocBuildFollow.cs:18-31, src/backend/AgentSmith.Application/Services/Pocs/Build/PocBuildReport.cs:20-36, src/backend/AgentSmith.Application/Services/Configuration/PocBuildWallTime.cs:23-35, src/backend/AgentSmith.Application/Services/Pocs/Pipeline/PocPipelineWrite.cs:34-36, src/backend/AgentSmith.Application/Services/Pocs/Build/PocBuildJob.cs:13"
+  - claim: "The Azure push job signs in with Docker@2 over the service connection; GitHub maps environment secrets and GitLab environment variables into the push step only."
+    evidence: "src/backend/AgentSmith.Application/Resources/PocPipeline/azure.yml:77-108, src/backend/AgentSmith.Application/Resources/PocPipeline/github.yml:80-98, src/backend/AgentSmith.Application/Resources/PocPipeline/gitlab.yml:50-70, src/backend/AgentSmith.Application/Services/Pocs/Pipeline/GitLabPocCi.cs:19"
+  - claim: "Install writes the YAML then tells the operator to create the pipeline and permit the service connection by hand."
+    evidence: "src/backend/AgentSmith.Application/Services/Handlers/PocTargetInstallHandler.cs:30-39, src/backend/AgentSmith.Application/Services/Pocs/Pipeline/PocPipelineWrite.cs:15-36"
+  - claim: "The Azure runner finds the pipeline by name through BuildHttpClient (any folder when none is named; two of one name refused) with the repo's token; PipelineHttp makes authorised raw JSON calls; AzureDevOpsAuth builds the header."
+    evidence: "src/backend/AgentSmith.Infrastructure/Services/Providers/Pipelines/AzurePipelineRunner.cs:67-80, src/backend/AgentSmith.Infrastructure/Services/Factories/PipelineRunnerFactory.cs:52-58, src/backend/AgentSmith.Infrastructure/Services/Providers/Pipelines/PipelineHttp.cs:12-30, src/backend/AgentSmith.Infrastructure/Services/Providers/AzureDevOpsAuth.cs:14-18"
+  - claim: "The follow polls until the deadline and then says only that the host never finished; nothing asks why a run waits."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Build/PocBuildFollow.cs:11-31, src/backend/AgentSmith.Contracts/Providers/IPipelineRunner.cs:10-24"
+  - claim: "Catalog secrets resolve through ISecretValues and are masked in run output (All)."
+    evidence: "src/backend/AgentSmith.Contracts/Services/ISecretValues.cs:9-24"
+  - claim: "Retiring a key (or a whole block) is one RetiredConfigKeys row; loaders skip unknown members and a save drops them."
+    evidence: "src/backend/AgentSmith.Infrastructure.Core/Services/Configuration/Retired/RetiredConfigKeys.cs:91-117, src/backend/AgentSmith.Infrastructure.Core/Services/Configuration/YamlConfigurationLoader.cs:84-89"
+  - claim: "PoC draft checks are POST routes under /api/config/pocs needing config.write + diagnostics.probe, listed in the route baseline and ConfigStudioRouteSplitTests; the panel renders a DraftCheckReport per kind."
+    evidence: "src/backend/AgentSmith.Server/Extensions/ConfigDraftCheckEndpoints.cs:30-34, tests/AgentSmith.Tests/Server/route-permission-baseline.tsv:153, tests/AgentSmith.Tests/ConfigStudio/ConfigStudioRouteSplitTests.cs:81, src/dashboard/src/components/config/DraftCheckPanel.tsx:23-56"
+  - claim: "The dashboard build section edits the six names and six numbers per host; the secret card names a PoC target by argo.token_secret."
+    evidence: "src/dashboard/src/components/config/PocBuildFields.tsx:17-67, src/dashboard/src/components/config/EntityCard.tsx:279-281"
+  - claim: "A new hard-coded bound fails HardCodedLimitRatchetTests unless it is config or marked 'not a limit'."
+    evidence: "tests/AgentSmith.Tests/Architecture/HardCodedLimitRatchetTests.cs:19-26"
+  - claim: "More readers: GitLab's login line, the Azure shape's empty login, the target's Problems(), the build config tests, the too-large report test, the template tests, the new-target form and the field-help test."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Pipeline/GitLabPocCi.cs:16-19, src/backend/AgentSmith.Application/Services/Pocs/Pipeline/AzurePocPipeline.cs:18, src/backend/AgentSmith.Contracts/Models/Configuration/PocTargetConfig.cs:64, tests/AgentSmith.Tests/Pocs/Build/PocBuildConfigTests.cs, tests/AgentSmith.Tests/Pocs/Build/PocPipelineBuildHandlerTests.cs:153-155, tests/AgentSmith.Tests/Pocs/Build/PocPipelineTemplateTests.cs:63-76, src/dashboard/src/components/config/PocsSettingsForm.tsx:88, src/dashboard/src/components/config/__tests__/PocFieldHelp.test.tsx:103-110"
+  - claim: "3515a's texts say codeably holds no registry credential; a stored target serialises its default build block, which the retired-key detector counts as set."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocRegistryConfig.cs:9-10, src/backend/AgentSmith.Infrastructure.Core/Services/Configuration/Retired/RetiredConfigKeys.cs:29-31, src/dashboard/src/components/config/PocRegistryFields.tsx:7-9, src/backend/AgentSmith.Contracts/Models/Configuration/PocTargetConfig.cs:40"
+  - claim: "The host of a ref is looked up only in PocMachineFindings (Infrastructure.Core)."
+    evidence: "src/backend/AgentSmith.Infrastructure.Core/Services/Configuration/PocMachineFindings.cs:25-32"
+  - claim: "Operator 2026-12-01: push credential in codeably (push_user plain, push_password a catalog secret); on Azure DevOps Install creates/updates the definition by REST (same-name lookup, repoint only codeably's YAML, GET+PUT with revision) and writes POC_REGISTRY_USER/POC_REGISTRY_PASSWORD as secret definition variables mapped only into the push job; no service connection, no variable group; build keys become fixed defaults; the form's build section is Install + read-only status; a run waiting on an approval ends saying so."
+    evidence: "observed: 2026-12-01, operator ruling in the session brief"
+
+assumptions:
+  - claim: "POST {org}/{project}/_apis/pipelines?api-version=7.1 with folder, name and configuration {type: yaml, path, repository {id, type: azureReposGit}} creates a YAML pipeline without an agent queue; a full GET + PUT of _apis/build/definitions/{id} keeps every property and sets process.yamlFilename and variables {name: {value, isSecret: true}}."
+    check: "Faked-HTTP tests pin the bodies; one manual Install against an Azure DevOps project."
+  - claim: "A run waiting for an approval or a resource permit has an open timeline record whose type starts with 'Checkpoint'."
+    check: "Faked timeline test; a null timeline answers false."
+
+scope:
+  in: >
+    CONFIG: PocRegistryConfig gains PushUser and PushPassword (catalog secret name); Problems(): a set push_user must be
+    plain (no whitespace). PocRepoHoster (Contracts) answers a ref's host, shared by PocMachineFindings and the new
+    PocPushCredentialFindings (Infrastructure.Core, beside it): for an Azure DevOps source repo an empty push_user or
+    push_password, or a push_password naming no catalog secret, is blocking while PoCs are on and advisory while off.
+    PocBuildConfig is deleted with PocTargetConfig.Build; RetiredConfigKeys row pocs.targets.*.build. PocBuildDefaults
+    (Contracts) holds the fixed names, the numbers and DeadlineMinutes, and PipelineName(target) = 'poc-build-<target>';
+    its file joins the limit baseline (decider: operator, recorded). Readers migrated: scalars, values, inputs, follow,
+    report, wall-time finding (its sentence says raise pocs.run_wall_time_seconds), GitLab login, Problems(), tests.
+    3515a's 'no registry credential' texts become 'no pull credential; the push credential is held only to hand it to the
+    Azure DevOps pipeline'. Schema, example, secret card (push_password).
+    YAML: the Azure push job drops Docker@2; AzurePocPipeline's Login is the docker login --password-stdin line; the push
+    step maps POC_REGISTRY_USER/PASSWORD from $(POC_REGISTRY_USER)/$(POC_REGISTRY_PASSWORD) into its env only; the login
+    refuses a value still reading '$(' (variable missing) naming it. GitHub/GitLab files take the fixed names.
+    SEAM (Contracts/Providers): IPipelineDefinitions — FindAsync(name): the list call by name (any folder), then a GET per
+    id for repository id and process.yamlFilename; RepositoryIdAsync(); CreateAsync(name, yamlPath) through the pipelines
+    API at the root folder; UpdateAsync(id, yamlPath, variables) as full GET + PUT of the build definition JSON (revision
+    and unknown properties kept); VariablesAsync(id) the names set. IPipelineDefinitionsFactory.Create(repo) answers one
+    for Azure DevOps, null otherwise. AzurePipelineDefinitions (Infrastructure) on PipelineHttp + AzureDevOpsAuth with the
+    repo's token. IPipelineRunner gains AwaitsApprovalAsync(runId) with a default false; the Azure runner reads the build
+    timeline for an open Checkpoint* record.
+    INSTALL: before the YAML write on Azure DevOps, push_user and the password (ISecretValues) are resolved, missing ones
+    fail Install naming the keys. After it, PocPipelineDefinition (Application): none -> create then update; one of this
+    repository on our path -> update (variables); one of this repository on another path whose file at the default
+    branch carries the marker -> update (repoint + variables); another repository, an unmarked file or two definitions
+    -> refused naming it. A refusal or host error fails Install before the template step. The manual-steps sentence goes;
+    the outcome names the pipeline and says the push variables are set (never their values).
+    STATUS: PocBuildCheck (Application) on the SAVED target: pipeline file on the source repo's default branch written by
+    codeably; on Azure DevOps the definition exists and runs that file, and both push variables are set. Read-only;
+    stops at the first failure; IPocBuildCheck in Contracts; POST /api/config/pocs/build/check {target}
+    (config.write + diagnostics.probe, outside PocsGate); baseline row and route-split test.
+    FOLLOW: every pending read past PocBuildDefaults.QueueMinutes asks AwaitsApprovalAsync; true ends the step:
+    'the run waits for an approval or a permit in Azure DevOps (first use of a pool or other protected resource):
+    open <url>, approve it, then deploy again'.
+    DASHBOARD: registry section gains push user and push password (secret picker), shown for an Azure DevOps or unknown
+    host only; the build section shows Install, a 'Check build setup' DraftCheckPanel kind poc-build (target name, testid
+    ending -check) and on Azure DevOps the sentence 'Nothing to set up in Azure DevOps: Install creates the pipeline and
+    stores the push credential in it.' plus 'codeably's Azure DevOps identity needs Edit build pipeline on the project.'
+    (en+de); the build names and numbers, POC_BUILD_DEFAULTS and PocBuildSetting go; GitHub/GitLab intros name the
+    fixed environment and variables.
+    DOCS: settings.md build and registry sections (rotation = save + Install; the Azure credential is a definition
+    variable), agentsmith-yml.md, how-it-works/pocs.md, upgrading.md.
+  out: "Creating GitHub environments or GitLab variables through their APIs. A variable group or service connection. Approving a waiting run. One pipeline file per target on GitHub/GitLab."
+steps:
+  - id: config
+    action: "Registry push keys; references; PocBuildConfig gone, PocBuildDefaults; retired row; readers; schema, example."
+  - id: yaml
+    action: "azure.yml push job env + docker login; scalars."
+  - id: seam
+    action: "IPipelineDefinitions + factory + AzurePipelineDefinitions; AwaitsApprovalAsync; DI."
+  - id: install
+    action: "PocPipelineDefinition in the install step; sentence."
+  - id: status
+    action: "PocBuildCheck + route + baseline."
+  - id: follow
+    action: "Approval sentence in PocBuildFollow."
+  - id: dashboard
+    action: "Registry push fields, build section, configApi, i18n, tests."
+  - id: docs
+    action: "settings.md, agentsmith-yml.md, how-it-works/pocs.md, upgrading.md."
+
+tests:
+  - "PocRegistryConfigTests: push_user with a space is refused; empty passes Problems()"
+  - "PocPushCredentialFindingsTests: Azure DevOps target while on without push keys is blocking; push_password naming no catalog secret is named; a GitHub target needs neither"
+  - "SettingsRoundTripTests: a stored target with a build block loads and saves without it; the retired-key detector names it"
+  - "PocPipelineTemplateTests: the Azure push job has no Docker@2, maps both variables into the push step only; build and scan name neither"
+  - "AzurePipelineDefinitionsTests (faked HTTP): find, create body, GET+PUT keeps unknown properties and the revision and sets yamlFilename and secret variables, variables read back"
+  - "PocPipelineDefinitionTests: none -> create+update; ours -> update; marked other path -> repoint; unmarked, other repository or two -> refused naming it"
+  - "PocTargetInstallTests: Azure DevOps outcome names poc-build-<target> and the push variables; a missing password fails before the YAML is written; GitHub asks no definition"
+  - "PocBuildCheckTests: GitHub stops after the file; Azure DevOps without the variables fails naming them; an unmarked file fails the file step"
+  - "PocBuildFollowTests: a pending run past the queue time that awaits an approval ends with the sentence and the url"
+  - "AzurePipelineRunner: an open Checkpoint record answers true, completed or none false"
+  - "Server HTTP: POST /api/config/pocs/build/check answers with pocs off; baseline row"
+  - "Dashboard: registry shows push user and password; build section shows Install, the check and the Azure sentence, no names or numbers"
+
+done:
+  - "On an Azure DevOps source repo with nothing set up in Azure DevOps, Install writes the YAML and creates poc-build-<target> with the two secret push variables, the build check is green and a first build runs on the PoC branch."
+  - "A build pending past the queue time whose timeline shows an open checkpoint ends with the approval sentence and the run's url (faked timeline)."

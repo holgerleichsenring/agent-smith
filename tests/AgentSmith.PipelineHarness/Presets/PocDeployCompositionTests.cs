@@ -63,7 +63,9 @@ public sealed class PocDeployCompositionTests
         var revision = await sp.GetRequiredService<AgentSmithDbContext>().Set<PocRevision>().AsNoTracking().SingleAsync(r => r.PocId == started!.PocId);
         (revision.State, revision.Port).Should().Be((PocRevisionStates.Built, 8000), "933dd: the run ends after the image is pushed");
         revision.ManifestJson.Should().Contain("app.py");
-        revision.CommitSha.Should().Be(await repo.OriginAsync("rev-parse", "main~1"), "933dc: a clean revision is committed; c81eb: the GitOps commit follows it");
+        revision.CommitSha.Should().Be(await repo.OriginAsync("rev-parse", "poc/main/poc-lee/todo"),
+            "933dc: a clean revision is committed; 2026-12-01-ebf3a: on the PoC's own branch");
+        repo.Build.Starts.Single().Ref.Should().Be("poc/main/poc-lee/todo", "2026-12-01-ebf3a: the pipeline runs on the PoC's branch");
         revision.Digest.Should().Be(PocHarnessBuildHost.Digest, "933dd: the pushed digest the push job reported");
         repo.Build.Starts.Single().Inputs["sha"].Should().Be(revision.CommitSha);
         // 2026-12-01-3515a: a PoC without secret variables seals nothing — codeably delivers no pull secret.

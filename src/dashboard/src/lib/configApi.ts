@@ -389,6 +389,11 @@ export async function checkTrackerDraft(
 
 /** 2026-11-23-c81ec: a PoC target's unsaved Argo block — values, token secret and expiry, host, scope, then the
  *  ApplicationSet as it is on Argo CD now. */
+/** 2026-12-01-ebf3b: the build section's read-only status of a SAVED PoC target. */
+export async function checkPocBuild(target: string, signal?: AbortSignal): Promise<DraftCheckReport> {
+  return sendJson<DraftCheckReport>("POST", `/api/config/pocs/build/check`, { target }, signal);
+}
+
 export async function checkPocArgoDraft(
   target: string,
   draft: PocArgoSetting,
@@ -1173,6 +1178,8 @@ export interface HoldsSetting {
 export interface PocTargetSetting {
   name: string;
   sourceRepo: string;
+  /** 2026-12-01-ebf3a: the repo of the app template and the deploy folders; null or empty reads the source repo. */
+  gitopsRepo?: string | null;
   root: string;
   deployRoot: string;
   templatePath: string;
@@ -1182,8 +1189,6 @@ export interface PocTargetSetting {
   perPersonLimit: number;
   /** 2026-11-23-933de: the container registry PoC images are read from; required, null on a target saved before it. */
   registry: PocRegistrySetting | null;
-  /** 2026-11-23-933dd: how the source repo host's pipeline builds, scans and pushes; absent reads as the defaults. */
-  build?: PocBuildSetting | null;
   /** 2026-11-23-933dg: how a PoC's secret variables and pull secret are sealed; absent reads as the defaults. */
   secrets?: PocSecretsSetting | null;
   /** 2026-11-23-c81eb: how its PoCs are reached, put behind auth and confined; each absent block reads as the defaults
@@ -1297,28 +1302,14 @@ export interface PocVariablesSetting {
   maxValueKb: number;
 }
 
-/** 2026-11-23-933dd: agentsmith.yml pocs.targets[].build — the names the pipeline's push job uses, the job timeouts in
- *  minutes, how often a build is read and the largest scan report read back. */
-export interface PocBuildSetting {
-  pipeline: string;
-  githubEnvironment: string;
-  gitlabEnvironment: string;
-  pushUserSecret: string;
-  pushPasswordSecret: string;
-  azureServiceConnection: string;
-  queueMinutes: number;
-  buildTimeoutMinutes: number;
-  scanTimeoutMinutes: number;
-  pushTimeoutMinutes: number;
-  pollSeconds: number;
-  reportKb: number;
-}
-
 /** 2026-11-23-933de: agentsmith.yml pocs.targets[].registry — a container registry (not the package-feed registries).
  *  2026-12-01-3515a: where the images live, no credential. */
 export interface PocRegistrySetting {
   loginServer: string;
   repository: string;
+  /** 2026-12-01-ebf3b: the push user and the catalog secret Install hands an Azure DevOps pipeline; unused elsewhere. */
+  pushUser?: string | null;
+  pushPassword?: string | null;
 }
 
 /** 2026-11-23-933da: the PoCs feature (agentsmith.yml pocs:) — the switch, what every poc- project names, the targets. */

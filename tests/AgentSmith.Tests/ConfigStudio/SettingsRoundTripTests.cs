@@ -97,7 +97,8 @@ public sealed class SettingsRoundTripTests
         h.Store.SaveSetting("pocs", Doc("""
             {"enabled":true,"projectAgent":"a","projectTracker":"t","targets":[{"name":"main","sourceRepo":"gh/poc-src",
             "domainPattern":"{app}.poc.example.internal","reminderDays":[7,1],"perPersonLimit":2,
-            "registry":{"type":"acr","loginServer":"pocregistry.azurecr.io","pullUser":"poc-pull","pullAuth":"poc_pull","pullMode":"cluster_pulls"},
+            "registry":{"type":"acr","loginServer":"pocregistry.azurecr.io","pullUser":"poc-pull","pullAuth":"poc_pull","pullMode":"cluster_pulls","pushUser":"pusher","pushPassword":"poc_push"},
+            "build":{"pipeline":"poc-build","azureServiceConnection":"poc-registry","queueMinutes":3},
             "ingress":{"class":"nginx"},"auth":{"ingressAnnotations":{"nginx.ingress.kubernetes.io/auth-url":"https://auth.example.internal/a"}},
             "network":{"ingressControllerNamespace":"ingress-nginx","egressProxy":{"url":"http://proxy:3128","namespace":"egress","podLabels":{"app.kubernetes.io/name":"proxy"}}},
             "quota":{"memory":"2Gi"},
@@ -113,6 +114,9 @@ public sealed class SettingsRoundTripTests
         target.ReminderDays.Should().Equal(7, 1);
         // 2026-12-01-3515a: a stored registry block that still carries the retired pull keys loads its two fields.
         (target.Registry!.LoginServer, target.Registry.Repository).Should().Be(("pocregistry.azurecr.io", "pocs"));
+        // 2026-12-01-ebf3b: the push keys round-trip; a stored build block (retired) loads and leaves on save.
+        (target.Registry.PushUser, target.Registry.PushPassword).Should().Be(("pusher", "poc_push"));
+        Wire(h.Store.GetSetting("pocs")).GetProperty("targets")[0].TryGetProperty("build", out _).Should().BeFalse();
         Wire(h.Store.GetSetting("pocs")).GetProperty("targets")[0].GetProperty("sourceRepo").GetString().Should().Be("gh/poc-src");
         // 2026-11-23-c81eb: the deploy keys and pocs.gitops round-trip, dictionary keys verbatim.
         target.Auth.IngressAnnotations.Should().ContainKey("nginx.ingress.kubernetes.io/auth-url");

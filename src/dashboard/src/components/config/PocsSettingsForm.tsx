@@ -8,7 +8,7 @@ import { useT } from "@/hooks/useT";
 import type { TextKey } from "@/lib/i18n/translate";
 import { CheckField, DrawerSection, NumberField, RefSelect, TextField, keep } from "./formFields";
 import { newPocRegistry, PocRegistryFields } from "./PocRegistryFields";
-import { POC_BUILD_DEFAULTS, PocBuildFields } from "./PocBuildFields";
+import { PocBuildFields } from "./PocBuildFields";
 import { newPocSecrets, PocSecretsFields } from "./PocSecretsFields";
 import { newPocDeployBlocks, PocDeployFields, withPocDeployBlocks } from "./PocDeployFields";
 import { PocArgoFields } from "./PocArgoFields";
@@ -83,9 +83,9 @@ export const POC_LIFETIME_DEFAULTS: PocLifetimeSetting = {
 /** A new target carries the server's defaults; the address has none, only a placeholder. */
 export function newPocTarget(): PocTargetSetting {
   return {
-    name: "", sourceRepo: "", root: "pocs", deployRoot: "deploy", templatePath: "poc-template",
+    name: "", sourceRepo: "", gitopsRepo: null, root: "pocs", deployRoot: "deploy", templatePath: "poc-template",
     domainPattern: null, lifetimeDays: 90, reminderDays: [14, 7, 1], perPersonLimit: 3, registry: newPocRegistry(),
-    build: { ...POC_BUILD_DEFAULTS }, secrets: newPocSecrets(), ...newPocDeployBlocks(), argo: null,
+    secrets: newPocSecrets(), ...newPocDeployBlocks(), argo: null,
   };
 }
 
@@ -274,7 +274,7 @@ function PocScanFields({ scan, blockedRetentionDays, onScan, onRetention }: {
 
 // Each target field the server names: the field's wire name → the sentences placed there. A sentence on a field this
 // form has no own place for is shown at the top of the target, so nothing refused stays only in the page's error line.
-const PLACED_TARGET_FIELDS = ["name", "source_repo"];
+const PLACED_TARGET_FIELDS = ["name", "source_repo", "gitops_repo"];
 
 function PocTargetFields({ target, index, catalog, enabled, problems, onChange }: {
   target: PocTargetSetting; index: number; catalog: PocsCatalog; enabled: boolean;
@@ -283,6 +283,7 @@ function PocTargetFields({ target, index, catalog, enabled, problems, onChange }
   const t = useT();
   const id = `setting-pocs-target-${index}`;
   const others = Object.entries(problems).filter(([field]) => !PLACED_TARGET_FIELDS.includes(field)).flatMap(([, s]) => s);
+  const host = pocSourceHost(target.sourceRepo, catalog.connections, catalog.repos);
   return (
     <>
       <PocsFieldNotes testId={id} problems={others} />
@@ -293,6 +294,11 @@ function PocTargetFields({ target, index, catalog, enabled, problems, onChange }
         value={target.sourceRepo} repos={catalog.repos} connections={catalog.connections} testId={`${id}-source`}
         notes={<PocsFieldNotes testId={`${id}-source`} missing={enabled && !target.sourceRepo.trim()} problems={problems.source_repo} />}
         onChange={(v) => onChange({ sourceRepo: v })} />
+      {/* 2026-12-01-ebf3a: the template and the deploy folders may live in another repo, on another host. */}
+      <SourceRepoPicker label={t("config.pocs.target.gitopsRepo")} info={t("config.pocs.target.gitopsRepo.info")} help={t("config.pocs.target.gitopsRepo.help")}
+        value={target.gitopsRepo ?? ""} repos={catalog.repos} connections={catalog.connections} testId={`${id}-gitops`}
+        notes={<PocsFieldNotes testId={`${id}-gitops`} problems={problems.gitops_repo} />}
+        onChange={(v) => onChange({ gitopsRepo: v || null })} />
       <TextField label={t("config.pocs.target.root")} info={t("config.pocs.target.root.info")} value={target.root} mono testId={`${id}-root`}
         help={t("config.pocs.target.root.help")} onChange={(v) => onChange({ root: v })} />
       <TextField label={t("config.pocs.target.deployRoot")} info={t("config.pocs.target.deployRoot.info")} value={target.deployRoot} mono testId={`${id}-deploy-root`}
@@ -307,10 +313,9 @@ function PocTargetFields({ target, index, catalog, enabled, problems, onChange }
       <ReminderDaysField value={target.reminderDays} testId={`${id}-reminders`} onChange={(v) => onChange({ reminderDays: v })} />
       <NumberField label={t("config.pocs.target.limit")} info={t("config.pocs.target.limit.info")} value={target.perPersonLimit} testId={`${id}-limit`}
         help={t("config.pocs.target.limit.help")} onChange={(v) => onChange({ perPersonLimit: keep(v, target.perPersonLimit) })} />
-      <PocRegistryFields registry={target.registry} testId={`${id}-registry`}
+      <PocRegistryFields registry={target.registry} host={host} secrets={catalog.secrets} testId={`${id}-registry`}
         onChange={(registry) => onChange({ registry })} />
-      <PocBuildFields target={target} host={pocSourceHost(target.sourceRepo, catalog.connections, catalog.repos)} enabled={enabled}
-        testId={`${id}-build`} onChange={(build) => onChange({ build })} />
+      <PocBuildFields target={target} host={host} enabled={enabled} testId={`${id}-build`} />
       <PocSecretsFields secrets={target.secrets} testId={`${id}-secrets`} onChange={(secrets) => onChange({ secrets })} />
       <PocDeployFields target={target} testId={id} onChange={onChange} />
       <PocArgoFields argo={target.argo} target={target.name} secrets={catalog.secrets} testId={id} onChange={(argo) => onChange({ argo })} />

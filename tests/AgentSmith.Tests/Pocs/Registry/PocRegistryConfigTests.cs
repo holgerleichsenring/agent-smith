@@ -49,6 +49,15 @@ public sealed class PocRegistryConfigTests
         registry.Problems().Should().ContainSingle().Which.Should().StartWith("pocs.targets[].registry.repository is 'Pocs/../x'");
     }
 
+    // 2026-12-01-ebf3b: a push user with whitespace is refused; none passes (only an Azure DevOps target needs one).
+    [Fact]
+    public void PocRegistryConfig_APushUserWithASpace_IsRefused()
+    {
+        new PocRegistryConfig { LoginServer = "registry.example.internal" }.Problems().Should().BeEmpty();
+        new PocRegistryConfig { LoginServer = "registry.example.internal", PushUser = "push er" }.Problems()
+            .Should().ContainSingle().Which.Should().Contain("push_user is 'push er'");
+    }
+
     [Fact]
     public void Reference_FormsLoginServerRepositoryPocAndTag()
     {

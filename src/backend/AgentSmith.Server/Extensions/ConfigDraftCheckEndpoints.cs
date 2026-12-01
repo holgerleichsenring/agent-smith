@@ -33,6 +33,13 @@ internal static class ConfigDraftCheckEndpoints
                 CancellationToken ct) => Results.Ok(await check.RunAsync(draft, ct)))
            .Needs(Permissions.ConfigWrite, Permissions.DiagnosticsProbe);
 
+        // 2026-12-01-ebf3b: a saved PoC target's build status — its pipeline file and, on Azure DevOps, its pipeline and push
+        // variables; read-only, outside the PoCs switch like the Argo CD check.
+        app.MapPost("/api/config/pocs/build/check",
+            async ([FromBody] PocBuildCheckRequest request, [FromServices] IPocBuildCheck check,
+                CancellationToken ct) => Results.Ok(await check.RunAsync(request, ct)))
+           .Needs(Permissions.ConfigWrite, Permissions.DiagnosticsProbe);
+
         // 2026-11-23-933dg: a PoC target's Sealed Secrets certificate, read from a pasted PEM or fetched from an https URL —
         // public material, a run-free read that saves nothing, outside the PoCs switch like the registry check.
         app.MapPost("/api/config/pocs/sealed-secrets-cert/fetch",

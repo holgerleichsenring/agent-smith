@@ -66,7 +66,7 @@ public sealed class PocActHandler(
         else context.Pipeline.Set(ContextKeys.PocDesiredState, decision.Desired!);
         logger.LogInformation("PoC {PocId}: {Act} planned", poc.PocId, act);
         return CommandResult.Ok(decision.Absent
-            ? $"'{poc.Name}' is to be deleted: its deploy folder is removed and Argo CD prunes it; its source stays."
+            ? $"'{poc.Name}' is to be deleted: its deploy folder is removed, Argo CD prunes it and its source branch is deleted."
             : $"'{poc.Name}' ({poc.State}) is to run revision {decision.Desired!.Revision} with {decision.Desired.Replicas} replica(s).");
     }
 }

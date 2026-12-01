@@ -10,7 +10,8 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 /// 2026-11-23-c81ed: the GitOps commit of a delete — renders nothing and removes every file of the deploy folder in one
 /// commit (re-planned from the new head when another commit landed first); Argo CD's ApplicationSet then drops the
 /// Application and prunes it. Once the commit landed, or the folder was already gone, the row's Revision, ImageDigest and
-/// seal fingerprint are nulled, so a pending or failed follow can never re-render the folder. The source folder stays.
+/// seal fingerprint are nulled, so a pending or failed follow can never re-render the folder. 2026-12-01-ebf3a: the GitOps
+/// commit step then deletes the PoC's source branch.
 /// </summary>
 public sealed class PocGitOpsDelete(ISourceProviderFactory sources, PocAbsentPlan planner, GitOpsDelivery delivery, IPocGitOpsStore store, PocActedPublisher acted)
 {
@@ -33,9 +34,9 @@ public sealed class PocGitOpsDelete(ISourceProviderFactory sources, PocAbsentPla
         if (sha is not null) job.Pipeline.Set(ContextKeys.PocCommitSha, sha);
         await acted.PublishAsync(job.Pipeline, job.Poc.PocId, PocActKinds.Delete, null, sha, job.Actor, ct);
         return CommandResult.Ok(sha is null
-            ? $"The deploy folder {job.Folder}/ of '{job.Poc.Name}' is already gone; nothing was committed. Its source stays."
+            ? $"The deploy folder {job.Folder}/ of '{job.Poc.Name}' is already gone; nothing was committed."
             : $"The deploy folder {job.Folder}/ of '{job.Poc.Name}' is removed in commit {sha} ({plan.Changes.Count} file(s) deleted); "
-              + "Argo CD prunes the PoC once it drops the Application. Its source stays.");
+              + "Argo CD prunes the PoC once it drops the Application.");
     }
 
     private async Task<GitOpsCommitOrder?> ReplanAsync(PocGitOpsDeleteJob job, ISourceProvider provider, BranchName branch, CancellationToken ct)

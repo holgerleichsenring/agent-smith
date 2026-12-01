@@ -1,3 +1,5 @@
+using AgentSmith.Contracts.Models.Configuration;
+
 namespace AgentSmith.Application.Services.Pocs.Pipeline;
 
 /// <summary>
@@ -13,10 +15,9 @@ public sealed class GitLabPocCi(PocPipelineResources resources, PocPipelineScrip
     public PocPipelineFile Render(PocPipelineValues values)
     {
         ArgumentNullException.ThrowIfNull(values);
-        var build = values.Build;
         var shape = new PocHostShape(
             Context: "src/$POC_FOLDER", ImageIn: "out/image.tar.gz", ScanOut: ".", PushOut: ".", TrivyRun: string.Empty,
-            Login: $"printf '%s' \"${build.PushPasswordSecret}\" | docker login \"{values.RegistryHost}\" -u \"${build.PushUserSecret}\" --password-stdin",
+            Login: $"printf '%s' \"${PocBuildDefaults.PushPasswordVariable}\" | docker login \"{values.RegistryHost}\" -u \"${PocBuildDefaults.PushUserVariable}\" --password-stdin",
             RepoUrl: "POC_REPO_URL=\"$CI_REPOSITORY_URL\"", AuthOn: string.Empty, AuthOff: string.Empty);
         return new PocPipelineFile(Path, fill.Fill(resources.Text("gitlab.yml"), PocTemplateScalars.Of(values), scripts.For(values, shape)));
     }

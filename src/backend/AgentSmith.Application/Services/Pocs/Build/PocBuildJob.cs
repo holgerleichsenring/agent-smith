@@ -8,7 +8,4 @@ namespace AgentSmith.Application.Services.Pocs.Build;
 /// PoC's target and scan block as configured now, the source repo whose host builds, and the commit it builds.</summary>
 public sealed record PocBuildJob(
     PocPipelineBuildContext Context, PocScanSubject Subject, PocTargetConfig Target, PocScanConfig Scan, RepoConnection Repo,
-    string Sha)
-{
-    public PocBuildConfig Build => Target.Build;
-}
+    string Sha);

@@ -121,7 +121,7 @@ public sealed class MachineTrackerPocTests
         PocMachine.Stamp(new PocsConfig(), repo).Machine.Should().BeNull();
 
         var config = new AgentSmithConfig { Repos = new Dictionary<string, RepoConnection> { ["poc-source"] = repo }, Pocs = pocs };
-        new PocSourceRepos(new Mock<IConnectionRepoUrlBuilder>().Object).Resolve(config, new PocTargetConfig { Name = "main", SourceRepo = "poc-source" })
+        new PocTargetRepos(new Mock<IConnectionRepoUrlBuilder>().Object).Source(config, new PocTargetConfig { Name = "main", SourceRepo = "poc-source" })
             .Repo!.Machine!.Name.Should().Be("poc-bot", "the target install acts under pocs.machine");
     }
 

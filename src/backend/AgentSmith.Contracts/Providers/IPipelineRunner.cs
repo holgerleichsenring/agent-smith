@@ -21,4 +21,8 @@ public interface IPipelineRunner
     /// null.</summary>
     Task<PipelineArtifactText?> ReadArtifactTextAsync(
         string runId, PipelineArtifact artifact, long maxBytes, CancellationToken cancellationToken);
+
+    /// <summary>2026-12-01-ebf3b: whether the pending run waits for a person — an approval or a resource permit — rather
+    /// than for an agent; false where the host cannot say.</summary>
+    Task<bool> AwaitsApprovalAsync(string runId, CancellationToken cancellationToken) => Task.FromResult(false);
 }

@@ -46,7 +46,15 @@ internal sealed class GitOpsCommitRig
         var events = new Mock<IEventPublisher>();
         events.Setup(e => e.PublishAsync(It.IsAny<RunEvent>(), It.IsAny<CancellationToken>()))
             .Callback<RunEvent, CancellationToken>((e, _) => Record(e)).Returns(Task.CompletedTask);
-        var config = new AgentSmithConfig { Pocs = Pocs };
+        var config = new AgentSmithConfig // 2026-12-01-ebf3a: the target's repos come from the catalog
+        {
+            Pocs = Pocs,
+            Repos = new()
+            {
+                [Pocs.Targets[0].SourceRepo] = new RepoConnection { Name = "poc-src", Type = RepoType.GitHub, Url = "https://github.com/example/poc-src" },
+                ["poc-ops"] = new RepoConnection { Name = "poc-ops", Type = RepoType.GitHub, Url = "https://github.com/example/poc-ops" },
+            },
+        };
         var source = new PocsConfigSource(Mock.Of<IConfigurationLoader>(l => l.LoadConfig(It.IsAny<string>()) == config), new ServerContext("c.yml"));
         var factory = Branch.Factory();
         var planner = new PocGitOpsPlanner(new PocTemplateRead(), PocRenderRig.Render(), new PocFolderPlan());
@@ -55,6 +63,8 @@ internal sealed class GitOpsCommitRig
         var commit = new PocGitOpsCommit(factory, planner, delivery, Store, new PocDeployedPublisher(events.Object, TimeProvider.System), acted);
         var delete = new PocGitOpsDelete(factory, new PocAbsentPlan(), delivery, Store, acted); // 2026-11-23-c81ed
         return new GitOpsCommitHandler(Store, source, new PocDesiredStates(Store, source, new PocLifetime(), Clock), new PocRenderInputs(Store), commit, delete,
+            new PocTargetRepos(Mock.Of<IConnectionRepoUrlBuilder>()),
+            new AgentSmith.Application.Services.Pocs.Commit.PocSourceBranchDelete(factory, NullLogger<AgentSmith.Application.Services.Pocs.Commit.PocSourceBranchDelete>.Instance),
             NullLogger<GitOpsCommitHandler>.Instance);
     }
 

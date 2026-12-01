@@ -26,6 +26,19 @@ public sealed class GitOpsCommitHandlerTests
         _rig.Published.Should().ContainSingle().Which.CommitSha.Should().Be("sha1");
     }
 
+    // 2026-12-01-ebf3a: the manifests go to the target's GitOps repo, never the project's (source) repo.
+    [Fact]
+    public async Task Execute_WithAGitOpsRepo_CommitsToIt_NotToTheProjectsRepo()
+    {
+        _rig.Pocs.Targets[0].GitopsRepo = "poc-ops";
+
+        var result = await _rig.RunAsync(PocRenderRig.Seal());
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        _rig.Branch.Repos.Should().NotBeEmpty().And.OnlyContain(r => r == "poc-ops");
+        result.Message.Should().Contain("poc-ops:deploy/shop/");
+    }
+
     [Fact]
     public async Task Execute_ATargetWithoutAuthAnnotations_SaysThePocIsReachableWithoutAuth()
     {

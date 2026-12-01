@@ -30,6 +30,16 @@ public sealed class PocPipelineTemplate(GitHubPocWorkflow github, AzurePocPipeli
         }
     }
 
+    /// <summary>2026-12-01-ebf3a: where the install writes the pipeline in the source repo of <paramref name="host"/> — the file
+    /// every PoC branch carries; null for a host that runs none.</summary>
+    public static string? PathOf(RepoType host, string root) => host switch
+    {
+        RepoType.GitHub => GitHubPocWorkflow.Path,
+        RepoType.AzureDevOps => $"{root.TrimEnd('/')}/{AzurePocPipeline.FileName}",
+        RepoType.GitLab => GitLabPocCi.Path,
+        _ => null,
+    };
+
     /// <summary>Whether <paramref name="content"/> is a definition an install wrote.</summary>
     public static bool IsOurs(string content) => content.StartsWith(Marker, StringComparison.Ordinal);
 }

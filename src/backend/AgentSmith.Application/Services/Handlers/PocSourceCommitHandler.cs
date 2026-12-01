@@ -1,6 +1,7 @@
 using AgentSmith.Application.Models;
 using AgentSmith.Application.Services.Pocs;
 using AgentSmith.Application.Services.Pocs.Commit;
+using AgentSmith.Application.Services.Pocs.Pipeline;
 using AgentSmith.Application.Services.Pocs.Scan;
 using AgentSmith.Contracts.Commands;
 using AgentSmith.Contracts.Pocs;
@@ -13,10 +14,12 @@ namespace AgentSmith.Application.Services.Handlers;
 /// 2026-11-23-933dc: commits a revision that passed the code scan (or was overruled) into its PoC's folder of the
 /// target's source repo, on the default branch, and publishes the sha under ContextKeys.PocSourceCommitSha. A revision
 /// that is not the PoC's latest is never written (a retried old upload would put old files back); a revision already
-/// committed reuses its sha without a clone.
+/// committed reuses its sha without a clone. 2026-12-01-ebf3a: on the PoC's own branch of its target's source repo
+/// (<see cref="PocBranch"/>), never the default branch, and no longer the project's first repo.
 /// </summary>
 public sealed class PocSourceCommitHandler(
-    IPocScanStore store, PocRevisionFiles revisionFiles, PocFolderWrite folders, PocsConfigSource config, ILogger<PocSourceCommitHandler> logger)
+    IPocScanStore store, PocRevisionFiles revisionFiles, PocFolderWrite folders, PocsConfigSource config, PocTargetRepos repos,
+    ILogger<PocSourceCommitHandler> logger)
     : ICommandHandler<PocSourceCommitContext>
 {
     public async Task<CommandResult> ExecuteAsync(PocSourceCommitContext context, CancellationToken cancellationToken)
@@ -30,22 +33,27 @@ public sealed class PocSourceCommitHandler(
         if (!subject.IsLatest)
             return CommandResult.Fail($"Revision {revision} is older than r{subject.LatestRevision} of '{subject.PocName}'; nothing is committed.");
         if (subject.CommitSha is { } committed) return Published(context, committed, $"Revision {revision} was committed earlier as {committed}.");
-        if (context.Project.Repos.FirstOrDefault() is not { } repo)
-            return CommandResult.Fail($"The project '{context.Project.Name}' names no source repo to commit '{subject.PocName}' to.");
-        return await CommitAsync(context, subject, PocMachine.Stamp(config.Current(), repo), cancellationToken); // 2026-11-25-0873
+        var all = config.All();
+        if (all.Pocs.Targets.FirstOrDefault(t => string.Equals(t.Name, subject.Target, StringComparison.OrdinalIgnoreCase)) is not { } target)
+            return CommandResult.Fail($"'{subject.PocName}' names the target '{subject.Target}', which pocs.targets no longer holds.");
+        var (repo, unresolved) = repos.Source(all, target); // 2026-12-01-ebf3a, stamped with pocs.machine (2026-11-25-0873)
+        if (repo is null) return CommandResult.Fail($"Nothing was committed: {unresolved}.");
+        var spot = new PocSourceSpot(subject.Folder, subject.Branch, PocPipelineTemplate.PathOf(repo.Type, target.Root));
+        return await CommitAsync(context, subject, repo, spot, cancellationToken);
     }
 
     private async Task<CommandResult> CommitAsync(
-        PocSourceCommitContext context, PocScanSubject subject, AgentSmith.Contracts.Models.Configuration.RepoConnection repo, CancellationToken ct)
+        PocSourceCommitContext context, PocScanSubject subject, AgentSmith.Contracts.Models.Configuration.RepoConnection repo,
+        PocSourceSpot spot, CancellationToken ct)
     {
         var (files, unreadable) = await revisionFiles.ReadAsync(subject, ct);
         if (unreadable is not null) return CommandResult.Fail($"Nothing was committed: {unreadable}.");
         var message = $"poc {subject.PocName} r{subject.Revision}\n\nCo-authored-by: {context.Seeds.Actor ?? "unknown"}";
         try
         {
-            var sha = await folders.WriteAsync(context.Project, repo, subject.Folder, files, message, ct);
+            var sha = await folders.WriteAsync(context.Project, repo, spot, files, message, ct);
             await store.RecordCommitAsync(subject.PocId, subject.Revision, sha, ct);
-            return Published(context, sha, $"Revision {subject.Revision} of '{subject.PocName}' is commit {sha} in {repo.Name}:{subject.Folder}.");
+            return Published(context, sha, $"Revision {subject.Revision} of '{subject.PocName}' is commit {sha} in {repo.Name}:{subject.Folder} on {spot.Branch}.");
         }
         catch (InvalidOperationException ex)
         {

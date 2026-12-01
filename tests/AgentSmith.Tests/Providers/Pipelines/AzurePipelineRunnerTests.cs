@@ -72,6 +72,21 @@ public sealed class AzurePipelineRunnerTests
         run.Failures.Single().Excerpt.Should().Contain("task failed: helm upgrade").And.Contain("release failed");
     }
 
+    // 2026-12-01-ebf3b: an open checkpoint record means the run waits for a person; a completed one or none does not.
+    [Theory]
+    [InlineData("Checkpoint.Authorization", TimelineRecordState.InProgress, true)]
+    [InlineData("Checkpoint", TimelineRecordState.Completed, false)]
+    [InlineData("Task", TimelineRecordState.Pending, false)]
+    public async Task AwaitsApproval_AnOpenCheckpointRecord_AnswersTrue(string type, TimelineRecordState state, bool expected)
+    {
+        var timeline = (Timeline)Activator.CreateInstance(typeof(Timeline), nonPublic: true)!;
+        timeline.Records.Add(new TimelineRecord { Name = "permit", RecordType = type, State = state });
+        _build.Setup(c => c.GetBuildTimelineAsync("demo", 501, It.IsAny<Guid?>(), It.IsAny<int?>(), It.IsAny<Guid?>(), It.IsAny<object>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(timeline);
+
+        (await Runner().AwaitsApprovalAsync("501", default)).Should().Be(expected);
+    }
+
     private AzurePipelineRunner Runner() => new(_ => Task.FromResult(_build.Object), "demo", "https://dev.azure.com/example");
 
     private void Definitions(params BuildDefinitionReference[] found) =>

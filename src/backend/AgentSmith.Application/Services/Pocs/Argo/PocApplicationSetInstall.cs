@@ -6,8 +6,8 @@ using Microsoft.Extensions.Logging;
 namespace AgentSmith.Application.Services.Pocs.Argo;
 
 /// <summary>
-/// 2026-11-23-c81ec: the ApplicationSet part of poc-target-install — renders the target's ApplicationSet at the source
-/// repo's default branch, reads the stored one, and writes nothing when the compared subset is equal ('unchanged'),
+/// 2026-11-23-c81ec: the ApplicationSet part of poc-target-install — renders the target's ApplicationSet at the GitOps
+/// repo's default branch (2026-12-01-ebf3a), reads the stored one, and writes nothing when the compared subset is equal ('unchanged'),
 /// else upserts it through the Argo CD API (create with upsert=true, Argo CD 2.8). Its sentence says which.
 /// 2026-11-30-c7d6: a target without argo, or with argo.install_application_set false, installs none and says why.
 /// </summary>

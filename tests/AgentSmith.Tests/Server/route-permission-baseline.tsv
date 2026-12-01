@@ -151,6 +151,7 @@ POST	/api/config/design-sources	config.write	-
 POST	/api/config/import	config.import,secrets.write	-
 POST	/api/config/mcp-servers	config.write	-
 POST	/api/config/pocs/argo/check	config.write,diagnostics.probe	-
+POST	/api/config/pocs/build/check	config.write,diagnostics.probe	-
 POST	/api/config/pocs/sealed-secrets-cert/fetch	config.write	-
 POST	/api/config/projects	config.write	-
 POST	/api/config/projects/validate	config.write	-

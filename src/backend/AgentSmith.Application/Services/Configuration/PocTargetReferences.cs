@@ -3,7 +3,8 @@ using AgentSmith.Contracts.Models.Configuration;
 namespace AgentSmith.Application.Services.Configuration;
 
 /// <summary>
-/// 2026-11-23-933da: the one home of the pocs block's references to other entities — each target's source_repo names a
+/// 2026-11-23-933da: the one home of the pocs block's references to other entities — each target's source_repo (and
+/// 2026-12-01-ebf3a gitops_repo) names a
 /// catalog repo or a connection, its argo token_secret names a catalog secret (2026-11-23-c81ec), and project_agent
 /// and project_tracker name configured ones. A settings singleton carries no reference edges, so a dangling name is found here at the load. Blocking while PoCs are on; advisory
 /// while off, because the form may be filled in before the switch is.
@@ -27,6 +28,9 @@ public static class PocTargetReferences
             yield return $"pocs.project_tracker names '{pocs.ProjectTracker}', which is not a configured tracker";
         foreach (var target in pocs.Targets.Where(t => !string.IsNullOrWhiteSpace(t.SourceRepo) && !Resolves(t.SourceRepo, config)))
             yield return $"pocs.targets[].source_repo of target '{target.Name}' names '{target.SourceRepo}', which is neither "
+                + "a repos-catalog name nor connection/name of a configured connection";
+        foreach (var target in pocs.Targets.Where(t => t.GitopsRepo is { } g && !string.IsNullOrWhiteSpace(g) && !Resolves(g.Trim(), config)))
+            yield return $"pocs.targets[].gitops_repo of target '{target.Name}' names '{target.GitopsRepo}', which is neither " // 2026-12-01-ebf3a
                 + "a repos-catalog name nor connection/name of a configured connection";
         foreach (var target in pocs.Targets.Where(t => t.Argo is { TokenSecret.Length: > 0 } a && Dangling(a.TokenSecret, config.Secrets.Keys)))
             yield return $"{PocArgoConfig.Key}.token_secret of target '{target.Name}' names '{target.Argo!.TokenSecret}', " // 2026-11-23-c81ec

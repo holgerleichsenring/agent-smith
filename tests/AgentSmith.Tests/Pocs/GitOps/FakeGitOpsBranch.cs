@@ -21,6 +21,9 @@ internal sealed class FakeGitOpsBranch
 
     public bool TruncateListings { get; set; }
 
+    /// <summary>2026-12-01-ebf3a: the name of every repository a provider was created for, in order.</summary>
+    public List<string> Repos { get; } = [];
+
     public ISourceProviderFactory Factory()
     {
         var provider = new Mock<ISourceProvider>();
@@ -32,7 +35,10 @@ internal sealed class FakeGitOpsBranch
                 Files.Keys.Where(k => k.StartsWith(folder + "/", StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToList(), max, TruncateListings));
         provider.Setup(p => p.WriteFilesToBranchAsync(It.IsAny<BranchName>(), It.IsAny<IReadOnlyList<RepoFile>>(), It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<BranchName?>()))
             .ReturnsAsync((BranchName _, IReadOnlyList<RepoFile> files, string _, CancellationToken _, BranchName? _) => Write(files));
-        return Mock.Of<ISourceProviderFactory>(f => f.Create(It.IsAny<AgentSmith.Contracts.Models.Configuration.RepoConnection>()) == provider.Object);
+        var factory = new Mock<ISourceProviderFactory>();
+        factory.Setup(f => f.Create(It.IsAny<AgentSmith.Contracts.Models.Configuration.RepoConnection>()))
+            .Callback<AgentSmith.Contracts.Models.Configuration.RepoConnection>(r => Repos.Add(r?.Name ?? string.Empty)).Returns(provider.Object);
+        return factory.Object;
     }
 
     private BranchWriteResult Write(IReadOnlyList<RepoFile> files)

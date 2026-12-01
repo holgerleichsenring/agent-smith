@@ -730,7 +730,10 @@ holds:
 # 2026-11-23-933da: PoCs - small uploaded apps hosted on a target. Off by default: off means no
 # sidebar item and every PoC route answers 404. Every person gets a poc-<person> project naming
 # project_agent and project_tracker. A target's source_repo is one exact repo ref (no glob); a PoC's
-# source lives in <root>/<project>/<poc>/. Defaults shown; domain_pattern has none.
+# source lives in <root>/<project>/<poc>/. Defaults shown; domain_pattern has none. 2026-12-01-ebf3a:
+# each PoC's code is committed to its own branch poc/<target>/<project>/<poc> of the source repo
+# (never merged by codeably, deleted with the PoC); the app template and the deploy folders live in
+# gitops_repo (empty: the source repo), which may sit on another host and connection.
 pocs:
   enabled: false
   # project_agent: claude
@@ -738,6 +741,7 @@ pocs:
   targets: []
   #  - name: main
   #    source_repo: github/poc-sources
+  #    gitops_repo: gitlab/poc-gitops
   #    root: pocs
   #    deploy_root: deploy
   #    template_path: poc-template
@@ -746,30 +750,21 @@ pocs:
   #    reminder_days: [14, 7, 1]
   #    per_person_limit: 3
   #    # 2026-11-23-933de: the CONTAINER registry PoC images live in (required; a project's
-  #    # registries: list is for package feeds). 2026-12-01-3515a: codeably holds no registry
-  #    # credential — the build pipeline's push job signs in, the cluster pulls by itself. Old images
+  #    # registries: list is for package feeds). 2026-12-01-3515a: codeably holds no pull credential —
+  #    # the cluster pulls by itself. Old images
   #    # are the operator's scheduled purge (on ACR an ACR Task running acr purge); see Settings > PoCs.
   #    registry:
   #      login_server: pocregistry.azurecr.io
   #      repository: pocs
-  #    # 2026-11-23-933dd: the source repo host's pipeline builds, scans and pushes each image; the
-  #    # target's Install action (Settings > PoCs) writes it once. Names and job timeouts are written
-  #    # into it at install, so install again after changing them. The push credential lives only in
-  #    # the host: GitHub environment secrets, GitLab protected variables scoped to gitlab_environment,
-  #    # an Azure DevOps Docker registry service connection. Defaults shown.
-  #    build:
-  #      pipeline: poc-build             # Azure DevOps: the pipeline you create from the written YAML
-  #      github_environment: poc-push
-  #      gitlab_environment: poc-push
-  #      push_user_secret: POC_REGISTRY_USER
-  #      push_password_secret: POC_REGISTRY_PASSWORD
-  #      azure_service_connection: poc-registry
-  #      queue_minutes: 3
-  #      build_timeout_minutes: 12
-  #      scan_timeout_minutes: 5
-  #      push_timeout_minutes: 3          # (3+12+5+3) x 60 + scan.timeout_seconds < orchestrator.max_run_wall_time_seconds
-  #      poll_seconds: 15
-  #      report_kb: 1024
+  #    # 2026-12-01-ebf3b: the source repo host's pipeline builds, scans and pushes each image; the
+  #    # target's Install action (Settings > PoCs) writes it. Its names and timings are fixed (the
+  #    # build block is retired). Azure DevOps: Install also creates the pipeline poc-build-<target>
+  #    # and writes push_user and the value of push_password (a secrets-catalog entry) into it as
+  #    # secret variables; rotate by saving a new value and installing again. GitHub/GitLab: the
+  #    # environment poc-push holds POC_REGISTRY_USER and POC_REGISTRY_PASSWORD in the host.
+  #    #   registry:
+  #    #     push_user: poc-push
+  #    #     push_password: poc_push_token
   #    # 2026-11-23-933dg: how the PoCs' secret variables reach the target. Each
   #    # value is sealed in codeably to the Sealed Secrets controller's PUBLIC certificate (strict
   #    # scope, namespace poc-<name>), so plaintext never lands in git. Get it with

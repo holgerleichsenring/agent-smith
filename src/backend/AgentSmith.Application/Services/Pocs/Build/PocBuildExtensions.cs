@@ -1,3 +1,4 @@
+using AgentSmith.Contracts.Services;
 using AgentSmith.Application.Models;
 using AgentSmith.Application.Services.Handlers;
 using AgentSmith.Application.Services.Pocs.Pipeline;
@@ -17,7 +18,9 @@ public static class PocBuildExtensions
         services.TryAddSingleton<IPocBuildStore, NoPocBuildStore>();
         services.AddSingleton<PocPipelineResources>().AddSingleton<PocYamlFill>().AddSingleton<PocPipelineScripts>()
             .AddSingleton<GitHubPocWorkflow>().AddSingleton<AzurePocPipeline>().AddSingleton<GitLabPocCi>()
-            .AddSingleton<PocPipelineTemplate>().AddTransient<PocSourceRepos>().AddTransient<PocPipelineWrite>()
+            .AddSingleton<PocPipelineTemplate>().AddTransient<PocTargetRepos>().AddTransient<PocPipelineWrite>()
+            .AddTransient<PocPushCredential>().AddTransient<PocPipelineDefinition>() // 2026-12-01-ebf3b
+            .AddTransient<IPocBuildCheck, PocBuildCheck>()
             .AddTransient<ICommandHandler<PocTargetInstallContext>, PocTargetInstallHandler>();
         services.TryAddSingleton(TimeProvider.System);
         return services.AddSingleton<PocTrivySecretRules>().AddSingleton<TrivyReportParser>().AddSingleton<PocImageRules>()

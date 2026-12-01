@@ -398,3 +398,5 @@
 1	AgentSmith.Server/Services/Tickets/TicketListQuery.cs
 1	AgentSmith.Server/Services/Tickets/TicketPullRequestReader.cs
 1	AgentSmith.SkillsPackaging/SkillDescriptionRule.cs
+# 2026-12-01-ebf3b: decider operator — the PoC build's timings left the configuration ("fixed defaults in code"); recorded in .codeably/decisions/2026-12-01-ebf3b.yaml.
+6	AgentSmith.Contracts/Models/Configuration/PocBuildDefaults.cs
