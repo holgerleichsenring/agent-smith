@@ -745,17 +745,13 @@ pocs:
   #    lifetime_days: 90
   #    reminder_days: [14, 7, 1]
   #    per_person_limit: 3
-  #    # 2026-11-23-933de: the CONTAINER registry PoC images are read from (required; a project's
-  #    # registries: list is for package feeds). codeably holds one pull-only token: on ACR a
-  #    # repository-scoped token whose scope map grants pull on '<repository>/*'. Old images are the
-  #    # operator's scheduled purge (on ACR an ACR Task running acr purge); see Settings > PoCs.
+  #    # 2026-11-23-933de: the CONTAINER registry PoC images live in (required; a project's
+  #    # registries: list is for package feeds). 2026-12-01-3515a: codeably holds no registry
+  #    # credential — the build pipeline's push job signs in, the cluster pulls by itself. Old images
+  #    # are the operator's scheduled purge (on ACR an ACR Task running acr purge); see Settings > PoCs.
   #    registry:
-  #      type: acr
   #      login_server: pocregistry.azurecr.io
   #      repository: pocs
-  #      pull_user: poc-pull
-  #      pull_auth: poc_registry_pull_token
-  #      pull_mode: pull_secret   # or cluster_pulls when the cluster can already pull
   #    # 2026-11-23-933dd: the source repo host's pipeline builds, scans and pushes each image; the
   #    # target's Install action (Settings > PoCs) writes it once. Names and job timeouts are written
   #    # into it at install, so install again after changing them. The push credential lives only in
@@ -774,11 +770,11 @@ pocs:
   #      push_timeout_minutes: 3          # (3+12+5+3) x 60 + scan.timeout_seconds < orchestrator.max_run_wall_time_seconds
   #      poll_seconds: 15
   #      report_kb: 1024
-  #    # 2026-11-23-933dg: how the PoCs' secret variables and the pull secret reach the target. Each
+  #    # 2026-11-23-933dg: how the PoCs' secret variables reach the target. Each
   #    # value is sealed in codeably to the Sealed Secrets controller's PUBLIC certificate (strict
   #    # scope, namespace poc-<name>), so plaintext never lands in git. Get it with
   #    # 'kubeseal --fetch-cert' (or Fetch from the controller's URL in Settings > PoCs). Needed before
-  #    # a PoC with a secret variable or with pull_mode pull_secret deploys.
+  #    # a PoC with a secret variable deploys.
   #    secrets:
   #      provider: sealed_secrets
   #      sealed_secrets_cert: |

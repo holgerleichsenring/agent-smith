@@ -23,12 +23,11 @@ internal static class PocRenderRig
         new(unchanged, unchanged ? [] : Files(secrets), "hmac-sha256:" + new string('a', 64), "checksum-1")
         {
             HasSecrets = secrets,
-            NeededFiles = secrets ? ["poc-secrets.sealed.yaml", "poc-pull.sealed.yaml"] : ["poc-pull.sealed.yaml"],
+            NeededFiles = secrets ? ["poc-secrets.sealed.yaml"] : [],
         };
 
     private static List<PocSecretFile> Files(bool secrets) =>
-        [.. secrets ? [new PocSecretFile("poc-secrets.sealed.yaml", "kind: SealedSecret # secrets\n")] : Array.Empty<PocSecretFile>(),
-            new PocSecretFile("poc-pull.sealed.yaml", "kind: SealedSecret # pull\n")];
+        secrets ? [new PocSecretFile("poc-secrets.sealed.yaml", "kind: SealedSecret # secrets\n")] : [];
 
     public static PocRenderInput Input(
         string name = "shop", int replicas = 1, string? readiness = null, PocTargetConfig? target = null, PocSealResult? seal = null,

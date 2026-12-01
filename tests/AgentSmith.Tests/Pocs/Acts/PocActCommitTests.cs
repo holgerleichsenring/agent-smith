@@ -49,20 +49,6 @@ public sealed class PocActCommitTests
     }
 
     [Fact]
-    public async Task Rollback_ToAnImageTheRegistryLost_IsRefusedNamingTheDigest()
-    {
-        await _rig.DeployAsync();
-        _rig.ImageExists = false;
-
-        var (act, commit, _) = await _rig.RunAsync(PipelinePresets.PocRollbackName, revision: 1);
-
-        act.IsSuccess.Should().BeFalse();
-        act.Message.Should().Contain(PocActRig.OlderDigest).And.Contain("Revision 1");
-        commit.Should().BeNull();
-        _rig.Commit.Store.Poc.Revision.Should().Be(2);
-    }
-
-    [Fact]
     public async Task Apply_OnAStoppedPoc_KeepsZeroReplicas_AndSetsTheReadinessSeed()
     {
         await _rig.DeployAsync();

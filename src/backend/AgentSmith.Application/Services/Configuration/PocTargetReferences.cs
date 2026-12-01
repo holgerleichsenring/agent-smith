@@ -4,7 +4,7 @@ namespace AgentSmith.Application.Services.Configuration;
 
 /// <summary>
 /// 2026-11-23-933da: the one home of the pocs block's references to other entities — each target's source_repo names a
-/// catalog repo or a connection, its registry's pull_auth names a catalog secret (2026-11-23-933de), and project_agent
+/// catalog repo or a connection, its argo token_secret names a catalog secret (2026-11-23-c81ec), and project_agent
 /// and project_tracker name configured ones. A settings singleton carries no reference edges, so a dangling name is found here at the load. Blocking while PoCs are on; advisory
 /// while off, because the form may be filled in before the switch is.
 /// </summary>
@@ -28,9 +28,6 @@ public static class PocTargetReferences
         foreach (var target in pocs.Targets.Where(t => !string.IsNullOrWhiteSpace(t.SourceRepo) && !Resolves(t.SourceRepo, config)))
             yield return $"pocs.targets[].source_repo of target '{target.Name}' names '{target.SourceRepo}', which is neither "
                 + "a repos-catalog name nor connection/name of a configured connection";
-        foreach (var target in pocs.Targets.Where(t => t.Registry is { PullAuth.Length: > 0 } r && Dangling(r.PullAuth, config.Secrets.Keys)))
-            yield return $"{PocRegistryConfig.Key}.pull_auth of target '{target.Name}' names '{target.Registry!.PullAuth}', "
-                + "which is not a secret of the secrets catalog; add the pull-only token there";
         foreach (var target in pocs.Targets.Where(t => t.Argo is { TokenSecret.Length: > 0 } a && Dangling(a.TokenSecret, config.Secrets.Keys)))
             yield return $"{PocArgoConfig.Key}.token_secret of target '{target.Name}' names '{target.Argo!.TokenSecret}', " // 2026-11-23-c81ec
                 + "which is not a secret of the secrets catalog; add the AppProject role token there";

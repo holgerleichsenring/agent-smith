@@ -6,7 +6,7 @@ namespace AgentSmith.Infrastructure.Services.Pocs.Sealing;
 /// <summary>
 /// 2026-11-23-933dg: a bitnami.com/v1alpha1 SealedSecret for one PoC secret — strict scope (the default, so no scope
 /// annotation), each entry under spec.encryptedData in key order, and the template naming the Secret the controller
-/// writes with its type (Opaque, or kubernetes.io/dockerconfigjson for the pull secret).
+/// writes with its type (Opaque).
 /// </summary>
 public sealed class KubeSealedSecretManifest
 {

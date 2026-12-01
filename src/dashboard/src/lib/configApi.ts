@@ -387,14 +387,6 @@ export async function checkTrackerDraft(
   return sendJson<DraftCheckReport>("POST", `/api/config/trackers/check`, draft, signal);
 }
 
-/** 2026-11-23-933de: a PoC target's unsaved registry block — values, pull token, then whether it may pull the prefix. */
-export async function checkPocRegistryDraft(
-  draft: PocRegistrySetting,
-  signal?: AbortSignal,
-): Promise<DraftCheckReport> {
-  return sendJson<DraftCheckReport>("POST", `/api/config/pocs/registry/check`, draft, signal);
-}
-
 /** 2026-11-23-c81ec: a PoC target's unsaved Argo block — values, token secret and expiry, host, scope, then the
  *  ApplicationSet as it is on Argo CD now. */
 export async function checkPocArgoDraft(
@@ -1322,17 +1314,11 @@ export interface PocBuildSetting {
   reportKb: number;
 }
 
-export type PocPullMode = "pull_secret" | "cluster_pulls";
-
-/** 2026-11-23-933de: agentsmith.yml pocs.targets[].registry — a container registry (not the package-feed registries),
- *  read with one pull-only token whose secret pullAuth names. */
+/** 2026-11-23-933de: agentsmith.yml pocs.targets[].registry — a container registry (not the package-feed registries).
+ *  2026-12-01-3515a: where the images live, no credential. */
 export interface PocRegistrySetting {
-  type: "acr";
   loginServer: string;
   repository: string;
-  pullUser: string;
-  pullAuth: string;
-  pullMode: PocPullMode;
 }
 
 /** 2026-11-23-933da: the PoCs feature (agentsmith.yml pocs:) — the switch, what every poc- project names, the targets. */

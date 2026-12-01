@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchConnectionRepos, type PocsSetting, type SettingValue, type StudioEntity } from "@/lib/configApi";
 import {
@@ -113,18 +113,6 @@ describe("PocsSettingsForm autofill, choices and problems", () => {
     expect(name).toHaveAttribute("data-lpignore", "true");
     for (const input of document.querySelectorAll('input[type="text"]'))
       expect(input).toHaveAttribute("autocomplete", "off");
-  });
-
-  it("PocsSettingsForm_PullMode_IsAChoiceList_RadioThenTitleAndHint", () => {
-    render(<Form start={{ ...OFF, targets: [newPocTarget()] }} />);
-    const group = within(screen.getByTestId("setting-pocs-target-0-registry-pull-mode")).getByRole("radiogroup");
-    expect(group).toHaveClass("poc-choices");
-    const choice = screen.getByTestId("setting-pocs-target-0-registry-pull-mode-pull_secret-choice");
-    expect(choice).toHaveClass("poc-choice", "on");
-    expect(choice.firstElementChild).toHaveAttribute("type", "radio");
-    expect(choice.querySelector("b")).not.toBeNull();
-    expect(choice.querySelector(".poc-meta")).not.toBeNull();
-    expect(screen.getByTestId("setting-pocs-target-0-registry-pull-mode-cluster_pulls-choice")).not.toHaveClass("on");
   });
 
   it("PocsSettingsForm_Enabled_SaysRequiredAtEveryEmptyRequiredField_BeforeSaving", () => {

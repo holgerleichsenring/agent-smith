@@ -8,7 +8,8 @@ using FluentAssertions;
 namespace AgentSmith.Tests.Pocs.Variables;
 
 /// <summary>2026-11-23-933dg: the seal fingerprint is a keyed digest of every input — equal inputs agree, a re-wrap
-/// (another key id, the same key) leaves it, another master key or a rotated token changes it, and it is not SHA-256.</summary>
+/// (another key id, the same key) leaves it, another master key or a changed secret value changes it, and it is not SHA-256. 2026-12-01-3515a: no registry
+/// inputs.</summary>
 public sealed class PocSealFingerprintTests
 {
     private static readonly string Key = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
@@ -23,7 +24,7 @@ public sealed class PocSealFingerprintTests
     }
 
     [Fact]
-    public void Of_AnotherMasterKeyOrARotatedToken_ChangesIt()
+    public void Of_AnotherMasterKeyOrAChangedSecret_ChangesIt()
     {
         var first = Fingerprint(Key).Of(Inputs("token-value-1"));
 
@@ -43,7 +44,6 @@ public sealed class PocSealFingerprintTests
     private static PocSealFingerprint Fingerprint(string key) =>
         new(new MasterKeyRing(name => name == MasterKeyRing.Variable ? key : null));
 
-    private static PocSealInputs Inputs(string token) => new("sealed_secrets", "sha256:cert", "poc-todo",
-        new Dictionary<string, SecretInput> { ["OPENAI_API_KEY"] = new("sk-value-123456") }, "pull_secret",
-        "pocregistry.azurecr.io", "poc-pull", new SecretInput(token));
+    private static PocSealInputs Inputs(string value) => new("sealed_secrets", "sha256:cert", "poc-todo",
+        new Dictionary<string, SecretInput> { ["OPENAI_API_KEY"] = new(value) });
 }

@@ -39,18 +39,23 @@ public sealed class PocAppRenderTests
             .And.Contain("limits:").And.Contain("automountServiceAccountToken: false");
     }
 
+    // 2026-12-01-3515a: codeably sets no pull secret; one the template names is kept.
     [Fact]
-    public void Render_PullSecretMode_ImagePullSecrets() =>
-        Deployment(PocRenderRig.Input()).Should().Contain("imagePullSecrets:\n      - name: poc-pull");
-
-    [Fact]
-    public void Render_ClusterPulls_None()
+    public void Render_TemplateImagePullSecrets_AreKept()
     {
-        var target = PocRenderRig.Target();
-        target.Registry!.PullMode = PocRegistryConfig.ClusterPullsMode;
+        var input = PocRenderRig.Input();
+        var template = PocRenderRig.DefaultTemplate(input.Target);
+        var files = template.Files.Select(f => f.Name != "deployment.yaml" ? f
+            : f with { Text = f.Text.Replace("      automountServiceAccountToken: false", "      automountServiceAccountToken: false\n      imagePullSecrets:\n        - name: cluster-pull", StringComparison.Ordinal) }).ToList();
 
-        Deployment(PocRenderRig.Input(target: target)).Should().NotContain("imagePullSecrets");
+        var deployment = PocRenderRig.File(PocRenderRig.Files(input, new PocTemplate(files, [])), "deployment.yaml");
+
+        deployment.Should().Contain("imagePullSecrets:\n      - name: cluster-pull");
     }
+
+    [Fact]
+    public void Render_DefaultTemplate_SetsNoImagePullSecrets() =>
+        Deployment(PocRenderRig.Input()).Should().NotContain("imagePullSecrets");
 
     [Fact]
     public void Render_ReadinessPathNull_TcpSocket() =>

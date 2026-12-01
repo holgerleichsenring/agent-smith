@@ -8,35 +8,21 @@ using Moq;
 
 namespace AgentSmith.Tests.Pocs.Build;
 
-/// <summary>2026-11-23-933dd: the build step over a faked host and registry — idempotent on retry, the run id stored
+/// <summary>2026-11-23-933dd: the build step over a faked host (2026-12-01-3515a: no registry) — idempotent on retry, the run id stored
 /// before the first read, blocked at the image stage only on the gate's failure plus a blocking finding.</summary>
 public sealed class PocPipelineBuildHandlerTests
 {
     private readonly PocBuildRig _rig = new();
 
     [Fact]
-    public async Task Execute_TagAlreadyInTheRegistry_StartsNoPipelineAndTakesItsDigest()
-    {
-        _rig.Tagged = PocBuildRig.Digest;
-        var context = _rig.Context();
-
-        var result = await _rig.Handler().ExecuteAsync(context, default);
-
-        result.IsSuccess.Should().BeTrue(result.Message);
-        _rig.Starts.Should().BeEmpty();
-        _rig.Store.Rows[1].State.Should().Be(PocRevisionStates.Built);
-        context.Pipeline.Get<string>(ContextKeys.PocImageDigest).Should().Be(PocBuildRig.Digest);
-    }
-
-    [Fact]
-    public async Task Execute_Green_StoresTheRunBeforeReadingIt_KeepsNotes_AndVerifiesTheDigest()
+    public async Task Execute_Green_StoresTheRunBeforeReadingIt_KeepsNotes_AndTrustsTheDigest()
     {
         _rig.States("run-1", CiStates.Pending, CiStates.Green);
         _rig.Report("run-1", "0", PocBuildRig.Vulnerability("CVE-2024-7", 7.5, severity: "CRITICAL"));
         _rig.Artifacts["run-1/digest.txt"] = PocBuildRig.Digest + "\n";
         _rig.Runner.Setup(r => r.ReadAsync("run-1", It.IsAny<CiReadRequest>(), It.IsAny<CancellationToken>()))
             .Callback(() => _rig.Store.Rows[1].PipelineRunId.Should().Be("run-1", "the run id is stored before the first read"))
-            .ReturnsAsync(() => { _rig.Tagged = PocBuildRig.Digest; return new PipelineRunState(CiStates.Green, "u", []); });
+            .ReturnsAsync(() => new PipelineRunState(CiStates.Green, "u", []));
 
         var result = await _rig.Handler().ExecuteAsync(_rig.Context(), default);
 
@@ -54,19 +40,16 @@ public sealed class PocPipelineBuildHandlerTests
     }
 
     [Fact]
-    public async Task Execute_GreenButTheRegistryResolvesAnotherDigest_IsRefusedNamingBoth()
+    public async Task Execute_GreenWithADigestOfTheWrongShape_IsRefusedNamingIt()
     {
         _rig.States("run-1", CiStates.Green);
         _rig.Report("run-1", "0");
-        _rig.Artifacts["run-1/digest.txt"] = PocBuildRig.Digest;
-        var other = "sha256:" + new string('2', 64);
-        _rig.Runner.Setup(r => r.ReadAsync("run-1", It.IsAny<CiReadRequest>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(() => { _rig.Tagged = other; return new PipelineRunState(CiStates.Green, "u", []); });
+        _rig.Artifacts["run-1/digest.txt"] = "latest";
 
         var result = await _rig.Handler().ExecuteAsync(_rig.Context(), default);
 
         result.IsSuccess.Should().BeFalse();
-        result.Message.Should().Contain(PocBuildRig.Digest).And.Contain(other);
+        result.Message.Should().Contain("'latest'").And.Contain("sha256");
         _rig.Store.Rows[1].State.Should().Be(PocRevisionStates.Validated);
     }
 
@@ -156,7 +139,7 @@ public sealed class PocPipelineBuildHandlerTests
         _rig.Report("run-1", "0");
         _rig.Artifacts["run-1/digest.txt"] = PocBuildRig.Digest;
         _rig.Runner.Setup(r => r.ReadAsync("run-1", It.IsAny<CiReadRequest>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(() => { _rig.Tagged = PocBuildRig.Digest; return new PipelineRunState(CiStates.Green, "u", []); });
+            .ReturnsAsync(() => new PipelineRunState(CiStates.Green, "u", []));
 
         var result = await _rig.Handler().ExecuteAsync(_rig.Context(), default);
 

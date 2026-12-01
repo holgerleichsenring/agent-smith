@@ -34,7 +34,7 @@ public sealed class PocBuildOverruleTests
         _rig.Report("run-2", "0", PocBuildRig.Vulnerability("CVE-2024-9", 9.8));
         _rig.Artifacts["run-2/digest.txt"] = PocBuildRig.Digest;
         _rig.Runner.Setup(r => r.ReadAsync("run-2", It.IsAny<CiReadRequest>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(() => { _rig.Tagged = PocBuildRig.Digest; return new Contracts.Providers.PipelineRunState(CiStates.Green, "u", []); });
+            .ReturnsAsync(() => new Contracts.Providers.PipelineRunState(CiStates.Green, "u", []));
 
         var result = await _rig.Handler().ExecuteAsync(_rig.Context(overrule: true, blocked), default);
 

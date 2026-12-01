@@ -4,11 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import {
   checkConnectionDraft,
   checkPocArgoDraft,
-  checkPocRegistryDraft,
   checkTrackerDraft,
   type DraftCheckReport,
   type PocArgoSetting,
-  type PocRegistrySetting,
   type StudioConnection,
   type StudioTracker,
 } from "@/lib/configApi";
@@ -21,11 +19,10 @@ import { useT } from "@/hooks/useT";
 // stopping point are the server's. Needs config.write and diagnostics.probe; a refusal shows as
 // the request's error.
 
-// 2026-11-23-933de: a PoC target's registry block too, with its own label and test id prefix.
+// 2026-12-01-3515a: the registry block's check is gone — codeably holds no registry credential to test.
 type Props =
   | { kind: "connections"; draft: StudioConnection }
   | { kind: "trackers"; draft: StudioTracker }
-  | { kind: "poc-registry"; draft: PocRegistrySetting; label: string; help: string; testId: string }
   // 2026-11-23-c81ec: a PoC target's Argo block, checked under the target's name (the ApplicationSet is named after it).
   | { kind: "poc-argo"; target: string; draft: PocArgoSetting; label: string; help: string; testId: string };
 
@@ -56,9 +53,7 @@ export function DraftCheckPanel(props: Props) {
         ? checkConnectionDraft(props.draft, controller.signal)
         : props.kind === "trackers"
           ? checkTrackerDraft(props.draft, controller.signal)
-          : props.kind === "poc-registry"
-            ? checkPocRegistryDraft(props.draft, controller.signal)
-            : checkPocArgoDraft(props.target, props.draft, controller.signal);
+          : checkPocArgoDraft(props.target, props.draft, controller.signal);
     ask
       .then(setReport)
       .catch((err: Error) => {
@@ -67,7 +62,7 @@ export function DraftCheckPanel(props: Props) {
       .finally(() => setRunning(false));
   };
 
-  const poc = props.kind === "poc-registry" || props.kind === "poc-argo" ? props : null;
+  const poc = props.kind === "poc-argo" ? props : null;
   const id = poc?.testId ?? "draft-check";
   return (
     <div className="field" data-testid={id}>

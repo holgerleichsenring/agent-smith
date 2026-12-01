@@ -27,12 +27,6 @@ internal static class ConfigDraftCheckEndpoints
                 CancellationToken ct) => Results.Ok(await runner.RunAsync(draft, ct)))
            .Needs(Permissions.ConfigWrite, Permissions.DiagnosticsProbe);
 
-        // 2026-11-23-933de: a PoC target's registry block, outside the PoCs switch, because a target is set up before it.
-        app.MapPost("/api/config/pocs/registry/check",
-            async ([FromBody] PocRegistryConfig draft, [FromServices] IPocRegistryDraftCheck check,
-                CancellationToken ct) => Results.Ok(await check.RunAsync(draft, ct)))
-           .Needs(Permissions.ConfigWrite, Permissions.DiagnosticsProbe);
-
         // 2026-11-23-c81ec: a PoC target's Argo CD block — its token's expiry, the probe and the ApplicationSet's state.
         app.MapPost("/api/config/pocs/argo/check",
             async ([FromBody] PocArgoCheckRequest draft, [FromServices] IPocArgoDraftCheck check,

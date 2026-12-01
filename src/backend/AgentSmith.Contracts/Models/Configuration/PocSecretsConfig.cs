@@ -3,7 +3,7 @@ using AgentSmith.Contracts.Pocs;
 namespace AgentSmith.Contracts.Models.Configuration;
 
 /// <summary>
-/// 2026-11-23-933dg: how a PoC target receives its PoCs' secret variables and pull secret, from
+/// 2026-11-23-933dg: how a PoC target receives its PoCs' secret variables, from
 /// <c>pocs.targets[].secrets:</c>. <see cref="Provider"/> names the provider that writes them on use — Sealed Secrets
 /// first, encrypted with the controller's public certificate (<see cref="SealedSecretsCert"/>, a plain field: it is
 /// public), which can be fetched from <see cref="SealedSecretsCertUrl"/> into the form.

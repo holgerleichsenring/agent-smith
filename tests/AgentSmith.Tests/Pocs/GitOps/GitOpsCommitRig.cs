@@ -54,7 +54,7 @@ internal sealed class GitOpsCommitRig
         var acted = new PocActedPublisher(events.Object, TimeProvider.System);
         var commit = new PocGitOpsCommit(factory, planner, delivery, Store, new PocDeployedPublisher(events.Object, TimeProvider.System), acted);
         var delete = new PocGitOpsDelete(factory, new PocAbsentPlan(), delivery, Store, acted); // 2026-11-23-c81ed
-        return new GitOpsCommitHandler(Store, source, new PocDesiredStates(Store, source, new PocLifetime(), Clock), new PocRenderInputs(Store, Registries()), commit, delete,
+        return new GitOpsCommitHandler(Store, source, new PocDesiredStates(Store, source, new PocLifetime(), Clock), new PocRenderInputs(Store), commit, delete,
             NullLogger<GitOpsCommitHandler>.Instance);
     }
 
@@ -79,11 +79,4 @@ internal sealed class GitOpsCommitRig
 
     public Task<CommandResult> RunAsync(PocSealResult? seal, string runId = "run-1") => Handler().ExecuteAsync(Context(seal, runId), default);
 
-    private static IContainerRegistryFactory Registries()
-    {
-        var registry = new Mock<IContainerRegistry>();
-        registry.Setup(r => r.Reference(It.IsAny<string>(), It.IsAny<string>()))
-            .Returns((string poc, string tag) => new ImageReference("pocregistry.azurecr.io", $"pocs/{poc}", tag));
-        return Mock.Of<IContainerRegistryFactory>(f => f.Create(It.IsAny<PocRegistryConfig>()) == registry.Object);
-    }
 }

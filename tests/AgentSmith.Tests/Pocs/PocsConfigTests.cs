@@ -169,7 +169,7 @@ public sealed class PocsConfigTests : IDisposable
     /// <summary>2026-11-23-933de: a registry block every target needs.</summary>
     internal static PocRegistryConfig SoundRegistry() => new()
     {
-        LoginServer = "pocregistry.azurecr.io", PullUser = "poc-pull", PullAuth = "poc_pull_token",
+        LoginServer = "pocregistry.azurecr.io",
     };
 
     /// <summary>2026-11-23-933dd: a Trivy image pinned by digest — 2026-11-23-933dg: an own mirror, since the key has a

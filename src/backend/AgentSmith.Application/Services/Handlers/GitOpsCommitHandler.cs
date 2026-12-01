@@ -73,7 +73,7 @@ public sealed class GitOpsCommitHandler(
             return await commit.RunAsync(new PocGitOpsJob(context.Pipeline, poc, desiredState.State, desiredState.FromAct, input, repo,
                 folder, bounds, context.Seeds.Actor), ct);
         }
-        catch (Exception ex) when (ex is ContainerRegistryException or HttpRequestException or InvalidOperationException)
+        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException)
         {
             logger.LogWarning(ex, "The GitOps commit of PoC {PocId} failed", poc.PocId);
             return CommandResult.Fail($"Revision {desiredState.State.Revision} of '{poc.Name}' was not committed: {ex.Message}");

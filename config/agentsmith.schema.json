@@ -416,24 +416,20 @@
               "registry": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["login_server", "pull_user", "pull_auth"],
-                "description": "The CONTAINER registry PoC images are read from (not the top-level registries: list, which is for package feeds). Images are <login_server>/<repository>/<poc>. codeably holds one pull-only token and no push or delete credential.",
+                "required": ["login_server"],
+                "description": "The CONTAINER registry PoC images live in (not the top-level registries: list, which is for package feeds). Images are <login_server>/<repository>/<poc>. codeably holds no registry credential: the build pipeline's push job alone signs in, and the cluster pulls by itself.",
                 "properties": {
-                  "type": { "type": "string", "enum": ["acr"], "description": "The registry kind. Default acr (Azure Container Registry)." },
-                  "login_server": { "type": "string", "description": "The registry host, e.g. pocregistry.azurecr.io (also <name>-<hash>.azurecr.io, .azurecr.us, .azurecr.cn)." },
-                  "repository": { "type": "string", "description": "The repository prefix every PoC image lives under. Default pocs." },
-                  "pull_user": { "type": "string", "description": "The user of the pull-only token (on ACR the repository-scoped token's name)." },
-                  "pull_auth": { "type": "string", "description": "The secrets-catalog entry holding the pull-only token; its scope map grants pull on <repository>/*. Required with cluster_pulls too, because codeably resolves and verifies images with it." },
-                  "pull_mode": { "type": "string", "enum": ["pull_secret", "cluster_pulls"], "description": "pull_secret (default): the token is delivered into each PoC namespace as an imagePullSecret. cluster_pulls: the target cluster can already pull." }
+                  "login_server": { "type": "string", "description": "The registry host, e.g. pocregistry.azurecr.io or registry.example.internal:5000." },
+                  "repository": { "type": "string", "description": "The repository prefix every PoC image lives under. Default pocs." }
                 }
               },
               "secrets": {
                 "type": "object",
                 "additionalProperties": false,
-                "description": "How the PoCs' secret variables and pull secret reach this target. Sealed Secrets: each value is sealed in codeably to the controller's public certificate (strict scope, namespace poc-<name>); plaintext never lands in git.",
+                "description": "How the PoCs' secret variables reach this target. Sealed Secrets: each value is sealed in codeably to the controller's public certificate (strict scope, namespace poc-<name>); plaintext never lands in git.",
                 "properties": {
                   "provider": { "type": "string", "enum": ["sealed_secrets"], "description": "The secret provider. Default sealed_secrets (Bitnami Sealed Secrets)." },
-                  "sealed_secrets_cert": { "type": ["string", "null"], "description": "The Sealed Secrets controller's public certificate, PEM (kubeseal --fetch-cert). A plain field: it is public. Required before a PoC with a secret variable or with pull_mode pull_secret deploys." },
+                  "sealed_secrets_cert": { "type": ["string", "null"], "description": "The Sealed Secrets controller's public certificate, PEM (kubeseal --fetch-cert). A plain field: it is public. Required before a PoC with a secret variable deploys." },
                   "sealed_secrets_cert_url": { "type": ["string", "null"], "description": "An https URL the settings form fetches the certificate from (e.g. the controller's /v1/cert.pem behind an ingress); nothing reads it at run time." }
                 }
               },

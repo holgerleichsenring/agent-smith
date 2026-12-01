@@ -111,10 +111,9 @@ public sealed class SettingsRoundTripTests
         var target = pocs.Targets.Should().ContainSingle().Subject;
         (target.SourceRepo, target.Root, target.PerPersonLimit).Should().Be(("gh/poc-src", "pocs", 2));
         target.ReminderDays.Should().Equal(7, 1);
-        (target.Registry!.PullAuth, target.Registry.PullMode, target.Registry.Repository).Should().Be(("poc_pull", "cluster_pulls", "pocs"));
+        // 2026-12-01-3515a: a stored registry block that still carries the retired pull keys loads its two fields.
+        (target.Registry!.LoginServer, target.Registry.Repository).Should().Be(("pocregistry.azurecr.io", "pocs"));
         Wire(h.Store.GetSetting("pocs")).GetProperty("targets")[0].GetProperty("sourceRepo").GetString().Should().Be("gh/poc-src");
-        Wire(h.Store.GetSetting("pocs")).GetProperty("targets")[0].GetProperty("registry").GetProperty("pullAuth").GetString()
-            .Should().Be("poc_pull");
         // 2026-11-23-c81eb: the deploy keys and pocs.gitops round-trip, dictionary keys verbatim.
         target.Auth.IngressAnnotations.Should().ContainKey("nginx.ingress.kubernetes.io/auth-url");
         target.Network.EgressProxy.PodLabels.Should().ContainKey("app.kubernetes.io/name");
@@ -134,7 +133,7 @@ public sealed class SettingsRoundTripTests
     // 2026-11-23-933de: a target without a registry block, or with a bad one, is never saved.
     [Theory]
     [InlineData("", "pocs.targets[].registry of target 'main' is missing")]
-    [InlineData(""","registry":{"loginServer":"registry.example.com","pullUser":"u","pullAuth":"s"}""", "pocs.targets[].registry.login_server")]
+    [InlineData(""","registry":{"loginServer":"localhost"}""", "pocs.targets[].registry.login_server")]
     public void SaveSetting_PocsTargetWithoutOrWithABadRegistry_IsRefusedNamingTheKey(string registry, string expected)
     {
         using var h = new DbConfigTestHarness();

@@ -39,7 +39,7 @@ public sealed partial class PocTargetConfig
     /// <summary>2026-11-23-933dd: how the source repo host's pipeline builds, scans and pushes the image.</summary>
     public PocBuildConfig Build { get; set; } = new();
 
-    /// <summary>2026-11-23-933dg: how the PoCs' secret variables and pull secret reach the target.</summary>
+    /// <summary>2026-11-23-933dg: how the PoCs' secret variables reach the target.</summary>
     public PocSecretsConfig Secrets { get; set; } = new();
 
     /// <summary>2026-11-23-c81eb: how its PoCs are reached, put behind auth and confined.</summary>

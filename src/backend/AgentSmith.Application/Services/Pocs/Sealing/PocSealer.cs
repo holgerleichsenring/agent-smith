@@ -7,7 +7,7 @@ namespace AgentSmith.Application.Services.Pocs.Sealing;
 /// 2026-11-23-933dg: turns a seal plan into the result the GitOps commit reads. Nothing to seal → no files and no
 /// fingerprint (unchanged when the branch holds none either); something to seal and no certificate → refused naming
 /// pocs.targets[].secrets.sealed_secrets_cert; a fingerprint equal to the one the branch holds → unchanged, no files;
-/// otherwise poc-secrets (with a secret variable) and poc-pull (with a pull secret), each sealed separately.
+/// otherwise poc-secrets, sealed from the secret variables (2026-12-01-3515a: no pull secret any more).
 /// </summary>
 public sealed class PocSealer(IPocSealFingerprint fingerprint)
 {
@@ -34,9 +34,6 @@ public sealed class PocSealer(IPocSealFingerprint fingerprint)
         var files = new List<PocSecretFile>();
         if (plan.Secrets.Count > 0)
             files.Add(plan.Provider.Render(new PocSecretOrder(plan.Namespace, PocSecretNames.Secrets, PocSecretTypes.Opaque, plan.Secrets, certificate)));
-        if (plan.PullSecret is { } pull)
-            files.Add(plan.Provider.Render(new PocSecretOrder(plan.Namespace, PocSecretNames.Pull, PocSecretTypes.DockerConfigJson,
-                new Dictionary<string, Contracts.Models.SecretInput> { [PocSecretNames.DockerConfigJsonKey] = pull }, certificate)));
         return files;
     }
 
@@ -49,6 +46,5 @@ public sealed class PocSealer(IPocSealFingerprint fingerprint)
 
     // 2026-11-23-c81eb: the files the GitOps commit keeps on an unchanged seal, in the order Files renders them.
     private static List<string> Needed(PocSealPlan plan) =>
-        [.. plan.Secrets.Count > 0 ? [plan.Provider.FileNameOf(PocSecretNames.Secrets)] : Array.Empty<string>(),
-            .. plan.PullSecret is null ? [] : new[] { plan.Provider.FileNameOf(PocSecretNames.Pull) }];
+        plan.Secrets.Count > 0 ? [plan.Provider.FileNameOf(PocSecretNames.Secrets)] : [];
 }

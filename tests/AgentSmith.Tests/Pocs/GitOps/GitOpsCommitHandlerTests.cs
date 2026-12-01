@@ -13,12 +13,12 @@ public sealed class GitOpsCommitHandlerTests
     [Fact]
     public async Task Execute_CommitsTheFolderOnce_AndRecordsTheDesiredStateAndFingerprintAfterIt()
     {
-        var result = await _rig.RunAsync(PocRenderRig.Seal());
+        var result = await _rig.RunAsync(PocRenderRig.Seal(secrets: true));
 
         result.IsSuccess.Should().BeTrue(result.Message);
         _rig.Branch.Writes.Should().ContainSingle();
         _rig.Branch.Files.Keys.Where(k => k.StartsWith("deploy/shop/")).Should().BeEquivalentTo(
-            new[] { "namespace", "resourcequota", "deployment", "service", "ingress", "networkpolicy", "configmap", "poc-pull.sealed" }
+            new[] { "namespace", "resourcequota", "deployment", "service", "ingress", "networkpolicy", "configmap", "poc-secrets.sealed" }
                 .Select(n => $"deploy/shop/{n}.yaml"));
         _rig.Branch.Files["deploy/shop/deployment.yaml"].Should().Contain(PocRenderRig.Digest);
         (_rig.Store.Poc.Revision, _rig.Store.Poc.ImageDigest, _rig.Store.Poc.Replicas, _rig.Store.Poc.SealFingerprint)
@@ -126,10 +126,10 @@ public sealed class GitOpsCommitHandlerTests
     {
         _rig.Store.Poc = _rig.Store.Poc with { SealFingerprint = PocRenderRig.Seal().SealFingerprint };
 
-        var result = await _rig.RunAsync(PocRenderRig.Seal(unchanged: true));
+        var result = await _rig.RunAsync(PocRenderRig.Seal(secrets: true, unchanged: true));
 
         result.IsSuccess.Should().BeFalse();
-        result.Message.Should().Contain("poc-pull.sealed.yaml");
+        result.Message.Should().Contain("poc-secrets.sealed.yaml");
         _rig.Store.Poc.SealFingerprint.Should().BeNull();
         _rig.Branch.Writes.Should().BeEmpty();
     }
@@ -157,7 +157,7 @@ public sealed class GitOpsCommitHandlerTests
         var target = _rig.Pocs.Targets[0];
         (target.Ingress, target.Network, target.Argo) = (new PocIngressConfig(), new PocNetworkConfig(), null);
         target.Auth.IngressAnnotations.Clear();
-        var context = _rig.Context(PocRenderRig.Seal());
+        var context = _rig.Context(PocRenderRig.Seal(secrets: true));
 
         var result = await _rig.Handler().ExecuteAsync(context, default);
 
@@ -165,7 +165,7 @@ public sealed class GitOpsCommitHandlerTests
         result.Message.Should().Contain("Variable changes do not restart the pods: the template carries no {variables_checksum}.");
         context.Pipeline.Get<bool>(ContextKeys.PocChecksumPlaced).Should().BeFalse();
         _rig.Branch.Files.Keys.Where(k => k.StartsWith("deploy/", StringComparison.Ordinal)).Select(k => k.Split('/').Last())
-            .Should().BeEquivalentTo(["application.yaml", "configmap.yaml", "poc-pull.sealed.yaml"]);
+            .Should().BeEquivalentTo(["application.yaml", "configmap.yaml", "poc-secrets.sealed.yaml"]);
         _rig.Branch.Files.Single(f => f.Key.EndsWith("/application.yaml", StringComparison.Ordinal) && f.Key.StartsWith("deploy/", StringComparison.Ordinal))
             .Value.Should().Contain("name: poc-").And.Contain($"@{PocRenderRig.Digest}").And.Contain("replicas: 1\n");
     }

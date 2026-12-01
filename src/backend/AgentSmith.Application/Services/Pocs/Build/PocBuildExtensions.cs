@@ -22,7 +22,7 @@ public static class PocBuildExtensions
         services.TryAddSingleton(TimeProvider.System);
         return services.AddSingleton<PocTrivySecretRules>().AddSingleton<TrivyReportParser>().AddSingleton<PocImageRules>()
             .AddSingleton<PocTrivyIgnore>().AddSingleton<PocBuildInputs>().AddTransient<PocBuildReport>()
-            .AddTransient<PocBuildRegistry>().AddTransient<PocBuildStart>().AddTransient<PocBuildFollow>()
+            .AddTransient<PocBuildStart>().AddTransient<PocBuildFollow>()
             .AddTransient<PocBuildOverrule>().AddTransient<PocBuildOutcome>().AddTransient<PocBuildRun>()
             .AddTransient<ICommandHandler<PocPipelineBuildContext>, PocPipelineBuildHandler>();
     }

@@ -1,0 +1,117 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-3515b
+goal: "On Azure DevOps poc-target-install creates the build pipeline itself, the push job signs in from one Library variable group, and a check and the build name what is still missing."
+
+applies_to: "default (Azure pipeline YAML, PocBuildConfig, pipeline definition seam + Azure DevOps REST, install step, build check route, build follow wait sentence, docs) + dashboard (build section fields, check panel, info texts)"
+
+requires: [2026-11-23-933dd, 2026-11-30-4b84c, 2026-12-01-3515a]
+
+upgrade_impact: "Behind pocs.enabled. Azure DevOps only: build.azure_service_connection is retired (RetiredConfigKeys row, advisory finding); the push job reads the Library variable group build.azure_variable_group (default poc-registry) holding build.push_user_secret and build.push_password_secret (POC_REGISTRY_USER, POC_REGISTRY_PASSWORD; the password a secret variable). Install again to rewrite the YAML; Install now creates or repoints the pipeline build.pipeline itself, so codeably's Azure DevOps identity needs Edit build pipeline — on the project for the default root pipeline poc-build, or on a folder the operator created once when build.pipeline names folder\\name — and, for the check, Variable Groups (Read) (PAT scope) / Reader on the Library. The Docker registry service connection is no longer used. New route POST /api/config/pocs/build/check (config.write + diagnostics.probe). GitHub and GitLab are unchanged."
+
+facts:
+  - claim: "The Azure DevOps push job signs in with a Docker@2 login over the service connection build.azure_service_connection; push.sh then pushes with no login line of its own on Azure DevOps."
+    evidence: "src/backend/AgentSmith.Application/Resources/PocPipeline/azure.yml:77-108, src/backend/AgentSmith.Application/Services/Pocs/Pipeline/AzurePocPipeline.cs:16-20, src/backend/AgentSmith.Application/Resources/PocPipeline/push.sh:6"
+  - claim: "GitHub's push job takes POC_REGISTRY_USER/PASSWORD from secrets of the environment only it names and signs in with docker login --password-stdin."
+    evidence: "src/backend/AgentSmith.Application/Resources/PocPipeline/github.yml:80-96, src/backend/AgentSmith.Application/Services/Pocs/Pipeline/GitHubPocWorkflow.cs:19"
+  - claim: "PocBuildConfig holds pipeline, the GitHub/GitLab environments, push_user_secret, push_password_secret and azure_service_connection; the names are checked as plain or variable names."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocBuildConfig.cs:16-32, src/backend/AgentSmith.Contracts/Models/Configuration/PocBuildConfig.cs:55-68, src/backend/AgentSmith.Application/Services/Pocs/Pipeline/PocTemplateScalars.cs:19-21"
+  - claim: "Install writes the YAML and then tells the operator to create the pipeline and permit the service connection by hand."
+    evidence: "src/backend/AgentSmith.Application/Services/Handlers/PocTargetInstallHandler.cs:30-39, src/backend/AgentSmith.Application/Services/Pocs/Pipeline/PocPipelineWrite.cs:34-36"
+  - claim: "The Azure DevOps runner finds the pipeline by name (folder\\name) through BuildHttpClient and starts it with the inputs as template parameters; the runner is built per repo with the repo's (or machine's) token."
+    evidence: "src/backend/AgentSmith.Infrastructure/Services/Providers/Pipelines/AzurePipelineRunner.cs:17-33, src/backend/AgentSmith.Infrastructure/Services/Providers/Pipelines/AzurePipelineRunner.cs:67-80, src/backend/AgentSmith.Infrastructure/Services/Factories/PipelineRunnerFactory.cs:52-58, src/backend/AgentSmith.Contracts/Services/CredentialResolver.cs:26-28"
+  - claim: "PipelineHttp makes authorised JSON calls and throws a host's refusal in its own words; AzureDevOpsAuth turns a token into Bearer (Entra) or Basic (PAT)."
+    evidence: "src/backend/AgentSmith.Infrastructure/Services/Providers/Pipelines/PipelineHttp.cs:12-30, src/backend/AgentSmith.Infrastructure/Services/Providers/AzureDevOpsAuth.cs:16-18"
+  - claim: "The TFS client package carries no task-agent (variable group) client, so variable groups need raw REST; one raw client (PipelineHttp) for every setup call keeps one path."
+    evidence: "observed: 2026-12-01, ~/.nuget/packages/microsoft.teamfoundationserver.client/19.225.2/lib/netstandard2.0 holds no DistributedTask.WebApi"
+  - claim: "A stored run id is followed on a retry while the run is pending, so 'deploy again' follows the waiting run instead of starting another."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Build/PocBuildRun.cs:27, src/backend/AgentSmith.Application/Services/Pocs/Build/PocBuildRun.cs:34-41"
+  - claim: "PocPipelineWrite refuses to overwrite a file without the marker; its manual-steps sentence is added on both the written and the unchanged path."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Pipeline/PocPipelineWrite.cs:23-30"
+  - claim: "Application does not reference Infrastructure (DraftCheckCollector), and Infrastructure does not reference Application (PocSourceRepos)."
+    evidence: "src/backend/AgentSmith.Application/AgentSmith.Application.csproj, src/backend/AgentSmith.Infrastructure/AgentSmith.Infrastructure.csproj"
+  - claim: "The build follow polls until the overall deadline and then says only that the host never finished; nothing reads why a run waits."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Build/PocBuildFollow.cs:18-31, src/backend/AgentSmith.Contracts/Providers/IPipelineRunner.cs:10-24"
+  - claim: "The PoC draft checks are routes beside the connection checks needing config.write + diagnostics.probe; the dashboard panel renders a DraftCheckReport for a kind."
+    evidence: "src/backend/AgentSmith.Server/Extensions/ConfigDraftCheckEndpoints.cs:36-40 (before 3515a), src/dashboard/src/components/config/DraftCheckPanel.tsx:25-30"
+  - claim: "A target's source_repo resolves to a saved repository (catalog name or connection/name), stamped with pocs.machine."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Pipeline/PocSourceRepos.cs:10-23"
+  - claim: "The build section shows pipeline and azure_service_connection for Azure DevOps and the push names for GitHub and GitLab only."
+    evidence: "src/dashboard/src/components/config/PocBuildFields.tsx:18-31"
+  - claim: "Operator 2026-12-01: no manual Azure DevOps setup except one Library variable group, referenced only at the push job's level; Install creates or updates the pipeline definition through the REST API; Edit build pipeline scoped to a pipeline folder is accepted; a run waiting for the group's permit ends saying so and where to click."
+    evidence: "observed: 2026-12-01, operator ruling in the session brief"
+
+assumptions:
+  - claim: "POST {org}/{project}/_apis/pipelines (api-version 7.1) with folder, name and configuration {type: yaml, path, repository {id, type: azureReposGit}} creates a YAML pipeline without naming an agent queue."
+    check: "Faked-HTTP test pins the body; one manual Install against an Azure DevOps project."
+  - claim: "A run that waits for a protected resource's permit (variable group, first run) waits before its first stage, and its timeline holds a record whose type starts with Checkpoint and is not completed (Checkpoint.Authorization is not documented; any open Checkpoint* record is read). A queue-time refusal ('could not be found or has not been authorized') is told by the start refusal."
+    check: "Faked timeline test (null timeline answers false); one manual first run before the permit."
+
+scope:
+  in: >
+    CONFIG: PocBuildConfig loses azure_service_connection (ignored when stored) and gains azure_variable_group
+    (default 'poc-registry', plain-name rule); push_user_secret and push_password_secret now also name the group's
+    variables. YAML: the Azure push job gets 'variables: - group: <azure_variable_group>' at job level only, the
+    Docker@2 task goes, the push step maps POC_REGISTRY_USER/PASSWORD from $(<push_user_secret>)/$(<push_password_secret>)
+    into its env (new lines beside the shared ENV block) and signs in with docker login --password-stdin as on
+    GitHub; a value still reading '$(' is refused naming the group and the variable, because Azure DevOps leaves an
+    undefined variable as text. RetiredConfigKeys row for pocs.targets.*.build.azure_service_connection; schema,
+    example, PocBuildConfig and schema descriptions say the push names are the group's variables on Azure DevOps. SEAM (Contracts/Providers):
+    IPipelineDefinitions — FindAsync(pipeline) -> every definition of that name in any folder (as the runner finds
+    it), each with id, repository id and yaml path (leading '/' dropped); CreateAsync(pipeline, yamlPath) through the
+    pipelines API in build.pipeline's folder; RepointAsync(id, yamlPath) as a full GET + PUT of the build definition
+    with its revision; VariableGroupAsync(name, variables) -> found and the variables it lacks.
+    IPipelineDefinitionsFactory.Create(repo) answers one for Azure DevOps and null for hosts whose pipeline file is the
+    definition. AzurePipelineDefinitions (Infrastructure) on PipelineHttp + AzureDevOpsAuth with the runner's token;
+    the repository id is read by name. IPipelineRunner gains AwaitsPermissionAsync(runId), default false (existing
+    implementers and mocks compile); the Azure runner reads the build timeline (null -> false) for an open Checkpoint*
+    record. INSTALL: after the YAML
+    write (written or unchanged), PocPipelineDefinition decides on Azure DevOps: none -> create; one of this repository
+    running this file -> unchanged; one of this repository running another file that carries the marker -> repoint;
+    two or more, another repository's, or a file without the marker -> refused naming it. A refusal or a host error
+    fails Install with the pipeline sentence before the app template is written, as a failed YAML write does now. The
+    outcome names the variable group and its two variables; the manual-steps sentence goes. CHECK: PocBuildCheck in Application (it needs
+    PocSourceRepos; it walks its steps itself, stopping at the first failure, under a 30 s budget like
+    DraftCheckCollector's); POST /api/config/pocs/build/check (config.write + diagnostics.probe, outside PocsGate) takes
+    the unsaved target; ConfigStudioRouteSplitTests and the baseline gain the route; steps: values (target's build problems), pipeline
+    file on the default branch written by codeably, then on Azure DevOps the definition exists and runs that file,
+    the variable group exists and holds both variables;
+    the definition step compares repository and path. Read-only calls; the token is the saved source repo's own, so
+    a draft cannot send it to a host it names. FOLLOW: once queue_minutes have passed with the run still pending, the
+    build asks AwaitsPermissionAsync each poll; true ends the step with 'the run waits for permission to use the
+    variable group <name>: open <url>, choose View on the banner, then Permit; deploy again once it runs'. A start refused by
+    Azure DevOps keeps the host's words (they name the group). DASHBOARD:
+    the Azure DevOps names are pipeline, azure_variable_group, push_user_secret, push_password_secret; the check
+    panel 'Check build setup' under Install (DraftCheckPanel kind poc-build, keyed on the target); configApi type and
+    checkPocBuildDraft; PocFieldHelp test; info texts and intro de/en. DOCS: settings.md Azure DevOps bullet,
+    agentsmith-yml.md, how-it-works/pocs.md, upgrading.md.
+  out: "Creating the variable group or permitting it through the API (needs Library admin, refused by the operator's scope). GitHub and GitLab definitions (the file is the pipeline). A second, non-YAML pipeline kind."
+
+steps:
+  - id: config-yaml
+    action: "PocBuildConfig field swap; azure.yml push job; AzurePocPipeline login; scalars; schema, example."
+  - id: seam
+    action: "IPipelineDefinitions + factory; AzurePipelineDefinitions; AwaitsPermissionAsync on IPipelineRunner + Azure runner; DI."
+  - id: install
+    action: "PocPipelineDefinition in the install step; PocPipelineWrite's sentence."
+  - id: check
+    action: "PocBuildCheck (Application) + IPocBuildDraftCheck + route + baseline row."
+  - id: follow
+    action: "PocBuildFollow asks AwaitsPermissionAsync past queue_minutes and ends with the permit sentence."
+  - id: dashboard
+    action: "PocBuildFields names, check panel kind poc-build, configApi, i18n en+de, tests."
+  - id: docs
+    action: "settings.md, agentsmith-yml.md, how-it-works/pocs.md, upgrading.md."
+
+tests:
+  - "PocPipelineTemplateTests: the Azure YAML's push job names the variable group at job level only, has no Docker@2 task, maps both variables into the push step's env; build and scan name no group"
+  - "AzurePipelineDefinitionsTests (faked HTTP): find answers definitions of the name in any folder with repository and path; create POSTs _apis/pipelines with folder, name, yaml path and repository id; repoint GETs the definition and PUTs it whole with its revision and the new yamlFilename; a variable group with one variable missing names it"
+  - "PocPipelineDefinitionTests: none -> create; same repo same file -> unchanged; same repo other marked file -> repoint; unmarked file, other repository or two definitions -> refused naming it"
+  - "AzurePipelineRunner: an open Checkpoint.Authorization record answers true; a completed one or none false"
+  - "PocTargetInstallTests: on Azure DevOps the outcome names the created pipeline and the variable group; on GitHub no definition is asked for"
+  - "PocBuildCheckTests: GitHub stops after the file step; Azure DevOps with no variable group fails its step naming the group; a file not written by codeably fails the file step"
+  - "PocBuildFollowTests: a run pending past queue_minutes that awaits a permit ends with the permit sentence and the run url; one that does not keeps waiting"
+  - "Server HTTP: POST /api/config/pocs/build/check answers with pocs off; baseline row"
+  - "Dashboard: Azure DevOps shows the variable group and push names and no service connection; the check panel posts the target"
+
+done:
+  - "On an Azure DevOps source repo with only the Library variable group poc-registry created, Install writes the YAML and creates the pipeline poc-build; the check shows file, definition and variable group passed; a first build waiting for the group's permit ends with the sentence naming where to click."

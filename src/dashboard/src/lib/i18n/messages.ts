@@ -1504,40 +1504,20 @@ export const coreMessages = {
   "config.pocs.target.limit.help": { en: "admins have no limit", de: "für Admins gilt keine Grenze" },
   "config.pocs.registry.title": { en: "Container registry", de: "Container-Registry" },
   "config.pocs.registry.help": {
-    en: "Where this target's PoC images live, as <login server>/<repository>/<PoC>. Not the package feeds under Registries. codeably only reads it, with a pull-only token.",
-    de: "Wo die PoC-Images dieses Ziels liegen, als <Login-Server>/<Repository>/<PoC>. Nicht die Paket-Feeds unter Registries. codeably liest sie nur, mit einem Token, das nur pullen darf.",
+    en: "Where this target's PoC images live, as <login server>/<repository>/<PoC>. Not the package feeds under Registries. codeably holds no registry credential: the build pipeline's push job signs in, and the cluster pulls by itself.",
+    de: "Wo die PoC-Images dieses Ziels liegen, als <Login-Server>/<Repository>/<PoC>. Nicht die Paket-Feeds unter Registries. codeably hält keine Registry-Zugangsdaten: der Push-Job der Build-Pipeline meldet sich an, und der Cluster zieht selbst.",
   },
-  "config.pocs.registry.type": { en: "Registry type", de: "Registry-Typ" },
   "config.pocs.registry.loginServer": { en: "Login server", de: "Login-Server" },
   "config.pocs.registry.loginServer.help": {
-    en: "<name>.azurecr.io, also with a -<hash> label or on .azurecr.us and .azurecr.cn",
-    de: "<Name>.azurecr.io, auch mit -<Hash>-Label oder auf .azurecr.us und .azurecr.cn",
+    en: "the registry host, optionally with :<port>, e.g. pocregistry.azurecr.io",
+    de: "der Host der Registry, optional mit :<Port>, z. B. pocregistry.azurecr.io",
   },
   "config.pocs.registry.repository": { en: "Repository prefix", de: "Repository-Präfix" },
   "config.pocs.registry.repository.help": { en: "every PoC image goes under it", de: "alle PoC-Images liegen darunter" },
-  "config.pocs.registry.pullUser": { en: "Pull user", de: "Pull-Benutzer" },
-  "config.pocs.registry.pullUser.help": { en: "on ACR, the name of the repository-scoped token", de: "bei ACR der Name des repository-bezogenen Tokens" },
-  "config.pocs.registry.pullAuth": { en: "Pull token", de: "Pull-Token" },
-  "config.pocs.registry.pullAuth.help": {
-    en: "a secret holding a token that may only pull <prefix>/*; needed in both pull modes",
-    de: "ein Secret mit einem Token, das nur <Präfix>/* pullen darf; in beiden Pull-Modi nötig",
-  },
-  "config.pocs.registry.pullMode": { en: "How the cluster pulls", de: "Wie der Cluster pullt" },
-  "config.pocs.registry.pullMode.pull_secret": { en: "Deliver a pull secret", de: "Pull-Secret mitliefern" },
-  "config.pocs.registry.pullMode.pull_secret.help": {
-    en: "the pull token goes into each PoC namespace as an imagePullSecret",
-    de: "das Pull-Token kommt als imagePullSecret in jeden PoC-Namespace",
-  },
-  "config.pocs.registry.pullMode.cluster_pulls": { en: "Cluster can already pull", de: "Cluster kann schon pullen" },
-  "config.pocs.registry.pullMode.cluster_pulls.help": {
-    en: "the target cluster has its own access to the registry; no pull secret is delivered",
-    de: "der Ziel-Cluster hat eigenen Zugriff auf die Registry; es wird kein Pull-Secret mitgeliefert",
-  },
-  "config.pocs.registry.test": { en: "Test connection", de: "Verbindung testen" },
-  "config.pocs.registry.test.help": {
-    en: "checks the values in this form, PoCs on or off; nothing is saved",
-    de: "prüft die Werte in diesem Formular, ob PoCs an sind oder nicht; nichts wird gespeichert",
-  },
+
+
+
+
   "config.pocs.archive.title": { en: "Archive", de: "Archiv" },
   "config.pocs.archive.help": {
     en: "The bounds an imported ZIP is checked against, and when replacing a PoC asks first.",
@@ -1840,30 +1820,18 @@ export const coreMessages = {
     en: "How many PoCs one person may own on this target; admins have no limit. Example: 3",
     de: "Wie viele PoCs eine Person auf diesem Ziel besitzen darf; Admins haben kein Limit. Beispiel: 3",
   },
-  "config.pocs.registry.type.info": {
-    en: "The kind of container registry. Azure Container Registry is the one so far.",
-    de: "Die Art der Container-Registry. Bisher ist es Azure Container Registry.",
-  },
+
   "config.pocs.registry.loginServer.info": {
     en: "The registry's host name. Images are <login server>/<repository>/<PoC>:<sha>: the pipeline pushes there and the cluster pulls from there. Example: pocregistry.azurecr.io",
     de: "Der Hostname der Registry. Images heißen <Login-Server>/<Repository>/<PoC>:<sha>: die Pipeline pusht dorthin, der Cluster zieht von dort. Beispiel: pocregistry.azurecr.io",
   },
   "config.pocs.registry.repository.info": {
-    en: "The prefix every PoC image of this target lives under; the pull token is scoped to <prefix>/*. Example: pocs",
-    de: "Das Präfix, unter dem jedes PoC-Image dieses Ziels liegt; das Pull-Token gilt für <Präfix>/*. Beispiel: pocs",
+    en: "The prefix every PoC image of this target lives under; the push credential of the pipeline needs push on <prefix>/*. Example: pocs",
+    de: "Das Präfix, unter dem jedes PoC-Image dieses Ziels liegt; die Push-Zugangsdaten der Pipeline brauchen Push auf <Präfix>/*. Beispiel: pocs",
   },
-  "config.pocs.registry.pullUser.info": {
-    en: "The user name the pull token signs in with; on ACR, the name of the repository-scoped token. codeably and each PoC's pull secret use it. Example: poc-pull",
-    de: "Der Benutzername, mit dem sich das Pull-Token anmeldet; bei ACR der Name des repository-bezogenen Tokens. codeably und das Pull-Secret jedes PoC nutzen ihn. Beispiel: poc-pull",
-  },
-  "config.pocs.registry.pullAuth.info": {
-    en: "The secret (from Secrets) holding a token that may only pull <prefix>/*. codeably reads image digests with it; in pull-secret mode it is also sealed into each PoC's pull secret. Example: poc_pull_token",
-    de: "Das Secret (aus Secrets) mit einem Token, das nur <Präfix>/* ziehen darf. codeably liest damit Image-Digests; im Pull-Secret-Modus wird es zusätzlich in das Pull-Secret jedes PoC versiegelt. Beispiel: poc_pull_token",
-  },
-  "config.pocs.registry.pullMode.info": {
-    en: "How the cluster gets a PoC's image: with a sealed pull secret in each PoC namespace, or with the cluster's own pull identity (for example an AKS cluster attached to the ACR).",
-    de: "Wie der Cluster das Image eines PoC bekommt: mit einem versiegelten Pull-Secret in jedem PoC-Namespace, oder mit der eigenen Pull-Identität des Clusters (zum Beispiel ein an die ACR angebundener AKS-Cluster).",
-  },
+
+
+
   "config.pocs.build.pipeline.info": {
     en: "The name of the Azure DevOps pipeline you create once from azure-pipelines.poc-build.yml; codeably starts builds by this name. Example: poc-build",
     de: "Der Name der Azure-DevOps-Pipeline, die du einmal aus azure-pipelines.poc-build.yml anlegst; codeably startet Builds unter diesem Namen. Beispiel: poc-build",

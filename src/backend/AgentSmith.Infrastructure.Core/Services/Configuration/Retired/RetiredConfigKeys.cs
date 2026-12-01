@@ -26,6 +26,10 @@ public static class RetiredConfigKeys
         + "(2026-11-25-9992i). A stored configuration was moved by the data migration of `database migrate`; in "
         + "agentsmith.yml, set review: and remove the key.";
 
+    private const string PocRegistryCredentialGone =
+        "codeably holds no registry credential for PoCs: the pipeline's push job signs in, the cluster pulls by itself "
+        + "(2026-12-01-3515a). The registry block keeps login_server and repository; a save drops the key.";
+
     public static IReadOnlyList<RetiredConfigKey> All { get; } =
     [
         new("trackers.*.parent_link_type", "2026-09-28",
@@ -108,5 +112,9 @@ public static class RetiredConfigKeys
         new("projects.*.polling", "2026-11-28",
             "Polling belongs to the tracker entry, trackers.<name>.polling, and a project's own block was ignored since "
             + "p0140c. Set polling on the project's tracker and remove the block."),
+        new("pocs.targets.*.registry.type", "2026-12-01", PocRegistryCredentialGone),
+        new("pocs.targets.*.registry.pull_user", "2026-12-01", PocRegistryCredentialGone),
+        new("pocs.targets.*.registry.pull_auth", "2026-12-01", PocRegistryCredentialGone),
+        new("pocs.targets.*.registry.pull_mode", "2026-12-01", PocRegistryCredentialGone),
     ];
 }

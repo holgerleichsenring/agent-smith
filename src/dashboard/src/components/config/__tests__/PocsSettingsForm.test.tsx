@@ -63,9 +63,7 @@ describe("PocsSettingsForm", () => {
       targets: [{
         name: "main", sourceRepo: "poc-source", root: "pocs", deployRoot: "deploy", templatePath: "poc-template",
         domainPattern: "{app}.poc.example.internal", lifetimeDays: 90, reminderDays: [10, 2], perPersonLimit: 3,
-        registry: {
-          type: "acr", loginServer: "", repository: "pocs", pullUser: "", pullAuth: "", pullMode: "pull_secret",
-        },
+        registry: { loginServer: "", repository: "pocs" },
         build: POC_BUILD_DEFAULTS,
         secrets: { provider: "sealed_secrets", sealedSecretsCert: null, sealedSecretsCertUrl: null },
         ingress: { class: null, tlsIssuer: null },
@@ -188,37 +186,20 @@ describe("PocsSettingsForm", () => {
     expect(saved.archive).toEqual(POC_ARCHIVE_DEFAULTS);
   });
 
-  // 2026-11-23-933de: the registry section saves the pull token's secret id and the pull mode, and Test connection checks
-  // the values in the form, showing the server's steps.
-  it("PocsSettingsForm_Registry_SavesPullTokenAndMode_AndChecksTheFormValues", async () => {
-    const check = vi.spyOn(configApi, "checkPocRegistryDraft").mockResolvedValue({
-      ok: true,
-      steps: [
-        { key: "secret", label: "Secret", ok: true, detail: "Secret 'poc_pull_token' has a value." },
-        { key: "scope", label: "Scope", ok: true, detail: "The pull token reaches pocregistry.azurecr.io/pocs." },
-      ],
-    });
+  // 2026-12-01-3515a: the registry section holds the login server and the prefix only — no pull fields, no Test.
+  it("PocsSettingsForm_Registry_SavesLoginServerAndPrefixOnly", () => {
     const seen: SettingValue[] = [];
     render(<Harness seen={seen} />);
     fireEvent.click(screen.getByTestId("setting-pocs-target-add"));
     const id = "setting-pocs-target-0-registry";
 
-    fireEvent.change(screen.getByTestId(`${id}-login-server`), { target: { value: "pocregistry.azurecr.io" } });
-    fireEvent.change(screen.getByTestId(`${id}-pull-user`), { target: { value: "poc-pull" } });
-    fireEvent.change(screen.getByTestId(`${id}-pull-auth`), { target: { value: "poc_pull_token" } });
-    fireEvent.click(screen.getByTestId(`${id}-pull-mode-cluster_pulls`));
+    fireEvent.change(screen.getByTestId(`${id}-login-server`), { target: { value: "registry.example.internal:5000" } });
 
     const saved = JSON.parse(JSON.stringify(seen[seen.length - 1])) as PocsSetting;
-    const registry = {
-      type: "acr", loginServer: "pocregistry.azurecr.io", repository: "pocs", pullUser: "poc-pull",
-      pullAuth: "poc_pull_token", pullMode: "cluster_pulls",
-    };
-    expect(saved.targets[0].registry).toEqual(registry);
-
-    fireEvent.click(screen.getByTestId(`${id}-check-run`));
-    expect(check).toHaveBeenCalledWith(registry, expect.anything());
-    expect(await screen.findByTestId(`${id}-check-step-scope`)).toHaveTextContent(
-      "The pull token reaches pocregistry.azurecr.io/pocs.");
+    expect(saved.targets[0].registry).toEqual({ loginServer: "registry.example.internal:5000", repository: "pocs" });
+    expect(screen.queryByTestId(`${id}-pull-user`)).toBeNull();
+    expect(screen.queryByTestId(`${id}-pull-auth`)).toBeNull();
+    expect(screen.queryByTestId(`${id}-check-run`)).toBeNull();
   });
 
   // 2026-11-23-933dd: the Trivy image, the build block of a target and the Install action.

@@ -307,7 +307,7 @@ function PocTargetFields({ target, index, catalog, enabled, problems, onChange }
       <ReminderDaysField value={target.reminderDays} testId={`${id}-reminders`} onChange={(v) => onChange({ reminderDays: v })} />
       <NumberField label={t("config.pocs.target.limit")} info={t("config.pocs.target.limit.info")} value={target.perPersonLimit} testId={`${id}-limit`}
         help={t("config.pocs.target.limit.help")} onChange={(v) => onChange({ perPersonLimit: keep(v, target.perPersonLimit) })} />
-      <PocRegistryFields registry={target.registry} secrets={catalog.secrets} testId={`${id}-registry`}
+      <PocRegistryFields registry={target.registry} testId={`${id}-registry`}
         onChange={(registry) => onChange({ registry })} />
       <PocBuildFields target={target} host={pocSourceHost(target.sourceRepo, catalog.connections, catalog.repos)} enabled={enabled}
         testId={`${id}-build`} onChange={(build) => onChange({ build })} />

@@ -13,7 +13,7 @@ public static class PocActsExtensions
     public static IServiceCollection AddPocActs(this IServiceCollection services)
     {
         services.TryAddSingleton<IPocActStore, NoPocActStore>();
-        return services.AddSingleton<PocActPlan>().AddTransient<PocRollbackImage>()
+        return services.AddSingleton<PocActPlan>()
             .AddTransient<ICommandHandler<PocActContext>, PocActHandler>();
     }
 }

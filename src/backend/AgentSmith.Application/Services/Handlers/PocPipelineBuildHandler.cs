@@ -2,7 +2,6 @@ using AgentSmith.Application.Models;
 using AgentSmith.Application.Services.Pocs;
 using AgentSmith.Application.Services.Pocs.Build;
 using AgentSmith.Contracts.Commands;
-using AgentSmith.Contracts.Exceptions;
 using AgentSmith.Contracts.Pocs;
 using AgentSmith.Domain.Models;
 using Microsoft.Extensions.Logging;
@@ -48,7 +47,7 @@ public sealed class PocPipelineBuildHandler(
         {
             return await build.RunAsync(new PocBuildJob(context, subject, target, pocs.Scan, repo, sha), ct);
         }
-        catch (Exception ex) when (ex is ContainerRegistryException or HttpRequestException or InvalidOperationException)
+        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException)
         {
             logger.LogWarning(ex, "Building revision {Revision} of PoC {PocId} failed", subject.Revision, subject.PocId);
             return CommandResult.Fail($"Revision {subject.Revision} of '{subject.PocName}' was not built: {ex.Message}");
