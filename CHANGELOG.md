@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.244.0](https://github.com/codeably-ai/codeably/compare/v0.243.0...v0.244.0) (2026-12-01)
+
+
+### Features
+
+* **pocs:** retry a failed revision from the PoC's page (2026-12-01-7adeb) ([536d32a](https://github.com/codeably-ai/codeably/commit/536d32a9f00339cb50877ee3e94ba3cdc8be7f95))
+* **pocs:** upload a new version from the PoC and retry a failed revision (2026-12-01-7adea-b) ([fefcd8e](https://github.com/codeably-ai/codeably/commit/fefcd8e5a425d0f727234e47e53947f3930fa93d))
+* **pocs:** upload a new version from the PoC's own page (2026-12-01-7adea) ([ac452bc](https://github.com/codeably-ai/codeably/commit/ac452bc0827c9f182d185af9d5e106dd1521c18b))
+
+
+### Bug Fixes
+
+* **pocs:** confirm a delete by the title; a delete that removed nothing skips Argo CD (2026-12-01-7adec) ([3798a6a](https://github.com/codeably-ai/codeably/commit/3798a6a29ae6bd55c9514b76781b2285b01faa79))
+
 ## [0.243.0](https://github.com/codeably-ai/codeably/compare/v0.242.0...v0.243.0) (2026-12-01)
 
 
