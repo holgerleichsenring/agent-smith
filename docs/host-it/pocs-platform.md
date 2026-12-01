@@ -210,7 +210,17 @@ spec:
     automated: { prune: true, selfHeal: true }
 ```
 
-Keep it **non-recursive**. Otherwise Argo CD would also apply the template folder, with its unfilled placeholders, and anything else below the root. `include: "*.yaml"` keeps a `.gitlab-ci.yml` at the root out. Argo CD also needs a repository credential for the GitOps repo and one for each chart repository.
+Keep it **non-recursive**. With `recurse: true` Argo CD also applies the template folder, for example `poc-template/app/poc.yaml` with its unfilled `{namespace}` and `{replicas}`. That file is no valid manifest, so the whole sync of this Application fails, no PoC's Application is ever created, and every rollout then ends in a 403 (see [Troubleshooting](#troubleshooting)). `include: "*.yaml"` keeps a `.gitlab-ci.yml` at the root out. Argo CD also needs a repository credential for the GitOps repo and one for each chart repository.
+
+If the Application has to recurse, say because other folders below the deploy root hold manifests too, exclude the template folder instead:
+
+```yaml
+    directory:
+      recurse: true
+      exclude: "poc-template/**"
+```
+
+codeably cannot see this Application: the Argo CD read token may read only the PoC Applications, and nothing says which Application reads the deploy root. So whenever the template folder lies below the deploy root (always, when the deploy root is the repo root), **Check template** shows a `sync_scope` warning and Install ends with the same sentence. It is a reminder to check `recurse` or `exclude`, not a failure.
 
 ## Install, check, upload
 
@@ -236,7 +246,15 @@ These are the failures seen when the chain was first set up against a real clust
 - Someone holding `pocs.overrule` overrules the block on the revision's page, with a reason. That covers this revision of this PoC only: the build runs again with that CVE on Trivy's ignore list.
 - Switch `pocs.scan.unfixed_critical_block` off for the installation. Trivy then ignores every unfixed vulnerability, for every PoC. It is the broader change, so prefer the overrule unless every Debian-based PoC hits it.
 
-**The rollout fails: Argo CD answers 403.** The role token cannot read the Application. Argo CD answers 403, not 404, for an Application the token may not see, so check that the template's Application is named `poc-{app}`, that it lives in the AppProject the role belongs to, and that `argo.project` names that project. A token that expired answers the same way; Test connection shows its expiry.
+**The rollout fails: Argo CD answers 403 for `api/v1/applications/poc-<name>`.** Argo CD answers 403, not 404, for an Application that does not exist, so that it never tells a caller what exists. A 403 therefore has two causes:
+
+- **The Application does not exist.** The deployment commit landed, but no Application `poc-<name>` was created. Open your app-of-apps Application in Argo CD's UI: a failed sync there (often because it recurses into the template folder, see [The app-of-apps](#the-app-of-apps)) or a deploy root it does not read leaves the PoC's Application uncreated. Also check that the template's Application is named `poc-{app}`.
+- **The token may not read it.** The role lacks `applications, get` on the project, the Application lives in another AppProject than `argo.project` names, or the token expired; Test connection shows its expiry. For a token of a local account, the minimal policy in `argocd-rbac-cm` is (an AppProject role grants the same as `applications, get, <project>/*`):
+
+```text
+p, role:codeably-read, applications, get, <project>/*, allow
+g, <account>, role:codeably-read
+```
 
 **Fixing a failed PoC.** On the PoC's page:
 
