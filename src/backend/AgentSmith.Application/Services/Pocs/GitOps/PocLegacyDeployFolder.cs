@@ -1,5 +1,3 @@
-using AgentSmith.Contracts.Providers;
-using AgentSmith.Domain.Models;
 
 namespace AgentSmith.Application.Services.Pocs.GitOps;
 
@@ -12,17 +10,17 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 public sealed class PocLegacyDeployFolder(PocDeployFile file)
 {
     public async Task<(IReadOnlyList<string> Files, string? Refusal)> FindAsync(
-        ISourceProvider provider, BranchName branch, string? folder, int maxFiles, CancellationToken ct)
+        IPocGitOpsTree tree, string? folder, int maxFiles, CancellationToken ct)
     {
-        ArgumentNullException.ThrowIfNull(provider);
+        ArgumentNullException.ThrowIfNull(tree);
         if (folder is null) return ([], null);
-        var listing = await provider.ListFilesUnderAsync(folder, branch, maxFiles, ct);
+        var listing = await tree.ListFilesUnderAsync(folder, maxFiles, ct);
         if (listing.Truncated)
             return ([], $"the old deploy folder {folder}/ holds more than {maxFiles} files (pocs.gitops.max_folder_files); it "
                 + "held a handful of rendered manifests, so files someone else put there are not planned for deletion");
         var marker = $"{folder}/{PocManifestNames.ConfigMapFile}";
         if (!listing.Files.Contains(marker, StringComparer.Ordinal)) return ([], null);
-        var text = await provider.TryReadFileAsync(marker, branch, ct);
+        var text = await tree.TryReadFileAsync(marker, ct);
         return text is not null && file.Documents(text).Any(file.IsConfig)
             ? ([.. listing.Files.Order(StringComparer.Ordinal)], null)
             : ([], null);

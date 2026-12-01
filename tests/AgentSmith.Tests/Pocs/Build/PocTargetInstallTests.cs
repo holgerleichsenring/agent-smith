@@ -33,10 +33,11 @@ public sealed class PocTargetInstallTests
     private readonly Mock<IPipelineDefinitions> _definitions = new();
     private readonly Dictionary<string, string> _secrets = new() { ["poc_push"] = "push-value" };
     private readonly List<IReadOnlyList<RepoFile>> _gitopsWrites = [];
+    private readonly Dictionary<string, string> _gitopsHeld = new(StringComparer.Ordinal);
 
     public PocTargetInstallTests()
     {
-        Fake(_gitops, _gitopsWrites, new Dictionary<string, string>(StringComparer.Ordinal));
+        Fake(_gitops, _gitopsWrites, _gitopsHeld);
         Fake(_provider, _writes, _held);
     }
 
@@ -235,9 +236,21 @@ public sealed class PocTargetInstallTests
         var sources = factory.Object;
         return new PocTargetInstallHandler(new PocsConfigSource(Loader(), new ServerContext("c.yml")),
             new PocTargetRepos(Mock.Of<IConnectionRepoUrlBuilder>()), PocPipelineTemplateTests.Template(), new PocPipelineWrite(sources),
-            new PocAppTemplateWrite(sources, new PocAppTemplateDefaults(new PocYamlFill())),
+            new PocAppTemplateWrite(Checkout(), new PocAppTemplateDefaults(new PocYamlFill())),
             new PocPushCredential(Secrets()), new PocPipelineDefinition(Definitions(), sources,
                 Microsoft.Extensions.Logging.Abstractions.NullLogger<PocPipelineDefinition>.Instance));
+    }
+
+    /// <summary>2026-12-01-d644a: the app template goes through git — a clone of the GitOps repo over the same files.</summary>
+    private IPocGitOpsCheckout Checkout()
+    {
+        var source = new GitOps.FakeGitOpsBranch(_held, _writes);
+        var gitops = new GitOps.FakeGitOpsBranch(_gitopsHeld, _gitopsWrites);
+        var checkout = new Mock<IPocGitOpsCheckout>();
+        checkout.Setup(c => c.OpenAsync(It.IsAny<RepoConnection>(), It.IsAny<PocTargetConfig>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<CancellationToken>()))
+            .Returns((RepoConnection repo, PocTargetConfig target, IReadOnlyList<string> paths, CancellationToken ct) =>
+                (repo.Name == "poc-ops" ? gitops : source).OpenAsync(repo, target, paths, ct));
+        return checkout.Object;
     }
 
     private ISecretValues Secrets()

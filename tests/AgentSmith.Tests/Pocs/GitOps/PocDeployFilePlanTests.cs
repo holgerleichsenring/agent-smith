@@ -17,7 +17,7 @@ public sealed class PocDeployFilePlanTests
         new(_file, PocRenderRig.SealedDocuments(_file), new PocLegacyDeployFolder(_file));
 
     private async Task<(PocDeployChanges? Plan, string? Refusal)> RunAsync(PocSealResult seal, PocDeployPaths? paths = null, PocTemplate? template = null) =>
-        await Plan().PlanAsync(_branch.Factory().Create(null!), new BranchName("main"), paths ?? Paths, Rendered(template), seal, 500, default);
+        await Plan().PlanAsync(_branch.Tree(), paths ?? Paths, Rendered(template), seal, 500, default);
 
     private static PocRendered Rendered(PocTemplate? template = null) =>
         PocRenderRig.Render().Render(template ?? PocRenderRig.StarterTemplate(), PocRenderRig.Input()).Rendered!;

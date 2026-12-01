@@ -23,7 +23,7 @@ public static class PocScanExtensions
             .AddTransient<PocScanExplanation>().AddTransient<PocCodeScanner>().AddTransient<PocOverruledPublisher>()
             .AddTransient<PocScanGate>().AddTransient<ICommandHandler<PocCodeScanContext>, PocCodeScanHandler>();
         return services.AddSingleton<PocGit>().AddTransient<PocSparseCheckout>().AddTransient<PocFolderReplace>()
-            .AddTransient<PocFolderPush>().AddTransient<PocFolderWrite>()
+            .AddTransient<PocFolderPush>().AddTransient<PocFolderWrite>().AddTransient<PocGitSandbox>() // 2026-12-01-d644a
             .AddTransient<PocPipelineRefresh>().AddTransient<PocSourceBranchDelete>() // 2026-12-01-ebf3a
             .AddTransient<ICommandHandler<PocSourceCommitContext>, PocSourceCommitHandler>();
     }

@@ -120,7 +120,7 @@ public sealed class PocTemplateCheckTests
             Repos = new() { ["gh/poc-src"] = new RepoConnection { Name = "poc-src", Type = RepoType.GitHub, Url = "https://github.com/example/poc-src" } },
         };
         var source = new PocsConfigSource(Mock.Of<IConfigurationLoader>(l => l.LoadConfig(It.IsAny<string>()) == config), new ServerContext("c.yml"));
-        return new PocTemplateCheck(source, new PocTargetRepos(Mock.Of<IConnectionRepoUrlBuilder>()), _branch.Factory(), new PocTemplateRead(),
+        return new PocTemplateCheck(source, new PocTargetRepos(Mock.Of<IConnectionRepoUrlBuilder>()), _branch, new PocTemplateRead(),
             PocRenderRig.Render(), new PocTemplateExample([]), new PocTemplateChecklist(new PocVariablesReach(), new PocSealedScope()), new PocDeployFile(),
             PocRenderRig.SealedDocuments(new PocDeployFile()), NullLogger<PocTemplateCheck>.Instance);
     }

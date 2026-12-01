@@ -4,7 +4,8 @@ using FluentAssertions;
 
 namespace AgentSmith.Tests.Pocs.GitOps;
 
-/// <summary>2026-11-23-c81eb: the GitOps commit — once, recorded after it landed, idempotent, re-planned on a conflict,
+/// <summary>2026-11-23-c81eb: the GitOps commit — once, recorded after it landed, idempotent (2026-12-01-d644a: a conflict is
+/// rebased by git, PocGitOpsGitTests),
 /// published on every good end of a poc-deploy run.</summary>
 public sealed class GitOpsCommitHandlerTests
 {
@@ -67,21 +68,14 @@ public sealed class GitOpsCommitHandlerTests
         _rig.Store.Records.Should().Be(2);
     }
 
+    // 2026-12-01-d644a: the job's clone holds the template, the PoC's file and its old folder, nothing else.
     [Fact]
-    public async Task Execute_AConflict_RePlansFromTheNewHead()
+    public async Task Execute_OpensASparseCloneOfTheTemplateTheFileAndTheOldFolder()
     {
-        _rig.Branch.ConflictsLeft = 1;
-        _rig.Branch.OnConflict = () =>
-        {
-            _rig.Branch.Files["deploy/shop/configmap.yaml"] = "kind: ConfigMap\nmetadata:\n  name: poc-config\n";
-            _rig.Branch.Files["deploy/shop/stray.yaml"] = "kind: Stray\n";
-        };
-
         var result = await _rig.RunAsync(PocRenderRig.Seal());
 
         result.IsSuccess.Should().BeTrue(result.Message);
-        _rig.Branch.Writes.Should().ContainSingle().Which.Should().Contain(f => f.Delete && f.Path == "deploy/shop/stray.yaml");
-        _rig.Branch.Files.Should().NotContainKey("deploy/shop/stray.yaml");
+        _rig.Branch.Opened.Should().ContainSingle().Which.Should().Equal("poc-template/app/", "deploy/shop.yaml", "deploy/shop/");
     }
 
     [Fact]

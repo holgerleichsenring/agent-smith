@@ -39,7 +39,7 @@ public sealed class PocTargetInstallHandler(
             return CommandResult.Fail(noStarter); // 2026-12-01-ebf3c: before anything is written
         var pipeline = await PipelineAsync(repo, target, all.Pocs.Scan, cancellationToken);
         if (!pipeline.IsSuccess) return pipeline;
-        var (written, said) = await appTemplate.WriteAsync(gitops, target, all.Pocs.Gitops.MaxFolderFiles, cancellationToken);
+        var (written, said) = await appTemplate.WriteAsync(gitops, target, all.Pocs.Gitops, cancellationToken);
         return written ? CommandResult.Ok($"{pipeline.Message} {said}") : CommandResult.Fail($"{pipeline.Message} {said}");
     }
 

@@ -1,5 +1,3 @@
-using AgentSmith.Contracts.Providers;
-using AgentSmith.Domain.Models;
 
 namespace AgentSmith.Application.Services.Pocs.GitOps;
 
@@ -10,15 +8,15 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 public sealed class PocGitOpsPlanner(PocTemplateRead template, PocAppRender render, PocDeployFilePlan files, PocSealedScope scope)
 {
     public async Task<(PocDeployChanges? Plan, IReadOnlyList<string> Skipped, bool ChecksumPlaced, string? Refusal)> PlanAsync(
-        ISourceProvider provider, BranchName branch, PocRenderInput input, PocDeployPaths paths, int maxFiles, CancellationToken ct)
+        IPocGitOpsTree tree, PocRenderInput input, PocDeployPaths paths, int maxFiles, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(input);
-        var (read, unread) = await template.ReadAsync(provider, branch, input.Target, maxFiles, ct);
+        var (read, unread) = await template.ReadAsync(tree, input.Target, maxFiles, ct);
         if (read is null) return (null, [], false, unread);
         var (rendered, refused) = render.Render(read, input);
         if (rendered is null) return (null, read.Skipped, false, refused);
         if (scope.Refusal(input.Target, rendered.Placements) is { } strict) return (null, read.Skipped, false, strict);
-        var (plan, unplanned) = await files.PlanAsync(provider, branch, paths, rendered, input.Seal, maxFiles, ct);
+        var (plan, unplanned) = await files.PlanAsync(tree, paths, rendered, input.Seal, maxFiles, ct);
         return (plan, read.Skipped, rendered.ChecksumPlaced, unplanned);
     }
 }

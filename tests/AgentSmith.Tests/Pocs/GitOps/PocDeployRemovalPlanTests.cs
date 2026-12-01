@@ -11,7 +11,7 @@ public sealed class PocDeployRemovalPlanTests
     private readonly PocDeployFile _file = new();
 
     private Task<(PocDeployChanges? Plan, string? Refusal, string? Kept)> RunAsync() =>
-        new PocDeployRemovalPlan(_file, new PocLegacyDeployFolder(_file)).PlanAsync(_branch.Factory().Create(null!), new BranchName("main"),
+        new PocDeployRemovalPlan(_file, new PocLegacyDeployFolder(_file)).PlanAsync(_branch.Tree(),
             new PocDeployPaths("shop", "deploy/shop.yaml", "deploy/shop"), 500, default);
 
     [Fact]
