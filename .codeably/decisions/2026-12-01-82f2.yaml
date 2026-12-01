@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-82f2
+
+decisions:
+  - category: Implementation
+    chose: "Hide the banner and the target strip in the dashboard by shell scope"
+    over: "Filtering the targets out of the /api/pocs answer for PoC-only callers"
+    reason: "The target names a PoC maker's own upload goes to are not secret; what they must not meet is operator detail on the page. One scope check per component, no API change."

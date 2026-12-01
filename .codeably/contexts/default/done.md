@@ -4,6 +4,7 @@ One line per finished spec, newest first: `- {id}: {what shipped, in what area} 
 Search it for the area you touch; never read it front to back. Merged with merge=union (.gitattributes):
 add or replace your own line, never reorder the others.
 
+- 2026-12-01-82f2: a PoC-only or not-yet-admitted caller sees no degraded banner, and a PoC-only caller no target strip on the PoCs list (DegradedBanner, PocList) -> .codeably/specs/done/2026-12-01-82f2-shell-poc-maker-quiet.yaml
 - 2026-12-01-ebf3c: PoCs — ingress, auth, network, quota and container retired (template carries them); one Gateway API starter with gateway.name/namespace; Check template renders the GitOps template for an example PoC with a never-refusing checklist; leaner target form -> .codeably/specs/done/2026-12-01-ebf3c-poc-template-diet-gateway.yaml
 - 2026-12-01-ebf3b: PoCs — registry gains push_user/push_password; Azure DevOps Install creates/repoints poc-build-<target> by REST with secret push variables (no service connection); build block retired, fixed defaults; build status check route; approval sentence in the follow -> .codeably/specs/done/2026-12-01-ebf3b-poc-build-push-install.yaml
 - 2026-12-01-ebf3a: PoCs — target gains gitops_repo (template, deploy folders, ApplicationSet), source_repo keeps code + pipeline; each PoC's code on its own branch poc/<target>/<project>/<poc>, built there and deleted with the PoC; folder checks per repo; GitOps repo field -> .codeably/specs/done/2026-12-01-ebf3a-poc-gitops-repo-branches.yaml

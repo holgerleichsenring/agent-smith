@@ -2,6 +2,7 @@
 
 import { useFindings } from "@/lib/useFindings";
 import { useT } from "@/hooks/useT";
+import { useShellScope } from "@/hooks/useShellScope";
 
 /**
  * p0391a: names what is down and why, above every route. The server no longer refuses to
@@ -11,7 +12,9 @@ import { useT } from "@/hooks/useT";
 export function DegradedBanner() {
   const findings = useFindings();
   const t = useT();
-  if (findings === null || !findings.degraded) return null;
+  // 2026-12-01-82f2: a PoC-only or not-yet-admitted caller has no use for, and no way to act on, the server's health.
+  const scope = useShellScope();
+  if (scope !== "full" || findings === null || !findings.degraded) return null;
 
   const blocking = findings.findings.filter((f) => f.severity === "blocking");
   return (
