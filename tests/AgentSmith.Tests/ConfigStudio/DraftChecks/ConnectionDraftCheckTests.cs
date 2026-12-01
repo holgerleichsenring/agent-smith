@@ -39,6 +39,19 @@ public sealed class ConnectionDraftCheckTests
         host.Requests.Should().ContainSingle();
     }
 
+    // 2026-12-01-d644a: a valid token without API scope (a GitOps writer's) answers 403 on /user.
+    [Fact]
+    public async Task ConnectionDraftCheck_GitLab_TokenWithoutApiScope_SaysSo_AndWhatAGitOpsTokenNeeds()
+    {
+        var host = new ScriptedHostHandler().On($"{Api}/user", 403, """{"error":"insufficient_scope"}""");
+
+        var report = await Connections(host).RunAsync(GitLab(), CancellationToken.None);
+
+        Keys(report).Should().Be("secret:ok,host:ok,identity:fail");
+        report.Steps[^1].Detail.Should().Contain("api/read_api scope").And.Contain("write_repository").And.Contain("Check template");
+        host.Requests.Should().ContainSingle();
+    }
+
     [Fact]
     public async Task ConnectionDraftCheck_GitLab_UnknownGroup_StopsAtScope()
     {

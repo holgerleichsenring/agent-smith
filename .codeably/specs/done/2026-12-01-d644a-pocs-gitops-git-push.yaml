@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-d644a
+goal: "Every read and write a PoC target makes in its GitOps repo goes through a sparse git clone and a plain push, never the host's REST API."
+
+applies_to: "default (Pocs/Commit, Pocs/GitOps, GitOpsDelivery, GitLabConnectionDraftCheck, tests)"
+
+requires: [2026-11-23-933dc, 2026-12-01-f674, 2026-12-01-7adec]
+
+upgrade_impact: "Behind pocs.enabled. The GitOps repo's credential needs repository read/write over git only (GitLab write_repository), no API scope. A deploy, delete, Install template write and Check template each open a sandbox of the generic git image."
+
+facts:
+  - claim: "GitOps writes go through the host API: PocGitOpsCommit/PocGitOpsDelete via GitOpsDelivery.CommitAsync (WriteFilesToBranchAsync), PocAppTemplateWrite via WriteFilesToBranchAsync; template, deploy file and old folder reads via ListFilesUnderAsync/TryReadFileAsync."
+    evidence: "src/backend/AgentSmith.Application/Services/Deployment/GitOpsDelivery.cs:39-58, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocAppTemplateWrite.cs:19-30, PocTemplateRead.cs:16-40"
+  - claim: "Source writes already go through git: a fresh sandbox, a sparse blob-less clone, a plain push with one rebase retry."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Commit/PocFolderWrite.cs, PocSparseCheckout.cs, PocFolderPush.cs"
+  - claim: "A GitLab token without api scope answers 403 on /api/v4/user, which the draft check reports as a plain failure."
+    evidence: "src/backend/AgentSmith.Infrastructure/Services/Providers/DraftChecks/GitLabConnectionDraftCheck.cs:20-23"
+
+scope:
+  in: >
+    TREE: IPocGitOpsTree (list a folder, read a file) is what the planners read; PocGitOpsCheckout opens the GitOps repo's
+    default branch as a sparse blob-less clone of the paths a job needs in a fresh no-secret sandbox (PocGitSandbox, shared
+    with PocFolderWrite; PocSparseCheckout.CloneAsync shared). WRITE: PocGitOpsSession.CommitAsync writes and deletes the
+    planned files, stages them, commits and pushes plain through PocFolderPush, whose rebase retry now runs up to
+    pocs.gitops.commit_attempts pushes; nothing staged commits nothing. PocGitOpsCommit, PocGitOpsDelete,
+    PocAppTemplateWrite and PocTemplateCheck move to it; GitOpsDelivery.CommitAsync and GitOpsCommitOrder go (no second
+    path). DRAFT CHECK: a GitLab 403 on /user says the token lacks api/read_api and that a GitOps-only connection needs
+    repository scope only.
+  out: "The source repo path, the build pipeline write (PocPipelineWrite) and the PoC build check, which stay on the source repo's API. A separate push credential (d644b)."
+
+steps:
+  - id: shared
+    action: "PocGitSandbox, PocSparseCheckout.CloneAsync, PocFolderPush attempts."
+  - id: tree
+    action: "IPocGitOpsTree, PocGitOpsCheckout, PocGitOpsSession; planners read the tree."
+  - id: callers
+    action: "Commit, delete, template write, template check; GitOpsDelivery.CommitAsync removed."
+  - id: draft
+    action: "GitLab draft check 403 sentence."
+  - id: tests
+    action: "Below."
+
+tests:
+  - "Real git: a deploy file is committed via push; unchanged commits nothing; a concurrent push is rebased over; a delete of an absent file commits nothing; the template is read from the clone"
+  - "GitOpsCommitHandler rig over an in-memory tree keeps its behaviour"
+  - "GitLab draft check: a 403 on /user names the missing api scope"
+
+done:
+  - "Affected tests and the full gate green."

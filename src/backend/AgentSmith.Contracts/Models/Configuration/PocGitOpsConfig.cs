@@ -6,7 +6,8 @@ namespace AgentSmith.Contracts.Models.Configuration;
 /// </summary>
 public sealed class PocGitOpsConfig
 {
-    /// <summary>How many times one commit is written before the run gives up on a branch other commits keep moving.</summary>
+    /// <summary>How many times one commit is written before the run gives up on a branch other commits keep moving.
+    /// 2026-12-01-d644a: a write is a plain git push, each retry rebased onto the new head.</summary>
     public int CommitAttempts { get; set; } = 3;
 
     /// <summary>The most files the app template, or a PoC's deploy folder of the folder-per-PoC model, may hold before it is

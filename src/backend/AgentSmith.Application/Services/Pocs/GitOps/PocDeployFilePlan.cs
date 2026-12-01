@@ -1,6 +1,5 @@
 using AgentSmith.Contracts.Pocs;
 using AgentSmith.Contracts.Providers;
-using AgentSmith.Domain.Models;
 
 namespace AgentSmith.Application.Services.Pocs.GitOps;
 
@@ -13,17 +12,17 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 public sealed class PocDeployFilePlan(PocDeployFile file, PocSealedDocuments sealedDocuments, PocLegacyDeployFolder legacy)
 {
     public async Task<(PocDeployChanges? Plan, string? Refusal)> PlanAsync(
-        ISourceProvider provider, BranchName branch, PocDeployPaths paths, PocRendered rendered, PocSealResult seal, int maxFiles,
+        IPocGitOpsTree tree, PocDeployPaths paths, PocRendered rendered, PocSealResult seal, int maxFiles,
         CancellationToken ct)
     {
-        ArgumentNullException.ThrowIfNull(provider);
+        ArgumentNullException.ThrowIfNull(tree);
         ArgumentNullException.ThrowIfNull(paths);
         ArgumentNullException.ThrowIfNull(rendered);
-        var current = await provider.TryReadFileAsync(paths.File, branch, ct);
+        var current = await tree.TryReadFileAsync(paths.File, ct);
         if (current is not null && !file.IsOurs(current, paths.Poc)) return (null, Foreign(paths));
-        var (old, refused) = await legacy.FindAsync(provider, branch, paths.LegacyFolder, maxFiles, ct);
+        var (old, refused) = await legacy.FindAsync(tree, paths.LegacyFolder, maxFiles, ct);
         if (refused is not null) return (null, refused);
-        var (documents, missing) = await sealedDocuments.ResolveAsync(provider, branch, seal, current,
+        var (documents, missing) = await sealedDocuments.ResolveAsync(tree, seal, current,
             old.Count > 0 ? paths.LegacyFolder : null, rendered.Placements, ct);
         var content = file.Compose(paths.Poc, rendered.Documents, documents);
         var changes = new List<RepoFile>();

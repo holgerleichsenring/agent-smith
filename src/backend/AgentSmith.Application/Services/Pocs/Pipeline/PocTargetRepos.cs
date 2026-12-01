@@ -25,6 +25,26 @@ public sealed class PocTargetRepos(IConnectionRepoUrlBuilder urls)
         return Resolve(config, target.GitOpsRepoRef(), $"pocs.targets[].{key} of target '{target.Name}'");
     }
 
+    /// <summary>2026-12-01-d644b: the GitOps repo as its pushes authenticate — with the target's gitops_push_secret as its
+    /// auth (the machine identity dropped, so that secret answers), or as it is when the field is empty. Only the push and
+    /// its rebase fetch use it; the clone and every read keep the connection's credential.</summary>
+    public static RepoConnection PushAs(RepoConnection gitops, PocTargetConfig target)
+    {
+        ArgumentNullException.ThrowIfNull(gitops);
+        ArgumentNullException.ThrowIfNull(target);
+        return target.GitopsPushSecret?.Trim() is { Length: > 0 } secret ? gitops with { Auth = secret, Machine = null } : gitops;
+    }
+
+    /// <summary>2026-12-01-d644b: which credential a GitOps push of <paramref name="target"/> goes as, for sentences.</summary>
+    public static string PushCredential(RepoConnection gitops, PocTargetConfig target)
+    {
+        ArgumentNullException.ThrowIfNull(gitops);
+        ArgumentNullException.ThrowIfNull(target);
+        return target.GitopsPushSecret?.Trim() is { Length: > 0 } secret
+            ? $"pocs.targets[].gitops_push_secret '{secret}' of target '{target.Name}'"
+            : $"the credential of repository '{gitops.Name}' (pocs.targets[].gitops_push_secret of target '{target.Name}' is empty)";
+    }
+
     private (RepoConnection? Repo, string? Problem) Resolve(AgentSmithConfig config, string reference, string key)
     {
         ArgumentNullException.ThrowIfNull(config);

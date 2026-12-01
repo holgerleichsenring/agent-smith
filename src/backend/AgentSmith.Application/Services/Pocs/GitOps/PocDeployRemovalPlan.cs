@@ -1,5 +1,4 @@
 using AgentSmith.Contracts.Providers;
-using AgentSmith.Domain.Models;
 
 namespace AgentSmith.Application.Services.Pocs.GitOps;
 
@@ -11,15 +10,15 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 public sealed class PocDeployRemovalPlan(PocDeployFile file, PocLegacyDeployFolder legacy)
 {
     public async Task<(PocDeployChanges? Plan, string? Refusal, string? Kept)> PlanAsync(
-        ISourceProvider provider, BranchName branch, PocDeployPaths paths, int maxFiles, CancellationToken ct)
+        IPocGitOpsTree tree, PocDeployPaths paths, int maxFiles, CancellationToken ct)
     {
-        ArgumentNullException.ThrowIfNull(provider);
+        ArgumentNullException.ThrowIfNull(tree);
         ArgumentNullException.ThrowIfNull(paths);
-        var (old, refused) = await legacy.FindAsync(provider, branch, paths.LegacyFolder, maxFiles, ct);
+        var (old, refused) = await legacy.FindAsync(tree, paths.LegacyFolder, maxFiles, ct);
         if (refused is not null) return (null, refused, null);
         var changes = new List<RepoFile>();
         string? kept = null;
-        if (await provider.TryReadFileAsync(paths.File, branch, ct) is { } current)
+        if (await tree.TryReadFileAsync(paths.File, ct) is { } current)
         {
             if (file.IsOurs(current, paths.Poc)) changes.Add(RepoFile.Deletion(paths.File));
             else kept = $"{paths.File} was not written by codeably and is left as it is.";

@@ -49,6 +49,19 @@ public sealed class PocTargetReferencesTests
             .Should().Contain("pocs.targets[].gitops_repo of target 'main' names 'gitlab/ops'");
     }
 
+    // 2026-12-01-d644b: the GitOps push token names a catalog secret.
+    [Fact]
+    public void Findings_AGitOpsPushSecretTheCatalogLacks_NamesItsKey()
+    {
+        var pocs = PocsConfigTests.Sound();
+        pocs.Targets[0].GitopsPushSecret = "poc_argo_token";
+        PocTargetReferences.Findings(Config(pocs)).Should().BeEmpty();
+
+        pocs.Targets[0].GitopsPushSecret = "ops_push";
+        PocTargetReferences.Findings(Config(pocs)).Should().ContainSingle().Which.Reason
+            .Should().Contain("pocs.targets[].gitops_push_secret of target 'main' names 'ops_push'").And.Contain("secrets catalog");
+    }
+
     [Fact]
     public void Findings_WhileOff_AreAdvisory()
     {

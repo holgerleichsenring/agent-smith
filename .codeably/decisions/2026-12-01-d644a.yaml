@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-d644a
+
+decisions:
+  - category: Architecture
+    chose: "Every PoC GitOps read and write goes through a sparse blob-less clone in a fresh no-secret sandbox and a plain push (PocGitOpsCheckout/PocGitOpsSession), built from the source-folder writer's parts (PocGitSandbox, PocSparseCheckout.CloneAsync, PocFolderPush); GitOpsDelivery.CommitAsync and GitOpsCommitOrder are removed"
+    over: "Keeping the host REST commit API, or keeping both paths"
+    reason: "decider: operator (2026-12-01: in a GitOps repo the commit should not go over the API; checking out is fine). A GitLab GitOps token then needs write_repository only, no api scope. No second path: the API commit mode had no other caller."
+  - category: Implementation
+    chose: "A concurrent commit is rebased over by git (fetch, rebase, plain push) up to pocs.gitops.commit_attempts pushes; the plan is not recomputed from the new head"
+    over: "Re-planning from the new head as the API path did"
+    reason: "decider: agent. A PoC's file and old folder belong to that PoC alone and its run gate keeps other runs of it out, so another commit can only touch other paths and rebases cleanly; a rebase conflict fails the run with git's message. The setting keeps its meaning (writes in all) because PocFolderPush now takes the attempts; source folders keep one retry."
+  - category: Implementation
+    chose: "Template, deploy file and old-folder reads come from the same clone: listing via ls-tree of HEAD, file text from the work tree, the clone narrowed to exactly the paths the job reads and writes"
+    over: "A second read path over the host API, or git show for reads"
+    reason: "decider: agent. One clone serves plan and commit, so the GitOps token needs no API scope at all; the work tree gives the file byte-exact (a trimmed git show would break the unchanged-file check)."
+  - category: Implementation
+    chose: "Check template (server, outside a run) opens the same sandbox clone instead of the API read"
+    over: "Keeping Check template on the API and saying it needs read_api"
+    reason: "decider: operator (task: Install and Check template must not require API scope). The server image carries no git, so the clone runs in a sandbox from the server's own sandbox factory; a sandbox or clone failure is answered as one failed check item like any other read error."
+  - category: Implementation
+    chose: "The GitLab connection draft check reads a 403 on /api/v4/user as a token without api/read_api scope and says that a GitOps-only token needs read_repository/write_repository and is proven by the target's Check template; the step still fails"
+    over: "A git ls-remote probe that passes with a note"
+    reason: "decider: agent. A connection names a group, not a repository, so there is nothing to ls-remote against, and the server has no git; a connection without API scope also cannot list repositories in the config UI, so a pass would mislead. The repository-level proof is Check template."
+  - category: Scope
+    chose: "The source repo's build pipeline write (PocPipelineWrite), its definition and the PoC build check stay on the source host's API"
+    over: "Moving them to git in this spec"
+    reason: "decider: operator (task: the source repo path is out of scope); none of them touches the GitOps repo."

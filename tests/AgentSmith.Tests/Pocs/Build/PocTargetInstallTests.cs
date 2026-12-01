@@ -33,10 +33,15 @@ public sealed class PocTargetInstallTests
     private readonly Mock<IPipelineDefinitions> _definitions = new();
     private readonly Dictionary<string, string> _secrets = new() { ["poc_push"] = "push-value" };
     private readonly List<IReadOnlyList<RepoFile>> _gitopsWrites = [];
+    private readonly Dictionary<string, string> _gitopsHeld = new(StringComparer.Ordinal);
+
+    /// <summary>2026-12-01-d644b: what the dry-run push answers, and the fake branches it was asked on.</summary>
+    private string? _refusePush;
+    private readonly List<GitOps.FakeGitOpsBranch> _branches = [];
 
     public PocTargetInstallTests()
     {
-        Fake(_gitops, _gitopsWrites, new Dictionary<string, string>(StringComparer.Ordinal));
+        Fake(_gitops, _gitopsWrites, _gitopsHeld);
         Fake(_provider, _writes, _held);
     }
 
@@ -154,6 +159,33 @@ public sealed class PocTargetInstallTests
         _writes.Should().BeEmpty();
     }
 
+    // 2026-12-01-d644b: the GitOps push token is proven by a dry-run push before anything is written.
+    [Fact]
+    public async Task Execute_APushTokenThatCannotPush_FailsNamingIt_BeforeAnyWrite()
+    {
+        _edit = t => (t.GitopsRepo, t.GitopsPushSecret) = ("poc-ops", "ops_push");
+        _refusePush = "git push --dry-run failed (exit 128): remote: You are not allowed to push code to this project.";
+
+        var result = await Handler().ExecuteAsync(new PocTargetInstallContext(new PipelineContext(), "main"), default);
+
+        result.IsSuccess.Should().BeFalse();
+        result.Message.Should().Contain("pocs.targets[].gitops_push_secret 'ops_push' of target 'main' cannot push to poc-ops")
+            .And.Contain("write_repository").And.Contain("not allowed to push");
+        (_writes.Count, _gitopsWrites.Count).Should().Be((0, 0));
+        _branches.SelectMany(b => b.DryRunAs).Should().ContainSingle().Which.Auth.Should().Be("ops_push");
+    }
+
+    [Fact]
+    public async Task Execute_WithAPushToken_WritesTheTemplateAsIt()
+    {
+        _edit = t => (t.GitopsRepo, t.GitopsPushSecret) = ("poc-ops", "ops_push");
+
+        var result = await Handler().ExecuteAsync(new PocTargetInstallContext(new PipelineContext(), "main"), default);
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        _branches.SelectMany(b => b.PushedAs).Should().ContainSingle().Which.Auth.Should().Be("ops_push");
+    }
+
     [Fact]
     public async Task Execute_AnOperatorEditedTemplateFile_IsNeverOverwritten()
     {
@@ -235,9 +267,22 @@ public sealed class PocTargetInstallTests
         var sources = factory.Object;
         return new PocTargetInstallHandler(new PocsConfigSource(Loader(), new ServerContext("c.yml")),
             new PocTargetRepos(Mock.Of<IConnectionRepoUrlBuilder>()), PocPipelineTemplateTests.Template(), new PocPipelineWrite(sources),
-            new PocAppTemplateWrite(sources, new PocAppTemplateDefaults(new PocYamlFill())),
+            new PocAppTemplateWrite(Checkout(), new PocAppTemplateDefaults(new PocYamlFill())),
             new PocPushCredential(Secrets()), new PocPipelineDefinition(Definitions(), sources,
                 Microsoft.Extensions.Logging.Abstractions.NullLogger<PocPipelineDefinition>.Instance));
+    }
+
+    /// <summary>2026-12-01-d644a: the app template goes through git — a clone of the GitOps repo over the same files.</summary>
+    private IPocGitOpsCheckout Checkout()
+    {
+        var source = new GitOps.FakeGitOpsBranch(_held, _writes) { RefusePush = _refusePush };
+        var gitops = new GitOps.FakeGitOpsBranch(_gitopsHeld, _gitopsWrites) { RefusePush = _refusePush };
+        _branches.AddRange([source, gitops]);
+        var checkout = new Mock<IPocGitOpsCheckout>();
+        checkout.Setup(c => c.OpenAsync(It.IsAny<RepoConnection>(), It.IsAny<PocTargetConfig>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<CancellationToken>()))
+            .Returns((RepoConnection repo, PocTargetConfig target, IReadOnlyList<string> paths, CancellationToken ct) =>
+                (repo.Name == "poc-ops" ? gitops : source).OpenAsync(repo, target, paths, ct));
+        return checkout.Object;
     }
 
     private ISecretValues Secrets()

@@ -5,6 +5,7 @@ using AgentSmith.Application.Services.Sandbox;
 using AgentSmith.Contracts.Events;
 using AgentSmith.Contracts.Models.Configuration;
 using AgentSmith.Contracts.Sandbox;
+using AgentSmith.Contracts.Services;
 using AgentSmith.Infrastructure.Services.Sandbox;
 using AgentSmith.Sandbox.Wire;
 using AgentSmith.Tests.Integration;
@@ -55,6 +56,31 @@ internal sealed class PocGitRig : IAsyncDisposable
 
     internal PocFolderWrite Writer()
     {
+        var files = new SandboxFileReaderFactory();
+        var git = new PocGit(TestGitCredentials.Resolver);
+        var operations = SeriesDoubles.Git(files);
+        return new PocFolderWrite(Sandbox(), new PocSparseCheckout(git, TestGitCredentials.Resolver),
+            new PocFolderReplace(git, new ReferenceSetMaterialiser(Mock.Of<IReferenceSetReader>(), files, new SandboxBinaryFileWriter())),
+            new PocPipelineRefresh(git), Push(git, operations), operations);
+    }
+
+    /// <summary>2026-12-01-d644a: the GitOps checkout over the same origin and sandboxes.</summary>
+    internal AgentSmith.Application.Services.Pocs.GitOps.PocGitOpsCheckout GitOps(IGitTokenResolver? credentials = null)
+    {
+        var tokens = credentials ?? TestGitCredentials.Resolver; // 2026-12-01-d644b: a resolver per auth name proves which token went
+        var files = new SandboxFileReaderFactory();
+        var git = new PocGit(tokens);
+        var operations = new SandboxGitOperations(TestPushers.Plain(), tokens, NullLogger<SandboxGitOperations>.Instance, files,
+            new SandboxGitIdentity(NullLogger<SandboxGitIdentity>.Instance));
+        return new(Sandbox(), new PocSparseCheckout(git, tokens), git, files, Push(git, operations, tokens), operations);
+    }
+
+    private static PocFolderPush Push(PocGit git, SandboxGitOperations operations, IGitTokenResolver? tokens = null) =>
+        new(operations, AgentSmith.Tests.TestSupport.TestPushers.Plain(), git, tokens ?? TestGitCredentials.Resolver);
+
+    // Each sandbox a fresh directory under the rig, optionally wrapped.
+    private PocGitSandbox Sandbox()
+    {
         var factory = new Mock<ISandboxFactory>();
         factory.Setup(f => f.CreateAsync(It.IsAny<SandboxSpec>(), It.IsAny<CancellationToken>())).ReturnsAsync(() =>
         {
@@ -64,14 +90,25 @@ internal sealed class PocGitRig : IAsyncDisposable
             ISandbox sandbox = new InProcessSandbox("poc", dir, ownsWorkDir: false, InProcessStepEnvironment.Inherit, NullLogger.Instance);
             return Wrap?.Invoke(sandbox) ?? sandbox;
         });
-        var files = new SandboxFileReaderFactory();
-        var git = new PocGit(TestGitCredentials.Resolver);
-        var operations = SeriesDoubles.Git(files);
-        return new PocFolderWrite(factory.Object,
+        return new PocGitSandbox(factory.Object,
             new SandboxSpecBuilder(new StubSandboxResourceResolver(), Mock.Of<IAgentImageResolver>(r => r.Resolve(It.IsAny<ResolvedProject>()) == "agent:test")),
-            Mock.Of<IRunContextAccessor>(r => r.CurrentRunId == "run-1"), new PocSparseCheckout(git, TestGitCredentials.Resolver),
-            new PocFolderReplace(git, new ReferenceSetMaterialiser(Mock.Of<IReferenceSetReader>(), files, new SandboxBinaryFileWriter())),
-            new PocPipelineRefresh(git), new PocFolderPush(operations, AgentSmith.Tests.TestSupport.TestPushers.Plain(), git, TestGitCredentials.Resolver), operations);
+            Mock.Of<IRunContextAccessor>(r => r.CurrentRunId == "run-1"));
+    }
+
+    /// <summary>2026-12-01-d644a: files written (null: deleted) on main and pushed from a clone of its own.</summary>
+    internal async Task PushMainAsync(IReadOnlyDictionary<string, string?> files, string message)
+    {
+        var clone = Path.Combine(_root, "main-" + Guid.NewGuid().ToString("N")[..8]);
+        await GitAsync(_root, "clone", "-q", Origin, clone);
+        foreach (var (path, text) in files)
+        {
+            var full = Path.Combine(clone, path);
+            if (text is null) { File.Delete(full); continue; }
+            Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+            await File.WriteAllTextAsync(full, text);
+        }
+        await CommitAllAsync(clone, message);
+        await GitAsync(clone, "push", "-q", "origin", "main");
     }
 
     /// <summary>A commit to <see cref="OtherFolder"/> pushed to the origin from a clone of its own.</summary>

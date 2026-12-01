@@ -1,5 +1,3 @@
-using AgentSmith.Application.Services.Builders;
-using AgentSmith.Contracts.Events;
 using AgentSmith.Contracts.Models.Configuration;
 using AgentSmith.Contracts.Sandbox;
 
@@ -14,8 +12,8 @@ namespace AgentSmith.Application.Services.Pocs.Commit;
 /// folder already matched.
 /// </summary>
 public sealed class PocFolderWrite(
-    ISandboxFactory factory, SandboxSpecBuilder specs, IRunContextAccessor runContext, PocSparseCheckout checkout,
-    PocFolderReplace replace, PocPipelineRefresh refresh, PocFolderPush push, SandboxGitOperations operations)
+    PocGitSandbox sandboxes, PocSparseCheckout checkout, PocFolderReplace replace, PocPipelineRefresh refresh, PocFolderPush push,
+    SandboxGitOperations operations)
 {
     public async Task<string> WriteAsync(
         ResolvedProject project, RepoConnection repo, PocSourceSpot spot, IReadOnlyList<ReferenceSetFile> files, string message,
@@ -23,11 +21,7 @@ public sealed class PocFolderWrite(
     {
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(spot);
-        var spec = specs.Build(project, language: null, pipelineName: null) with
-        {
-            Secrets = ResolvedSandboxSecrets.Empty, NoPackageCaches = true, RunId = runContext.CurrentRunId,
-        };
-        await using var sandbox = await factory.CreateAsync(spec, ct);
+        await using var sandbox = await sandboxes.OpenAsync(project, ct);
         var (defaultHead, existed) = await checkout.OpenAsync(sandbox, repo, spot, ct);
         await replace.ReplaceAsync(sandbox, spot.Folder, files, ct);
         await refresh.RefreshAsync(sandbox, repo, defaultHead, spot.PipelinePath, ct);

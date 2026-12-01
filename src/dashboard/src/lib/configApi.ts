@@ -1191,6 +1191,8 @@ export interface PocTargetSetting {
   sourceRepo: string;
   /** 2026-12-01-ebf3a: the repo of the app template and the PoCs' files (2026-12-01-f674); null or empty reads the source repo. */
   gitopsRepo?: string | null;
+  /** 2026-12-01-d644b: the secrets-catalog entry the GitOps writes push with; null or empty pushes with the connection's token. */
+  gitopsPushSecret?: string | null;
   root: string;
   deployRoot: string;
   templatePath: string;

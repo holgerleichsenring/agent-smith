@@ -1522,6 +1522,12 @@ export const coreMessages = {
     en: "where the template and the PoCs' files live; none picked: the source repository",
     de: "wo Vorlage und PoC-Dateien liegen; keins gewählt: das Quell-Repository",
   },
+  "config.pocs.target.gitopsPushSecret": { en: "GitOps push token", de: "GitOps-Push-Token" },
+  "config.pocs.target.gitopsPushSecret.help": {
+    en: "a secret of the catalog; GitLab: a project token with write_repository, no API scope",
+    de: "ein Secret des Katalogs; GitLab: ein Projekt-Token mit write_repository, ohne API-Scope",
+  },
+  "config.pocs.target.gitopsPushSecret.none": { en: "none: push with the connection's token", de: "keins: mit dem Token der Verbindung pushen" },
   "config.pocs.source.none": { en: "no repository picked", de: "kein Repository gewählt" },
   "config.pocs.source.catalog": { en: "from the catalog", de: "aus dem Katalog" },
   "config.pocs.source.connection": { en: "or a repo on a connection", de: "oder ein Repo einer Verbindung" },
@@ -1841,6 +1847,10 @@ export const coreMessages = {
   "config.pocs.target.gitopsRepo.info": {
     en: "The repository holding the Kubernetes template and one file per PoC, which your Argo CD app-of-apps reads; it may be on another host and connection than the source repository. The build pipeline never touches it; codeably commits there after the build. Empty: the source repository. Example: platform/poc-gitops",
     de: "Das Repository mit der Kubernetes-Vorlage und einer Datei pro PoC, die dein Argo-CD-App-of-Apps liest; es darf auf einem anderen Host und einer anderen Verbindung liegen als das Quell-Repository. Die Build-Pipeline fasst es nie an; codeably committet nach dem Build dorthin. Leer: das Quell-Repository. Beispiel: platform/poc-gitops",
+  },
+  "config.pocs.target.gitopsPushSecret.info": {
+    en: "The secrets-catalog entry holding the token codeably pushes to the GitOps repository with: each PoC's file, its removal and Install's template, over git (clone and push, never the host's API). It needs write access to that one repository: on GitLab a project access token with write_repository, on GitHub contents: write, on Azure DevOps Code (read & write). The connection's own token stays the read credential (clone, Check template) and may be read-only. Install proves this token with a dry-run push. Empty: pushes with the connection's token. Example: poc_gitops_push",
+    de: "Der Eintrag im Secrets-Katalog mit dem Token, mit dem codeably ins GitOps-Repository pusht: die Datei jedes PoCs, ihr Entfernen und die Vorlage von Install, über git (Clone und Push, nie über die API des Hosts). Es braucht Schreibrecht auf genau dieses Repository: bei GitLab ein Projekt-Access-Token mit write_repository, bei GitHub contents: write, bei Azure DevOps Code (Read & write). Das Token der Verbindung bleibt das Lese-Token (Clone, Vorlage prüfen) und darf nur lesen. Install prüft dieses Token mit einem Probe-Push (dry run). Leer: Push mit dem Token der Verbindung. Beispiel: poc_gitops_push",
   },
   "config.pocs.target.root.info": {
     en: "The folder in the source repo each upload is committed to, as <folder>/<project>/<PoC>/ on the PoC's branch; the build pipeline reads the code there. Example: pocs",

@@ -1,6 +1,4 @@
 using AgentSmith.Contracts.Pocs;
-using AgentSmith.Contracts.Providers;
-using AgentSmith.Domain.Models;
 using YamlDotNet.RepresentationModel;
 
 namespace AgentSmith.Application.Services.Pocs.GitOps;
@@ -16,10 +14,10 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 public sealed class PocSealedDocuments(PocDeployFile file, PocSealedValues values)
 {
     public async Task<(IReadOnlyList<YamlMappingNode> Documents, IReadOnlyList<string> Missing)> ResolveAsync(
-        ISourceProvider provider, BranchName branch, PocSealResult seal, string? current, string? legacyFolder, PocPlacements placements,
+        IPocGitOpsTree tree, PocSealResult seal, string? current, string? legacyFolder, PocPlacements placements,
         CancellationToken ct)
     {
-        ArgumentNullException.ThrowIfNull(provider);
+        ArgumentNullException.ThrowIfNull(tree);
         ArgumentNullException.ThrowIfNull(seal);
         ArgumentNullException.ThrowIfNull(placements);
         if (placements.HasSealed) return ([], Placed(seal, current, placements));
@@ -30,7 +28,7 @@ public sealed class PocSealedDocuments(PocDeployFile file, PocSealedValues value
             var tail = file.SealedTail(current);
             return ([.. tail.Take(seal.NeededFiles.Count)], [.. seal.NeededFiles.Skip(tail.Count)]);
         }
-        return await FromFolderAsync(provider, branch, seal.NeededFiles, legacyFolder, ct);
+        return await FromFolderAsync(tree, seal.NeededFiles, legacyFolder, ct);
     }
 
     /// <summary>Fills the placed maps — fresh, empty, or kept from <paramref name="current"/> — and names what is missing.</summary>
@@ -48,14 +46,14 @@ public sealed class PocSealedDocuments(PocDeployFile file, PocSealedValues value
     }
 
     private async Task<(IReadOnlyList<YamlMappingNode>, IReadOnlyList<string>)> FromFolderAsync(
-        ISourceProvider provider, BranchName branch, IReadOnlyList<string> needed, string? folder, CancellationToken ct)
+        IPocGitOpsTree tree, IReadOnlyList<string> needed, string? folder, CancellationToken ct)
     {
         if (folder is null) return ([], needed);
         var documents = new List<YamlMappingNode>();
         var missing = new List<string>();
         foreach (var name in needed)
         {
-            if (await provider.TryReadFileAsync($"{folder}/{name}", branch, ct) is { } text) documents.AddRange(file.Documents(text));
+            if (await tree.TryReadFileAsync($"{folder}/{name}", ct) is { } text) documents.AddRange(file.Documents(text));
             else missing.Add(name);
         }
         return (documents, missing);

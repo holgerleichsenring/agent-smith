@@ -57,7 +57,7 @@ public sealed class GitOpsCommitHandler(
         GitOpsCommitContext context, PocGitOpsSubject poc, (AgentSmithConfig All, PocTargetConfig Target) at, RepoConnection repo,
         CancellationToken ct)
     {
-        var removed = await DeleteAsync(context, poc, repo, PocDeployPaths.Of(at.Target, poc.Name), at.All.Pocs.Gitops, ct);
+        var removed = await DeleteAsync(context, poc, repo, at.Target, at.All.Pocs.Gitops, ct);
         if (!removed.IsSuccess) return removed;
         var (source, unresolved) = repos.Source(at.All, at.Target);
         var branch = source is null ? $"Its source branch {poc.Branch} stays: {unresolved}."
@@ -66,13 +66,14 @@ public sealed class GitOpsCommitHandler(
     }
 
     private async Task<CommandResult> DeleteAsync(
-        GitOpsCommitContext context, PocGitOpsSubject poc, RepoConnection repo, PocDeployPaths paths, PocGitOpsConfig bounds, CancellationToken ct)
+        GitOpsCommitContext context, PocGitOpsSubject poc, RepoConnection repo, PocTargetConfig target, PocGitOpsConfig bounds, CancellationToken ct)
     {
         try
         {
-            return await delete.RunAsync(new PocGitOpsDeleteJob(context.Pipeline, poc, repo, paths, bounds, context.Seeds.Actor), ct);
+            return await delete.RunAsync(new PocGitOpsDeleteJob(context.Pipeline, poc, repo, PocDeployPaths.Of(target, poc.Name), bounds,
+                context.Seeds.Actor, target), ct);
         }
-        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException)
+        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or MissingCredentialException) // d644b: a push token with no value
         {
             logger.LogWarning(ex, "The delete commit of PoC {PocId} failed", poc.PocId);
             return CommandResult.Fail($"The deployment file of '{poc.Name}' was not removed: {ex.Message}");
@@ -90,7 +91,7 @@ public sealed class GitOpsCommitHandler(
             return await commit.RunAsync(new PocGitOpsJob(context.Pipeline, poc, desiredState.State, desiredState.FromAct, input, repo,
                 PocDeployPaths.Of(target, poc.Name), bounds, context.Seeds.Actor), ct);
         }
-        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException)
+        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or MissingCredentialException) // d644b: a push token with no value
         {
             logger.LogWarning(ex, "The GitOps commit of PoC {PocId} failed", poc.PocId);
             return CommandResult.Fail($"Revision {desiredState.State.Revision} of '{poc.Name}' was not committed: {ex.Message}");

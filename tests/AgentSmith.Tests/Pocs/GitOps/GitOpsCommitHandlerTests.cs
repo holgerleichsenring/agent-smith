@@ -4,7 +4,8 @@ using FluentAssertions;
 
 namespace AgentSmith.Tests.Pocs.GitOps;
 
-/// <summary>2026-11-23-c81eb: the GitOps commit — once, recorded after it landed, idempotent, re-planned on a conflict,
+/// <summary>2026-11-23-c81eb: the GitOps commit — once, recorded after it landed, idempotent (2026-12-01-d644a: a conflict is
+/// rebased by git, PocGitOpsGitTests),
 /// published on every good end of a poc-deploy run.</summary>
 public sealed class GitOpsCommitHandlerTests
 {
@@ -67,21 +68,37 @@ public sealed class GitOpsCommitHandlerTests
         _rig.Store.Records.Should().Be(2);
     }
 
+    // 2026-12-01-d644a: the job's clone holds the template, the PoC's file and its old folder, nothing else.
     [Fact]
-    public async Task Execute_AConflict_RePlansFromTheNewHead()
+    public async Task Execute_OpensASparseCloneOfTheTemplateTheFileAndTheOldFolder()
     {
-        _rig.Branch.ConflictsLeft = 1;
-        _rig.Branch.OnConflict = () =>
-        {
-            _rig.Branch.Files["deploy/shop/configmap.yaml"] = "kind: ConfigMap\nmetadata:\n  name: poc-config\n";
-            _rig.Branch.Files["deploy/shop/stray.yaml"] = "kind: Stray\n";
-        };
-
         var result = await _rig.RunAsync(PocRenderRig.Seal());
 
         result.IsSuccess.Should().BeTrue(result.Message);
-        _rig.Branch.Writes.Should().ContainSingle().Which.Should().Contain(f => f.Delete && f.Path == "deploy/shop/stray.yaml");
-        _rig.Branch.Files.Should().NotContainKey("deploy/shop/stray.yaml");
+        _rig.Branch.Opened.Should().ContainSingle().Which.Should().Equal("poc-template/app/", "deploy/shop.yaml", "deploy/shop/");
+    }
+
+    // 2026-12-01-d644b: the deploy and the delete push with the target's GitOps push token; empty pushes as the repo.
+    [Fact]
+    public async Task Execute_DeployAndDelete_PushWithTheTargetsPushToken()
+    {
+        _rig.Pocs.Targets[0].GitopsRepo = "poc-ops";
+        _rig.Pocs.Targets[0].GitopsPushSecret = "ops_push";
+
+        (await _rig.RunAsync(PocRenderRig.Seal())).IsSuccess.Should().BeTrue();
+        var delete = _rig.Context(null, "run-2");
+        delete.Pipeline.Set(ContextKeys.PocRolloutAbsent, true);
+        (await _rig.Handler().ExecuteAsync(delete, default)).IsSuccess.Should().BeTrue();
+
+        _rig.Branch.PushedAs.Should().HaveCount(2).And.OnlyContain(r => r.Name == "poc-ops" && r.Auth == "ops_push" && r.Machine == null);
+    }
+
+    [Fact]
+    public async Task Execute_WithoutAPushToken_PushesWithTheRepositorysCredential()
+    {
+        (await _rig.RunAsync(PocRenderRig.Seal())).IsSuccess.Should().BeTrue();
+
+        _rig.Branch.PushedAs.Should().ContainSingle().Which.Auth.Should().BeEmpty("the catalog repo of the rig names no auth of its own");
     }
 
     [Fact]
