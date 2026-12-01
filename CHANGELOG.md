@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.241.0](https://github.com/codeably-ai/codeably/compare/v0.240.0...v0.241.0) (2026-12-01)
+
+
+### Features
+
+* **pocs:** one deployment file per PoC for the operator's app-of-apps, ApplicationSet retired, Argo over http to any host (2026-12-01-f674) ([edb4eab](https://github.com/codeably-ai/codeably/commit/edb4eab95fd6bd4e008d5bd27fca084cddbb8010))
+* **pocs:** one file per PoC in the GitOps repo, Argo CD read-only, http to any Argo host (2026-12-01-f674) ([264467e](https://github.com/codeably-ai/codeably/commit/264467e1af20ee7bf63c642744297eb20f19b49d))
+
+
+### Bug Fixes
+
+* **pocs:** saving the PoCs settings shows the PoCs menu entry without a reload (2026-12-01-7d26) ([18d50ba](https://github.com/codeably-ai/codeably/commit/18d50ba000921e6953ba8e521df9c544d2e2b80c))
+* **pocs:** saving the PoCs settings shows the PoCs menu without a reload (2026-12-01-7d26) ([40ba181](https://github.com/codeably-ai/codeably/commit/40ba181135541fa690047de149fc6491b29039d5))
+
 ## [0.240.0](https://github.com/codeably-ai/codeably/compare/v0.239.0...v0.240.0) (2026-12-01)
 
 
