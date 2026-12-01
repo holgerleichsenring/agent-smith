@@ -61,13 +61,13 @@ The run is a `poc-deploy` run in your `poc-` project. Its steps:
 
 ## What you see
 
-**PoCs** lists your PoCs as cards with their state (Importing, Refused, Blocked, Ready, Failed, Stopped, Deleted), their address, the last run and, near the end of their lifetime, an "expires in N days" badge. A filter narrows the list by state.
+**PoCs** lists your PoCs as cards with their state (Importing, Refused, Blocked, Ready, Failed, Stopped, Deleted), their address (a link once the PoC is ready), the last run and, near the end of their lifetime, an "expires in N days" badge. A filter narrows the list by state.
 
-A blocked revision's page lists each block (a secret, a vulnerability or a note) with how to fix it. A secret block can never be lifted. A vulnerability block can be lifted by someone holding `pocs.overrule`, who gives a reason; otherwise import a fixed ZIP. The revision page also shows each step of the run, the image digest once it is built, and the build pipeline's link.
+A blocked revision's page lists each block (a secret, a vulnerability or a note) with how to fix it. A secret block can never be lifted. A vulnerability block can be lifted by someone holding `pocs.overrule`, who gives a reason; otherwise import a fixed ZIP. The revision page also shows the ten stages of the revision as the run has them, from upload to live, and the image digest once it is built; someone who works on more than PoCs also sees the run and the build pipeline's link.
 
 A rollout's page shows one line per reading of Argo CD (sync, health, image, replicas) and, once healthy, the address the PoC runs at.
 
-The PoC's detail page shows its desired state (replicas, revision, image digest, readiness probe), its revisions, its variables, its history and its lifetime. Its actions are **Stop**, **Start**, **Roll back** to an earlier healthy revision, **Apply** (for example a new readiness path) and **Delete**, which you confirm by typing the name. Each is a run that commits the PoC's desired state to the GitOps repository; Argo CD carries it out. Only the PoC's owner or someone holding `pocs.admin` acts on it.
+The PoC's detail page tells its story: every revision with its ten stages (upload, code scan, source commit, build, image scan, push, seal, deployment commit, rollout, live), each with its state, its time and one sentence, the newest and the running revision open, older ones a click away. While a run of the PoC is under way the page updates itself every few seconds. Beside the story it shows its desired state (replicas, revision, image digest, readiness probe), its variables, its history and its lifetime. Its actions are **Stop**, **Start**, **Roll back** to an earlier healthy revision, **Apply** (for example a new readiness path) and **Delete**, which you confirm by typing the name. Each is a run that commits the PoC's desired state to the GitOps repository; Argo CD carries it out. Only the PoC's owner or someone holding `pocs.admin` acts on it.
 
 ## Lifetime
 

@@ -66,6 +66,22 @@ public sealed class PocActEndpointTests(PocVariablesFixture fixture) : IClassFix
         (await response.Content.ReadAsStringAsync()).Should().Contain($"run {live}");
     }
 
+    // 2026-12-01-7cfbc: the detail and revision answers name the PoC's live run, so the pages re-read while it is set.
+    [Fact]
+    public async Task Detail_LiveRunId_SetWhileARunIsLive()
+    {
+        var poc = await SeedAsync("live-detail");
+        (await Json(await _client.CallAsync(Ann, HttpMethod.Get, $"/api/pocs/{poc.Id}"))).GetProperty("liveRunId").ValueKind
+            .Should().Be(System.Text.Json.JsonValueKind.Null);
+        string? live;
+        await using (var scope = fixture.Server.Services.CreateAsyncScope())
+            live = (await scope.ServiceProvider.GetRequiredService<PocRunGate>().ClaimAsync(poc, PipelinePresets.PocDeployName, "deploying", default)).RunId;
+
+        var detail = await Json(await _client.CallAsync(Ann, HttpMethod.Get, $"/api/pocs/{poc.Id}"));
+
+        detail.GetProperty("liveRunId").GetString().Should().Be(live);
+    }
+
     [Fact]
     public async Task Start_FromReady_IsRefusedNamingTheState_ARollbackWithoutRevision_IsABadRequest()
     {
@@ -134,6 +150,9 @@ public sealed class PocActEndpointTests(PocVariablesFixture fixture) : IClassFix
 
         rows.EnumerateArray().Select(r => (r.GetProperty("number").GetInt32(), r.GetProperty("mayRollBack").GetBoolean(), r.GetProperty("current").GetBoolean()))
             .Should().Equal((2, false, true), (1, true, false));
+        // 2026-12-01-7cfbc: when it was uploaded and where it is blocked, for the PoC's story.
+        rows[0].GetProperty("uploadedAt").GetDateTimeOffset().Should().BeAfter(DateTimeOffset.UnixEpoch);
+        rows[0].GetProperty("blockedStage").ValueKind.Should().Be(System.Text.Json.JsonValueKind.Null);
     }
 
     [Fact]

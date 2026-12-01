@@ -25,7 +25,12 @@ export function PocCard({ poc }: { poc: PocRow }) {
         <h2 className="poc-name">
           <Link href={pocDetailPagePath(poc.id)} data-testid={`poc-card-${poc.id}-detail`}>{poc.name}</Link>
         </h2>
-        <div className="poc-host">{poc.host ?? t("pocs.card.noHost")}</div>
+        {/* 2026-12-01-7cfbc: the address opens the PoC once it is ready (the server's url). */}
+        <div className="poc-host">
+          {poc.url
+            ? <a href={poc.url} target="_blank" rel="noreferrer" data-testid={`poc-card-${poc.id}-url`}>{poc.host ?? poc.url} ↗</a>
+            : poc.host ?? t("pocs.card.noHost")}
+        </div>
         <div className="poc-state">
           <span className={`poc-dot ${pocDot(poc.state)}`} aria-hidden="true" />
           <PocStateLabel state={poc.state} />
