@@ -146,6 +146,7 @@ nav:
     - CLI single-binary: host-it/cli.md
     - Docker Compose:    host-it/docker-compose.md
     - Kubernetes:        host-it/kubernetes.md
+    - PoC platform:      host-it/pocs-platform.md
     - Upgrading:         host-it/upgrading.md
 
   - Reference:

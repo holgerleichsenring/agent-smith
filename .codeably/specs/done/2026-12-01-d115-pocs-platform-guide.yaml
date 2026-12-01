@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-d115
+goal: "A platform team sets up the PoC platform end to end from one guide, and tries it with a sample PoC that ships in the repo."
+
+applies_to: "default (docs/host-it/pocs-platform.md, mkdocs nav, links from the PoC pages, samples/poc-weather)"
+
+requires: [2026-11-23-933dd, 2026-12-01-ebf3b, 2026-12-01-d644b, 2026-12-01-b518d, 2026-12-01-7adeb]
+
+upgrade_impact: "Docs and a sample folder only; no code, config or schema changes."
+
+facts:
+  - claim: "The app template's placeholders are {app}, {namespace}, {host}, {port}, {image}, {replicas}, {variables_checksum}, {variables} and {sealed_variables}."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocPlaceholders.cs:24-32"
+  - claim: "The image scan's unfixed-critical setting is pocs.scan.unfixed_critical_block, on by default."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocScanConfig.cs:13,36"
+  - claim: "The Azure DevOps pipeline runs its three jobs on vmImage ubuntu-latest; no agent pool key exists on main yet."
+    evidence: "src/backend/AgentSmith.Application/Resources/PocPipeline/azure.yml"
+  - claim: "A missing Azure pipeline reads 'project … has no pipeline named …'; Check build setup says 'run Install'."
+    evidence: "src/backend/AgentSmith.Infrastructure/Services/Providers/Pipelines/AzurePipelineRunner.cs:86, src/backend/AgentSmith.Application/Services/Pocs/Pipeline/PocBuildCheck.cs:73"
+  - claim: "Deleting a PoC is confirmed by typing its title."
+    evidence: "src/dashboard/src/lib/i18n/messages.ts (pocs.detail.delete.label)"
+
+scope:
+  in: >
+    GUIDE: docs/host-it/pocs-platform.md, a walkthrough a platform team follows once: the chain, the two repos and the three
+    names, credentials and least privilege as a table, build agents (why a self-hosted pool, its needs, a dedicated pool for
+    untrusted builds), the app template with an Argo CD Application over a shared Helm chart and the app-of-apps, Install,
+    Check template, the first upload, troubleshooting with the symptoms seen on 2026-12-01, and why the build runs in the
+    host pipeline. Linked from the nav (Host it), from how-it-works/pocs.md and from the settings section.
+    SAMPLE: samples/poc-weather (FastAPI, Open-Meteo, DEFAULT_CITY, non-root, one port) with an English UI and a README.
+    FIX: how-it-works/pocs.md says a delete is confirmed by the technical name; it is the title since 7adec.
+  out: "Changing the pipeline, the agent pool setting (2026-12-01-86a1) or the dashboard."
+
+steps:
+  - id: sample
+    action: "Copy the sample, translate its UI, write its README."
+  - id: guide
+    action: "Write the guide, add it to the nav, link it from the PoC pages."
+  - id: check
+    action: "mkdocs build --strict; check that no CI step or test picks up the sample."
+
+tests:
+  - "mkdocs build --strict -f docs/mkdocs.yml passes."
+
+done:
+  - "The guide is in the nav and builds strictly; the sample builds as a PoC ZIP (Dockerfile at its top level); the gate is green."

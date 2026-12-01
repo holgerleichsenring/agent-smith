@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weather</title>
+  <style>
+    :root { --bg: #eef2f6; --card: #fff; --ink: #1b2430; --muted: #64707d; --accent: #2f6fdf; --line: #dde3ea; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #11161c; --card: #1a2129; --ink: #e8edf2; --muted: #93a0ad; --accent: #6b9cff; --line: #2a333d; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; }
+    main { max-width: 560px; margin: 0 auto; padding: 32px 16px; }
+    h1 { font-size: 22px; margin: 0 0 16px; }
+    form { display: flex; gap: 8px; }
+    input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; }
+    button { padding: 10px 16px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font: inherit; cursor: pointer; }
+    .card { margin-top: 16px; padding: 20px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+    .place { color: var(--muted); font-size: 14px; }
+    .now { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
+    .icon { font-size: 56px; line-height: 1; }
+    .temp { font-size: 44px; font-weight: 600; }
+    .facts { color: var(--muted); font-size: 14px; }
+    .days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 16px; text-align: center; }
+    .day { padding: 10px 4px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; }
+    .day .i { font-size: 24px; }
+    .day .t { font-weight: 600; }
+    .day .r { color: var(--muted); }
+    .error { color: #d03b3b; }
+    @media (max-width: 420px) { .days { grid-template-columns: repeat(3, 1fr); } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Weather</h1>
+    <form id="search">
+      <input id="city" name="city" placeholder="City, e.g. Hamburg" autocomplete="off" required>
+      <button type="submit">Show</button>
+    </form>
+    <div id="out"></div>
+  </main>
+  <script>
+    const ICONS = [[0, "☀️", "clear"], [1, "🌤️", "mostly clear"], [2, "⛅", "partly cloudy"], [3, "☁️", "overcast"],
+      [45, "🌫️", "fog"], [51, "🌦️", "drizzle"], [61, "🌧️", "rain"], [71, "🌨️", "snow"], [80, "🌦️", "showers"],
+      [95, "⛈️", "thunderstorm"]];
+    const look = (code) => ICONS.reduce((found, entry) => (code >= entry[0] ? entry : found), ICONS[0]);
+    const weekday = (iso) => new Date(iso).toLocaleDateString("en-GB", { weekday: "short" });
+    const out = document.getElementById("out");
+    const escape = (text) => String(text ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+    async function show(city) {
+      out.innerHTML = '<div class="card">Loading …</div>';
+      try {
+        const answer = await fetch(`/api/weather?city=${encodeURIComponent(city)}`);
+        const data = await answer.json();
+        if (!answer.ok) throw new Error(data.detail || answer.statusText);
+        const [, icon, text] = look(data.current.weather_code);
+        const where = [data.place.name, data.place.admin, data.place.country].filter(Boolean).map(escape).join(", ");
+        out.innerHTML = `
+          <div class="card">
+            <div class="place">${where}</div>
+            <div class="now">
+              <div class="icon">${icon}</div>
+              <div>
+                <div class="temp">${Math.round(data.current.temperature_2m)}°</div>
+                <div class="facts">${text}, feels like ${Math.round(data.current.apparent_temperature)}° ·
+                  wind ${Math.round(data.current.wind_speed_10m)} km/h · humidity ${data.current.relative_humidity_2m}%</div>
+              </div>
+            </div>
+            <div class="days">${data.days.map((d) => `
+              <div class="day"><div>${weekday(d.date)}</div><div class="i">${look(d.code)[1]}</div>
+                <div class="t">${Math.round(d.max)}° / ${Math.round(d.min)}°</div><div class="r">💧 ${d.rain ?? 0}%</div></div>`).join("")}
+            </div>
+          </div>`;
+      } catch (error) {
+        out.innerHTML = `<div class="card error">${escape(error.message)}</div>`;
+      }
+    }
+
+    document.getElementById("search").addEventListener("submit", (event) => {
+      event.preventDefault();
+      show(document.getElementById("city").value.trim());
+    });
+    fetch("/api/config").then((r) => r.json()).then(({ defaultCity }) => {
+      document.getElementById("city").value = defaultCity;
+      show(defaultCity);
+    });
+  </script>
+</body>
+</html>

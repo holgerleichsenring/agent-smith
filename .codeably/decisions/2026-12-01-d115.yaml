@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-d115
+
+decisions:
+  - category: Architecture
+    chose: "Keep the PoC image build in the source repo's host pipeline for now; an in-house rootless BuildKit build is revisited as its own spec"
+    over: "Building PoC images inside codeably, in privileged or rootless-BuildKit build pods in its own namespace"
+    reason: "decider: operator. No pipeline would be simpler for the operator, but codeably would hold build infrastructure (builder image, cache, egress, credentials) and run untrusted builds next to itself. The host pipeline keeps builds on infrastructure the platform team already runs, audits and can isolate."
+  - category: Implementation
+    chose: "One new walkthrough page, docs/host-it/pocs-platform.md, linking to the existing reference in configure-it/settings.md and how-it-works/pocs.md"
+    over: "Folding the walkthrough into the settings reference, or duplicating the key descriptions"
+    reason: "decider: agent. The settings section is a per-key reference and the PoC page is the maker's view; a platform team needs the order of steps and the failure symptoms, which neither carries. Linking keeps one copy of each key's description."
+  - category: Implementation
+    chose: "Describe the self-hosted agent pool as the target's build.agent_pool setting"
+    over: "Waiting for 2026-12-01-86a1 to merge before documenting build agents"
+    reason: "decider: operator. 86a1 adds the setting in parallel; the security advice (a dedicated pool for untrusted builds) holds either way. The key name is re-checked once 86a1 lands."
+  - category: Implementation
+    chose: "The sample lives in samples/poc-weather, outside src/ and docs/"
+    over: "Putting it under docs/ or tests/"
+    reason: "decider: agent. The architecture tests enumerate Dockerfiles under src/backend only and no CI step globs Python or Dockerfiles repo-wide, so a top-level samples/ folder is picked up by nothing; under docs/ MkDocs would publish it."
