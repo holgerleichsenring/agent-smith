@@ -22,3 +22,13 @@ decisions:
     over: "Customer quotes, figures, logos or screenshots"
     reason: |
       None exist that may be published; DESIGN.md keeps screenshots in the docs and drawn panels on the stage.
+  - category: Scope
+    chose: "The page tells the whole lifecycle (it happens either way, host, new versions, expire or graduate) with a compact strip under the headline and a section of its own for the transfer"
+    over: "The first draft's arc that ended at hosting and control"
+    reason: |
+      The operator's direction on the draft (2026-12-01): hosting alone leaves the open question of what happens to a PoC worth keeping; the transfer into a project's Work it out closes it.
+  - category: Scope
+    chose: "The registry push credential is described as a pipeline secret, set by the operator or by codeably at install, used only by the push job"
+    over: "'Lives in the pipeline and nowhere else'"
+    reason: |
+      On Azure DevOps codeably holds the credential as a secret to write it into the pipeline at Install, so 'nowhere else' was false.

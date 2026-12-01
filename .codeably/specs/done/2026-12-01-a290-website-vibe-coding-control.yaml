@@ -1,8 +1,8 @@
 # yaml-language-server: $schema=../../spec.schema.json
 spec: 2026-12-01-a290
-goal: "The website has /vibe-coding/, asking who has a company's vibe coding under control and telling the PoC line as the answer, linked from the home page, the nav and llms.txt."
+goal: "/vibe-coding/ asks who has a company's vibe coding under control and answers with the PoC lifecycle: hosted on one line, new versions, then expiry or transfer to a project."
 
-applies_to: "default (website/: a story page, home page teaser, layout nav, llms.txt, styles.css)"
+applies_to: "default (website/: a story page, home page teaser, layout nav, llms.txt, styles.css; one build-agent line in docs/configure-it/settings.md)"
 
 requires: []
 
@@ -22,14 +22,22 @@ facts:
   - claim: "A vulnerability block is lifted only by someone holding pocs.overrule, with a reason; a secret block never."
     evidence: "docs/how-it-works/pocs.md:66"
 
+  - claim: "The settings page told PoC targets to use the host's ephemeral hosted agents and called a self-hosted pool 'your risk'; the platform guide recommends a dedicated self-hosted pool named in agent_pool."
+    evidence: "docs/configure-it/settings.md:147, docs/host-it/pocs-platform.md:70-107"
+  - claim: "On Azure DevOps codeably holds the registry push credential to write it into the pipeline at Install; on GitHub and GitLab the operator sets it; only the push job signs in."
+    evidence: "docs/how-it-works/pocs.md:11, docs/configure-it/settings.md:144-146"
+
 assumptions:
+  - "Transfer to a project (2026-12-01-bfd2, in build, ships before this page merges per the operator): admin only, into an existing project, one button, codeably takes the PoC's files and starts a Work it out there; no step for the maker; the PoC keeps running until it expires; the hand-over is recorded on the PoC. requires: is not set because bfd2 is not on main yet."
   - "The page's call to action reuses the site's existing ones (Get started, the docs, 45level for services); no new contact detail."
 
 scope:
   in: >
-    PAGE website/src/vibe-coding.njk at /vibe-coding/: the question as headline, the situation, the line every PoC runs
-    through drawn in HTML/CSS (four lanes by where each stage runs), what the platform team keeps, what the maker sees
-    (a drawn example panel), what control looks like, the end CTA. HOME: one teaser section linking it. NAV: a Vibe coding
+    PAGE website/src/vibe-coding.njk at /vibe-coding/, arc by the operator (2026-12-01): the question as headline and a
+    four-step lifecycle strip (built anywhere, hosted, new versions, expires or graduates); it happens either way; host it
+    on one line (ten stages in four lanes by where each runs); what the platform team keeps; keep building it, deploy is
+    solved (a drawn example panel); hosted for a while; or it graduates (transfer to a project); the end CTA. DOCS: the
+    settings page's build-agent line follows the platform guide. HOME: one teaser section linking it. NAV: a Vibe coding
     entry. LLMS: one line under Start here. CSS for the lanes and the story strip in styles.css.
   out: >
     Numbers, quotes, logos or testimonials. Screenshots. Docs pages (another spec edits docs/). Merging: the operator
@@ -52,6 +60,7 @@ tests:
   - "npm run build in website succeeds with the postbuild link check, writing _site/vibe-coding/index.html."
 
 done:
-  - "/vibe-coding/ asks who has your company's vibe coding under control and walks the PoC line, the platform team's controls and the maker's view, with no invented quote, number or logo."
+  - "/vibe-coding/ asks who has your company's vibe coding under control and walks the lifecycle: hosted on the PoC line under the platform team's controls, new versions by the maker, then expiry or an admin's transfer to a project; no invented quote, number or logo."
+  - "docs/configure-it/settings.md recommends a dedicated self-hosted pool via pocs.targets[].agent_pool, as the platform guide does."
   - "The home page, the nav and llms.txt link it; the sitemap lists it."
   - "Website build green; the spec gate's checks green."

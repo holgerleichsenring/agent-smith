@@ -254,6 +254,19 @@ h2 em { font-style: normal; color: var(--accent); }
 .stg.live .stg-n { color: var(--proven); }
 @media (max-width: 1000px) { .lanes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lane:nth-child(3) .lane-head::before { display: none; } }
 @media (max-width: 560px) { .lanes { grid-template-columns: minmax(0, 1fr); padding: 14px; } .lane + .lane .lane-head::before { display: none; } }
+.cycle { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 980px; }
+.cycle li { position: relative; display: grid; gap: 3px; align-content: start; padding: 12px 14px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); font-size: 13px; line-height: 1.45; color: var(--mute); }
+.cycle li + li::before { content: "→"; position: absolute; left: -5px; top: 50%; transform: translate(-50%, -50%); font: 500 13px/1 var(--mono); color: var(--accent); }
+.cycle b { font: 700 14px/1.25 var(--mono); letter-spacing: -.02em; text-transform: uppercase; color: var(--fg); }
+.cycle b i { font-style: normal; color: var(--accent); }
+.cycle-n { font: 600 11px/1 var(--mono); color: var(--accent); }
+.cycle li.fork { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+@media (max-width: 760px) { .cycle { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cycle li:nth-child(3)::before { display: none; } }
+@media (max-width: 420px) { .cycle { grid-template-columns: minmax(0, 1fr); } .cycle li + li::before { display: none; } }
+.grad { list-style: none; margin: 44px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.grad .stg { position: relative; }
+.grad .stg + .stg::before { content: "→"; position: absolute; left: -7px; top: 50%; transform: translate(-50%, -50%); font: 500 13px/1 var(--mono); color: var(--accent); }
+@media (max-width: 760px) { .grad { grid-template-columns: minmax(0, 1fr); } .grad .stg + .stg::before { display: none; } }
 .story { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); grid-auto-flow: column; gap: 6px 14px; font: 400 12.5px/1.4 var(--mono); color: var(--soft); }
 .story li { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .dot.proven { background: var(--proven); flex: none; }
