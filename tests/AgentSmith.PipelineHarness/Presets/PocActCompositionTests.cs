@@ -33,17 +33,17 @@ public sealed class PocActCompositionTests
         var pocId = await DeployAsync(sp, harness.Services, repo);
 
         await ActAsync(harness.Services, repo, PipelinePresets.PocStopName, pocId);
-        (await repo.OriginAsync("show", "main:deploy/todo/deployment.yaml")).Should().Contain("replicas: 0");
+        (await repo.OriginAsync("show", "main:deploy/todo.yaml")).Should().Contain("replicas: 0");
         (await RowAsync(sp, pocId)).State.Should().Be(PocStates.Stopped);
 
         await ActAsync(harness.Services, repo, PipelinePresets.PocStartName, pocId);
-        (await repo.OriginAsync("show", "main:deploy/todo/deployment.yaml")).Should().Contain("replicas: 1");
+        (await repo.OriginAsync("show", "main:deploy/todo.yaml")).Should().Contain("replicas: 1");
         (await RowAsync(sp, pocId)).State.Should().Be(PocStates.Ready);
 
         var head = await repo.OriginAsync("rev-parse", "main");
         await ActAsync(harness.Services, repo, PipelinePresets.PocDeleteName, pocId);
         (await repo.OriginAsync("rev-list", "--count", $"{head}..main")).Trim().Should().Be("1", "a delete is one commit");
-        (await repo.OriginAsync("ls-tree", "-r", "--name-only", "main")).Should().NotContain("deploy/todo/");
+        (await repo.OriginAsync("ls-tree", "-r", "--name-only", "main")).Should().NotContain("deploy/todo");
         // 2026-12-01-ebf3a: the source lives on the PoC's branch; a local repository's branches are not deleted by codeably.
         (await repo.OriginAsync("ls-tree", "-r", "--name-only", "poc/main/poc-lee/todo")).Should().Contain("app.py");
         var deleted = await RowAsync(sp, pocId);

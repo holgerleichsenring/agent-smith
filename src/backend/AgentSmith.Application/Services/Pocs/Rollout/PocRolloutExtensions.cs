@@ -7,8 +7,8 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace AgentSmith.Application.Services.Pocs.Rollout;
 
-/// <summary>2026-11-23-c81ec: the rollout follow of a PoC run, with the no-database default of its store, and the
-/// ApplicationSet part of poc-target-install.</summary>
+/// <summary>2026-11-23-c81ec: the rollout follow of a PoC run, with the no-database default of its store
+/// (2026-12-01-f674: the ApplicationSet part of poc-target-install is retired).</summary>
 public static class PocRolloutExtensions
 {
     public static IServiceCollection AddPocRollout(this IServiceCollection services)
@@ -17,7 +17,6 @@ public static class PocRolloutExtensions
         services.TryAddSingleton(TimeProvider.System);
         return services.AddSingleton<PocRolloutVerdict>().AddSingleton<PocRolloutExpectation>().AddTransient<PocRolloutLines>()
             .AddTransient<PocRolloutDeadline>().AddTransient<PocRolloutWatch>().AddTransient<PocRolloutRecord>()
-            .AddTransient<ICommandHandler<PocRolloutFollowContext>, PocRolloutFollowHandler>()
-            .AddSingleton<Argo.PocApplicationSet>().AddSingleton<Argo.PocApplicationSetMatch>().AddTransient<Argo.PocApplicationSetInstall>();
+            .AddTransient<ICommandHandler<PocRolloutFollowContext>, PocRolloutFollowHandler>();
     }
 }

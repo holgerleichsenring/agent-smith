@@ -7,8 +7,8 @@ namespace AgentSmith.Infrastructure.Services.Providers.Argo;
 
 /// <summary>
 /// 2026-11-23-c81ec: Argo CD's REST API (v1) for one PoC target — the probe (version, then the session's userinfo, then
-/// the token's expiry), the Application read and refresh, its live Deployments through the resource endpoint, and the
-/// ApplicationSet read and upsert. Never a sync, rollback or delete call.
+/// the token's expiry), the Application read and refresh, its live Deployments through the resource endpoint
+/// (2026-12-01-f674: the ApplicationSet read and upsert are retired). Never a sync, rollback or delete call.
 /// </summary>
 public sealed class ArgoCdClient(ArgoCdHttp http, PocArgoConfig argo, string token, TimeProvider clock) : IArgoCdClient
 {
@@ -48,22 +48,9 @@ public sealed class ArgoCdClient(ArgoCdHttp http, PocArgoConfig argo, string tok
         return live;
     }
 
-    public async Task<JsonObject?> GetApplicationSetAsync(string name, CancellationToken cancellationToken) =>
-        await http.SendAsync(HttpMethod.Get, $"api/v1/applicationsets/{Escape(name)}?appsetNamespace={Escape(argo.Namespace)}",
-            null, cancellationToken) as JsonObject;
-
-    public async Task UpsertApplicationSetAsync(JsonObject applicationSet, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(applicationSet);
-        if (await http.SendAsync(HttpMethod.Post, "api/v1/applicationsets?upsert=true", applicationSet, cancellationToken) is null)
-            throw new ArgoCdException($"Argo CD {http.Server} answered 404 for api/v1/applicationsets; the ApplicationSet API "
-                + "needs Argo CD 2.8 or later");
-    }
-
     // 2026-11-23-c81ed: with the project named, Argo CD answers 404 for an Application that does not exist to a token
     // that may read the project's Applications; without it, PermissionDenied — so a delete's follow could never see the
-    // Application gone. 2026-11-30-c7d6: a target whose Install writes no ApplicationSet may leave the project empty; then
-    // none is named.
+    // Application gone. 2026-11-30-c7d6: a target may leave the project empty; then none is named.
     private string Project(string separator) =>
         string.IsNullOrWhiteSpace(argo.Project) ? string.Empty : $"{separator}project={Escape(argo.Project)}";
 

@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using AgentSmith.Contracts.Exceptions;
 using AgentSmith.Contracts.Models.ConfigStudio;
 using AgentSmith.Contracts.Models.Configuration;
+using AgentSmith.Contracts.Pocs;
 using AgentSmith.Contracts.Providers;
 using AgentSmith.Contracts.Services;
 using Microsoft.Extensions.Logging;
@@ -11,8 +12,9 @@ namespace AgentSmith.Infrastructure.Services.Providers.DraftChecks;
 /// <summary>
 /// 2026-11-23-c81ec: the Test action of a PoC target's Argo CD section. The draft's own problems refuse it before any
 /// request; token_secret is read from the secrets catalog ONLY (never environment first, as a run reads it), so a draft
-/// can never send a server environment variable to a URL it names. Then the token's expiry, the probe, and the
-/// ApplicationSet's presence — the state the last poc-target-install left; 2026-11-30-c7d6: only while Install writes one.
+/// can never send a server environment variable to a URL it names. Then the token's expiry and the probe.
+/// 2026-12-01-f674: the ApplicationSet step is retired; a URL that is plain http to a host outside the cluster adds a
+/// passing transport step saying the role token travels unencrypted — the operator's trade-off, said, never refused.
 /// </summary>
 public sealed class PocArgoDraftCheck(
     ISecretValues secrets, IArgoCdClientFactory argos, DraftCheckCollector collector, TimeProvider clock, ILogger<PocArgoDraftCheck> logger)
@@ -48,8 +50,10 @@ public sealed class PocArgoDraftCheck(
         var (probe, refusal) = await ProbeAsync(client, ct);
         yield return probe is null ? DraftCheckStep.Fail(DraftCheckStep.Host, refusal!)
             : probe.Reached ? DraftCheckStep.Pass(DraftCheckStep.Scope, probe.Sentence) : DraftCheckStep.Fail(DraftCheckStep.Scope, probe.Sentence);
-        if (request.Argo.InstallApplicationSet)
-            yield return await ApplicationSetStepAsync(client, request.Argo.ApplicationSetName(request.Target), ct);
+        if (PocServiceUrl.IsUnencryptedOffCluster(request.Argo.Url))
+            yield return DraftCheckStep.Pass(DraftCheckStep.Transport, $"{request.Argo.Url} is plain http to a host outside the "
+                + "cluster: the role token travels unencrypted to it, so anyone on that network path can read and reuse it. "
+                + "Use https, or http to a cluster service (<name>.<namespace>.svc), to keep it encrypted or on the cluster.");
     }
 
     private DraftCheckStep TokenStep(PocArgoConfig argo, string token)
@@ -71,21 +75,6 @@ public sealed class PocArgoDraftCheck(
         {
             logger.LogInformation(ex, "The Argo CD draft probe was refused");
             return (null, ex.Message);
-        }
-    }
-
-    private async Task<DraftCheckStep> ApplicationSetStepAsync(IArgoCdClient client, string name, CancellationToken ct)
-    {
-        try
-        {
-            return await client.GetApplicationSetAsync(name, ct) is not null
-                ? DraftCheckStep.Pass(DraftCheckStep.ApplicationSet, $"The ApplicationSet {name} exists; poc-target-install keeps it as rendered.")
-                : DraftCheckStep.Fail(DraftCheckStep.ApplicationSet, $"The ApplicationSet {name} does not exist yet; run Install for this target.");
-        }
-        catch (ArgoCdException ex)
-        {
-            logger.LogInformation(ex, "The ApplicationSet {Name} could not be read", name);
-            return DraftCheckStep.Fail(DraftCheckStep.ApplicationSet, ex.Message);
         }
     }
 }

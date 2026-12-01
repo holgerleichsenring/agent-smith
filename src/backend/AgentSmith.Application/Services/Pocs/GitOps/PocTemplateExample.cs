@@ -24,7 +24,9 @@ public sealed class PocTemplateExample(IEnumerable<IPocSecretProvider> providers
         var host = domain.Replace("{app}", Name, StringComparison.Ordinal);
         var sealedFile = providers.FirstOrDefault(p => p.Name == target.Secrets.Provider)?.FileNameOf(PocSecretNames.Secrets)
             ?? $"{PocSecretNames.Secrets}.sealed.yaml";
-        var seal = new PocSealResult(false, [new PocSecretFile(sealedFile, "kind: SealedSecret\n")], "example-fingerprint", Checksum)
+        var sealedText = $"apiVersion: bitnami.com/v1alpha1\nkind: SealedSecret\nmetadata:\n  name: {PocSecretNames.Secrets}\n  "
+            + $"namespace: {PocNamespace.For(Name)}\nspec:\n  encryptedData:\n    EXAMPLE_SECRET: example-ciphertext\n";
+        var seal = new PocSealResult(false, [new PocSecretFile(sealedFile, sealedText)], "example-fingerprint", Checksum)
         {
             HasSecrets = true, NeededFiles = [sealedFile],
         };

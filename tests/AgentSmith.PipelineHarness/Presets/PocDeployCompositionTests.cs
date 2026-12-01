@@ -71,10 +71,10 @@ public sealed class PocDeployCompositionTests
         // 2026-12-01-3515a: a PoC without secret variables seals nothing — codeably delivers no pull secret.
         var seal = runner.LastContext!.Get<PocSealResult>(ContextKeys.PocSeal);
         (seal.Files.Count, seal.SealFingerprint).Should().Be((0, null));
-        // 2026-11-23-c81eb: and commits the rendered folder onto main; a second run commits nothing.
+        // 2026-11-23-c81eb: and commits the rendered PoC onto main (2026-12-01-f674: one file); a second run commits nothing.
         var head = await repo.OriginAsync("rev-parse", "main");
-        (await repo.OriginAsync("show", "main:deploy/todo/deployment.yaml")).Should().Contain($"@{PocHarnessBuildHost.Digest}").And.Contain("replicas: 1");
-        (await repo.OriginAsync("ls-tree", "--name-only", "main", "deploy/todo/")).Should().Contain("httproute.yaml").And.NotContain("poc-pull.sealed.yaml");
+        (await repo.OriginAsync("show", "main:deploy/todo.yaml")).Should().Contain($"@{PocHarnessBuildHost.Digest}").And.Contain("replicas: 1")
+            .And.Contain("kind: HTTPRoute").And.NotContain("kind: SealedSecret");
         runner.LastContext!.Get<string>(ContextKeys.PocCommitSha).Should().Be(head);
         var poc = await sp.GetRequiredService<AgentSmithDbContext>().Set<Poc>().AsNoTracking().SingleAsync(p => p.Id == started!.PocId);
         (poc.Revision, poc.ImageDigest, poc.SealFingerprint).Should().Be((1, PocHarnessBuildHost.Digest, seal.SealFingerprint));
@@ -120,7 +120,7 @@ public sealed class PocDeployCompositionTests
         var results = await Task.WhenAll(runs);
 
         results.Should().OnlyContain(r => r.IsSuccess, string.Join(" | ", results.Select(r => r.Message)));
-        (await repo.OriginAsync("ls-tree", "--name-only", "main", "deploy/")).Should().Contain("deploy/todo").And.Contain("deploy/shop");
+        (await repo.OriginAsync("ls-tree", "--name-only", "main", "deploy/")).Should().Contain("deploy/todo.yaml").And.Contain("deploy/shop.yaml");
         var db = sp.GetRequiredService<AgentSmithDbContext>();
         (await db.Set<Poc>().AsNoTracking().Where(p => started.Contains(p.Id)).Select(p => p.State).ToListAsync()).Should().Equal(PocStates.Ready, PocStates.Ready);
     }

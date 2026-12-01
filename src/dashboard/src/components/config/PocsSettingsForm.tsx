@@ -80,10 +80,11 @@ export const POC_LIFETIME_DEFAULTS: PocLifetimeSetting = {
   intervalSeconds: 3600, extendDays: 90, maxOwnerExtensions: 2, unseenDeleteAfterDays: 30,
 };
 
-/** A new target carries the server's defaults; the address has none, only a placeholder. */
+/** A new target carries the server's defaults; the address has none, only a placeholder. 2026-12-01-f674: the deploy
+ *  location is proposed empty (the GitOps repo root, one file per PoC); an absent key still reads 'deploy' on the server. */
 export function newPocTarget(): PocTargetSetting {
   return {
-    name: "", sourceRepo: "", gitopsRepo: null, root: "pocs", deployRoot: "deploy", templatePath: "poc-template",
+    name: "", sourceRepo: "", gitopsRepo: null, root: "pocs", deployRoot: "", templatePath: "poc-template",
     domainPattern: null, lifetimeDays: 90, reminderDays: [14, 7, 1], perPersonLimit: 3, registry: newPocRegistry(),
     secrets: newPocSecrets(), gateway: { name: null, namespace: null }, argo: null,
   };
@@ -300,7 +301,7 @@ function PocTargetFields({ target, index, catalog, enabled, problems, onChange }
         value={target.sourceRepo} repos={catalog.repos} connections={catalog.connections} testId={`${id}-source`}
         notes={<PocsFieldNotes testId={`${id}-source`} missing={enabled && !target.sourceRepo.trim()} problems={problems.source_repo} />}
         onChange={(v) => onChange({ sourceRepo: v })} />
-      {/* 2026-12-01-ebf3a: the template and the deploy folders may live in another repo, on another host. */}
+      {/* 2026-12-01-ebf3a: the template and the PoCs' files may live in another repo, on another host. */}
       <SourceRepoPicker label={t("config.pocs.target.gitopsRepo")} info={t("config.pocs.target.gitopsRepo.info")} help={t("config.pocs.target.gitopsRepo.help")}
         value={target.gitopsRepo ?? ""} repos={catalog.repos} connections={catalog.connections} testId={`${id}-gitops`}
         notes={<PocsFieldNotes testId={`${id}-gitops`} problems={problems.gitops_repo} />}

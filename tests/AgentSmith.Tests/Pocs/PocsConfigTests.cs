@@ -63,14 +63,41 @@ public sealed class PocsConfigTests : IDisposable
     }
 
     // 2026-12-01-ebf3a: root lies in the source repo, deploy_root in the GitOps repo — apart only when they are one repo.
+    // 2026-12-01-f674: a PoC is one file directly in deploy_root, so root may lie inside it; deploy_root inside root may not.
     [Fact]
-    public void Folders_RootInsideDeployRoot_PassesOnTwoRepos_AndIsRefusedOnOne()
+    public void Folders_DeployRootInsideRoot_PassesOnTwoRepos_AndIsRefusedOnOne()
     {
         var pocs = Sound();
-        (pocs.Targets[0].Root, pocs.Targets[0].DeployRoot) = ("deploy/code", "deploy");
-        pocs.Problems().Should().ContainSingle().Which.Should().Contain("root").And.Contain("lies inside deploy_root");
+        (pocs.Targets[0].Root, pocs.Targets[0].DeployRoot) = ("pocs", "pocs/deploy");
+        pocs.Problems().Should().ContainSingle().Which.Should().Contain("deploy_root").And.Contain("lies inside root");
 
         pocs.Targets[0].GitopsRepo = "gl/ops";
+        pocs.Problems().Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Folders_AnEmptyDeployRoot_HoldingRootAndTemplatePath_Passes()
+    {
+        var pocs = Sound();
+        pocs.Targets[0].DeployRoot = "";
+
+        pocs.Problems().Should().BeEmpty();
+        pocs.Targets[0].DeployRoot = "pocs";
+        pocs.Problems().Should().ContainSingle().Which.Should().Contain("root of target 'main' ('pocs') lies inside deploy_root ('pocs')");
+    }
+
+    [Fact]
+    public void Folders_TwoTargetsWithTheRepoRootAsDeployRoot_OnOneGitOpsRepo_AreRefused()
+    {
+        var pocs = Sound();
+        var other = Sound().Targets[0];
+        (other.Name, other.Root, other.TemplatePath, other.Argo) = ("second", "pocs2", "poc-template-2", null);
+        pocs.Targets.Add(other);
+        pocs.Targets[0].DeployRoot = "";
+        other.DeployRoot = "";
+
+        pocs.Problems().Should().ContainSingle().Which.Should().Contain("deploy_root of target 'main' ('')").And.Contain("target 'second'");
+        other.DeployRoot = "second";
         pocs.Problems().Should().BeEmpty();
     }
 
@@ -91,7 +118,7 @@ public sealed class PocsConfigTests : IDisposable
     [InlineData("a/../b", "root of target 'main' is 'a/../b'")]
     [InlineData("a\\b", "root of target 'main' is 'a\\b'")]
     [InlineData("a//b", "root of target 'main' is 'a//b'")]
-    [InlineData("deploy/pocs", "root of target 'main' ('deploy/pocs') lies inside deploy_root ('deploy')")]
+    [InlineData("deploy", "root of target 'main' ('deploy') lies inside deploy_root ('deploy')")]
     public void Problems_ABadFolder_IsRefusedNamingKeyAndValue(string root, string expected)
     {
         var pocs = Sound();
@@ -172,7 +199,6 @@ public sealed class PocsConfigTests : IDisposable
     internal static PocArgoConfig SoundArgo() => new()
     {
         Url = "https://argocd.poc.example.internal", TokenSecret = "poc_argo_token", Project = "pocs",
-        RepoUrl = "https://git.example.internal/platform/poc-src.git",
     };
 
     /// <summary>2026-11-23-933de: a registry block every target needs.</summary>

@@ -11,7 +11,7 @@ public sealed class PocActCommitTests
 {
     private readonly PocActRig _rig = new();
 
-    private string Deployment => _rig.Commit.Branch.Files["deploy/shop/deployment.yaml"];
+    private string Deployment => _rig.Commit.Branch.Files["deploy/shop.yaml"]; // 2026-12-01-f674: one file per PoC
 
     [Fact]
     public async Task Stop_CommitsZeroReplicasAsAnInteger_AndASecondStopCommitsNothing()
@@ -64,9 +64,10 @@ public sealed class PocActCommitTests
     }
 
     [Fact]
-    public async Task Delete_RemovesEveryFileUnderTheFolderInOneCommit_AndNullsTheRow_AndARetryCommitsNothing()
+    public async Task Delete_RemovesTheFileAndTheOldFolderInOneCommit_AndNullsTheRow_AndARetryCommitsNothing()
     {
         await _rig.DeployAsync();
+        _rig.Commit.Branch.Files["deploy/shop/configmap.yaml"] = "kind: ConfigMap\nmetadata:\n  name: poc-config\n";
         _rig.Commit.Branch.Files["deploy/shop/extra/operator.yaml"] = "kind: ConfigMap\n";
         _rig.Commit.Branch.Files["pocs/poc-ann/shop/app.py"] = "print('hi')\n";
 
@@ -75,8 +76,9 @@ public sealed class PocActCommitTests
         act.IsSuccess.Should().BeTrue(act.Message);
         commit!.IsSuccess.Should().BeTrue(commit.Message);
         _rig.Commit.Branch.Writes.Should().HaveCount(2);
-        _rig.Commit.Branch.Writes[1].Should().OnlyContain(f => f.Delete).And.Contain(f => f.Path == "deploy/shop/extra/operator.yaml");
-        _rig.Commit.Branch.Files.Keys.Should().NotContain(k => k.StartsWith("deploy/shop/")).And.Contain("pocs/poc-ann/shop/app.py");
+        _rig.Commit.Branch.Writes[1].Should().OnlyContain(f => f.Delete).And.Contain(f => f.Path == "deploy/shop/extra/operator.yaml")
+            .And.Contain(f => f.Path == "deploy/shop.yaml");
+        _rig.Commit.Branch.Files.Keys.Should().NotContain(k => k.StartsWith("deploy/shop")).And.Contain("pocs/poc-ann/shop/app.py");
         (_rig.Commit.Store.Poc.Revision, _rig.Commit.Store.Poc.ImageDigest, _rig.Commit.Store.Poc.SealFingerprint).Should().Be((null, null, null));
         pipeline.TryGet<bool>(ContextKeys.PocRolloutAbsent, out var absent).Should().BeTrue();
         absent.Should().BeTrue();
@@ -108,7 +110,7 @@ public sealed class PocActCommitTests
         await _rig.DeployAsync();
         await _rig.RunAsync(PipelinePresets.PocDeleteName);
         _rig.Acts.State = PocStates.Deleted;
-        _rig.Commit.Branch.Files["deploy/shop/deployment.yaml"] = "kind: Deployment # the new PoC B\n";
+        _rig.Commit.Branch.Files["deploy/shop.yaml"] = "kind: Deployment # the new PoC B\n";
         var writes = _rig.Commit.Branch.Writes.Count;
 
         var (rollback, commit, _) = await _rig.RunAsync(PipelinePresets.PocRollbackName, revision: 1, runId: "act-3");

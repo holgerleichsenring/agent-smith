@@ -27,7 +27,7 @@ internal static class ConfigDraftCheckEndpoints
                 CancellationToken ct) => Results.Ok(await runner.RunAsync(draft, ct)))
            .Needs(Permissions.ConfigWrite, Permissions.DiagnosticsProbe);
 
-        // 2026-11-23-c81ec: a PoC target's Argo CD block — its token's expiry, the probe and the ApplicationSet's state.
+        // 2026-11-23-c81ec: a PoC target's Argo CD block — its token's expiry and the probe (2026-12-01-f674).
         app.MapPost("/api/config/pocs/argo/check",
             async ([FromBody] PocArgoCheckRequest draft, [FromServices] IPocArgoDraftCheck check,
                 CancellationToken ct) => Results.Ok(await check.RunAsync(draft, ct)))

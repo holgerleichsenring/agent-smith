@@ -132,7 +132,7 @@ PoCs are small apps people upload to have them hosted. The feature is off until 
 
 - On: the switch. The other fields can be filled in while it's off.
 - Project agent and project tracker: every person gets their own `poc-<person>` project, and a project needs an agent and a tracker to resolve. Both are required while PoCs are on.
-- Targets: where PoCs go. One for now. Each names two repositories, each one exact repository (a catalog name or `connection/name`, no `*`): the source repo, which holds the PoCs' code and the build pipeline, and the GitOps repo (`gitops_repo`), which holds the Kubernetes template and the deploy folders that Argo CD reads. The two may live on different hosts and connections; leave the GitOps repo empty and the source repo serves as both. The folders are relative: the root for PoC sources (`pocs`, a PoC lives in `<root>/<project>/<poc>/`) lies in the source repo, the deploy root (`deploy`) and the template path (`poc-template`) in the GitOps repo. Folders of one repo may not lie inside each other; two targets are compared per repo, so a target's deploy root may not lie in another target's deploy root on the same GitOps repo. Two refs written differently for one repository are compared as two repositories, so write them the same way. Also the host pattern with one `{app}` (for example `{app}.poc.example.internal`), the lifetime in days (90), the reminder days before expiry (14, 7, 1) and how many live PoCs one person may hold (3; an admin isn't bound by it).
+- Targets: where PoCs go. One for now. Each names two repositories, each one exact repository (a catalog name or `connection/name`, no `*`): the source repo, which holds the PoCs' code and the build pipeline, and the GitOps repo (`gitops_repo`), which holds the Kubernetes template and one file per PoC that your Argo CD app-of-apps reads. The two may live on different hosts and connections; leave the GitOps repo empty and the source repo serves as both. The folders are relative: the root for PoC sources (`pocs`, a PoC lives in `<root>/<project>/<poc>/`) lies in the source repo, the deploy location (`deploy_root`) and the template path (`poc-template`) in the GitOps repo. Each PoC is one file `<deploy_root>/<poc>.yaml`; an empty deploy location is the GitOps repo's root, which the settings form proposes for a new target (a configuration without the key reads `deploy`). Folders of one repo may not lie inside each other, except that the code folder and the template path may lie inside the deploy location, since a PoC file sits directly in it; two targets are compared per repo, so two targets' deploy locations on one GitOps repo may neither be equal (two empty ones included) nor nest. Changing the deploy location of a target with PoCs leaves their files where they are. Two refs written differently for one repository are compared as two repositories, so write them the same way. Also the host pattern with one `{app}` (for example `{app}.poc.example.internal`), the lifetime in days (90), the reminder days before expiry (14, 7, 1) and how many live PoCs one person may hold (3; an admin isn't bound by it).
 
 - Archive: what an uploaded ZIP is held to. The ZIP itself (25 MB), what it unpacks to (100 MB), how many files (2000), how many times its compressed size one file or the whole archive may unpack to (100, which stops a ZIP bomb), the longest path (240 characters, the most the store holds), one file (10 MB), binary files together (20 MB, a file with a NUL byte in its first 8000 bytes counts as binary, checked when the import runs) and the Dockerfile (64 KB). Every refusal names the value and the key it went over.
 - Different-app question: an update asks "is this really the same PoC?" when more than 50 percent of the files differ and more than 100 of them do, or when the exposed port or the entrypoint changed. A new base image alone doesn't ask. Both numbers are fields.
@@ -146,38 +146,34 @@ PoCs are small apps people upload to have them hosted. The feature is off until 
   - GitLab: the token needs `api`, the token's role must be allowed to set pipeline variables (a project restricting them answers 400/403), and the push variables `POC_REGISTRY_USER` and `POC_REGISTRY_PASSWORD` are protected and scoped to the environment `poc-push`, which only the push job declares. Protected variables reach only protected branches: protect `poc/*` (a wildcard) and allow codeably's identity to delete those branches, or a PoC delete keeps its branch. Build and push use a `docker:dind` service, so the runner needs `privileged = true` (gitlab.com's hosted runners have it). Self-managed GitLab limits artifacts to 100 MB by default; a larger image tar fails the build job with GitLab's words.
   - The pipeline runs uploaded Dockerfiles: run it on the host's ephemeral hosted agents. A self-hosted pool is your risk.
 - Old images: codeably deletes nothing in the registry. Schedule a purge there yourself. On ACR that is an ACR Task running `acr purge --filter '<repository>/.*:.*' --ago <N>d` (add `--untagged` to drop untagged manifests too), see Microsoft's [acr purge](https://learn.microsoft.com/azure/container-registry/container-registry-auto-purge) page. ACR's [retention policy](https://learn.microsoft.com/azure/container-registry/container-registry-retention-policy) deletes untagged manifests only, and every PoC image is tagged `<poc>:<sha>`, so it would delete nothing. Make `<N>` longer than the longest PoC lifetime including extensions: a shorter purge removes a running PoC's image, so the next pod restart fails to pull, or the image a rollback needs. Try it with `--dry-run` first.
-- Secrets (each target): how a PoC's secret variables reach the cluster. The provider is Sealed Secrets (Bitnami), the one so far. Paste the controller's public certificate, which `kubeseal --fetch-cert` prints (it is public, so it is a plain field), or name an https URL where the controller serves it (for example its `/v1/cert.pem` behind an ingress), or an http URL to its cluster service such as `http://sealed-secrets.sealed-secrets.svc:8080/v1/cert.pem` (plain http only for a `*.svc` or `*.svc.cluster.local` host, traffic that stays on the cluster network), and press Fetch; the form then shows the certificate's SHA-256 fingerprint, when it expires and how old it is. codeably seals every value in process to that certificate, in strict scope for the PoC's namespace `poc-<name>`, the way `kubeseal` does, so plaintext never lands in git and only the controller in that cluster can open it. A PoC with a secret variable needs the certificate before it deploys; the deploy run refuses without it, naming the field. When the controller's key is renewed, paste the new certificate: each PoC is sealed again at its next deploy.
+- Secrets (each target): how a PoC's secret variables reach the cluster. The provider is Sealed Secrets (Bitnami), the one so far. Paste the controller's public certificate, which `kubeseal --fetch-cert` prints (it is public, so it is a plain field), or name an http or https URL where the controller serves it (for example `http://sealed-secrets.sealed-secrets.svc:8080/v1/cert.pem`, or its `/v1/cert.pem` on an internal host name), and press Fetch. Over http the certificate is still public, but anyone on the network path could swap it, and the PoCs would then be sealed to their key: check the fingerprint the form shows against `kubeseal --fetch-cert`; the form then shows the certificate's SHA-256 fingerprint, when it expires and how old it is. codeably seals every value in process to that certificate, in strict scope for the PoC's namespace `poc-<name>`, the way `kubeseal` does, so plaintext never lands in git and only the controller in that cluster can open it. A PoC with a secret variable needs the certificate before it deploys; the deploy run refuses without it, naming the field. When the controller's key is renewed, paste the new certificate: each PoC is sealed again at its next deploy.
 - PoC variables: entered on the import page (and later on the PoC). A secret variable is stored encrypted in the secret store under the PoC's own scope (never in the catalog, never shown again, not even to its owner), must be at least 6 characters so it can be masked, and is masked in every run of the PoC's `poc-<person>` project — no other project's run sees it. A plain variable has no minimum, is shown back, and is committed in plain text as the ConfigMap `poc-config`, so never put a secret there. Names are environment-variable names (`^[A-Z_][A-Z0-9_]*$`, at most 200 characters); both kinds reach the container as environment variables, and a change applies at the PoC's next deploy, restarting the pod. A PoC holds at most 64 variables of at most 4 KB each (both fields), because a Kubernetes Secret or ConfigMap holds at most 1 MiB. A secret variable needs a master key; writing one without it is refused.
 - Source repo: a passed upload is one commit into `<root>/<project>/<poc>/` on the PoC's branch of the source repo (see Branches). The repo's token needs to create, push and delete `poc/*` branches; a host that refuses names its reason in the run.
 - Gateway (each target, optional): the Gateway API Gateway, name (a DNS subdomain) and namespace (a DNS label), set together. Install writes them into the starter template's HTTPRoute; it needs them only when it writes the starter into an empty template folder, and refuses before writing anything when they are missing then. The ingress, auth, network, quota and container settings are retired: the template carries routing, auth, the NetworkPolicy, the quota and the resources (see [The app template](#the-app-template)).
-- Template (each target): Check template fills the template the GitOps repo's default branch holds, for an example PoC (`example` in `poc-example`, port 8080, a fixed image digest, one plain and one secret variable), with the render a deploy uses, and shows each filled file and a checklist: the image and the host reach the output, replicas follow the PoC, `poc-config` and an optional `poc-secrets` reach the container, the variables checksum is placed, a Namespace `poc-example` is rendered, an Application `poc-example` in `argo.project` when your own app-of-apps deploys the folders, no file is skipped, and the address and registry are set. Each item says what breaks when it does not hold. It never refuses: a template that cannot be read or filled shows that one sentence. Nothing is written.
-- GitOps commit: how often one commit is written again when other commits moved the branch in between (3), and the most files a deploy folder or the app template may hold (500); a folder with more is refused rather than cleaned up in one huge commit.
-- Argo CD (each target, optional): the Argo CD that deploys the target's PoC folders. Without it no rollout is followed: the run ends after the GitOps commit, saying so, and the PoC takes the state it committed. See [PoC targets on Argo CD](#poc-targets-on-argo-cd) for what it needs.
-  - Install the ApplicationSet (on): off when your own app-of-apps watches the deploy root, each folder holding its own Application (see [Without an ApplicationSet](#without-an-applicationset)). Off, the AppProject, namespace, destination server and repository URL are hidden and not required.
-  - URL: the Argo CD server, https, or http to a cluster service such as `http://argocd-server.argocd.svc` (only a `*.svc` or `*.svc.cluster.local` host; codeably runs in the same cluster), because the role token is sent to it. Any other host needs https.
+- Template (each target): Check template fills the template the GitOps repo's default branch holds, for an example PoC (`example` in `poc-example`, port 8080, a fixed image digest, one plain and one secret variable), with the render a deploy uses, and shows the one file a deploy would write (`<deploy_root>/example.yaml`, the example's sealed secret included) and a checklist: the image and the host reach the output, replicas follow the PoC, `poc-config` and an optional `poc-secrets` reach the container, the variables checksum is placed, a Namespace `poc-example` is rendered, an Application `poc-example` (in `argo.project` when that is set) whenever Argo CD is set, because the rollout follow reads it, no file is skipped, and the address and registry are set. Each item says what breaks when it does not hold. It never refuses: a template that cannot be read or filled shows that one sentence. Nothing is written.
+- GitOps commit: how often one commit is written again when other commits moved the branch in between (3), and the most files the app template, or a PoC's old deploy folder that its next commit deletes, may hold (500); a folder with more is refused rather than cleaned up in one huge commit.
+- Argo CD (each target, optional): the Argo CD a PoC run follows its rollout on, read-only. Your own app-of-apps Application deploys each PoC's file (see [PoC targets on Argo CD](#poc-targets-on-argo-cd)); codeably writes nothing to Argo CD. Without it no rollout is followed: the run ends after the GitOps commit, saying so, and the PoC takes the state it committed.
+  - URL: the Argo CD server, http or https to any host, because the role token is sent to it. Over plain http to a host outside the cluster the token travels unencrypted, and anyone on that network path can read and reuse it; Test connection says so in a line of its own. A self-signed https certificate is not skipped: use http on an internal host name, or a certificate the server trusts.
   - Role token: the secret holding the JWT of a role on the AppProject. The dashboard never shows it; Test connection reads its expiry on the server.
-  - AppProject, namespace (`argocd`) and destination server (`https://kubernetes.default.svc`): the project the ApplicationSet and every PoC Application belong to, the namespace Argo CD keeps them in, and the cluster the PoC namespaces are created on.
-  - Repository URL: the GitOps repo as Argo CD's repository credential names it.
-  - ApplicationSet name: empty means `pocs-<target name>`.
+  - AppProject (optional): set it when the role token is scoped to one project; with it, a delete's follow sees the Application gone (404) instead of a refusal.
   - Warn before the token expires (14 days): a role token expires silently and every PoC run then fails; two weeks leaves time to mint and store a new one.
-  - Generator requeue (30 seconds, 10 to 180): the git generator creates and deletes Applications only when it requeues; its default of 180 seconds would spend a third of the rollout deadline.
-  - Test connection checks the values in the form, PoCs on or off: the values, the token's secret, the token's expiry (no expiry, the date, or a warning inside the warning days), the host, whether Argo CD takes the token, and the target's ApplicationSet as it is on Argo CD now (present, or absent: run Install).
+  - Test connection checks the values in the form, PoCs on or off: the values, the token's secret, the token's expiry (no expiry, the date, or a warning inside the warning days), the host, whether Argo CD takes the token, and, for plain http to a host outside the cluster, that the token travels unencrypted.
 - Rollout: how a PoC run follows Argo CD after the GitOps commit. Argo CD is read every 10 seconds (1 to 60); each reading is one line on the run's Rollout page (sync, health, template image, checksum, generation, replicas). A rollout that isn't healthy after 600 seconds (at least 60) fails the run. The end margin (60 seconds, at least 30) is kept free at the end of the run, because the step must write its failure and the PoC state before the wall-time cancel and its 30-second kill grace land. The commit allowance (120 seconds, at least 0) is the time sealing and the GitOps commit get between the build and the follow.
 - Lifetime: a PoC expires its target's lifetime days (90) after it was created. From the largest reminder day (14) before that, its owner sees a banner on the PoC's page and an "expires in N days" badge on its card; there is no mail yet, so seeing that banner is the reminder. The owner may extend the PoC twice (`max_owner_extensions`, at least 0), each extension adding 90 days (`extend_days`, at least 1) to the later of now and the expiry; past that only someone holding `pocs.admin` extends it, because a PoC is not a product. Every hour (`interval_seconds`, at least 300) a lifetime pass, idle while PoCs are off, looks at every PoC: an expired PoC whose owner saw a reminder before the expiry is deleted; one whose owner saw none is stopped, not deleted, and deleted 30 days after that stop (`unseen_delete_after_days`, at least 1) unless it is extended first. Each of these is a stop or delete run with an `expired` entry in the PoC's audit trail. An expired PoC cannot be started until it is extended, and a new upload to it is deployed stopped. A stop or delete that failed is retried once a day. A delete also deletes the PoC's source branch.
 - Readiness path length (256 characters, at least 1): the longest readiness path an owner may set on a PoC's detail page — a probe path, not a payload.
 - PoC run wall time (2700 seconds): every PoC run is held to it, by both wall-time enforcers, instead of `orchestrator.max_run_wall_time_seconds`. Loading checks that it fits the slowest run: (queue + build + scan + push minutes) × 60 + `scan.timeout_seconds` + `rollout.deadline_seconds` + `rollout.commit_allowance_seconds` must stay below it. With the defaults that is (3 + 12 + 5 + 3) × 60 + 300 + 600 + 120 = 2400, below 2700. A target that goes over is a blocking finding naming the keys.
 
-The block is `pocs:` (`enabled`, `project_agent`, `project_tracker`, `targets` with their `gitops_repo`, `registry`, `secrets`, `gateway` and `argo`, `archive`, `scan`, `variables`, `gitops`, `rollout`, `lifetime`, `run_wall_time_seconds`, `blocked_retention_days`, `readiness_path_max_chars`). A value the rules refuse is named on save, on import and at startup; a source or GitOps repo, agent, tracker or Argo CD token secret that doesn't exist is a startup finding naming the key. The registry keys `type`, `pull_user`, `pull_auth` and `pull_mode` and the whole `build`, `ingress`, `auth`, `network`, `quota` and `container` blocks are retired: a configuration that still carries them loads, with an advisory finding, and a save drops them. A target saved before the registry block existed is refused until it has one.
+The block is `pocs:` (`enabled`, `project_agent`, `project_tracker`, `targets` with their `gitops_repo`, `registry`, `secrets`, `gateway` and `argo`, `archive`, `scan`, `variables`, `gitops`, `rollout`, `lifetime`, `run_wall_time_seconds`, `blocked_retention_days`, `readiness_path_max_chars`). A value the rules refuse is named on save, on import and at startup; a source or GitOps repo, agent, tracker or Argo CD token secret that doesn't exist is a startup finding naming the key. The registry keys `type`, `pull_user`, `pull_auth` and `pull_mode` the whole `build`, `ingress`, `auth`, `network`, `quota` and `container` blocks, and the Argo CD keys `namespace`, `destination_server`, `repo_url`, `install_application_set`, `application_set` and `generator_requeue_seconds` are retired: a configuration that still carries them loads, with an advisory finding, and a save drops them. A target saved before the registry block existed is refused until it has one.
 
 Who sees what: `pocs.read` opens the PoCs area, `pocs.write` imports and acts on your own PoCs, `pocs.overrule` lifts a scan block and `pocs.admin` acts on every PoC. The built-in `poc` role holds `pocs.read` and `pocs.write`; operators get `pocs.read`. Which PoCs you see follows the projects you read runs in, so a person bound to their own `poc-` project sees their own PoCs. A blocked revision's page and its overrule both need `runs.read` in the PoC's project, so someone who overrules holds `pocs.overrule` and `runs.read` there (globally, for example the reader role, or as admin); without it the PoC answers like a foreign one.
 
-A PoC's detail page starts its lifecycle acts, each a run in the PoC's `poc-` project that changes only the desired state on the PoC's row and commits it to the deploy folder: Stop (0 replicas, from ready or failed), Start (1 replica, from stopped), Roll back (to an earlier revision that rolled out healthy; codeably does not look the image up, so one your registry purge removed ends the rollback's rollout unhealthy at the deadline, and goes unnoticed on a target without `argo`), Apply (the current state again, with a new readiness path or TCP) and Delete (the deploy folder is removed, Argo CD prunes the PoC, and the PoC's source branch is deleted; you confirm by typing the name). A settled delete frees the PoC's name and host, so a new PoC may take them; its namespace may still be terminating for a moment, which Argo CD's self-heal retries. A variable changed on a deployed PoC is applied at once by an Apply run. Acting needs `pocs.write` and `runs.read` by a binding of the PoC's project (or `pocs.admin`).
+A PoC's detail page starts its lifecycle acts, each a run in the PoC's `poc-` project that changes only the desired state on the PoC's row and commits it to the PoC's file: Stop (0 replicas, from ready or failed), Start (1 replica, from stopped), Roll back (to an earlier revision that rolled out healthy; codeably does not look the image up, so one your registry purge removed ends the rollback's rollout unhealthy at the deadline, and goes unnoticed on a target without `argo`), Apply (the current state again, with a new readiness path or TCP) and Delete (the PoC's file is removed, Argo CD prunes the PoC, and the PoC's source branch is deleted; you confirm by typing the name). A settled delete frees the PoC's name and host, so a new PoC may take them; its namespace may still be terminating for a moment, which Argo CD's self-heal retries. A variable changed on a deployed PoC is applied at once by an Apply run. Acting needs `pocs.write` and `runs.read` by a binding of the PoC's project (or `pocs.admin`).
 
 ### The app template
 
-Each PoC is deployed from one app template in the GitOps repo. The target's Install writes the Gateway API starter once, into `<template_path>/app/`: `namespace.yaml`, `deployment.yaml` (hardened, requests 50m/128Mi and limits 500m/512Mi, ephemeral storage 256Mi, `envFrom` `poc-config` and an optional `poc-secrets`, the checksum annotation), `service.yaml` and `httproute.yaml` (an HTTPRoute `app` for `{host}` whose `parentRefs` are the target's gateway). It writes them only while that folder is empty, so from then on they are yours to edit, or to replace by any YAML your cluster deploys: one Argo CD Application over your platform chart is enough (see [Without an ApplicationSet](#without-an-applicationset)). The Gateway's listener must admit routes from `poc-*` namespaces (`allowedRoutes.namespaces`) and its hostname must cover the target's domain pattern. Resources, a NetworkPolicy, a ResourceQuota or an Ingress are written into the files themselves; codeably fills no setting into them any more.
+Each PoC is deployed from one app template in the GitOps repo. The target's Install writes the Gateway API starter once, into `<template_path>/app/`: one file, `poc.yaml`, holding a Namespace, a Deployment (hardened, requests 50m/128Mi and limits 500m/512Mi, ephemeral storage 256Mi, `envFrom` `poc-config` and an optional `poc-secrets`, the checksum annotation), a Service and an HTTPRoute (`app` for `{host}` whose `parentRefs` are the target's gateway). It writes them only while that folder is empty, so from then on they are yours to edit, or to replace by any YAML your cluster deploys: one Argo CD Application over your platform chart is enough, and it is what the rollout follow reads (see [PoC targets on Argo CD](#poc-targets-on-argo-cd)). The Gateway's listener must admit routes from `poc-*` namespaces (`allowedRoutes.namespaces`) and its hostname must cover the target's domain pattern. Resources, a NetworkPolicy, a ResourceQuota or an Ingress are written into the files themselves; codeably fills no setting into them any more.
 
-Every GitOps commit of a PoC reads the template at the branch head, fills it into `<deploy_root>/<poc>/` and commits the result straight onto the GitOps repo's default branch, with no pull request. Only `*.yaml` and `*.yml` files are filled; anything else is skipped and the step says so. A file may hold several documents, each one resource; each file must still read as YAML once filled. A template edit reaches each PoC at its next GitOps commit; codeably does not re-render every PoC when the template changes.
+Every GitOps commit of a PoC reads the template at the branch head, fills it and commits the result as ONE file, `<deploy_root>/<poc>.yaml`, straight onto the GitOps repo's default branch, with no pull request. The file's first line is codeably's header (`# codeably: the deployment of PoC <name>; …`), then every document of the filled template (the template's files in path order), the ConfigMap `poc-config` and the sealed secrets, written the same way every time: a commit that would change nothing commits nothing. codeably recognises its own file by that header and never overwrites or deletes a file at that path without it; a deploy into such a path fails naming the file. A PoC deployed before as a folder `<deploy_root>/<poc>/` moves at its next GitOps commit: the file is written and the old folder deleted in the same commit, when that folder's `configmap.yaml` is codeably's `poc-config`. Only `*.yaml` and `*.yml` files are filled; anything else is skipped and the step says so. A file may hold several documents, each one resource; each file must still read as YAML once filled. A template edit reaches each PoC at its next GitOps commit; codeably does not re-render every PoC when the template changes.
 
 The template is filled, not checked. Hardening, the namespace a resource lands in, a NetworkPolicy and a ResourceQuota are the template's and the cluster's business (for example a namespace label `pod-security.kubernetes.io/enforce`); codeably refuses nothing for them.
 
@@ -205,7 +201,7 @@ codeably sets some fields itself, whatever the template says, when the template 
 
 On an Ingress named `app`: the host on every rule; its class, annotations and TLS are the template's own. An HTTPRoute gets its host from `{host}`. A template without them is filled as it is.
 
-codeably also writes `configmap.yaml`: the ConfigMap `poc-config` in `poc-<name>` with one entry per plain variable. The sealed `poc-secrets.sealed.yaml` comes from the seal step; when nothing is left to seal they are removed from the folder. A chart can take them with `envFrom` on `poc-config` and `poc-secrets`.
+codeably also writes the ConfigMap `poc-config` in `poc-<name>` with one entry per plain variable, after the template's documents, and the sealed `poc-secrets` after it; when nothing is left to seal it is left out. A template may not hold a ConfigMap `poc-config` of its own. A chart can take them with `envFrom` on `poc-config` and `poc-secrets`.
 
 When neither a Deployment `app` nor `{variables_checksum}` carries the checksum, a variable change does not restart the pods, and each deploy's outcome says so.
 
@@ -215,18 +211,92 @@ Auth, TLS and network policy are the template's: put the annotations your ingres
 
 ### PoC targets on Argo CD
 
-Argo CD deploys every PoC. codeably commits a PoC's folder, then only reads Argo CD until the live Deployment matches that commit. It never calls Argo CD's sync, rollback or delete.
+Argo CD deploys every PoC through an app-of-apps Application of yours that watches the deploy location: each `<poc>.yaml` there is one PoC. codeably commits a PoC's file, then only reads Argo CD until the live Deployment matches that commit. It never calls Argo CD's sync, rollback or delete, and writes nothing to Argo CD.
+
+The app-of-apps, for example with the deploy location at the GitOps repo's root:
+
+```yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: pocs
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://git.example.internal/platform/poc-gitops.git
+    targetRevision: main
+    path: .
+    directory:
+      recurse: false
+      include: "*.yaml"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    retry:
+      limit: 5
+      backoff: { duration: 10s, factor: 2, maxDuration: 3m }
+```
+
+Keep it non-recursive, so the template folder and anything else below the root are never applied, and include only `*.yaml`: codeably writes every PoC file with that extension, and a `.gitlab-ci.yml` or other `*.yml` at the root of a shared repository stays out. Any other `*.yaml` at the deploy location is applied too, so keep the location for PoC files (a separate GitOps repo, or a folder, keeps that simple). The retry lets a sync that ran before a namespace existed settle.
+
+For a rollout follow per PoC, make the template ONE Argo CD Application named `poc-{app}` over your chart; the follow reads that Application. With the Gateway starter's plain manifests there is no such Application, so with Argo CD set every follow waits out its deadline, and Check template warns. An example over a Helm chart in git:
+
+```yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: poc-{app}
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: pocs
+  source:
+    repoURL: https://git.example.internal/platform/charts.git
+    path: platform-chart
+    targetRevision: main
+    helm:
+      valuesObject:
+        app:
+          name: "{app}"
+        deployments:
+          - name: web
+            image: "{image}"
+            replicas: {replicas}
+            podAnnotations:
+              agent-smith.io/variables-checksum: "{variables_checksum}"
+            envFrom:
+              - configMapRef: { name: poc-config }
+              - secretRef: { name: poc-secrets, optional: true }
+            service:
+              ports: [{port}]
+        route:
+          enabled: true
+          hostname: "{host}"
+          parentRefs:
+            - name: shared-gateway
+              namespace: gateway
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: "{namespace}"
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]
+    retry:
+      limit: 5
+      backoff: { duration: 10s, factor: 2, maxDuration: 3m }
+```
+
+The value names are your chart's; codeably only fills the placeholders. The ConfigMap `poc-config` and the sealed `poc-secrets` land in `poc-<name>` beside the Application, applied by the app-of-apps, so the namespace must exist before them: here `CreateNamespace` creates it on the Application's first sync and the retry settles the rest; a Namespace document in the template does it at once. The resources finalizer makes a delete prune what the Application deployed.
 
 What Argo CD needs:
 
-- Argo CD 2.8 or later. The ApplicationSet is created with `upsert=true`, which older versions don't take.
-- A repository credential for the GitOps repo. `argo.repo_url` is the URL that credential names, exactly.
-- An AppProject (`argo.project`) that allows only what a PoC folder holds:
-  - `sourceRepos` includes `repo_url`.
-  - `destinations` allow the namespaces `poc-*` on `destination_server`.
-  - `clusterResourceWhitelist` allows only the core `Namespace` kind (group `""`, kind `Namespace`).
-  - `namespaceResourceWhitelist` allows `ResourceQuota`, `Deployment` (`apps`), `Service`, `ConfigMap`, `Ingress` (`networking.k8s.io`), `NetworkPolicy` (`networking.k8s.io`) and `SealedSecret` (`bitnami.com`).
-  - A role whose policies allow `applications, get, <project>/*` and `applicationsets, get`, `create` and `update` on `<project>/*`.
+- A repository credential for the GitOps repo, for the app-of-apps, and one for each chart repository.
+- An AppProject (`argo.project`) for the PoC Applications that allows what the template holds, for example namespaces `poc-*` as destinations and the kinds your chart renders, plus `SealedSecret` (`bitnami.com`) and `ConfigMap` for what the app-of-apps applies.
+- A role whose policy allows `applications, get, <project>/*`, codeably's only call.
 
 For example:
 
@@ -238,99 +308,32 @@ metadata:
   namespace: argocd
 spec:
   sourceRepos:
-    - https://git.example.internal/platform/poc-source.git
+    - https://git.example.internal/platform/charts.git
   destinations:
     - server: https://kubernetes.default.svc
       namespace: "poc-*"
   clusterResourceWhitelist:
     - group: ""
       kind: Namespace
-  namespaceResourceWhitelist:
-    - { group: "", kind: ResourceQuota }
-    - { group: apps, kind: Deployment }
-    - { group: "", kind: Service }
-    - { group: "", kind: ConfigMap }
-    - { group: networking.k8s.io, kind: Ingress }
-    - { group: networking.k8s.io, kind: NetworkPolicy }
-    - { group: bitnami.com, kind: SealedSecret }
   roles:
-    - name: agent-smith
+    - name: codeably
       policies:
-        - p, proj:pocs:agent-smith, applications, get, pocs/*, allow
-        - p, proj:pocs:agent-smith, applicationsets, get, pocs/*, allow
-        - p, proj:pocs:agent-smith, applicationsets, create, pocs/*, allow
-        - p, proj:pocs:agent-smith, applicationsets, update, pocs/*, allow
+        - p, proj:pocs:codeably, applications, get, pocs/*, allow
 ```
 
 Mint the role's token and store it as an installation secret (the encrypted store), then name that secret in `argo.token_secret`:
 
 ```sh
-argocd proj role create-token pocs agent-smith --expires-in 90d
+argocd proj role create-token pocs codeably --expires-in 90d
 ```
 
 A token created without `--expires-in` never expires. With it, the studio warns `token_warn_days` (14) before the expiry, and Test connection shows the date.
 
 A template with an Ingress needs an ingress controller that publishes Ingress status (`status.loadBalancer.ingress`); with ingress-nginx that is the `--publish-service` flag (`controller.publishService.enabled` in its Helm chart). Without it Argo CD keeps every Ingress Progressing and no PoC ever settles.
 
-The target's Install upserts the ApplicationSet (`argo.application_set`, by default `pocs-<target name>`) in `argo.namespace`:
-
-- a git directories generator over `<deploy_root>/*` at the GitOps repo's default branch, with `requeueAfterSeconds` set to `argo.generator_requeue_seconds`;
-- one Application per folder, named `poc-{{path.basename}}`, which is also its namespace;
-- automated sync with prune and selfHeal, and the resources finalizer, so deleting a PoC's folder removes its namespace.
-
-Two targets on one Argo CD with the same `argo.namespace` or `destination_server` are a blocking load finding, because their ApplicationSets would manage the same Applications.
+Two targets on one Argo CD (`argo.url`) are a blocking load finding, because both would follow the Applications `poc-<name>`, and PoC names are unique only per target.
 
 The follow reads the Application `poc-<name>` and the Deployments it lists (its `status.resources`), and settles on the one whose pod template runs the built image in any container, at the desired replicas, Synced and Healthy. The checksum is compared only when the render placed it.
-
-#### Without an ApplicationSet
-
-When your cluster runs app-of-apps (one Argo CD Application watching a folder of Application files), point it at `<deploy_root>/`, recursing into the PoC folders, and turn off Install the ApplicationSet (`argo.install_application_set: false`). Install then writes the build pipeline and the app template only. Argo CD needs `url` and `token_secret`; the role's token must be able to get the Applications. Leave `project` empty unless the token is scoped to one; with a project, a delete's follow sees the Application gone (404) instead of a refusal.
-
-Replace the default files under `<template_path>/app/` by one Application named `poc-{app}` over your chart, for example:
-
-```yaml
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: poc-{app}
-  namespace: argocd
-spec:
-  project: default
-  source:
-    repoURL: https://git.example.internal/platform/charts.git
-    path: platform-chart
-    targetRevision: main
-    helm:
-      valuesObject:
-        app:
-          name: "{app}"
-        deployments:
-          - name: web
-            image: {image}
-            replicas: {replicas}
-            configMap: poc-config
-            podAnnotations:
-              agent-smith.io/variables-checksum: "{variables_checksum}"
-            service:
-              ports: [{port}]
-        route:
-          enabled: true
-          hostname: {host}
-          parentRefs:
-            - name: shared-gateway
-              namespace: gateway
-  destination:
-    server: https://kubernetes.default.svc
-    namespace: "{namespace}"
-  syncPolicy:
-    automated: { prune: true, selfHeal: true }
-    syncOptions: [CreateNamespace=true]
-    managedNamespaceMetadata:
-      labels:
-        pod-security.kubernetes.io/enforce: baseline
-```
-
-The value names are your chart's; codeably only fills the placeholders. Routing, TLS, hardening and network stay with the chart and the cluster. `poc-config` and the sealed files land in the same folder; the app-of-apps applies them beside the Application, so the namespace must exist before them (here `CreateNamespace` creates it on the Application's first sync, and a retry settles the rest).
 
 ## Skills
 

@@ -39,7 +39,7 @@ public sealed class PocsConfig
     public PocLifetimeConfig Lifetime { get; set; } = new();
 
     /// <summary>
-    /// 2026-11-25-0873: the identity every PoC act runs under — the target install's pipeline, app template and ApplicationSet
+    /// 2026-11-25-0873: the identity every PoC act runs under — the target install's pipeline and app template
     /// writes, each PoC's source commit, GitOps commit and build — for a poc- project that names no <c>machine:</c> block of its
     /// own. The same block as a project's; absent, the source repo's own token acts and the setup says so.
     /// </summary>

@@ -1481,8 +1481,8 @@ export const coreMessages = {
   },
   "config.pocs.target.gitopsRepo": { en: "GitOps repository", de: "GitOps-Repository" },
   "config.pocs.target.gitopsRepo.help": {
-    en: "where the template and the deploy folders live; none picked: the source repository",
-    de: "wo Vorlage und Deploy-Ordner liegen; keins gewählt: das Quell-Repository",
+    en: "where the template and the PoCs' files live; none picked: the source repository",
+    de: "wo Vorlage und PoC-Dateien liegen; keins gewählt: das Quell-Repository",
   },
   "config.pocs.source.none": { en: "no repository picked", de: "kein Repository gewählt" },
   "config.pocs.source.catalog": { en: "from the catalog", de: "aus dem Katalog" },
@@ -1498,8 +1498,14 @@ export const coreMessages = {
   },
   "config.pocs.target.root": { en: "Code folder (source repo)", de: "Code-Ordner (Quell-Repo)" },
   "config.pocs.target.root.help": { en: "a PoC's code goes to <folder>/<project>/<PoC>/", de: "der Code eines PoCs liegt in <Ordner>/<Projekt>/<PoC>/" },
-  "config.pocs.target.deployRoot": { en: "Deploy folder (GitOps repo)", de: "Deploy-Ordner (GitOps-Repo)" },
-  "config.pocs.target.deployRoot.help": { en: "a PoC's manifests go to <folder>/<PoC>/", de: "die Manifeste eines PoCs liegen in <Ordner>/<PoC>/" },
+  "config.pocs.target.deployRoot": {
+    en: "Deploy location in the GitOps repo (empty = root)",
+    de: "Ablageort im GitOps-Repo (leer = Wurzel)",
+  },
+  "config.pocs.target.deployRoot.help": {
+    en: "each PoC is one file <location>/<PoC>.yaml; empty puts it at the repo root",
+    de: "jeder PoC ist eine Datei <Ort>/<PoC>.yaml; leer legt sie ins Wurzelverzeichnis des Repos",
+  },
   "config.pocs.target.templatePath": { en: "Kubernetes template folder (GitOps repo)", de: "Kubernetes-Vorlagenordner (GitOps-Repo)" },
   "config.pocs.target.gatewayName": { en: "Gateway name", de: "Gateway-Name" },
   "config.pocs.target.gatewayName.help": {
@@ -1703,8 +1709,8 @@ export const coreMessages = {
   },
   "config.pocs.secrets.certUrl": { en: "Certificate URL (optional)", de: "Zertifikats-URL (optional)" },
   "config.pocs.secrets.certUrl.help": {
-    en: "An https address that serves the certificate, or http to the controller's cluster service (e.g. http://sealed-secrets.sealed-secrets.svc:8080/v1/cert.pem). Fetch reads it into the field above; save to keep it.",
-    de: "Eine https-Adresse, die das Zertifikat ausliefert, oder http zum Cluster-Service des Controllers (z. B. http://sealed-secrets.sealed-secrets.svc:8080/v1/cert.pem). Abrufen liest es in das Feld oben; speichere, um es zu behalten.",
+    en: "An http or https address that serves the certificate (e.g. http://sealed-secrets.sealed-secrets.svc:8080/v1/cert.pem). Over http the certificate could be swapped on the way, and PoCs would be sealed to someone else's key. Fetch reads it into the field above; save to keep it.",
+    de: "Eine http- oder https-Adresse, die das Zertifikat ausliefert (z. B. http://sealed-secrets.sealed-secrets.svc:8080/v1/cert.pem). Über http könnte das Zertifikat unterwegs ausgetauscht werden, und PoCs würden für einen fremden Schlüssel versiegelt. Abrufen liest es in das Feld oben; speichere, um es zu behalten.",
   },
   "config.pocs.secrets.fetch": { en: "Fetch", de: "Abrufen" },
   "config.pocs.secrets.fetching": { en: "Fetching…", de: "Wird abgerufen…" },
@@ -1761,39 +1767,42 @@ export const coreMessages = {
   },
   "config.pocs.gitops.title": { en: "GitOps commit", de: "GitOps-Commit" },
   "config.pocs.gitops.help": {
-    en: "How a PoC's rendered manifests are committed to its deploy folder in the source repository.",
-    de: "Wie die gerenderten Manifeste eines PoC in seinen Deploy-Ordner im Quell-Repository committet werden.",
+    en: "How a PoC's file is committed to the GitOps repository.",
+    de: "Wie die Datei eines PoC ins GitOps-Repository committet wird.",
   },
   "config.pocs.gitops.commitAttempts": { en: "Commit attempts", de: "Commit-Versuche" },
   "config.pocs.gitops.commitAttempts.help": {
     en: "how often one commit is written again when other commits moved the branch in between; then the run gives up",
     de: "wie oft ein Commit neu geschrieben wird, wenn andere Commits den Branch inzwischen bewegt haben; danach gibt der Run auf",
   },
-  "config.pocs.gitops.maxFolderFiles": { en: "Most files in a deploy folder", de: "Höchstens Dateien in einem Deploy-Ordner" },
+  "config.pocs.gitops.maxFolderFiles": {
+    en: "Most files in the template or an old deploy folder",
+    de: "Höchstens Dateien in der Vorlage oder einem alten Deploy-Ordner",
+  },
   "config.pocs.gitops.maxFolderFiles.help": {
-    en: "a deploy folder or the app template holds a handful of manifests; one with more is refused rather than cleaned up in one huge commit",
-    de: "ein Deploy-Ordner oder die App-Vorlage enthält eine Handvoll Manifeste; mehr wird abgelehnt statt in einem riesigen Commit aufgeräumt",
+    en: "the app template, and a PoC's old deploy folder that its next commit deletes, hold a handful of manifests; one with more is refused rather than cleaned up in one huge commit",
+    de: "die App-Vorlage und der alte Deploy-Ordner eines PoC, den sein nächster Commit löscht, enthalten eine Handvoll Manifeste; mehr wird abgelehnt statt in einem riesigen Commit aufgeräumt",
   },
   // 2026-11-30-4b84c: the (i) text of every PoC target field — what it is, what reads it, an example.
   "config.pocs.target.name.info": {
-    en: "The target's name, a DNS label. It names the ApplicationSet (pocs-<name>) and shows on every PoC of this target. Example: main",
-    de: "Der Name des Ziels, ein DNS-Label. Er benennt das ApplicationSet (pocs-<name>) und steht an jedem PoC dieses Ziels. Beispiel: main",
+    en: "The target's name, a DNS label. It shows on every PoC of this target. Example: main",
+    de: "Der Name des Ziels, ein DNS-Label. Er steht an jedem PoC dieses Ziels. Beispiel: main",
   },
   "config.pocs.target.sourceRepo.info": {
     en: "The repository PoC code is committed to, each PoC on its own branch poc/<target>/<project>/<PoC> that codeably never merges; its host's pipeline builds the image from that branch. A catalog repo or a repo on a connection. Example: platform/poc-source",
     de: "Das Repository, in das PoC-Code committet wird, jeder PoC auf einem eigenen Branch poc/<Ziel>/<Projekt>/<PoC>, den codeably nie mergt; die Pipeline seines Hosts baut das Image von diesem Branch. Ein Katalog-Repo oder ein Repo einer Verbindung. Beispiel: platform/poc-source",
   },
   "config.pocs.target.gitopsRepo.info": {
-    en: "The repository holding the Kubernetes template and the deploy folders, which Argo CD reads; it may be on another host and connection than the source repository. The build pipeline never touches it; codeably commits there after the build. Empty: the source repository. Example: platform/poc-gitops",
-    de: "Das Repository mit der Kubernetes-Vorlage und den Deploy-Ordnern, die Argo CD liest; es darf auf einem anderen Host und einer anderen Verbindung liegen als das Quell-Repository. Die Build-Pipeline fasst es nie an; codeably committet nach dem Build dorthin. Leer: das Quell-Repository. Beispiel: platform/poc-gitops",
+    en: "The repository holding the Kubernetes template and one file per PoC, which your Argo CD app-of-apps reads; it may be on another host and connection than the source repository. The build pipeline never touches it; codeably commits there after the build. Empty: the source repository. Example: platform/poc-gitops",
+    de: "Das Repository mit der Kubernetes-Vorlage und einer Datei pro PoC, die dein Argo-CD-App-of-Apps liest; es darf auf einem anderen Host und einer anderen Verbindung liegen als das Quell-Repository. Die Build-Pipeline fasst es nie an; codeably committet nach dem Build dorthin. Leer: das Quell-Repository. Beispiel: platform/poc-gitops",
   },
   "config.pocs.target.root.info": {
     en: "The folder in the source repo each upload is committed to, as <folder>/<project>/<PoC>/ on the PoC's branch; the build pipeline reads the code there. Example: pocs",
     de: "Der Ordner im Quell-Repo, in den jeder Upload committet wird, als <Ordner>/<Projekt>/<PoC>/ auf dem Branch des PoCs; die Build-Pipeline liest den Code dort. Beispiel: pocs",
   },
   "config.pocs.target.deployRoot.info": {
-    en: "The folder in the GitOps repo holding each PoC's rendered manifests, <folder>/<PoC>/; the ApplicationSet deploys every subfolder. Example: deploy",
-    de: "Der Ordner im GitOps-Repo mit den gerenderten Manifesten jedes PoC, <Ordner>/<PoC>/; das ApplicationSet deployt jeden Unterordner. Beispiel: deploy",
+    en: "Where each PoC's one file <location>/<PoC>.yaml goes in the GitOps repo: the filled template, the ConfigMap poc-config and the sealed secrets, one document after another. Empty is the repo root. Point your own app-of-apps Application at it, non-recursive, include *.yaml. Changing it later leaves the files already written where they are. Example: empty",
+    de: "Wo die eine Datei <Ort>/<PoC>.yaml jedes PoC im GitOps-Repo liegt: die gefüllte Vorlage, die ConfigMap poc-config und die versiegelten Secrets, ein Dokument nach dem anderen. Leer ist das Wurzelverzeichnis des Repos. Richte deine eigene App-of-Apps-Application darauf, nicht rekursiv, include *.yaml. Änderst du ihn später, bleiben schon geschriebene Dateien, wo sie sind. Beispiel: leer",
   },
   "config.pocs.target.templatePath.info": {
     en: "The folder in the GitOps repo with the Kubernetes template every PoC is rendered from, <folder>/app/. Install writes the Gateway API starter there once, only into an empty folder; after that it is yours to edit. Check template shows it filled for an example PoC. Example: poc-template",
@@ -1852,44 +1861,24 @@ export const coreMessages = {
     de: "Das öffentliche Zertifikat des Sealed-Secrets-Controllers. codeably versiegelt damit die geheimen Variablen und das Pull-Secret jedes PoC, bevor sie committet werden. Du bekommst es mit kubeseal --fetch-cert oder mit Abrufen unten.",
   },
   "config.pocs.secrets.certUrl.info": {
-    en: "Where Fetch reads the certificate from; nothing reads it at run time. https, or http to a cluster service. Example: http://sealed-secrets.sealed-secrets.svc:8080/v1/cert.pem",
-    de: "Wo Abrufen das Zertifikat liest; zur Laufzeit liest niemand diese Adresse. https, oder http zu einem Cluster-Service. Beispiel: http://sealed-secrets.sealed-secrets.svc:8080/v1/cert.pem",
+    en: "Where Fetch reads the certificate from; nothing reads it at run time. http or https to any host: the certificate is public, but over http it could be swapped on the way. Example: http://sealed-secrets.sealed-secrets.svc:8080/v1/cert.pem",
+    de: "Wo Abrufen das Zertifikat liest; zur Laufzeit liest niemand diese Adresse. http oder https zu jedem Host: das Zertifikat ist öffentlich, kann über http aber unterwegs ausgetauscht werden. Beispiel: http://sealed-secrets.sealed-secrets.svc:8080/v1/cert.pem",
   },
   "config.pocs.argo.url.info": {
-    en: "The Argo CD server codeably reads rollouts from and Install writes the ApplicationSet to; the role token is sent there. https, or http to a cluster service. Example: http://argocd-server.argocd.svc",
-    de: "Der Argo-CD-Server, von dem codeably Rollouts liest und in den Install das ApplicationSet schreibt; das Rollen-Token wird dorthin geschickt. https, oder http zu einem Cluster-Service. Beispiel: http://argocd-server.argocd.svc",
+    en: "The Argo CD server codeably reads rollouts from; the role token is sent there. http or https to any host. Over http to a host outside the cluster the token travels unencrypted, so anyone on that network path can read and reuse it; Test connection says so. Example: http://argocd-server.argocd.svc",
+    de: "Der Argo-CD-Server, von dem codeably Rollouts liest; das Rollen-Token wird dorthin geschickt. http oder https zu jedem Host. Über http zu einem Host außerhalb des Clusters geht das Token unverschlüsselt, jeder auf dem Netzweg kann es lesen und nutzen; Verbindung testen sagt das. Beispiel: http://argocd-server.argocd.svc",
   },
   "config.pocs.argo.tokenSecret.info": {
     en: "The secret holding the AppProject role's JWT (argocd proj role create-token); every Argo CD call uses it. Example: poc_argo_token",
     de: "Das Secret mit dem JWT der AppProject-Rolle (argocd proj role create-token); jeder Aufruf an Argo CD nutzt es. Beispiel: poc_argo_token",
   },
   "config.pocs.argo.project.info": {
-    en: "The AppProject every PoC Application belongs to. Required for the ApplicationSet; without it, set it when the role token is scoped to one project, so the status check can see a deleted PoC disappear. Example: pocs",
-    de: "Das AppProject, zu dem jede PoC-Application gehört. Pflicht für das ApplicationSet; ohne ApplicationSet trage es ein, wenn das Rollen-Token auf ein Projekt beschränkt ist, damit der Statuscheck sieht, dass ein gelöschter PoC verschwindet. Beispiel: pocs",
-  },
-  "config.pocs.argo.namespace.info": {
-    en: "The namespace Argo CD runs in; the ApplicationSet is created there. Example: argocd",
-    de: "Der Namespace, in dem Argo CD läuft; dort wird das ApplicationSet angelegt. Beispiel: argocd",
-  },
-  "config.pocs.argo.destinationServer.info": {
-    en: "The cluster API server the PoC namespaces are created on, as Argo CD names it. Example: https://kubernetes.default.svc",
-    de: "Der API-Server des Clusters, auf dem die PoC-Namespaces angelegt werden, so wie Argo CD ihn nennt. Beispiel: https://kubernetes.default.svc",
-  },
-  "config.pocs.argo.repoUrl.info": {
-    en: "The source repo's URL exactly as Argo CD's repository credential names it; the ApplicationSet reads the deploy folder from it. Example: https://git.example.internal/platform/poc-source.git",
-    de: "Die URL des Quell-Repos genau so, wie die Repository-Zugangsdaten von Argo CD sie nennen; das ApplicationSet liest den Deploy-Ordner daraus. Beispiel: https://git.example.internal/platform/poc-source.git",
-  },
-  "config.pocs.argo.applicationSet.info": {
-    en: "The name of the ApplicationSet Install writes; empty means pocs-<target name>. Example: pocs-main",
-    de: "Der Name des ApplicationSets, das Install schreibt; leer heißt pocs-<Zielname>. Beispiel: pocs-main",
+    en: "The AppProject the PoC Applications belong to. Set it when the role token is scoped to one project, so the status check can see a deleted PoC disappear. Example: pocs",
+    de: "Das AppProject, zu dem die PoC-Applications gehören. Trag es ein, wenn das Rollen-Token auf ein Projekt beschränkt ist, damit der Statuscheck sieht, dass ein gelöschter PoC verschwindet. Beispiel: pocs",
   },
   "config.pocs.argo.tokenWarnDays.info": {
     en: "How many days before the role token expires codeably starts warning. Example: 14",
     de: "Wie viele Tage vor Ablauf des Rollen-Tokens codeably zu warnen beginnt. Beispiel: 14",
-  },
-  "config.pocs.argo.generatorRequeueSeconds.info": {
-    en: "How often the ApplicationSet's git generator looks for new or removed PoC folders, 10 to 180. Example: 30",
-    de: "Wie oft der Git-Generator des ApplicationSets nach neuen oder entfernten PoC-Ordnern sieht, 10 bis 180. Beispiel: 30",
   },
   "config.pocs.build.intro.azuredevops": {
     en: "Install writes <source folder>/azure-pipelines.poc-build.yml and creates the pipeline poc-build-<target> from it, with the registry's push user and password as secret variables.",
@@ -1915,67 +1904,33 @@ export const coreMessages = {
   // --- PoC Argo CD and rollout (2026-11-23-c81ec) ---
   "config.pocs.argo.title": { en: "Argo CD", de: "Argo CD" },
   "config.pocs.argo.help": {
-    en: "Optional. Argo CD deploys every PoC folder of this target, through one ApplicationSet Install writes or through your cluster's own app-of-apps; codeably only reads Argo CD to follow each rollout and never syncs, rolls back or deletes. Left empty, no rollout is followed.",
-    de: "Optional. Argo CD deployt jeden PoC-Ordner dieses Targets, über ein ApplicationSet, das Install schreibt, oder über das eigene App-of-Apps deines Clusters; codeably liest Argo CD nur, um jedem Rollout zu folgen, und synchronisiert, rollt nie zurück und löscht nie. Leer, wird keinem Rollout gefolgt.",
+    en: "Optional. Your own app-of-apps Application deploys each PoC's file; codeably only reads Argo CD to follow each rollout, through the Application poc-<PoC> the file holds, and never syncs, rolls back or deletes. Left empty, no rollout is followed.",
+    de: "Optional. Deine eigene App-of-Apps-Application deployt die Datei jedes PoC; codeably liest Argo CD nur, um jedem Rollout über die Application poc-<PoC> in der Datei zu folgen, und synchronisiert, rollt nie zurück und löscht nie. Leer, wird keinem Rollout gefolgt.",
   },
   "config.pocs.argo.url": { en: "Argo CD URL", de: "Argo-CD-URL" },
   "config.pocs.argo.url.help": {
-    en: "https, or http to a cluster service such as http://argocd-server.argocd.svc; the role token is sent to it",
-    de: "https, oder http zu einem Cluster-Service wie http://argocd-server.argocd.svc; das Rollen-Token wird dorthin geschickt",
+    en: "http or https; over http outside the cluster the role token travels unencrypted",
+    de: "http oder https; über http außerhalb des Clusters geht das Rollen-Token unverschlüsselt",
   },
   "config.pocs.argo.tokenSecret": { en: "Role token", de: "Rollen-Token" },
   "config.pocs.argo.tokenSecret.help": {
     en: "the secret holding the AppProject role's JWT (argocd proj role create-token); the dashboard never shows it",
     de: "das Secret mit dem JWT der AppProject-Rolle (argocd proj role create-token); das Dashboard zeigt es nie",
   },
-  "config.pocs.argo.installApplicationSet": { en: "Install the ApplicationSet", de: "ApplicationSet installieren" },
-  "config.pocs.argo.installApplicationSet.help": {
-    en: "off when your cluster's own app-of-apps watches the deploy folder; then only the URL and the token are needed",
-    de: "aus, wenn das eigene App-of-Apps deines Clusters den Deploy-Ordner beobachtet; dann braucht es nur URL und Token",
-  },
-  "config.pocs.argo.installApplicationSet.info": {
-    en: "On, Install writes one ApplicationSet that makes an Application per PoC folder. Off, Install writes none: an Application of your own over the deploy root (app-of-apps) applies the folders, and the template holds each PoC's Application, named poc-{app}. Example: off",
-    de: "An, schreibt Install ein ApplicationSet, das pro PoC-Ordner eine Application anlegt. Aus, schreibt Install keines: eine eigene Application über dem Deploy-Ordner (App-of-Apps) wendet die Ordner an, und die Vorlage enthält die Application jedes PoC, benannt poc-{app}. Beispiel: aus",
-  },
   "config.pocs.argo.project": { en: "AppProject", de: "AppProject" },
   "config.pocs.argo.project.help": {
-    en: "the Argo CD project the ApplicationSet and every PoC Application belong to; its role token is scoped to it",
-    de: "das Argo-CD-Projekt, zu dem das ApplicationSet und jede PoC-Application gehören; das Rollen-Token gilt nur dafür",
-  },
-  "config.pocs.argo.namespace": { en: "Argo CD namespace", de: "Argo-CD-Namespace" },
-  "config.pocs.argo.namespace.help": {
-    en: "where the ApplicationSet and the Applications live; Argo CD watches it",
-    de: "wo das ApplicationSet und die Applications liegen; Argo CD beobachtet ihn",
-  },
-  "config.pocs.argo.destinationServer": { en: "Destination cluster", de: "Ziel-Cluster" },
-  "config.pocs.argo.destinationServer.help": {
-    en: "the cluster API server the PoC namespaces are created on, as the AppProject's destinations name it",
-    de: "der API-Server des Clusters, auf dem die PoC-Namespaces entstehen, so wie ihn die destinations des AppProject nennen",
-  },
-  "config.pocs.argo.repoUrl": { en: "Repository URL", de: "Repository-URL" },
-  "config.pocs.argo.repoUrl.help": {
-    en: "the GitOps repo as Argo CD's repository credential names it; the AppProject's sourceRepos must include it",
-    de: "das GitOps-Repo so, wie die Repository-Credential von Argo CD es nennt; die sourceRepos des AppProject müssen es enthalten",
-  },
-  "config.pocs.argo.applicationSet": { en: "ApplicationSet name", de: "Name des ApplicationSet" },
-  "config.pocs.argo.applicationSet.help": {
-    en: "empty means pocs-<target name>",
-    de: "leer heißt pocs-<Target-Name>",
+    en: "the Argo CD project the PoC Applications belong to; optional",
+    de: "das Argo-CD-Projekt, zu dem die PoC-Applications gehören; optional",
   },
   "config.pocs.argo.tokenWarnDays": { en: "Warn before the token expires (days)", de: "Vor Ablauf des Tokens warnen (Tage)" },
   "config.pocs.argo.tokenWarnDays.help": {
     en: "a role token expires silently and every PoC run then fails; two weeks leaves time to mint and store a new one",
     de: "ein Rollen-Token läuft still ab und jeder PoC-Run scheitert danach; zwei Wochen lassen Zeit, ein neues zu erzeugen und zu speichern",
   },
-  "config.pocs.argo.generatorRequeueSeconds": { en: "Generator requeue (seconds)", de: "Generator-Requeue (Sekunden)" },
-  "config.pocs.argo.generatorRequeueSeconds.help": {
-    en: "10 to 180; the git generator creates and deletes Applications only when it requeues; its default 180 s would spend a third of the rollout deadline",
-    de: "10 bis 180; der Git-Generator legt Applications nur beim Requeue an und löscht sie nur dann; sein Standard von 180 s würde ein Drittel der Rollout-Frist verbrauchen",
-  },
   "config.pocs.argo.test": { en: "Test connection", de: "Verbindung testen" },
   "config.pocs.argo.test.help": {
-    en: "checks the values in this form: the token's secret and expiry, the host, whether Argo CD takes the token, and the ApplicationSet as it is now; nothing is saved",
-    de: "prüft die Werte in diesem Formular: Secret und Ablauf des Tokens, den Host, ob Argo CD das Token annimmt, und das ApplicationSet, wie es jetzt ist; nichts wird gespeichert",
+    en: "checks the values in this form: the token's secret and expiry, the host, and whether Argo CD takes the token; over http off the cluster it says the token travels unencrypted. Nothing is saved",
+    de: "prüft die Werte in diesem Formular: Secret und Ablauf des Tokens, den Host und ob Argo CD das Token annimmt; über http außerhalb des Clusters sagt es, dass das Token unverschlüsselt geht. Nichts wird gespeichert",
   },
   "config.pocs.rollout.title": { en: "Rollout", de: "Rollout" },
   "config.pocs.rollout.help": {

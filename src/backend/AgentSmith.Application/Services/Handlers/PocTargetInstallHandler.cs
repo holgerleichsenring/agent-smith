@@ -1,6 +1,5 @@
 using AgentSmith.Application.Models;
 using AgentSmith.Application.Services.Pocs;
-using AgentSmith.Application.Services.Pocs.Argo;
 using AgentSmith.Application.Services.Pocs.GitOps;
 using AgentSmith.Application.Services.Pocs.Pipeline;
 using AgentSmith.Contracts.Commands;
@@ -13,16 +12,17 @@ namespace AgentSmith.Application.Services.Handlers;
 /// source repo and puts it on the default branch in one checkout-free write (<see cref="PocPipelineWrite"/>). The c81e
 /// series extends this step with the app template and the ApplicationSet.
 /// <para>2026-11-23-c81eb: then writes the default app template's absent files (<see cref="PocAppTemplateWrite"/>).</para>
-/// <para>2026-11-23-c81ec: then upserts the target's ApplicationSet on its Argo CD, or says it is unchanged
-/// (<see cref="PocApplicationSetInstall"/>).</para>
-/// <para>2026-12-01-ebf3a: the pipeline goes to the source repo; the app template and the ApplicationSet's branch are the
+/// <para>2026-11-23-c81ec: then upserted the target's ApplicationSet (retired by 2026-12-01-f674).</para>
+/// <para>2026-12-01-ebf3a: the pipeline goes to the source repo; the app template is the
 /// GitOps repo's (the source repo when gitops_repo is empty).</para>
+/// <para>2026-12-01-f674: the ApplicationSet is retired — the operator's app-of-apps deploys each PoC's file — so Install
+/// writes the pipeline and the app template only.</para>
 /// <para>2026-12-01-ebf3b: on Azure DevOps the push credential is resolved before anything is written, and after the YAML
 /// the pipeline poc-build-&lt;target&gt; is created or repointed and given it (<see cref="PocPipelineDefinition"/>).</para>
 /// </summary>
 public sealed class PocTargetInstallHandler(
     PocsConfigSource config, PocTargetRepos repos, PocPipelineTemplate template, PocPipelineWrite write, PocAppTemplateWrite appTemplate,
-    PocApplicationSetInstall applicationSet, PocPushCredential push, PocPipelineDefinition definition)
+    PocPushCredential push, PocPipelineDefinition definition)
     : ICommandHandler<PocTargetInstallContext>
 {
     public async Task<CommandResult> ExecuteAsync(PocTargetInstallContext context, CancellationToken cancellationToken)
@@ -40,9 +40,7 @@ public sealed class PocTargetInstallHandler(
         var pipeline = await PipelineAsync(repo, target, all.Pocs.Scan, cancellationToken);
         if (!pipeline.IsSuccess) return pipeline;
         var (written, said) = await appTemplate.WriteAsync(gitops, target, all.Pocs.Gitops.MaxFolderFiles, cancellationToken);
-        if (!written) return CommandResult.Fail($"{pipeline.Message} {said}");
-        var (installed, set) = await applicationSet.InstallAsync(gitops, target, cancellationToken);
-        return installed ? CommandResult.Ok($"{pipeline.Message} {said} {set}") : CommandResult.Fail($"{pipeline.Message} {said} {set}");
+        return written ? CommandResult.Ok($"{pipeline.Message} {said}") : CommandResult.Fail($"{pipeline.Message} {said}");
     }
 
     // The pipeline file, then — on Azure DevOps — its definition with the push credential, resolved before any write.

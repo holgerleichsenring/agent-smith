@@ -43,7 +43,6 @@ pocs:
         url: https://argocd.poc.example.internal
         token_secret: poc_argo_token
         project: pocs
-        repo_url: https://git.example.internal/platform/poc-src.git
   # 2026-11-23-933dg: scan.osv_image and scan.trivy_image are left to their pinned defaults.
 
 secrets:

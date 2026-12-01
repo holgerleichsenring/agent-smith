@@ -17,15 +17,30 @@ public sealed class PocTemplateCheckTests
     private readonly FakeGitOpsBranch _branch = new();
 
     [Fact]
-    public async Task Run_TheGatewayStarter_FillsEveryFile_AndPassesEveryItem()
+    public async Task Run_TheGatewayStarterWithoutArgo_FillsTheOneFile_AndPassesEveryItem()
+    {
+        Seed(PocRenderRig.StarterTemplate().Files);
+        var target = Target();
+        target.Argo = null;
+
+        var report = await Sut().RunAsync(new PocTemplateCheckRequest(target), default);
+
+        report.Files.Should().ContainSingle().Which.Name.Should().Be("deploy/example.yaml");
+        report.Items.Where(i => !i.Ok).Should().BeEmpty();
+        report.Files[0].Text.Should().Contain("example.poc.example.internal").And.Contain("kind: HTTPRoute")
+            .And.Contain("kind: ConfigMap").And.Contain("kind: SealedSecret");
+    }
+
+    // 2026-12-01-f674: with argo set the follow reads the Application poc-<name>, which the starter does not hold.
+    [Fact]
+    public async Task Run_TheGatewayStarterWithArgo_WarnsArgo()
     {
         Seed(PocRenderRig.StarterTemplate().Files);
 
         var report = await Sut().RunAsync(new PocTemplateCheckRequest(Target()), default);
 
-        report.Files.Select(f => f.Name).Should().Contain(["deployment.yaml", "httproute.yaml", "configmap.yaml"]);
-        report.Items.Where(i => !i.Ok).Should().BeEmpty();
-        report.Files.Single(f => f.Name == "httproute.yaml").Text.Should().Contain("example.poc.example.internal");
+        report.Items.Where(i => !i.Ok).Select(i => i.Key).Should().Equal("argo");
+        report.Items.Single(i => i.Key == "argo").Sentence.Should().Contain("no Application poc-example");
     }
 
     [Fact]
@@ -34,10 +49,7 @@ public sealed class PocTemplateCheckTests
         Seed([new("application.yaml", "apiVersion: argoproj.io/v1alpha1\nkind: Application\nmetadata:\n  name: poc-{app}\n"
             + "spec:\n  project: other\n  source:\n    helm:\n      values: |\n        image: \"{image}\"\n        host: \"{host}\"\n"
             + "        replicas: {replicas}\n")]);
-        var target = Target();
-        target.Argo!.InstallApplicationSet = false;
-
-        var report = await Sut().RunAsync(new PocTemplateCheckRequest(target), default);
+        var report = await Sut().RunAsync(new PocTemplateCheckRequest(Target()), default);
 
         report.Items.Where(i => !i.Ok).Select(i => i.Key).Should().BeEquivalentTo(["variables", "checksum", "namespace", "argo"]);
         report.Items.Single(i => i.Key == "checksum").Sentence.Should().Contain("variable changes do not restart the pods");
@@ -55,7 +67,7 @@ public sealed class PocTemplateCheckTests
     [Theory]
     [InlineData("deployment.yaml", "kind: Deployment\nmetadata:\n  name: app\nspec:\n  template:\n    spec:\n      containers: []\n", "no container 'app'")]
     [InlineData("broken.yaml", "a: [\n", "not readable YAML")]
-    [InlineData("poc-secrets.sealed.yaml", "kind: ConfigMap\n", "has the name of a file codeably writes")]
+    [InlineData("own.yaml", "kind: ConfigMap\nmetadata:\n  name: poc-config\n", "which codeably generates into the PoC's file")]
     public async Task Run_ATemplateTheRenderRefuses_AnswersOneWarning_NeverRefuses(string name, string text, string sentence)
     {
         Seed([new(name, text)]);
@@ -82,6 +94,6 @@ public sealed class PocTemplateCheckTests
         };
         var source = new PocsConfigSource(Mock.Of<IConfigurationLoader>(l => l.LoadConfig(It.IsAny<string>()) == config), new ServerContext("c.yml"));
         return new PocTemplateCheck(source, new PocTargetRepos(Mock.Of<IConnectionRepoUrlBuilder>()), _branch.Factory(), new PocTemplateRead(),
-            PocRenderRig.Render(), new PocTemplateExample([]), new PocTemplateChecklist(), NullLogger<PocTemplateCheck>.Instance);
+            PocRenderRig.Render(), new PocTemplateExample([]), new PocTemplateChecklist(), new PocDeployFile(), NullLogger<PocTemplateCheck>.Instance);
     }
 }

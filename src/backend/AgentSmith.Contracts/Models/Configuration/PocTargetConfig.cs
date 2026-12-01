@@ -23,7 +23,8 @@ public sealed partial class PocTargetConfig
     /// <summary>The source repo's folder a PoC's code lives under, &lt;root&gt;/&lt;project&gt;/&lt;poc&gt;/.</summary>
     public string Root { get; set; } = "pocs";
 
-    /// <summary>Where c81eb writes &lt;deploy_root&gt;/&lt;poc&gt;/, in the GitOps repo.</summary>
+    /// <summary>The folder of the GitOps repo each PoC's file &lt;deploy_root&gt;/&lt;poc&gt;.yaml is written to
+    /// (2026-12-01-f674); empty is the repo root. An absent key reads 'deploy'.</summary>
     public string DeployRoot { get; set; } = "deploy";
 
     /// <summary>Where c81eb writes the app template, in the GitOps repo.</summary>
@@ -59,6 +60,16 @@ public sealed partial class PocTargetConfig
         [.. NameProblems(), .. new PocTargetRepoRefs(this).Problems(), .. new PocTargetFolders(this).Problems(), .. DomainProblems(),
             .. LifetimeProblems(), .. RegistryProblems(),
             .. Secrets.Problems(Name), .. Gateway.Problems(Name), .. (Argo?.Problems(Name) ?? [])];
+
+    /// <summary>2026-12-01-f674: the PoC's deployment file in the GitOps repo — &lt;deploy_root&gt;/&lt;poc&gt;.yaml, or
+    /// &lt;poc&gt;.yaml at the root when deploy_root is empty.</summary>
+    public string DeployFile(string poc) => IsRootDeploy ? $"{poc}.yaml" : $"{DeployRoot.Trim().TrimEnd('/')}/{poc}.yaml";
+
+    /// <summary>2026-12-01-f674: the PoC's folder of the folder-per-PoC model, which its next commit deletes; null when
+    /// deploy_root is empty, because the root was never a deploy folder.</summary>
+    public string? LegacyDeployFolder(string poc) => IsRootDeploy ? null : $"{DeployRoot.Trim().TrimEnd('/')}/{poc}";
+
+    private bool IsRootDeploy => string.IsNullOrWhiteSpace(DeployRoot) || DeployRoot.Trim().Trim('/').Length == 0;
 
     /// <summary>2026-12-01-ebf3a: the GitOps repo's ref — gitops_repo, or the source repo when it is empty.</summary>
     public string GitOpsRepoRef() => string.IsNullOrWhiteSpace(GitopsRepo) ? SourceRepo : GitopsRepo.Trim();

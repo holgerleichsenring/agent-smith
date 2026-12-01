@@ -24,7 +24,7 @@ import { useT } from "@/hooks/useT";
 type Props =
   | { kind: "connections"; draft: StudioConnection }
   | { kind: "trackers"; draft: StudioTracker }
-  // 2026-11-23-c81ec: a PoC target's Argo block, checked under the target's name (the ApplicationSet is named after it).
+  // 2026-11-23-c81ec: a PoC target's Argo block, checked under the target's name.
   | { kind: "poc-argo"; target: string; draft: PocArgoSetting; label: string; help: string; testId: string }
   // 2026-12-01-ebf3b: a saved PoC target's build status — no draft, the target's name only.
   | { kind: "poc-build"; target: string; label: string; help: string; testId: string };
