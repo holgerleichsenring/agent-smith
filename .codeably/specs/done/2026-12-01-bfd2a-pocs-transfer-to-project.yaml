@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-bfd2a
+goal: "An admin hands a PoC to an existing project: a poc-transfer run copies its code onto a branch of the project's repo and a Work it out conversation starts on it."
+
+applies_to: "default (Pocs: Contracts, Application Pocs/Transfer + PocTransferHandler, Server Pocs/Transfer + PocTransferEndpoints, Persistence PocAuditEntry.TransferJson + projection, three migrations)"
+
+requires: [2026-11-23-c81ee, 2026-12-01-ebf3a, 2026-12-01-d644a, 2026-10-01-283db, 2026-09-20-4b0aa]
+
+upgrade_impact: "Behind pocs.enabled. One nullable column PocAuditEntries.TransferJson (three providers). New preset poc-transfer in the PoC presets; new routes under /api/pocs/{pocId}/transfer."
+
+facts:
+  - claim: "Each revision's files are committed to the PoC's folder on the PoC's own branch of its target's source repo, and the revision row keeps that commit sha."
+    evidence: "src/backend/AgentSmith.Application/Services/Handlers/PocSourceCommitHandler.cs:13-19,51-53; src/backend/AgentSmith.Infrastructure.Persistence/Entities/PocRevision.cs (CommitSha)"
+  - claim: "The stored upload is purged after pocs.blocked_retention_days (default 7), so a PoC worth keeping usually has only the git copy left."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocsConfig.cs:63-66; src/backend/AgentSmith.Application/Services/Pocs/Scan/PocRevisionFiles.cs:15-16"
+  - claim: "A design turn reads each project repo through a read scope opened without a revision (the default branch); its work clone's one credentialed git step is the clone, so neither reads another branch of a private repo."
+    evidence: "src/backend/AgentSmith.Server/Services/SpecDialog/SpecDialogTurnRunner.cs:73-74; src/backend/AgentSmith.Application/Services/Sandbox/WorkCloneOpener.cs:18,61"
+  - claim: "A conversation's uploaded sets (code files kept, a .py or Dockerfile included) are opened for every turn as read-only reference scopes; ReferenceSetUpload.StoreAsync resolves or opens the conversation on a dialog id and stores one set."
+    evidence: "src/backend/AgentSmith.Server/Services/SpecDialog/SpecDialogReadOnlyScopes.cs:46-58; src/backend/AgentSmith.Server/Services/References/ReferenceSetValidator.cs:8-12; src/backend/AgentSmith.Server/Services/References/ReferenceSetUpload.cs:32-53"
+  - claim: "The server already opens a conversation and routes a first message for a principal it acts for, off the request, through DashboardDialogDispatcher."
+    evidence: "src/backend/AgentSmith.Server/Services/Series/SeriesTicketMessage.cs:22-44; src/backend/AgentSmith.Server/Services/SpecDialog/SpecDialogConversationResolver.cs:40-60"
+  - claim: "A PoC run that the route awaits claims the PoC's slot through PocRunGate and runs through IActRun in the PoC's project, with an ActSlot for its answer."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Variables/PocVariableLauncher.cs:36-50"
+  - claim: "An audit entry is written only by a run event projection, once per (run, act); a run names the audit act it records through PocActedEvent.AuditAct."
+    evidence: "src/backend/AgentSmith.Infrastructure.Persistence/Services/PocActedProjection.cs:11-27; src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocActedPublisher.cs:26-31"
+  - claim: "pocs.admin is global-only and PocActAccess.IsAdmin answers it (everyone when nothing is enforced); dialog.write is project-scopable."
+    evidence: "src/backend/AgentSmith.Server/Security/Permissions.cs:78-84,100-101; src/backend/AgentSmith.Server/Security/PocActAccess.cs:19"
+
+scope:
+  in: >
+    ROUTES (PoCs group, pocs.read + runs.read in the PoC's project as the detail page): GET /api/pocs/{pocId}/transfer —
+    for a pocs.admin caller, the projects it holds dialog.write in (the installation scope and poc- projects of PoCs left
+    out) with their repo names; POST /api/pocs/{pocId}/transfer {project, repo?, note?} — 202 {pocId, runId, sessionId,
+    dialogId, project, repo, branch, folder, notes}. Refused with a sentence: 403 without pocs.admin or without
+    dialog.write in the project; 400 for an unknown or PoC project, a missing repo choice when the project has several, an
+    unknown repo; 409 for a deleted PoC, one with no committed revision, or a PoC run under way; 422 with the run's
+    sentence when the run fails.
+    LAUNCHER: validates, claims the PoC's slot (PocRunGate), opens the conversation on a minted dialog id in the project
+    for OwnerOf(admin) (the resolver), runs poc-transfer through IActRun awaited; everything after the claim runs on
+    CancellationToken.None. A failed run deletes the conversation it opened (still empty). After a successful run the
+    conversation is never deleted: the run's files are kept as one reference set through ReferenceSetUpload's typed core
+    (KeepAsync, which StoreAsync now maps to its IResult), and a refused set does not fail the transfer — its sentence goes
+    into the brief and the answer's notes. The brief is routed as the first message through DashboardDialogDispatcher off
+    the request, as OwnerOf(admin) with DisplayName.Of(admin) and runs.control as the admin holds it in the project.
+    RUN poc-transfer (PoC preset, one step PocTransfer): the revision the PoC runs (else its latest committed one) is
+    copied from its source commit into folder poc/<key>/ on branch poc-transfer/<key> (an older key without the id prefixed with it) of the chosen repo, cut from its
+    default branch — sparse blob-less clone (PocSparseCheckout.OpenAsync), the folder emptied, `git fetch --depth 1
+    --no-tags <source url> <sha>` (no fallback: a sha the host does not give fails naming it), `git read-tree
+    --prefix=poc/<key>/ -u <sha>:<folder>` (git moves the bytes, binaries and modes intact), one plain push
+    (PocFolderPush). Re-running writes the same tree: nothing staged reuses the branch head. The step reads the folder's
+    files back for the set — at most ReferenceSetLimits.MaxFiles are read, a file holding a NUL byte (git's binary rule)
+    or past the sandbox read bound is named as left out — into the route's slot, and publishes PocActedEvent act
+    'transfer', AuditAct 'transferred', with a PocTransferMark (project, repo, branch, folder, commit, revision, session,
+    dialog).
+    AUDIT: PocActs.Transferred; PocAuditEntry.TransferJson keeps the mark. DETAIL: PocDetailAnswer.MayTransfer (pocs.admin)
+    and Transfers (newest first: project, by, at, branch; session and dialog only when the caller owns that conversation).
+    BRIEF (English): a working prototype from the PoC platform — title, address, owner, revision, repo/branch/folder/commit,
+    the attached set; it is not on the default branch, so the work the conversation files starts by bringing it in;
+    describe what it does; what it lacks for a product (tests, auth, persistence, configuration and secrets, operations,
+    dependency licences, vulnerabilities) with the revision's code and image scan summary; propose specs/tickets as usual;
+    the admin's note appended.
+  out: "Creating a project, stopping or deleting the PoC, a request/approval flow, a pull request from the branch, letting a design turn read a branch, the dashboard (2026-12-01-bfd2b)."
+
+steps:
+  - id: contracts
+    action: "PocActs.Transferred, PocTransferMark, PocActedEvent.Transfer (+ TS mirror), PipelinePresets.PocTransferName, CommandNames.PocTransfer and its maps, PocPresets, ContextKeys.PocTransferOrder/Report."
+  - id: persistence
+    action: "PocAuditEntry.TransferJson, projection writes it, migrations for SQLite, SQL Server, PostgreSQL via dotnet ef."
+  - id: run
+    action: "PocTransferCopy (git), PocTransferFiles (read back), PocTransferHandler + context/builder/data flow, registrations."
+  - id: server
+    action: "PocTransferBrief, PocTransferTargets, PocTransferLauncher, PocTransferEndpoints, detail answer fields."
+  - id: tests
+    action: "Below."
+
+tests:
+  - "PocTransferCopyTests (real git, a separate source and destination bare repo, blob-less destination): the revision's folder lands, a binary byte-identical, under poc/<key>/ on poc-transfer/<key>, main untouched; a second run with the same commit pushes nothing new; a later revision replaces the folder"
+  - "PocTransferHandlerTests: no order fails; a deleted PoC fails; success publishes the transferred event with the mark and fills the slot; a git failure fails naming it"
+  - "PocActedProjectionTests: a transfer event writes one 'transferred' entry with TransferJson; a replay writes none"
+  - "PocTransferBriefTests: title, address, owner, revision, branch, folder, scan summary, the gaps and the note"
+  - "PocTransferLauncherTests: non-admin 403; no dialog.write in the project 403; PoC project 400; several repos without a choice 400; deleted 409; a failed run deletes the conversation and answers 422; success answers 202 with run and conversation and stores the set in that conversation; a refused set still answers 202 with the note"
+  - "PocTransferTargetsTests: dialog.write scope, poc- projects left out, repos listed"
+  - "PocDetailReaderTests: transfers listed; the session only for the conversation's owner"
+  - "ReferenceUploadTests: KeepAsync answers the stored set or the refusal sentence"
+  - "Composition: the poc-transfer preset resolves its handler and context builder through the real service provider"
+
+done:
+  - "dotnet build green; affected test classes green; has-pending-model-changes none for the three migration sets; full gate green at the spec commit."

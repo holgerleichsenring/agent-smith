@@ -231,22 +231,42 @@ public sealed class ReferenceUploadTests : IDisposable
         StatusOf(theirs).Should().Be(StatusCodes.Status403Forbidden);
     }
 
+    // 2026-12-01-bfd2a: the typed core a server act keeps a set through — the stored set, or the refusal's sentence.
+    [Fact]
+    public async Task KeepAsync_AnswersTheStoredSet_OrTheRefusalSentence()
+    {
+        var upload = Upload();
+
+        var kept = await upload.KeepAsync(Dialog, Project, Principal(Owner),
+            [new ReferenceUploadPart("app.py", Text("print(1)")), new ReferenceUploadPart("Dockerfile", Text("FROM x"))], CancellationToken.None);
+        var refused = await upload.KeepAsync(Dialog, Project, Principal(Owner), [], CancellationToken.None);
+
+        (kept.Refusal, kept.Stored!.Files).Should().Be((null, 2));
+        (await StoredAsync()).Select(f => f.RelativePath).Should().BeEquivalentTo("app.py", "Dockerfile");
+        (refused.Stored, refused.Refusal).Should().Be((null, "The upload carries no file."));
+        StatusOf(refused.Answer).Should().Be(StatusCodes.Status400BadRequest);
+    }
+
     private async Task<IResult> UploadAsync(params (string Path, byte[] Bytes)[] files) =>
         await UploadAsync(await MultipartAsync(files));
 
     private async Task<IResult> UploadAsync(HttpContext http)
     {
         http.User = Principal(Owner);
+        return await SpecDialogReferenceEndpoints.UploadAsync(
+            http, Dialog, Project, new ReferenceUploadBody(NullLogger<ReferenceUploadBody>.Instance), Upload(),
+            CancellationToken.None);
+    }
+
+    private ReferenceSetUpload Upload()
+    {
         var paths = new ReferencePathRule();
         var ignore = new ReferenceIgnoreList();
-        var upload = new ReferenceSetUpload(
+        return new ReferenceSetUpload(
             new ReferenceZipReader(paths, ignore, new BoundedZipInflater(new ZipEntryChecksum())),
             new ReferenceSetValidator(paths, ignore), new ReferenceFileTypes(),
             new SpecDialogConversationResolver(_sessions, _ownership, Commands()),
             new ReferenceSetRepository(_context), TestUploads.Admission(_context), NullLogger<ReferenceSetUpload>.Instance);
-        return await SpecDialogReferenceEndpoints.UploadAsync(
-            http, Dialog, Project, new ReferenceUploadBody(NullLogger<ReferenceUploadBody>.Instance), upload,
-            CancellationToken.None);
     }
 
     private SpecDialogCommandHandler Commands() =>

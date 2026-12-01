@@ -8,8 +8,9 @@ namespace AgentSmith.Contracts.Events;
 /// revision the desired state names (null for a delete).
 /// <para>2026-11-23-c81ee: <paramref name="AuditAct"/> is the audit act recorded in place of the act's own — 'expired'
 /// for an expiry stop or delete, 'deleted' for a removal, 'extended' for an extension — null for an owner's act.</para>
+/// <para>2026-12-01-bfd2a: <paramref name="Transfer"/> is where a 'transferred' run put the PoC; null for every other act.</para>
 /// </summary>
 public sealed record PocActedEvent(
     string RunId, DateTimeOffset Timestamp, long PocId, string Act, string Actor, string? Reason, int? Revision, string? CommitSha,
-    string? AuditAct = null)
+    string? AuditAct = null, Pocs.PocTransferMark? Transfer = null)
     : RunEvent(RunId, EventType.PocActed, Timestamp);

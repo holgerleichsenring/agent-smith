@@ -1,3 +1,4 @@
+using AgentSmith.Application.Services.Pocs.Transfer;
 using AgentSmith.Application.Services.Pocs.Rollout;
 using AgentSmith.Application.Models;
 using AgentSmith.Application.Services.Pocs;
@@ -31,6 +32,7 @@ public static class PocHandlersExtensions
         return services.AddSingleton<PocProjectPresetGuard>().AddTransient<PocArchiveLimitsSource>()
             .AddTransient<PocImportedPublisher>()
             .AddTransient<ICommandHandler<PocIntakeContext>, PocIntakeHandler>()
-            .AddPocScan().AddPocBuild().AddPocGitOps().AddPocRollout().AddPocActs().AddPocLifetime(); // 2026-11-23-933dc, 933dd, c81eb, c81ec, c81ed, c81ee
+            .AddPocScan().AddPocBuild().AddPocGitOps().AddPocRollout().AddPocActs().AddPocLifetime() // 2026-11-23-933dc, 933dd, c81eb, c81ec, c81ed, c81ee
+            .AddPocTransfer(); // 2026-12-01-bfd2a
     }
 }

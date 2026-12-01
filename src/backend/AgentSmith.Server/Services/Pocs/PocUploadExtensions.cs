@@ -15,6 +15,8 @@ internal static class PocUploadExtensions
             .AddScoped<Acts.PocActLauncher>().AddScoped<Detail.PocDetailReader>().AddScoped<Variables.PocVariableApply>() // 2026-11-23-c81ed
             .AddScoped<Lifetime.PocExpiry>().AddScoped<Lifetime.PocReminderSeen>() // 2026-11-23-c81ee
             .AddScoped<Lifetime.PocExtendLauncher>().AddScoped<Lifetime.PocLifetimePass>()
+            .AddScoped<Transfer.PocTransferAccess>().AddScoped<Transfer.PocTransferTargets>().AddScoped<Transfer.PocTransferConversation>() // 2026-12-01-bfd2a
+            .AddSingleton<Transfer.PocTransferBrief>().AddScoped<Transfer.PocTransferBriefing>().AddScoped<Transfer.PocTransferRun>().AddScoped<Transfer.PocTransferLauncher>()
             .AddSingleton<Targets.SealingCertificateFetch>()
             .AddHttpClient(Targets.SealingCertificateFetch.ClientName)
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false }).Services;

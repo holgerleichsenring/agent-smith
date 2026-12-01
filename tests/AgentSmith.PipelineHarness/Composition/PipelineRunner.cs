@@ -40,6 +40,9 @@ public sealed class PipelineRunner(IServiceProvider services)
     /// </summary>
     public IReadOnlyList<ProjectTemplate>? TemplatesOverride { get; set; }
 
+    /// <summary>2026-12-01-bfd2a: the composed project's name, for a step that checks the run is its PoC's project's.</summary>
+    public string? ProjectName { get; set; }
+
     /// <summary>The RunId seeded into the last built context — lets a test read
     /// the run's cached result.md/plan.md back out of the artifact store.</summary>
     public string? LastRunId { get; private set; }
@@ -153,6 +156,7 @@ public sealed class PipelineRunner(IServiceProvider services)
         var agent = AgentOverride ?? new AgentConfig { Type = "claude", Model = "sonnet" };
         return new ResolvedProject
         {
+            Name = ProjectName ?? string.Empty,
             Repos = ReposOverride?.ToList() ?? [RepoOverride ?? BuildRepo()],
             Templates = TemplatesOverride?.ToList() ?? [],
             Tracker = new TrackerConnection { Type = TrackerType.GitHub, Url = "https://stub.test" },
