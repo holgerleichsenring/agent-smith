@@ -14,7 +14,11 @@ internal static class PocRenderRig
     public static PocTargetConfig Target() => PocsConfigTests.Sound().Targets[0];
 
     public static PocAppRender Render() =>
-        new(new PocDeploymentFields(new PocContainerFields()), new PocIngressFields(), new PocConfigMapRender(), new PocDeployFile());
+        new(new PocDeploymentFields(new PocContainerFields()), new PocIngressFields(), new PocConfigMapRender(), new PocDeployFile(),
+            new PocVariablePlacer());
+
+    /// <summary>2026-12-01-6f93: the sealed documents and values over <paramref name="file"/>.</summary>
+    public static PocSealedDocuments SealedDocuments(PocDeployFile file) => new(file, new PocSealedValues(file));
 
     /// <summary>2026-12-01-ebf3c: the six-file template installed before the Gateway API starter (<see cref="PocLegacyTemplate"/>);
     /// the starter itself is <see cref="StarterTemplate"/>.</summary>
@@ -59,4 +63,29 @@ internal static class PocRenderRig
     public static string File(IReadOnlyList<RenderedKind> files, string name) => files.Single(f => f.Name == name).Content;
 
     internal sealed record RenderedKind(string Name, string Content);
+
+    /// <summary>2026-12-01-6f93: an Argo Application over a platform chart that takes the variables as maps per deployment.</summary>
+    public const string ChartTemplate = """
+        apiVersion: argoproj.io/v1alpha1
+        kind: Application
+        metadata:
+          name: "poc-{app}"
+          namespace: argocd
+        spec:
+          project: pocs
+          source:
+            helm:
+              valuesObject:
+                deployments:
+                  - name: web
+                    image: "{image}"
+                    replicas: {replicas}
+                    configMap: {variables}
+                    sealedSecret: {sealed_variables}
+          destination:
+            namespace: "{namespace}"
+        """;
+
+    /// <summary>2026-12-01-6f93: the chart template as the only template file.</summary>
+    public static PocTemplate Chart(string? text = null) => new([new PocTemplateFile("application.yaml", text ?? ChartTemplate)], []);
 }

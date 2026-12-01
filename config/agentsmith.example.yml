@@ -766,8 +766,8 @@ pocs:
   #    #     push_user: poc-push
   #    #     push_password: poc_push_token
   #    # 2026-11-23-933dg: how the PoCs' secret variables reach the target. Each
-  #    # value is sealed in codeably to the Sealed Secrets controller's PUBLIC certificate (strict
-  #    # scope, namespace poc-<name>), so plaintext never lands in git. Get it with
+  #    # value is sealed in codeably to the Sealed Secrets controller's PUBLIC certificate (in the
+  #    # seal scope, namespace poc-<name>), so plaintext never lands in git. Get it with
   #    # 'kubeseal --fetch-cert' (or Fetch from the controller's URL in Settings > PoCs). Needed before
   #    # a PoC with a secret variable deploys.
   #    secrets:
@@ -777,6 +777,10 @@ pocs:
   #        ...
   #        -----END CERTIFICATE-----
   #      sealed_secrets_cert_url: https://sealed-secrets.poc.example.internal/v1/cert.pem   # http works too; then the certificate could be swapped on the way
+  #      # 2026-12-01-6f93: strict (default) binds each value to poc-<name>/poc-secrets; a template that
+  #      # places {sealed_variables} for a platform chart needs namespace-wide (or cluster-wide: any
+  #      # namespace can decrypt), and the chart's SealedSecret must carry the matching annotation.
+  #      scope: strict
   #    # 2026-11-23-c81eb: every deploy fills <template_path>/app/ of the GitOps repo (written once by
   #    # the target's Install, then yours to edit) into one file <deploy_root>/<poc>.yaml
   #    # (2026-12-01-f674) and commits it straight onto the default branch; your own app-of-apps

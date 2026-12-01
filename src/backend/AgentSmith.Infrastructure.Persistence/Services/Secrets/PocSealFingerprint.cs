@@ -10,7 +10,8 @@ namespace AgentSmith.Infrastructure.Persistence.Services.Secrets;
 /// ('as-poc-seal/v1') over the provider, the certificate's fingerprint, the namespace, every secret name and value in
 /// name order — each field length-prefixed. Keyed, so a stored digest reveals nothing of a short value; it changes when
 /// any input does, not on a re-wrap; a master-key rotation changes every fingerprint once. 2026-12-01-3515a: no pull
-/// mode or registry inputs any more.
+/// mode or registry inputs any more. 2026-12-01-6f93: a scope other than strict is one more field, 'scope=&lt;scope&gt;',
+/// after the namespace; strict adds none, so a strict seal keeps the fingerprint it had before scopes existed.
 /// </summary>
 public sealed class PocSealFingerprint(MasterKeyRing keys) : IPocSealFingerprint
 {
@@ -41,6 +42,7 @@ public sealed class PocSealFingerprint(MasterKeyRing keys) : IPocSealFingerprint
         var text = new StringBuilder();
         foreach (var field in new[] { inputs.Provider, inputs.CertificateFingerprint, inputs.Namespace })
             Field(text, field);
+        if (inputs.Scope != PocSecretScopes.Strict) Field(text, $"scope={inputs.Scope}");
         foreach (var (name, value) in inputs.Secrets.OrderBy(s => s.Key, StringComparer.Ordinal))
             Field(Field(text, name), value.Reveal());
         return text.ToString();

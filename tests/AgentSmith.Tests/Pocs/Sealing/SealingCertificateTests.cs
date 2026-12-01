@@ -37,6 +37,16 @@ public sealed class SealingCertificateTests
         new PocSecretsConfig { SealedSecretsCert = KubeSealerTests.Fixture("kubeseal-cert.pem") }.Problems("main").Should().BeEmpty();
     }
 
+    // 2026-12-01-6f93: the scope is one of Sealed Secrets' three.
+    [Fact]
+    public void Problems_AnUnknownScope_IsRefusedNamingTheKey()
+    {
+        new PocSecretsConfig { Scope = "global" }.Problems("main").Should().ContainSingle()
+            .Which.Should().StartWith("pocs.targets[].secrets.scope of target 'main' is 'global'");
+        new PocSecretsConfig().Scope.Should().Be(PocSecretScopes.Strict);
+        new PocSecretsConfig { Scope = PocSecretScopes.ClusterWide }.Problems("main").Should().BeEmpty();
+    }
+
     [Fact]
     public void Problems_AnHttpClusterServiceCertUrl_IsAccepted() =>
         new PocSecretsConfig { SealedSecretsCertUrl = "http://sealed-secrets.sealed-secrets.svc:8080/v1/cert.pem" }

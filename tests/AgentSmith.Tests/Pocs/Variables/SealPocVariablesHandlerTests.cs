@@ -64,6 +64,26 @@ public sealed class SealPocVariablesHandlerTests : IDisposable
         Open(secrets.Content, "OPENAI_API_KEY", "poc-todo", PocSecretNames.Secrets).Should().Be("sk-live-value-933dg");
     }
 
+    // 2026-12-01-6f93: a namespace-wide seal opens under the namespace alone, its manifest says so where the controller
+    // reads it, and a scope change re-seals.
+    [Theory]
+    [InlineData(PocSecretScopes.NamespaceWide)]
+    [InlineData(PocSecretScopes.ClusterWide)]
+    public async Task Seal_AWiderScope_SealsUnderItsLabel_AnnotatesIt_AndChangesTheFingerprint(string scope)
+    {
+        var poc = await _rig.PocAsync("todo", "poc-ann");
+        await _rig.SetAsync(SecretScope.Poc(poc.Id), "OPENAI_API_KEY", "sk-live-value-933dg");
+        var strict = await SealAsync(poc);
+        _target.Secrets.Scope = scope;
+
+        var wide = await SealAsync(poc);
+
+        var manifest = wide.Files.Single().Content;
+        Open(manifest, "OPENAI_API_KEY", "poc-todo", "any-chart-name", scope).Should().Be("sk-live-value-933dg");
+        Regex.Matches(manifest, $"sealedsecrets.bitnami.com/{scope}: \"true\"").Should().HaveCount(2);
+        wide.SealFingerprint.Should().NotBe(strict.SealFingerprint);
+    }
+
     [Fact]
     public async Task Seal_AnEqualFingerprint_AnswersUnchanged_AChangedSecretChangesIt()
     {
@@ -151,10 +171,10 @@ public sealed class SealPocVariablesHandlerTests : IDisposable
         await db.Set<Poc>().Where(p => p.Id == pocId).ExecuteUpdateAsync(s => s.SetProperty(p => p.SealFingerprint, fingerprint));
     }
 
-    private string Open(string manifest, string key, string ns, string name)
+    private string Open(string manifest, string key, string ns, string name, string scope = PocSecretScopes.Strict)
     {
         var value = Regex.Match(manifest, $"\"{Regex.Escape(key)}\": (\\S+)").Groups[1].Value;
-        return Encoding.UTF8.GetString(KubeOpener.Open(_key.ExportParameters(true), Convert.FromBase64String(value), KubeSealer.Label(ns, name)));
+        return Encoding.UTF8.GetString(KubeOpener.Open(_key.ExportParameters(true), Convert.FromBase64String(value), KubeSealer.Label(scope, ns, name)));
     }
 
     public void Dispose()

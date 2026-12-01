@@ -15,7 +15,7 @@ public static class PocGitOpsExtensions
     {
         services.TryAddSingleton<IPocGitOpsStore, NoPocGitOpsStore>();
         return services.AddTransient<PocContainerFields>().AddTransient<PocDeploymentFields>().AddTransient<PocIngressFields>()
-            .AddTransient<PocConfigMapRender>()
+            .AddTransient<PocConfigMapRender>().AddTransient<PocVariablePlacer>().AddTransient<PocSealedValues>() // 2026-12-01-6f93
             .AddTransient<PocAppRender>().AddTransient<PocTemplateRead>()
             .AddSingleton<PocDeployFile>().AddTransient<PocLegacyDeployFolder>().AddTransient<PocSealedDocuments>()
             .AddTransient<PocDeployFilePlan>().AddTransient<PocDeployRemovalPlan>() // 2026-12-01-f674
@@ -24,7 +24,7 @@ public static class PocGitOpsExtensions
             .AddTransient<PocActedPublisher>().AddTransient<PocGitOpsDelete>() // 2026-11-23-c81ed
             .AddTransient<PocAppTemplateDefaults>().AddTransient<PocAppTemplateWrite>()
             .AddTransient<PocTemplateExample>().AddSingleton<PocTemplateChecklist>() // 2026-12-01-ebf3c
-            .AddTransient<IPocTemplateCheck, PocTemplateCheck>()
+            .AddTransient<IPocTemplateCheck, PocTemplateCheck>().AddSingleton<PocVariablesReach>().AddSingleton<PocSealedScope>()
             .AddTransient<ICommandHandler<GitOpsCommitContext>, GitOpsCommitHandler>();
     }
 }

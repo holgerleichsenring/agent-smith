@@ -59,7 +59,7 @@ internal sealed class GitOpsCommitRig
         var factory = Branch.Factory();
         var file = new PocDeployFile();
         var planner = new PocGitOpsPlanner(new PocTemplateRead(), PocRenderRig.Render(),
-            new PocDeployFilePlan(file, new PocSealedDocuments(file), new PocLegacyDeployFolder(file)));
+            new PocDeployFilePlan(file, PocRenderRig.SealedDocuments(file), new PocLegacyDeployFolder(file)), new PocSealedScope());
         var delivery = new GitOpsDelivery(factory, new DeployCiStatus(NullLogger<DeployCiStatus>.Instance));
         var acted = new PocActedPublisher(events.Object, TimeProvider.System);
         var commit = new PocGitOpsCommit(factory, planner, delivery, Store, new PocDeployedPublisher(events.Object, TimeProvider.System), acted);

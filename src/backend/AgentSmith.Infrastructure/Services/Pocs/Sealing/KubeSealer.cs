@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
+using AgentSmith.Contracts.Pocs;
 
 namespace AgentSmith.Infrastructure.Services.Pocs.Sealing;
 
@@ -16,8 +17,15 @@ public sealed class KubeSealer(EmeOaep oaep, RsaPublicOperation rsa)
     private const int NonceBytes = 12; // not a limit: AES-GCM nonce size
     private const int TagBytes = 16; // not a limit: AES-GCM tag size
 
-    /// <summary>The strict-scope label a value sealed for <paramref name="name"/> in <paramref name="ns"/> is bound to.</summary>
-    public static byte[] Label(string ns, string name) => Encoding.UTF8.GetBytes($"{ns}/{name}");
+    /// <summary>The label a value sealed for <paramref name="name"/> in <paramref name="ns"/> is bound to under
+    /// <paramref name="scope"/> — Sealed Secrets' EncryptionLabel (2026-12-01-6f93): strict '&lt;ns&gt;/&lt;name&gt;',
+    /// namespace-wide '&lt;ns&gt;', cluster-wide empty.</summary>
+    public static byte[] Label(string scope, string ns, string name) => Encoding.UTF8.GetBytes(scope switch
+    {
+        PocSecretScopes.ClusterWide => string.Empty,
+        PocSecretScopes.NamespaceWide => ns,
+        _ => $"{ns}/{name}",
+    });
 
     public byte[] Seal(RSAParameters key, byte[] plain, byte[] label)
     {

@@ -33,7 +33,8 @@ public sealed class PocSealer(IPocSealFingerprint fingerprint)
     {
         var files = new List<PocSecretFile>();
         if (plan.Secrets.Count > 0)
-            files.Add(plan.Provider.Render(new PocSecretOrder(plan.Namespace, PocSecretNames.Secrets, PocSecretTypes.Opaque, plan.Secrets, certificate)));
+            files.Add(plan.Provider.Render(new PocSecretOrder(plan.Namespace, PocSecretNames.Secrets, PocSecretTypes.Opaque, plan.Secrets, certificate,
+                plan.Scope)));
         return files;
     }
 

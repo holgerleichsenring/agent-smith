@@ -12,7 +12,7 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 public sealed class PocDeploymentFields(PocContainerFields container)
 {
     /// <summary>Null when set, else why the Deployment cannot carry them.</summary>
-    public string? Apply(YamlMappingNode deployment, PocRenderInput input)
+    public string? Apply(YamlMappingNode deployment, PocRenderInput input, PocPlacements placements)
     {
         ArgumentNullException.ThrowIfNull(deployment);
         ArgumentNullException.ThrowIfNull(input);
@@ -26,7 +26,7 @@ public sealed class PocDeploymentFields(PocContainerFields container)
         Set(Map(metadata, "annotations"), PocManifestNames.ChecksumAnnotation, PocYamlText.Text(input.Seal.VariablesChecksum));
         var pod = Map(template, "spec");
         return Items(pod, "containers").FirstOrDefault(c => Text(c, "name") == PocManifestNames.App) is { } app
-            ? container.Apply(app, input)
+            ? container.Apply(app, input, placements)
             : $"the Deployment '{PocManifestNames.App}' has no container '{PocManifestNames.App}' (spec.template.spec.containers)";
     }
 

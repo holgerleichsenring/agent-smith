@@ -15,8 +15,12 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 /// <para>2026-12-01-f674: the render is the documents of the PoC's one file — every template document, then the ConfigMap
 /// poc-config (<see cref="PocDeployFile"/> composes it with the sealed documents). A template document ConfigMap
 /// poc-config is refused: codeably generates it, and the sealed documents follow it in the file.</para>
+/// <para>2026-12-01-6f93: {variables} and {sealed_variables} are placed (<see cref="PocVariablePlacer"/>); a placed
+/// {variables} leaves the ConfigMap poc-config out. A template document SealedSecret poc-secrets is refused too, so the
+/// sealed documents at the file's end are always codeably's.</para>
 /// </summary>
-public sealed class PocAppRender(PocDeploymentFields deployment, PocIngressFields ingress, PocConfigMapRender configMap, PocDeployFile file)
+public sealed class PocAppRender(
+    PocDeploymentFields deployment, PocIngressFields ingress, PocConfigMapRender configMap, PocDeployFile file, PocVariablePlacer placer)
 {
     public (PocRendered? Rendered, string? Refusal) Render(PocTemplate template, PocRenderInput input)
     {
@@ -24,14 +28,24 @@ public sealed class PocAppRender(PocDeploymentFields deployment, PocIngressField
         ArgumentNullException.ThrowIfNull(input);
         var (files, unreadable) = Parse(template, input);
         if (files is null) return (null, unreadable);
-        if (files.FirstOrDefault(f => f.Documents.Any(file.IsConfig)) is { } taken)
-            return (null, $"the app template's {taken.Name} holds a ConfigMap {PocSecretNames.Config}, which codeably generates into the PoC's file; rename it");
-        var (setDeployment, refused) = Owned(files, input);
+        if (Taken(files) is { } taken) return (null, taken);
+        var (placements, misplaced) = placer.Place(files, input.Plain);
+        if (placements is null) return (null, misplaced);
+        var (setDeployment, refused) = Owned(files, input, placements);
         if (refused is not null) return (null, refused);
-        files.Add(configMap.Render(input.Namespace, input.Plain));
+        if (!placements.Variables) files.Add(configMap.Render(input.Namespace, input.Plain));
         foreach (var document in files.SelectMany(f => f.Documents)) PocStringFields.Requote(document);
         var placed = setDeployment || template.Files.Any(f => f.Text.Contains(PocPlaceholders.Checksum, StringComparison.Ordinal));
-        return (new PocRendered([.. files.SelectMany(f => f.Documents)], placed), null);
+        return (new PocRendered([.. files.SelectMany(f => f.Documents)], placed, placements), null);
+    }
+
+    private string? Taken(List<PocManifestFile> files)
+    {
+        if (files.FirstOrDefault(f => f.Documents.Any(file.IsConfig)) is { } config)
+            return $"the app template's {config.Name} holds a ConfigMap {PocSecretNames.Config}, which codeably generates into the PoC's file; rename it";
+        return files.FirstOrDefault(f => f.Documents.Any(file.IsSealedSecrets)) is { } secrets
+            ? $"the app template's {secrets.Name} holds a SealedSecret {PocSecretNames.Secrets}, which codeably seals into the PoC's file; rename it"
+            : null;
     }
 
     private static (List<PocManifestFile>?, string?) Parse(PocTemplate template, PocRenderInput input)
@@ -52,10 +66,10 @@ public sealed class PocAppRender(PocDeploymentFields deployment, PocIngressField
 
     /// <summary>Sets the Deployment and the Ingress 'app' where the template holds them; whether the Deployment was set,
     /// or why one cannot carry the fields.</summary>
-    private (bool Deployment, string? Refusal) Owned(List<PocManifestFile> files, PocRenderInput input)
+    private (bool Deployment, string? Refusal) Owned(List<PocManifestFile> files, PocRenderInput input, PocPlacements placements)
     {
         var deploy = Find(files, "Deployment");
-        if (deploy is { } d && deployment.Apply(d.Document, input) is { } badDeployment) return (false, $"{d.File}: {badDeployment}");
+        if (deploy is { } d && deployment.Apply(d.Document, input, placements) is { } badDeployment) return (false, $"{d.File}: {badDeployment}");
         if (Find(files, "Ingress") is { } route && ingress.Apply(route.Document, input) is { } badIngress)
             return (false, $"{route.File}: {badIngress}");
         return (deploy is not null, null);

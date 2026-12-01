@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-6f93
+
+decisions:
+  - category: Architecture
+    chose: "The template decides how a PoC's variables reach the container: {variables} and {sealed_variables} place them as maps for a chart that creates its own ConfigMap and SealedSecret; without them codeably writes poc-config and poc-secrets exactly as before; each half decided on its own"
+    over: "Always writing poc-config/poc-secrets, or a per-target switch between the two forms"
+    reason: "decider: operator — 2026-12-01. The operator's shared Helm chart takes configMap/sealedSecret maps in valuesObject per deployment, cannot reference existing ConfigMaps or Secrets and has no pod annotations. No second path: one render, one file, the placeholder chooses which objects codeably writes."
+  - category: Security
+    chose: "New pocs.targets[].secrets.scope (strict default, namespace-wide, cluster-wide) with Sealed Secrets' labels ('<ns>/<name>', '<ns>', ''); non-strict manifests carry sealedsecrets.bitnami.com/<scope>: \"true\" on metadata and spec.template.metadata; strict + a placed {sealed_variables} is refused naming the key, per target and template, also for a PoC without secrets"
+    over: "Deriving the scope from the template, or sealing raw values under strict with the chart's guessed name"
+    reason: "decider: operator — 2026-12-01 (the setting, its values and the refusal) / agent (both annotation places: the controller's SealedSecret.Scope() reads spec.template, kubeseal writes both). The chart names its secret, so a strict label can never match; cluster-wide is offered with its trade-off shown (any namespace can decrypt)."
+  - category: Implementation
+    chose: "A scope other than strict is one more fingerprint field 'scope=<scope>'; strict adds none, pinned by a literal digest computed before the change"
+    over: "Always hashing the scope"
+    reason: "decider: agent. Hashing strict too would change every existing fingerprint, re-seal every PoC and restart every pod at the upgrade. Field counts differ (3+2k vs 4+2k), so no strict input collides with a scoped one (reviewer)."
+  - category: Implementation
+    chose: "Stable ciphertexts by reuse from the branch: an unchanged seal keeps the map the PoC's file holds at the same place (document kind + metadata.name, then the key/index path), else the encryptedData of the poc-secrets document in its sealed tail; neither → Missing '{sealed_variables}' (fingerprint cleared, deploy fails once, retry re-seals)"
+    over: "Keeping the ciphertexts in the seal result or on the Poc row (a new column and migration on three providers)"
+    reason: "decider: agent (the operator left the choice). The f674 rule already keeps sealed documents from the branch; the same rule for maps needs no storage. SealedSecret encryptedData values are exactly kubeseal --raw output, so one sealed value serves both forms. Cost, stated in upgrade_impact and the Missing sentence: a template edit that moves {sealed_variables} or switches forms under an unchanged seal fails that deploy once (reviewer finding 4)."
+  - category: Implementation
+    chose: "{variables}/{sealed_variables} are swapped as text for sentinels before parsing (like the other placeholders), and PocVariablePlacer turns a sentinel that is a whole value — quoted or not — into a flow mapping; inside a longer value or as a key it is refused naming the file"
+    over: "Substituting the flow-mapping text directly"
+    reason: "decider: agent. The brief asked for text filling; a text substitution cannot tell a whole value from a string fragment (a map inside a quoted string would break the YAML or silently become text), and the plan needs the placed nodes to fill and to find again. The output equals what text filling would produce. Quoted whole values accepted (reviewer finding 7)."
+  - category: Implementation
+    chose: "Container 'app' of a Deployment 'app' keeps the template's own envFrom items, drops its refs to poc-config/poc-secrets and puts codeably's remaining refs first"
+    over: "Replacing envFrom as before"
+    reason: "decider: agent. With {variables} placed into a template ConfigMap, the replacement would have wiped the template's own ref and the variables would never reach the pod (reviewer finding 1, blocker). The starter renders byte-equal; a template with extra envFrom items changes once (upgrade_impact)."
+  - category: Implementation
+    chose: "Without a ConfigMap poc-config the sealed tail is the trailing SealedSecrets poc-secrets; a template document SealedSecret poc-secrets is refused like a ConfigMap poc-config"
+    over: "A comment marker before the sealed documents, or counting template documents"
+    reason: "decider: agent. A marker changes every existing file once; counting breaks on a template edit. The refusal keeps the tail unambiguous (reviewer finding 6)."
+  - category: Scope
+    chose: "Check template: 'variables' ✓ when both halves reach the container (placed, Deployment 'app', or poc-config / optional poc-secrets referenced in the template); 'secrets_scope' only with a placed {sealed_variables}: ⚠ with the refusal sentence under strict, ✓ saying the chart must declare the same scope"
+    over: "Letting the render refuse strict, so Check shows a single broken item"
+    reason: "decider: operator (the items) / agent (refusal in the planner, not the render, so Check can show the rest of the list)."

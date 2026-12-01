@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using AgentSmith.Contracts.Models.ConfigStudio;
 using AgentSmith.Contracts.Models.Configuration;
 using AgentSmith.Contracts.Pocs;
@@ -12,9 +11,10 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 /// image and host in the output, replicas, the variables, the checksum, a Namespace document, the Argo Application when
 /// the cluster's own app-of-apps deploys the folders, skipped files, and the two target keys a deploy refuses without.
 /// 2026-12-01-f674: it checks the PoC's composed file; the Argo item applies whenever argo is set, because the follow
-/// reads the Application poc-&lt;name&gt; the file must hold.
+/// reads the Application poc-&lt;name&gt; the file must hold. 2026-12-01-6f93: the variables item is
+/// <see cref="PocVariablesReach"/>; a template that places {sealed_variables} adds the secrets_scope item.
 /// </summary>
-public sealed partial class PocTemplateChecklist
+public sealed class PocTemplateChecklist(PocVariablesReach reach, PocSealedScope scope)
 {
     public IReadOnlyList<Item> Check(PocTemplate template, PocRendered rendered, PocRenderInput input, string text)
     {
@@ -32,8 +32,8 @@ public sealed partial class PocTemplateChecklist
                 "replicas follow the PoC's desired state", "no {replicas} and no Deployment 'app': Stop and Start do nothing"),
             Of("host", text.Contains(input.Host, StringComparison.Ordinal), $"the host {input.Host} is in the output",
                 "the host never reaches the output: the PoC is unreachable at its address"),
-            Of("variables", deployment || Variables(text), "poc-config and poc-secrets reach the container",
-                "poc-config or poc-secrets is not referenced, or poc-secrets is not optional: variables are missing, or a PoC without secrets never starts"),
+            reach.Check(template, rendered.Placements, deployment),
+            .. Scope(input.Target, rendered.Placements),
             Of("checksum", rendered.ChecksumPlaced, "the variables checksum is placed",
                 "no {variables_checksum} and no Deployment 'app': variable changes do not restart the pods"),
             Of("namespace", docs.Any(d => Is(d, "Namespace", input.Namespace)), $"a Namespace {input.Namespace} is rendered",
@@ -58,14 +58,18 @@ public sealed partial class PocTemplateChecklist
             $"no Application {name}{(string.IsNullOrWhiteSpace(argo.Project) ? "" : $" in project '{argo.Project}'")}: the rollout follow cannot find or read it");
     }
 
-    private static bool Variables(string text) =>
-        text.Contains(PocSecretNames.Config, StringComparison.Ordinal) && OptionalSecrets().IsMatch(text);
+    private IEnumerable<Item> Scope(PocTargetConfig target, PocPlacements placements)
+    {
+        if (!placements.HasSealed) yield break;
+        var refused = scope.Refusal(target, placements);
+        yield return new Item("secrets_scope", refused is null, refused is null
+            ? $"{PocSecretsConfig.ScopeKey} is {target.Secrets.Scope}; the chart's SealedSecret must declare that scope "
+              + $"(sealedsecrets.bitnami.com/{target.Secrets.Scope}: \"true\")"
+            : $"{char.ToUpperInvariant(refused[0])}{refused[1..]}: every deploy is refused");
+    }
 
     private static Item Of(string key, bool ok, string holds, string breaks) => new(key, ok, ok ? holds : breaks);
 
     private static bool Is(YamlMappingNode doc, string kind, string name) =>
         PocYamlTree.Text(doc, "kind") == kind && PocYamlTree.MapOf(doc, "metadata") is { } meta && PocYamlTree.Text(meta, "name") == name;
-
-    [GeneratedRegex(@"poc-secrets[""']?\s*\n(\s*[^\n]*\n){0,2}?\s*optional:\s*[""']?true", RegexOptions.IgnoreCase)]
-    private static partial Regex OptionalSecrets();
 }

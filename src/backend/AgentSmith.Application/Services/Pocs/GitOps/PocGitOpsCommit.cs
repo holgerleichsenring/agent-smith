@@ -53,8 +53,9 @@ public sealed class PocGitOpsCommit(
     {
         if (plan.Missing.Count == 0) return null;
         await store.ClearSealFingerprintAsync(job.Poc.PocId, CancellationToken.None);
-        return $"{job.Paths.File} holds no sealed {plan.Missing[0]} although the seal is unchanged; the seal fingerprint of "
-            + $"'{job.Poc.Name}' is cleared, so a retry seals it again.";
+        return $"{job.Paths.File} holds no sealed {plan.Missing[0]} although the seal is unchanged (a template edit that moves "
+            + $"{PocPlaceholders.SealedVariables} or switches between it and {PocSecretNames.Secrets} does this once); the seal "
+            + $"fingerprint of '{job.Poc.Name}' is cleared, so a retry seals it again.";
     }
 
     private async Task<GitOpsCommitOrder?> ReplanAsync(PocGitOpsJob job, ISourceProvider provider, BranchName branch, CancellationToken ct)

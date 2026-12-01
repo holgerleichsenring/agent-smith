@@ -29,12 +29,17 @@ public sealed class PocDeployFile
         return (end < 0 ? text : text[..end]).TrimEnd('\r') == Header(poc);
     }
 
-    /// <summary>The documents after the ConfigMap poc-config: the sealed documents the file holds.</summary>
+    /// <summary>The documents after the ConfigMap poc-config: the sealed documents the file holds. 2026-12-01-6f93: a file
+    /// without one (the template placed {variables}) ends in them: the trailing SealedSecrets poc-secrets, which a template
+    /// may not hold itself.</summary>
     public IReadOnlyList<YamlMappingNode> SealedTail(string text)
     {
         var documents = Documents(text);
         var config = documents.FindIndex(IsConfig);
-        return config < 0 ? [] : documents[(config + 1)..];
+        if (config >= 0) return documents[(config + 1)..];
+        var start = documents.Count;
+        while (start > 0 && IsSealedSecrets(documents[start - 1])) start--;
+        return documents[start..];
     }
 
     /// <summary>The mapping documents of a YAML stream, in order.</summary>
@@ -45,8 +50,13 @@ public sealed class PocDeployFile
         return stream.Documents.Select(d => d.RootNode).OfType<YamlMappingNode>().ToList();
     }
 
+    /// <summary>2026-12-01-6f93: whether a document is the SealedSecret poc-secrets codeably seals.</summary>
+    public bool IsSealedSecrets(YamlMappingNode document) => Is(document, "SealedSecret", PocSecretNames.Secrets);
+
     /// <summary>Whether a document is the ConfigMap poc-config codeably generates.</summary>
-    public bool IsConfig(YamlMappingNode document) =>
-        PocYamlTree.Text(document, "kind") == "ConfigMap" && PocYamlTree.MapOf(document, "metadata") is { } meta
-        && PocYamlTree.Text(meta, "name") == PocSecretNames.Config;
+    public bool IsConfig(YamlMappingNode document) => Is(document, "ConfigMap", PocSecretNames.Config);
+
+    private static bool Is(YamlMappingNode document, string kind, string name) =>
+        PocYamlTree.Text(document, "kind") == kind && PocYamlTree.MapOf(document, "metadata") is { } meta
+        && PocYamlTree.Text(meta, "name") == name;
 }

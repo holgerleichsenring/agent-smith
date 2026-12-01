@@ -41,9 +41,27 @@ public sealed class PocSealFingerprintTests
         new PocSealFingerprint(new MasterKeyRing(_ => null)).IsAvailable.Should().BeFalse();
     }
 
+    [Fact]
+    public void Of_StrictScope_EqualsTheDigestBeforeScopesExisted()
+    {
+        var fixedKey = Convert.ToBase64String(Enumerable.Repeat((byte)0x42, 32).ToArray());
+
+        Fingerprint(fixedKey).Of(Inputs("token-value-1")).Should().Be("hmac-sha256:fe2dff305d0f8c4b0d6b042ed798798f9bbc29080e047a03dad422dd20775adc",
+            "a strict seal must not change on upgrade, or every PoC re-seals and restarts");
+    }
+
+    [Fact]
+    public void Of_EachScope_IsItsOwnFingerprint()
+    {
+        var inputs = Inputs("token-value-1");
+        var prints = PocSecretScopes.All.Select(scope => Fingerprint(Key).Of(inputs with { Scope = scope })).ToList();
+
+        prints.Should().OnlyHaveUniqueItems();
+    }
+
     private static PocSealFingerprint Fingerprint(string key) =>
         new(new MasterKeyRing(name => name == MasterKeyRing.Variable ? key : null));
 
-    private static PocSealInputs Inputs(string value) => new("sealed_secrets", "sha256:cert", "poc-todo",
+    private static PocSealInputs Inputs(string value) => new("sealed_secrets", "sha256:cert", "poc-todo", PocSecretScopes.Strict,
         new Dictionary<string, SecretInput> { ["OPENAI_API_KEY"] = new(value) });
 }

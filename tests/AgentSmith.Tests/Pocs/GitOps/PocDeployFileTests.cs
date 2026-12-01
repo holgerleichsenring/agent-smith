@@ -44,6 +44,16 @@ public sealed class PocDeployFileTests
     [Fact]
     public void SealedTail_WithoutPocConfig_IsEmpty() => _file.SealedTail("kind: Namespace\n").Should().BeEmpty();
 
+    // 2026-12-01-6f93: a placed {variables} leaves poc-config out; the trailing SealedSecrets poc-secrets are the tail.
+    [Fact]
+    public void SealedTail_WithoutPocConfig_IsTheTrailingPocSecrets()
+    {
+        var text = _file.Compose("shop", _file.Documents("kind: Namespace\nmetadata:\n  name: poc-secrets\n"), _file.Documents(PocRenderRig.SealedText));
+
+        _file.SealedTail(text).Should().ContainSingle().Which.Should().Match<YamlDotNet.RepresentationModel.YamlMappingNode>(d => _file.IsSealedSecrets(d));
+        _file.IsSealedSecrets(_file.Documents("kind: Namespace\nmetadata:\n  name: poc-secrets\n")[0]).Should().BeFalse();
+    }
+
     [Theory]
     [InlineData(true, "shop", true)]
     [InlineData(true, "other", false)]
