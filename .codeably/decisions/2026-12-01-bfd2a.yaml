@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-bfd2a
+
+decisions:
+  - category: Architecture
+    chose: "The code reaches the project as a branch of its repo: a poc-transfer run (PoC preset, one step) copies the revision's committed folder into poc/<key>/ on poc-transfer/<key>, cut from the default branch"
+    over: "The conversation reading the PoC's source repo branch directly; attaching the files to the conversation only"
+    reason: "decider: operator (task statement: prefer what needs no new access rules and leaves the code where the developers work). The copy writes to a repository, so it is a step of a run with a run id; the project's own repo credential pushes it, the PoC target's source credential fetches."
+  - category: Architecture
+    chose: "The design turn reads the code from the conversation's upload: the run reads the copied folder back and the route keeps it as one reference set through ReferenceSetUpload's typed core"
+    over: "Teaching the design turn to read a branch (a per-conversation scope revision)"
+    reason: "A design turn opens its repo scopes without a revision (the default branch) and its work clone's only credentialed step is the clone, so neither sees poc-transfer/<key> (spec fact 3, adversarial review finding 1). Conversation uploads are already read-only reference scopes of every turn and keep code files; no second read path, no change to the turn runner. The brief tells the conversation the branch is unmerged and that the first proposed work brings it in."
+  - category: Implementation
+    chose: "git fetch --depth 1 --no-tags <source url> <sha> into the destination's sparse blob-less clone, then git read-tree --prefix=poc/<key>/ -u <sha>:<folder>; no fallback when the host does not give the sha"
+    over: "Reusing PocFolderWrite with files read back from a source clone (the reviewer's proposal); fetching the PoC branch as a fallback"
+    reason: "Reading files back from a sandbox goes through ReadFile, which carries text — a binary (an image, a font) would be corrupted in the product repo. git moves blobs and modes intact. Verified against real partial clones (file:// with uploadpack.allowFilter) and in PocTransferCopyTests, including a commit that is not the branch head. A branch fallback cannot reach a non-head commit at depth 1 nor a pre-ebf3a revision on the default branch, so a missing sha fails naming it."
+  - category: Implementation
+    chose: "The revision copied is the one the PoC runs when it was committed, else its latest committed one"
+    over: "Always the latest revision"
+    reason: "What the admin looks at running is what is worth keeping; a newer revision that never deployed may be broken."
+  - category: Implementation
+    chose: "The route opens the conversation first (minted dialog id, the admin as owner), runs poc-transfer awaited through IActRun with the claimed run id, deletes the still-empty conversation when the run failed, and never deletes it after a run that ended well"
+    over: "Running first and opening afterwards; answering 202 before the run"
+    reason: "The run's audit entry names the conversation it started, so the conversation must exist first. The awaited run gives the button a real answer (as variables and extend do). Everything after the claim runs on no token so a closed tab cannot leave a half transfer (review finding 6). A refused upload or a brief that could not be sent does not undo a copy that landed (review finding 7); a refused upload becomes a note in the answer and the brief."
+  - category: Implementation
+    chose: "A folder with more files than a set holds (ReferenceSetLimits.MaxFiles) is not read back; a file holding a NUL byte or one the sandbox does not read is named as left out"
+    over: "A new size or count limit for transfers"
+    reason: "No new limit: the existing set bound and git's own binary rule (as PocBinaryFiles uses it). Everything else is handed to ReferenceSetValidator, which keeps or names what a set may hold (review findings 2 and 11)."
+  - category: Security
+    chose: "Only pocs.admin transfers, and only into a project where the admin holds dialog.write; the conversation's turns may start runs as the admin's runs.control in that project allows (DialogMessageScope.MayStartRuns)"
+    over: "A request/approval process with the maker; project permissions alone"
+    reason: "decider: operator (task statement: no request/approval process, the maker has nothing to do with it, admin only, check both). The routes open as the detail page does and answer 403 with a sentence, which an endpoint filter could not."
+  - category: Security
+    chose: "The detail names a hand-over to every viewer (project, who, when, branch) and its conversation only to the caller who owns it"
+    over: "The link for every pocs.admin holder (the spec's first draft)"
+    reason: "A conversation can be reached only by its owner (SpecDialogOwnership.MayReach), so a link for anyone else leads to a refusal; a maker sees nothing of the project's side (review finding 8)."
+  - category: Persistence
+    chose: "The mark (project, repo, branch, folder, commit, revision, session, dialog, owner) rides on PocActedEvent.Transfer and is kept in a nullable PocAuditEntries.TransferJson, generated with dotnet ef migrations add AddPocAuditTransfer for SQLite, SQL Server and PostgreSQL"
+    over: "Parsing the audit reason; typed columns per field"
+    reason: "Audit entries are written only by the run event projection; FindingIdsJson is the precedent for an act's own structured detail. The reason stays the short human sentence."
+  - category: Implementation
+    chose: "The brief is routed through DashboardDialogDispatcher on a fresh scope off the request, as OwnerOf(admin) with the admin's display name"
+    over: "A new server-side conversation start"
+    reason: "No second path: the same route a typed first message and a series message take (SeriesTicketMessage), so the brief lands in the conversation just opened (review finding 9)."
+  - category: Implementation
+    chose: "A key minted before 2026-12-01-b518d (no id prefix) is prefixed with the PoC's id in the folder and branch name"
+    over: "The bare key for every PoC"
+    reason: "An older key is unique only among live PoCs of one target, so two PoCs handed to one repo could share a branch and overwrite each other's folder (implementation review finding 4). A new key already starts with the id and is used as it is."
+  - category: Implementation
+    chose: "After the copy landed, a folder that cannot be listed is a note, and a conversation that could not be opened still runs the step, which refuses and ends the claimed run"
+    over: "Failing the run on the read-back; answering 500 with the claim left live"
+    reason: "Implementation review findings 1 and 2: the PoC's slot must be released by a finished run, and a copy that landed must not be reported as failed."
+  - category: Implementation
+    chose: "No pull request from the transfer branch"
+    over: "Opening a PR from poc-transfer/<key> to the default branch in the run"
+    reason: "Bringing a prototype in is the developers' first piece of work; the conversation proposes it as the first ticket. A PR nobody asked for would sit open on a product repo."

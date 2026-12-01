@@ -76,6 +76,34 @@ internal sealed class PocGitRig : IAsyncDisposable
         return new(Sandbox(), new PocSparseCheckout(git, tokens), git, files, Push(git, operations, tokens), operations);
     }
 
+    /// <summary>2026-12-01-bfd2a: a project's own repo — a second bare origin on 'main' holding main.cs, served for
+    /// partial clones — that a transfer copies into.</summary>
+    internal async Task<RepoConnection> ProductAsync()
+    {
+        var seed = Path.Combine(_root, "product-seed");
+        Directory.CreateDirectory(seed);
+        await File.WriteAllTextAsync(Path.Combine(seed, "main.cs"), "class Product {}\n");
+        await GitAsync(seed, "init", "-q", "-b", "main");
+        await CommitAllAsync(seed, "product");
+        await GitAsync(_root, "clone", "-q", "--bare", seed, Product);
+        await GitAsync(_root, "--git-dir", Product, "config", "uploadpack.allowFilter", "true");
+        return new RepoConnection { Name = "product", Type = RepoType.GitHub, Url = Product, DefaultBranch = "main" };
+    }
+
+    internal string Product => Path.Combine(_root, "product.git");
+
+    internal Task<string> ProductGitAsync(params string[] args) => GitAsync(_root, ["--git-dir", Product, .. args]);
+
+    /// <summary>2026-12-01-bfd2a: the transfer copy over the rig's sandboxes.</summary>
+    internal AgentSmith.Application.Services.Pocs.Transfer.PocTransferCopy TransferCopy()
+    {
+        var files = new SandboxFileReaderFactory();
+        var git = new PocGit(TestGitCredentials.Resolver);
+        var operations = SeriesDoubles.Git(files);
+        return new(Sandbox(), new PocSparseCheckout(git, TestGitCredentials.Resolver), git, Push(git, operations), operations,
+            new AgentSmith.Application.Services.Pocs.Transfer.PocTransferFiles(git, files, NullLogger<AgentSmith.Application.Services.Pocs.Transfer.PocTransferFiles>.Instance));
+    }
+
     private static PocFolderPush Push(PocGit git, SandboxGitOperations operations, IGitTokenResolver? tokens = null) =>
         new(operations, AgentSmith.Tests.TestSupport.TestPushers.Plain(), git, tokens ?? TestGitCredentials.Resolver);
 

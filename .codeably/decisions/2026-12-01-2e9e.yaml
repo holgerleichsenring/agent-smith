@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-2e9e
+
+decisions:
+  - category: Architecture
+    chose: "A warning from the target's folders alone: template_path is deploy_root, lies below it, or deploy_root is empty"
+    over: "Reading the operator's root Application through Argo CD and checking its directory.recurse and exclude"
+    reason: "decider: operator. The Argo CD read token may hold only 'applications, get' on the PoC project, and nothing names which Application reads the deploy root, so guessing it would read the wrong one or need a wider token. The folders are known, so the warning is exact about the risk and leaves the check to the platform team."
+  - category: Implementation
+    chose: "The sync_scope item appears only when it warns, and Install appends the same sentence to its outcome without failing"
+    over: "An always-present item that is ok when the folders are apart, or failing Install"
+    reason: "decider: agent. A correctly scoped root Application is invisible to codeably, so the warning cannot turn ok on its own; an item that is ok whenever the folders are apart says nothing useful. Failing Install would block a setup that is fine with recurse: false."
+  - category: Implementation
+    chose: "Only a 403 on api/v1/applications/<name> names the missing application; 401 and other 403s keep the token sentence"
+    over: "Rewording every 401/403 from Argo CD"
+    reason: "decider: agent. Argo CD hides existence only for an application read; a 401 is always the token, and other paths name a resource that exists."

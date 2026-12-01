@@ -43,6 +43,21 @@ public sealed class PocTemplateCheckTests
         report.Items.Single(i => i.Key == "argo").Sentence.Should().Contain("no Application poc-example");
     }
 
+    // 2026-12-01-2e9e: deploy_root empty is the repo root, so the template folder lies in the root application's scope.
+    [Fact]
+    public async Task Run_ATemplateBelowTheRepoRootDeployRoot_WarnsSyncScope()
+    {
+        Seed(PocRenderRig.StarterTemplate().Files);
+        var target = Target();
+        (target.Argo, target.DeployRoot) = (null, "");
+
+        var report = await Sut().RunAsync(new PocTemplateCheckRequest(target), default);
+
+        report.Items.Where(i => !i.Ok).Select(i => i.Key).Should().Equal("sync_scope");
+        report.Items.Single(i => i.Key == "sync_scope").Sentence.Should().Contain("directory.recurse: false")
+            .And.Contain("exclude 'poc-template/**'");
+    }
+
     [Fact]
     public async Task Run_AnApplicationWithoutTheChecksum_WarnsChecksumAndNamespace()
     {

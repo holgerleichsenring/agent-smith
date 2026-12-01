@@ -120,6 +120,19 @@ public sealed class ArgoCdClientTests
         logs.Lines.Should().NotContain(l => l.Contains(_token));
     }
 
+    // 2026-12-01-2e9e: Argo CD answers 403 for an application that does not exist, so the refusal names both causes.
+    [Fact]
+    public async Task AForbiddenApplication_NamesTheRolePermission_AndAMissingApplication()
+    {
+        _host.Answers["/api/v1/applications/poc-todo"] = (HttpStatusCode.Forbidden, "permission denied");
+
+        var refused = await FluentActions.Awaiting(() => Client(new ListLogger()).GetApplicationAsync("poc-todo", default))
+            .Should().ThrowAsync<ArgoCdException>();
+
+        refused.Which.Message.Should().Contain("'applications, get'").And.Contain("does not exist")
+            .And.Contain("root application");
+    }
+
     [Fact]
     public void TheToken_IsACatalogValue_SoTheTraceMaskerReplacesIt()
     {

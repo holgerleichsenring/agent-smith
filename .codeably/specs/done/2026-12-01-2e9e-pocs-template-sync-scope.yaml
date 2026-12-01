@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-2e9e
+goal: "A PoC target warns when its app template sits where the GitOps root application would apply it, and the docs explain Argo CD's 403 for a missing application."
+
+applies_to: "default (Pocs GitOps: Check template, Install; Argo CD client; docs/host-it/pocs-platform.md, docs/how-it-works/pocs.md)"
+
+requires: [2026-12-01-ebf3c, 2026-12-01-f674, 2026-12-01-d644a, 2026-12-01-d115]
+
+upgrade_impact: "A target whose template_path lies in deploy_root (or whose deploy_root is empty) shows one more warning item in Check template and one more sentence after Install. No config or schema change."
+
+facts:
+  - claim: "Check template answers a checklist of ok/warning items and never refuses."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocTemplateCheck.cs, PocTemplateChecklist.cs"
+  - claim: "An empty deploy_root means the repo root; a folder may lie inside deploy_root."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocTargetConfig.cs:64-72, PocTargetFolders.cs:7-8"
+  - claim: "Every 401/403 from Argo CD is worded as a token refusal today."
+    evidence: "src/backend/AgentSmith.Infrastructure/Services/Providers/Argo/ArgoCdHttp.cs (Refusal)"
+
+scope:
+  in: >
+    WARN: a sync_scope warning item in Check template, and the same sentence after Install, when template_path is deploy_root,
+    lies below it, or deploy_root is empty, naming directory.recurse: false or exclude '<template_path>/**' on the Argo CD
+    application that reads the deploy root. REFUSAL: a 403 for an Argo CD application names both causes: the role lacks
+    'applications, get' on the project, or the application does not exist (Argo CD answers 403 for a missing one), e.g. the
+    root application's sync failed or does not pick up the PoC's file. DOCS: the root application's scope, the 403 behaviour
+    and the minimal RBAC for the read token.
+  out: "Reading the operator's root application through Argo CD to check its recurse/exclude settings."
+
+steps:
+  - id: scope
+    action: "PocTemplateSyncScope: the warning sentence or null; Check template adds it as the sync_scope item, Install appends it."
+  - id: refusal
+    action: "ArgoCdHttp: a 403 on api/v1/applications/<name> names the missing-application cause beside the role."
+  - id: docs
+    action: "pocs-platform.md (app-of-apps, troubleshooting, RBAC) and how-it-works/pocs.md."
+
+tests:
+  - "PocTemplateSyncScopeTests: inside, equal and empty deploy_root warn; disjoint folders do not."
+  - "PocTemplateCheckTests: a template below an empty deploy_root warns sync_scope."
+  - "ArgoCdClientTests: a 403 for an application names the missing application and the role permission."
+
+done:
+  - "Both warnings and the reworded refusal are tested; docs build strictly; the gate is green."

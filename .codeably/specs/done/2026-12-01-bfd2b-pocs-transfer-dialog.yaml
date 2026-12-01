@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-bfd2b
+goal: "The PoC detail page offers admins a Hand over card and dialog that start the transfer, and shows every viewer that the PoC was transferred."
+
+applies_to: "dashboard (pocs/detail: TransferCard, TransferDialog, PocDetailPage; lib/pocsApi; i18n messages; pocs.css)"
+
+requires: [2026-12-01-bfd2a, 2026-12-01-e317]
+
+upgrade_impact: "Dashboard only, behind pocs.enabled."
+
+facts:
+  - claim: "The detail page's right rail holds the lifetime panel, desired state, the cluster acts, readiness and, last, the danger zone."
+    evidence: "src/dashboard/src/components/pocs/detail/PocDetailPage.tsx:201-210"
+  - claim: "A conversation is handed to Work it out by /spec-dialog?open=<session>&on=<dialog>."
+    evidence: "src/dashboard/src/components/dialog/conversationHref.ts:13-20"
+  - claim: "Every UI text is a key of messages.ts with en and de."
+    evidence: ".codeably/contexts/dashboard/principles.md (Language)"
+
+scope:
+  in: >
+    HAND OVER card in the right rail above the danger zone, only when the detail says mayTransfer: one line on what
+    happens and a "Hand over to a project…" button. The dialog reads GET /api/pocs/{id}/transfer, offers a project
+    picker, a repo picker when the chosen project has several, an optional note, a summary sentence of what will happen
+    (branch, folder, a Work it out conversation; the PoC keeps running), and Hand over. While it runs the button says so;
+    after 202 it shows "Open the conversation" (conversationHref) and the page reads itself again; a refusal shows the
+    server's sentence. An earlier transfer makes the dialog say so first ("already handed to X on …").
+    TRANSFERRED MARK under the header for every viewer: "Handed over to <project> by <who> on <date>", with an "Open the
+    conversation" link only when the detail carries the session (the admin who owns that conversation). The audit list shows 'transferred'.
+    en + de copy, humanized.
+  out: "Server changes (2026-12-01-bfd2a)."
+
+steps:
+  - id: api
+    action: "pocsApi: PocTransfer types, getPocTransferTargets, postPocTransfer, PocDetail.mayTransfer/transfers."
+  - id: ui
+    action: "TransferCard, TransferDialog, TransferredMark, PocDetailPage wiring, pocs.css."
+  - id: copy
+    action: "i18n en + de; audit act label."
+  - id: tests
+    action: "Below."
+
+tests:
+  - "TransferDialog.test: projects listed; repo picker only with several repos; Hand over posts project, repo and note; success shows the conversation link; a refusal shows the sentence; an earlier transfer is named"
+  - "PocDetailPage.test: Hand over card only with mayTransfer; the transferred mark shows without a link for a maker and with one for an admin"
+
+done:
+  - "Affected vitest files and pnpm build green; full gate green at the spec commit."

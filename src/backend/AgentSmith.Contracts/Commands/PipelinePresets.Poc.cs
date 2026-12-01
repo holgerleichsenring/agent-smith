@@ -48,4 +48,11 @@ public static partial class PipelinePresets
     public const string PocExtendName = "poc-extend";
 
     public static readonly IReadOnlyList<string> PocExtend = [CommandNames.PocExtend];
+
+    /// <summary>2026-12-01-bfd2a: the run that hands a PoC to an existing project — its code copied onto a branch of the
+    /// project's repo — in its poc- project, started only through IActRun by the transfer route, which then starts the
+    /// conversation.</summary>
+    public const string PocTransferName = "poc-transfer";
+
+    public static readonly IReadOnlyList<string> PocTransfer = [CommandNames.PocTransfer];
 }

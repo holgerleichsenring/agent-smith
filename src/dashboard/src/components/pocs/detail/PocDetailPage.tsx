@@ -20,6 +20,8 @@ import { LifetimePanel } from "./LifetimePanel";
 import { PocDetailVariables } from "./PocDetailVariables";
 import { PocHeader } from "./PocHeader";
 import { ReadinessSetting } from "./ReadinessSetting";
+import { TransferCard } from "./TransferCard";
+import { TransferredMark } from "./TransferredMark";
 import { PocStory } from "../story/PocStory";
 import { PocFailureLine } from "../PocFailureLine";
 import { ROLLOUT_POLL_INTERVAL_MS } from "../rollout/PocRolloutPage";
@@ -168,6 +170,7 @@ export function PocDetailView({ poc, revisions, reread }: { poc: PocDetail; revi
   return (
     <div className="poc-detail" data-testid="poc-detail" data-state={poc.state}>
       <PocHeader poc={poc} onImageChanged={reread} />
+      <TransferredMark poc={poc} />
       {lifetime && (
         <LifetimeBanner poc={poc} lifetime={lifetime} busy={busy} onExtend={() => void onExtend()}
           onDelete={() => setDeleteFrom("banner")}>
@@ -204,6 +207,8 @@ export function PocDetailView({ poc, revisions, reread }: { poc: PocDetail; revi
           <ActButtons poc={poc} busy={busy} onAct={onAct} />
           <ReadinessSetting key={poc.desired.readinessPath ?? "tcp"} current={poc.desired.readinessPath}
             maxChars={poc.readinessPathMaxChars} enabled={poc.acts.apply} busy={busy} onAct={onAct} />
+          {/* 2026-12-01-bfd2b: an admin hands the PoC over to a project; not a danger, so above the zone. */}
+          <TransferCard poc={poc} onDone={reread} />
           {/* 2026-12-01-e317: the rarest and only irreversible act, apart at the end of the rail. */}
           <DeleteZone poc={poc} busy={busy} onAct={onAct} deleting={deleteFrom === "zone"}
             setDeleting={(open) => setDeleteFrom(open ? "zone" : null)} />

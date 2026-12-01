@@ -76,6 +76,18 @@ public sealed class PocTargetInstallTests
         second.Message.Should().Contain("already holds the app template");
     }
 
+    // 2026-12-01-2e9e: a template in the deploy root's subtree is a warning after Install, never a failure.
+    [Fact]
+    public async Task Execute_ATemplateBelowTheRepoRootDeployRoot_SucceedsAndWarnsTheSyncScope()
+    {
+        _edit = t => t.DeployRoot = "";
+
+        var result = await Handler().ExecuteAsync(new PocTargetInstallContext(new PipelineContext(), "main"), default);
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        result.Message.Should().Contain("below the deploy root the repository root").And.Contain("exclude 'poc-template/**'");
+    }
+
     // 2026-12-01-ebf3a: the pipeline goes to the source repo, the app template to the GitOps repo.
     [Fact]
     public async Task Execute_WithAGitOpsRepo_WritesThePipelineToTheSourceAndTheTemplateToTheGitOpsRepo()

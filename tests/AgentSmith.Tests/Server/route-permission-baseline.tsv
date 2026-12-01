@@ -79,6 +79,7 @@ GET	/api/pocs/{pocId:long}/image	pocs.read,runs.read	poc
 GET	/api/pocs/{pocId:long}/revisions	pocs.read,runs.read	poc
 GET	/api/pocs/{pocId:long}/revisions/{n:int}	pocs.read,runs.read	poc
 GET	/api/pocs/{pocId:long}/rollouts/{runId}	pocs.read,runs.read	poc
+GET	/api/pocs/{pocId:long}/transfer	pocs.read,runs.read	poc
 GET	/api/pocs/{pocId:long}/variables	pocs.read,runs.read	poc
 GET	/api/projects	runs.read	across
 GET	/api/projects/{name}/bootstrap	runs.read	route:name
@@ -177,6 +178,7 @@ POST	/api/pocs/{pocId:long}/acts/{act}	pocs.write,runs.read	poc
 POST	/api/pocs/{pocId:long}/reminders/seen	pocs.read,runs.read	poc
 POST	/api/pocs/{pocId:long}/revisions/{n:int}/overrule	pocs.overrule,runs.read	poc
 POST	/api/pocs/{pocId:long}/revisions/{n:int}/retry	pocs.write,runs.read	poc
+POST	/api/pocs/{pocId:long}/transfer	pocs.read,runs.read	poc
 POST	/api/projects/{name}/init	projects.init	route:name
 POST	/api/projects/{project}/deployments	runs.control	route:project
 POST	/api/runs/{runId}/answer	runs.control	run

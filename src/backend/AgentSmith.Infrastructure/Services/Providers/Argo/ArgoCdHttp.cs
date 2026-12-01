@@ -10,7 +10,7 @@ namespace AgentSmith.Infrastructure.Services.Providers.Argo;
 /// <summary>
 /// 2026-11-23-c81ec: sends one Argo CD API call with 'Authorization: Bearer &lt;token&gt;' and reads its JSON. 404 is
 /// null (the caller's 'none'); 401 and 403 are refusals naming the url, path and status; an unreachable server and a 5xx
-/// are transient refusals. Logs and refusals name url, path and status only — never a header, the token or a body.
+/// are transient refusals. 2026-12-01-2e9e: a 403 for an application names a missing application beside the role. Logs and refusals name url, path and status only — never a header, the token or a body.
 /// </summary>
 public sealed class ArgoCdHttp(HttpClient http, Uri server, string token, ILogger logger)
 {
@@ -60,11 +60,24 @@ public sealed class ArgoCdHttp(HttpClient http, Uri server, string token, ILogge
     private ArgoCdException Refusal(HttpStatusCode status, string path)
     {
         var code = (int)status;
-        var why = status is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden
-            ? "; the role token is refused or its AppProject role lacks the permission (pocs.targets[].argo.token_secret)"
-            : string.Empty;
+        var why = status switch
+        {
+            HttpStatusCode.Forbidden when path.StartsWith(ApplicationsPath, StringComparison.Ordinal) => MissingOrForbidden,
+            HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden =>
+                "; the role token is refused or its AppProject role lacks the permission (pocs.targets[].argo.token_secret)",
+            _ => string.Empty,
+        };
         return new ArgoCdException($"Argo CD {Server} answered status {code} for {path}{why}", isTransient: code >= 500);
     }
+
+    private const string ApplicationsPath = "api/v1/applications/";
+
+    // 2026-12-01-2e9e: Argo CD answers 403, not 404, for an application that does not exist, so a 403 here has two causes.
+    private const string MissingOrForbidden =
+        "; either the token's role lacks 'applications, get' on the project (pocs.targets[].argo.token_secret), or the "
+        + "application does not exist (Argo CD answers 403 for a missing application), e.g. because the sync of the root "
+        + "application that reads the deploy root failed or does not pick up the PoC's file; open that root application in "
+        + "Argo CD's UI";
 
     private static string Path(string pathAndQuery) => pathAndQuery.Split('?')[0];
 }

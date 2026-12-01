@@ -62,7 +62,7 @@ public sealed class PocActCompositionTests
         (await repo.OriginAsync("rev-list", "--count", $"{before}..main")).Trim().Should().Be("1", $"{preset} is one commit on main");
     }
 
-    private static async Task<long> DeployAsync(IServiceProvider sp, IServiceProvider services, PocHarnessRepo repo)
+    internal static async Task<long> DeployAsync(IServiceProvider sp, IServiceProvider services, PocHarnessRepo repo)
     {
         var (upload, _) = await sp.GetRequiredService<PocUploadAdmission>().AdmitAsync(Lee, new PocUpload("todo.zip", Zip(), null), default);
         var (started, refused) = await sp.GetRequiredService<PocImportLauncher>()

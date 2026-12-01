@@ -30,4 +30,18 @@ public sealed class PocActedPublisher(IEventPublisher events, TimeProvider clock
         await events.PublishAsync(new PocActedEvent(runId, clock.GetUtcNow(), pocId, PocActs.Extended, actor ?? string.Empty,
             reason, null, null, PocActs.Extended), ct);
     }
+
+    /// <summary>2026-12-01-bfd2a: a transfer copied the PoC's code into a project; recorded 'transferred' with its mark.</summary>
+    public async Task PublishTransferredAsync(
+        PipelineContext pipeline, long pocId, string actor, string reason, PocTransferMark mark, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(pipeline);
+        ArgumentNullException.ThrowIfNull(mark);
+        if (!pipeline.TryGet<string>(ContextKeys.RunId, out var runId) || string.IsNullOrEmpty(runId)) return;
+        await events.PublishAsync(new PocActedEvent(runId, clock.GetUtcNow(), pocId, TransferAct, actor, reason, mark.Revision,
+            mark.CommitSha, PocActs.Transferred, mark), ct);
+    }
+
+    /// <summary>2026-12-01-bfd2a: the act a transfer's event names; its audit act is PocActs.Transferred.</summary>
+    public const string TransferAct = "transfer";
 }

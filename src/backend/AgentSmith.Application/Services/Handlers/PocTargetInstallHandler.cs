@@ -19,6 +19,7 @@ namespace AgentSmith.Application.Services.Handlers;
 /// writes the pipeline and the app template only.</para>
 /// <para>2026-12-01-ebf3b: on Azure DevOps the push credential is resolved before anything is written, and after the YAML
 /// the pipeline poc-build-&lt;target&gt; is created or repointed and given it (<see cref="PocPipelineDefinition"/>).</para>
+/// <para>2026-12-01-2e9e: a template folder in the deploy root appends the sync-scope warning (<see cref="PocTemplateSyncScope"/>).</para>
 /// </summary>
 public sealed class PocTargetInstallHandler(
     PocsConfigSource config, PocTargetRepos repos, PocPipelineTemplate template, PocPipelineWrite write, PocAppTemplateWrite appTemplate,
@@ -40,6 +41,7 @@ public sealed class PocTargetInstallHandler(
         var pipeline = await PipelineAsync(repo, target, all.Pocs.Scan, cancellationToken);
         if (!pipeline.IsSuccess) return pipeline;
         var (written, said) = await appTemplate.WriteAsync(gitops, target, all.Pocs.Gitops, cancellationToken);
+        if (PocTemplateSyncScope.Warning(target) is { } warning) said = $"{said} {warning}"; // 2026-12-01-2e9e
         return written ? CommandResult.Ok($"{pipeline.Message} {said}") : CommandResult.Fail($"{pipeline.Message} {said}");
     }
 
