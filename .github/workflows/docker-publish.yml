@@ -9,6 +9,10 @@ on:
 
 env:
   DOCKER_NAMESPACE: holgerleichsenring
+  # A release-please merge is the only push that publishes version tags, so it gets its own
+  # concurrency group (a feature push right after it must not cancel it) and writes its own
+  # cache scope (so the two runs never write one gha cache key at the same time).
+  CACHE_SUFFIX: ${{ contains(github.event.head_commit.message, 'release-please--branches--main') && '-release' || '' }}
 
 # Serialise builds per ref so two pushes to main in quick succession (e.g. a
 # feature merge immediately followed by the release-please merge) don't run two
@@ -22,7 +26,7 @@ env:
 # commit contains the older one, so the older images would be stale a minute later. It
 # still serialises the shared gha cache (the old run is cancelled before the new one builds).
 concurrency:
-  group: docker-publish-${{ github.ref }}
+  group: docker-publish-${{ github.ref }}${{ contains(github.event.head_commit.message, 'release-please--branches--main') && '-release' || '' }}
   cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
@@ -192,8 +196,10 @@ jobs:
           # cli) don't read+write one shared gha cache key within a run — that
           # cross-image contention is the same race the concurrency group guards
           # across runs. Per-image scope also raises the cache hit-rate.
-          cache-from: type=gha,scope=${{ matrix.image }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+          cache-from: |
+            type=gha,scope=${{ matrix.image }}
+            type=gha,scope=${{ matrix.image }}-release
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}${{ env.CACHE_SUFFIX }}
 
   # 2026-10-01-283de: the browser sandbox image (Playwright Chromium + render.mjs), published
   # beside the carrier under the same tags. Each architecture builds on a NATIVE runner — no QEMU
@@ -243,8 +249,10 @@ jobs:
           build-args: |
             AGENTSMITH_BUILD_REVISION=${{ github.sha }}
             AGENTSMITH_RELEASE_VERSION=${{ steps.release_tags.outputs.version }}
-          cache-from: type=gha,scope=agent-smith-sandbox-browser-${{ matrix.arch }}
-          cache-to: type=gha,mode=max,scope=agent-smith-sandbox-browser-${{ matrix.arch }}
+          cache-from: |
+            type=gha,scope=agent-smith-sandbox-browser-${{ matrix.arch }}
+            type=gha,scope=agent-smith-sandbox-browser-${{ matrix.arch }}-release
+          cache-to: type=gha,mode=max,scope=agent-smith-sandbox-browser-${{ matrix.arch }}${{ env.CACHE_SUFFIX }}
 
       # A module script and a root-relative stylesheet render from the local origin; 127.0.0.1:6379,
       # a name resolving to 10.0.0.1, IPv6 / IPv4-mapped / 0.0.0.0 literals and a loopback websocket
@@ -276,7 +284,9 @@ jobs:
           build-args: |
             AGENTSMITH_BUILD_REVISION=${{ github.sha }}
             AGENTSMITH_RELEASE_VERSION=${{ steps.release_tags.outputs.version }}
-          cache-from: type=gha,scope=agent-smith-sandbox-browser-${{ matrix.arch }}
+          cache-from: |
+            type=gha,scope=agent-smith-sandbox-browser-${{ matrix.arch }}
+            type=gha,scope=agent-smith-sandbox-browser-${{ matrix.arch }}-release
 
       - name: Export digest
         if: github.event_name != 'pull_request'
