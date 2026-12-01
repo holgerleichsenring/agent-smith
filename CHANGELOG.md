@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.242.0](https://github.com/codeably-ai/codeably/compare/v0.241.0...v0.242.0) (2026-12-01)
+
+
+### Features
+
+* **pocs:** the app template decides how variables reach the container; seal scope per target (2026-12-01-6f93) ([34015ad](https://github.com/codeably-ai/codeably/commit/34015ad0a77c9723b6a08597848fdb240df14735))
+* **pocs:** the template places the PoC's variables as maps, sealed in a configurable scope (2026-12-01-6f93) ([eddf3d7](https://github.com/codeably-ai/codeably/commit/eddf3d7e64a8cf2cec0e5e5140dd6cf7dd6a5875))
+
 ## [0.241.0](https://github.com/codeably-ai/codeably/compare/v0.240.0...v0.241.0) (2026-12-01)
 
 
