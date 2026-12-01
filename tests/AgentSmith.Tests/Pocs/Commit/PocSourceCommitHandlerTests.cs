@@ -55,6 +55,21 @@ public sealed class PocSourceCommitHandlerTests : IAsyncDisposable
         (await git.OriginAsync("rev-parse", PocGitRig.Branch)).Should().Be(_scan.Store.Rows[1].CommitSha);
     }
 
+    // 2026-12-01-b518a: the incident — the repo's connection says develop, the repo holds only main.
+    [Fact]
+    public async Task Commit_ARepoConfiguredWithABranchItLacks_CutsThePocBranchFromItsOwnDefault()
+    {
+        await using var git = await PocGitRig.CreateAsync();
+        if (git is null) return;
+        Passed(1);
+
+        var result = await Handler(git, git.Repo with { DefaultBranch = "develop" }).ExecuteAsync(Context(git, 1), default);
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        (await git.OriginAsync("rev-parse", PocGitRig.Branch)).Should().Be(_scan.Store.Rows[1].CommitSha);
+        (await git.OriginAsync("merge-base", PocGitRig.Branch, "main")).Should().Be(await git.OriginAsync("rev-parse", "main"));
+    }
+
     [Fact]
     public async Task Commit_ARetriedOlderRevision_ChangesNothing_AndNamesTheLatest()
     {
@@ -92,12 +107,12 @@ public sealed class PocSourceCommitHandlerTests : IAsyncDisposable
     }
 
     // 2026-12-01-ebf3a: the target 'main' names the rig's origin as its source repo.
-    private PocSourceCommitHandler Handler(PocGitRig git)
+    private PocSourceCommitHandler Handler(PocGitRig git, RepoConnection? catalogued = null)
     {
         var config = new AgentSmithConfig
         {
             Pocs = new PocsConfig { Targets = [new PocTargetConfig { Name = "main", SourceRepo = "poc-src" }] },
-            Repos = new Dictionary<string, RepoConnection> { ["poc-src"] = git.Repo },
+            Repos = new Dictionary<string, RepoConnection> { ["poc-src"] = catalogued ?? git.Repo },
         };
         var source = new PocsConfigSource(Mock.Of<IConfigurationLoader>(l => l.LoadConfig(It.IsAny<string>()) == config), new ServerContext("c.yml"));
         return new(_scan.Store, _scan.Files(), git.Writer(), source, new PocTargetRepos(Mock.Of<IConnectionRepoUrlBuilder>()),

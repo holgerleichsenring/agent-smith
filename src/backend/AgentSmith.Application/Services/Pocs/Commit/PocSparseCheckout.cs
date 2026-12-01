@@ -7,7 +7,7 @@ namespace AgentSmith.Application.Services.Pocs.Commit;
 
 /// <summary>
 /// 2026-11-23-933dc: a work tree holding ONE folder of the source repo — a no-checkout, sparse, blob-less clone of one
-/// branch (the configured default branch, or the remote's HEAD when none is configured), the sparse set to that folder
+/// branch (the remote's HEAD: 2026-12-01-b518a, a PoC repo from PocTargetRepos carries no configured branch), the sparse set to that folder
 /// alone (no-cone, so not even root files are checked out). 2026-12-01-ebf3a: the PoC's own branch is then checked out —
 /// fetched when the host holds it (ls-remote's exit code 0), else created at the default head (exit code 2) — with the
 /// pipeline file in the sparse set too. Answers the default head and whether the branch existed.
