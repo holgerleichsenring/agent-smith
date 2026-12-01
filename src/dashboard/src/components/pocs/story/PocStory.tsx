@@ -40,14 +40,21 @@ export function PocStory({ poc, revisions, mayRollBack, busy, onAct, onRetry }: 
   );
 }
 
+// 2026-12-01-e317: the read that finds the run ended reads the steps once more — the newest revision's and the ended
+// run's — so the story settles on the outcome the header and the failure banner already show from that same read.
+// Before, the steps stayed those of the last read while the run was under way (Build still running) until a reload.
 function useOpenRevisionSteps(revisions: PocRevisionRow[], open: Set<number>, liveRunId: string | null) {
   const [steps, setSteps] = useState<Record<string, RunStepRow[] | null>>({});
   const asked = useRef(new Set<string>());
+  const lastLive = useRef<string | null>(null);
   useEffect(() => {
     const abort = new AbortController();
+    const ended = lastLive.current !== null && lastLive.current !== liveRunId ? lastLive.current : null;
+    lastLive.current = liveRunId;
+    if (ended) asked.current.delete(ended);
     revisions.forEach((row, i) => {
       if (!row.runId || !open.has(row.number)) return;
-      const again = i === 0 && liveRunId !== null;
+      const again = i === 0 && (liveRunId !== null || ended !== null);
       if (asked.current.has(row.runId) && !again) return;
       asked.current.add(row.runId);
       const runId = row.runId;

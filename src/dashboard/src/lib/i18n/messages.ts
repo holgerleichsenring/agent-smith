@@ -1460,7 +1460,8 @@ export const coreMessages = {
   },
   "pocs.naming.address.help": { en: "Lower-case letters, digits and '-'.", de: "Kleinbuchstaben, Ziffern und '-'." },
   "pocs.naming.address.free": { en: "Free — reached at {host}", de: "Frei — erreichbar unter {host}" },
-  "pocs.naming.key": { en: "Technical name: {key}", de: "Technischer Name: {key}" },
+  // 2026-12-01-e317: the technical key in the header's meta line.
+  "pocs.naming.key.inline": { en: "technical name", de: "technischer Name" },
   "pocs.naming.key.label": { en: "Technical name", de: "Technischer Name" },
   "pocs.naming.key.info": {
     en: "Fixed when the PoC was created. It names its branch, its namespace poc-<name>, its GitOps file and its image, so it never changes; the title and the address can.",
@@ -1472,7 +1473,11 @@ export const coreMessages = {
   "pocs.naming.cancel": { en: "Cancel", de: "Abbrechen" },
   "pocs.story.titleOf": { en: "Story of {title}", de: "Verlauf von {title}" },
   // 2026-12-01-b518c: a PoC's picture on its page.
+  // 2026-12-01-e317: the icon buttons on the picture and the remove confirm.
   "pocs.image.add": { en: "Add picture", de: "Bild hinzufügen" },
+  "pocs.image.removeAsk": { en: "Remove the picture?", de: "Bild entfernen?" },
+  "pocs.image.removeYes": { en: "Remove", de: "Entfernen" },
+  "pocs.image.removeNo": { en: "Keep", de: "Behalten" },
   "pocs.image.replace": { en: "Replace picture", de: "Bild ersetzen" },
   "pocs.image.remove": { en: "Remove picture", de: "Bild entfernen" },
   "pocs.failure.steps": { en: "See its steps", de: "Schritte ansehen" },
@@ -2174,10 +2179,10 @@ export const coreMessages = {
   "pocs.detail.desired.digest": { en: "Image digest", de: "Image-Digest" },
   "pocs.detail.desired.readiness": { en: "Readiness probe", de: "Readiness-Probe" },
   "pocs.detail.revisions.current": { en: "current", de: "aktuell" },
-  "pocs.detail.acts.title": { en: "Actions", de: "Aktionen" },
+  "pocs.detail.acts.title": { en: "In the cluster", de: "Im Cluster" },
   "pocs.detail.acts.note": {
-    en: "Each action is a run that commits the PoC's desired state to the GitOps repo. Argo CD carries it out.",
-    de: "Jede Aktion ist ein Run, der den Soll-Zustand des PoC ins GitOps-Repo committet. Argo CD setzt ihn um.",
+    en: "Each one is a run that commits the PoC's desired state to the GitOps repo. Argo CD carries it out.",
+    de: "Jede ist ein Run, der den Soll-Zustand des PoC ins GitOps-Repo committet. Argo CD setzt ihn um.",
   },
   "pocs.detail.acts.mayNot": {
     en: "Only the PoC's owner or an admin can act on it.",
@@ -2186,6 +2191,20 @@ export const coreMessages = {
   "pocs.detail.act.stop": { en: "Stop", de: "Stoppen" },
   "pocs.detail.act.start": { en: "Start", de: "Starten" },
   "pocs.detail.act.apply": { en: "Apply", de: "Anwenden" },
+  // 2026-12-01-e317: one line on what each act does.
+  "pocs.detail.act.stop.help": {
+    en: "Takes it off the cluster (0 replicas). Code, settings and address stay.",
+    de: "Nimmt ihn vom Cluster (0 Replicas). Code, Einstellungen und Adresse bleiben.",
+  },
+  "pocs.detail.act.start.help": { en: "Brings a stopped PoC back.", de: "Holt einen gestoppten PoC zurück." },
+  "pocs.detail.act.apply.help": { en: "Commits the current settings again.", de: "Committet die aktuellen Einstellungen noch einmal." },
+  // 2026-12-01-e317: the danger zone at the end of the rail.
+  "pocs.detail.danger.title": { en: "Delete this PoC", de: "Diesen PoC löschen" },
+  "pocs.detail.danger.help": {
+    en: "Removes it from the cluster, deletes its code branch and this page, and frees the address. This can't be undone.",
+    de: "Entfernt ihn aus dem Cluster, löscht seinen Code-Branch und diese Seite und gibt die Adresse frei. Das lässt sich nicht rückgängig machen.",
+  },
+  "pocs.detail.danger.open": { en: "Delete PoC…", de: "PoC löschen…" },
   "pocs.detail.act.delete": { en: "Delete", de: "Löschen" },
   "pocs.detail.act.rollback": { en: "Roll back", de: "Zurückrollen" },
   "pocs.detail.started.stop": { en: "The PoC is being stopped.", de: "Der PoC wird gestoppt." },

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Pencil } from "lucide-react";
 import { useT } from "@/hooks/useT";
 import { putPocAddress, putPocTitle, type PocDetail } from "@/lib/pocsApi";
 import { AddressField } from "../naming/AddressField";
@@ -10,12 +11,23 @@ import { actRefusal } from "./actRefusal";
 
 // 2026-12-01-b518d: who may act on a PoC renames it or moves it to another address. A new address of a deployed PoC is
 // committed by a poc-apply run (the page reads itself again and follows it); the key never changes.
+// 2026-12-01-e317: the header holds which one is open — a pencil beside the title and one beside the address open it.
 
-type Editing = "title" | "address" | null;
+export type NamingEdit = "title" | "address";
 
-export function PocNamingSetting({ poc, onChanged }: { poc: PocDetail; onChanged: () => void }) {
+/** 2026-12-01-e317: the small pencil beside what it edits; its label is its name for a screen reader and its tooltip. */
+export function EditPencil({ label, onClick, testId }: { label: string; onClick: () => void; testId: string }) {
+  return (
+    <button type="button" className="poc-edit" aria-label={label} title={label} onClick={onClick} data-testid={testId}>
+      <Pencil size={15} aria-hidden="true" />
+    </button>
+  );
+}
+
+export function PocNamingSetting({ poc, editing, onClose, onChanged }: {
+  poc: PocDetail; editing: NamingEdit; onClose: () => void; onChanged: () => void;
+}) {
   const t = useT();
-  const [editing, setEditing] = useState<Editing>(null);
   const [title, setTitle] = useState(poc.title);
   const [address, setAddress] = useState(poc.address);
   const [busy, setBusy] = useState(false);
@@ -27,7 +39,7 @@ export function PocNamingSetting({ poc, onChanged }: { poc: PocDetail; onChanged
     try {
       if (editing === "title") await putPocTitle(poc.id, title.trim());
       else await putPocAddress(poc.id, address.trim());
-      setEditing(null);
+      onClose();
       onChanged();
     } catch (err) {
       setRefusal(actRefusal(t, err));
@@ -35,14 +47,6 @@ export function PocNamingSetting({ poc, onChanged }: { poc: PocDetail; onChanged
       setBusy(false);
     }
   };
-  if (editing === null) {
-    return (
-      <div className="poc-naming" data-testid="poc-naming">
-        <button type="button" className="btn" onClick={() => setEditing("title")} data-testid="poc-naming-edit-title">{t("pocs.naming.editTitle")}</button>
-        <button type="button" className="btn" onClick={() => setEditing("address")} data-testid="poc-naming-edit-address">{t("pocs.naming.editAddress")}</button>
-      </div>
-    );
-  }
   const blocked = busy || (editing === "title" ? title.trim() === "" : address.trim() === "" || check?.available === false);
   return (
     <div className="poc-naming poc-naming-open" data-testid="poc-naming">
@@ -51,7 +55,7 @@ export function PocNamingSetting({ poc, onChanged }: { poc: PocDetail; onChanged
         : <AddressField id="poc-naming-address" value={address} onChange={setAddress} check={check} testId="poc-naming-address" />}
       <div className="poc-bar">
         <button type="button" className="btn primary" disabled={blocked} onClick={() => void save()} data-testid="poc-naming-save">{t("pocs.naming.save")}</button>
-        <button type="button" className="btn" disabled={busy} onClick={() => setEditing(null)} data-testid="poc-naming-cancel">{t("pocs.naming.cancel")}</button>
+        <button type="button" className="btn" disabled={busy} onClick={onClose} data-testid="poc-naming-cancel">{t("pocs.naming.cancel")}</button>
       </div>
       {refusal && <div className="poc-refusal" role="alert" data-testid="poc-naming-refusal">{refusal}</div>}
     </div>
