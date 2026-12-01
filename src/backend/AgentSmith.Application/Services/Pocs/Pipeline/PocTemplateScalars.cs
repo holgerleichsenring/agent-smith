@@ -19,6 +19,7 @@ public static class PocTemplateScalars
             ["GITHUB_ENVIRONMENT"] = PocBuildDefaults.GithubEnvironment, ["GITLAB_ENVIRONMENT"] = PocBuildDefaults.GitlabEnvironment,
             ["PUSH_USER"] = PocBuildDefaults.PushUserVariable, ["PUSH_PASSWORD"] = PocBuildDefaults.PushPasswordVariable,
             ["TRIVY_IMAGE"] = values.TrivyImage,
+            ["RUNS_ON"] = PocAgentPool.GitHub(values.AgentPool), // 2026-12-01-86a1
         };
     }
 }

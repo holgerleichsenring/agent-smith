@@ -58,7 +58,7 @@ public sealed partial class PocTargetConfig
     /// no deploy key is required while pocs are on any more; set values are checked.</summary>
     public IEnumerable<string> Problems() =>
         [.. NameProblems(), .. new PocTargetRepoRefs(this).Problems(), .. new PocTargetFolders(this).Problems(), .. DomainProblems(),
-            .. LifetimeProblems(), .. RegistryProblems(),
+            .. LifetimeProblems(), .. RegistryProblems(), .. AgentPoolProblems(),
             .. Secrets.Problems(Name), .. Gateway.Problems(Name), .. (Argo?.Problems(Name) ?? [])];
 
     /// <summary>2026-12-01-f674: the PoC's deployment file in the GitOps repo — &lt;deploy_root&gt;/&lt;poc&gt;.yaml, or

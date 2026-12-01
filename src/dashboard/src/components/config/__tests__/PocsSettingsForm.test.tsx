@@ -67,6 +67,21 @@ describe("PocsSettingsForm", () => {
     expect((JSON.parse(JSON.stringify(seen[seen.length - 1])) as PocsSetting).targets![0].gitopsPushSecret).toBeNull();
   });
 
+  // 2026-12-01-86a1: the build section names the agent pool every job runs on; cleared, the jobs run Microsoft-hosted.
+  it("PocsSettingsForm_AnAgentPool_IsSavedFromTheBuildSection_AndARefusalIsPlacedThere", () => {
+    const seen: SettingValue[] = [];
+    render(<Harness seen={seen} />);
+
+    fireEvent.click(screen.getByTestId("setting-pocs-target-add"));
+    fireEvent.click(screen.getByTestId("setting-pocs-target-0-build-toggle"));
+    expect(screen.getByText("Agent pool")).toBeInTheDocument();
+    fireEvent.change(screen.getByTestId("setting-pocs-target-0-build-agent-pool"), { target: { value: "k8s-build-pool" } });
+    expect((JSON.parse(JSON.stringify(seen[seen.length - 1])) as PocsSetting).targets![0].agentPool).toBe("k8s-build-pool");
+
+    fireEvent.change(screen.getByTestId("setting-pocs-target-0-build-agent-pool"), { target: { value: "" } });
+    expect((JSON.parse(JSON.stringify(seen[seen.length - 1])) as PocsSetting).targets![0].agentPool).toBeNull();
+  });
+
   it("PocsSettingsForm_SwitchAndATarget_RoundTripToTheWireShape", () => {
     const seen: SettingValue[] = [];
     render(<Harness seen={seen} />);

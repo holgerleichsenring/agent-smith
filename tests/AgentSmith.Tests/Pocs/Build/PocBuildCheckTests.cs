@@ -30,7 +30,7 @@ public sealed class PocBuildCheckTests
     [Fact]
     public async Task Run_GitHub_StopsAfterTheFile()
     {
-        _held[".github/workflows/poc-build.yml"] = PocPipelineTemplate.Marker + "\n";
+        _held[".github/workflows/poc-build.yml"] = Rendered(RepoType.GitHub);
 
         var report = await Sut(RepoType.GitHub).RunAsync(new PocBuildCheckRequest("main"), default);
 
@@ -51,7 +51,7 @@ public sealed class PocBuildCheckTests
     [Fact]
     public async Task Run_AzureDevOpsWithoutThePushVariables_FailsNamingThem()
     {
-        _held["pocs/azure-pipelines.poc-build.yml"] = PocPipelineTemplate.Marker + "\n";
+        _held["pocs/azure-pipelines.poc-build.yml"] = Rendered(RepoType.AzureDevOps);
         _definitions.Setup(d => d.FindAsync("poc-build-main", It.IsAny<CancellationToken>()))
             .ReturnsAsync([new HostPipelineDefinition(4, "poc-build-main", "\\", "repo-1", "pocs/azure-pipelines.poc-build.yml")]);
         _definitions.Setup(d => d.VariablesAsync(4, It.IsAny<CancellationToken>())).ReturnsAsync(["POC_REGISTRY_USER"]);
@@ -64,14 +64,33 @@ public sealed class PocBuildCheckTests
     }
 
     [Fact]
+    public async Task Run_AMarkedFileThatDiffersFromTheRender_FailsNamingInstall()
+    {
+        _held["pocs/azure-pipelines.poc-build.yml"] = Rendered(RepoType.AzureDevOps);
+        _pool = "k8s-build-pool"; // 2026-12-01-86a1: the setting changed after the last Install
+
+        var report = await Sut(RepoType.AzureDevOps).RunAsync(new PocBuildCheckRequest("main"), default);
+
+        report.Steps.Should().ContainSingle().Which.Should().Match<DraftCheckStep>(s => !s.Ok && s.Key == DraftCheckStep.PipelineFile);
+        report.Steps.Single().Detail.Should().Contain("differs from what Install writes now").And.Contain("run Install");
+    }
+
+    [Fact]
     public async Task Run_AnUnsavedTarget_IsNamed() =>
         (await Sut(RepoType.GitHub).RunAsync(new PocBuildCheckRequest("other"), default)).Steps.Single().Detail.Should().Contain("no saved PoC target");
+
+    private string? _pool;
+
+    private string Rendered(RepoType host) =>
+        PocPipelineTemplateTests.Template().Render(host, PocPipelineValues.Of(Target(), new PocScanConfig())).File!.Content;
+
+    private PocTargetConfig Target() => new() { Name = "main", SourceRepo = "poc-src", AgentPool = _pool };
 
     private PocBuildCheck Sut(RepoType host)
     {
         var config = new AgentSmithConfig
         {
-            Pocs = new PocsConfig { Targets = [new PocTargetConfig { Name = "main", SourceRepo = "poc-src" }] },
+            Pocs = new PocsConfig { Targets = [Target()] },
             Repos = new() { ["poc-src"] = new RepoConnection { Name = "poc-src", Type = host, Url = "https://dev.azure.com/example/pocs/_git/poc-src" } },
         };
         var source = new PocsConfigSource(Mock.Of<IConfigurationLoader>(l => l.LoadConfig(It.IsAny<string>()) == config), new ServerContext("c.yml"));
@@ -79,6 +98,6 @@ public sealed class PocBuildCheckTests
         definitions.Setup(f => f.Create(It.Is<RepoConnection>(r => r.Type == RepoType.AzureDevOps))).Returns(_definitions.Object);
         return new PocBuildCheck(source, new PocTargetRepos(Mock.Of<IConnectionRepoUrlBuilder>()),
             Mock.Of<ISourceProviderFactory>(f => f.Create(It.IsAny<RepoConnection>()) == _provider.Object), definitions.Object,
-            NullLogger<PocBuildCheck>.Instance);
+            PocPipelineTemplateTests.Template(), NullLogger<PocBuildCheck>.Instance);
     }
 }

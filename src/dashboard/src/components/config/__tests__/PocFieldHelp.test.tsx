@@ -36,7 +36,7 @@ describe("PocBuildFields", () => {
 
   // 2026-12-01-ebf3b: no names or numbers any more — Install, the status check, and on Azure DevOps the one sentence.
   it("PocBuildFields_AzureDevOps_SaysNothingIsToSetUp_AndOffersInstallAndTheCheck", () => {
-    render(<PocBuildFields target={target("azdo/poc-source")} host="azuredevops" enabled testId="b" />);
+    render(<PocBuildFields target={target("azdo/poc-source")} host="azuredevops" enabled testId="b" onChange={() => {}} />);
     fireEvent.click(screen.getByTestId("b-toggle"));
 
     expect(screen.getByTestId("b-intro")).toHaveTextContent("azure-pipelines.poc-build.yml");
@@ -48,12 +48,12 @@ describe("PocBuildFields", () => {
   });
 
   it("PocBuildFields_GitHubOrUnknown_NamesTheHostSteps_WithoutTheAzureSentence", () => {
-    const { unmount } = render(<PocBuildFields target={target("gh/x")} host="github" enabled testId="b" />);
+    const { unmount } = render(<PocBuildFields target={target("gh/x")} host="github" enabled testId="b" onChange={() => {}} />);
     fireEvent.click(screen.getByTestId("b-toggle"));
     expect(screen.getByTestId("b-intro")).toHaveTextContent("POC_REGISTRY_PASSWORD");
     expect(screen.queryByTestId("b-nothing")).toBeNull();
     unmount();
-    render(<PocBuildFields target={target("poc-source")} host={null} enabled testId="b" />);
+    render(<PocBuildFields target={target("poc-source")} host={null} enabled testId="b" onChange={() => {}} />);
     fireEvent.click(screen.getByTestId("b-toggle"));
     expect(screen.getByTestId("b-unknown-host")).toBeInTheDocument();
   });
