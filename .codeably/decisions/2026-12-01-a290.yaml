@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-a290
+
+decisions:
+  - category: Architecture
+    chose: "The PoC line drawn in HTML and CSS: four lanes of stage cards grouped by where each stage runs"
+    over: "An inline SVG line like the home page's lifecycle stage"
+    reason: |
+      Ten stages with a sentence each reflow to one column at phone width; the SVG stage needs a 760 px min-width and side scroll.
+  - category: Scope
+    chose: "The story is told as the factory line (one line every PoC runs through) with control as what that line makes possible"
+    over: "Leading with cost or with a list of security features"
+    reason: |
+      The operator's positioning: codeably's core story is one line every change runs through; cost, limits and proof follow from it, never lead.
+  - category: Scope
+    chose: "Calls to action reuse the site's existing ones: Get started, the PoCs docs page, and 45level for services"
+    over: "A new contact form, address or demo booking"
+    reason: |
+      The site publishes no contact detail beyond the partner's site; inventing one is not this page's call.
+  - category: Scope
+    chose: "Only shipped, documented behaviour on the page; the maker panel is a drawn example with a placeholder app and address"
+    over: "Customer quotes, figures, logos or screenshots"
+    reason: |
+      None exist that may be published; DESIGN.md keeps screenshots in the docs and drawn panels on the stage.

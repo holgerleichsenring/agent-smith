@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-a290
+goal: "The website has /vibe-coding/, asking who has a company's vibe coding under control and telling the PoC line as the answer, linked from the home page, the nav and llms.txt."
+
+applies_to: "default (website/: a story page, home page teaser, layout nav, llms.txt, styles.css)"
+
+requires: []
+
+facts:
+  - claim: "A content page is page-hero, prose or ch sections with ch-head, and an end section with a call to action."
+    evidence: "website/src/azure-devops.njk:8-20, website/src/azure-devops.njk:134-145"
+  - claim: "The sitemap lists every page in collections.all, so a new page needs no sitemap entry."
+    evidence: "website/src/sitemap.xml.njk:7-11"
+  - claim: "The stage is dark only (color-scheme dark), the accent is orange, green marks only a proven state, product surfaces are drawn in HTML and labelled as examples."
+    evidence: "website/src/static/styles.css:5-24, DESIGN.md:611-621"
+  - claim: "A PoC upload is checked (safe paths, plain files, size, no secrets or compose files, Dockerfile rules, one EXPOSE), code-scanned, committed to its own branch, built, Trivy-scanned and pushed by the host pipeline, its secret variables sealed, one file committed to the GitOps repo and rolled out by Argo CD; ten stages from upload to live."
+    evidence: "docs/how-it-works/pocs.md:36-60"
+  - claim: "Signing in grants nothing; a PoC maker is granted the poc role ahead of time and sees only their own PoCs."
+    evidence: "docs/how-it-works/pocs.md:26-34"
+  - claim: "A PoC has a lifetime (90 days by default, reminders from 14 days before, two extensions by default), a per-person limit of live PoCs, stop, start, roll back, retry and delete, which removes its branch."
+    evidence: "docs/how-it-works/pocs.md:70-74, src/backend/AgentSmith.Server/Services/Pocs/Import/PocImportRefusals.cs:36"
+  - claim: "A vulnerability block is lifted only by someone holding pocs.overrule, with a reason; a secret block never."
+    evidence: "docs/how-it-works/pocs.md:66"
+
+assumptions:
+  - "The page's call to action reuses the site's existing ones (Get started, the docs, 45level for services); no new contact detail."
+
+scope:
+  in: >
+    PAGE website/src/vibe-coding.njk at /vibe-coding/: the question as headline, the situation, the line every PoC runs
+    through drawn in HTML/CSS (four lanes by where each stage runs), what the platform team keeps, what the maker sees
+    (a drawn example panel), what control looks like, the end CTA. HOME: one teaser section linking it. NAV: a Vibe coding
+    entry. LLMS: one line under Start here. CSS for the lanes and the story strip in styles.css.
+  out: >
+    Numbers, quotes, logos or testimonials. Screenshots. Docs pages (another spec edits docs/). Merging: the operator
+    approves the text first, the site deploys on merge.
+
+decisions:
+  - key: "THE LINE IS HTML, NOT SVG. Four lanes of stage cards reflow to one column at phone width; an SVG line would need a min-width and side scroll like the lifecycle stage."
+
+steps:
+  - id: page
+    action: "website/src/vibe-coding.njk on the azure-devops.njk pattern; copy run through the humanizer."
+  - id: css
+    action: "styles.css: .lanes, .lane, .stg (gate and live variants), .story strip, third h1 line delay."
+  - id: links
+    action: "index.njk teaser section after #platforms; base.njk nav entry; llms.txt.njk line."
+  - id: build
+    action: "npm run build in website; the link and consent checks pass; check 375 px and desktop widths."
+
+tests:
+  - "npm run build in website succeeds with the postbuild link check, writing _site/vibe-coding/index.html."
+
+done:
+  - "/vibe-coding/ asks who has your company's vibe coding under control and walks the PoC line, the platform team's controls and the maker's view, with no invented quote, number or logo."
+  - "The home page, the nav and llms.txt link it; the sitemap lists it."
+  - "Website build green; the spec gate's checks green."
