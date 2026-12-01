@@ -18,4 +18,14 @@ internal sealed record PocRevisionAnswer(
 
     /// <summary>2026-11-23-933dd: the host pipeline run that built (or is building) the revision.</summary>
     public string? PipelineUrl { get; init; }
+
+    /// <summary>2026-12-01-7cfbc: when it was uploaded, how its latest rollout follow ended and when, and the PoC's run still
+    /// under way (the page re-reads while it is set).</summary>
+    public DateTimeOffset? UploadedAt { get; init; }
+
+    public string? RolloutState { get; init; }
+
+    public DateTimeOffset? RolloutAt { get; init; }
+
+    public string? LiveRunId { get; init; }
 }

@@ -7,14 +7,16 @@ import { fetchSeriesRunCount } from "@/lib/seriesRunsApi";
 // running series the list shows, so the item and the page cannot disagree. Read again on every page change, so the
 // number is fresh after a series starts or ends without a timer. Null until the first read lands, and after a failed
 // one: no count rather than a made-up 0.
-export function useSeriesRunCount(pathname: string): number | null {
+// 2026-12-01-7cfbb: enabled false reads nothing (a caller the count is not for).
+export function useSeriesRunCount(pathname: string, enabled = true): number | null {
   const [count, setCount] = useState<number | null>(null);
   useEffect(() => {
+    if (!enabled) return;
     const controller = new AbortController();
     fetchSeriesRunCount(controller.signal)
       .then((answer) => setCount(answer.running))
       .catch(() => {});
     return () => controller.abort();
-  }, [pathname]);
+  }, [pathname, enabled]);
   return count;
 }

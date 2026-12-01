@@ -17,7 +17,7 @@ Before the listener binds, the server asks each startup dependency whether it's 
 
 Each probe gets ten seconds. A probe that doesn't answer in time, or throws, is recorded as a blocking finding that says its state is unknown. Other parts of the server add findings as they run into things, for example an `auth` finding when the [token authority is unreachable](../security/access-control.md#when-the-authority-is-unreachable) or a `build` finding when a dashboard tab and the server come from different builds.
 
-A finding names the subsystem, a severity (`blocking` or `advisory`) and a reason, and where it applies, the project, trigger and field. Read them at `GET /api/config/findings`. The route answers without a token, because the channel that reports a broken authority can't depend on that authority:
+A finding names the subsystem, a severity (`blocking` or `advisory`) and a reason, and where it applies, the project, trigger and field. Read them at `GET /api/config/findings`. The route answers without a token, because the channel that reports a broken authority can't depend on that authority. When sign-in is enforced, a caller without `diagnostics.read` (a signed-out browser, a monitor without a token, a person who only hosts PoCs) still gets `degraded` and the counts, but the list holds only the `auth` and `build` findings; findings naming a project are listed only to `config.read` holders:
 
 ```json
 {

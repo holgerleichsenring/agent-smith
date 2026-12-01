@@ -3,13 +3,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiResponseError } from "@/lib/apiResponse";
 import type { PocRevisionView, PocScanFinding } from "@/lib/pocsApi";
 import { PocRevisionDetail, PocRevisionPage } from "../PocRevisionPage";
-import { revisionSteps } from "../StepStrip";
+import type { RunStepRow } from "@/lib/runStepsApi";
 
 // 2026-11-23-933dc: a revision's page — the blocking findings with their masked line and fix, the notes, the agent's
 // explanation as plain text, the overrule box only when the server says the caller may, and its sentence otherwise.
 
 const getRevision = vi.fn();
 const overrule = vi.fn();
+
+const fetchSteps = vi.fn();
+vi.mock("@/lib/runStepsApi", () => ({ fetchRunSteps: (...args: unknown[]) => fetchSteps(...args) }));
 
 vi.mock("@/lib/pocsApi", () => ({
   getPocRevision: (...args: unknown[]) => getRevision(...args),
@@ -43,6 +46,7 @@ function view(over: Partial<PocRevisionView> = {}): PocRevisionView {
 
 beforeEach(() => {
   getRevision.mockReset();
+  fetchSteps.mockReset().mockResolvedValue([]);
   overrule.mockReset();
 });
 
@@ -63,8 +67,8 @@ describe("PocRevisionDetail", () => {
     const text = screen.getByTestId("poc-revision-agent-text");
     expect(text).toHaveTextContent('<a href="https://evil.example">click</a>');
     expect(text.querySelector("a")).toBeNull();
-    expect(screen.getByTestId("poc-step-codeScan")).toHaveAttribute("data-look", "blocked");
-    expect(screen.getByTestId("poc-step-commit")).toHaveAttribute("data-look", "pending");
+    expect(screen.getByTestId("poc-step-codeScan")).toHaveAttribute("data-look", "bad");
+    expect(screen.getByTestId("poc-step-sourceCommit")).toHaveAttribute("data-look", "pending");
     expect(screen.getByTestId("poc-revision-import")).toHaveAttribute("href", "/pocs/import");
   });
 
@@ -94,7 +98,7 @@ describe("PocRevisionDetail", () => {
     expect(screen.queryByTestId("poc-overrule")).not.toBeInTheDocument();
     expect(screen.queryByTestId("poc-revision-agent")).not.toBeInTheDocument();
     expect(screen.getByTestId("poc-step-codeScan")).toHaveAttribute("data-look", "done");
-    expect(screen.getByTestId("poc-step-commit")).toHaveTextContent("c07d1aa");
+    expect(screen.getByTestId("poc-step-sourceCommit")).toHaveTextContent("c07d1aa");
   });
 
   // 2026-11-23-933dd: a block at the image stage shows the image scan's findings and the pipeline; a built revision its digest.
@@ -109,7 +113,7 @@ describe("PocRevisionDetail", () => {
     expect(screen.getByTestId("poc-finding-trivy:CVE-9|openssl|1.0")).toBeInTheDocument();
     expect(screen.getByTestId("poc-revision-pipeline")).toHaveAttribute("href", "https://host/runs/7");
     expect(screen.getByTestId("poc-step-codeScan")).toHaveAttribute("data-look", "done");
-    expect(screen.getByTestId("poc-step-imageScan")).toHaveAttribute("data-look", "blocked");
+    expect(screen.getByTestId("poc-step-imageScan")).toHaveAttribute("data-look", "bad");
     expect(screen.getByTestId("poc-step-push")).toHaveAttribute("data-look", "pending");
   });
 
@@ -182,16 +186,47 @@ describe("PocRevisionPage", () => {
   });
 });
 
-describe("revisionSteps", () => {
-  it("revisionSteps_Validated_ScannedClean_WithCommit_DoneThroughCommit", () => {
-    const steps = revisionSteps(view({
-      state: "validated", commitSha: "abc1234", verdict: { blocks: [], notes: [], isBlocked: false, overrulable: false },
-    }));
-    expect(steps.map((s) => s.look)).toEqual(["done", "done", "done", "pending", "pending", "pending", "pending"]);
+// 2026-12-01-7cfbc: the strip is the PoC chain — from the run's steps when they were read — and the page re-reads while the
+// server names a live run of the PoC.
+const COMMANDS = ["PocIntakeCommand", "PocCodeScanCommand", "PocSourceCommitCommand", "PocPipelineBuildCommand",
+  "SealPocVariablesCommand", "GitOpsCommitCommand", "PocRolloutFollowCommand"];
+
+function steps(...statuses: string[]): RunStepRow[] {
+  return COMMANDS.map((commandName, stepIndex) => ({
+    stepIndex, stepName: commandName, displayName: null, commandName, planned: !statuses[stepIndex], status: statuses[stepIndex] ?? null,
+    durationSeconds: 3, resultMessage: null, llmCalls: 0, costUsd: 0, sandboxCommands: 0, subAgents: 0,
+  }));
+}
+
+describe("StepStrip from the chain", () => {
+  it("StepStrip_StepsRead_SealAndRolloutShowTheirRealState", () => {
+    const built = view({ state: "built", commitSha: "abc1234", verdict: { blocks: [], notes: [], isBlocked: false, overrulable: false } });
+    render(<PocRevisionDetail view={built} steps={steps("success", "success", "success", "success", "success", "running")} />);
+    expect(screen.getByTestId("poc-step-seal")).toHaveAttribute("data-look", "done");
+    expect(screen.getByTestId("poc-step-gitops")).toHaveAttribute("data-look", "running");
+    expect(screen.getByTestId("poc-step-rollout")).toHaveAttribute("data-look", "pending");
+    expect(screen.getByTestId("poc-step-live")).toHaveAttribute("data-look", "pending");
   });
 
-  it("revisionSteps_Admitted_AllPending", () => {
-    const steps = revisionSteps(view({ state: "admitted", verdict: null }));
-    expect(steps.every((s) => s.look === "pending")).toBe(true);
+  it("StepStrip_Admitted_NoSteps_AllPending", () => {
+    render(<PocRevisionDetail view={view({ state: "admitted", verdict: null })} />);
+    const looks = Array.from(screen.getByTestId("poc-revision-steps").querySelectorAll("li")).map((li) => li.getAttribute("data-look"));
+    expect(looks).toEqual(Array(10).fill("pending"));
+  });
+
+  it("PocRevisionPage_LiveRun_ReReadsUntilItEnded", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      getRevision.mockResolvedValueOnce(view({ liveRunId: "r-9" })).mockResolvedValue(view({ liveRunId: null }));
+      render(<PocRevisionPage pocId={4} revision={3} />);
+      await waitFor(() => expect(getRevision).toHaveBeenCalledTimes(1));
+      await vi.advanceTimersByTimeAsync(3100);
+      await waitFor(() => expect(getRevision).toHaveBeenCalledTimes(2));
+      await vi.advanceTimersByTimeAsync(9000);
+      expect(getRevision).toHaveBeenCalledTimes(2);
+      expect(fetchSteps).toHaveBeenCalledWith("r-9", expect.anything());
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

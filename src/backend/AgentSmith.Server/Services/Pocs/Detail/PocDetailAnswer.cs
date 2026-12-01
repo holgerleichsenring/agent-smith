@@ -9,4 +9,7 @@ internal sealed record PocDetailAnswer(
 {
     /// <summary>2026-11-23-c81ee: its lifetime; null for a PoC that is not live or whose target is gone.</summary>
     public Models.PocLifetimeView? Lifetime { get; init; }
+
+    /// <summary>2026-12-01-7cfbc: the PoC's run still under way (PocRunGate), or null — the page re-reads while it is set.</summary>
+    public string? LiveRunId { get; init; }
 }

@@ -7,6 +7,8 @@ import { DegradedBanner } from "@/components/shell/DegradedBanner";
 import { BuildMismatchBanner } from "@/components/shell/BuildMismatchBanner";
 import { AuthMisconfigurationBanner } from "@/components/shell/AuthMisconfigurationBanner";
 import { SignInGate } from "@/components/shell/SignInGate";
+import { ShellScopeGate } from "@/components/shell/ShellScopeGate";
+import { ShellScopeProvider } from "@/components/shell/ShellScopeProvider";
 import { ConfigCatalogProvider } from "@/components/config/ConfigCatalogProvider";
 import { EventStoreProvider } from "@/lib/eventStore/EventStoreProvider";
 import { RunBucketFilterProvider } from "@/lib/RunBucketFilter";
@@ -49,7 +51,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             the lists' state pills, so the marked item and the shown list agree. */}
         {/* 2026-08-25-21ae: the settings the container was started with, read
             once above every route. Two reads would be two answers. */}
+        {/* 2026-12-01-7cfba: the shell scope is worked out once, above everything that loads or offers. */}
         <RuntimeSettingsProvider>
+          <ShellScopeProvider>
           <EventStoreProvider>
             <ConfigCatalogProvider>
               <RunBucketFilterProvider>
@@ -91,7 +95,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         half-configured installation — a gate that took those with it
                         would remove the two surfaces that say WHY nothing is visible. */}
                       <RenderBoundary surface="shell.surface.signInGate">
-                        <SignInGate>{children}</SignInGate>
+                        <SignInGate><ShellScopeGate>{children}</ShellScopeGate></SignInGate>
                       </RenderBoundary>
                     </main>
                   </div>
@@ -101,6 +105,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </RunBucketFilterProvider>
             </ConfigCatalogProvider>
           </EventStoreProvider>
+          </ShellScopeProvider>
         </RuntimeSettingsProvider>
       </body>
     </html>

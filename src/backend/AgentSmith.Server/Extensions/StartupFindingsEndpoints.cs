@@ -33,6 +33,9 @@ internal static class StartupFindingsEndpoints
     /// <summary>
     /// 2026-10-15-4a4dd: a finding naming a project is diagnosing configuration — config.read business. An enforcing
     /// installation drops it for every other caller, anonymous included, before the counts are taken.
+    /// 2026-12-01-7cfbb: what is wrong with the installation is diagnostics.read business. An enforcing installation lists
+    /// to every other caller, anonymous included, only the auth and build findings (what a signed-out dashboard needs to
+    /// explain itself); degraded and the counts stay, so alerting on degraded keeps working.
     /// </summary>
     internal static async Task<IResult> Read(
         [FromServices] IStartupFindings findings, [FromServices] IBuildMismatchDetector builds, [FromQuery] string? build,
@@ -43,7 +46,11 @@ internal static class StartupFindingsEndpoints
         if (pass is not null) await pass.WaitAsync(StartupProbePass.ReadBudget, cancellationToken);
         IReadOnlyList<StartupFinding> all = [.. findings.All, .. builds.Compare(build)];
         var hidesProjects = access.Enforcing && !access.HoldsEverywhere(user, [Permissions.ConfigRead]);
-        return Results.Ok(StartupFindingsResponse.From(
-            hidesProjects ? [.. all.Where(f => string.IsNullOrWhiteSpace(f.Project))] : all));
+        var counted = StartupFindingsResponse.From(
+            hidesProjects ? [.. all.Where(f => string.IsNullOrWhiteSpace(f.Project))] : all);
+        if (!access.Enforcing || access.HoldsEverywhere(user, [Permissions.DiagnosticsRead])) return Results.Ok(counted);
+        return Results.Ok(counted with { Findings = [.. counted.Findings.Where(f => SaidToEveryone.Contains(f.Subsystem))] });
     }
+
+    private static readonly string[] SaidToEveryone = [StartupSubsystems.Auth, StartupSubsystems.Build];
 }

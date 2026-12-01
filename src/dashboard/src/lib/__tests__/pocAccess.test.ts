@@ -27,3 +27,16 @@ describe("isPocOnly", () => {
     expect(isPocOnly(null)).toBe(false);
   });
 });
+
+// 2026-12-01-7cfbb: PoC-only is a global grant within pocs.read, pocs.write and identity.read.
+describe("isPocOnly tightened", () => {
+  it("isPocOnly_PocsReadBesideConfigOrDialog_IsNot", () => {
+    expect(isPocOnly(identity(["pocs.read", "config.read"]))).toBe(false);
+    expect(isPocOnly(identity(["pocs.read", "dialog.write", "identity.read"]))).toBe(false);
+  });
+
+  it("isPocOnly_AnyGrantInAnotherProject_IsNot", () => {
+    expect(isPocOnly(identity(["pocs.read"], { alpha: ["dialog.write"] }))).toBe(false);
+    expect(isPocOnly(identity(["pocs.read", "identity.read"], { alpha: [] }))).toBe(true);
+  });
+});

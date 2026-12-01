@@ -57,3 +57,11 @@ describe("sidebarItems", () => {
     expect(sidebarItems(identity(["config.read", "config.write"]), "unknown")).toEqual(["new-work", "recent"]);
   });
 });
+
+// 2026-12-01-7cfba: nothing in the rail while the scope is unknown or the caller holds nothing yet.
+describe("sidebarItems and the shell scope", () => {
+  it("sidebarItems_NoneOrPendingScope_ShowsNothing", () => {
+    expect(sidebarItems(identity(["identity.read"]), "on", "none")).toEqual([]);
+    expect(sidebarItems(null, "on", "pending")).toEqual([]);
+  });
+});

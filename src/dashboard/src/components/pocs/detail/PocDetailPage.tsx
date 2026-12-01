@@ -19,7 +19,8 @@ import { LifetimePanel } from "./LifetimePanel";
 import { PocDetailVariables } from "./PocDetailVariables";
 import { PocHeader } from "./PocHeader";
 import { ReadinessSetting } from "./ReadinessSetting";
-import { RevisionTable } from "./RevisionTable";
+import { PocStory } from "../story/PocStory";
+import { ROLLOUT_POLL_INTERVAL_MS } from "../rollout/PocRolloutPage";
 import "@/styles/pocs.css";
 
 // 2026-11-23-c81ed: /pocs/{pocId} — one PoC: its header, what its GitOps folder asks for, its revisions with their
@@ -27,6 +28,8 @@ import "@/styles/pocs.css";
 // run; once one is queued the page links its Rollout page and reads the PoC again.
 // 2026-11-23-c81ee: its lifetime panel, and a banner while the reminder window is open or once it expired. A page view
 // inside the window posts reminders/seen once; the server records it only for the owner. Extend is a run too.
+// 2026-12-01-7cfbc: the revisions are the PoC's story (PocStory), and the page re-reads itself while the server names a
+// run of the PoC under way (liveRunId), so the story advances without a reload; it stops once none is.
 
 const POCS_LIST_PATH = "/pocs";
 
@@ -58,6 +61,18 @@ export function PocDetailPage({ pocId }: { pocId: number }) {
     void read(abort.signal);
     return () => abort.abort();
   }, [read, valid]);
+
+  const live = load.status === "ok" && !!load.poc.liveRunId;
+  const version = load.status === "ok" ? load.poc : null;
+  useEffect(() => {
+    if (!live) return;
+    const abort = new AbortController();
+    const timer = setTimeout(() => void read(abort.signal), ROLLOUT_POLL_INTERVAL_MS);
+    return () => {
+      abort.abort();
+      clearTimeout(timer);
+    };
+  }, [live, version, read]);
 
   if (load.status === "ok") {
     return <PocDetailView poc={load.poc} revisions={load.revisions} reread={() => void read()} />;
@@ -150,7 +165,7 @@ export function PocDetailView({ poc, revisions, reread }: { poc: PocDetail; revi
       {refusal && <div className="poc-refusal" role="alert" data-testid="poc-detail-refusal">{refusal}</div>}
       <div className="poc-cols poc-detail-cols">
         <div className="poc-col-main">
-          <RevisionTable pocId={poc.id} revisions={revisions} mayRollBack={poc.acts.rollback} busy={busy} onAct={onAct} />
+          <PocStory poc={poc} revisions={revisions} mayRollBack={poc.acts.rollback} busy={busy} onAct={onAct} />
           <PocDetailVariables pocId={poc.id} mayAct={poc.mayAct} onSaved={reread} />
           <AuditList pocId={poc.id} audit={poc.audit} />
         </div>

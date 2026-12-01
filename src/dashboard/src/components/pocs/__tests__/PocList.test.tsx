@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { PocLifetime, PocList as PocListAnswer, PocRow } from "@/lib/pocsApi";
 import { PocList } from "../PocList";
+import { PocCard } from "../PocCard";
 
 // 2026-11-23-933da: the PoCs list — the empty state, the target strip with its settings link for config readers, the
 // cards and the state pills that narrow them.
@@ -50,6 +51,7 @@ describe("PocList", () => {
     expect(screen.getByTestId("poc-card-1")).toHaveTextContent("Ready");
     expect(screen.getByTestId("poc-card-1")).toHaveTextContent("by Ann");
     expect(screen.getByTestId("poc-card-1-run")).toHaveAttribute("href", "/jobs/r-9");
+    expect(screen.queryByTestId("poc-card-1-url")).not.toBeInTheDocument(); // 2026-12-01-7cfbc: no url, the host is text
     // 2026-11-23-c81ed: the name links to the PoC's detail page.
     expect(screen.getByTestId("poc-card-1-detail")).toHaveAttribute("href", "/pocs/1");
     expect(screen.getByTestId("poc-card-1-detail")).toHaveTextContent("shift-planner");
@@ -86,5 +88,12 @@ describe("PocList", () => {
     expect(screen.getByTestId("poc-card-2-lifetime")).toHaveAttribute("data-lifetime", "expired");
     expect(screen.queryByTestId("poc-card-3-lifetime")).not.toBeInTheDocument();
     expect(screen.queryByTestId("poc-card-5-lifetime")).not.toBeInTheDocument();
+  });
+
+  // 2026-12-01-7cfbc: a ready PoC's address opens it.
+  it("PocCard_WithUrl_LinksTheAddress", () => {
+    render(<PocCard poc={{ id: 7, name: "todo", project: "poc-ann", target: "main", host: "todo.poc.example.internal",
+      state: "ready", ownerName: "Ann", lastRunId: null, latestRevision: 1, url: "https://todo.poc.example.internal" }} />);
+    expect(screen.getByTestId("poc-card-7-url")).toHaveAttribute("href", "https://todo.poc.example.internal");
   });
 });

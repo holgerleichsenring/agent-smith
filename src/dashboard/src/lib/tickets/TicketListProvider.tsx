@@ -6,6 +6,7 @@ import { getJobsHubClient, type JobsHubClient } from "@/lib/JobsHubClient";
 import { HUB_URL } from "@/hooks/useJobsHub";
 import { isSilentReturnFrame } from "@/lib/auth/silentReturnFrame";
 import { refusalIn, type ApiRefusal } from "@/lib/apiResponse";
+import { useShellScope } from "@/hooks/useShellScope";
 import { fetchTickets } from "@/lib/ticketsApi";
 import { TICKETS_PATH } from "@/lib/TicketBucketFilter";
 import type { TicketListView } from "@/types/tickets";
@@ -20,6 +21,8 @@ import { connectedListener } from "./connectedAgain";
 // 2026-11-23-1e76a: a ticket page is "elsewhere" — only the rail's counts and the top bar read the list there, and its
 // own store follows the ticket. A Connected reads the list at once only after a drop; the first one schedules it like a
 // RunsChanged, for a nudge sent before the overview group was joined.
+// 2026-12-01-7cfbb: read only for a caller the whole shell is for — not for a PoC-only caller, one holding nothing yet,
+// or before that is known.
 
 export const TICKET_NUDGE_MS = 2000;
 export const RUNS_NUDGE_ON_TICKETS_MS = 2000;
@@ -41,6 +44,7 @@ const Ctx = createContext<TicketListState>(EMPTY);
 export function TicketListProvider({ children, client }: { children: ReactNode; client?: JobsHubClient }) {
   const pathname = usePathname() ?? "/";
   const configMode = pathname.startsWith("/config");
+  const full = useShellScope() === "full";
   const onTickets = pathname === TICKETS_PATH;
   const hub = useMemo(() => client ?? getJobsHubClient(HUB_URL), [client]);
   const [state, setState] = useState<Omit<TicketListState, "reread">>(EMPTY);
@@ -49,7 +53,7 @@ export function TicketListProvider({ children, client }: { children: ReactNode; 
   onTicketsRef.current = onTickets;
 
   useEffect(() => {
-    if (configMode || isSilentReturnFrame()) return;
+    if (configMode || !full || isSilentReturnFrame()) return;
     let cancelled = false;
     let inFlight: AbortController | null = null;
     const fetchNow = () => {
@@ -90,7 +94,7 @@ export function TicketListProvider({ children, client }: { children: ReactNode; 
       offConn();
       leave?.();
     };
-  }, [hub, configMode]);
+  }, [hub, configMode, full]);
 
   // Arriving on the ticket list from elsewhere (a ticket page included): a read held for the 15 s window is due now.
   const wasOnTickets = useRef(onTickets);

@@ -14,7 +14,8 @@ namespace AgentSmith.Server.Services.Pocs.Import;
 /// empty 404), the different-app guard recomputed against IT and an 'ask' refused unless confirmed. New: a DNS-label
 /// name of at most 40, free on the target unless the caller's own refused PoC holds it (then reused, back to importing),
 /// within the per-person limit unless pocs.admin; the caller's poc- project is provisioned first. A live run of a PoC
-/// that already exists is refused before anything is written.
+/// that already exists is refused before anything is written. 2026-12-01-7cfbb: a name another person holds is refused
+/// without saying a PoC holds it, unless the caller holds pocs.admin.
 /// </summary>
 internal sealed class PocImportChoice(
     PocRepository pocs, PocImportRepository imports, PocIdentity identity, PocActAccess acts, ProjectAccess access,
@@ -42,16 +43,22 @@ internal sealed class PocImportChoice(
         if (!PocNameProposal.IsName(name)) return (null, PocImportRefusals.BadName(name));
         var owner = SpecDialogOwnership.PrincipalOf(user);
         var holder = await imports.HolderOfAsync(target.Name, name, ct);
+        var admin = !access.Enforcing || access.HoldsEverywhere(user, Admin);
         if (holder is not null && !(holder.State == PocStates.Refused && holder.Owner == owner))
-            return (null, PocImportRefusals.NameTaken(name, target.Name));
-        int? limit = !access.Enforcing || access.HoldsEverywhere(user, Admin) ? null : target.PerPersonLimit;
+            return (null, Taken(name, target, admin || holder.Owner == owner));
+        int? limit = admin ? null : target.PerPersonLimit;
         if (limit is { } most && await imports.LiveCountAsync(owner, target.Name, ct) is var live && live >= most)
             return (null, PocImportRefusals.OverLimit(target, live));
         if (holder is not null) return await ReviveAsync(holder, ct);
         var provisioned = await provisioner.EnsureAsync(user, config, target, ct);
         if (provisioned.Project is not { } project) return (null, PocRefusal.Conflict(provisioned.Refusal!));
-        return await InsertAsync(Row(user, owner, name, project, target), limit, target, ct);
+        return await InsertAsync(Row(user, owner, name, project, target), limit, target, admin, ct);
     }
+
+    // 2026-12-01-7cfbb: a name another person's PoC holds is refused without saying a PoC holds it; an admin, who acts on
+    // every PoC, and the holder themselves are told plainly.
+    private static PocRefusal Taken(string name, PocTargetConfig target, bool sayTaken) =>
+        sayTaken ? PocImportRefusals.NameTaken(name, target.Name) : PocImportRefusals.NameUnavailable(name, target.Name);
 
     private async Task<(Poc? Poc, PocRefusal? Refusal)> ReviveAsync(Poc holder, CancellationToken ct)
     {
@@ -61,11 +68,12 @@ internal sealed class PocImportChoice(
         return (holder, null);
     }
 
-    private async Task<(Poc? Poc, PocRefusal? Refusal)> InsertAsync(Poc row, int? limit, PocTargetConfig target, CancellationToken ct) =>
+    private async Task<(Poc? Poc, PocRefusal? Refusal)> InsertAsync(
+        Poc row, int? limit, PocTargetConfig target, bool admin, CancellationToken ct) =>
         await imports.InsertAsync(row, limit, ct) switch
         {
             PocInsertOutcome.Inserted => (row, null),
-            PocInsertOutcome.NameTaken => (null, PocImportRefusals.NameTaken(row.Name, target.Name)),
+            PocInsertOutcome.NameTaken => (null, Taken(row.Name, target, admin)),
             _ => (null, PocImportRefusals.OverLimit(target, limit!.Value + 1)),
         };
 

@@ -24,6 +24,8 @@ export interface PocRow {
   /** 2026-11-23-c81ee: when the PoC expires and what may be done about it; null for a deleted or refused PoC or when its
    *  target is no longer configured. */
   lifetime?: PocLifetime | null;
+  /** 2026-12-01-7cfbc: https://host while the PoC is ready and has a host; the card links it. */
+  url?: string | null;
 }
 
 /** 2026-11-23-c81ee: a PoC's lifetime as the server computed it. */
@@ -206,6 +208,12 @@ export interface PocRevisionView {
   digest?: string | null;
   /** 2026-11-23-933dd: the source repo host's pipeline run that builds the revision. */
   pipelineUrl?: string | null;
+  /** 2026-12-01-7cfbc: when it was uploaded (ISO), how its latest rollout follow ended and when, and the PoC's run still
+   *  under way — the page re-reads while it is set. */
+  uploadedAt?: string | null;
+  rolloutState?: PocRolloutState | null;
+  rolloutAt?: string | null;
+  liveRunId?: string | null;
 }
 
 
@@ -398,6 +406,8 @@ export interface PocDetail {
   audit: PocAuditEntry[];
   /** 2026-11-23-c81ee: see PocRow.lifetime. */
   lifetime?: PocLifetime | null;
+  /** 2026-12-01-7cfbc: the PoC's run still under way, or null — the page re-reads while it is set. */
+  liveRunId?: string | null;
 }
 
 export interface PocRevisionRow {
@@ -410,6 +420,9 @@ export interface PocRevisionRow {
   commitSha: string | null;
   mayRollBack: boolean;
   current: boolean;
+  /** 2026-12-01-7cfbc: when it was uploaded (ISO) and the stage it is blocked at ("code" | "image"). */
+  uploadedAt?: string | null;
+  blockedStage?: string | null;
 }
 
 export interface PocRevisionList {

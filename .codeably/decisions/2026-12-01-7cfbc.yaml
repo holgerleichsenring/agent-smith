@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-7cfbc
+
+decisions:
+  - category: Architecture
+    chose: "The chain reads the existing GET /api/runs/{runId}/steps the owner may already read"
+    over: "A new PoC chain route on the server"
+    reason: "The Rollout page already reads it; no route, no baseline row, one source for the step states."
+  - category: Implementation
+    chose: "Polling stops on the server's live-run answer (liveRunId from PocRunGate, reaper staleness)"
+    over: "Polling while the PoC is importing or until the steps look ended"
+    reason: "A PoC whose build, seal or GitOps commit failed stays importing, and a run that died mid-step keeps its step running (review finding): both would poll forever."
+  - category: Implementation
+    chose: "The story replaces the revisions table and keeps its test ids, Roll back and the revision and Rollout page links"
+    over: "The story beside the table"
+    reason: "Two lists of the same revisions would disagree."
+  - category: Implementation
+    chose: "On a deploy run its PocRolloutFollow step decides the rollout stage; the row's rollout state only when no steps were read"
+    over: "The row's rollout state always"
+    reason: "The row holds the latest follow, act runs included (review finding); the run's own step is that run's truth."
+  - category: Implementation
+    chose: "The card url is built on the server like the detail's (ready and a host)"
+    over: "Building https://host in the card"
+    reason: "One rule in one place; the detail and rollout readers already build it."
+  - category: Implementation
+    chose: "Keys in messages.ts beside the other pocs keys"
+    over: "A new lib/i18n/areas/pocs.ts module for the new keys only"
+    reason: "The pocs keys would otherwise have two homes (review finding)."
+  - category: Process
+    decider: operator
+    chose: "Built from the static mock (session scratchpad poc-story-mock.html) without waiting for its review"
+    over: "Waiting for a ratified mock"
+    reason: "Operator instruction for this series: the mock is reviewed with the operator in parallel."

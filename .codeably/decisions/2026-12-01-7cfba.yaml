@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-7cfba
+
+decisions:
+  - category: Architecture
+    decider: operator
+    chose: "Signing in grants nothing; an admin grants the poc role ahead of time (Entra app role, group mapping or person grant)"
+    over: "role_mapping.default_roles granted to every signed-in caller holding no role"
+    reason: "Operator ruling 2026-12-01: self sign-up must not hand out access; the existing grant paths already reach people before their first sign-in."
+  - category: Implementation
+    chose: "One ShellScopeProvider above every route works the scope out; consumers read it through useShellScope"
+    over: "Each consumer asking the token, requirements and identity hooks itself"
+    reason: "useAuthRequirements reads the server once per hook instance; one provider is one read and one answer every surface agrees on."
+  - category: Implementation
+    chose: "pending (routes render nothing) until the sign-in settled and this tab's first identity answer; a token renewal keeps the last answer"
+    over: "Rendering the route at once and hiding it once the identity lands"
+    reason: "A caller holding nothing would see the composer and start its loads first; the identity hook resets on every renewal, so without the kept answer every renewal would unmount the page (review finding)."
+  - category: Implementation
+    chose: "The scope is full unless the server says it enforces sign-in; a refused or failed identity read is full"
+    over: "Deciding 'no access' from the identity alone"
+    reason: "Without enforcement nothing is checked, so 'no access' would be false; a failed read leaves the server to decide, as before."
+  - category: Implementation
+    chose: "/identity and /signin-callback render for every scope, also while pending"
+    over: "Gating every route"
+    reason: "The sign-in reply must run for the sign-in to settle, and the identity page is what a person without access shows an admin."
