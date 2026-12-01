@@ -17,7 +17,8 @@ namespace AgentSmith.Server.Services.Pocs.Detail;
 /// </summary>
 internal sealed class PocDetailReader(
     PocRepository pocs, PocAuditRepository audit, PocActAccess access, PocActPlan plan, TicketProjects projects,
-    Lifetime.PocExpiry expiry, Lifetime.PocLifetimeViews lifetimes, PocRunGate gate, PocLifetimeRunRepository runs)
+    Lifetime.PocExpiry expiry, Lifetime.PocLifetimeViews lifetimes, PocRunGate gate, PocLifetimeRunRepository runs,
+    Revisions.PocRetryRule retry)
 {
     public async Task<PocDetailAnswer?> ReadAsync(ClaimsPrincipal user, long pocId, CancellationToken ct)
     {
@@ -41,7 +42,15 @@ internal sealed class PocDetailReader(
             LastFailure = Models.PocLastFailureView.Map(last), // 2026-12-01-b518b
             ImageVersion = poc.ImageSetId, // 2026-12-01-b518c
             Title = poc.Title, Address = poc.Address, // 2026-12-01-b518d
+            RetryRevision = mayAct && PocStates.IsLive(poc.State) && !subject.IsDeletePending ? await RetryAsync(poc, last, ct) : null,
         };
+    }
+
+    // 2026-12-01-7adeb: the latest revision, when the retry rule admits it — the same rule the retry route reads.
+    private async Task<int?> RetryAsync(Poc poc, PocLastRun? last, CancellationToken ct)
+    {
+        if (last is not { HasFailed: true } || await pocs.RevisionsAsync(poc.Id, ct) is not [var latest, ..]) return null;
+        return await retry.WhyNotAsync(poc, latest, latest.Number, last, ct) is null ? latest.Number : null;
     }
 
     public async Task<PocRevisionsAnswer?> RevisionsAsync(ClaimsPrincipal user, long pocId, CancellationToken ct)

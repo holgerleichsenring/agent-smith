@@ -9,7 +9,7 @@ internal static class PocUploadExtensions
         services.AddSingleton<PocUploadBody>().AddScoped<PocUploadStore>().AddScoped<PocIdentity>().AddScoped<PocUploadAdmission>()
             .AddScoped<PocProjectProvisioner>().AddScoped<PocRunGate>().AddScoped<PocImportChoice>().AddScoped<PocImportLauncher>().AddScoped<PocAddressCheck>().AddScoped<Naming.PocAddressChange>()
             .AddSingleton<PocPrefixFindings>().AddSingleton<PocSandboxFinding>()
-            .AddSingleton<Revisions.PocOverruleRule>().AddScoped<Revisions.PocRevisionReader>().AddScoped<Rollouts.PocRolloutReader>().AddScoped<Revisions.PocOverruleLauncher>()
+            .AddSingleton<Revisions.PocOverruleRule>().AddScoped<Revisions.PocRevisionReader>().AddScoped<Rollouts.PocRolloutReader>().AddScoped<Revisions.PocOverruleLauncher>().AddScoped<Revisions.PocRetryRule>().AddScoped<Revisions.PocRetryLauncher>() /* 2026-12-01-7adeb */
             .AddScoped<Targets.PocTargetInstallLauncher>() // 2026-11-23-933dd
             .AddScoped<Variables.PocVariableLauncher>().AddScoped<Variables.PocVariableReader>() // 2026-11-23-933dg
             .AddScoped<Acts.PocActLauncher>().AddScoped<Detail.PocDetailReader>().AddScoped<Variables.PocVariableApply>() // 2026-11-23-c81ed

@@ -33,9 +33,11 @@ export interface RevisionStoryProps {
   mayRollBack: boolean;
   busy: boolean;
   onAct: RunAct;
+  /** 2026-12-01-7adeb: present when the server offers Retry for this revision. */
+  onRetry?: () => void;
 }
 
-export function RevisionStory({ pocId, row, steps, url, live, open, onToggle, mayRollBack, busy, onAct }: RevisionStoryProps) {
+export function RevisionStory({ pocId, row, steps, url, live, open, onToggle, mayRollBack, busy, onAct, onRetry }: RevisionStoryProps) {
   const t = useT();
   const locale = useDateLocale();
   const stages = pocChain(row, steps, url);
@@ -62,6 +64,11 @@ export function RevisionStory({ pocId, row, steps, url, live, open, onToggle, ma
             <button type="button" className="btn" disabled={busy} data-testid={`${id}-rollback`}
               onClick={() => void onAct("rollback", { revision: row.number })}>
               {t("pocs.detail.act.rollback")}
+            </button>
+          )}
+          {onRetry && (
+            <button type="button" className="btn" disabled={busy} data-testid={`${id}-retry`} onClick={onRetry}>
+              {t("pocs.retry")}
             </button>
           )}
         </span>

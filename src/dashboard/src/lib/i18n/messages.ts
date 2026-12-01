@@ -1476,6 +1476,9 @@ export const coreMessages = {
   "pocs.image.replace": { en: "Replace picture", de: "Bild ersetzen" },
   "pocs.image.remove": { en: "Remove picture", de: "Bild entfernen" },
   "pocs.failure.steps": { en: "See its steps", de: "Schritte ansehen" },
+  // 2026-12-01-7adeb: a failed revision's run again.
+  "pocs.retry": { en: "Retry", de: "Erneut versuchen" },
+  "pocs.retry.started": { en: "Retry of revision {revision} started.", de: "Neuer Versuch für Revision {revision} gestartet." },
   // 2026-11-23-c81ee: the lifetime badge on a PoC card.
   "pocs.card.expiresIn": {
     en: { one: "Expires in 1 day", other: "Expires in {count} days" },

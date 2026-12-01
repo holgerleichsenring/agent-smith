@@ -23,4 +23,7 @@ internal sealed record PocDetailAnswer(
     public string Title { get; init; } = string.Empty;
 
     public string Address { get; init; } = string.Empty;
+
+    /// <summary>2026-12-01-7adeb: the revision Retry would start again (Revisions.PocRetryRule), or null when none is offered.</summary>
+    public int? RetryRevision { get; init; }
 }

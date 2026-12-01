@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-7adeb
+
+decisions:
+  - category: Architecture
+    chose: "A retry queues a new poc-deploy run of the SAME revision from the first step; every step settles on what an earlier run recorded (an evaluated intake, a kept scan verdict, a recorded source commit reused without a clone, a built digest)"
+    over: "Seeding the run with the step to resume at, or skipping completed steps by a new key"
+    reason: "decider: agent. The steps were already idempotent for overrule and retried Starts; a resume seed would be a second path through the preset. The source commit reuses its sha, so no second commit or branch is made."
+  - category: Implementation
+    chose: "Retry is offered when the revision is the PoC's latest, not refused or blocked, its RunId is the PoC's last run, that run is a poc-deploy that finished without success, and — only while it has no source commit — its upload is still stored"
+    over: "Offering Retry for any failed last run"
+    reason: "decider: agent. A refused archive cannot pass again, a block has its own way out (overrule), an older revision would be refused by the commit step, and a failed stop/start/apply is not a revision's deploy. One rule (PocRetryRule) feeds the detail answer and the route, so the button and the server agree."
+  - category: Implementation
+    chose: "The purge rule is unchanged: a never-deployed PoC is removed once its upload is purged (pocs.blocked_retention_days), and the pass skips a PoC whose run is live; a retry needs the upload while uncommitted, so it is offered only before the purge"
+    over: "Holding the purge for a PoC whose last run failed"
+    reason: "decider: agent. The retried run claims the PoC's slot, so the pass skips it while it runs; after the purge there is nothing to retry from and the PoC is gone."
+  - category: Security
+    chose: "The retry route needs pocs.write and runs.read in the PoC's project, then PocActAccess.MayAct — the permission of an upload to that PoC"
+    over: "pocs.overrule or an act permission"
+    reason: "decider: operator (task statement): a retry needs the same permission as an upload to that PoC."
+  - category: Implementation
+    chose: "'Failed' clears by derivation: the retry moves Poc.LastRunId to the queued run, so PocStates.Shown and lastFailure no longer read the failed run"
+    over: "Writing a state on retry"
+    reason: "decider: agent. b518b derives 'failed' from the last run; writing a state would add a second source."

@@ -274,6 +274,15 @@ export async function overrulePocRevision(pocId: number, n: number, reason: stri
   return readJson<PocOverruled>(res, path);
 }
 
+/** 2026-12-01-7adeb: start a failed revision's poc-deploy run again — the same revision, no new upload. The answer names
+ *  the run; a refusal throws with the server's sentence as its reason. */
+export async function retryPocRevision(pocId: number, n: number, signal?: AbortSignal): Promise<PocOverruled> {
+  const path = `${pocRevisionPath(pocId, n)}/retry`;
+  const res = await apiFetch(path, { method: "POST", signal });
+  if (!res.ok) throw await refusedAsSaid(res, path);
+  return readJson<PocOverruled>(res, path);
+}
+
 // The upload routes answer a refusal as one plain sentence that names the file, the value and the config key; it is
 // carried whole as the reason, not cut or parsed. A missing permission or sign-in stays the shared refusal.
 async function refusedAsSaid(res: Response, path: string): Promise<Error> {
@@ -444,6 +453,8 @@ export interface PocDetail {
   lastFailure?: PocLastFailure | null;
   /** 2026-12-01-b518c: see PocRow.imageVersion. */
   imageVersion?: string | null;
+  /** 2026-12-01-7adeb: the revision Retry starts again, or null when none is offered. */
+  retryRevision?: number | null;
 }
 
 export interface PocRevisionRow {

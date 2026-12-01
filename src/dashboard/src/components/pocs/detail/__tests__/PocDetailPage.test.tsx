@@ -35,6 +35,7 @@ vi.mock("@/lib/pocsApi", () => ({
   putPocAddress: (...args: unknown[]) => putAddress(...args),
   checkPocAddress: (...args: unknown[]) => checkAddress(...args),
   deletePocImage: (...args: unknown[]) => deleteImage(...args),
+  retryPocRevision: (...args: unknown[]) => retry(...args),
 }));
 const getImage = vi.fn();
 const putImage = vi.fn();
@@ -42,6 +43,7 @@ const deleteImage = vi.fn();
 const putTitle = vi.fn();
 const putAddress = vi.fn();
 const checkAddress = vi.fn();
+const retry = vi.fn();
 
 const fetchSteps = vi.fn();
 vi.mock("@/lib/runStepsApi", () => ({ fetchRunSteps: (...args: unknown[]) => fetchSteps(...args) }));
@@ -78,7 +80,7 @@ const REVISIONS = [
 ];
 
 beforeEach(() => {
-  for (const mock of [getDetail, getRevisions, postAct, getVariables, putVariables, postSeen, postExtend, fetchSteps, getImage, putImage, deleteImage, putTitle, putAddress, checkAddress]) mock.mockReset();
+  for (const mock of [getDetail, getRevisions, postAct, getVariables, putVariables, postSeen, postExtend, fetchSteps, getImage, putImage, deleteImage, putTitle, putAddress, checkAddress, retry]) mock.mockReset();
   fetchSteps.mockResolvedValue([]);
   postSeen.mockResolvedValue(undefined);
   getDetail.mockResolvedValue(detail());
@@ -118,6 +120,25 @@ describe("PocDetailPage", () => {
     expect(screen.getByTestId("poc-detail-state")).toHaveTextContent("Failed");
     expect(screen.getByRole("alert")).toHaveTextContent("The last run failed: Cloning failed");
     expect(screen.getByTestId("poc-detail-failure-steps")).toHaveAttribute("href", "/pocs/4/rollouts/r-9");
+    expect(screen.queryByTestId("poc-detail-failure-retry")).not.toBeInTheDocument();
+  });
+
+  // 2026-12-01-7adeb: the server names the revision Retry starts again — offered in the alert and on that revision.
+  it("PocDetailPage_RetryRevision_OffersRetryInTheAlertAndOnTheRevision_AndPostsIt", async () => {
+    getDetail.mockResolvedValue(detail({
+      state: "failed", retryRevision: 3,
+      lastFailure: { runId: "r-3", pipeline: "poc-deploy", sentence: "Build failed", at: "2026-12-01T10:00:00Z" },
+    }));
+    retry.mockResolvedValue({ pocId: 4, revision: 3, runId: "r-30" });
+    await shown();
+    expect(screen.getByTestId("poc-detail-revision-3-retry")).toBeInTheDocument();
+    expect(screen.queryByTestId("poc-detail-revision-2-retry")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("poc-detail-failure-retry"));
+
+    await waitFor(() => expect(retry).toHaveBeenCalledWith(4, 3));
+    expect(await screen.findByTestId("poc-detail-retried-run")).toHaveAttribute("href", "/pocs/4/rollouts/r-30");
+    await waitFor(() => expect(getDetail).toHaveBeenCalledTimes(2));
   });
 
   // 2026-12-01-b518c: the header shows the app icon without a picture; who may act gives one, the page reads itself again.
