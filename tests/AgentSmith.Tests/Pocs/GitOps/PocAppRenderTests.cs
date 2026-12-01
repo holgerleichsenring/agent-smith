@@ -65,23 +65,17 @@ public sealed class PocAppRenderTests
     public void Render_ReadinessPath_HttpGet() =>
         Deployment(PocRenderRig.Input(readiness: "/health")).Should().Contain("httpGet:\n            path: /health\n            port: 8080");
 
+    // 2026-12-01-ebf3c: an Ingress 'app' gets the host only; class, annotations and TLS are the template's own.
     [Fact]
-    public void Render_AuthAnnotationsOnIngress()
+    public void Render_IngressGetsTheHost_AndKeepsItsOwnClassAnnotationsAndTls()
     {
-        var ingress = PocRenderRig.File(PocRenderRig.Files(PocRenderRig.Input()), "ingress.yaml");
+        var own = new PocTemplate(PocRenderRig.DefaultTemplate().Files.Select(f => f.Name == "ingress.yaml"
+            ? f with { Text = f.Text.Replace("spec:\n", "  annotations:\n    example.internal/auth: \"on\"\nspec:\n  ingressClassName: traefik\n") } : f).ToList(), []);
 
-        ingress.Should().Contain("nginx.ingress.kubernetes.io/auth-url: https://auth.poc.example.internal/oauth2/auth")
-            .And.Contain("ingressClassName: nginx").And.Contain("host: shop.poc.example.internal");
-    }
+        var ingress = PocRenderRig.File(PocRenderRig.Files(PocRenderRig.Input(), own), "ingress.yaml");
 
-    [Fact]
-    public void Render_TlsIssuer_SetsTlsAndTheIssuer()
-    {
-        var target = PocRenderRig.Target();
-        target.Ingress.TlsIssuer = "letsencrypt";
-
-        PocRenderRig.File(PocRenderRig.Files(PocRenderRig.Input(target: target)), "ingress.yaml")
-            .Should().Contain("cert-manager.io/cluster-issuer: letsencrypt").And.Contain("secretName: app-tls");
+        ingress.Should().Contain("host: shop.poc.example.internal").And.Contain("ingressClassName: traefik")
+            .And.Contain("example.internal/auth: \"on\"").And.NotContain("tls:").And.NotContain("cert-manager.io");
     }
 
     [Fact]
@@ -105,37 +99,20 @@ public sealed class PocAppRenderTests
     public void Render_ChecksumAnnotation_IsTheSealsVariablesChecksum() =>
         Deployment(PocRenderRig.Input()).Should().Contain("agent-smith.io/variables-checksum: checksum-1");
 
+    // 2026-12-01-ebf3c: codeably sets no proxy variables; a template's own env stays.
     [Fact]
-    public void Render_AProxyChange_ChangesThePodTemplate()
-    {
-        var other = PocRenderRig.Target();
-        other.Network.EgressProxy.Url = "http://proxy.other:8080";
-
-        Deployment(PocRenderRig.Input(target: other)).Should().NotBe(Deployment(PocRenderRig.Input()));
-        Deployment(PocRenderRig.Input(target: other)).Should().Contain("value: http://proxy.other:8080");
-    }
-
-    [Fact]
-    public void Render_ProxyVariables_BothCasesSet_AndNoProxyDefaultHoldsLocalhost()
-    {
-        var deployment = Deployment(PocRenderRig.Input());
-
-        foreach (var name in new[] { "HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "NO_PROXY", "no_proxy" })
-            deployment.Should().Contain($"name: {name}");
-        deployment.Should().Contain("localhost,127.0.0.1,.svc,.cluster.local");
-    }
+    public void Render_SetsNoProxyVariables() =>
+        Deployment(PocRenderRig.Input()).Should().NotContain("HTTP_PROXY").And.NotContain("no_proxy");
 
     [Fact]
     public void Render_Quoting_NonStringsRenderDoubleQuoted()
     {
         var target = PocRenderRig.Target();
-        target.Auth.IngressAnnotations["nginx.ingress.kubernetes.io/ssl-redirect"] = "true";
         var plain = new List<PocPlainVariable> { new("DEBUG", "true", "ann", DateTimeOffset.UnixEpoch), new("PORT", "8080", "ann", DateTimeOffset.UnixEpoch) };
 
         var files = PocRenderRig.Files(PocRenderRig.Input(name: "123", target: target, plain: plain));
 
         PocRenderRig.File(files, "configmap.yaml").Should().Contain("DEBUG: \"true\"").And.Contain("PORT: \"8080\"");
-        PocRenderRig.File(files, "ingress.yaml").Should().Contain("ssl-redirect: \"true\"");
         PocRenderRig.File(files, "deployment.yaml").Should().Contain("agent-smith.io/poc: \"123\"").And.NotContain("agent-smith.io/poc: 123");
         PocRenderRig.File(files, "service.yaml").Should().Contain("agent-smith.io/poc: \"123\"");
     }
@@ -248,25 +225,16 @@ public sealed class PocAppRenderTests
     public void Render_TheDefaultTemplate_PlacesTheChecksumByTheDeploymentSetter() =>
         PocRenderRig.Render().Render(PocRenderRig.DefaultTemplate(), PocRenderRig.Input()).Rendered!.ChecksumPlaced.Should().BeTrue();
 
+    // 2026-12-01-ebf3c: the Gateway API starter renders as it is, the image, host, replicas and checksum filled in.
     [Fact]
-    public void Render_NoProxyUrl_NoProxyVariables()
+    public void Render_TheGatewayStarter_FillsTheHttpRouteAndTheDeployment()
     {
-        var target = PocRenderRig.Target();
-        target.Network.EgressProxy.Url = null;
+        var files = PocRenderRig.Files(PocRenderRig.Input(seal: PocRenderRig.Seal(secrets: true)), PocRenderRig.StarterTemplate());
 
-        Deployment(PocRenderRig.Input(target: target)).Should().NotContain("HTTP_PROXY").And.NotContain("no_proxy");
-    }
-
-    [Fact]
-    public void Render_NoIngressClass_TheTemplatesClassStays()
-    {
-        var target = PocRenderRig.Target();
-        target.Ingress.Class = null;
-        var template = PocRenderRig.DefaultTemplate(target);
-        var own = new PocTemplate(template.Files.Select(f => f.Name == "ingress.yaml"
-            ? f with { Text = f.Text.Replace("spec:\n", "spec:\n  ingressClassName: traefik\n") } : f).ToList(), []);
-
-        PocRenderRig.File(PocRenderRig.Files(PocRenderRig.Input(target: target), own), "ingress.yaml")
-            .Should().Contain("ingressClassName: traefik").And.NotContain("ingressClassName: nginx");
+        files.Select(f => f.Name).Should().Contain(["namespace.yaml", "deployment.yaml", "service.yaml", "httproute.yaml", "configmap.yaml"]);
+        PocRenderRig.File(files, "httproute.yaml").Should().Contain("shop.poc.example.internal").And.Contain("name: \"poc-gateway\"")
+            .And.Contain("namespace: \"gateway-system\"");
+        PocRenderRig.File(files, "deployment.yaml").Should().Contain($"@{PocRenderRig.Digest}").And.Contain("replicas: 1")
+            .And.Contain("agent-smith.io/variables-checksum: checksum-1");
     }
 }

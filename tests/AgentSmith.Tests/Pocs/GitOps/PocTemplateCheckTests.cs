@@ -1,0 +1,87 @@
+using AgentSmith.Application.Services.Pocs;
+using AgentSmith.Application.Services.Pocs.GitOps;
+using AgentSmith.Application.Services.Pocs.Pipeline;
+using AgentSmith.Contracts.Models.ConfigStudio;
+using AgentSmith.Contracts.Models.Configuration;
+using AgentSmith.Contracts.Services;
+using FluentAssertions;
+using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
+
+namespace AgentSmith.Tests.Pocs.GitOps;
+
+/// <summary>2026-12-01-ebf3c: Check template fills the GitOps repo's template for an example PoC and checks it item by
+/// item; it never refuses — what cannot be read or filled is one ⚠ item and no files.</summary>
+public sealed class PocTemplateCheckTests
+{
+    private readonly FakeGitOpsBranch _branch = new();
+
+    [Fact]
+    public async Task Run_TheGatewayStarter_FillsEveryFile_AndPassesEveryItem()
+    {
+        Seed(PocRenderRig.StarterTemplate().Files);
+
+        var report = await Sut().RunAsync(new PocTemplateCheckRequest(Target()), default);
+
+        report.Files.Select(f => f.Name).Should().Contain(["deployment.yaml", "httproute.yaml", "configmap.yaml"]);
+        report.Items.Where(i => !i.Ok).Should().BeEmpty();
+        report.Files.Single(f => f.Name == "httproute.yaml").Text.Should().Contain("example.poc.example.internal");
+    }
+
+    [Fact]
+    public async Task Run_AnApplicationWithoutTheChecksum_WarnsChecksumAndNamespace()
+    {
+        Seed([new("application.yaml", "apiVersion: argoproj.io/v1alpha1\nkind: Application\nmetadata:\n  name: poc-{app}\n"
+            + "spec:\n  project: other\n  source:\n    helm:\n      values: |\n        image: \"{image}\"\n        host: \"{host}\"\n"
+            + "        replicas: {replicas}\n")]);
+        var target = Target();
+        target.Argo!.InstallApplicationSet = false;
+
+        var report = await Sut().RunAsync(new PocTemplateCheckRequest(target), default);
+
+        report.Items.Where(i => !i.Ok).Select(i => i.Key).Should().BeEquivalentTo(["variables", "checksum", "namespace", "argo"]);
+        report.Items.Single(i => i.Key == "checksum").Sentence.Should().Contain("variable changes do not restart the pods");
+    }
+
+    [Fact]
+    public async Task Run_AnEmptyFolder_AnswersOneWarningNamingInstall_AndNoFiles()
+    {
+        var report = await Sut().RunAsync(new PocTemplateCheckRequest(Target()), default);
+
+        report.Files.Should().BeEmpty();
+        report.Items.Should().ContainSingle().Which.Sentence.Should().Contain("run the target's Install");
+    }
+
+    [Theory]
+    [InlineData("deployment.yaml", "kind: Deployment\nmetadata:\n  name: app\nspec:\n  template:\n    spec:\n      containers: []\n", "no container 'app'")]
+    [InlineData("broken.yaml", "a: [\n", "not readable YAML")]
+    [InlineData("poc-secrets.sealed.yaml", "kind: ConfigMap\n", "has the name of a file codeably writes")]
+    public async Task Run_ATemplateTheRenderRefuses_AnswersOneWarning_NeverRefuses(string name, string text, string sentence)
+    {
+        Seed([new(name, text)]);
+
+        var report = await Sut().RunAsync(new PocTemplateCheckRequest(Target()), default);
+
+        report.Files.Should().BeEmpty();
+        report.Items.Should().ContainSingle().Which.Should().Match<PocTemplateCheckItem>(i => !i.Ok && i.Sentence.Contains(sentence));
+    }
+
+    private void Seed(IEnumerable<PocTemplateFile> files)
+    {
+        foreach (var file in files) _branch.Files[$"poc-template/app/{file.Name}"] = file.Text;
+    }
+
+    private static PocTargetConfig Target() => PocRenderRig.Target();
+
+    private PocTemplateCheck Sut()
+    {
+        var config = new AgentSmithConfig
+        {
+            Pocs = PocsConfigTests.Sound(),
+            Repos = new() { ["gh/poc-src"] = new RepoConnection { Name = "poc-src", Type = RepoType.GitHub, Url = "https://github.com/example/poc-src" } },
+        };
+        var source = new PocsConfigSource(Mock.Of<IConfigurationLoader>(l => l.LoadConfig(It.IsAny<string>()) == config), new ServerContext("c.yml"));
+        return new PocTemplateCheck(source, new PocTargetRepos(Mock.Of<IConnectionRepoUrlBuilder>()), _branch.Factory(), new PocTemplateRead(),
+            PocRenderRig.Render(), new PocTemplateExample([]), new PocTemplateChecklist(), NullLogger<PocTemplateCheck>.Instance);
+    }
+}

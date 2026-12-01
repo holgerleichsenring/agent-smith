@@ -42,7 +42,7 @@ public sealed class ConfigStudioRouteSplitTests
 
     [Fact]
     public void ConfigStudio_MappedRoutes_AreTheSameThirtyNineAfterTheSplit() =>
-        MappedRoutes().Should().HaveCount(56); // 2026-11-17-f3a8d: + the four secret-value routes; 933de: + registry check (3515a: removed); 933dg: + certificate fetch; c81ec: + argo check; 9bd1: + settings default; ebf3b: + build check
+        MappedRoutes().Should().HaveCount(57); // 2026-11-17-f3a8d: + the four secret-value routes; 933de: + registry check (3515a: removed); 933dg: + certificate fetch; c81ec: + argo check; 9bd1: + settings default; ebf3b: + build check; ebf3c: + template check
 
     [Fact]
     public void ConfigStudio_MappedRoutes_KeepTheirVerbsAndPaths() =>
@@ -80,6 +80,7 @@ public sealed class ConfigStudioRouteSplitTests
             "POST /api/config/pocs/sealed-secrets-cert/fetch", // 2026-11-23-933dg
             "POST /api/config/pocs/argo/check", // 2026-11-23-c81ec
             "POST /api/config/pocs/build/check", // 2026-12-01-ebf3b
+            "POST /api/config/pocs/template/check", // 2026-12-01-ebf3c
             "GET /api/config/projects/{project}/contexts",
             "GET /api/config/export.yml",
             "POST /api/config/import",

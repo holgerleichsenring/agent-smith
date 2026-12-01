@@ -16,7 +16,11 @@ internal static class PocRenderRig
     public static PocAppRender Render() =>
         new(new PocDeploymentFields(new PocContainerFields()), new PocIngressFields(), new PocConfigMapRender());
 
-    public static PocTemplate DefaultTemplate(PocTargetConfig? target = null) =>
+    /// <summary>2026-12-01-ebf3c: the six-file template installed before the Gateway API starter (<see cref="PocLegacyTemplate"/>);
+    /// the starter itself is <see cref="StarterTemplate"/>.</summary>
+    public static PocTemplate DefaultTemplate(PocTargetConfig? target = null) => new(PocLegacyTemplate.Files, []);
+
+    public static PocTemplate StarterTemplate(PocTargetConfig? target = null) =>
         new(new PocAppTemplateDefaults(new PocYamlFill()).Render(target ?? Target()), []);
 
     public static PocSealResult Seal(bool secrets = false, bool unchanged = false) =>

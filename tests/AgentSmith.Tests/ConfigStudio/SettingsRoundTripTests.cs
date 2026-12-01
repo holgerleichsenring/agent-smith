@@ -101,7 +101,7 @@ public sealed class SettingsRoundTripTests
             "build":{"pipeline":"poc-build","azureServiceConnection":"poc-registry","queueMinutes":3},
             "ingress":{"class":"nginx"},"auth":{"ingressAnnotations":{"nginx.ingress.kubernetes.io/auth-url":"https://auth.example.internal/a"}},
             "network":{"ingressControllerNamespace":"ingress-nginx","egressProxy":{"url":"http://proxy:3128","namespace":"egress","podLabels":{"app.kubernetes.io/name":"proxy"}}},
-            "quota":{"memory":"2Gi"},
+            "quota":{"memory":"2Gi"},"gateway":{"name":"poc-gateway","namespace":"gateway-system"},
             "argo":{"url":"https://argocd.example.internal","tokenSecret":"poc_argo","project":"pocs","repoUrl":"https://git.example.internal/poc-src.git","generatorRequeueSeconds":45}}],
             "gitops":{"commitAttempts":5,"maxFolderFiles":40},"rollout":{"deadlineSeconds":900,"pollSeconds":5},"runWallTimeSeconds":3600,"lifetime":{"unseenDeleteAfterDays":45},
             "scan":{"osvImage":"ghcr.io/google/osv-scanner@sha256:f7ba4be68bac8086b1f88fd598fdca1ca67239c79ad2c2b5c78e03a82e5187c4","trivyImage":"aquasec/trivy@sha256:0000000000000000000000000000000000000000000000000000000000000933"}}
@@ -118,10 +118,10 @@ public sealed class SettingsRoundTripTests
         (target.Registry.PushUser, target.Registry.PushPassword).Should().Be(("pusher", "poc_push"));
         Wire(h.Store.GetSetting("pocs")).GetProperty("targets")[0].TryGetProperty("build", out _).Should().BeFalse();
         Wire(h.Store.GetSetting("pocs")).GetProperty("targets")[0].GetProperty("sourceRepo").GetString().Should().Be("gh/poc-src");
-        // 2026-11-23-c81eb: the deploy keys and pocs.gitops round-trip, dictionary keys verbatim.
-        target.Auth.IngressAnnotations.Should().ContainKey("nginx.ingress.kubernetes.io/auth-url");
-        target.Network.EgressProxy.PodLabels.Should().ContainKey("app.kubernetes.io/name");
-        (target.Ingress.Class, target.Quota.Memory, target.Quota.Cpu).Should().Be(("nginx", "2Gi", "1"));
+        // 2026-12-01-ebf3c: the retired ingress, auth, network and quota blocks load and leave on save; the gateway round-trips.
+        (target.Gateway.Name, target.Gateway.Namespace).Should().Be(("poc-gateway", "gateway-system"));
+        foreach (var gone in new[] { "ingress", "auth", "network", "quota", "container" })
+            Wire(h.Store.GetSetting("pocs")).GetProperty("targets")[0].TryGetProperty(gone, out _).Should().BeFalse(gone);
         (pocs.Gitops.CommitAttempts, pocs.Gitops.MaxFolderFiles).Should().Be((5, 40));
         Wire(h.Store.GetSetting("pocs")).GetProperty("gitops").GetProperty("maxFolderFiles").GetInt32().Should().Be(40);
         // 2026-11-23-c81ec: the Argo CD block, pocs.rollout and the PoC run budget round-trip; absent keys read their defaults.

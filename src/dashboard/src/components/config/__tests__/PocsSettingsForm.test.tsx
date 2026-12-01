@@ -9,7 +9,6 @@ import {
   POC_ARCHIVE_DEFAULTS, POC_GITOPS_DEFAULTS, POC_LIFETIME_DEFAULTS, POC_ROLLOUT_DEFAULTS, POC_SCAN_DEFAULTS, POC_VARIABLES_DEFAULTS, PocsSettingsForm,
   type PocsCatalog,
 } from "../PocsSettingsForm";
-import { newPocDeployBlocks } from "../PocDeployFields";
 import { newPocArgo } from "../PocArgoFields";
 import { newPocSecrets } from "../PocSecretsFields";
 
@@ -76,16 +75,7 @@ describe("PocsSettingsForm", () => {
         domainPattern: "{app}.poc.example.internal", lifetimeDays: 90, reminderDays: [10, 2], perPersonLimit: 3,
         registry: { loginServer: "", repository: "pocs" },
         secrets: { provider: "sealed_secrets", sealedSecretsCert: null, sealedSecretsCertUrl: null },
-        ingress: { class: null, tlsIssuer: null },
-        auth: { ingressAnnotations: {} },
-        network: {
-          ingressControllerNamespace: null, dnsNamespace: "kube-system", dnsPodLabels: { "k8s-app": "kube-dns" },
-          egressProxy: {
-            url: null, port: 3128, namespace: null, podLabels: {}, cidr: null, noProxy: "localhost,127.0.0.1,.svc,.cluster.local",
-          },
-        },
-        quota: { cpu: "1", memory: "1Gi", pods: 4, ephemeralStorage: "2Gi" },
-        container: { cpuRequest: "50m", cpuLimit: "500m", memoryRequest: "128Mi", memoryLimit: "512Mi", ephemeralLimit: "256Mi" },
+        gateway: { name: null, namespace: null },
         argo: null,
       }],
       archive: POC_ARCHIVE_DEFAULTS,
@@ -339,7 +329,7 @@ describe("PocsSettingsForm", () => {
     expect(saved.targets[0].secrets).toEqual({ provider: "sealed_secrets", sealedSecretsCert: pem, sealedSecretsCertUrl: url });
   });
 
-  // 2026-11-23-c81eb: the GitOps commit bounds and each target's ingress, auth, network, quota and container blocks.
+  // 2026-11-23-c81eb: the GitOps commit bounds.
   it("PocsSettingsForm_GitOpsFields_EditAndRoundTrip", () => {
     const seen: SettingValue[] = [];
     render(<Harness seen={seen} />);
@@ -355,68 +345,26 @@ describe("PocsSettingsForm", () => {
     expect(saved.archive).toEqual(POC_ARCHIVE_DEFAULTS);
   });
 
-  it("PocsSettingsForm_DeployFields_EditAndRoundTrip", () => {
+  // 2026-12-01-ebf3c: the gateway the starter routes through; the retired deploy sections are gone.
+  it("PocsSettingsForm_Gateway_EditsAndRoundTrips_AndTheRetiredSectionsAreGone", () => {
     const seen: SettingValue[] = [];
     render(<Harness seen={seen} />);
     fireEvent.click(screen.getByTestId("setting-pocs-target-add"));
     const id = "setting-pocs-target-0";
-    for (const section of ["ingress", "auth", "network", "quota", "container"])
-      fireEvent.click(screen.getByTestId(`${id}-${section}-toggle`));
+    fireEvent.change(screen.getByTestId(`${id}-gateway-name`), { target: { value: "poc-gateway" } });
+    fireEvent.change(screen.getByTestId(`${id}-gateway-namespace`), { target: { value: "gateway-system" } });
 
-    fireEvent.change(screen.getByTestId(`${id}-ingress-class`), { target: { value: "nginx" } });
-    fireEvent.click(screen.getByTestId(`${id}-auth-annotation-add`));
-    fireEvent.change(screen.getByTestId(`${id}-auth-annotation-0-name`), { target: { value: "nginx.ingress.kubernetes.io/auth-url" } });
-    fireEvent.change(screen.getByTestId(`${id}-auth-annotation-0-value`), { target: { value: "https://auth.example.internal/check" } });
-    fireEvent.click(screen.getByTestId(`${id}-auth-annotation-add`));
-    fireEvent.change(screen.getByTestId(`${id}-auth-annotation-1-name`), { target: { value: "nginx.ingress.kubernetes.io/ssl-redirect" } });
-    fireEvent.change(screen.getByTestId(`${id}-auth-annotation-1-value`), { target: { value: "true" } });
-    fireEvent.change(screen.getByTestId(`${id}-network-ingress-controller-namespace`), { target: { value: "ingress-nginx" } });
-    fireEvent.change(screen.getByTestId(`${id}-network-egress-proxy-url`), { target: { value: "http://proxy.egress.svc:3128" } });
-    fireEvent.change(screen.getByTestId(`${id}-network-egress-proxy-cidr`), { target: { value: "10.0.42.0/24" } });
-    expect(screen.getByTestId(`${id}-network-dns-pod-label-0-name`)).toHaveValue("k8s-app");
-    fireEvent.change(screen.getByTestId(`${id}-quota-memory`), { target: { value: "2Gi" } });
-    fireEvent.change(screen.getByTestId(`${id}-quota-pods`), { target: { value: "6" } });
-    fireEvent.change(screen.getByTestId(`${id}-container-memory-limit`), { target: { value: "1Gi" } });
-
-    let saved = JSON.parse(JSON.stringify(seen[seen.length - 1])) as PocsSetting;
-    const defaults = newPocDeployBlocks();
-    expect(saved.targets[0].ingress).toEqual({ class: "nginx", tlsIssuer: null });
-    expect(saved.targets[0].auth).toEqual({ ingressAnnotations: {
-      "nginx.ingress.kubernetes.io/auth-url": "https://auth.example.internal/check",
-      "nginx.ingress.kubernetes.io/ssl-redirect": "true",
-    } });
-    expect(saved.targets[0].network).toEqual({
-      ...defaults.network, ingressControllerNamespace: "ingress-nginx",
-      egressProxy: { ...defaults.network.egressProxy, url: "http://proxy.egress.svc:3128", cidr: "10.0.42.0/24" },
-    });
-    expect(saved.targets[0].quota).toEqual({ ...defaults.quota, memory: "2Gi", pods: 6 });
-    expect(saved.targets[0].container).toEqual({ ...defaults.container, memoryLimit: "1Gi" });
-
-    // A removed row leaves the map; an emptied optional text sends null.
-    fireEvent.click(screen.getByTestId(`${id}-auth-annotation-remove-1`));
-    fireEvent.change(screen.getByTestId(`${id}-ingress-class`), { target: { value: "" } });
-    saved = JSON.parse(JSON.stringify(seen[seen.length - 1])) as PocsSetting;
-    expect(saved.targets[0].auth).toEqual({ ingressAnnotations: {
-      "nginx.ingress.kubernetes.io/auth-url": "https://auth.example.internal/check",
-    } });
-    expect(saved.targets[0].ingress).toEqual({ class: null, tlsIssuer: null });
+    const saved = JSON.parse(JSON.stringify(seen[seen.length - 1])) as PocsSetting;
+    expect(saved.targets[0].gateway).toEqual({ name: "poc-gateway", namespace: "gateway-system" });
+    for (const gone of ["ingress", "auth", "network", "quota", "container"]) {
+      expect(screen.queryByTestId(`${id}-${gone}-toggle`)).toBeNull();
+      expect(saved.targets[0]).not.toHaveProperty(gone);
+    }
+    expect(screen.getByText("Code folder (source repo)")).toBeInTheDocument();
+    expect(screen.getByText("Kubernetes template folder (GitOps repo)")).toBeInTheDocument();
   });
 
-  // 2026-11-30-4b84a: auth is optional; with no annotation the section says the PoC is open.
-  it("PocsSettingsForm_AuthWithoutAnnotations_ShowsTheOpenAccessLineAndNoRequiredNote", () => {
-    render(<Harness seen={[]} />);
-    fireEvent.click(screen.getByTestId("setting-pocs-target-add"));
-    const id = "setting-pocs-target-0";
-    fireEvent.click(screen.getByTestId(`${id}-auth-toggle`));
-
-    expect(screen.getByTestId(`${id}-auth-open`)).toHaveTextContent("Without annotations every PoC is reachable without sign-in.");
-    expect(screen.getByTestId(`${id}-auth`)).not.toHaveTextContent(/at least one/i);
-    fireEvent.click(screen.getByTestId(`${id}-auth-annotation-add`));
-    fireEvent.change(screen.getByTestId(`${id}-auth-annotation-0-name`), { target: { value: "nginx.ingress.kubernetes.io/auth-url" } });
-    expect(screen.queryByTestId(`${id}-auth-open`)).toBeNull();
-  });
-
-  it("PocsSettingsForm_UntouchedLegacyValue_SendsGitOpsAndEveryTargetsDeployBlocksWithDefaults", () => {
+  it("PocsSettingsForm_UntouchedLegacyValue_SendsGitOpsAndNoArgoBlock", () => {
     const seen: SettingValue[] = [];
     const target = { name: "main", sourceRepo: "poc-source", root: "pocs", deployRoot: "deploy", templatePath: "poc-template",
       domainPattern: null, lifetimeDays: 90, reminderDays: [14, 7, 1], perPersonLimit: 3, registry: null };
@@ -430,15 +378,7 @@ describe("PocsSettingsForm", () => {
 
     const saved = JSON.parse(JSON.stringify(seen[seen.length - 1])) as PocsSetting;
     expect(saved.gitops).toEqual({ commitAttempts: 3, maxFolderFiles: 500 });
-    const defaults = newPocDeployBlocks();
-    for (const sent of saved.targets) {
-      expect(sent.ingress).toEqual(defaults.ingress);
-      expect(sent.auth).toEqual(defaults.auth);
-      expect(sent.network).toEqual(defaults.network);
-      expect(sent.quota).toEqual(defaults.quota);
-      expect(sent.container).toEqual(defaults.container);
-      expect(sent.argo).toBeNull();
-    }
+    for (const sent of saved.targets) expect(sent.argo).toBeNull();
     expect(saved.rollout).toEqual(POC_ROLLOUT_DEFAULTS);
     expect(saved.runWallTimeSeconds).toBe(2700);
     expect(saved.readinessPathMaxChars).toBe(256);

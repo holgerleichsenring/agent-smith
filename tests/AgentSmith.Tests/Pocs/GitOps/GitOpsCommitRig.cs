@@ -37,7 +37,7 @@ internal sealed class GitOpsCommitRig
 
     public GitOpsCommitRig()
     {
-        foreach (var file in new PocAppTemplateDefaults(new PocYamlFill()).Render(Pocs.Targets[0]))
+        foreach (var file in PocLegacyTemplate.Files) // 2026-12-01-ebf3c: the six-file template installed before the starter
             Branch.Files[$"poc-template/app/{file.Name}"] = file.Text;
     }
 

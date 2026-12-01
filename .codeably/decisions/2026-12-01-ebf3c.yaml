@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-ebf3c
+
+decisions:
+  - category: Scope
+    chose: "Retire pocs.targets[].ingress, auth, network (egress_proxy included), quota and container from config, schema, render inputs and form (RetiredConfigKeys rows naming what to carry over)"
+    over: "Keeping them as optional fills of the default template"
+    reason: "decider: operator — 2026-12-01. The brief's premise ('they only filled the default template') holds for quota, container and network; it does NOT hold for the Ingress class, the auth annotations, TLS and the proxy variables, which the render set at every commit and no template file held (reviewer finding). Kept the operator's ruling and made the consequence loud instead: upgrade_impact, upgrading.md, settings.md and the retired-key reason say what to write into the template before upgrading, or a PoC behind sign-in becomes reachable without it."
+  - category: Architecture
+    chose: "One starter: Gateway API (namespace, deployment, service, httproute) with parentRefs from the new target keys gateway.name / gateway.namespace, written only into an empty template folder; Install refuses before writing anything when the folder is empty and the gateway is not set"
+    over: "A starter switch (ingress | gateway_api) as the drafted 3515c had, or refusing after the pipeline write"
+    reason: "decider: operator (one starter, gateway keys) / agent (refusal before any write: reviewer finding, Install writes the pipeline first). No second path: the six-file Ingress starter is replaced, not kept beside it."
+  - category: Implementation
+    chose: "The Ingress 'app' setter keeps only the host; no HTTPRoute setter — {host} fills the starter's hostnames and Check template's host item catches a literal"
+    over: "Removing the Ingress setter, or adding a typed HTTPRoute setter"
+    reason: "decider: agent — the host comes from domain_pattern, not from a retired key, and installed Ingress templates rely on it; a second typed setter for HTTPRoute would be a new owned field the brief did not ask for."
+  - category: Implementation
+    chose: "Check template renders the UNSAVED target's template from the GitOps repo's default branch with an example PoC (sealed file named by the target's secret provider) and answers files + checklist; any refusal or host error is one ⚠ item and no files"
+    over: "Refusing on an unreadable template, or checking the saved target only"
+    reason: "decider: operator — 'never refusing'; the unsaved target lets a changed template folder or gateway be checked before saving. Items as the brief lists them; the Argo item applies only when install_application_set is false, because with the ApplicationSet the Application is generated, not templated (interpretation of 'when argo is set'); a 'skipped' item names non-YAML files (from the 3515c review)."
+  - category: Implementation
+    chose: "Tests render a fixture of the six-file template as installed before (PocLegacyTemplate) where they exercise an Ingress, a NetworkPolicy or a ResourceQuota; the starter has its own render and install tests"
+    over: "Rewriting every render and commit test against the starter"
+    reason: "decider: agent — installed targets keep exactly those files, so the render must keep handling them; the fixture pins that."

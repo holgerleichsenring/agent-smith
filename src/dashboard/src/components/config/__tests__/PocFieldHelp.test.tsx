@@ -95,7 +95,7 @@ describe("PocsSettingsForm field help", () => {
   it("PocsSettingsForm_EveryPocTargetField_CarriesAnInfoTip", () => {
     render(<Harness />);
     const id = "setting-pocs-target-0";
-    for (const section of ["registry", "build", "secrets", "ingress", "auth", "network", "quota", "container", "argo"]) {
+    for (const section of ["registry", "build", "template", "secrets", "argo"]) {
       const toggle = screen.getByTestId(`${id}-${section}-toggle`);
       if (toggle.closest("[data-open]")?.getAttribute("data-open") !== "true") fireEvent.click(toggle);
     }
@@ -104,7 +104,7 @@ describe("PocsSettingsForm field help", () => {
       .filter((field) => !field.parentElement?.closest(".field") && !field.dataset.testid?.endsWith("-check"))
       .filter((field) => field.querySelector(":scope > label"));
 
-    expect(fields.length).toBeGreaterThan(40);
+    expect(fields.length).toBeGreaterThan(20);
     for (const field of fields) {
       const label = field.querySelector(":scope > label")!;
       expect(within(label as HTMLElement).queryByTestId("infotip"), label.textContent ?? "").not.toBeNull();

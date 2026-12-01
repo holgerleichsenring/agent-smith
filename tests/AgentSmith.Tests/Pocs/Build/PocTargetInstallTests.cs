@@ -131,19 +131,32 @@ public sealed class PocTargetInstallTests
         _definitions.VerifyNoOtherCalls();
     }
 
-    // 2026-11-23-c81eb: the six default template files are written once, under <template_path>/app/.
+    // 2026-12-01-ebf3c: the Gateway API starter is written once, under <template_path>/app/, routed through the gateway.
     [Fact]
-    public async Task Execute_WritesTheSixTemplateFilesOnce()
+    public async Task Execute_WritesTheFourGatewayStarterFilesOnce()
     {
         await Handler().ExecuteAsync(new PocTargetInstallContext(new PipelineContext(), "main"), default);
         await Handler().ExecuteAsync(new PocTargetInstallContext(new PipelineContext(), "main"), default);
 
         _writes.Should().HaveCount(2);
         _writes[1].Select(f => f.Path).Should().BeEquivalentTo(
-            new[] { "namespace", "resourcequota", "deployment", "service", "ingress", "networkpolicy" }.Select(n => $"poc-template/app/{n}.yaml"));
-        _held["poc-template/app/resourcequota.yaml"].Should().Contain("limits.memory: \"1Gi\"").And.NotContain("@@");
-        _held["poc-template/app/networkpolicy.yaml"].Should().Contain("kubernetes.io/metadata.name: \"ingress-nginx\"")
-            .And.Contain("podSelector:").And.Contain("{\"app\": \"egress-proxy\"}");
+            new[] { "namespace", "deployment", "service", "httproute" }.Select(n => $"poc-template/app/{n}.yaml"));
+        _held["poc-template/app/httproute.yaml"].Should().Contain("- name: \"poc-gateway\"").And.Contain("namespace: \"gateway-system\"")
+            .And.Contain("hostnames: [\"{host}\"]").And.NotContain("@@");
+        _held["poc-template/app/deployment.yaml"].Should().Contain("image: \"{image}\"").And.Contain("replicas: {replicas}")
+            .And.Contain("optional: true").And.Contain("agent-smith.io/variables-checksum: \"{variables_checksum}\"");
+    }
+
+    [Fact]
+    public async Task Execute_AnEmptyTemplateFolderWithoutAGateway_FailsBeforeAnyWrite()
+    {
+        _edit = t => t.Gateway = new PocGatewayConfig();
+
+        var result = await Handler().ExecuteAsync(new PocTargetInstallContext(new PipelineContext(), "main"), default);
+
+        result.IsSuccess.Should().BeFalse();
+        result.Message.Should().Contain("pocs.targets[].gateway.name and namespace of target 'main' are not both set");
+        _writes.Should().BeEmpty();
     }
 
     [Fact]

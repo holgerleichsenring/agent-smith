@@ -40,26 +40,6 @@ public sealed class GitOpsCommitHandlerTests
     }
 
     [Fact]
-    public async Task Execute_ATargetWithoutAuthAnnotations_SaysThePocIsReachableWithoutAuth()
-    {
-        _rig.Pocs.Targets[0].Auth.IngressAnnotations.Clear();
-
-        var result = await _rig.RunAsync(PocRenderRig.Seal());
-
-        result.IsSuccess.Should().BeTrue(result.Message);
-        result.Message.Should().EndWith("The PoC is reachable without auth (pocs.targets[].auth.ingress_annotations is empty).");
-    }
-
-    [Fact]
-    public async Task Execute_ATargetWithAuthAnnotations_SaysNothingAboutAuth()
-    {
-        var result = await _rig.RunAsync(PocRenderRig.Seal());
-
-        result.IsSuccess.Should().BeTrue(result.Message);
-        result.Message.Should().NotContain("without auth");
-    }
-
-    [Fact]
     public async Task Execute_ARetry_CommitsNothing_AndPublishesAgain()
     {
         await _rig.RunAsync(PocRenderRig.Seal());
@@ -168,8 +148,7 @@ public sealed class GitOpsCommitHandlerTests
             + "  source:\n    helm:\n      valuesObject:\n        deployments:\n          - name: web\n            image: {image}\n"
             + "            replicas: {replicas}\n        route:\n          hostname: {host}\n";
         var target = _rig.Pocs.Targets[0];
-        (target.Ingress, target.Network, target.Argo) = (new PocIngressConfig(), new PocNetworkConfig(), null);
-        target.Auth.IngressAnnotations.Clear();
+        target.Argo = null;
         var context = _rig.Context(PocRenderRig.Seal(secrets: true));
 
         var result = await _rig.Handler().ExecuteAsync(context, default);

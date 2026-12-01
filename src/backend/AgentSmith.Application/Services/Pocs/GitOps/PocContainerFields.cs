@@ -7,8 +7,7 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 /// <summary>
 /// 2026-11-23-c81eb: sets container 'app' — the image by digest; readiness by httpGet on the PoC's path or tcpSocket on
 /// the port; envFrom poc-config and, only when the PoC has a secret variable, poc-secrets (never optional, so a pod
-/// never starts without its secrets); and the proxy variables directly on the container, so a proxy change restarts it.
-/// 2026-11-30-c7d6: the proxy variables only when network.egress_proxy.url is set.
+/// never starts without its secrets). 2026-12-01-ebf3c: proxy variables are the template's own (network is retired).
 /// </summary>
 public sealed class PocContainerFields
 {
@@ -21,7 +20,6 @@ public sealed class PocContainerFields
         var from = new YamlSequenceNode(Ref("configMapRef", PocSecretNames.Config));
         if (input.Seal.HasSecrets) from.Add(Ref("secretRef", PocSecretNames.Secrets));
         Set(container, "envFrom", from);
-        if (input.Target.Network.EgressProxy.Url is { Length: > 0 } url) Proxy(container, url, input.Target.Network.EgressProxy.NoProxy);
         return null;
     }
 
@@ -31,18 +29,4 @@ public sealed class PocContainerFields
 
     private static YamlMappingNode Ref(string kind, string name) =>
         new() { { kind, new YamlMappingNode { { "name", PocYamlText.Text(name) } } } };
-
-    private static void Proxy(YamlMappingNode container, string url, string noProxy)
-    {
-        var values = new (string Name, string Value)[]
-        {
-            ("HTTP_PROXY", url), ("HTTPS_PROXY", url), ("http_proxy", url), ("https_proxy", url),
-            ("NO_PROXY", noProxy), ("no_proxy", noProxy),
-        };
-        var names = values.Select(v => v.Name).ToHashSet(StringComparer.Ordinal);
-        var env = new YamlSequenceNode(Items(container, "env").Where(e => !names.Contains(Text(e, "name") ?? string.Empty)));
-        foreach (var (name, value) in values)
-            env.Add(new YamlMappingNode { { "name", PocYamlText.Text(name) }, { "value", PocYamlText.Text(value) } });
-        Set(container, "env", env);
-    }
 }

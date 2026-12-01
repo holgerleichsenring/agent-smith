@@ -389,6 +389,17 @@ export async function checkTrackerDraft(
 
 /** 2026-11-23-c81ec: a PoC target's unsaved Argo block — values, token secret and expiry, host, scope, then the
  *  ApplicationSet as it is on Argo CD now. */
+/** 2026-12-01-ebf3c: what Check template answers — the template filled for an example PoC, and the checklist. */
+export interface PocTemplateCheckReport {
+  files: { name: string; text: string }[];
+  items: { key: string; ok: boolean; sentence: string }[];
+}
+
+/** 2026-12-01-ebf3c: fills the UNSAVED target's template (as the GitOps repo's default branch holds it) for an example PoC. */
+export async function checkPocTemplate(target: PocTargetSetting, signal?: AbortSignal): Promise<PocTemplateCheckReport> {
+  return sendJson<PocTemplateCheckReport>("POST", `/api/config/pocs/template/check`, { target }, signal);
+}
+
 /** 2026-12-01-ebf3b: the build section's read-only status of a SAVED PoC target. */
 export async function checkPocBuild(target: string, signal?: AbortSignal): Promise<DraftCheckReport> {
   return sendJson<DraftCheckReport>("POST", `/api/config/pocs/build/check`, { target }, signal);
@@ -1191,13 +1202,9 @@ export interface PocTargetSetting {
   registry: PocRegistrySetting | null;
   /** 2026-11-23-933dg: how a PoC's secret variables and pull secret are sealed; absent reads as the defaults. */
   secrets?: PocSecretsSetting | null;
-  /** 2026-11-23-c81eb: how its PoCs are reached, put behind auth and confined; each absent block reads as the defaults
-   *  and is always sent back, because a save without it resets it on the server. */
-  ingress?: PocIngressSetting | null;
-  auth?: PocAuthSetting | null;
-  network?: PocNetworkSetting | null;
-  quota?: PocQuotaSetting | null;
-  container?: PocContainerSetting | null;
+  /** 2026-12-01-ebf3c: the Gateway the starter's HTTPRoute attaches to (the ingress, auth, network, quota and container
+   *  blocks are retired). */
+  gateway?: PocGatewaySetting | null;
   /** 2026-11-23-c81ec: the Argo CD that deploys its PoC folders. 2026-11-30-c7d6: optional — null when the form's Argo
    *  section is untouched; without it no rollout is followed. */
   argo?: PocArgoSetting | null;
@@ -1236,50 +1243,10 @@ export interface PocLifetimeSetting {
   unseenDeleteAfterDays: number;
 }
 
-/** 2026-11-23-c81eb: agentsmith.yml pocs.targets[].ingress — the ingress class and an optional cert-manager issuer. */
-export interface PocIngressSetting {
-  class: string | null;
-  tlsIssuer: string | null;
-}
-
-/** 2026-11-23-c81eb: agentsmith.yml pocs.targets[].auth — the annotations set on every PoC's Ingress, verbatim. */
-export interface PocAuthSetting {
-  ingressAnnotations: Record<string, string>;
-}
-
-/** 2026-11-23-c81eb: agentsmith.yml pocs.targets[].network — what each PoC's NetworkPolicy admits. */
-export interface PocNetworkSetting {
-  ingressControllerNamespace: string | null;
-  dnsNamespace: string;
-  dnsPodLabels: Record<string, string>;
-  egressProxy: PocEgressProxySetting;
-}
-
-/** 2026-11-23-c81eb: agentsmith.yml pocs.targets[].network.egress_proxy — named by namespace + pod labels or by cidr. */
-export interface PocEgressProxySetting {
-  url: string | null;
-  port: number;
+/** 2026-12-01-ebf3c: agentsmith.yml pocs.targets[].gateway — the Gateway API Gateway, a DNS subdomain in a namespace. */
+export interface PocGatewaySetting {
+  name: string | null;
   namespace: string | null;
-  podLabels: Record<string, string>;
-  cidr: string | null;
-  noProxy: string;
-}
-
-/** 2026-11-23-c81eb: agentsmith.yml pocs.targets[].quota — each PoC namespace's ResourceQuota, Kubernetes quantities. */
-export interface PocQuotaSetting {
-  cpu: string;
-  memory: string;
-  pods: number;
-  ephemeralStorage: string;
-}
-
-/** 2026-11-23-c81eb: agentsmith.yml pocs.targets[].container — the PoC container's requests and limits. */
-export interface PocContainerSetting {
-  cpuRequest: string;
-  cpuLimit: string;
-  memoryRequest: string;
-  memoryLimit: string;
-  ephemeralLimit: string;
 }
 
 /** 2026-11-23-c81eb: agentsmith.yml pocs.gitops — how a PoC's manifests are committed. */

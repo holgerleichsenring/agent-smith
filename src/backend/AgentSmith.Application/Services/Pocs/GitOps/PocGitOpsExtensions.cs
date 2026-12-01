@@ -2,6 +2,7 @@ using AgentSmith.Application.Models;
 using AgentSmith.Application.Services.Handlers;
 using AgentSmith.Contracts.Commands;
 using AgentSmith.Contracts.Pocs;
+using AgentSmith.Contracts.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -20,6 +21,8 @@ public static class PocGitOpsExtensions
             .AddTransient<PocDeployedPublisher>().AddTransient<PocGitOpsCommit>()
             .AddTransient<PocActedPublisher>().AddSingleton<PocAbsentPlan>().AddTransient<PocGitOpsDelete>() // 2026-11-23-c81ed
             .AddTransient<PocAppTemplateDefaults>().AddTransient<PocAppTemplateWrite>()
+            .AddTransient<PocTemplateExample>().AddSingleton<PocTemplateChecklist>() // 2026-12-01-ebf3c
+            .AddTransient<IPocTemplateCheck, PocTemplateCheck>()
             .AddTransient<ICommandHandler<GitOpsCommitContext>, GitOpsCommitHandler>();
     }
 }

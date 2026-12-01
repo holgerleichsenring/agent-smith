@@ -10,7 +10,7 @@ import { CheckField, DrawerSection, NumberField, RefSelect, TextField, keep } fr
 import { newPocRegistry, PocRegistryFields } from "./PocRegistryFields";
 import { PocBuildFields } from "./PocBuildFields";
 import { newPocSecrets, PocSecretsFields } from "./PocSecretsFields";
-import { newPocDeployBlocks, PocDeployFields, withPocDeployBlocks } from "./PocDeployFields";
+import { PocTemplateCheckPanel } from "./PocTemplateCheckPanel";
 import { PocArgoFields } from "./PocArgoFields";
 import { SourceRepoPicker } from "./SourceRepoPicker";
 import { pocSourceHost } from "./pocSourceHost";
@@ -85,7 +85,7 @@ export function newPocTarget(): PocTargetSetting {
   return {
     name: "", sourceRepo: "", gitopsRepo: null, root: "pocs", deployRoot: "deploy", templatePath: "poc-template",
     domainPattern: null, lifetimeDays: 90, reminderDays: [14, 7, 1], perPersonLimit: 3, registry: newPocRegistry(),
-    secrets: newPocSecrets(), ...newPocDeployBlocks(), argo: null,
+    secrets: newPocSecrets(), gateway: { name: null, namespace: null }, argo: null,
   };
 }
 
@@ -107,9 +107,12 @@ export function PocsSettingsForm({ value, onChange, catalog, saveError = null }:
   // 2026-11-23-933dg: a target read without a secrets block is given the defaults and sends them back;
   // 2026-11-23-c81eb: so is one without an ingress, auth, network, quota or container block. 2026-11-30-c7d6: argo is
   // optional, so a target without it stays without it until its Argo section is edited.
-  const targets = (value.targets ?? []).map((target) => withPocDeployBlocks({
-    ...target, secrets: target.secrets ?? newPocSecrets(), argo: target.argo ?? null,
-  }));
+  // 2026-12-01-ebf3c: the ingress, auth, network, quota and container blocks are retired; a loaded target's are not sent back.
+  const targets = (value.targets ?? []).map((loaded) => {
+    const target: Record<string, unknown> = { ...loaded, secrets: loaded.secrets ?? newPocSecrets(), argo: loaded.argo ?? null };
+    for (const retired of RETIRED_TARGET_BLOCKS) delete target[retired];
+    return target as unknown as PocTargetSetting;
+  });
   const set = (patch: Partial<PocsSetting>) =>
     onChange({
       ...value, archive, scan, blockedRetentionDays, variables, gitops, rollout, runWallTimeSeconds, readinessPathMaxChars,
@@ -274,7 +277,10 @@ function PocScanFields({ scan, blockedRetentionDays, onScan, onRetention }: {
 
 // Each target field the server names: the field's wire name → the sentences placed there. A sentence on a field this
 // form has no own place for is shown at the top of the target, so nothing refused stays only in the page's error line.
-const PLACED_TARGET_FIELDS = ["name", "source_repo", "gitops_repo"];
+// 2026-12-01-ebf3c: target blocks the server no longer reads; a loaded target drops them, so the next save removes them.
+const RETIRED_TARGET_BLOCKS = ["ingress", "auth", "network", "quota", "container"];
+
+const PLACED_TARGET_FIELDS = ["name", "source_repo", "gitops_repo", "gateway"];
 
 function PocTargetFields({ target, index, catalog, enabled, problems, onChange }: {
   target: PocTargetSetting; index: number; catalog: PocsCatalog; enabled: boolean;
@@ -308,6 +314,13 @@ function PocTargetFields({ target, index, catalog, enabled, problems, onChange }
       <TextField label={t("config.pocs.target.domainPattern")} info={t("config.pocs.target.domainPattern.info")} value={target.domainPattern ?? ""} mono testId={`${id}-domain`}
         placeholder={DOMAIN_PLACEHOLDER} help={t("config.pocs.target.domainPattern.help")}
         onChange={(v) => onChange({ domainPattern: v || null })} />
+      {/* 2026-12-01-ebf3c: the Gateway the starter's HTTPRoute attaches to; needed only when Install writes the starter. */}
+      <TextField label={t("config.pocs.target.gatewayName")} info={t("config.pocs.target.gatewayName.info")} value={target.gateway?.name ?? ""} mono
+        testId={`${id}-gateway-name`} help={t("config.pocs.target.gatewayName.help")}
+        onChange={(v) => onChange({ gateway: { name: v.trim() || null, namespace: target.gateway?.namespace ?? null } })} />
+      <TextField label={t("config.pocs.target.gatewayNamespace")} info={t("config.pocs.target.gatewayNamespace.info")} value={target.gateway?.namespace ?? ""} mono
+        testId={`${id}-gateway-namespace`} onChange={(v) => onChange({ gateway: { name: target.gateway?.name ?? null, namespace: v.trim() || null } })} />
+      <PocsFieldNotes testId={`${id}-gateway`} problems={problems.gateway} />
       <NumberField label={t("config.pocs.target.lifetime")} info={t("config.pocs.target.lifetime.info")} value={target.lifetimeDays} testId={`${id}-lifetime`}
         onChange={(v) => onChange({ lifetimeDays: keep(v, target.lifetimeDays) })} />
       <ReminderDaysField value={target.reminderDays} testId={`${id}-reminders`} onChange={(v) => onChange({ reminderDays: v })} />
@@ -317,7 +330,7 @@ function PocTargetFields({ target, index, catalog, enabled, problems, onChange }
         onChange={(registry) => onChange({ registry })} />
       <PocBuildFields target={target} host={host} enabled={enabled} testId={`${id}-build`} />
       <PocSecretsFields secrets={target.secrets} testId={`${id}-secrets`} onChange={(secrets) => onChange({ secrets })} />
-      <PocDeployFields target={target} testId={id} onChange={onChange} />
+      <PocTemplateCheckPanel target={target} testId={`${id}-template`} />
       <PocArgoFields argo={target.argo} target={target.name} secrets={catalog.secrets} testId={id} onChange={(argo) => onChange({ argo })} />
     </>
   );

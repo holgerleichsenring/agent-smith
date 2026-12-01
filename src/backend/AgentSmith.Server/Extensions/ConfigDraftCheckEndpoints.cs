@@ -40,6 +40,12 @@ internal static class ConfigDraftCheckEndpoints
                 CancellationToken ct) => Results.Ok(await check.RunAsync(request, ct)))
            .Needs(Permissions.ConfigWrite, Permissions.DiagnosticsProbe);
 
+        // 2026-12-01-ebf3c: an unsaved PoC target's template, filled for an example PoC and checked; never refuses.
+        app.MapPost("/api/config/pocs/template/check",
+            async ([FromBody] PocTemplateCheckRequest request, [FromServices] IPocTemplateCheck check,
+                CancellationToken ct) => Results.Ok(await check.RunAsync(request, ct)))
+           .Needs(Permissions.ConfigWrite, Permissions.DiagnosticsProbe);
+
         // 2026-11-23-933dg: a PoC target's Sealed Secrets certificate, read from a pasted PEM or fetched from an https URL —
         // public material, a run-free read that saves nothing, outside the PoCs switch like the registry check.
         app.MapPost("/api/config/pocs/sealed-secrets-cert/fetch",

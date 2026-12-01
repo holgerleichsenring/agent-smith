@@ -45,16 +45,9 @@ public sealed partial class PocTargetConfig
     /// <summary>2026-11-23-933dg: how the PoCs' secret variables reach the target.</summary>
     public PocSecretsConfig Secrets { get; set; } = new();
 
-    /// <summary>2026-11-23-c81eb: how its PoCs are reached, put behind auth and confined.</summary>
-    public PocIngressConfig Ingress { get; set; } = new();
-
-    public PocAuthConfig Auth { get; set; } = new();
-
-    public PocNetworkConfig Network { get; set; } = new();
-
-    public PocQuotaConfig Quota { get; set; } = new();
-
-    public PocContainerConfig Container { get; set; } = new();
+    /// <summary>2026-12-01-ebf3c: the Gateway the starter template's HTTPRoute attaches to; needed only when Install writes
+    /// the starter. (The ingress, auth, network, quota and container blocks are retired: they filled the old starter.)</summary>
+    public PocGatewayConfig Gateway { get; set; } = new();
 
     /// <summary>2026-11-23-c81ec: the Argo CD that deploys its PoCs. 2026-11-30-c7d6: optional — without it no rollout is
     /// followed.</summary>
@@ -65,7 +58,7 @@ public sealed partial class PocTargetConfig
     public IEnumerable<string> Problems() =>
         [.. NameProblems(), .. new PocTargetRepoRefs(this).Problems(), .. new PocTargetFolders(this).Problems(), .. DomainProblems(),
             .. LifetimeProblems(), .. RegistryProblems(),
-            .. Secrets.Problems(Name), .. new PocTargetExposure(this).Problems(), .. new PocTargetResources(this).Problems(), .. (Argo?.Problems(Name) ?? [])];
+            .. Secrets.Problems(Name), .. Gateway.Problems(Name), .. (Argo?.Problems(Name) ?? [])];
 
     /// <summary>2026-12-01-ebf3a: the GitOps repo's ref — gitops_repo, or the source repo when it is empty.</summary>
     public string GitOpsRepoRef() => string.IsNullOrWhiteSpace(GitopsRepo) ? SourceRepo : GitopsRepo.Trim();

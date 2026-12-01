@@ -74,7 +74,7 @@ public sealed class PocDeployCompositionTests
         // 2026-11-23-c81eb: and commits the rendered folder onto main; a second run commits nothing.
         var head = await repo.OriginAsync("rev-parse", "main");
         (await repo.OriginAsync("show", "main:deploy/todo/deployment.yaml")).Should().Contain($"@{PocHarnessBuildHost.Digest}").And.Contain("replicas: 1");
-        (await repo.OriginAsync("ls-tree", "--name-only", "main", "deploy/todo/")).Should().Contain("networkpolicy.yaml").And.NotContain("poc-pull.sealed.yaml");
+        (await repo.OriginAsync("ls-tree", "--name-only", "main", "deploy/todo/")).Should().Contain("httproute.yaml").And.NotContain("poc-pull.sealed.yaml");
         runner.LastContext!.Get<string>(ContextKeys.PocCommitSha).Should().Be(head);
         var poc = await sp.GetRequiredService<AgentSmithDbContext>().Set<Poc>().AsNoTracking().SingleAsync(p => p.Id == started!.PocId);
         (poc.Revision, poc.ImageDigest, poc.SealFingerprint).Should().Be((1, PocHarnessBuildHost.Digest, seal.SealFingerprint));

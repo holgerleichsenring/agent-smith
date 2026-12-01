@@ -426,6 +426,15 @@
                   "push_password": { "type": ["string", "null"], "description": "Azure DevOps: the secrets-catalog entry holding the push password or token; Install writes its value into the pipeline as the secret variable POC_REGISTRY_PASSWORD. Rotate it by saving a new value and running Install again." }
                 }
               },
+              "gateway": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "The Gateway API Gateway the starter template's HTTPRoute attaches to; needed only when Install writes the starter into an empty template folder. Its listener must admit routes from poc-* namespaces and its hostname must cover domain_pattern.",
+                "properties": {
+                  "name": { "type": ["string", "null"], "description": "The Gateway's name, a DNS subdomain; set together with namespace." },
+                  "namespace": { "type": ["string", "null"], "description": "The Gateway's namespace, a DNS label." }
+                }
+              },
               "secrets": {
                 "type": "object",
                 "additionalProperties": false,
@@ -434,57 +443,6 @@
                   "provider": { "type": "string", "enum": ["sealed_secrets"], "description": "The secret provider. Default sealed_secrets (Bitnami Sealed Secrets)." },
                   "sealed_secrets_cert": { "type": ["string", "null"], "description": "The Sealed Secrets controller's public certificate, PEM (kubeseal --fetch-cert). A plain field: it is public. Required before a PoC with a secret variable deploys." },
                   "sealed_secrets_cert_url": { "type": ["string", "null"], "description": "An https URL the settings form fetches the certificate from (e.g. the controller's /v1/cert.pem behind an ingress); nothing reads it at run time." }
-                }
-              },
-              "ingress": {
-                "type": "object",
-                "additionalProperties": false,
-                "description": "How an Ingress 'app' of the app template is served. Optional: a cluster that owns routing leaves it empty.",
-                "properties": {
-                  "class": { "type": ["string", "null"], "description": "The ingressClassName set on an Ingress 'app' of the app template. Optional: empty leaves the template's own class." },
-                  "tls_issuer": { "type": ["string", "null"], "description": "A cert-manager ClusterIssuer; set, each Ingress carries TLS secret app-tls and the cert-manager.io/cluster-issuer annotation. Optional." }
-                }
-              },
-              "auth": {
-                "type": "object",
-                "additionalProperties": false,
-                "description": "Every PoC is behind auth: the annotations that make the ingress controller call the auth proxy before it forwards a request (forward auth in annotation mode; ingress-nginx's auth-url and auth-signin are one example).",
-                "properties": {
-                  "ingress_annotations": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Annotation name -> value, set on an Ingress 'app' as given. Optional: empty, every PoC is reachable without auth." }
-                }
-              },
-              "network": {
-                "type": "object",
-                "additionalProperties": false,
-                "description": "What the default template's NetworkPolicy admits: ingress only from the ingress controller's namespace, egress only to the cluster DNS and the egress proxy. Fills the default template only; a cluster that owns the network leaves it empty. Needs Kubernetes 1.22 or later (namespaces are selected by kubernetes.io/metadata.name).",
-                "properties": {
-                  "ingress_controller_namespace": { "type": ["string", "null"], "description": "The namespace the ingress controller runs in; fills the default template's NetworkPolicy. Optional." },
-                  "dns_namespace": { "type": "string", "description": "The cluster DNS's namespace. Default kube-system." },
-                  "dns_pod_labels": { "type": "object", "additionalProperties": { "type": "string" }, "description": "The cluster DNS pods' labels. Default {k8s-app: kube-dns}." },
-                  "egress_proxy": {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "description": "The proxy a PoC reaches the outside through: named by namespace + pod_labels, or by cidr (not both). Optional.",
-                    "properties": {
-                      "url": { "type": ["string", "null"], "description": "The http(s) URL the container 'app' of a Deployment 'app' gets as HTTP_PROXY, HTTPS_PROXY, http_proxy and https_proxy. Optional: empty, no proxy variable is set." },
-                      "port": { "type": "integer", "minimum": 1, "maximum": 65535, "description": "The proxy POD's port the NetworkPolicy opens. Default 3128." },
-                      "namespace": { "type": ["string", "null"], "description": "The proxy's namespace (with pod_labels)." },
-                      "pod_labels": { "type": "object", "additionalProperties": { "type": "string" }, "description": "The proxy pods' labels (with namespace)." },
-                      "cidr": { "type": ["string", "null"], "description": "The proxy's address range, e.g. 10.0.0.0/24 (instead of namespace + pod_labels)." },
-                      "no_proxy": { "type": "string", "description": "NO_PROXY and no_proxy of every PoC container. Default localhost,127.0.0.1,.svc,.cluster.local." }
-                    }
-                  }
-                }
-              },
-              "quota": {
-                "type": "object",
-                "additionalProperties": false,
-                "description": "Each PoC namespace's ResourceQuota (Kubernetes quantities). It must hold twice each container limit and at least 2 pods, because a rolling update runs the old and the new pod side by side.",
-                "properties": {
-                  "cpu": { "type": "string", "description": "limits.cpu. Default 1." },
-                  "memory": { "type": "string", "description": "limits.memory. Default 1Gi." },
-                  "pods": { "type": "integer", "minimum": 2, "description": "pods. Default 4." },
-                  "ephemeral_storage": { "type": "string", "description": "limits.ephemeral-storage. Default 2Gi." }
                 }
               },
               "argo": {
@@ -502,18 +460,6 @@
                   "application_set": { "type": ["string", "null"], "description": "The ApplicationSet's name; empty reads pocs-<target name>." },
                   "token_warn_days": { "type": "integer", "minimum": 0, "description": "How many days before the token expires the probe and the studio warn: a role token expires silently and every PoC run then fails; two weeks leaves time to mint and store a new one. Default 14." },
                   "generator_requeue_seconds": { "type": "integer", "minimum": 10, "maximum": 180, "description": "The git generator's requeueAfterSeconds: it creates and deletes Applications only when it requeues; its default 180 s would spend a third of the rollout deadline before a first deploy or a delete is seen. Default 30." }
-                }
-              },
-              "container": {
-                "type": "object",
-                "additionalProperties": false,
-                "description": "The resources of each PoC's container (Kubernetes quantities); a request is at most its limit.",
-                "properties": {
-                  "cpu_request": { "type": "string", "description": "Default 50m." },
-                  "cpu_limit": { "type": "string", "description": "Default 500m." },
-                  "memory_request": { "type": "string", "description": "Default 128Mi." },
-                  "memory_limit": { "type": "string", "description": "Default 512Mi." },
-                  "ephemeral_limit": { "type": "string", "description": "Default 256Mi." }
                 }
               }
             }

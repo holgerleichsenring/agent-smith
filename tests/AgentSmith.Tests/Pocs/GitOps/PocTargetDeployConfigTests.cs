@@ -3,89 +3,37 @@ using FluentAssertions;
 
 namespace AgentSmith.Tests.Pocs.GitOps;
 
-/// <summary>2026-11-23-c81eb: the target's ingress, auth, network, quota and container rules, the shared-repo rule and
-/// pocs.gitops attached to the pocs block.</summary>
+/// <summary>2026-11-23-c81eb: the shared-repo rule and pocs.gitops attached to the pocs block; 2026-12-01-ebf3c: the gateway
+/// rule (the ingress, auth, network, quota and container rules are retired with their keys).</summary>
 public sealed class PocTargetDeployConfigTests
 {
     private static PocsConfig Sound() => PocsConfigTests.Sound();
 
+    // 2026-11-30-c7d6: the cluster may own routing and the rollout. 2026-12-01-ebf3c: the gateway is optional too.
     [Fact]
-    public void Problems_EnabledWithoutAuthAnnotations_HasNoAuthProblem()
+    public void Problems_EnabledWithoutGatewayOrArgo_HasNoProblemForThem()
     {
         var pocs = Sound();
-        pocs.Targets[0].Auth.IngressAnnotations.Clear();
-
-        pocs.Problems().Should().BeEmpty("2026-11-30-4b84a: auth annotations are optional");
-    }
-
-    // 2026-11-30-c7d6: the cluster may own routing, network and the rollout.
-    [Fact]
-    public void Problems_EnabledWithoutIngressNetworkProxyOrArgo_HasNoProblemForThem()
-    {
-        var pocs = Sound();
-        var target = pocs.Targets[0];
-        target.Ingress = new PocIngressConfig();
-        target.Network = new PocNetworkConfig();
-        target.Auth.IngressAnnotations.Clear();
-        target.Argo = null;
-
-        pocs.Enabled.Should().BeTrue();
-        pocs.Problems().Should().BeEmpty();
-    }
-
-    [Fact]
-    public void Problems_OffWithoutTheDeployKeys_Passes()
-    {
-        var pocs = Sound();
-        pocs.Enabled = false;
-        pocs.Targets[0].Auth.IngressAnnotations.Clear();
-        pocs.Targets[0].Ingress.Class = null;
+        pocs.Targets[0].Gateway = new PocGatewayConfig();
+        pocs.Targets[0].Argo = null;
 
         pocs.Problems().Should().BeEmpty();
-    }
-
-    [Fact]
-    public void Problems_BothProxyForms_IsRefused()
-    {
-        var pocs = Sound();
-        pocs.Targets[0].Network.EgressProxy.Cidr = "10.0.0.0/24";
-
-        pocs.Problems().Should().ContainSingle().Which.Should().Contain("network.egress_proxy").And.Contain("use one form");
-    }
-
-    [Fact]
-    public void Problems_QuotaMemoryEqualToTheLimit_IsRefusedNamingTheRollingUpdate()
-    {
-        var pocs = Sound();
-        pocs.Targets[0].Quota.Memory = "512Mi";
-
-        pocs.Problems().Should().ContainSingle().Which.Should().Contain("quota.memory").And.Contain("a rolling update runs the old and the new pod side by side");
-    }
-
-    [Fact]
-    public void Problems_EphemeralQuotaBelowTwiceTheLimit_IsRefused()
-    {
-        var pocs = Sound();
-        pocs.Targets[0].Quota.EphemeralStorage = "300Mi";
-
-        pocs.Problems().Should().ContainSingle().Which.Should().Contain("quota.ephemeral_storage");
-    }
-
-    [Fact]
-    public void Problems_AQuantityThatDoesNotParse_IsRefused()
-    {
-        var pocs = Sound();
-        pocs.Targets[0].Container.CpuLimit = "half";
-
-        pocs.Problems().Should().ContainSingle().Which.Should().Contain("container.cpu_limit").And.Contain("'half'");
     }
 
     [Theory]
-    [InlineData("500m", 0.5)]
-    [InlineData("1", 1)]
-    [InlineData("128Mi", 134217728)]
-    [InlineData("1G", 1e9)]
-    public void Quantity_Parses(string text, double expected) => ((double)PocQuantity.Parse(text)!).Should().Be(expected);
+    [InlineData("gw.example", "gateway-system", null)]
+    [InlineData("Gateway", "gateway-system", "gateway.name of target 'main' is 'Gateway'")]
+    [InlineData("gw", "gateway.system", "gateway.namespace of target 'main' is 'gateway.system'")]
+    [InlineData("gw", "", "gateway.namespace of target 'main' is empty while")]
+    [InlineData("", "gateway-system", "gateway.name of target 'main' is empty while")]
+    public void Problems_TheGateway_IsADnsSubdomainInADnsLabel_SetTogether(string name, string ns, string? problem)
+    {
+        var pocs = Sound();
+        pocs.Targets[0].Gateway = new PocGatewayConfig { Name = name, Namespace = ns };
+
+        if (problem is null) pocs.Problems().Should().BeEmpty();
+        else pocs.Problems().Should().ContainSingle().Which.Should().Contain(problem);
+    }
 
     [Fact]
     public void SharedRepo_ADeployRootEqualToAnotherTargetsRoot_IsABlockingFindingNamingBoth()

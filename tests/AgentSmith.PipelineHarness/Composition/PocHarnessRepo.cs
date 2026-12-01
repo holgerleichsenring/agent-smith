@@ -67,12 +67,14 @@ internal sealed class PocHarnessRepo : IAsyncDisposable
         return repo;
     }
 
-    /// <summary>2026-11-23-c81eb: the default app template, as the target's install writes it, already on main.</summary>
+    /// <summary>2026-11-23-c81eb: the default app template, as the target's install writes it, already on main.
+    /// 2026-12-01-ebf3c: the Gateway API starter, routed through the fixture's gateway.</summary>
     private static void SeedAppTemplate(string seed)
     {
-        var target = new Contracts.Models.Configuration.PocTargetConfig { Name = "main" };
-        target.Network.IngressControllerNamespace = "ingress-nginx";
-        (target.Network.EgressProxy.Namespace, target.Network.EgressProxy.PodLabels) = ("egress", new() { ["app"] = "egress-proxy" });
+        var target = new Contracts.Models.Configuration.PocTargetConfig
+        {
+            Name = "main", Gateway = new() { Name = "poc-gateway", Namespace = "gateway-system" },
+        };
         Directory.CreateDirectory(Path.Combine(seed, "poc-template", "app"));
         foreach (var file in new Application.Services.Pocs.GitOps.PocAppTemplateDefaults(new Application.Services.Pocs.Pipeline.PocYamlFill()).Render(target))
             File.WriteAllText(Path.Combine(seed, "poc-template", "app", file.Name), file.Text);

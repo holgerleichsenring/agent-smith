@@ -18,6 +18,13 @@ public static class RetiredPocConfigKeys
         + "created by Install with the registry's push_user and push_password as secret variables; GitHub and GitLab keep "
         + "the environment poc-push and the secrets POC_REGISTRY_USER and POC_REGISTRY_PASSWORD. A save drops the block.";
 
+    private const string PocTemplateCarries =
+        "codeably no longer fills or sets it (2026-12-01-ebf3c): the app template carries it. An installed template already "
+        + "holds the quota, container resources and NetworkPolicy values Install wrote; the Ingress class "
+        + "(spec.ingressClassName), auth annotations (metadata.annotations), TLS (the cert-manager.io/cluster-issuer "
+        + "annotation and spec.tls) and proxy variables (env HTTP_PROXY, HTTPS_PROXY, NO_PROXY) were set at every commit and "
+        + "must be written into the template, or the next commit of each PoC drops them. A save drops the key.";
+
     public static IReadOnlyList<RetiredConfigKey> All { get; } =
     [
         new("pocs.targets.*.registry.type", "2026-12-01", PocRegistryCredentialGone),
@@ -25,5 +32,10 @@ public static class RetiredPocConfigKeys
         new("pocs.targets.*.registry.pull_auth", "2026-12-01", PocRegistryCredentialGone),
         new("pocs.targets.*.registry.pull_mode", "2026-12-01", PocRegistryCredentialGone),
         new("pocs.targets.*.build", "2026-12-01", PocBuildFixed),
+        new("pocs.targets.*.ingress", "2026-12-01", PocTemplateCarries),
+        new("pocs.targets.*.auth", "2026-12-01", PocTemplateCarries),
+        new("pocs.targets.*.network", "2026-12-01", PocTemplateCarries),
+        new("pocs.targets.*.quota", "2026-12-01", PocTemplateCarries),
+        new("pocs.targets.*.container", "2026-12-01", PocTemplateCarries),
     ];
 }

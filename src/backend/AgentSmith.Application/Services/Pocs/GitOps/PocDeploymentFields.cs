@@ -6,7 +6,7 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 /// <summary>
 /// 2026-11-23-c81eb: sets the fields codeably owns on the Deployment 'app' as typed nodes — replicas a plain integer,
 /// the sync wave after the sealed secrets, the pod labels the selectors match, the variables checksum, and on container
-/// 'app' the image by digest, the readiness probe, envFrom and the proxy variables. 2026-12-01-3515a: imagePullSecrets
+/// 'app' the image by digest, the readiness probe and envFrom. 2026-12-01-3515a: imagePullSecrets
 /// stay as the template has them — the cluster pulls by itself.
 /// </summary>
 public sealed class PocDeploymentFields(PocContainerFields container)
