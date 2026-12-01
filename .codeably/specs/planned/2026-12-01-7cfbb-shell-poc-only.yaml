@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-7cfbb
+goal: "A PoC-only caller gets a shell with the PoCs area alone: no settings, search, bell or other routes, no global loads, no internal links, and no word on whose PoC holds a name."
+
+applies_to: "dashboard (shell scope, gate, sidebar, top bar, profile menu, providers, PoC page links) + default (startup findings list, PoC name refusal, docs)"
+
+requires: [2026-12-01-7cfba, 2026-11-23-933da, 2026-11-23-c81ed]
+
+upgrade_impact: "Only callers whose identity is PoC-only change: global permissions within pocs.read, pocs.write and identity.read and run access only in poc- projects (isPocOnly is tightened to that, so a custom role with pocs.read plus config or dialog permissions is no longer PoC-only and gets the full sidebar). For them the profile menu loses Settings, Access, Installation and System and the connection status, the top bar its search and bell, the brand links /pocs, every route outside /pocs and /identity redirects to /pocs, and the ticket list, config catalog (also on tab focus), config changes, runs overview, sidebar counts and the hub system subscription are not loaded. Every signed-in caller's global loads now wait for the scope (7cfba's pending), so they start after the identity read. On PoC pages a caller whose scope is not full sees no generic run link and no pipeline or git commit URL (UI only: the API still answers those URLs about the caller's own PoC). On an enforcing installation GET /api/config/findings lists to a caller without global diagnostics.read (anonymous included) only the auth and build findings; degraded and the counts stay over every finding the caller may count, so alerting on degraded keeps working. A new PoC name held by someone else is refused without saying it is taken by a PoC, unless the caller holds pocs.admin. No route is added; route-permission-baseline.tsv is unchanged."
+
+facts:
+  - claim: "isPocOnly says PoC-only when pocs.read is held, global runs.read is not, and every project granting runs.read is a poc- project; only the sidebar and / ask it."
+    evidence: "src/dashboard/src/lib/pocAccess.ts:11-17, src/dashboard/src/components/shell/sidebarItems.ts:24, src/dashboard/src/components/home/PocOnlyRedirect.tsx:11-20"
+  - claim: "The profile menu lists Settings, Access, Installation and System for every caller, and its status says connected or offline from the hub."
+    evidence: "src/dashboard/src/components/shell/ProfileMenu.tsx:27-32, src/dashboard/src/components/shell/ProfileMenu.tsx:51-52, src/dashboard/src/components/shell/ProfileMenu.tsx:141, src/dashboard/src/components/shell/ProfileMenu.tsx:149-152"
+  - claim: "The top bar offers every place as a search target and a bell reading the ticket list for every caller."
+    evidence: "src/dashboard/src/components/shell/AppTopBar.tsx:48-54, src/dashboard/src/components/shell/AppTopBar.tsx:77-106"
+  - claim: "The layout mounts the config catalog and the ticket list above every route; the catalog loads eight lists, the inherited sandbox and the change count on mount and again on tab focus; the ticket list fetches and subscribes the overview unless on /config."
+    evidence: "src/dashboard/src/app/layout.tsx:52-57, src/dashboard/src/components/config/ConfigCatalogProvider.tsx:24-54, src/dashboard/src/components/config/useConfigCatalog.ts:94-107, src/dashboard/src/lib/tickets/TicketListProvider.tsx:51-93"
+  - claim: "The sidebar reads the runs overview, open PR count and series count for every caller; its brand links /."
+    evidence: "src/dashboard/src/components/shell/AppSidebar.tsx:55-61, src/dashboard/src/components/shell/AppSidebar.tsx:97"
+  - claim: "useJobsHub fetches /api/runs and subscribes the overview on mount; the event store acquires the hub's system scope for the provider's lifetime."
+    evidence: "src/dashboard/src/hooks/useJobsHub.ts:61-123, src/dashboard/src/lib/eventStore/EventStoreProvider.tsx:24-28"
+  - claim: "The hub requires runs.read, which a PoC-only caller lacks until their first import binds their poc- project."
+    evidence: "tests/AgentSmith.Tests/Server/route-permission-baseline.tsv:1-2"
+  - claim: "PoC pages link generic run pages, the host pipeline and the GitOps commit; the overrule box only shows to a pocs.overrule holder."
+    evidence: "src/dashboard/src/components/pocs/PocCard.tsx:47-49, src/dashboard/src/components/pocs/detail/PocHeader.tsx:41-43, src/dashboard/src/components/pocs/import/PocImport.tsx:91, src/dashboard/src/components/pocs/blocked/PocRevisionPage.tsx:84-87, src/dashboard/src/components/pocs/blocked/PocRevisionPage.tsx:112-113, src/dashboard/src/components/pocs/detail/PocDetailVariables.tsx:107-111, src/dashboard/src/components/pocs/rollout/PocRolloutPage.tsx:136, src/dashboard/src/components/pocs/rollout/PocRolloutPage.tsx:179-185"
+  - claim: "A new PoC name another person holds is refused with 'The name is taken on target', at the check and at the insert race."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Import/PocImportChoice.cs:44-46, src/backend/AgentSmith.Server/Services/Pocs/Import/PocImportChoice.cs:64-69, src/backend/AgentSmith.Server/Services/Pocs/Import/PocImportRefusals.cs:18-19"
+  - claim: "The findings route is anonymous and, on an enforcing installation, drops only project-naming findings for a caller without config.read; degraded and the counts are computed over what is listed."
+    evidence: "src/backend/AgentSmith.Server/Extensions/StartupFindingsEndpoints.cs:26-48, src/backend/AgentSmith.Server/Models/StartupFindingsResponse.cs:15-21"
+  - claim: "Alerting is documented on degraded; the build finding feeds the reload banner; an auth finding names an unreachable authority."
+    evidence: "docs/reference/operations/server-resilience.md:18-20, docs/reference/operations/server-resilience.md:79, src/dashboard/src/components/shell/BuildMismatchBanner.tsx:22, src/backend/AgentSmith.Contracts/Models/Configuration/StartupSubsystems.cs:18-22"
+  - claim: "The reader bundle holds diagnostics.read; the poc bundle does not."
+    evidence: "src/backend/AgentSmith.Server/Security/BuiltInRoles.cs:25-29, src/backend/AgentSmith.Server/Security/BuiltInRoles.cs:46"
+
+scope:
+  in: >
+    SCOPE: isPocOnly tightened (global permissions within pocs.read, pocs.write, identity.read and at least pocs.read;
+    runs.read only in poc- projects); 7cfba's shellScope gains 'pocs' from it. GATE: ShellScopeGate sends a pocs caller
+    on any route outside /pocs, /identity and /signin-callback to /pocs (router.replace, nothing rendered meanwhile); with
+    pocs.enabled off /pocs says so as today. PocOnlyRedirect, its test and its mount on / are removed (POCS_HOME moves to
+    lib/pocAccess.ts). SIDEBAR: the brand links /pocs for scope pocs. PROFILE MENU: the Settings entries and the
+    connection status only for scope full. TOP BAR: search and bell only for full. GLOBAL LOADS only for scope full:
+    TicketListProvider's read and overview subscription; ConfigCatalogProvider's catalog, change count and tab-focus
+    re-read (useConfigCatalog(enabled = true)); useOpenPrCount(enabled = true), useSeriesRunCount(pathname, enabled =
+    true); useJobsHub(enabled = true) in the sidebar and profile menu; the event store's system-scope acquire. PoC
+    LINKS: for scope not full, no runPath link (card, header, import, revision, variables, rollout) and no pipeline or
+    GitOps commit URL; the import's started box links the new PoC's detail page for everyone, its run link only for
+    full. FINDINGS: on an enforcing installation, a caller without global diagnostics.read gets degraded and counts over
+    the findings they may count (project findings keep their config.read rule) and a list of only the auth and build
+    findings; server-resilience.md says so. NAME REFUSAL: PocImportRefusals.NameUnavailable ('This name can't be used on
+    target …; choose another.') for a holder that is not the caller's, unless the caller holds pocs.admin or nothing is
+    enforced; both the check and the insert race. Copy en+de.
+  out: "The chain view and live updates (2026-12-01-7cfbc). The /pocs target strip and PoC target config (series 2026-12-01-ebf3). Removing pipeline or commit URLs from the PoC API answers (they describe the caller's own PoC). OverruleBox (a PoC-only caller never holds pocs.overrule). The hub for readers."
+
+decisions:
+  - "Hide by scope in the shell, refuse by permission on the server: every hidden route already answers 403/404 to a PoC-only caller."
+  - "Findings: the list shrinks to auth and build for a caller without diagnostics.read; degraded and counts stay, so anonymous alerting on degraded keeps its contract."
+  - "Name refusal: a unique name per target cannot be hidden entirely; the sentence no longer says a PoC holds it. pocs.admin keeps the plain sentence."
+  - "isPocOnly is tightened rather than a second predicate beside it, so the sidebar and the route gate agree."
+
+steps:
+  - id: scope
+    action: "pocAccess (tightened isPocOnly, POCS_HOME); shellScope 'pocs'; ShellScopeGate redirect; remove PocOnlyRedirect + test + mount; brand link."
+  - id: shell
+    action: "ProfileMenu, AppTopBar, AppSidebar, useJobsHub, useOpenPrCount, useSeriesRunCount, TicketListProvider, ConfigCatalogProvider + useConfigCatalog, EventStoreProvider; their tests."
+  - id: links
+    action: "PocCard, PocHeader, PocImport, PocRevisionPage, PocDetailVariables, PocRolloutPage gate run/pipeline/commit links on scope full."
+  - id: server
+    action: "StartupFindingsEndpoints list filter; PocImportRefusals.NameUnavailable + PocImportChoice; server-resilience.md; tests."
+
+tests:
+  - "StartupFindings_EnforcingPocCaller_ListsOnlyAuthAndBuild_KeepsDegraded"
+  - "StartupFindings_Anonymous_ListsOnlyAuthAndBuild"
+  - "StartupFindings_Reader_ListsInstallationFindings"
+  - "PocImportChoice_NameHeldByAnother_NeutralRefusal"
+  - "PocImportChoice_NameHeldByAnother_AdminSeesTaken"
+  - "isPocOnly: pocs.read + config.read is not PoC-only"
+  - "shellScope: PoC-only identity is pocs"
+  - "ShellScopeGate: pocs on /runs redirects to /pocs; /pocs/1 and /identity render"
+  - "ProfileMenu: pocs scope shows no Settings/Access/Installation/System and no offline text"
+  - "AppTopBar: pocs scope renders no search and no bell"
+  - "TicketListProvider, ConfigCatalogProvider, useOpenPrCount, useSeriesRunCount, useJobsHub: no fetch when disabled, fetch when enabled"
+  - "PocCard/PocHeader/PocRevisionPage/PocRolloutPage/PocImport: no run, pipeline or commit link for pocs scope; present for full"
+
+done:
+  - given: "a PoC-only person signed in on an enforcing installation"
+    when: "they open /tickets, /config/access or /runs by URL"
+    then: "they land on /pocs; after the identity read no /api/tickets, /api/runs, config catalog or /api/config/changes call is made and the hub is not started"
+  - "Their profile menu has Identity, language and sign-out only; the top bar has no search and no bell; no 'offline' appears."
+  - "On their PoC pages no link leads to /jobs, /runs, a pipeline or a git commit; an admin on the same pages still sees them."
+  - "A new PoC under a name another person holds is refused with a sentence that does not say a PoC holds it; GET /api/config/findings lists them only auth and build findings."

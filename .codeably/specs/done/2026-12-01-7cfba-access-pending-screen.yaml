@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-7cfba
+goal: "A signed-in person an admin has not given access yet sees one plain 'no access yet' screen, and the docs say how to grant PoC makers ahead of their first sign-in."
+
+applies_to: "dashboard (shell scope, gate, no-access screen, sidebar) + default (docs: granting PoC makers on Entra ID)"
+
+requires: [2026-11-23-933da, 2026-10-15-4a4da]
+
+upgrade_impact: "Signing in alone still grants nothing (operator ruling). On an enforcing installation a signed-in caller holding only identity.read and no project grant now sees a 'no access yet' screen on every route but /identity, and an empty sidebar, instead of the composer and empty lists. While a token is held the route content waits for this tab's first shared GET /api/identity (and, with an authority configured, for the sign-in attempt to settle); a token renewal keeps the last answer and does not unmount the route. Enforce off and no authority render exactly as before. No backend change, no route change; route-permission-baseline.tsv is unchanged."
+
+facts:
+  - claim: "Every authenticated caller holds identity.read on top of the role permissions, so a caller with no role resolves to identity.read alone."
+    evidence: "src/backend/AgentSmith.Server/Security/CallerIdentityResolver.cs:98-104"
+  - claim: "A caller's roles come from the role claim, mapped groups, person grants and the admin grant only."
+    evidence: "src/backend/AgentSmith.Server/Security/CallerIdentityResolver.cs:58-65, src/backend/AgentSmith.Server/Security/CallerRoleReader.cs:43-50"
+  - claim: "A person grant is matched by the name-claim value, so it can be written before the person ever signs in."
+    evidence: "src/backend/AgentSmith.Server/Security/PersonGrantReader.cs:40-52"
+  - claim: "The built-in role poc bundles pocs.read, pocs.write and identity.read; the first import binds the person to their own poc- project."
+    evidence: "src/backend/AgentSmith.Server/Security/BuiltInRoles.cs:23, src/backend/AgentSmith.Server/Security/BuiltInRoles.cs:46, src/backend/AgentSmith.Server/Services/Pocs/Import/PocProjectProvisioner.cs:53-65"
+  - claim: "A directory that omits groups past its limit is detected and reported as a finding."
+    evidence: "src/backend/AgentSmith.Server/Security/CallerIdentityResolver.cs:53-54, docs/reference/security/access-control.md:366"
+  - claim: "The sidebar shows New work and Recent to every known caller, so a caller holding nothing sees them."
+    evidence: "src/dashboard/src/components/shell/sidebarItems.ts:22-35"
+  - claim: "The routes render inside SignInGate, which passes its children through once a token is held, acts only on an enforcing server and skips the silent sign-in frame."
+    evidence: "src/dashboard/src/app/layout.tsx:93-95, src/dashboard/src/components/shell/SignInGate.tsx:44, src/dashboard/src/components/shell/SignInGate.tsx:59"
+  - claim: "The token starts null until the sign-in attempt settles; the identity hook resets to null on every token change and answers null without refusal or failure before its read lands."
+    evidence: "src/dashboard/src/hooks/useAccessToken.ts:15-22, src/dashboard/src/hooks/useSignInSettled.ts:13-26, src/dashboard/src/hooks/useCallerIdentity.ts:22-53"
+  - claim: "Docs list the built-in roles and say a PoC-only person gets the poc role, without saying how to grant it ahead of time."
+    evidence: "docs/reference/security/access-control.md:20-27, docs/how-it-works/pocs.md:15-24"
+
+scope:
+  in: >
+    SHELL SCOPE lib/shellScope.ts (pure): full | none | pending, from enforced (useAuthRequirements), authority
+    configured, sign-in settled, token held, silent frame and the identity read. full when not enforced, no authority,
+    the silent frame, a settled sign-in without token (SignInGate's case), or a refused/failed identity read. pending
+    while an authority is configured and the sign-in is not settled, or a token is held and this tab has no identity
+    answer yet. none when the identity holds nothing (holdsNothing: permissions only identity.read, no project grant).
+    components/shell/ShellScopeProvider works it out once above every route (useShellScope reads it) and keeps the last answer across a token renewal, so a renewal never goes back to
+    pending. GATE ShellScopeGate inside SignInGate: pending renders nothing, none renders NoAccessYet on every route
+    except /identity and /signin-callback, else the route. NoAccessYet: 'You're signed in, but you don't have access
+    yet. An administrator has to give you access first.', the sign-in name, a link to /identity ('See what your sign-in
+    sent'). SIDEBAR: sidebarItems returns nothing unless the scope is full. DOCS
+    (pocs.md 'Letting PoC makers in', access-control.md pointer): signing in grants nothing; grant the poc role ahead of
+    time — preferred on Entra ID an app role 'poc' on the app registration with users or groups assigned in the
+    Enterprise Application (arrives in the roles claim, role_claim 'roles'); else the group object id in group_roles
+    (mind group overage past the token's group limit); else a person grant on the Access page by the name-claim value
+    before first sign-in. Enforce must be on. Copy en+de, plain, no operator words.
+  out: "Any role granted by signing in alone (operator ruling: no default_roles). The PoC-only shell, its redirects and loads (2026-12-01-7cfbb). Showing a person's role origin on the People pane."
+
+decisions:
+  - "Operator: no default role — signing in grants nothing; an admin grants ahead of time (app role, group or person grant)."
+  - "pending only until this tab's first identity answer; a token renewal keeps the last answer, so the route never unmounts mid-session."
+  - "Enforce off renders full: without enforcement the server checks nothing, so 'no access' would be false."
+
+steps:
+  - id: scope
+    action: "lib/shellScope.ts, components/shell/ShellScopeProvider.tsx (in the layout) + hooks/useShellScope.ts; sidebarItems empty unless the scope is full."
+  - id: gate
+    action: "components/shell/ShellScopeGate.tsx + NoAccessYet.tsx, mounted in app/layout.tsx inside SignInGate; shell dictionary keys en+de."
+  - id: docs
+    action: "docs/how-it-works/pocs.md section; access-control.md pointer."
+
+tests:
+  - "shellScope: not enforced full; authority unsettled pending; token without answer pending; identity.read only none; refused or failed read full; operator full; silent frame full"
+  - "ShellScopeProvider: a token renewal keeps the last answer (never pending again); no provider reads full"
+  - "ShellScopeGate: none shows NoAccessYet on / and lets /identity through; pending renders nothing; full renders the route"
+  - "NoAccessYet: shows the sign-in name and the /identity link, in English and German"
+  - "sidebarItems: identity.read-only caller sees nothing"
+
+done:
+  - given: "an enforcing installation and a person with no role, group mapping or grant"
+    when: "they sign in and open / or /tickets"
+    then: "they see 'You're signed in, but you don't have access yet' with their sign-in name and a link to /identity; the sidebar is empty"
+  - "An admin who grants the poc role (app role, group or person grant) and has the person reload sees the PoCs area instead; the docs describe the three ways and that enforce must be on."

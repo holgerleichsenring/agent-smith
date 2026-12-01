@@ -23,6 +23,16 @@ The target install, the source and GitOps commits and the builds run under the m
 
 The built-in `poc` role holds `pocs.read` and `pocs.write`, so a person who only hosts PoCs gets that role. Operators hold `pocs.read`; admins hold all four. Each person's PoCs live in their own `poc-<person>` project, created at their first import, and which PoCs you see follows the projects you read runs in. See [Access control](../reference/security/access-control.md).
 
+## Letting PoC makers in
+
+Signing in grants nothing. A person who signs in before an admin gave them a role sees one screen: they are signed in and have no access yet, with the name they signed in as and a link to what their sign-in sent. Grant the `poc` role ahead of time, one of three ways, and sign-in must be enforced (`auth.enforce: true`), because without enforcement nothing is checked:
+
+1. **An app role (preferred on Entra ID).** On the app registration the dashboard signs in with, add an app role whose value is `poc`. In the matching Enterprise Application, under **Users and groups**, assign the people or groups who may make PoCs to that role. Entra sends it in the `roles` claim, which is the default `role_claim`, so nothing else is configured here. New people are added in Entra, not here.
+2. **A group.** Map the directory group's value onto `poc` on the Access page's **Groups** pane (`role_mapping.group_roles`). On Entra ID the value is the group's object id. A token carries at most about 200 groups; past that Entra leaves the groups out and the identity page reports it (see [A directory that hides its groups](../reference/security/access-control.md#a-directory-that-hides-its-groups)), so prefer the app role for large tenants.
+3. **A person grant.** On the Access page's **People** pane, add the person by the value of the name claim before they ever sign in and grant `poc`.
+
+After their first import each person also holds their own `poc-<person>` project, and they see only their own PoCs.
+
 ## Upload a PoC
 
 On **PoCs**, choose **Import ZIP**. Drop one ZIP with a `Dockerfile` at the top level and pick the target. The page checks the archive at once and lists what it checked:

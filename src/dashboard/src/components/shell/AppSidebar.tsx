@@ -27,6 +27,7 @@ import { yourMoveCount } from "@/components/tickets/holds/holdWords";
 import { useHoldsAdmin } from "@/hooks/useHoldsAdmin";
 import { useKnownIdentity } from "@/hooks/useKnownIdentity";
 import { usePocsFeature } from "@/hooks/usePocsFeature";
+import { useShellScope } from "@/hooks/useShellScope";
 import { sidebarItems, type SidebarItemId } from "./sidebarItems";
 import { ProfileMenu } from "./ProfileMenu";
 import { SidebarGroup, SidebarItem } from "./SidebarItem";
@@ -62,7 +63,8 @@ export function AppSidebar() {
   const t = useT();
   const recent = useRecentPlaces(pathname);
   // 2026-11-23-933da: what this caller sees — sidebarItems decides, from the known identity and GET /api/pocs.
-  const visible = new Set<SidebarItemId>(sidebarItems(useKnownIdentity(), usePocsFeature().status));
+  // 2026-12-01-7cfba: and the shell scope: nothing while it is unknown or the caller holds nothing yet.
+  const visible = new Set<SidebarItemId>(sidebarItems(useKnownIdentity(), usePocsFeature().status, useShellScope()));
   const show = (item: SidebarItemId) => visible.has(item);
 
   // The same merge, system-run toggle (2026-11-24-35ff) and bucketing the runs list renders, so the count matches it.
