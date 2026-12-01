@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.246.0](https://github.com/codeably-ai/codeably/compare/v0.245.0...v0.246.0) (2026-12-01)
+
+
+### Features
+
+* **pocs:** detail page actions weighted by use, delete in a danger zone (2026-12-01-e317) ([1383ba5](https://github.com/codeably-ai/codeably/commit/1383ba5cdda04ae617d73c34de80ceb944fa54dd))
+* **pocs:** detail page actions weighted by use, delete in a danger zone (2026-12-01-e317) ([ff2ab43](https://github.com/codeably-ai/codeably/commit/ff2ab43b716f7b2572eda35b63c826b6b8c1aa2e))
+* **pocs:** the build pipeline runs on a named agent pool (2026-12-01-86a1) ([11da026](https://github.com/codeably-ai/codeably/commit/11da026ea47287dacff3f850eae442509d20f426))
+* **pocs:** the build pipeline runs on a named agent pool (2026-12-01-86a1) ([3960739](https://github.com/codeably-ai/codeably/commit/39607390c68a8c19f221dfc592182b1f7d8aab4b))
+
 ## [0.245.0](https://github.com/codeably-ai/codeably/compare/v0.244.0...v0.245.0) (2026-12-01)
 
 
