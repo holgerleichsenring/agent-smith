@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.245.0](https://github.com/codeably-ai/codeably/compare/v0.244.0...v0.245.0) (2026-12-01)
+
+
+### Features
+
+* **pocs:** a PoC target's own GitOps push token, the connection's token reads (2026-12-01-d644b) ([8ff86f4](https://github.com/codeably-ai/codeably/commit/8ff86f4215d00bbf9245ff0dd07a894336d75755))
+* **pocs:** GitOps reads and writes go through a sparse git clone and a plain push (2026-12-01-d644a) ([e89b721](https://github.com/codeably-ai/codeably/commit/e89b7210f3dc0c5ace04d90755a6803d9aa528c0))
+* **pocs:** GitOps writes go through git, not the host API (2026-12-01-d644) ([6247f79](https://github.com/codeably-ai/codeably/commit/6247f798a1cb5db973629e3a9c63be12bd3a1a62))
+
 ## [0.244.0](https://github.com/codeably-ai/codeably/compare/v0.243.0...v0.244.0) (2026-12-01)
 
 
