@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.243.0](https://github.com/codeably-ai/codeably/compare/v0.242.0...v0.243.0) (2026-12-01)
+
+
+### Features
+
+* **pocs:** a PoC card shows its owner's picture or a built-in app icon, never a grey placeholder (2026-12-01-b518c) ([2399564](https://github.com/codeably-ai/codeably/commit/2399564779019f50b0a4bf46d1dffaed462748e6))
+* **pocs:** a PoC's name stops being its identity — free title, editable address, fixed technical key (2026-12-01-b518d) ([1379caa](https://github.com/codeably-ai/codeably/commit/1379caabb5fd91c44cb83d03248a4b34ba8947f1))
+
+
+### Bug Fixes
+
+* **pocs:** a PoC whose run failed says so — an import that never deployed reads failed, card and detail carry the run's sentence (2026-12-01-b518b) ([3bddc7a](https://github.com/codeably-ai/codeably/commit/3bddc7af53e13bb3085820328c2c75103aaae428))
+* **pocs:** every PoC step works on the repo's own default branch, never a configured working branch (2026-12-01-b518a) ([7f5534f](https://github.com/codeably-ai/codeably/commit/7f5534f72e2edd90414639b266ae4c2b3d8132a0))
+* **pocs:** own default branch, failed state, card picture, title/address/technical key (2026-12-01-b518a-d) ([444ed69](https://github.com/codeably-ai/codeably/commit/444ed690d1ae24c3ee7af5e7e9299c16e4ac5ad2))
+
 ## [0.242.0](https://github.com/codeably-ai/codeably/compare/v0.241.0...v0.242.0) (2026-12-01)
 
 
