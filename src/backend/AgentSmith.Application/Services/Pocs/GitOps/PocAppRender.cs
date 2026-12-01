@@ -1,3 +1,4 @@
+using AgentSmith.Contracts.Pocs;
 using YamlDotNet.Core;
 using YamlDotNet.RepresentationModel;
 
@@ -11,24 +12,26 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 /// Application over a chart, plain manifests). The typed setters run only on what exists: a Deployment 'app' and an
 /// Ingress 'app' (its host only, 2026-12-01-ebf3c) get the fields codeably owns; neither is required, and nothing checks
 /// hardening, placement, routing, a NetworkPolicy or a ResourceQuota.</para>
+/// <para>2026-12-01-f674: the render is the documents of the PoC's one file — every template document, then the ConfigMap
+/// poc-config (<see cref="PocDeployFile"/> composes it with the sealed documents). A template document ConfigMap
+/// poc-config is refused: codeably generates it, and the sealed documents follow it in the file.</para>
 /// </summary>
-public sealed class PocAppRender(PocDeploymentFields deployment, PocIngressFields ingress, PocConfigMapRender configMap)
+public sealed class PocAppRender(PocDeploymentFields deployment, PocIngressFields ingress, PocConfigMapRender configMap, PocDeployFile file)
 {
     public (PocRendered? Rendered, string? Refusal) Render(PocTemplate template, PocRenderInput input)
     {
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(input);
-        var reserved = input.Seal.NeededFiles.Concat(input.Seal.Files.Select(f => f.FileName)).Append(PocManifestNames.ConfigMapFile).ToHashSet();
-        if (template.Files.FirstOrDefault(f => reserved.Contains(f.Name)) is { } taken)
-            return (null, $"the app template's {taken.Name} has the name of a file codeably writes into the deploy folder; rename it");
         var (files, unreadable) = Parse(template, input);
         if (files is null) return (null, unreadable);
+        if (files.FirstOrDefault(f => f.Documents.Any(file.IsConfig)) is { } taken)
+            return (null, $"the app template's {taken.Name} holds a ConfigMap {PocSecretNames.Config}, which codeably generates into the PoC's file; rename it");
         var (setDeployment, refused) = Owned(files, input);
         if (refused is not null) return (null, refused);
         files.Add(configMap.Render(input.Namespace, input.Plain));
         foreach (var document in files.SelectMany(f => f.Documents)) PocStringFields.Requote(document);
         var placed = setDeployment || template.Files.Any(f => f.Text.Contains(PocPlaceholders.Checksum, StringComparison.Ordinal));
-        return (new PocRendered(files.Select(f => new PocRenderedFile(f.Name, PocYamlWriter.Write(f.Documents))).ToList(), placed), null);
+        return (new PocRendered([.. files.SelectMany(f => f.Documents)], placed), null);
     }
 
     private static (List<PocManifestFile>?, string?) Parse(PocTemplate template, PocRenderInput input)

@@ -33,6 +33,6 @@ public sealed class PocSecretsConfig
             yield return $"{CertKey} of target '{target}' {problem}";
         if (!string.IsNullOrWhiteSpace(SealedSecretsCertUrl) && !PocServiceUrl.Accepts(SealedSecretsCertUrl))
             yield return $"{Key}.sealed_secrets_cert_url of target '{target}' is '{SealedSecretsCertUrl}'; {PocServiceUrl.Rule}, "
-                + "because the certificate the PoCs are sealed with must not cross a network anyone can change";
+                + "because the certificate the PoCs are sealed with is read from it";
     }
 }

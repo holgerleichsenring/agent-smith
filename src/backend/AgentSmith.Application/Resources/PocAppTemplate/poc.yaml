@@ -1,6 +1,15 @@
 # @@MARKER@@
+# One file, four documents: the Namespace, the Deployment 'app', its Service and an HTTPRoute (Gateway API). For the
+# rollout follow, replace them by one Argo CD Application named poc-{app} over your chart (see the settings docs).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: "{namespace}"
+  labels:
+    agent-smith.io/poc: "{app}"
+---
 # codeably sets replicas, the image (by digest), the readiness probe, envFrom, the pod labels, the sync wave and the
-# variables checksum on this Deployment 'app' at every commit; the placeholders keep the file right if you rename it.
+# variables checksum on this Deployment 'app' at every commit; the placeholders keep the document right if you rename it.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -71,3 +80,34 @@ spec:
         - name: tmp
           emptyDir:
             sizeLimit: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app
+  namespace: "{namespace}"
+spec:
+  selector:
+    app.kubernetes.io/name: app
+    agent-smith.io/poc: "{app}"
+  ports:
+    - name: http
+      port: 80
+      targetPort: {port}
+---
+# Gateway API: the PoC's host on the Gateway named by pocs.targets[].gateway. The Gateway's listener must admit
+# routes from poc-* namespaces and its hostname must cover the target's domain pattern.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: app
+  namespace: "{namespace}"
+spec:
+  parentRefs:
+    - name: @@GATEWAY_NAME@@
+      namespace: @@GATEWAY_NAMESPACE@@
+  hostnames: ["{host}"]
+  rules:
+    - backendRefs:
+        - name: app
+          port: 80

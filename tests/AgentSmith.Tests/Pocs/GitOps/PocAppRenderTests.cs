@@ -141,7 +141,7 @@ public sealed class PocAppRenderTests
         var files = PocRenderRig.Files(PocRenderRig.Input(), new PocTemplate([.. template.Files, new("extra.yaml", extra)], ["README.md"]));
 
         files.Should().NotContain(f => f.Name == "README.md");
-        PocRenderRig.File(files, "extra.yaml").Should().Contain("name: one").And.Contain("---\n").And.Contain("name: two");
+        PocRenderRig.File(files, "serviceaccount.yaml").Should().Contain("name: one").And.Contain("---\n").And.Contain("name: two");
     }
 
     [Fact]
@@ -205,10 +205,10 @@ public sealed class PocAppRenderTests
         var (rendered, refused) = RenderOnly("application.yaml", Application);
 
         refused.Should().BeNull();
-        var application = PocRenderRig.File(rendered!.Files, "application.yaml");
+        var application = PocRenderRig.File(PocRenderRig.Named(rendered!), "application.yaml");
         application.Should().Contain("name: poc-shop").And.Contain($"image: pocregistry.azurecr.io/pocs/shop:abc@{PocRenderRig.Digest}")
             .And.Contain("replicas: 2\n").And.Contain("hostname: shop.poc.example.internal").And.NotContain("{");
-        rendered.Files.Select(f => f.Name).Should().BeEquivalentTo(["application.yaml", "configmap.yaml"]);
+        PocRenderRig.Named(rendered).Select(f => f.Name).Should().BeEquivalentTo(["application.yaml", "configmap.yaml"]);
         rendered.ChecksumPlaced.Should().BeFalse();
     }
 
@@ -218,7 +218,7 @@ public sealed class PocAppRenderTests
         var (rendered, _) = RenderOnly("application.yaml", Application.Replace("replicas: {replicas}", "replicas: {replicas}\n            checksum: \"{variables_checksum}\""));
 
         rendered!.ChecksumPlaced.Should().BeTrue();
-        PocRenderRig.File(rendered.Files, "application.yaml").Should().Contain("checksum: \"checksum-1\"");
+        PocRenderRig.File(PocRenderRig.Named(rendered), "application.yaml").Should().Contain("checksum: \"checksum-1\"");
     }
 
     [Fact]
@@ -236,5 +236,15 @@ public sealed class PocAppRenderTests
             .And.Contain("namespace: \"gateway-system\"");
         PocRenderRig.File(files, "deployment.yaml").Should().Contain($"@{PocRenderRig.Digest}").And.Contain("replicas: 1")
             .And.Contain("agent-smith.io/variables-checksum: checksum-1");
+    }
+
+    // 2026-12-01-f674: codeably generates the ConfigMap poc-config, and the sealed documents follow it in the file.
+    [Fact]
+    public void Render_ATemplateConfigMapPocConfig_IsRefused()
+    {
+        var (rendered, refused) = RenderOnly("own.yaml", "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: poc-config\ndata: {}\n");
+
+        rendered.Should().BeNull();
+        refused.Should().Contain("own.yaml").And.Contain("ConfigMap poc-config");
     }
 }

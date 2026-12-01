@@ -5,7 +5,8 @@ import type { PocArgoSetting, StudioEntity } from "@/lib/configApi";
 import { newPocArgo, PocArgoFields } from "../PocArgoFields";
 
 // 2026-11-23-c81ec: a target's Argo CD section edits the argo block, and Test connection posts {target, argo} with the
-// values in the form and shows the server's steps — the token's expiry and the ApplicationSet among them.
+// values in the form and shows the server's steps — the token's expiry among them. 2026-12-01-f674: no ApplicationSet
+// fields; a transport step says when the token would travel unencrypted.
 
 vi.mock("@/lib/auth/session", () => ({ currentAccessToken: async () => null }));
 
@@ -31,26 +32,30 @@ describe("PocArgoFields", () => {
     const id = "setting-pocs-target-0-argo";
     fireEvent.click(screen.getByTestId(`${id}-toggle`));
 
-    expect(screen.getByTestId(`${id}-namespace`)).toHaveValue("argocd");
-    expect(screen.getByTestId(`${id}-destination-server`)).toHaveValue("https://kubernetes.default.svc");
     expect(screen.getByTestId(`${id}-token-warn-days`)).toHaveValue(14);
-    expect(screen.getByTestId(`${id}-generator-requeue-seconds`)).toHaveValue(30);
-    expect(screen.getByTestId(`${id}-application-set`)).toHaveAttribute("placeholder", "pocs-main");
+    for (const gone of ["namespace", "destination-server", "repo-url", "application-set", "generator-requeue-seconds", "install-application-set"])
+      expect(screen.queryByTestId(`${id}-${gone}`), gone).toBeNull();
 
-    fireEvent.change(screen.getByTestId(`${id}-url`), { target: { value: "https://argocd.example.internal" } });
+    fireEvent.change(screen.getByTestId(`${id}-url`), { target: { value: "http://argocd.test.example.internal" } });
     fireEvent.change(screen.getByTestId(`${id}-token-secret`), { target: { value: "argo_role_token" } });
     fireEvent.change(screen.getByTestId(`${id}-project`), { target: { value: "pocs" } });
-    fireEvent.change(screen.getByTestId(`${id}-repo-url`), { target: { value: "https://git.example.internal/platform/poc-source.git" } });
-    fireEvent.change(screen.getByTestId(`${id}-application-set`), { target: { value: "pocs-custom" } });
-    fireEvent.change(screen.getByTestId(`${id}-generator-requeue-seconds`), { target: { value: "20" } });
 
     expect(seen[seen.length - 1]).toEqual({
-      ...newPocArgo(), url: "https://argocd.example.internal", tokenSecret: "argo_role_token", project: "pocs",
-      repoUrl: "https://git.example.internal/platform/poc-source.git", applicationSet: "pocs-custom", generatorRequeueSeconds: 20,
+      ...newPocArgo(), url: "http://argocd.test.example.internal", tokenSecret: "argo_role_token", project: "pocs",
     });
+  });
 
-    fireEvent.change(screen.getByTestId(`${id}-application-set`), { target: { value: "" } });
-    expect(seen[seen.length - 1]!.applicationSet).toBeNull();
+  // 2026-12-01-f674: a block stored before carries the retired keys; the form sends only the four the server reads.
+  it("PocArgoFields_AStoredBlockWithRetiredKeys_SendsOnlyTheFourKeys", () => {
+    const seen: (PocArgoSetting | null)[] = [];
+    const stored = { url: "https://argocd.example.internal", tokenSecret: "argo_role_token", project: "", tokenWarnDays: 14,
+      namespace: "argocd", installApplicationSet: true } as unknown as PocArgoSetting;
+    render(<PocArgoFields argo={stored} target="main" secrets={SECRETS} testId="t" onChange={(next) => seen.push(next)} />);
+    fireEvent.click(screen.getByTestId("t-argo-toggle"));
+
+    fireEvent.change(screen.getByTestId("t-argo-project"), { target: { value: "pocs" } });
+
+    expect(seen[seen.length - 1]).toEqual({ url: "https://argocd.example.internal", tokenSecret: "argo_role_token", project: "pocs", tokenWarnDays: 14 });
   });
 
   it("PocArgoFields_TestConnection_PostsTheTargetAndTheArgoBlock_AndShowsTheSteps", async () => {
@@ -58,7 +63,7 @@ describe("PocArgoFields", () => {
       ok: true,
       steps: [
         { key: "token", label: "Token", ok: true, detail: "The token expires on 2027-02-20." },
-        { key: "application_set", label: "ApplicationSet", ok: false, detail: "pocs-main is absent; run Install." },
+        { key: "transport", label: "Transport", ok: true, detail: "the role token travels unencrypted to it" },
       ],
     };
     const fetchMock = vi.fn().mockResolvedValue({
@@ -74,31 +79,13 @@ describe("PocArgoFields", () => {
     fireEvent.click(screen.getByTestId(`${id}-check-run`));
 
     expect(await screen.findByTestId(`${id}-check-step-token`)).toHaveTextContent("The token expires on 2027-02-20.");
-    expect(screen.getByTestId(`${id}-check-step-application_set`)).toHaveTextContent("run Install");
+    expect(screen.getByTestId(`${id}-check-step-transport`)).toHaveTextContent("travels unencrypted");
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(String(url)).toMatch(/\/api\/config\/pocs\/argo\/check$/);
     expect(init.method).toBe("POST");
     expect(JSON.parse(String(init.body))).toEqual({
       target: "main", argo: { ...newPocArgo(), url: "https://argocd.example.internal" },
     });
-  });
-
-  // 2026-11-30-c7d6: argo is optional, and with Install the ApplicationSet off its fields are hidden; the project
-  // stays, because a role token scoped to one project needs it to read the PoC Applications.
-  it("PocArgoFields_InstallApplicationSetOff_HidesRepoNamespaceAndDestination_KeepsProject", () => {
-    const seen: (PocArgoSetting | null)[] = [];
-    render(<Harness seen={seen} />);
-    const id = "setting-pocs-target-0-argo";
-    fireEvent.click(screen.getByTestId(`${id}-toggle`));
-    expect(screen.getByTestId(`${id}-project`)).toBeInTheDocument();
-
-    fireEvent.click(screen.getByTestId(`${id}-install-application-set`));
-
-    for (const field of ["repo-url", "namespace", "destination-server"])
-      expect(screen.queryByTestId(`${id}-${field}`), field).toBeNull();
-    expect(screen.getByTestId(`${id}-project`)).toBeInTheDocument();
-    expect(seen[seen.length - 1]).toEqual({ ...newPocArgo(), installApplicationSet: false });
-    expect(screen.getByTestId(`${id}-url`)).toBeInTheDocument();
   });
 
   it("PocArgoFields_EditedBackToTheDefaults_SendsNoBlock", () => {

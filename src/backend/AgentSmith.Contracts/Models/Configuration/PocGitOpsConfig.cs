@@ -9,7 +9,9 @@ public sealed class PocGitOpsConfig
     /// <summary>How many times one commit is written before the run gives up on a branch other commits keep moving.</summary>
     public int CommitAttempts { get; set; } = 3;
 
-    /// <summary>The most files a PoC's deploy folder may hold before the commit refuses to plan their deletion.</summary>
+    /// <summary>The most files the app template, or a PoC's deploy folder of the folder-per-PoC model, may hold before it is
+    /// refused. 2026-12-01-f674: a PoC is one file now; the bound stays for the template listing and for the listing of the
+    /// old folder the next commit deletes.</summary>
     public int MaxFolderFiles { get; set; } = 500;
 
     /// <summary>What is wrong with these values, one sentence each naming the key, the value and the reason; empty when
@@ -21,9 +23,9 @@ public sealed class PocGitOpsConfig
             problems.Add($"pocs.gitops.commit_attempts is {CommitAttempts}; it must be 1 or more, because it counts the "
                 + "writes of one commit, and a commit nobody writes deploys nothing");
         if (MaxFolderFiles < 1)
-            problems.Add($"pocs.gitops.max_folder_files is {MaxFolderFiles}; it must be 1 or more, because a deploy "
-                + "folder is rendered from the app template and holds a handful of manifests; more means files someone "
-                + "else put there, and planning their deletion would send every path in one commit request");
+            problems.Add($"pocs.gitops.max_folder_files is {MaxFolderFiles}; it must be 1 or more, because the app "
+                + "template and a PoC's old deploy folder hold a handful of manifests; more means files someone else put "
+                + "there, and planning their deletion would send every path in one commit request");
         return problems;
     }
 }

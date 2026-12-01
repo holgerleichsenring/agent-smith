@@ -89,7 +89,7 @@ public sealed class ArgoCdClientTests
         _host.Requests.Single().Url.Query.Should().Be("?project=pocs");
     }
 
-    // 2026-11-30-c7d6: a target whose Install writes no ApplicationSet may leave the project empty.
+    // 2026-11-30-c7d6: a target may leave the project empty.
     [Fact]
     public async Task GetApplication_NoProject_NamesNone()
     {
@@ -101,19 +101,6 @@ public sealed class ArgoCdClientTests
         await client.GetApplicationAsync("poc-gone", default);
 
         _host.Requests.Single().Url.Query.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task UpsertApplicationSet_SendsUpsertTrue_WithTheBearerToken()
-    {
-        _host.Answers["/api/v1/applicationsets"] = (HttpStatusCode.OK, "{}");
-
-        await Client().UpsertApplicationSetAsync(new JsonObject { ["kind"] = "ApplicationSet" }, default);
-
-        var request = _host.Requests.Single();
-        (request.Method, request.Url.Query).Should().Be(("POST", "?upsert=true"));
-        request.Auth.Should().Be($"Bearer {_token}");
-        request.Body.Should().Contain("\"kind\":\"ApplicationSet\"");
     }
 
     [Fact]
@@ -174,7 +161,7 @@ public sealed class ArgoCdClientTests
     }
 
     [Fact]
-    public void Factory_AnHttpClusterServiceUrl_CreatesAClient()
+    public void Factory_AnHttpUrlToAnyHost_CreatesAClient_AnotherSchemeIsRefused()
     {
         var argo = PocsConfigTests.SoundArgo();
         argo.Url = "http://argocd-server.argocd.svc";
@@ -182,8 +169,10 @@ public sealed class ArgoCdClientTests
         var factory = new ArgoCdClientFactory(Mock.Of<ICredentialResolver>(), clients, TimeProvider.System, NullLogger<ArgoCdClientFactory>.Instance);
 
         factory.Create(argo, "token").Should().NotBeNull();
-        argo.Url = "http://argocd.example.internal";
-        FluentActions.Invoking(() => factory.Create(argo, "token")).Should().Throw<ArgoCdException>().WithMessage("*<name>.<namespace>.svc*");
+        argo.Url = "http://argocd.example.internal"; // 2026-12-01-f674 (operator): http to any host
+        factory.Create(argo, "token").Should().NotBeNull();
+        argo.Url = "ftp://argocd.example.internal";
+        FluentActions.Invoking(() => factory.Create(argo, "token")).Should().Throw<ArgoCdException>().WithMessage("*absolute http or https URL*");
     }
 
     private IArgoCdClient Client(ILogger? logger = null, string? token = null)

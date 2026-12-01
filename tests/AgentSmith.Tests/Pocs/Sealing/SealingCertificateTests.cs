@@ -29,9 +29,9 @@ public sealed class SealingCertificateTests
     }
 
     [Fact]
-    public void Problems_AnotherProviderOrAPlainHttpUrl_AreRefusedNamingTheKeys()
+    public void Problems_AnotherProviderOrANonHttpUrl_AreRefusedNamingTheKeys()
     {
-        new PocSecretsConfig { Provider = "vault", SealedSecretsCertUrl = "http://x/cert" }.Problems("main").Should().HaveCount(2)
+        new PocSecretsConfig { Provider = "vault", SealedSecretsCertUrl = "ftp://x/cert" }.Problems("main").Should().HaveCount(2)
             .And.Contain(p => p.Contains("secrets.provider of target 'main' is 'vault'"))
             .And.Contain(p => p.Contains("sealed_secrets_cert_url of target 'main'"));
         new PocSecretsConfig { SealedSecretsCert = KubeSealerTests.Fixture("kubeseal-cert.pem") }.Problems("main").Should().BeEmpty();
@@ -40,6 +40,12 @@ public sealed class SealingCertificateTests
     [Fact]
     public void Problems_AnHttpClusterServiceCertUrl_IsAccepted() =>
         new PocSecretsConfig { SealedSecretsCertUrl = "http://sealed-secrets.sealed-secrets.svc:8080/v1/cert.pem" }
+            .Problems("main").Should().BeEmpty();
+
+    // 2026-12-01-f674 (operator): http to any host is accepted.
+    [Fact]
+    public void Problems_AnHttpCertUrlOffTheCluster_IsAccepted() =>
+        new PocSecretsConfig { SealedSecretsCertUrl = "http://sealed-secrets.test.example.internal/v1/cert.pem" }
             .Problems("main").Should().BeEmpty();
 
     [Fact]

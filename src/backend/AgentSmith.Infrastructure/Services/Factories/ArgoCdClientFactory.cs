@@ -37,8 +37,8 @@ public sealed class ArgoCdClientFactory(
     {
         ArgumentNullException.ThrowIfNull(argo);
         if (!Uri.TryCreate(argo.Url.TrimEnd('/') + "/", UriKind.Absolute, out var server) || !PocServiceUrl.Accepts(argo.Url))
-            throw new ArgoCdException($"{PocArgoConfig.Key}.url is '{argo.Url}'; {PocServiceUrl.Rule}, because the role token must "
-                + "not cross a network anyone can change");
+            throw new ArgoCdException($"{PocArgoConfig.Key}.url is '{argo.Url}'; {PocServiceUrl.Rule}, because the role token is sent "
+                + "there");
         logger.LogDebug("Argo CD {Server} (project {Project})", server.GetLeftPart(UriPartial.Authority), argo.Project);
         return new ArgoCdClient(new ArgoCdHttp(httpClients.CreateClient(ClientName), server, token, logger), argo, token, clock);
     }

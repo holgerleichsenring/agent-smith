@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-f674
+
+decisions:
+  - category: Architecture
+    chose: "A PoC's deployment is ONE file <deploy_root>/<poc>.yaml (template documents, ConfigMap poc-config, sealed documents) deployed by the operator's own app-of-apps; PocFolderPlan/PocAbsentPlan are replaced by PocDeployFilePlan/PocDeployRemovalPlan"
+    over: "Keeping the folder per PoC with a git directories ApplicationSet, or both models side by side"
+    reason: "decider: operator — 2026-12-01. Matches the operator's cluster (an app-of-apps Application over a directory of YAML files, one file per app, typically an Argo Application poc-{app} over a shared chart). No second path: the folder plan and the ApplicationSet are deleted, not kept beside the file."
+  - category: Scope
+    chose: "Retire the ApplicationSet install (PocApplicationSet, its match, its install step, the client's get/upsert, the draft check's step) and the keys argo.namespace, destination_server, repo_url, install_application_set, application_set, generator_requeue_seconds (RetiredConfigKeys rows with an advisory); argo keeps url, token_secret, project, token_warn_days as read-only status"
+    over: "Keeping install_application_set for a folder model that no longer exists"
+    reason: "decider: operator — 2026-12-01. The ApplicationSet's git directories generator needs a folder per PoC."
+  - category: Architecture
+    chose: "deploy_root may be empty (the GitOps repo root); the dashboard proposes empty for a NEW target, while the server default for an ABSENT key stays 'deploy'"
+    over: "Changing the server default to empty"
+    reason: "decider: operator (empty for new targets, stored values keep working) / agent (the split). A file-config without the key relies on 'deploy' today; changing the absent-key default would move every such target's PoCs to the root at their next commit and leave their folders deployed by the old ApplicationSet. The reviewer noted this is two defaults; it is the one way to keep stored targets unchanged."
+  - category: Implementation
+    chose: "codeably recognises its own file by its first line '# codeably: the deployment of PoC <name>; every GitOps commit rewrites this file'; a file at the PoC's path without it is refused at the commit (deploy fails naming it) and left alone on delete (said)"
+    over: "Refusing the PoC name at import by reading the GitOps repo, or overwriting whatever is there"
+    reason: "decider: agent (the operator asked to decide how codeably recognises its file). The commit is the one place that writes the path; an import-time check would add a GitOps read to the server's import path and still race with a later operator file."
+  - category: Implementation
+    chose: "Every sealed document, fresh or kept, is parsed and written by PocYamlWriter; an unchanged seal keeps the documents after the ConfigMap poc-config in the branch file (or, before the first file, the old folder's needed sealed files); fewer than needed clears the fingerprint and fails naming the PoC, as before"
+    over: "Copying the provider's text verbatim, or matching sealed documents by name"
+    reason: "decider: agent. One serialisation makes a recompose from the file byte-equal (pinned by PocDeployFileTests), so an unchanged seal commits nothing. Names are ambiguous: a PoC named 'secrets' has a Namespace and Application 'poc-secrets'. The template's own ConfigMap poc-config is refused, so the boundary is unambiguous. Reviewer finding 3."
+  - category: Implementation
+    chose: "Migration: the next GitOps commit of each PoC writes its file and deletes its old folder <deploy_root>/<poc>/ in the same commit — only when that folder's direct child configmap.yaml parses to ConfigMap poc-config, never with an empty deploy_root; the operator deletes the ApplicationSet and its Applications with --cascade=false BEFORE upgrading"
+    over: "A one-shot sweep of all folders, or deleting any folder named like the PoC"
+    reason: "decider: agent (the operator proposed the per-commit move). The marker keeps an operator's folder of that name safe; an empty deploy_root was never valid before, so no old folder can sit at the root (reviewer finding 4). Without the non-cascading delete the ApplicationSet's resources finalizer would prune each PoC's namespace when its folder goes, a teardown the app-of-apps then fights (reviewer finding 2) — documented in upgrading.md and the retired-key advisory."
+  - category: Implementation
+    chose: "pocs.gitops.max_folder_files is repurposed, not retired: it bounds the app template listing and the listing of a PoC's old folder"
+    over: "Retiring the key with a RetiredConfigKeys row"
+    reason: "decider: agent (operator: retire or repurpose). Both listings still exist and still need a bound; a renamed key would retire a stored value for nothing."
+  - category: Implementation
+    chose: "Folder rules: root and template_path may lie inside deploy_root (a PoC file sits directly in it); deploy_root inside or equal to root/template_path stays refused; two targets' deploy_roots on one GitOps repo may neither be equal (two empty ones included) nor nest"
+    over: "Keeping every nesting refused, which forbids an empty deploy_root"
+    reason: "decider: agent. An empty deploy_root contains everything; nesting across targets stays refused because one target's old-folder deletion could reach the other's files (reviewer finding 4)."
+  - category: Implementation
+    chose: "Two targets on one argo.url are a blocking finding"
+    over: "Keeping the namespace/destination_server comparison (retired keys) or dropping the check"
+    reason: "decider: agent. The follow reads Application poc-<name> by name; PoC names are unique only per target, so two targets on one Argo CD would read each other's Applications. Stricter than before (distinct namespace and destination used to pass); said in upgrade_impact and upgrading.md (reviewer finding 6). Open for the operator."
+  - category: Scope
+    chose: "The Gateway starter becomes one file poc.yaml (Namespace, Deployment, Service, HTTPRoute); the Argo Application over a git Helm chart is a documented example, not a second starter; Check template warns 'argo' whenever argo is set and the file holds no Application poc-{app}"
+    over: "A second starter, or following the app-of-apps itself when no Application poc-<name> exists"
+    reason: "decider: operator — 2026-12-01. The reviewer flagged that the starter with argo set waits out every follow's deadline; the operator's brief accepts that and asks for the ⚠ (reviewer finding 1, kept, documented)."
+  - category: Security
+    chose: "argo.url and secrets.sealed_secrets_cert_url accept http and https to ANY host (PocServiceUrl.Accepts = absolute http/https); Test connection adds a passing 'transport' step when the URL is plain http off the cluster; the (i)/help texts state the trade-off; no TLS-skip option"
+    over: "4b84d's rule (http only to *.svc / *.svc.cluster.local), or a TLS-skip switch for self-signed https"
+    reason: "decider: operator — 2026-12-01, reverses part of 2026-11-30-4b84d. codeably runs in a separate test cluster and reaches Argo CD over plain http on an internal host name (server.insecure; only self-signed certificates). The trade-off is made visible, not refused: over http the role token travels unencrypted; over http the public certificate could be swapped."

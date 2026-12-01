@@ -71,7 +71,7 @@ public sealed class PocTargetDeployConfigTests
         pocs.Targets[0].GitopsRepo = "gl/ops";
         pocs.Targets.Add(Second(t => (t.SourceRepo, t.GitopsRepo, t.DeployRoot) = ("gh/other-src", "gl/ops", "deploy")));
 
-        pocs.Problems().Should().Contain(p => p.Contains("deploy_root of target 'second'") && p.Contains("shared repo 'gl/ops'"));
+        pocs.Problems().Should().ContainSingle(p => p.Contains("deploy_root of target 'main'") && p.Contains("shared GitOps repo 'gl/ops'"));
     }
 
     [Fact]

@@ -8,11 +8,12 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 /// 2026-11-23-c81eb: the default app template a target's install writes, embedded from Resources/PocAppTemplate.
 /// 2026-12-01-ebf3c: one Gateway API starter — namespace, deployment, service and an HTTPRoute whose parentRefs are the
 /// target's gateway (every value a JSON-quoted string, so it reads as written); requests and limits are fixed in the file.
-/// The render-time placeholders stay in the files; once written, the files are the operator's.
+/// The render-time placeholders stay in the files; once written, the files are the operator's. 2026-12-01-f674: the four
+/// documents are one file, poc.yaml, the way a PoC's deployment is one file.
 /// </summary>
 public sealed class PocAppTemplateDefaults(PocYamlFill fill)
 {
-    public static readonly IReadOnlyList<string> Names = ["namespace.yaml", "deployment.yaml", "service.yaml", "httproute.yaml"];
+    public static readonly IReadOnlyList<string> Names = ["poc.yaml"];
 
     private const string Prefix = "AgentSmith.Application.Resources.PocAppTemplate.";
 

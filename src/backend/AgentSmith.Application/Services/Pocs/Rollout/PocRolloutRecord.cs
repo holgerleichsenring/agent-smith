@@ -31,7 +31,7 @@ public sealed class PocRolloutRecord(IPocRolloutStore store, TimeProvider clock)
         if (expected.Absent)
         {
             await store.RecordDeletedAsync(pocId, ct);
-            return CommandResult.Ok($"The deploy folder of '{name}' is removed; {notFollowed}. The PoC is deleted and its name is free.");
+            return CommandResult.Ok($"The deployment file of '{name}' is removed; {notFollowed}. The PoC is deleted and its name is free.");
         }
         var state = expected.Replicas > 0 ? PocStates.Ready : PocStates.Stopped;
         await store.RecordOutcomeAsync(new PocRolloutOutcome(pocId, revision, null, clock.GetUtcNow(), state), ct);
@@ -61,7 +61,7 @@ public sealed class PocRolloutRecord(IPocRolloutStore store, TimeProvider clock)
     {
         if (end.Reading.Kind != PocRolloutReadingKind.Settled)
             return CommandResult.Fail($"The Application {end.Expected.Application} still exists after {end.Budget.Bound}: {end.Reading.Line}. "
-                + "The deploy folder is gone, so Argo CD prunes it once it syncs; the delete stays pending until a retry sees it gone.");
+                + "The deployment file is gone, so Argo CD prunes it once it syncs; the delete stays pending until a retry sees it gone.");
         await store.RecordDeletedAsync(end.PocId, ct);
         return CommandResult.Ok($"The Application {end.Expected.Application} is gone; Argo CD pruned '{end.Name}'. The PoC is deleted and its "
             + "name and host are free.");

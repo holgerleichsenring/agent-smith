@@ -125,8 +125,10 @@ public sealed class SettingsRoundTripTests
         (pocs.Gitops.CommitAttempts, pocs.Gitops.MaxFolderFiles).Should().Be((5, 40));
         Wire(h.Store.GetSetting("pocs")).GetProperty("gitops").GetProperty("maxFolderFiles").GetInt32().Should().Be(40);
         // 2026-11-23-c81ec: the Argo CD block, pocs.rollout and the PoC run budget round-trip; absent keys read their defaults.
-        (target.Argo!.Url, target.Argo.Namespace, target.Argo.GeneratorRequeueSeconds, target.Argo.TokenWarnDays)
-            .Should().Be(("https://argocd.example.internal", "argocd", 45, 14));
+        (target.Argo!.Url, target.Argo.Project, target.Argo.TokenWarnDays).Should().Be(("https://argocd.example.internal", "pocs", 14));
+        // 2026-12-01-f674: the stored ApplicationSet keys (repoUrl, generatorRequeueSeconds) are retired; they load and leave on save.
+        foreach (var gone in new[] { "repoUrl", "generatorRequeueSeconds" })
+            Wire(h.Store.GetSetting("pocs")).GetProperty("targets")[0].GetProperty("argo").TryGetProperty(gone, out _).Should().BeFalse(gone);
         (pocs.Rollout.DeadlineSeconds, pocs.Rollout.PollSeconds, pocs.Rollout.EndMarginSeconds, pocs.RunWallTimeSeconds).Should().Be((900, 5, 60, 3600));
         Wire(h.Store.GetSetting("pocs")).GetProperty("targets")[0].GetProperty("argo").GetProperty("tokenSecret").GetString().Should().Be("poc_argo");
         // 2026-11-23-c81ee: pocs.lifetime round-trips; its absent keys read their defaults.

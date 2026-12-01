@@ -14,7 +14,7 @@ internal static class PocRenderRig
     public static PocTargetConfig Target() => PocsConfigTests.Sound().Targets[0];
 
     public static PocAppRender Render() =>
-        new(new PocDeploymentFields(new PocContainerFields()), new PocIngressFields(), new PocConfigMapRender());
+        new(new PocDeploymentFields(new PocContainerFields()), new PocIngressFields(), new PocConfigMapRender(), new PocDeployFile());
 
     /// <summary>2026-12-01-ebf3c: the six-file template installed before the Gateway API starter (<see cref="PocLegacyTemplate"/>);
     /// the starter itself is <see cref="StarterTemplate"/>.</summary>
@@ -31,7 +31,12 @@ internal static class PocRenderRig
         };
 
     private static List<PocSecretFile> Files(bool secrets) =>
-        secrets ? [new PocSecretFile("poc-secrets.sealed.yaml", "kind: SealedSecret # secrets\n")] : [];
+        secrets ? [new PocSecretFile("poc-secrets.sealed.yaml", SealedText)] : [];
+
+    /// <summary>2026-12-01-f674: a sealed manifest as the provider writes it — a comment line, quoted keys.</summary>
+    public const string SealedText = "# agent-smith: sealed for poc-shop/poc-secrets\napiVersion: bitnami.com/v1alpha1\nkind: SealedSecret\n"
+        + "metadata:\n  name: poc-secrets\n  namespace: poc-shop\nspec:\n  encryptedData:\n    \"API_KEY\": AgBy3i4OJSWK+PiTySYZZA==\n"
+        + "  template:\n    metadata:\n      name: poc-secrets\n      namespace: poc-shop\n    type: Opaque\n";
 
     public static PocRenderInput Input(
         string name = "shop", int replicas = 1, string? readiness = null, PocTargetConfig? target = null, PocSealResult? seal = null,
@@ -39,11 +44,19 @@ internal static class PocRenderRig
         new(name, PocNamespace.For(name), $"{name}.poc.example.internal", port, $"pocregistry.azurecr.io/pocs/{name}:abc@{Digest}",
             new PocDesiredState(replicas, 2, Digest, readiness), target ?? Target(), seal ?? Seal(), plain ?? []);
 
-    public static IReadOnlyList<PocRenderedFile> Files(PocRenderInput input, PocTemplate? template = null)
+    /// <summary>2026-12-01-f674: the render's documents grouped by kind, each group named '&lt;kind&gt;.yaml' in lower case
+    /// and written as the file writes them — so a test reads "the Deployment" as it read deployment.yaml before.</summary>
+    public static IReadOnlyList<RenderedKind> Files(PocRenderInput input, PocTemplate? template = null)
     {
         var (rendered, refused) = Render().Render(template ?? DefaultTemplate(input.Target), input);
-        return rendered?.Files ?? throw new InvalidOperationException(refused);
+        return Named(rendered ?? throw new InvalidOperationException(refused));
     }
 
-    public static string File(IReadOnlyList<PocRenderedFile> files, string name) => files.Single(f => f.Name == name).Content;
+    public static IReadOnlyList<RenderedKind> Named(PocRendered rendered) =>
+        rendered.Documents.GroupBy(d => (PocYamlTree.Text(d, "kind") ?? "unknown").ToLowerInvariant() + ".yaml")
+            .Select(g => new RenderedKind(g.Key, PocYamlWriter.Write(g))).ToList();
+
+    public static string File(IReadOnlyList<RenderedKind> files, string name) => files.Single(f => f.Name == name).Content;
+
+    internal sealed record RenderedKind(string Name, string Content);
 }

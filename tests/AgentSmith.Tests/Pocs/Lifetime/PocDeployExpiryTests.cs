@@ -26,7 +26,7 @@ public sealed class PocDeployExpiryTests
         var result = await _rig.RunAsync(PocRenderRig.Seal());
 
         result.IsSuccess.Should().BeTrue(result.Message);
-        _rig.Branch.Files["deploy/shop/deployment.yaml"].Should().Contain("  replicas: 1\n");
+        _rig.Branch.Files["deploy/shop.yaml"].Should().Contain("  replicas: 1\n");
         _rig.Store.Poc.Replicas.Should().Be(1);
     }
 
@@ -39,7 +39,7 @@ public sealed class PocDeployExpiryTests
 
         result.IsSuccess.Should().BeTrue(result.Message);
         result.Message.Should().StartWith($"'shop' expired on {_rig.Clock.Now.AddDays(-10):yyyy-MM-dd}: revision 2 is deployed stopped; extend it, then start it.");
-        _rig.Branch.Files["deploy/shop/deployment.yaml"].Should().Contain("  replicas: 0\n");
+        _rig.Branch.Files["deploy/shop.yaml"].Should().Contain("  replicas: 0\n");
         _rig.Store.Poc.Replicas.Should().Be(0);
     }
 }

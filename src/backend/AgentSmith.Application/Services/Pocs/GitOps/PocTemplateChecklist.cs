@@ -11,16 +11,18 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 /// 2026-12-01-ebf3c: what a deploy needs from a filled template, item by item, each ✓ or ⚠ with what breaks — the example
 /// image and host in the output, replicas, the variables, the checksum, a Namespace document, the Argo Application when
 /// the cluster's own app-of-apps deploys the folders, skipped files, and the two target keys a deploy refuses without.
+/// 2026-12-01-f674: it checks the PoC's composed file; the Argo item applies whenever argo is set, because the follow
+/// reads the Application poc-&lt;name&gt; the file must hold.
 /// </summary>
 public sealed partial class PocTemplateChecklist
 {
-    public IReadOnlyList<Item> Check(PocTemplate template, PocRendered rendered, PocRenderInput input)
+    public IReadOnlyList<Item> Check(PocTemplate template, PocRendered rendered, PocRenderInput input, string text)
     {
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(rendered);
         ArgumentNullException.ThrowIfNull(input);
-        var text = string.Join("\n---\n", rendered.Files.Select(f => f.Content));
-        var docs = rendered.Files.SelectMany(f => Documents(f.Content)).ToList();
+        ArgumentNullException.ThrowIfNull(text);
+        var docs = rendered.Documents.ToList();
         var deployment = docs.Any(d => Is(d, "Deployment", PocManifestNames.App));
         return
         [
@@ -48,7 +50,7 @@ public sealed partial class PocTemplateChecklist
 
     private static IEnumerable<Item> Argo(PocTargetConfig target, List<YamlMappingNode> docs, string name)
     {
-        if (target.Argo is not { InstallApplicationSet: false } argo) yield break;
+        if (target.Argo is not { } argo) yield break;
         var app = docs.FirstOrDefault(d => Is(d, "Application", name));
         var project = app is null ? null : PocYamlTree.MapOf(app, "spec") is { } spec ? PocYamlTree.Text(spec, "project") : null;
         var ok = app is not null && (string.IsNullOrWhiteSpace(argo.Project) || project == argo.Project.Trim());
@@ -63,13 +65,6 @@ public sealed partial class PocTemplateChecklist
 
     private static bool Is(YamlMappingNode doc, string kind, string name) =>
         PocYamlTree.Text(doc, "kind") == kind && PocYamlTree.MapOf(doc, "metadata") is { } meta && PocYamlTree.Text(meta, "name") == name;
-
-    private static IEnumerable<YamlMappingNode> Documents(string text)
-    {
-        var stream = new YamlStream();
-        stream.Load(new StringReader(text));
-        return stream.Documents.Select(d => d.RootNode).OfType<YamlMappingNode>();
-    }
 
     [GeneratedRegex(@"poc-secrets[""']?\s*\n(\s*[^\n]*\n){0,2}?\s*optional:\s*[""']?true", RegexOptions.IgnoreCase)]
     private static partial Regex OptionalSecrets();

@@ -732,8 +732,8 @@ holds:
 # project_agent and project_tracker. A target's source_repo is one exact repo ref (no glob); a PoC's
 # source lives in <root>/<project>/<poc>/. Defaults shown; domain_pattern has none. 2026-12-01-ebf3a:
 # each PoC's code is committed to its own branch poc/<target>/<project>/<poc> of the source repo
-# (never merged by codeably, deleted with the PoC); the app template and the deploy folders live in
-# gitops_repo (empty: the source repo), which may sit on another host and connection.
+# (never merged by codeably, deleted with the PoC); the app template and the PoCs' deployment files
+# live in gitops_repo (empty: the source repo), which may sit on another host and connection.
 pocs:
   enabled: false
   # project_agent: claude
@@ -743,7 +743,7 @@ pocs:
   #    source_repo: github/poc-sources
   #    gitops_repo: gitlab/poc-gitops
   #    root: pocs
-  #    deploy_root: deploy
+  #    deploy_root: ""          # 2026-12-01-f674: one file <deploy_root>/<poc>.yaml per PoC; "" is the repo root (absent reads deploy)
   #    template_path: poc-template
   #    domain_pattern: "{app}.poc.example.internal"
   #    lifetime_days: 90
@@ -776,32 +776,28 @@ pocs:
   #        -----BEGIN CERTIFICATE-----
   #        ...
   #        -----END CERTIFICATE-----
-  #      sealed_secrets_cert_url: https://sealed-secrets.poc.example.internal/v1/cert.pem
+  #      sealed_secrets_cert_url: https://sealed-secrets.poc.example.internal/v1/cert.pem   # http works too; then the certificate could be swapped on the way
   #    # 2026-11-23-c81eb: every deploy fills <template_path>/app/ of the GitOps repo (written once by
-  #    # the target's Install, then yours to edit) into <deploy_root>/<poc>/ and commits it straight
-  #    # onto the default branch. 2026-12-01-ebf3c: routing, auth, network policy, quota and resources
+  #    # the target's Install, then yours to edit) into one file <deploy_root>/<poc>.yaml
+  #    # (2026-12-01-f674) and commits it straight onto the default branch; your own app-of-apps
+  #    # Application over deploy_root (non-recursive) deploys every such file. 2026-12-01-ebf3c: routing, auth, network policy, quota and resources
   #    # live in that template (the ingress, auth, network, quota and container blocks are retired).
-  #    # Install's starter is a Gateway API set (namespace, deployment, service, httproute) whose
-  #    # HTTPRoute attaches to this Gateway; needed only when Install writes into an empty folder.
+  #    # Install's starter is one file, poc.yaml, holding a Gateway API set (Namespace, Deployment,
+  #    # Service, HTTPRoute) whose HTTPRoute attaches to this Gateway; needed only when Install writes
+  #    # into an empty folder.
   #    gateway:
   #      name: poc-gateway
   #      namespace: gateway-system
-  #    # 2026-11-23-c81ec: the Argo CD that deploys the target's PoCs (optional: without it no rollout
-  #    # is followed), read through its API with an AppProject role token stored as an installation
-  #    # secret; Install upserts the target's ApplicationSet there (Argo CD 2.8 or later). With
-  #    # install_application_set: false an app-of-apps over deploy_root deploys the folders, and
-  #    # only url and token_secret are required.
+  #    # 2026-11-23-c81ec: the Argo CD a PoC run follows its rollout on (optional: without it no
+  #    # rollout is followed), read through its API with an AppProject role token stored as an
+  #    # installation secret. 2026-12-01-f674: read-only — the follow reads the Application
+  #    # poc-<name> the PoC's file holds; the ApplicationSet keys are retired. http to any host works
+  #    # (the token then travels unencrypted; Test connection says so).
   #    argo:
   #      url: https://argocd.poc.example.internal
   #      token_secret: poc_argo_token
   #      project: pocs
-  #      namespace: argocd
-  #      destination_server: https://kubernetes.default.svc
-  #      repo_url: https://git.example.internal/platform/poc-src.git
-  #      # install_application_set: true      # false: the cluster's app-of-apps deploys the folders
-  #      # application_set: pocs-main         # empty reads pocs-<target name>
   #      token_warn_days: 14
-  #      generator_requeue_seconds: 30
   # 2026-11-23-933db: what an uploaded PoC archive is held to (defaults shown), and when an import
   # asks whether a ZIP is really the same PoC: more than mismatch_ratio_percent of the files AND
   # more than mismatch_file_limit of them differ, or the port or the entrypoint changed.
@@ -831,8 +827,8 @@ pocs:
   # 2026-11-23-c81ed: the longest readiness path an owner may set on a PoC's detail page.
   # readiness_path_max_chars: 256
   # 2026-11-23-c81eb: how a PoC's manifests are committed (defaults shown): writes of one commit
-  # before the run gives up on a moving branch, and the most files a deploy folder or the app
-  # template may hold.
+  # before the run gives up on a moving branch, and the most files the app template, or a PoC's old
+  # deploy folder (deleted by its next commit, 2026-12-01-f674), may hold.
   # gitops:
   #   commit_attempts: 3
   #   max_folder_files: 500

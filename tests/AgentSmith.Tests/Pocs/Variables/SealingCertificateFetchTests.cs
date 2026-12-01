@@ -22,11 +22,24 @@ public sealed class SealingCertificateFetchTests
     }
 
     [Fact]
-    public async Task Read_APlainHttpUrl_IsRefused()
+    public async Task Read_ANonHttpUrl_IsRefused()
     {
-        var (_, refusal) = await Fetch(HttpStatusCode.OK, "").ReadAsync(new SealingCertificateRequest("http://controller/v1/cert.pem", null), default);
+        var (_, refusal) = await Fetch(HttpStatusCode.OK, "").ReadAsync(new SealingCertificateRequest("ftp://controller/v1/cert.pem", null), default);
 
-        (refusal!.Status, refusal.Reason.Contains("https")).Should().Be((400, true));
+        (refusal!.Status, refusal.Reason.Contains("http or https")).Should().Be((400, true));
+    }
+
+    // 2026-12-01-f674 (operator): http to any host; the certificate is public, the risk is a swapped one.
+    [Fact]
+    public async Task Read_AnHttpUrlOffTheCluster_IsFetched()
+    {
+        var pem = KubeSealerTests.Fixture("kubeseal-cert.pem");
+
+        var (answer, refusal) = await Fetch(HttpStatusCode.OK, pem)
+            .ReadAsync(new SealingCertificateRequest("http://sealed-secrets.test.example.internal/v1/cert.pem", null), default);
+
+        refusal.Should().BeNull();
+        answer!.Pem.Should().Be(pem);
     }
 
     [Fact]

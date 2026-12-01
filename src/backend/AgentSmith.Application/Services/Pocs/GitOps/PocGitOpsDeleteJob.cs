@@ -4,7 +4,7 @@ using AgentSmith.Contracts.Pocs;
 
 namespace AgentSmith.Application.Services.Pocs.GitOps;
 
-/// <summary>2026-11-23-c81ed: one delete commit of a PoC — the run, the row, the source repo, the deploy folder, the
-/// pocs.gitops bounds and who asked.</summary>
+/// <summary>2026-11-23-c81ed: one delete commit of a PoC — the run, the row, the GitOps repo, where the PoC lives in it
+/// (2026-12-01-f674: its file and old folder), the pocs.gitops bounds and who asked.</summary>
 public sealed record PocGitOpsDeleteJob(
-    PipelineContext Pipeline, PocGitOpsSubject Poc, RepoConnection Repo, string Folder, PocGitOpsConfig Bounds, string? Actor);
+    PipelineContext Pipeline, PocGitOpsSubject Poc, RepoConnection Repo, PocDeployPaths Paths, PocGitOpsConfig Bounds, string? Actor);

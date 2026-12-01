@@ -71,7 +71,7 @@ describe("PocsSettingsForm", () => {
     expect(saved).toEqual({
       enabled: true, projectAgent: "claude", projectTracker: "jira",
       targets: [{
-        name: "main", sourceRepo: "poc-source", gitopsRepo: null, root: "pocs", deployRoot: "deploy", templatePath: "poc-template",
+        name: "main", sourceRepo: "poc-source", gitopsRepo: null, root: "pocs", deployRoot: "", templatePath: "poc-template",
         domainPattern: "{app}.poc.example.internal", lifetimeDays: 90, reminderDays: [10, 2], perPersonLimit: 3,
         registry: { loginServer: "", repository: "pocs" },
         secrets: { provider: "sealed_secrets", sealedSecretsCert: null, sealedSecretsCertUrl: null },
@@ -362,6 +362,8 @@ describe("PocsSettingsForm", () => {
     }
     expect(screen.getByText("Code folder (source repo)")).toBeInTheDocument();
     expect(screen.getByText("Kubernetes template folder (GitOps repo)")).toBeInTheDocument();
+    // 2026-12-01-f674: one file per PoC, at the GitOps repo root by default.
+    expect(screen.getByText("Deploy location in the GitOps repo (empty = root)")).toBeInTheDocument();
   });
 
   it("PocsSettingsForm_UntouchedLegacyValue_SendsGitOpsAndNoArgoBlock", () => {
@@ -461,6 +463,6 @@ describe("PocsSettingsForm", () => {
 
     const saved = JSON.parse(JSON.stringify(seen[seen.length - 1])) as PocsSetting;
     expect(saved.targets[0].argo).toEqual({ ...newPocArgo(), tokenSecret: "poc_pull_token", tokenWarnDays: 21 });
-    expect(screen.getByTestId("setting-pocs-target-0-argo-application-set")).toHaveAttribute("placeholder", "pocs-main");
+    expect(screen.queryByTestId("setting-pocs-target-0-argo-application-set")).toBeNull(); // 2026-12-01-f674
   });
 });

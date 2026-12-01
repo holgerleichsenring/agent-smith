@@ -57,11 +57,13 @@ internal sealed class GitOpsCommitRig
         };
         var source = new PocsConfigSource(Mock.Of<IConfigurationLoader>(l => l.LoadConfig(It.IsAny<string>()) == config), new ServerContext("c.yml"));
         var factory = Branch.Factory();
-        var planner = new PocGitOpsPlanner(new PocTemplateRead(), PocRenderRig.Render(), new PocFolderPlan());
+        var file = new PocDeployFile();
+        var planner = new PocGitOpsPlanner(new PocTemplateRead(), PocRenderRig.Render(),
+            new PocDeployFilePlan(file, new PocSealedDocuments(file), new PocLegacyDeployFolder(file)));
         var delivery = new GitOpsDelivery(factory, new DeployCiStatus(NullLogger<DeployCiStatus>.Instance));
         var acted = new PocActedPublisher(events.Object, TimeProvider.System);
         var commit = new PocGitOpsCommit(factory, planner, delivery, Store, new PocDeployedPublisher(events.Object, TimeProvider.System), acted);
-        var delete = new PocGitOpsDelete(factory, new PocAbsentPlan(), delivery, Store, acted); // 2026-11-23-c81ed
+        var delete = new PocGitOpsDelete(factory, new PocDeployRemovalPlan(file, new PocLegacyDeployFolder(file)), delivery, Store, acted); // 2026-11-23-c81ed
         return new GitOpsCommitHandler(Store, source, new PocDesiredStates(Store, source, new PocLifetime(), Clock), new PocRenderInputs(Store), commit, delete,
             new PocTargetRepos(Mock.Of<IConnectionRepoUrlBuilder>()),
             new AgentSmith.Application.Services.Pocs.Commit.PocSourceBranchDelete(factory, NullLogger<AgentSmith.Application.Services.Pocs.Commit.PocSourceBranchDelete>.Instance),

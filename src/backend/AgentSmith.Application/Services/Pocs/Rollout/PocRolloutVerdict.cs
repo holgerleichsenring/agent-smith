@@ -20,7 +20,7 @@ public sealed class PocRolloutVerdict
         ArgumentNullException.ThrowIfNull(live);
         if (expected.Absent) return Gone(expected, app);
         if (app is null)
-            return Wait($"the Application {expected.Application} does not exist yet; the ApplicationSet's generator creates it when it requeues");
+            return Wait($"the Application {expected.Application} does not exist yet; the app-of-apps over the GitOps repo creates it from the PoC's file when it syncs");
         if (live.Count == 0) return Wait($"{State(app)}; the Application holds no live Deployment yet");
         if (live.FirstOrDefault(d => d.TemplateImages.Any(i => ImageMatches(expected, i))) is not { } deployment)
             return Wait($"{State(app)}; no Deployment of the Application ({string.Join(", ", live.Select(d => d.Name))}) runs "

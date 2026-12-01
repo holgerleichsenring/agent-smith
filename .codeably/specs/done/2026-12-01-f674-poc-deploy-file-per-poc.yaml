@@ -1,0 +1,142 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-f674
+goal: "A PoC's deployment is one file <deploy_root>/<poc>.yaml in the GitOps repo (root by default) for the operator's app-of-apps; the ApplicationSet is retired; argo.url takes http to any host."
+
+applies_to: "default (PocTargetConfig deploy paths + folder rules, deploy-file plan replacing PocFolderPlan/PocAbsentPlan, render returns documents, GitOps commit/delete sentences, ApplicationSet + Argo keys retired, one-file starter, Check template argo item, docs, schema, example) + dashboard (deploy location label/default, Argo section without ApplicationSet fields)"
+
+requires: [2026-11-23-c81eb, 2026-11-23-c81ec, 2026-11-23-c81ed, 2026-11-30-c7d6, 2026-11-30-4b84d, 2026-12-01-ebf3a, 2026-12-01-ebf3c]
+
+upgrade_impact: "Behind pocs.enabled. A PoC's GitOps commit now writes ONE file <deploy_root>/<poc>.yaml whose first line is codeably's header, and in the same commit deletes the PoC's old folder <deploy_root>/<poc>/ when its direct child configmap.yaml is the ConfigMap poc-config (the mark of a folder codeably rendered; never looked for with an empty deploy_root, which was not valid before). Each PoC moves at its next GitOps commit (deploy, stop, start, rollback, a variable change, the lifetime pass); until then its folder stays. BEFORE upgrading, hand the PoCs over without a teardown: delete the target's ApplicationSet AND its generated Applications poc-* without cascading (argocd appset delete <name> --cascade=false, then argocd app delete poc-<name> --cascade=false for each; otherwise the resources finalizer prunes the namespace the moment a folder goes), then point an app-of-apps Application at the deploy root (non-recursive, include '*.yaml', automated prune/selfHeal, retry). For a rollout follow the template must be one Argo Application named poc-{app}; the Gateway starter's plain manifests have none, so with argo set every follow waits out its deadline (Check template warns). Retired keys (advisory, a save drops them): pocs.targets[].argo.namespace, destination_server, repo_url, install_application_set, application_set, generator_requeue_seconds. Two targets on one argo.url are now a blocking load finding (their Applications poc-<name> share one name space on Argo CD; before, distinct namespace and destination_server passed). deploy_root may be empty (the repo root); the dashboard proposes empty for a new target, an absent key still reads 'deploy'; changing deploy_root of a live target leaves the old files where they are. pocs.gitops.max_folder_files bounds the app template listing and the old-folder listing only. argo.url and secrets.sealed_secrets_cert_url accept http to any host (reverses part of 4b84d); Test connection says when the role token would travel unencrypted off the cluster."
+facts:
+  - claim: "The deploy folder is <deploy_root>/<poc> composed in the GitOps commit handler for commit and delete; nothing else composes it."
+    evidence: "src/backend/AgentSmith.Application/Services/Handlers/GitOpsCommitHandler.cs:60, src/backend/AgentSmith.Application/Services/Handlers/GitOpsCommitHandler.cs:91"
+  - claim: "PocFolderPlan writes each rendered file that differs and deletes every unrendered file of the folder; with an unchanged seal it keeps the needed sealed files and reports a missing one; a truncated listing is refused naming max_folder_files."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocFolderPlan.cs:15-37"
+  - claim: "A delete plans every file under the folder as a deletion (PocAbsentPlan); the commit and the delete re-plan from the new head inside GitOpsDelivery."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocAbsentPlan.cs:13-22, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocGitOpsCommit.cs:22-66, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocGitOpsDelete.cs:18-47"
+  - claim: "A missing sealed file under an unchanged seal clears the seal fingerprint and fails naming it."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocGitOpsCommit.cs:52-58"
+  - claim: "The render fills each template file, refuses a template file named like a file codeably writes, adds configmap.yaml and writes every file in one stable serialisation (PocYamlWriter: documents joined by '---')."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocAppRender.cs:17-32, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocConfigMapRender.cs:11-24, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocYamlWriter.cs:8-20"
+  - claim: "The seal hands sealed files (provider file name + content) and the needed file names; only poc-secrets is ever sealed, one SealedSecret document per file."
+    evidence: "src/backend/AgentSmith.Contracts/Pocs/PocSealResult.cs:11-19, src/backend/AgentSmith.Application/Services/Pocs/Sealing/PocSealer.cs:32-49, src/backend/AgentSmith.Infrastructure/Services/Pocs/Sealing/KubeSealedSecretManifest.cs:13-25"
+  - claim: "max_folder_files bounds the deploy folder listing, the template listing (read, check, install) and nothing else."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocGitOpsConfig.cs:12-26, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocTemplateRead.cs:22-24, src/backend/AgentSmith.Application/Services/Handlers/PocTargetInstallHandler.cs:38-42, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocTemplateCheck.cs:32"
+  - claim: "deploy_root defaults to 'deploy' and must be a plain non-empty path; it may not lie in or hold root/template_path, and two targets' folders on one repo may not nest."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocTargetConfig.cs:26-27, src/backend/AgentSmith.Contracts/Models/Configuration/PocTargetFolders.cs:13-39, src/backend/AgentSmith.Contracts/Models/Configuration/PocSharedRepoFolders.cs:12-41"
+  - claim: "Install upserts an ApplicationSet (git directories generator over <deploy_root>/*) unless install_application_set is false; its keys are namespace, destination_server, repo_url, application_set, generator_requeue_seconds; the draft check reads it; the client has its get/upsert."
+    evidence: "src/backend/AgentSmith.Application/Services/Handlers/PocTargetInstallHandler.cs:44-45, src/backend/AgentSmith.Application/Services/Pocs/Argo/PocApplicationSet.cs:14-58, src/backend/AgentSmith.Application/Services/Pocs/Argo/PocApplicationSetInstall.cs:14-44, src/backend/AgentSmith.Contracts/Models/Configuration/PocArgoConfig.cs:28-92, src/backend/AgentSmith.Infrastructure/Services/Providers/DraftChecks/PocArgoDraftCheck.cs:51-89, src/backend/AgentSmith.Infrastructure/Services/Providers/Argo/ArgoCdClient.cs:51-61"
+  - claim: "Two targets on one Argo CD are refused only when they share argo.namespace or destination_server."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocSharedArgo.cs:11-25"
+  - claim: "The follow reads the Application poc-<name> by name (project query when set); its wait line names the ApplicationSet's generator."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Rollout/PocRolloutExpectation.cs:21, src/backend/AgentSmith.Infrastructure/Services/Providers/Argo/ArgoCdClient.cs:28-34, src/backend/AgentSmith.Application/Services/Pocs/Rollout/PocRolloutVerdict.cs:22-23"
+  - claim: "Check template's argo item exists only with install_application_set false."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocTemplateChecklist.cs:49-57"
+  - claim: "The starter is four embedded files written into an empty <template_path>/app/."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocAppTemplateDefaults.cs:15-28, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocAppTemplateWrite.cs:16-31"
+  - claim: "Retired keys are rows of RetiredPocConfigKeys (advisory, a save drops them)."
+    evidence: "src/backend/AgentSmith.Infrastructure.Core/Services/Configuration/Retired/RetiredPocConfigKeys.cs:9-40"
+  - claim: "The dashboard labels deploy_root 'Deploy folder (GitOps repo)', proposes 'deploy' for a new target, and shows the ApplicationSet fields in the Argo section."
+    evidence: "src/dashboard/src/lib/i18n/messages.ts:1501-1502, src/dashboard/src/components/config/PocsSettingsForm.tsx:86, src/dashboard/src/components/config/PocArgoFields.tsx:19-86"
+  - claim: "Lifecycle acts and the lifetime purge reach the deploy folder only through the GitOps commit step: DeployRoot is read only by the handler, the ApplicationSet render and the folder rules."
+    evidence: "src/backend/AgentSmith.Application/Services/Handlers/GitOpsCommitHandler.cs:60, src/backend/AgentSmith.Application/Services/Handlers/GitOpsCommitHandler.cs:91, src/backend/AgentSmith.Application/Services/Pocs/Argo/PocApplicationSet.cs:42, src/backend/AgentSmith.Contracts/Models/Configuration/PocTargetFolders.cs:15, src/backend/AgentSmith.Contracts/Models/Configuration/PocSharedRepoFolders.cs:29"
+  - claim: "PocServiceUrl accepts https anywhere and http only to *.svc / *.svc.cluster.local; argo.url, sealed_secrets_cert_url, the Argo client factory and the certificate fetch use it."
+    evidence: "src/backend/AgentSmith.Contracts/Pocs/PocServiceUrl.cs:8-22, src/backend/AgentSmith.Contracts/Models/Configuration/PocArgoConfig.cs:60-62, src/backend/AgentSmith.Contracts/Models/Configuration/PocSecretsConfig.cs:34-36, src/backend/AgentSmith.Infrastructure/Services/Factories/ArgoCdClientFactory.cs:39-40, src/backend/AgentSmith.Server/Services/Pocs/Targets/SealingCertificateFetch.cs:20-21"
+  - claim: "The Argo draft check walks values, secret, token, host/scope and the ApplicationSet step; DraftCheckStep labels each key."
+    evidence: "src/backend/AgentSmith.Infrastructure/Services/Providers/DraftChecks/PocArgoDraftCheck.cs:21-53, src/backend/AgentSmith.Contracts/Models/ConfigStudio/DraftCheckStep.cs:11-44"
+  - claim: "Operator 2026-12-01 (second ruling): codeably reaches Argo CD over http on an internal host name; accept http to any host for argo.url and sealed_secrets_cert_url, show the trade-off, no TLS skip."
+    evidence: "observed: 2026-12-01, operator ruling relayed by the coordinator"
+  - claim: "Operator 2026-12-01: one file per PoC at the GitOps repo root by default, deployed by an app-of-apps; ApplicationSet retired; one-file starter; argo ⚠ in Check template; dashboard label."
+    evidence: "observed: 2026-12-01, operator ruling in the session brief"
+
+scope:
+  in: >
+    PATHS: PocTargetConfig.DeployFile(poc) = '<deploy_root>/<poc>.yaml' ('<poc>.yaml' when deploy_root is empty, null or
+    whitespace) and LegacyDeployFolder(poc) = '<deploy_root>/<poc>', null when deploy_root is empty. PocTargetFolders:
+    deploy_root may be empty; root and template_path may lie inside deploy_root (PoC files are direct children named
+    *.yaml); deploy_root inside root or template_path stays refused. PocSharedRepoFolders: two targets' deploy_roots on
+    one GitOps repo may neither be equal (both empty included) nor nest; a root or template_path inside another target's
+    deploy_root is no longer refused; any folder inside another's root still is.
+    FILE: PocDeployFile composes the file — header line '# codeably: the deployment of PoC <name>; every GitOps commit
+    rewrites this file' then the filled template's documents (template files in path order, documents kept), the
+    ConfigMap poc-config, the sealed documents. EVERY sealed document, fresh from the seal or taken from the branch, is
+    parsed and written by PocYamlWriter (the provider's comment line is dropped), so equal input is equal bytes and an
+    unchanged seal commits nothing. IsOurs(text, poc) = the first line is that header; SealedTail(text) = the parsed
+    documents after the ConfigMap poc-config.
+    RENDER: PocAppRender returns PocRendered(Documents, ChecksumPlaced): template documents, then the ConfigMap; the
+    reserved-file-name refusal becomes a refusal of a template document ConfigMap poc-config (the tail's boundary).
+    PocRenderedFile, PocFolderPlan, PocFolderChanges and PocAbsentPlan are deleted; PocDeployChanges(Changes, Missing).
+    PLAN: PocDeployFilePlan (replaces PocFolderPlan) reads the file; one that is not ours is refused naming the path and
+    the header; sealed documents come from PocSealedDocuments: the seal's files when the seal changed, else the file's
+    SealedTail, else (no file yet) the legacy folder's needed sealed files; fewer than needed → Missing (fingerprint
+    cleared, failure naming the PoC, as today); the file is written when it differs. PocLegacyDeployFolder lists the
+    legacy folder (bounded, truncated → refused naming max_folder_files) and plans every file in it as a deletion only
+    when its direct child configmap.yaml parses to ConfigMap poc-config. PocDeployRemovalPlan (replaces PocAbsentPlan):
+    the file deleted when ours (a foreign file is left and said), plus the legacy folder. PocGitOpsJob and
+    PocGitOpsDeleteJob carry the target instead of Folder; sentences name the file.
+    CONFIG: max_folder_files repurposed (template + legacy-folder listings): property doc, Problems text, schema.
+    PocArgoConfig keeps url, token_secret, project, token_warn_days; RetiredPocConfigKeys rows for argo.namespace,
+    destination_server, repo_url, install_application_set, application_set, generator_requeue_seconds. PocSharedArgo:
+    same url (trailing slash and case ignored) → refused. PocServiceUrl: Accepts = absolute http or https (other schemes
+    and relative refused), Rule reworded; new IsUnencryptedOffCluster(url) = http to a host that is not *.svc /
+    *.svc.cluster.local. PocArgoConfig, PocSecretsConfig, ArgoCdClientFactory and SealingCertificateFetch reasons
+    reworded (no 'network anyone can change').
+    ARGO: PocApplicationSet, PocApplicationSetMatch, PocApplicationSetInstall (+ DI in PocRolloutExtensions),
+    IArgoCdClient Get/UpsertApplicationSet (ArgoCdClient, FakeArgoCd, PocHarnessArgo), the draft check's application_set
+    step and DraftCheckStep.ApplicationSet (constant and label) are deleted; the draft check gains a passing 'transport'
+    step only when IsUnencryptedOffCluster(argo.url), saying the role token travels unencrypted. Install writes pipeline
+    and template only. The follow's wait line names the app-of-apps. Doc comments of PocArgoCheckRequest,
+    IPocArgoDraftCheck, ConfigDraftCheckEndpoints, PocsConfig.Machine, IArgoCdClient, ArgoCdClient follow.
+    STARTER: Resources/PocAppTemplate/poc.yaml holds Namespace, Deployment, Service and HTTPRoute (today's four
+    documents, one marker; csproj embed); PocAppTemplateDefaults.Names = [poc.yaml].
+    CHECK: one PocTemplateCheckFile named by DeployFile('example') holding the composed file (the example seal's sealed
+    document becomes a full SealedSecret poc-secrets in poc-example); argo item whenever argo is set: an Application
+    poc-example (in argo.project when set). The namespace item stays.
+    DASHBOARD: deployRoot label 'Deploy location in the GitOps repo (empty = root)' + help + (i) (one file per PoC,
+    changing it leaves old files); new target deployRoot ''; PocArgoFields url, token secret, project, token warn days,
+    test; url (i)/help say http to a non-cluster host sends the token unencrypted; cert URL help says http risks a
+    swapped certificate; PocArgoSetting (configApi.ts) and i18n keys trimmed; DraftCheckPanel comment; tests
+    (PocArgoFields, DraftCheckPanel, PocsSettingsForm).
+    TESTS/FIXTURES: PocFolderPlanTests replaced, PocApplicationSetTests deleted, PocRenderRig, GitOpsCommitRig,
+    PocServiceUrlTests (4b84d), harness fixture agentsmith-pocs.yml and compositions.
+    DOCS: settings.md (one file per PoC, the hand-over order, the app-of-apps Application example, the Argo Application
+    example with placeholders and resources-finalizer, Argo requirements without ApplicationSet, http trade-off),
+    how-it-works/pocs.md, agentsmith-yml.md, schema, example config, upgrading.md Unreleased.
+  out: "Refusing a PoC name at import by looking at the GitOps repo (the commit refuses a foreign file). Moving existing folders in one sweep. Deleting the ApplicationSet on Argo CD (the operator does it, non-cascading). Listing foreign YAML at the deploy root. Following the app-of-apps itself when no Application poc-<name> exists. A TLS-skip option. Helm rendering or chart validation. A second starter."
+steps:
+  - id: contracts
+    action: "PocTargetConfig paths + folder rules, PocArgoConfig trimmed, PocSharedArgo, PocGitOpsConfig text, retired rows, IArgoCdClient trimmed."
+  - id: file
+    action: "PocDeployFile, PocRendered documents, PocAppRender reserved doc."
+  - id: plan
+    action: "PocDeployFilePlan, PocDeployRemovalPlan, planner, commit, delete, jobs, handler."
+  - id: argo
+    action: "Delete ApplicationSet classes, client methods, draft step; Install; verdict wording."
+  - id: starter-check
+    action: "One-file starter; Check template file + argo item."
+  - id: tests
+    action: "Rewrite plan/render/commit/check/install/config/argo tests; harness compositions."
+  - id: dashboard
+    action: "Label, default, Argo fields, i18n, tests."
+  - id: docs
+    action: "settings.md, pocs.md, agentsmith-yml.md, schema, example, upgrading.md."
+
+tests:
+  - "PocServiceUrlTests: http to any host and https accepted, ftp and relative refused; IsUnencryptedOffCluster only for http off *.svc"
+  - "PocArgoDraftCheckTests: http to argocd.example.internal adds a passing transport step; https and http to a .svc do not"
+  - "PocTargetConfigPathTests: DeployFile/LegacyDeployFolder with 'deploy', 'deploy/', '' and null"
+  - "PocTargetDeployConfigTests: empty deploy_root accepted; template_path inside deploy_root accepted; deploy_root inside root refused; two targets with equal (empty) deploy_root on one GitOps repo refused"
+  - "PocDeployFileTests: header first, template docs, ConfigMap, sealed docs; IsOurs; SealedTail; equal input equal bytes; a fresh provider manifest (comment + quoted keys) composed, then re-composed from its own tail, is byte-equal"
+  - "PocDeployFilePlanTests: new file written; unchanged file plans nothing; foreign file refused; unchanged seal keeps the branch file's sealed doc byte-equal; unchanged seal with no sealed doc reports Missing; legacy folder with configmap.yaml deleted in the same plan and its sealed file reused; legacy-looking folder without a direct configmap.yaml ConfigMap poc-config untouched; empty deploy_root never lists a legacy folder; truncated legacy listing refused"
+  - "PocDeployRemovalPlanTests: ours deleted with the legacy folder; foreign left and said; nothing found plans nothing"
+  - "GitOpsCommitHandlerTests/PocActCommitTests: deploy, retry, stop, delete against <deploy_root>/<poc>.yaml"
+  - "PocAppRenderTests: a template ConfigMap poc-config is refused"
+  - "PocTemplateCheckTests: one file; argo set and no Application poc-example → ⚠"
+  - "PocArgoConfigTests: only url and token_secret required; two targets on one argo.url refused"
+  - "SettingsRoundTripTests / RetiredConfigKeysTests: a stored argo block with the retired keys loads with advisories and saves without them"
+  - "PocTargetInstallTests: starter poc.yaml written; no ApplicationSet call"
+  - "Harness PocDeployCompositionTests/PocActCompositionTests: the file at the deploy root"
+  - "Dashboard: PocArgoFields without ApplicationSet fields; deploy location label; new target deployRoot ''"
+
+done:
+  - "A deploy writes <deploy_root>/<poc>.yaml (root when empty) with header, template docs, poc-config and sealed docs; a redeploy with an unchanged seal commits nothing; a delete removes the file; a PoC deployed as a folder moves to its file in one commit; Install writes no ApplicationSet; full gate green."

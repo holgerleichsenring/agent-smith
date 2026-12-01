@@ -1,4 +1,3 @@
-using System.Text.Json.Nodes;
 using AgentSmith.Contracts.Models.ConfigStudio;
 using AgentSmith.Contracts.Services;
 using AgentSmith.Infrastructure.Services.Providers.DraftChecks;
@@ -8,42 +7,38 @@ using Moq;
 
 namespace AgentSmith.Tests.Pocs.Argo;
 
-/// <summary>2026-11-23-c81ec: the studio's Test of an argo block — values, the catalog token, its expiry, the probe and
-/// the ApplicationSet's state.</summary>
+/// <summary>2026-11-23-c81ec: the studio's Test of an argo block — values, the catalog token, its expiry and the probe
+/// (2026-12-01-f674: no ApplicationSet step; a transport line for http off the cluster).</summary>
 public sealed class PocArgoDraftCheckTests
 {
     private readonly FakeArgoCd _argo = new();
 
     [Fact]
-    public async Task Run_ASoundDraft_WalksEveryStep_AndSaysTheApplicationSetIsMissing()
+    public async Task Run_ASoundDraft_WalksEveryStep()
     {
         var report = await Check(FakeArgoHost.Jwt(null)).RunAsync(new PocArgoCheckRequest("main", PocsConfigTests.SoundArgo()), default);
 
-        report.Steps.Select(s => s.Key).Should().Equal("secret", "token", "scope", "application_set");
+        report.Steps.Select(s => s.Key).Should().Equal("secret", "token", "scope");
         report.Steps[1].Detail.Should().Be("The token has no expiry.");
-        report.Steps[3].Ok.Should().BeFalse();
-        report.Steps[3].Detail.Should().Contain("pocs-main does not exist yet; run Install");
+        report.Ok.Should().BeTrue();
     }
 
-    [Fact]
-    public async Task Run_AnInstalledSet_Passes()
-    {
-        _argo.StoredSet = new JsonObject { ["spec"] = new JsonObject() };
-
-        (await Check(FakeArgoHost.Jwt(null)).RunAsync(new PocArgoCheckRequest("main", PocsConfigTests.SoundArgo()), default)).Ok.Should().BeTrue();
-    }
-
-    // 2026-11-30-c7d6: the cluster's own app-of-apps deploys the folders, so no ApplicationSet is looked for.
-    [Fact]
-    public async Task Run_InstallApplicationSetFalse_SkipsTheApplicationSetStep()
+    // 2026-12-01-f674 (operator): plain http off the cluster is accepted, and the check says what it costs.
+    [Theory]
+    [InlineData("http://argocd.test.example.internal", true)]
+    [InlineData("http://argocd-server.argocd.svc", false)]
+    [InlineData("https://argocd.example.internal", false)]
+    public async Task Run_AnHttpUrlOffTheCluster_AddsAPassingTransportLine(string url, bool said)
     {
         var argo = PocsConfigTests.SoundArgo();
-        argo.InstallApplicationSet = false;
+        argo.Url = url;
 
         var report = await Check(FakeArgoHost.Jwt(null)).RunAsync(new PocArgoCheckRequest("main", argo), default);
 
-        report.Steps.Select(s => s.Key).Should().Equal("secret", "token", "scope");
         report.Ok.Should().BeTrue();
+        var transport = report.Steps.Where(s => s.Key == "transport").ToList();
+        transport.Should().HaveCount(said ? 1 : 0);
+        if (said) transport[0].Detail.Should().Contain("travels unencrypted");
     }
 
     [Fact]
@@ -58,7 +53,7 @@ public sealed class PocArgoDraftCheckTests
     public async Task Run_ABadDraft_IsRefusedBeforeAnyRequest()
     {
         var argo = PocsConfigTests.SoundArgo();
-        argo.Url = "http://argocd";
+        argo.Url = "argocd";
 
         var report = await Check(FakeArgoHost.Jwt(null)).RunAsync(new PocArgoCheckRequest("main", argo), default);
 

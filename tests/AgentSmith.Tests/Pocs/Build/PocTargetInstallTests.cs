@@ -1,7 +1,6 @@
 using AgentSmith.Application.Models;
 using AgentSmith.Application.Services.Handlers;
 using AgentSmith.Application.Services.Pocs;
-using AgentSmith.Application.Services.Pocs.Argo;
 using AgentSmith.Application.Services.Pocs.GitOps;
 using AgentSmith.Application.Services.Pocs.Pipeline;
 using AgentSmith.Contracts.Commands;
@@ -12,7 +11,6 @@ using AgentSmith.Domain.Models;
 using AgentSmith.Server.Services.Acts;
 using AgentSmith.Server.Services.Pocs.Targets;
 using AgentSmith.Server.Services.Tickets;
-using AgentSmith.Tests.Pocs.Argo;
 using FluentAssertions;
 using Moq;
 
@@ -25,11 +23,6 @@ public sealed class PocTargetInstallTests
     private readonly Mock<ISourceProvider> _provider = new();
     private readonly List<IReadOnlyList<RepoFile>> _writes = [];
     private readonly Dictionary<string, string> _held = new(StringComparer.Ordinal);
-
-    /// <summary>2026-11-23-c81ec: the target's Argo CD the install upserts the ApplicationSet on.</summary>
-    internal FakeArgoCd Argo { get; } = new();
-
-    private IArgoCdClient? _argoOverride;
 
     private Action<PocTargetConfig>? _edit;
 
@@ -132,18 +125,20 @@ public sealed class PocTargetInstallTests
     }
 
     // 2026-12-01-ebf3c: the Gateway API starter is written once, under <template_path>/app/, routed through the gateway.
+    // 2026-12-01-f674: as one file, poc.yaml, holding the four documents.
     [Fact]
-    public async Task Execute_WritesTheFourGatewayStarterFilesOnce()
+    public async Task Execute_WritesTheGatewayStarterFileOnce()
     {
         await Handler().ExecuteAsync(new PocTargetInstallContext(new PipelineContext(), "main"), default);
         await Handler().ExecuteAsync(new PocTargetInstallContext(new PipelineContext(), "main"), default);
 
         _writes.Should().HaveCount(2);
-        _writes[1].Select(f => f.Path).Should().BeEquivalentTo(
-            new[] { "namespace", "deployment", "service", "httproute" }.Select(n => $"poc-template/app/{n}.yaml"));
-        _held["poc-template/app/httproute.yaml"].Should().Contain("- name: \"poc-gateway\"").And.Contain("namespace: \"gateway-system\"")
+        _writes[1].Select(f => f.Path).Should().Equal("poc-template/app/poc.yaml");
+        var starter = _held["poc-template/app/poc.yaml"];
+        foreach (var kind in new[] { "Namespace", "Deployment", "Service", "HTTPRoute" }) starter.Should().Contain($"kind: {kind}\n");
+        starter.Should().Contain("- name: \"poc-gateway\"").And.Contain("namespace: \"gateway-system\"")
             .And.Contain("hostnames: [\"{host}\"]").And.NotContain("@@");
-        _held["poc-template/app/deployment.yaml"].Should().Contain("image: \"{image}\"").And.Contain("replicas: {replicas}")
+        starter.Should().Contain("image: \"{image}\"").And.Contain("replicas: {replicas}")
             .And.Contain("optional: true").And.Contain("agent-smith.io/variables-checksum: \"{variables_checksum}\"");
     }
 
@@ -195,64 +190,19 @@ public sealed class PocTargetInstallTests
         _writes.Should().BeEmpty();
     }
 
-    // 2026-11-23-c81ec: the ApplicationSet is created on the first install; a stored one with server-added defaults but
-    // an equal subset writes nothing, a changed one is upserted.
-    [Fact]
-    public async Task Execute_TheApplicationSet_IsCreatedThenUnchangedDespiteServerDefaults_ThenUpdatedWhenChanged()
+    // 2026-12-01-f674: the ApplicationSet is retired; Install writes the pipeline and the template, argo set or not.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Execute_WritesPipelineAndTemplate_AndNoApplicationSet(bool argo)
     {
-        var first = await Handler().ExecuteAsync(new PocTargetInstallContext(new PipelineContext(), "main"), default);
-        Argo.StoredSet!["status"] = new System.Text.Json.Nodes.JsonObject { ["conditions"] = new System.Text.Json.Nodes.JsonArray() };
-        Argo.StoredSet["metadata"]!["uid"] = "u-1";
-        ((System.Text.Json.Nodes.JsonObject)Argo.StoredSet["spec"]!["template"]!["spec"]!)["revisionHistoryLimit"] = 10;
-        var second = await Handler().ExecuteAsync(new PocTargetInstallContext(new PipelineContext(), "main"), default);
-        Argo.StoredSet["spec"]!["generators"]![0]!["git"]!["requeueAfterSeconds"] = 180;
-        var third = await Handler().ExecuteAsync(new PocTargetInstallContext(new PipelineContext(), "main"), default);
-
-        first.Message.Should().Contain("The ApplicationSet pocs-main on Argo CD https://argocd.poc.example.internal is created.");
-        second.Message.Should().Contain("is unchanged");
-        third.Message.Should().Contain("is updated");
-        Argo.Upserts.Should().HaveCount(2);
-        Argo.Upserts[1]["spec"]!["generators"]![0]!["git"]!["requeueAfterSeconds"]!.GetValue<int>().Should().Be(30);
-    }
-
-    [Fact]
-    public async Task Execute_ArgoRefusesTheToken_FailsNamingIt()
-    {
-        Argo.StoredSet = null;
-        var refusing = new Mock<IArgoCdClient>();
-        refusing.Setup(c => c.GetApplicationSetAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new AgentSmith.Contracts.Exceptions.ArgoCdException("Argo CD https://argocd.poc.example.internal answered status 403 for api/v1/applicationsets/pocs-main"));
-        _argoOverride = refusing.Object;
-
-        var result = await Handler().ExecuteAsync(new PocTargetInstallContext(new PipelineContext(), "main"), default);
-
-        result.IsSuccess.Should().BeFalse();
-        result.Message.Should().Contain("The ApplicationSet pocs-main was not installed").And.Contain("403");
-    }
-
-    // 2026-11-30-c7d6: an operator's app-of-apps deploys the folders; Install writes no ApplicationSet.
-    [Fact]
-    public async Task Execute_InstallApplicationSetFalse_WritesPipelineAndTemplate_AndNoApplicationSet()
-    {
-        _edit = target => target.Argo!.InstallApplicationSet = false;
+        if (!argo) _edit = target => target.Argo = null;
 
         var result = await Handler().ExecuteAsync(new PocTargetInstallContext(new PipelineContext(), "main"), default);
 
         result.IsSuccess.Should().BeTrue(result.Message);
         _writes.Should().HaveCount(2, "the pipeline, then the app template");
-        Argo.Upserts.Should().BeEmpty();
-        result.Message.Should().Contain("No ApplicationSet was installed").And.Contain("install_application_set");
-    }
-
-    [Fact]
-    public async Task Execute_NoArgo_Succeeds_AndSaysNoApplicationSetWasInstalled()
-    {
-        _edit = target => target.Argo = null;
-
-        var result = await Handler().ExecuteAsync(new PocTargetInstallContext(new PipelineContext(), "main"), default);
-
-        result.IsSuccess.Should().BeTrue(result.Message);
-        result.Message.Should().Contain("No ApplicationSet was installed: pocs.targets[].argo of target 'main' is not set.");
+        result.Message.Should().NotContain("ApplicationSet");
     }
 
     [Fact]
@@ -286,8 +236,6 @@ public sealed class PocTargetInstallTests
         return new PocTargetInstallHandler(new PocsConfigSource(Loader(), new ServerContext("c.yml")),
             new PocTargetRepos(Mock.Of<IConnectionRepoUrlBuilder>()), PocPipelineTemplateTests.Template(), new PocPipelineWrite(sources),
             new PocAppTemplateWrite(sources, new PocAppTemplateDefaults(new PocYamlFill())),
-            new PocApplicationSetInstall(_argoOverride is null ? Argo : Mock.Of<IArgoCdClientFactory>(f => f.Create(It.IsAny<PocArgoConfig>()) == _argoOverride), sources, new PocApplicationSet(), new PocApplicationSetMatch(),
-                Microsoft.Extensions.Logging.Abstractions.NullLogger<PocApplicationSetInstall>.Instance),
             new PocPushCredential(Secrets()), new PocPipelineDefinition(Definitions(), sources,
                 Microsoft.Extensions.Logging.Abstractions.NullLogger<PocPipelineDefinition>.Instance));
     }

@@ -17,7 +17,7 @@ public sealed record DraftCheckStep(string Key, string Label, bool Ok, string De
     public const string Time = "time";
     public const string Values = "values"; // 2026-11-23-933de: the draft's own values, checked before any request
     public const string Token = "token"; // 2026-11-23-c81ec: an Argo CD role token's expiry
-    public const string ApplicationSet = "application_set"; // 2026-11-23-c81ec: the target's ApplicationSet as Argo CD holds it
+    public const string Transport = "transport"; // 2026-12-01-f674: a token sent over plain http off the cluster, said not refused
     public const string PipelineFile = "pipeline_file"; // 2026-12-01-ebf3b: the build pipeline file in the source repo
     public const string Pipeline = "pipeline"; // 2026-12-01-ebf3b: the Azure DevOps pipeline definition
     public const string PushVariables = "push_variables"; // 2026-12-01-ebf3b: the push credential on that definition
@@ -36,7 +36,7 @@ public sealed record DraftCheckStep(string Key, string Label, bool Ok, string De
         Tickets => "Open tickets",
         Values => "Values",
         Token => "Token",
-        ApplicationSet => "ApplicationSet",
+        Transport => "Transport",
         PipelineFile => "Pipeline file",
         Pipeline => "Pipeline",
         PushVariables => "Push variables",

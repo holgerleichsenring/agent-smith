@@ -25,6 +25,12 @@ public static class RetiredPocConfigKeys
         + "annotation and spec.tls) and proxy variables (env HTTP_PROXY, HTTPS_PROXY, NO_PROXY) were set at every commit and "
         + "must be written into the template, or the next commit of each PoC drops them. A save drops the key.";
 
+    private const string PocApplicationSetGone =
+        "codeably writes no ApplicationSet any more (2026-12-01-f674): each PoC is one file <deploy_root>/<poc>.yaml that your "
+        + "own app-of-apps Application over the deploy root deploys, and the argo block is read-only status (url, "
+        + "token_secret, project, token_warn_days). Delete the old ApplicationSet and its poc-* Applications on Argo CD "
+        + "with --cascade=false before the upgrade, or their finalizer prunes each PoC when its folder goes. A save drops the key.";
+
     public static IReadOnlyList<RetiredConfigKey> All { get; } =
     [
         new("pocs.targets.*.registry.type", "2026-12-01", PocRegistryCredentialGone),
@@ -37,5 +43,11 @@ public static class RetiredPocConfigKeys
         new("pocs.targets.*.network", "2026-12-01", PocTemplateCarries),
         new("pocs.targets.*.quota", "2026-12-01", PocTemplateCarries),
         new("pocs.targets.*.container", "2026-12-01", PocTemplateCarries),
+        new("pocs.targets.*.argo.namespace", "2026-12-01", PocApplicationSetGone),
+        new("pocs.targets.*.argo.destination_server", "2026-12-01", PocApplicationSetGone),
+        new("pocs.targets.*.argo.repo_url", "2026-12-01", PocApplicationSetGone),
+        new("pocs.targets.*.argo.install_application_set", "2026-12-01", PocApplicationSetGone),
+        new("pocs.targets.*.argo.application_set", "2026-12-01", PocApplicationSetGone),
+        new("pocs.targets.*.argo.generator_requeue_seconds", "2026-12-01", PocApplicationSetGone),
     ];
 }

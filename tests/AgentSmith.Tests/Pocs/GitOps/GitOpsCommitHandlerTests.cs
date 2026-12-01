@@ -11,16 +11,16 @@ public sealed class GitOpsCommitHandlerTests
     private readonly GitOpsCommitRig _rig = new();
 
     [Fact]
-    public async Task Execute_CommitsTheFolderOnce_AndRecordsTheDesiredStateAndFingerprintAfterIt()
+    public async Task Execute_CommitsTheFileOnce_AndRecordsTheDesiredStateAndFingerprintAfterIt()
     {
         var result = await _rig.RunAsync(PocRenderRig.Seal(secrets: true));
 
         result.IsSuccess.Should().BeTrue(result.Message);
-        _rig.Branch.Writes.Should().ContainSingle();
-        _rig.Branch.Files.Keys.Where(k => k.StartsWith("deploy/shop/")).Should().BeEquivalentTo(
-            new[] { "namespace", "resourcequota", "deployment", "service", "ingress", "networkpolicy", "configmap", "poc-secrets.sealed" }
-                .Select(n => $"deploy/shop/{n}.yaml"));
-        _rig.Branch.Files["deploy/shop/deployment.yaml"].Should().Contain(PocRenderRig.Digest);
+        _rig.Branch.Writes.Should().ContainSingle().Which.Should().ContainSingle().Which.Path.Should().Be("deploy/shop.yaml");
+        var file = _rig.Branch.Files["deploy/shop.yaml"];
+        foreach (var kind in new[] { "Namespace", "ResourceQuota", "Deployment", "Service", "Ingress", "NetworkPolicy", "ConfigMap", "SealedSecret" })
+            file.Should().Contain($"kind: {kind}\n");
+        file.Should().Contain(PocRenderRig.Digest);
         (_rig.Store.Poc.Revision, _rig.Store.Poc.ImageDigest, _rig.Store.Poc.Replicas, _rig.Store.Poc.SealFingerprint)
             .Should().Be((2, PocRenderRig.Digest, 1, PocRenderRig.Seal().SealFingerprint));
         _rig.Published.Should().ContainSingle().Which.CommitSha.Should().Be("sha1");
@@ -36,7 +36,7 @@ public sealed class GitOpsCommitHandlerTests
 
         result.IsSuccess.Should().BeTrue(result.Message);
         _rig.Branch.Repos.Should().NotBeEmpty().And.OnlyContain(r => r == "poc-ops");
-        result.Message.Should().Contain("poc-ops:deploy/shop/");
+        result.Message.Should().Contain("poc-ops:deploy/shop.yaml");
     }
 
     [Fact]
@@ -58,7 +58,11 @@ public sealed class GitOpsCommitHandlerTests
     public async Task Execute_AConflict_RePlansFromTheNewHead()
     {
         _rig.Branch.ConflictsLeft = 1;
-        _rig.Branch.OnConflict = () => _rig.Branch.Files["deploy/shop/stray.yaml"] = "kind: Stray\n";
+        _rig.Branch.OnConflict = () =>
+        {
+            _rig.Branch.Files["deploy/shop/configmap.yaml"] = "kind: ConfigMap\nmetadata:\n  name: poc-config\n";
+            _rig.Branch.Files["deploy/shop/stray.yaml"] = "kind: Stray\n";
+        };
 
         var result = await _rig.RunAsync(PocRenderRig.Seal());
 
@@ -100,7 +104,7 @@ public sealed class GitOpsCommitHandlerTests
 
         await _rig.RunAsync(PocRenderRig.Seal());
 
-        _rig.Branch.Files["deploy/shop/deployment.yaml"].Should().Contain("  replicas: 1\n");
+        _rig.Branch.Files["deploy/shop.yaml"].Should().Contain("  replicas: 1\n");
         _rig.Store.Poc.Replicas.Should().Be(1);
     }
 
@@ -156,9 +160,20 @@ public sealed class GitOpsCommitHandlerTests
         result.IsSuccess.Should().BeTrue(result.Message);
         result.Message.Should().Contain("Variable changes do not restart the pods: the template carries no {variables_checksum}.");
         context.Pipeline.Get<bool>(ContextKeys.PocChecksumPlaced).Should().BeFalse();
-        _rig.Branch.Files.Keys.Where(k => k.StartsWith("deploy/", StringComparison.Ordinal)).Select(k => k.Split('/').Last())
-            .Should().BeEquivalentTo(["application.yaml", "configmap.yaml", "poc-secrets.sealed.yaml"]);
-        _rig.Branch.Files.Single(f => f.Key.EndsWith("/application.yaml", StringComparison.Ordinal) && f.Key.StartsWith("deploy/", StringComparison.Ordinal))
-            .Value.Should().Contain("name: poc-").And.Contain($"@{PocRenderRig.Digest}").And.Contain("replicas: 1\n");
+        _rig.Branch.Files.Keys.Where(k => k.StartsWith("deploy/", StringComparison.Ordinal)).Should().Equal("deploy/shop.yaml");
+        _rig.Branch.Files["deploy/shop.yaml"].Should().Contain("kind: Application\n").And.Contain("name: poc-")
+            .And.Contain($"@{PocRenderRig.Digest}").And.Contain("replicas: 1\n").And.Contain("kind: SealedSecret\n");
+    }
+
+    // 2026-12-01-f674: the deploy root may be the repo root.
+    [Fact]
+    public async Task Execute_AnEmptyDeployRoot_WritesTheFileAtTheRepoRoot()
+    {
+        _rig.Pocs.Targets[0].DeployRoot = "";
+
+        var result = await _rig.RunAsync(PocRenderRig.Seal());
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        _rig.Branch.Files.Should().ContainKey("shop.yaml");
     }
 }

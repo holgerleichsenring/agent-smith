@@ -356,7 +356,7 @@
           "description": "How a PoC's manifests are committed straight onto the source repo's default branch (no pull request). Absent reads as the defaults.",
           "properties": {
             "commit_attempts": { "type": "integer", "minimum": 1, "description": "How many times one commit is written before the run gives up on a branch other commits keep moving; each retry re-plans from the new head. Default 3." },
-            "max_folder_files": { "type": "integer", "minimum": 1, "description": "The most files a PoC's deploy folder or the app template may hold; more is refused, because the folder holds a handful of rendered manifests. Default 500." }
+            "max_folder_files": { "type": "integer", "minimum": 1, "description": "The most files the app template, or a PoC's old deploy folder of the folder-per-PoC model (deleted by its next commit), may hold; more is refused, because each holds a handful of manifests. Default 500." }
           }
         },
         "blocked_retention_days": { "type": "integer", "minimum": 1, "description": "How many days a blocked upload is kept before it is purged. Default 7." },
@@ -406,9 +406,9 @@
             "properties": {
               "name": { "type": "string", "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$", "description": "A DNS label, unique among the targets." },
               "source_repo": { "type": "string", "description": "One exact repo ref the PoC sources and the build pipeline are committed to: a repos-catalog name or connection/name. A glob is refused. Each PoC's code lives on its own branch poc/<target>/<project>/<poc>, never merged by codeably." },
-              "gitops_repo": { "type": ["string", "null"], "description": "One exact repo ref the app template and the deploy folders live in, the same shape as source_repo; it may be on another host and connection. Empty: the source repo." },
+              "gitops_repo": { "type": ["string", "null"], "description": "One exact repo ref the app template and the PoCs' deployment files live in, the same shape as source_repo; it may be on another host and connection. Empty: the source repo." },
               "root": { "type": "string", "description": "The folder of PoC sources inside the source repo; a PoC lives in <root>/<project>/<poc>/ on its branch. Default pocs." },
-              "deploy_root": { "type": "string", "description": "The folder of the GitOps repo the deploy manifests are written to. Default deploy." },
+              "deploy_root": { "type": "string", "description": "Where each PoC's one file <deploy_root>/<poc>.yaml is written in the GitOps repo; empty is the repo root (the settings form proposes it for a new target). Point your app-of-apps Application at it, non-recursive. Changing it leaves the files already written where they are. Default deploy." },
               "template_path": { "type": "string", "description": "The folder of the GitOps repo the app template is written to. Default poc-template." },
               "domain_pattern": { "type": ["string", "null"], "description": "A host name with exactly one {app}, e.g. {app}.poc.example.internal. No default." },
               "lifetime_days": { "type": "integer", "minimum": 1, "description": "How many days a PoC lives. Default 90." },
@@ -442,24 +442,18 @@
                 "properties": {
                   "provider": { "type": "string", "enum": ["sealed_secrets"], "description": "The secret provider. Default sealed_secrets (Bitnami Sealed Secrets)." },
                   "sealed_secrets_cert": { "type": ["string", "null"], "description": "The Sealed Secrets controller's public certificate, PEM (kubeseal --fetch-cert). A plain field: it is public. Required before a PoC with a secret variable deploys." },
-                  "sealed_secrets_cert_url": { "type": ["string", "null"], "description": "An https URL the settings form fetches the certificate from (e.g. the controller's /v1/cert.pem behind an ingress); nothing reads it at run time." }
+                  "sealed_secrets_cert_url": { "type": ["string", "null"], "description": "An http or https URL the settings form fetches the certificate from (e.g. the controller's /v1/cert.pem); nothing reads it at run time. Over http the certificate is public, but anyone on the network path could swap it, and the PoCs would be sealed to their key." }
                 }
               },
               "argo": {
                 "type": "object",
                 "additionalProperties": false,
-                "description": "The Argo CD that deploys this target's PoCs, read through its API with an AppProject role token. Optional: without it no rollout is followed. poc-target-install upserts the target's ApplicationSet there (Argo CD 2.8 or later) unless install_application_set is false.",
+                "description": "The Argo CD a PoC run follows its rollout on, read through its API with an AppProject role token. Optional: without it no rollout is followed. Read-only: your own app-of-apps Application over deploy_root deploys each PoC's file, and the follow reads the Application poc-<name> that file holds.",
                 "properties": {
-                  "url": { "type": "string", "description": "The Argo CD server's https URL." },
+                  "url": { "type": "string", "description": "The Argo CD server's http or https URL. Over http to a host outside the cluster the role token travels unencrypted; Test connection says so." },
                   "token_secret": { "type": "string", "description": "The catalog secret holding the AppProject role JWT (argocd proj role create-token)." },
-                  "project": { "type": "string", "description": "The AppProject every PoC Application belongs to." },
-                  "namespace": { "type": "string", "description": "The namespace Argo CD runs in, where the ApplicationSet lives. Default argocd." },
-                  "destination_server": { "type": "string", "description": "The target cluster as Argo CD names it. Default https://kubernetes.default.svc." },
-                  "repo_url": { "type": "string", "description": "The source repo's URL as Argo CD's repository credential names it." },
-                  "install_application_set": { "type": "boolean", "description": "Whether poc-target-install upserts the ApplicationSet. False when an app-of-apps over deploy_root deploys the folders (each folder holding its own Application); project, namespace, destination_server and repo_url are then not required. Default true." },
-                  "application_set": { "type": ["string", "null"], "description": "The ApplicationSet's name; empty reads pocs-<target name>." },
-                  "token_warn_days": { "type": "integer", "minimum": 0, "description": "How many days before the token expires the probe and the studio warn: a role token expires silently and every PoC run then fails; two weeks leaves time to mint and store a new one. Default 14." },
-                  "generator_requeue_seconds": { "type": "integer", "minimum": 10, "maximum": 180, "description": "The git generator's requeueAfterSeconds: it creates and deletes Applications only when it requeues; its default 180 s would spend a third of the rollout deadline before a first deploy or a delete is seen. Default 30." }
+                  "project": { "type": "string", "description": "The AppProject the PoC Applications belong to; set it when the role token is scoped to one, so a delete's follow sees the Application gone. Optional." },
+                  "token_warn_days": { "type": "integer", "minimum": 0, "description": "How many days before the token expires the probe and the studio warn: a role token expires silently and every PoC run then fails; two weeks leaves time to mint and store a new one. Default 14." }
                 }
               }
             }

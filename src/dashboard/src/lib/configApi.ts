@@ -387,8 +387,8 @@ export async function checkTrackerDraft(
   return sendJson<DraftCheckReport>("POST", `/api/config/trackers/check`, draft, signal);
 }
 
-/** 2026-11-23-c81ec: a PoC target's unsaved Argo block — values, token secret and expiry, host, scope, then the
- *  ApplicationSet as it is on Argo CD now. */
+/** 2026-11-23-c81ec: a PoC target's unsaved Argo block — values, token secret and expiry, host, scope
+ *  (2026-12-01-f674: no ApplicationSet step; a transport line for http off the cluster). */
 /** 2026-12-01-ebf3c: what Check template answers — the template filled for an example PoC, and the checklist. */
 export interface PocTemplateCheckReport {
   files: { name: string; text: string }[];
@@ -1189,7 +1189,7 @@ export interface HoldsSetting {
 export interface PocTargetSetting {
   name: string;
   sourceRepo: string;
-  /** 2026-12-01-ebf3a: the repo of the app template and the deploy folders; null or empty reads the source repo. */
+  /** 2026-12-01-ebf3a: the repo of the app template and the PoCs' files (2026-12-01-f674); null or empty reads the source repo. */
   gitopsRepo?: string | null;
   root: string;
   deployRoot: string;
@@ -1211,19 +1211,12 @@ export interface PocTargetSetting {
 }
 
 /** 2026-11-23-c81ec: agentsmith.yml pocs.targets[].argo — the Argo CD, its AppProject and the role token's secret id.
- *  applicationSet null or empty means "pocs-<target name>". */
+ *  2026-12-01-f674: read-only status; the ApplicationSet keys are retired. */
 export interface PocArgoSetting {
   url: string;
   tokenSecret: string;
   project: string;
-  namespace: string;
-  destinationServer: string;
-  repoUrl: string;
-  /** 2026-11-30-c7d6: false when the cluster's own app-of-apps deploys the folders; Install then writes no ApplicationSet. */
-  installApplicationSet: boolean;
-  applicationSet: string | null;
   tokenWarnDays: number;
-  generatorRequeueSeconds: number;
 }
 
 /** 2026-11-23-c81ec: agentsmith.yml pocs.rollout — how PocRolloutFollow reads Argo CD and how long it waits. */
@@ -1293,7 +1286,7 @@ export interface PocsSetting {
   blockedRetentionDays: number;
   /** 2026-11-23-933dg: the bounds a PoC's variables are checked against. */
   variables: PocVariablesSetting;
-  /** 2026-11-23-c81eb: how a PoC's manifests are committed to its deploy folder. */
+  /** 2026-11-23-c81eb: how a PoC's manifests are committed (2026-12-01-f674: to its one file). */
   gitops: PocGitOpsSetting;
   /** 2026-11-23-c81ec: how a rollout is followed on Argo CD. */
   rollout: PocRolloutSetting;

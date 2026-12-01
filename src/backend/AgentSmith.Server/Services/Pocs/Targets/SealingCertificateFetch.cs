@@ -19,7 +19,7 @@ internal sealed class SealingCertificateFetch(IHttpClientFactory clients, ILogge
         if (!string.IsNullOrWhiteSpace(request.Pem)) return Parsed(request.Pem.Trim());
         if (!Uri.TryCreate(request.Url, UriKind.Absolute, out var url) || !PocServiceUrl.Accepts(request.Url))
             return (null, PocRefusal.BadRequest($"The certificate URL is '{request.Url}'; {PocServiceUrl.Rule}, or paste the PEM: "
-                + "the certificate the PoCs are sealed with must not cross a network anyone can change."));
+                + "the certificate the PoCs are sealed with is read from it."));
         try
         {
             using var response = await clients.CreateClient(ClientName).GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
