@@ -53,7 +53,7 @@ The run is a `poc-deploy` run in your `poc-` project. Its steps:
 
 1. **Validate**: the archive is checked again on the server.
 2. **Code scan**: secret patterns and dependency vulnerabilities (OSV-Scanner). A blocked upload is never committed.
-3. **Source commit**: the folder is committed to the PoC's branch `poc/<target>/<project>/<poc>` of the source repository, cut from its default branch and never merged.
+3. **Source commit**: the folder `<root>/<key>/` is committed to the PoC's branch `poc/<target>/<key>` of the source repository, cut from its default branch and never merged. Neither names a person, so whoever works on the PoC commits to the same place. A PoC created before this layout keeps its `<root>/<project>/<key>/` folder on `poc/<target>/<project>/<key>`.
 4. **Pipeline build**: the host pipeline builds the image, scans it with Trivy and pushes it. codeably records the digest the push job reports.
 5. **Seal variables**: secret variables are sealed to the cluster's Sealed Secrets certificate, in the target's seal scope (strict by default). The template decides how they reach the container: as the ConfigMap `poc-config` and the SealedSecret `poc-secrets` codeably writes into the PoC's file, or as maps the template places with `{variables}` and `{sealed_variables}` for a chart that creates its own objects.
 6. **GitOps commit**: the app template is filled into the PoC's one file, `<deploy_root>/<poc>.yaml`, and committed to the GitOps repository by codeably; your Argo CD app-of-apps deploys it, and the build pipeline never touches it.

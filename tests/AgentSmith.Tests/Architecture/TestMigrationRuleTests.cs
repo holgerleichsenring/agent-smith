@@ -38,6 +38,7 @@ public sealed class TestMigrationRuleTests
         "DataMigrationRunnerTests.cs", // 2026-11-22-747da: data migrations run once per store and are recorded
         "StoreMigrateRunTests.cs", // 2026-11-22-747da: `database migrate` end to end, twice
         "StoredSecretScopeMigrationTests.cs", // 2026-11-23-933dg: an installation row kept through the (Scope, Name) key rebuild
+        "PocBranchMigrationTests.cs", // 2026-12-01-9351a: an existing PoC keeps the branch and folder it lives on
     ];
 
     [Fact]

@@ -30,6 +30,7 @@ public sealed class PocConfiguration : IEntityTypeConfiguration<Poc>
         builder.Property(p => p.Project).HasMaxLength(PersistenceLimits.IndexedString);
         builder.Property(p => p.Target).HasMaxLength(63);
         builder.Property(p => p.Folder).HasMaxLength(PersistenceLimits.IndexedString);
+        builder.Property(p => p.Branch); // 2026-12-01-9351a: unbounded — target, project and key together exceed an index width
         builder.Property(p => p.Owner).HasMaxLength(PersistenceLimits.IndexedString);
         builder.Property(p => p.OwnerName).HasMaxLength(PersistenceLimits.IndexedString);
         builder.Property(p => p.State).HasMaxLength(32);

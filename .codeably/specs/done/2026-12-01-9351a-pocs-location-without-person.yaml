@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-9351a
+goal: "A new PoC's code sits at <root>/<key>/ on branch poc/<target>/<key>; the branch is stored on the PoC row and every step reads it from there."
+
+applies_to: "default (Poc.Branch column + migration on three providers, PocBranch, PocImportChoice, PocGitOpsSubject/PocScanSubject read the stored branch, harness and tests) + docs (how-it-works/pocs.md, host-it/pocs-platform.md)"
+
+requires: [2026-12-01-ebf3a, 2026-12-01-b518d, 2026-12-01-7adea]
+
+upgrade_impact: "Migration AddPocBranch adds Pocs.Branch and fills it for every existing row with the branch it uses today, poc/<target>/<project>/<key>. Existing PoCs keep their folder and branch; only PoCs created after the upgrade get <root>/<key>/ and poc/<target>/<key>. Nothing runs at startup. The build pipeline's guard now accepts both folder shapes: re-run Install on every PoC target before the first new import (Check build setup flags the stale file), because each PoC commit carries the pipeline file the default branch holds."
+
+facts:
+  - claim: "The branch is computed from the project on every read: PocBranch.Of(target, project, poc) = poc/<target>/<project>/<poc>."
+    evidence: "src/backend/AgentSmith.Contracts/Pocs/PocBranch.cs:13, PocGitOpsSubject.cs:23, PocScanSubject.cs:20"
+  - claim: "The folder is minted once at insert as <root>/<project>/<key> and stored on the row."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Import/PocImportChoice.cs:77-82"
+  - claim: "Every branch reader goes through one of the two subjects: source commit (PocSourceCommitHandler:41), build (PocBuildInputs:37), GitOps delete of the branch (GitOpsCommitHandler:63-64)."
+    evidence: "grep PocBranch / .Branch under src/backend"
+  - claim: "The key <id>-<slug> is unique per installation (the row id), so the person segment separates nothing."
+    evidence: "src/backend/AgentSmith.Infrastructure.Persistence/Entities/Poc.cs:11-14"
+  - claim: "The build pipeline's guard accepts only <root>/<project>/<name>, and every PoC commit carries the default branch's pipeline file."
+    evidence: "src/backend/AgentSmith.Application/Resources/PocPipeline/guard.sh:11, src/backend/AgentSmith.Application/Services/Pocs/Commit/PocPipelineRefresh.cs:13-21"
+  - claim: "Spec 2026-12-01-bfd2 (PoC transfer to a project) is not on origin/main; nothing of it reads the branch here."
+    evidence: "git log origin/main --grep bfd2 (empty, 2026-12-01)"
+
+scope:
+  in: >
+    Poc.Branch (string, unbounded) stored at insert beside Folder: Folder = <root>/<key>, Branch = PocBranch.Of(target, key) =
+    poc/<target>/<key>. A revived PoC keeps both. Migration AddPocBranch on SQLite, SQL Server and PostgreSQL adds the
+    column and backfills 'poc/' + Target + '/' + Project + '/' + Name, the shape it uses today. PocGitOpsSubject and
+    PocScanSubject carry Branch as data read from the row; the computed property and the three-argument PocBranch.Of go.
+    guard.sh accepts <root>/<key> and <root>/<project>/<key> (the name check on the last segment stays). Doc comments of
+    PocBranch and Poc.Folder describe both shapes. Docs name both shapes: new PoCs <root>/<key>/ on poc/<target>/<key>, older ones keep theirs.
+  out: "Moving existing PoCs' folders or branches. Changing the GitOps file, namespace or image names (already the key). Transfer (bfd2) wiring."
+
+steps:
+  - id: model
+    action: "Poc.Branch + PocConfiguration; migrations x3 with backfill SQL per provider."
+  - id: mint
+    action: "PocBranch.Of(target, key); PocImportChoice.Mint sets Folder and Branch."
+  - id: readers
+    action: "PocGitOpsSubject.Branch and PocScanSubject.Branch init from the row in PocGitOpsRepository/PocScanRepository."
+  - id: tests
+    action: "Below; docs."
+
+tests:
+  - "PocBranchTests: Of(target, key) is poc/<target>/<key>; a subject's Branch is what the row stored, never recomputed from the project"
+  - "PocImportEndpointTests: a new PoC's row stores Folder <root>/<key> and Branch poc/<target>/<key>; an admin's upload of another person's PoC adds a revision to that row, its Folder and Branch unchanged"
+  - "PipelineHarness PocDeploy/PocScan/PocAct composition (real git): the code lands on poc/main/<key> under <root>/<key>/"
+  - "PocPipelineTemplateTests: the rendered guard passes both folder shapes and still refuses a folder outside the root"
+  - "Test fixtures building subjects or naming the old branch (PocGitRig, PocSourceBranchDeleteTests, PocFolderWriteTests, PocRolloutFollowHandlerTests, FakeScanStore) carry the stored branch"
+  - "Migration backfill: a row inserted before AddPocBranch reads poc/<target>/<project>/<key> afterwards (SQLite)"
+
+done:
+  - "New PoCs carry no person in folder or branch, existing ones keep theirs, every step reads the stored branch; affected tests and the full gate green."

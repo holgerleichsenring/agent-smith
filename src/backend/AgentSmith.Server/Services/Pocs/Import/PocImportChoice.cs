@@ -67,7 +67,7 @@ internal sealed class PocImportChoice(
     // 2026-12-01-b518d: the row's key '<id>-<slug>' and its folder are minted once its id is known, in the insert's transaction.
     private async Task<(Poc? Poc, PocRefusal? Refusal)> InsertAsync(
         Poc row, int? limit, PocTargetConfig target, bool admin, CancellationToken ct) =>
-        await imports.InsertAsync(row, limit, Mint(target, row.Project), ct) switch
+        await imports.InsertAsync(row, limit, Mint(target), ct) switch
         {
             PocInsertOutcome.Inserted => (row, null),
             PocInsertOutcome.AddressTaken => (null, PocAddressCheck.Taken(row.Address, target.Name, admin)),
@@ -75,10 +75,12 @@ internal sealed class PocImportChoice(
             _ => (null, PocImportRefusals.OverLimit(target, limit!.Value + 1)),
         };
 
-    private static Action<Poc> Mint(PocTargetConfig target, string project) => poc =>
+    // 2026-12-01-9351a: folder and branch name the key alone — no person — and are stored, never recomputed.
+    private static Action<Poc> Mint(PocTargetConfig target) => poc =>
     {
         poc.Name = PocNameProposal.Key(poc.Id, poc.Title);
-        poc.Folder = $"{target.Root}/{project}/{poc.Name}";
+        poc.Folder = $"{target.Root}/{poc.Name}";
+        poc.Branch = PocBranch.Of(target.Name, poc.Name);
     };
 
     private static Poc Row(ClaimsPrincipal user, string owner, string title, string address, string project, PocTargetConfig target) => new()
