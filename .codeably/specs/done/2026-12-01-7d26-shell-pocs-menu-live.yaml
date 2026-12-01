@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-7d26
+goal: "Saving the PoCs settings shows or hides the PoCs menu entry at once, without a page reload."
+
+applies_to: "dashboard (useSetting, usePocsFeature, a settings-saved signal)"
+
+requires: [2026-11-23-933da]
+
+upgrade_impact: "Dashboard only."
+
+facts:
+  - claim: "usePocsFeature reads GET /api/pocs once per access token, so the sidebar's PoCs entry keeps the state it had at page load."
+    evidence: "src/dashboard/src/hooks/usePocsFeature.ts:20-40"
+  - claim: "useSetting.save PUTs the settings singleton and re-reads only its own form's value."
+    evidence: "src/dashboard/src/components/config/useSetting.ts:55-70"
+  - claim: "Operator 2026-12-01: after enabling PoCs and saving, the menu shows only after a refresh."
+    evidence: "observed: 2026-12-01, operator report"
+
+scope:
+  in: "lib/settingSaved announces a saved settings key (a window CustomEvent); useSetting.save announces after a successful save; usePocsFeature re-reads GET /api/pocs when 'pocs' is announced."
+  out: "Other settings that change the shell; server push of config changes."
+
+steps:
+  - id: signal
+    action: "settingSaved announce/on, useSetting announces, usePocsFeature listens; tests."
+
+tests:
+  - "settingSaved: only the saved key's listeners are called; unsubscribe stops them"
+  - "usePocsFeature: a 'pocs' save announcement reads the feature again (off -> on)"
+
+done:
+  - "Turning PoCs on and saving shows the PoCs menu entry without a reload."

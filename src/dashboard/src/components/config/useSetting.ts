@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { SettingKey, SettingShapes } from "@/lib/configApi";
 import { fetchSetting, saveSetting } from "@/lib/configApi";
+import { announceSettingSaved } from "@/lib/settingSaved";
 
 // p0353: loads one settings singleton and owns its save. Mirrors useConfigCatalog's
 // load/reload shape but for a single typed doc: a save PUTs the value, then re-reads
@@ -59,6 +60,7 @@ export function useSetting<K extends SettingKey>(key: K): UseSetting<K> {
       setSaveError(null);
       try {
         setValue(await saveSetting(key, next));
+        announceSettingSaved(key);
       } catch (err) {
         setSaveError(err as Error);
         throw err;
