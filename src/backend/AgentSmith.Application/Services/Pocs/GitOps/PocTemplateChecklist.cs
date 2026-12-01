@@ -13,6 +13,7 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 /// 2026-12-01-f674: it checks the PoC's composed file; the Argo item applies whenever argo is set, because the follow
 /// reads the Application poc-&lt;name&gt; the file must hold. 2026-12-01-6f93: the variables item is
 /// <see cref="PocVariablesReach"/>; a template that places {sealed_variables} adds the secrets_scope item.
+/// 2026-12-01-2e9e: a template folder in the deploy root adds the sync_scope warning (<see cref="PocTemplateSyncScope"/>).
 /// </summary>
 public sealed class PocTemplateChecklist(PocVariablesReach reach, PocSealedScope scope)
 {
@@ -39,6 +40,7 @@ public sealed class PocTemplateChecklist(PocVariablesReach reach, PocSealedScope
             Of("namespace", docs.Any(d => Is(d, "Namespace", input.Namespace)), $"a Namespace {input.Namespace} is rendered",
                 $"no Namespace {input.Namespace}: the first sync of the ConfigMap and the sealed secrets fails"),
             .. Argo(input.Target, docs, input.Namespace),
+            .. SyncScope(input.Target),
             Of("skipped", template.Skipped.Count == 0, "every file is YAML",
                 $"{string.Join(", ", template.Skipped)} is not YAML and is skipped at every deploy"),
             Of("domain_pattern", !string.IsNullOrWhiteSpace(input.Target.DomainPattern), "pocs.targets[].domain_pattern is set",
@@ -56,6 +58,12 @@ public sealed class PocTemplateChecklist(PocVariablesReach reach, PocSealedScope
         var ok = app is not null && (string.IsNullOrWhiteSpace(argo.Project) || project == argo.Project.Trim());
         yield return Of("argo", ok, $"an Application {name} in the expected project is rendered",
             $"no Application {name}{(string.IsNullOrWhiteSpace(argo.Project) ? "" : $" in project '{argo.Project}'")}: the rollout follow cannot find or read it");
+    }
+
+    // 2026-12-01-2e9e: only present when it warns — a template outside the deploy root has nothing to say.
+    private static IEnumerable<Item> SyncScope(PocTargetConfig target)
+    {
+        if (PocTemplateSyncScope.Warning(target) is { } warning) yield return new Item("sync_scope", false, warning);
     }
 
     private IEnumerable<Item> Scope(PocTargetConfig target, PocPlacements placements)

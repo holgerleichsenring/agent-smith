@@ -56,8 +56,8 @@ The run is a `poc-deploy` run in your `poc-` project. Its steps:
 3. **Source commit**: the folder is committed to the PoC's branch `poc/<target>/<project>/<poc>` of the source repository, cut from its default branch and never merged.
 4. **Pipeline build**: the host pipeline builds the image, scans it with Trivy and pushes it. codeably records the digest the push job reports.
 5. **Seal variables**: secret variables are sealed to the cluster's Sealed Secrets certificate, in the target's seal scope (strict by default). The template decides how they reach the container: as the ConfigMap `poc-config` and the SealedSecret `poc-secrets` codeably writes into the PoC's file, or as maps the template places with `{variables}` and `{sealed_variables}` for a chart that creates its own objects.
-6. **GitOps commit**: the app template is filled into the PoC's one file, `<deploy_root>/<poc>.yaml`, and committed to the GitOps repository by codeably; your Argo CD app-of-apps deploys it, and the build pipeline never touches it.
-7. **Rollout**: Argo CD is read until the PoC is healthy, or until the rollout deadline fails the run.
+6. **GitOps commit**: the app template is filled into the PoC's one file, `<deploy_root>/<poc>.yaml`, and committed to the GitOps repository by codeably; your Argo CD app-of-apps deploys it, and the build pipeline never touches it. That app-of-apps must not recurse into the template folder, or its sync fails on the unfilled template and the PoC's Application is never created; **Check template** warns when the template lies below the deploy root ([The app-of-apps](../host-it/pocs-platform.md#the-app-of-apps)).
+7. **Rollout**: Argo CD is read until the PoC is healthy, or until the rollout deadline fails the run. A 403 from Argo CD means the token may not read the PoC's Application, or that the Application does not exist: Argo CD answers 403 for a missing one too ([Troubleshooting](../host-it/pocs-platform.md#troubleshooting)).
 
 ## What you see
 
