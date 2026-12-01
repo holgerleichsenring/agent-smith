@@ -1193,6 +1193,8 @@ export interface PocTargetSetting {
   gitopsRepo?: string | null;
   /** 2026-12-01-d644b: the secrets-catalog entry the GitOps writes push with; null or empty pushes with the connection's token. */
   gitopsPushSecret?: string | null;
+  /** 2026-12-01-86a1: the self-hosted agent pool every build job runs on; null or empty runs on Microsoft-hosted ubuntu-latest. */
+  agentPool?: string | null;
   root: string;
   deployRoot: string;
   templatePath: string;

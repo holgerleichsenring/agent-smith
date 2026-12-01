@@ -20,7 +20,10 @@ public sealed class AzurePocPipeline(PocPipelineResources resources, PocPipeline
             TrivyRun: PocTrivyRun.Container(values.TrivyImage), Login: Login(values.RegistryHost), RepoUrl: string.Empty,
             AuthOn: "git config http.extraheader \"AUTHORIZATION: bearer $SYSTEM_ACCESSTOKEN\"",
             AuthOff: "git config --unset-all http.extraheader");
-        var blocks = new Dictionary<string, string>(scripts.For(values, shape)) { ["ENV"] = resources.Text("azure.env.yml") };
+        var blocks = new Dictionary<string, string>(scripts.For(values, shape)) {
+            ["ENV"] = resources.Text("azure.env.yml"),
+            ["POOL"] = PocAgentPool.Azure(values.AgentPool), // 2026-12-01-86a1
+        };
         var path = PocPipelineTemplate.PathOf(Contracts.Models.Configuration.RepoType.AzureDevOps, values.Root)!;
         return new PocPipelineFile(path, fill.Fill(resources.Text("azure.yml"), PocTemplateScalars.Of(values), blocks));
     }

@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-86a1
+
+decisions:
+  - category: Architecture
+    chose: "A flat target key pocs.targets[].agent_pool"
+    over: "pocs.targets[].build.agent_pool"
+    reason: "decider: agent — the build block is retired whole (RetiredPocConfigKeys row pocs.targets.*.build, 2026-12-01-ebf3b); reviving a key under it would collide with that retirement's advisory finding and the save that drops it."
+  - category: Implementation
+    chose: "One pool for all three jobs (build, scan, push)"
+    over: "A pool for the push job only, or one per job"
+    reason: "decider: operator (task statement) — the jobs hand the image tarball on as artifacts and each needs Docker; one setting is what the firewall case needs, and a per-job split can come when a target needs it."
+  - category: Security
+    chose: "The pool name is checked against ^[A-Za-z0-9._ -]+$ at load (a problem naming agent_pool) and again at render (refused, nothing written), and rendered single-quoted"
+    over: "Escaping arbitrary text into YAML"
+    reason: "decider: agent — the value lands in the pipeline YAML; a pattern without quote, colon, newline or '$' cannot break out of a single-quoted scalar or form an Azure macro, and refusing beats escaping a value no pool name needs."
+  - category: Implementation
+    chose: "An empty pool renders the file byte for byte as before (vmImage: ubuntu-latest / runs-on: ubuntu-latest)"
+    over: "Always writing a pool mapping"
+    reason: "decider: agent — existing targets need no Install again and their build check stays green."
+  - category: Implementation
+    chose: "GitHub maps the setting to every job's runs-on label; GitLab ignores it and keeps its shared runners (said in the help, the reference and the settings doc)"
+    over: "Azure DevOps only, or GitLab runner tags"
+    reason: "decider: agent — runs-on takes a runner label in the same slot, a one-line placeholder; GitLab's docker-in-docker jobs would need tags plus a runner able to run dind, which is no trivial mapping and was out of the task's scope."
+  - category: Implementation
+    chose: "Check build setup fails the pipeline-file step when the marked file on the default branch differs from what Install would render now, naming Install"
+    over: "No install-needed signal, or a stored hash of the rendered file"
+    reason: "decider: agent — there was no install-needed signal; the check already reads the file, and comparing it with a fresh render needs no stored state. It also flags a template changed by a codeably upgrade, which needs Install too."
+  - category: Implementation
+    chose: "No pipeline definition change: Install rewrites the YAML file on the default branch, and each PoC commit carries that file onto the PoC's branch (PocFolderWrite)"
+    over: "Setting the queue on the Azure DevOps definition"
+    reason: "decider: agent — the pool lives in the YAML the definition points at; a definition-level queue would be a second place for the same setting. A PoC built from an earlier commit without a new upload keeps the old file until its next upload."
