@@ -1,12 +1,14 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { PocDetail, PocRevisionRow } from "@/lib/pocsApi";
+import type { PocActRun, PocDetail, PocRevisionRow } from "@/lib/pocsApi";
 import { PocDetailPage } from "../PocDetailPage";
 import type { PocTab } from "@/lib/pocRevisionPath";
 
 // 2026-12-02-765fb: the two deletes — Delete deployment and Delete PoC, each with its own title confirmation — the page of
 // a PoC that is not deployed (when and by whom, its newest deployed revision again, no stop, start or apply), and the page
 // after Delete PoC ran: a 404 read says the PoC was deleted and links the list.
+// 2026-12-02-7754: Delete PoC is followed like every act — its card, every act and both danger rows waiting, the row saying
+// it runs; once its run deleted the PoC the page goes to the list with a notice; a failed remove stays retryable.
 
 const getDetail = vi.fn();
 const getRevisions = vi.fn();
@@ -29,6 +31,11 @@ vi.mock("@/lib/pocsApi", () => ({
   retryPocRevision: vi.fn(),
 }));
 vi.mock("@/lib/runStepsApi", () => ({ fetchRunSteps: vi.fn().mockResolvedValue([]) }));
+const replace = vi.fn();
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  useRouter: () => ({ replace, push: vi.fn(), refresh: vi.fn(), back: vi.fn(), forward: vi.fn(), prefetch: vi.fn() }),
+}));
 
 const DIGEST = "sha256:" + "4b1e".repeat(16);
 
@@ -61,8 +68,17 @@ const UNDEPLOYED = detail({
   ],
 });
 
+function actRun(over: Partial<PocActRun> = {}): PocActRun {
+  return {
+    runId: "r-40", act: "remove", actor: null, byYou: true, startedAt: new Date(Date.now() - 5_000).toISOString(), finishedAt: null,
+    outcome: "running", reason: null, expiry: false, ...over,
+  };
+}
+
+const REMOVING = detail({ liveRunId: "r-40", lastRunId: "r-40", actRuns: [actRun()] });
+
 beforeEach(() => {
-  for (const mock of [getDetail, getRevisions, postAct]) mock.mockReset();
+  for (const mock of [getDetail, getRevisions, postAct, replace]) mock.mockReset();
   getDetail.mockResolvedValue(detail());
   getRevisions.mockResolvedValue({ revisions: [revision(3, { current: true }), revision(2, { mayRollBack: true })] });
 });
@@ -131,17 +147,66 @@ describe("PocDeleteActs", () => {
     expect(screen.getByTestId("poc-detail-act-remove")).toBeEnabled();
   });
 
-  it("DeletePoc_PostsRemove_ThenA404ReadSaysThePocWasDeleted", async () => {
+  it("DeletePoc_Confirmed_ShowsItsRunCard_AndEveryActWaits", async () => {
     postAct.mockResolvedValue({ pocId: 4, act: "remove", runId: "r-40" });
-    getDetail.mockResolvedValueOnce(detail()).mockResolvedValueOnce(detail({ liveRunId: "r-40", lastRunId: "r-40" })).mockResolvedValue(null);
+    getDetail.mockResolvedValueOnce(detail()).mockResolvedValue(REMOVING);
     await shown("settings");
     fireEvent.click(screen.getByTestId("poc-detail-act-remove"));
     confirmWith("Todo");
 
     await waitFor(() => expect(postAct).toHaveBeenCalledWith(4, "remove", { confirmName: "Todo" }));
-    const removed = await screen.findByTestId("poc-detail-removed", {}, { timeout: 5000 });
-    expect(removed).toHaveTextContent("This PoC was deleted.");
-    expect(screen.getByTestId("poc-detail-removed-list")).toHaveAttribute("href", "/pocs");
+    expect(await screen.findByTestId("poc-act-live-head")).toHaveTextContent("Deleting the PoC");
+    await waitFor(() => expect(screen.getByTestId("poc-act-live")).toHaveAttribute("data-outcome", "running"));
+    expect(screen.getByTestId("poc-detail-act-remove")).toBeDisabled();
+    expect(screen.getByTestId("poc-detail-act-delete")).toBeDisabled();
+    expect(screen.getByTestId("poc-detail-danger-remove-line")).toHaveTextContent("Running now");
+    expect(screen.getByTestId("poc-detail-danger-delete-line")).toHaveTextContent("Waits until Delete PoC is done.");
+    switchTo("running");
+    for (const act of ["stop", "apply"]) {
+      expect(screen.getByTestId(`poc-detail-act-${act}`)).toBeDisabled();
+      expect(screen.getByTestId(`poc-detail-act-${act}-help`)).toHaveTextContent("Waits until Delete PoC is done.");
+    }
+  });
+
+  it("DeletePoc_TheRunDeletedIt_GoesToTheListWithANotice", async () => {
+    postAct.mockResolvedValue({ pocId: 4, act: "remove", runId: "r-40" });
+    getDetail.mockResolvedValueOnce(detail()).mockResolvedValueOnce(REMOVING).mockResolvedValue(null);
+    await shown("settings");
+    fireEvent.click(screen.getByTestId("poc-detail-act-remove"));
+    confirmWith("Todo");
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/pocs?deleted=Todo"), { timeout: 5000 });
+  });
+
+  it("DeletePoc_Failed_ShowsWhy_AndOffersItAgainInTheDangerZone", async () => {
+    getDetail.mockResolvedValue(detail({
+      deletePending: true, desired: { replicas: 1, revision: null, imageDigest: null, readinessPath: "/health" },
+      acts: { stop: false, start: false, rollback: false, apply: false, delete: true, remove: true }, lastRunId: "r-40",
+      lastFailure: { runId: "r-40", pipeline: "poc-remove", sentence: "Argo CD timed out", at: new Date().toISOString() },
+      actRuns: [actRun({ outcome: "failed", finishedAt: new Date().toISOString(), reason: "Argo CD timed out" })],
+    }));
+    await shown();
+
+    expect(screen.getByTestId("poc-act-live-head")).toHaveTextContent("Deleting the PoC didn't go through");
+    expect(screen.getByTestId("poc-act-live-reason")).toHaveTextContent("Argo CD timed out");
+    expect(screen.getByTestId("poc-detail-desired-revision")).toHaveTextContent("The deployment's delete is pending");
+    const again = screen.getByTestId("poc-act-live-retry-remove");
+    expect(again).toHaveAttribute("href", "/pocs/4/settings#poc-settings-danger");
+    fireEvent.click(again);
+    switchTo("settings");
+    const dialog = screen.getByTestId("poc-detail-delete-dialog");
+    expect(dialog).toHaveAttribute("data-act", "remove");
+    expect(screen.getByTestId("poc-detail-danger-remove")).toContainElement(dialog);
+    expect(screen.getByTestId("poc-detail-act-delete")).toBeEnabled();
+  });
+
+  it("DangerZone_WaitsWhileAStopRuns", async () => {
+    getDetail.mockResolvedValue(detail({ liveRunId: "r-50", lastRunId: "r-50", actRuns: [actRun({ runId: "r-50", act: "stop" })] }));
+    await shown("settings");
+
+    expect(screen.getByTestId("poc-detail-act-remove")).toBeDisabled();
+    expect(screen.getByTestId("poc-detail-act-delete")).toBeDisabled();
+    expect(screen.getByTestId("poc-detail-danger-remove-line")).toHaveTextContent("Waits until Stop is done.");
   });
 
   it("NotFound_WithoutADeletePoc_KeepsTheNotFoundSentence", async () => {

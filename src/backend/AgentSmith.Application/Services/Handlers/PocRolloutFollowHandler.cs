@@ -17,8 +17,9 @@ namespace AgentSmith.Application.Services.Handlers;
 /// or it fails, or its budget (<see cref="PocRolloutDeadline"/>) ends; then <see cref="PocRolloutRecord"/> writes the
 /// revision's rollout state and the PoC state. 2026-12-02-d5ff: Argo CD is optional — a target whose argo is not
 /// connected (no url or no token_secret), and a follow Argo CD refuses (401/403, no usable token), end through
-/// <see cref="PocNotFollowedRecord"/>: deployed, not failed; refused is said as a warning. A refused delete still fails
-/// (2026-12-01-7adec), and any other Argo CD error fails the run and records nothing: a retry reads again.
+/// <see cref="PocNotFollowedRecord"/>: deployed, not failed; refused is said as a warning. A refused delete of the deployment
+/// still fails (2026-12-01-7adec); 2026-12-02-7754: a refused remove goes on to delete the PoC, its prune not confirmed. Any
+/// other Argo CD error fails the run and records nothing: a retry reads again.
 /// </summary>
 public sealed class PocRolloutFollowHandler(
     IPocGitOpsStore pocs, IPocRolloutStore store, PocsConfigSource config, IArgoCdClientFactory argos, PocRolloutExpectation expectation,
@@ -63,7 +64,8 @@ public sealed class PocRolloutFollowHandler(
             var (reading, _) = await watch.WatchAsync(context.Pipeline, argos.Create(argo), expected, budget, all.Rollout.PollSeconds, ct);
             return await record.EndAsync(new PocRolloutEnd(poc.PocId, poc.Name, poc.Revision ?? 0, end.Host, expected, reading, budget, act), ct);
         }
-        catch (ArgoCdException ex) when (ex.IsRefusal && !expected.Absent)
+        // 2026-12-02-7754: Delete PoC's deletion commit is done, so a refusal lets it go on — the prune is not confirmed.
+        catch (ArgoCdException ex) when (ex.IsRefusal && (!expected.Absent || act == PocActKinds.Remove))
         {
             logger.LogWarning(ex, "The rollout follow of PoC {PocId} was refused by Argo CD; it ends not followed", poc.PocId);
             return await notFollowed.EndAsync(context.Pipeline, end with { RolloutState = PocRolloutStates.Refused, Why = ex.Message }, all.Rollout, budget, ct);

@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useT } from "@/hooks/useT";
 import { ApiResponseError } from "@/lib/apiResponse";
 import { pocRolloutPagePath, pocTabOf, type PocTab } from "@/lib/pocRevisionPath";
 import {
-  getPocDetail, getPocRevisions, postPocAct, postPocExtend, postPocReminderSeen, retryPocRevision, type PocActed, type PocActBody,
+  getPocDetail, getPocRevisions, postPocAct, postPocExtend, postPocReminderSeen, retryPocRevision, type PocActBody,
   type PocAct, type PocDetail, type PocExtended, type PocOverruled, type PocRevisionRow,
 } from "@/lib/pocsApi";
 import { useActProgress } from "./useActProgress";
@@ -54,8 +54,15 @@ import "@/styles/pocs.css";
 // 2026-12-02-765fb: a deployment's delete is a cluster act like the others; Delete PoC keeps the started notice, and once
 // its run deleted the row the page's 404 says the PoC was deleted. A PoC that is not deployed shows when and by whom, and
 // offers its newest deployed revision again.
+// 2026-12-02-7754: Delete PoC is followed like every act (its card, every act waiting); once a read finds the PoC it
+// started gone, the page goes to the list, which says it was deleted. A failed one is offered again in the danger zone.
 
 const POCS_LIST_PATH = "/pocs";
+
+/** 2026-12-02-7754: the list, saying which PoC was deleted. */
+export function pocsDeletedPath(title: string): string {
+  return `${POCS_LIST_PATH}?deleted=${encodeURIComponent(title)}`;
+}
 
 // 2026-12-02-765fa: once the page has loaded, a failed read keeps the last good answer (`stale` says why) and the view
 // stays mounted, so a pending act survives it.
@@ -123,8 +130,9 @@ export function PocDetailPage({ pocId, tab }: { pocId: number; tab?: PocTab }) {
   const t = useT();
   const { load, read, forget, issued } = usePocRead(pocId);
   // 2026-12-02-765fb: Delete PoC was started from this page, so a later 404 means it is gone, not that it never was.
-  const [removed, setRemoved] = useState(false);
-  const onRemoved = useCallback(() => setRemoved(true), []);
+  // 2026-12-02-7754: it holds the title the list then names.
+  const [removed, setRemoved] = useState<string | null>(null);
+  const onRemoved = useCallback((title: string) => setRemoved(title), []);
   const valid = Number.isInteger(pocId) && pocId > 0;
 
   useEffect(() => {
@@ -144,9 +152,10 @@ export function PocDetailPage({ pocId, tab }: { pocId: number; tab?: PocTab }) {
       tab={shownTab} />
     );
   }
-  if (removed && load.status === "missing") {
+  if (removed !== null && load.status === "missing") {
     return (
       <>
+        <GoToList title={removed} />
         <div className="poc-crumb"><Link href={POCS_LIST_PATH}>{t("pocs.title")}</Link></div>
         <div className="msub note" data-testid="poc-detail-removed">
           {t("pocs.detail.removed")}{" "}<Link href={POCS_LIST_PATH} data-testid="poc-detail-removed-list">{t("pocs.detail.removed.back")}</Link>
@@ -165,6 +174,14 @@ export function PocDetailPage({ pocId, tab }: { pocId: number; tab?: PocTab }) {
   );
 }
 
+/** 2026-12-02-7754: replaces the address with the list's, which says the PoC was deleted. */
+function GoToList({ title }: { title: string }) {
+  const router = useRouter();
+  useEffect(() => {
+    router.replace(pocsDeletedPath(title));
+  }, [router, title]);
+  return null;
+}
 
 /** 2026-12-02-765fa: reads the PoC again a moment after each settled read while a run is followed or the last read failed. */
 function useFollowReads(following: boolean, settled: number, reread: () => void) {
@@ -181,8 +198,8 @@ interface PocDetailViewProps {
   reread: () => void;
   reads: PocReads;
   issued: () => number;
-  /** 2026-12-02-765fb: Delete PoC was queued. */
-  onRemoved?: () => void;
+  /** 2026-12-02-765fb: Delete PoC was queued; 2026-12-02-7754: with the PoC's title. */
+  onRemoved?: (title: string) => void;
   /** 2026-12-02-765fd: the tab the address names. */
   tab?: PocTab;
 }
@@ -191,13 +208,11 @@ export function PocDetailView({ poc, revisions, reread, reads, issued, onRemoved
   const t = useT();
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
-  // 2026-12-02-8d8d: the cluster card follows stop, start, rollback, apply and (765fb) a deployment's delete; Delete PoC
-  // keeps the started notice, and the page reads on while its run has not failed.
-  const [removing, setRemoving] = useState<PocActed | null>(null);
+  // 2026-12-02-8d8d: the cluster card follows stop, start, rollback, apply, (765fb) a deployment's delete and (7754)
+  // Delete PoC.
   const progress = useActProgress(poc, reads.request, issued);
   const stale = reads.stale;
-  const removeFollowed = removing !== null && !(poc.lastRunId === removing.runId && poc.lastFailure);
-  useFollowReads(!reads.refused && (progress.following || stale !== null || removeFollowed), reads.settled, reread);
+  useFollowReads(!reads.refused && (progress.following || stale !== null), reads.settled, reread);
   const [extended, setExtended] = useState<PocExtended | null>(null);
   const [retried, setRetried] = useState<PocOverruled | null>(null);
   // A delete dialog opens where it was asked for: the danger zone (for either act) or the expiry banner (the deployment's).
@@ -220,10 +235,7 @@ export function PocDetailView({ poc, revisions, reread, reads, issued, onRemoved
     try {
       const run = await postPocAct(poc.id, act, body);
       if (isClusterAct(act)) progress.queued(run.runId);
-      else if (act === "remove") {
-        setRemoving(run);
-        onRemoved?.();
-      }
+      if (act === "remove") onRemoved?.(poc.title || poc.name);
       reread();
       return true;
     } catch (err) {
@@ -265,10 +277,10 @@ export function PocDetailView({ poc, revisions, reread, reads, issued, onRemoved
   // 2026-12-02-8d8d: a failed act's alert is the cluster card's; the failure line stays for every other failed last run.
   const actOwnsFailure = progress.card?.kind === "run" && progress.card.last && progress.card.run.outcome === "failed";
 
-  const deleteDialog = poc.acts.delete
-    ? <DeleteDialog act="delete" name={poc.title || poc.name} busy={busy} onAct={onAct} onClose={() => setBannerDelete(false)} />
-    : null;
   const waits = busy || !!progress.busyAct || progress.otherRun;
+  const deleteDialog = poc.acts.delete
+    ? <DeleteDialog act="delete" name={poc.title || poc.name} busy={busy} waits={waits} onAct={onAct} onClose={() => setBannerDelete(false)} />
+    : null;
 
   const panels: Record<PocTab, ReactNode> = {
     running: <RunningTab poc={poc} revisions={revisions} busy={busy} onAct={onAct} progress={progress} />,
@@ -285,9 +297,11 @@ export function PocDetailView({ poc, revisions, reread, reads, issued, onRemoved
         maxChars={poc.readinessPathMaxChars} enabled={poc.acts.apply} busy={waits} onAct={onAct} />,
       naming: <NamingSection poc={poc} onChanged={reread} />,
       image: <ImageSection poc={poc} onChanged={reread} />,
-      lifetime: lifetime && <LifetimePanel lifetime={lifetime} busy={busy} extended={extended} onExtend={() => void onExtend()} />,
+      lifetime: lifetime && <LifetimePanel lifetime={lifetime} busy={waits} extended={extended} onExtend={() => void onExtend()} />,
       // 2026-12-01-e317: the rarest and only irreversible acts, apart at the end.
-      danger: mayShowDeleteZone(poc) && <DeleteZone poc={poc} busy={busy} onAct={onAct} deleting={zoneDelete} setDeleting={setZoneDelete} />,
+      danger: mayShowDeleteZone(poc) && (
+        <DeleteZone poc={poc} busy={busy} progress={progress} onAct={onAct} deleting={zoneDelete} setDeleting={setZoneDelete} />
+      ),
     }} />,
     people: (
       <div className="poc-tab-panel" data-testid="poc-tab-panel-people">
@@ -300,6 +314,12 @@ export function PocDetailView({ poc, revisions, reread, reads, issued, onRemoved
     ),
   };
   const card = progress.card;
+  // 2026-12-02-7754: a remove seen running — started here, elsewhere or before a reload — means a later 404 is its end.
+  const removeRunning = card?.kind === "run" && card.run.act === "remove" && card.run.outcome === "running";
+  const title = poc.title || poc.name;
+  useEffect(() => {
+    if (removeRunning) onRemoved?.(title);
+  }, [removeRunning, title, onRemoved]);
 
   return (
     <div className="poc-detail" data-testid="poc-detail" data-state={poc.state} data-tab={tab}>
@@ -307,22 +327,16 @@ export function PocDetailView({ poc, revisions, reread, reads, issued, onRemoved
       {/* 2026-12-02-765fd: the act under way sits under the header on every tab. */}
       {card && (
         <PocActLive key={card.kind === "run" ? card.run.runId : "pending"} pocId={poc.id} card={card} version={poc}
-          blocked={waits} acts={poc.acts} onRetry={(act) => void onAct(act)} show="open" />
+          blocked={waits} acts={poc.acts} onRetry={(act) => (act === "remove" ? setZoneDelete("remove") : void onAct(act))} show="open" />
       )}
       <TransferredMark poc={poc} />
       {lifetime && (
-        <LifetimeBanner poc={poc} lifetime={lifetime} busy={busy} onExtend={() => void onExtend()}
+        <LifetimeBanner poc={poc} lifetime={lifetime} busy={waits} onExtend={() => void onExtend()}
           onDelete={() => setBannerDelete(true)}>
           {bannerDelete && deleteDialog}
         </LifetimeBanner>
       )}
       {poc.state === "undeployed" && <UndeployedBanner poc={poc} revisions={revisions} busy={waits} onAct={onAct} />}
-      {removing && (
-        <div className="poc-acted" role="status" data-testid="poc-detail-acted" data-act="remove">
-          {t("pocs.detail.started.remove")}{" "}
-          <Link href={pocRolloutPagePath(poc.id, removing.runId)} data-testid="poc-detail-acted-run">{t("pocs.rollout.title")} →</Link>
-        </div>
-      )}
       {retried && (
         <div className="poc-acted" role="status" data-testid="poc-detail-retried">
           {t("pocs.retry.started", { revision: retried.revision })}{" "}

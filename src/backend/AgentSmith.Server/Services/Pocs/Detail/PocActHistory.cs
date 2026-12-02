@@ -9,13 +9,14 @@ namespace AgentSmith.Server.Services.Pocs.Detail;
 /// 2026-12-02-8d8d: a PoC's cluster-act runs, newest first. A run carries no PoC id, so they are found the way the PoC
 /// run-steps route admits a run: through the audit entries' run ids and LastRunId — a run that failed before its commit
 /// wrote no entry and is listed only while LastRunId names it. A run counts by its preset (stop, start, rollback, apply;
-/// 2026-12-02-765fb: and delete, the deployment's delete);
+/// 2026-12-02-765fb: and delete, the deployment's delete; 2026-12-02-7754: and remove, Delete PoC, which writes no audit
+/// entry and is listed while LastRunId names it);
 /// it is running while it is the live run, done when it delivered, else failed (an unfinished run that is not live too).
 /// </summary>
 internal sealed class PocActHistory(PocLifetimeRunRepository runs)
 {
     private static readonly HashSet<string> ClusterActs =
-        [PocActKinds.Stop, PocActKinds.Start, PocActKinds.Rollback, PocActKinds.Apply, PocActKinds.Delete];
+        [PocActKinds.Stop, PocActKinds.Start, PocActKinds.Rollback, PocActKinds.Apply, PocActKinds.Delete, PocActKinds.Remove];
 
     public async Task<IReadOnlyList<PocActRunView>> OfAsync(
         Poc poc, IReadOnlyList<PocAuditEntry> entries, string? liveRunId, string caller, CancellationToken ct)

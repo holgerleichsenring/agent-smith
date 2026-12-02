@@ -2333,6 +2333,20 @@ export const coreMessages = {
     en: "To try again, delete the deployment again in the danger zone.",
     de: "Für einen neuen Versuch lösche die Bereitstellung in der Gefahrenzone noch einmal.",
   },
+  // 2026-12-02-7754: Delete PoC is followed like the other acts; a failed one is offered again in the danger zone.
+  "pocs.act.running.remove": { en: "Deleting the PoC", de: "Der PoC wird gelöscht" },
+  "pocs.act.done.remove": { en: "PoC deleted", de: "PoC gelöscht" },
+  "pocs.act.failed.remove": { en: "Deleting the PoC didn't go through", de: "Das Löschen des PoC hat nicht geklappt" },
+  "pocs.act.retryRemove": { en: "Delete it again…", de: "Noch einmal löschen…" },
+  "pocs.act.step.remove": { en: "PoC and its data", de: "PoC und seine Daten" },
+  "pocs.act.step.remove.running": {
+    en: "Deleting its secrets, branch, uploads and records…",
+    de: "Secrets, Branch, Uploads und Einträge werden gelöscht…",
+  },
+  "pocs.detail.act.remove": { en: "Delete PoC", de: "PoC löschen" },
+  "pocs.detail.danger.progress": { en: "Its progress is at the top of the page.", de: "Der Fortschritt steht oben auf der Seite." },
+  "pocs.running.deletePending": { en: "The deployment's delete is pending", de: "Das Löschen der Bereitstellung steht aus" },
+  "pocs.deleted": { en: "{name} was deleted.", de: "{name} wurde gelöscht." },
   "pocs.act.failed.stop": { en: "Stop didn't go through", de: "Stoppen hat nicht geklappt" },
   "pocs.act.failed.start": { en: "Start didn't go through", de: "Starten hat nicht geklappt" },
   "pocs.act.failed.rollback": { en: "Roll back didn't go through", de: "Zurückrollen hat nicht geklappt" },
@@ -2385,7 +2399,6 @@ export const coreMessages = {
   "pocs.detail.danger.remove.open": { en: "Delete PoC…", de: "PoC löschen…" },
   "pocs.detail.act.delete": { en: "Delete deployment", de: "Bereitstellung löschen" },
   "pocs.detail.act.rollback": { en: "Roll back", de: "Zurückrollen" },
-  "pocs.detail.started.remove": { en: "The PoC is being deleted.", de: "Der PoC wird gelöscht." },
   "pocs.detail.delete.title": { en: "Delete the deployment of {name}", de: "Bereitstellung von {name} löschen" },
   "pocs.detail.delete.help": {
     en: "This takes the app off the cluster. The PoC stays, with its revisions, name and address.",

@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-7754
+
+decisions:
+  - category: Implementation
+    chose: "Delete PoC (remove) is a cluster act: the server lists its runs in actRuns (through LastRunId, as it writes no audit entry) and the page follows it with the one act card (useActProgress, PocActLive); the 'being deleted' notice above the tabs goes"
+    over: "A second progress UI for the remove, or keeping it outside the card with its own notice"
+    reason: "decider: agent (operator brief: one path, truth from the server). The card already pends from the click and holds until the server lists the run, so the buttons never come back between the answer and the read."
+  - category: Implementation
+    chose: "The danger zone waits like the cluster acts (busyAct / otherRun with the same wait lines); the row of the act under way says 'Running now' and links the card; Lifetime extend and the delete dialogs wait too"
+    over: "Gating the danger zone on the click's busy flag only"
+    reason: "decider: agent. The bug: busy ends with the POST, so both rows came back enabled while the run went on; the same held during a Stop, Start or Apply."
+  - category: Implementation
+    chose: "Once a read finds the PoC gone after Delete PoC was started on this page, the page replaces its address with /pocs?deleted=<title> and the list says '<title> was deleted.'"
+    over: "The in-page 'This PoC was deleted' note; a flash message in sessionStorage"
+    reason: "decider: agent (operator brief: go to the list with a short notice). The 404 is the server's truth — the run's last step deletes the row; the address carries the notice without client storage. PocsHome renders in Suspense since it reads the search params."
+  - category: Implementation
+    chose: "A failed Delete PoC's card offers 'Delete it again…', which opens the Settings tab's danger zone with the Delete PoC confirmation open; the danger zone shows while a delete is pending"
+    over: "Retry on the card re-posting remove with the title once confirmed; hiding the danger zone while deletePending (e317)"
+    reason: "decider: agent (spec review). Delete PoC cannot be undone, so each attempt asks for the title, as a deployment's delete already does. Hiding the zone while deletePending left a remove that failed after its commit with no way on. A retry commits nothing (the file is gone), ends without reading Argo CD (NothingToPruneAsync) and deletes the PoC."
+  - category: Implementation
+    chose: "A poc-remove whose Argo CD follow is refused (401/403) goes on through the existing not-followed path (PocNotFollowedRecord) and deletes the PoC; its step sentence says Argo CD refused to show the prune, so it is not confirmed. A deployment's delete refused by Argo CD still fails; any other follow error (timeout, sync failure, no JSON) still fails either"
+    over: "Failing a refused remove as 2026-12-01-7adec decided for the delete of that time"
+    reason: "decider: agent, on the operator's request (the operator can veto). The deletion commit is done; a refusal means codeably cannot read the rollout, as apply already tolerates. It narrows 7adec to remove only: the deployment delete keeps the PoC, so a refusal there still fails for a fix and a retry. The audit cannot carry the note — the remove deletes the PoC's audit with its row — so the run's step result is the record."
+  - category: Implementation
+    chose: "A deletePending PoC's Running head says 'The deployment is being deleted' instead of 'No revision runs'"
+    over: "Leaving the head as it was"
+    reason: "decider: agent. A remove that failed after its delete commit lost no data: revisions, variables and rows stay; the commit cleared the row's desired revision and digest, which is why image and source read 'none'. The head now says why."

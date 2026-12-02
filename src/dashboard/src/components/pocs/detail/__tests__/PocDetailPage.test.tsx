@@ -247,14 +247,15 @@ describe("PocDetailPage", () => {
     await waitFor(() => expect(getImage).toHaveBeenCalledWith(4, "v1"));
   });
 
-  // 2026-12-01-e317: nothing to edit and nothing to delete while a delete is pending.
-  it("PocDetailPage_DeletePending_NoEditsNoDangerZone", async () => {
+  // 2026-12-01-e317: nothing to edit while a delete is pending. 2026-12-02-7754: the danger zone stays, so a delete that
+  // failed half way can be started again.
+  it("PocDetailPage_DeletePending_NoEdits_TheDangerZoneStays", async () => {
     getDetail.mockResolvedValue(detail({ deletePending: true }));
     await shown("settings");
     expect(screen.queryByTestId("poc-image-setting")).not.toBeInTheDocument();
     expect(screen.queryByTestId("poc-naming-edit-title")).not.toBeInTheDocument();
     expect(screen.queryByTestId("poc-naming-edit-address")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("poc-detail-danger")).not.toBeInTheDocument();
+    expect(screen.getByTestId("poc-detail-act-remove")).toBeEnabled();
   });
 
   // 2026-12-01-7adea: who may act on a live PoC uploads its next version through the import bound to it.

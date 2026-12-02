@@ -471,8 +471,9 @@ export interface PocDetail {
   actRuns?: PocActRun[];
 }
 
-/** 2026-12-02-8d8d: the acts whose run the cluster card follows live; 2026-12-02-765fb: a deployment's delete too. */
-export type PocClusterAct = Extract<PocAct, "stop" | "start" | "rollback" | "apply" | "delete">;
+/** 2026-12-02-8d8d: the acts whose run the cluster card follows live; 2026-12-02-765fb: a deployment's delete too;
+ *  2026-12-02-7754: and Delete PoC (remove). */
+export type PocClusterAct = Extract<PocAct, "stop" | "start" | "rollback" | "apply" | "delete" | "remove">;
 
 /** 2026-12-02-8d8d: one cluster-act run. actor is null until the act's commit landed; a failed run carries its sentence;
  *  expiry marks the lifetime pass's stop. */

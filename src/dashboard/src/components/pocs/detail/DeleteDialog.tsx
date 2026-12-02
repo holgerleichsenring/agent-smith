@@ -8,6 +8,7 @@ import type { RunAct } from "./actRefusal";
 // 2026-11-23-c81ed: deleting a PoC asks for its name first; the server checks the name it is sent against the PoC's.
 // 2026-12-01-7adec: name is the TITLE the header shows (the key only for a PoC without one) — never the technical key.
 // 2026-12-02-765fb: one dialog per act, each with its own confirmation — delete deletes the deployment, remove the PoC.
+// 2026-12-02-7754: `waits` holds only the confirmation while another act or run is under way; Cancel stays.
 
 export type DeleteAct = "delete" | "remove";
 
@@ -16,8 +17,8 @@ const WORDS: Record<DeleteAct, { title: TextKey; help: TextKey; confirm: TextKey
   remove: { title: "pocs.detail.remove.title", help: "pocs.detail.remove.help", confirm: "pocs.detail.remove.confirm" },
 };
 
-export function DeleteDialog({ act = "delete", name, busy, onAct, onClose }: {
-  act?: DeleteAct; name: string; busy: boolean; onAct: RunAct; onClose: () => void;
+export function DeleteDialog({ act = "delete", name, busy, waits = false, onAct, onClose }: {
+  act?: DeleteAct; name: string; busy: boolean; waits?: boolean; onAct: RunAct; onClose: () => void;
 }) {
   const t = useT();
   const [typed, setTyped] = useState("");
@@ -37,7 +38,7 @@ export function DeleteDialog({ act = "delete", name, busy, onAct, onClose }: {
           data-testid="poc-detail-delete-name" onChange={(e) => setTyped(e.target.value)} />
       </div>
       <div className="poc-bar">
-        <button type="button" className="btn danger" disabled={busy || typed.trim() !== name.trim()} data-testid="poc-detail-delete-confirm"
+        <button type="button" className="btn danger" disabled={busy || waits || typed.trim() !== name.trim()} data-testid="poc-detail-delete-confirm"
           onClick={() => void submit()}>
           {t(words.confirm)}
         </button>

@@ -34,7 +34,10 @@ public sealed class PocNotFollowedRecord(IPocRolloutStore store, PocAddressWatch
     private async Task<CommandResult> DeletedAsync(PocNotFollowed end, CancellationToken ct)
     {
         var said = await record.UndeployAsync(end.PocId, end.Act, ct);
-        return CommandResult.Ok($"The deployment file of '{end.Name}' is removed; the rollout is not followed: {end.Why}. {said}");
+        var argo = end.RolloutState == PocRolloutStates.Refused // 2026-12-02-7754: a remove goes on after a refusal
+            ? $"Argo CD refused to show the prune ({end.Why}), so it is not confirmed"
+            : $"the rollout is not followed: {end.Why}";
+        return CommandResult.Ok($"The deployment file of '{end.Name}' is removed; {argo}. {said}");
     }
 
     private static string Sentence(PocNotFollowed end, string state, PocAddressCheck? check)

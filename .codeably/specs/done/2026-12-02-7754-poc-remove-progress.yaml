@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-7754
+goal: "Delete PoC is followed like every act: its run card, every act waiting, the danger zone saying it runs; success opens the PoC list with a notice, a failure stays retryable."
+
+applies_to: "dashboard (pocs/detail: PocDetailPage, DeleteZone, PocActLive, RunningTab, actRunWords; lib/pocClusterActs, lib/pocsApi; pocs/PocsHome; i18n) + backend (Server/Services/Pocs/Detail/PocActHistory; Application/Services/Handlers/PocRolloutFollowHandler)"
+
+requires: [2026-12-02-765fd]
+
+upgrade_impact: "None. No migration, config key or permission. A poc-remove whose Argo CD follow is refused (401/403) now goes on and deletes the PoC."
+
+facts:
+  - claim: "Delete PoC (remove) is no cluster act: onAct only sets `removing` and shows a notice above the tab bar; no pending card, so after the dialog closes the danger zone shows both buttons enabled (DeleteZone gates on `busy` only)."
+    evidence: "src/dashboard/src/lib/pocClusterActs.ts:6, src/dashboard/src/components/pocs/detail/PocDetailPage.tsx:216-236, src/dashboard/src/components/pocs/detail/DeleteZone.tsx:45"
+  - claim: "The server lists only stop/start/rollback/apply/delete runs in actRuns; a poc-remove run claims the slot (LastRunId), so liveRunId names it while it runs."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Detail/PocActHistory.cs:17-28, src/backend/AgentSmith.Server/Services/Pocs/PocRunGate.cs:19-21"
+  - claim: "Stop/Start/Apply do not snap back: a pending act holds busyAct until a read lists its run, then the running run holds it. The danger zone reads neither, so during any act its buttons stay enabled."
+    evidence: "src/dashboard/src/components/pocs/detail/useActProgress.ts:68-72, src/dashboard/src/components/pocs/detail/ActButtons.tsx:29-42"
+  - claim: "A poc-remove whose delete commit landed but whose follow failed leaves Revision null on a ready row (deletePending); mayShowDeleteZone hides the danger zone then and no card shows the remove: a dead end. Revisions, variables and rows are untouched; Running reads the cleared desired state as 'No revision runs'."
+    evidence: "src/backend/AgentSmith.Contracts/Pocs/PocActSubject.cs:10, src/dashboard/src/components/pocs/detail/DeleteZone.tsx:15-17"
+  - claim: "A refused Argo CD follow ends not-followed for a deploy or act, but fails a delete or remove (expected.Absent); PocRemove then never runs."
+    evidence: "src/backend/AgentSmith.Application/Services/Handlers/PocRolloutFollowHandler.cs:66-74"
+  - claim: "A retried remove of a deletePending PoC commits nothing (file gone) and ends through NothingToPruneAsync without reading Argo CD; PocRemove then runs."
+    evidence: "src/backend/AgentSmith.Application/Services/Handlers/PocRolloutFollowHandler.cs:47, src/backend/AgentSmith.Application/Services/Pocs/Rollout/PocRolloutRecord.cs:30-43"
+
+scope:
+  in: >
+    SERVER: PocActHistory lists poc-remove runs too (through LastRunId; remove writes no audit). PocRolloutFollowHandler: a
+    remove whose follow Argo CD refuses goes through the existing not-followed path (PocNotFollowedRecord -> UndeployAsync,
+    'deleted next'), its sentence saying Argo CD did not confirm the prune; a deployment's delete still fails on a refusal;
+    any other Argo error still fails. DASHBOARD: remove is a cluster act (PocClusterAct, isClusterAct, ACT_LABEL, heads
+    en+de): a pending card from the click; busyAct gates Stop/Start/Apply, readiness, variables, lifetime extend and both
+    danger rows. DeleteZone takes the progress: buttons disabled while an act or run is under way, with ActButtons' wait
+    line; the row of the act under way says it runs and links the card. The danger zone shows while deletePending too. A
+    failed remove's card offers 'Delete it again…', which opens the danger zone with the Delete PoC confirmation (the title is asked again). A read that finds the PoC gone after
+    Delete PoC was started here replaces the address with /pocs?deleted=<title>; the list shows a notice. A remove seen running
+    (started elsewhere or before a reload) ends the same way. The old 'being deleted' notice goes; the in-page 'This PoC
+    was deleted' stays for the moment before the redirect. Running tab: a deletePending PoC says its deployment's delete is
+    pending instead of 'No revision runs'.
+  out: "Page layout rework (another session). Audit rows for remove (its run deletes the audit with the row). A failed remove leaves the act history once a later run claims LastRunId (no audit entry), as any act that failed before its commit."
+
+steps:
+  - id: pin
+    action: "Failing vitest and xunit tests named below, before the fix."
+  - id: server
+    action: "PocActHistory ClusterActs += Remove; the follow handler's refusal filter admits a remove; its sentence."
+  - id: dashboard
+    action: "Types, words, isClusterAct, onAct, DeleteZone progress, PocActLive retry for remove, list redirect + PocsHome notice, Running head line, i18n."
+  - id: verify
+    action: "Affected vitest + xunit classes green; gate at the spec commit."
+
+tests:
+  - "PocDeleteActs vitest: confirming Delete PoC shows the remove card under the header; both danger buttons disabled with a line; Stop/Start/Apply wait"
+  - "PocDeleteActs vitest: the PoC gone after the remove ran -> router.replace('/pocs?deleted=Todo')"
+  - "PocDeleteActs vitest: a failed remove run shows its card with the reason and 'Delete it again…' opening the remove confirmation in the danger zone; the danger zone shows while deletePending"
+  - "PocDeleteActs vitest: during a running Stop the danger buttons are disabled"
+  - "PocList vitest: deleted=Todo shows the notice"
+  - "PocActHistoryTests: a poc-remove run named by LastRunId is listed with act remove"
+  - "PocRolloutFollowHandlerTests: a committed remove refused 403 succeeds, says the prune is not confirmed; a refused delete still fails"
+
+done:
+  - "Affected vitest and xunit classes green, pnpm build green; full gate green at the spec commit."
