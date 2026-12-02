@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-5d63b
+goal: "The docs name Agent Smith as the product in one place, a 'Renamed from Agent Smith' note on the home page; other prose reads codeably, literal values unchanged."
+
+applies_to: "default (docs/)"
+
+requires: [2026-11-16-658cb]
+
+facts:
+  - claim: "The same 'Formerly Agent Smith' info box sits on the home page and on the install page."
+    evidence: "docs/index.md:8-9, docs/get-it-running/install.md:3-4"
+  - claim: "The run logs call the product Agent Smith in prose, beside a quoted issue body and request that carry the name literally."
+    evidence: "docs/reference/run-logs/001-first-e2e-test.md:4, docs/reference/run-logs/001-first-e2e-test.md:26, docs/reference/run-logs/001-first-e2e-test.md:31, docs/reference/run-logs/001-first-e2e-test.md:248, docs/reference/run-logs/002-azure-devops-docker.md:4"
+  - claim: "The other 'Agent Smith' and AgentSmith mentions are values the product reads or writes: the pinned Jira assignee, the comment heading, the Meter name, a webhook header."
+    evidence: "docs/host-it/upgrading.md:26, docs/connect-your-stuff/tracker-jira.md:84, docs/reference/operations/metrics.md:3, docs/reference/integrations/pr-comments.md:87"
+  - claim: "Neither a page nor the theme references the agent-smith-logo PNGs; no codeably logo PNG exists, the favicon is an SVG."
+    evidence: "docs/mkdocs.yml:36, docs/agent-smith-logo-large.png"
+
+scope:
+  in: "The home note reworded as 'Renamed from Agent Smith', the install box removed, run-log prose."
+  out: "Literal values and identifiers (series 2026-12-02-ab71), the old logo PNGs, the sentinel URL."
+
+steps:
+  - id: note
+    action: "index.md: one 'Renamed from Agent Smith' box; install.md: box removed."
+  - id: runlogs
+    action: "Run logs 001 and 002: prose Agent Smith to codeably; the quoted issue body and request keep their text."
+
+tests:
+  - "mkdocs build --strict -f docs/mkdocs.yml green"
+
+done:
+  - "grep 'Agent Smith' over docs finds the home note, the quoted run-log literals and the pinned values only."

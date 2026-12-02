@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-5d63a
+goal: "No page of codeably.ai shows the name Agent Smith; only the JSON-LD alternateName and llms.txt keep it for search and assistants."
+
+applies_to: "default (website/src)"
+
+requires: [2026-11-16-658ca]
+
+facts:
+  - claim: "The landing eyebrow ends in a visible 'formerly Agent Smith'."
+    evidence: "website/src/index.njk:8"
+  - claim: "The Azure DevOps page names the product Agent Smith twice in prose."
+    evidence: "website/src/azure-devops.njk:84, website/src/azure-devops.njk:87"
+  - claim: "The JSON-LD carries alternateName Agent Smith; llms.txt says 'codeably (formerly Agent Smith)'."
+    evidence: "website/src/_includes/layouts/base.njk:46, website/src/llms.txt.njk:9"
+  - claim: "The footer labels the Sentinel link 'Sentinel' and points it at sentinel.agent-smith.org."
+    evidence: "website/src/_includes/layouts/base.njk:130, website/src/_data/site.json:11"
+
+scope:
+  in: "The eyebrow's formerly span, the two prose mentions on the Azure DevOps page."
+  out: "vercel.json redirects from agent-smith.org, package.json name, the CLI command on the landing page (series 2026-12-02-ab71), sentinelUrl (no codeably equivalent yet)."
+
+steps:
+  - id: eyebrow
+    action: "index.njk: drop the formerly span from the eyebrow."
+  - id: prose
+    action: "azure-devops.njk: Agent Smith to codeably in both paragraphs."
+
+tests:
+  - "npm run build in website/: tokens, eleventy, check-links, check-consent green"
+
+done:
+  - "grep 'Agent Smith' over website/src finds only the alternateName and the llms.txt line."
