@@ -109,8 +109,11 @@ export function PocRolloutDetail({ view, steps, revision }: {
   const shown = steps.filter((s) => commandKey(s) in STEP_LABELS).sort((a, b) => a.stepIndex - b.stepIndex);
   const failed = view.rolloutState === "failed" || steps.some((s) => stepState(s) === "bad");
   const settled = view.rolloutState === "healthy";
-  const badge = settled ? "ok" : failed ? "bad" : "run";
-  const stateKey: TextKey = settled ? "pocs.rollout.state.healthy" : failed ? "pocs.rollout.state.failed" : "pocs.rollout.state.following";
+  // 2026-12-02-d5ff: committed without Argo CD following it — neutral when not connected, a warning when refused.
+  const unfollowed = view.rolloutState === "unfollowed" || view.rolloutState === "refused";
+  const badge = settled ? "ok" : failed ? "bad" : view.rolloutState === "refused" ? "run" : unfollowed ? "idle" : "run";
+  const stateKey: TextKey = settled ? "pocs.rollout.state.healthy" : failed ? "pocs.rollout.state.failed"
+    : unfollowed ? `pocs.rollout.state.${view.rolloutState as "unfollowed" | "refused"}` : "pocs.rollout.state.following";
   return (
     <div data-testid="poc-rollout" data-rollout={view.rolloutState ?? "following"}>
       <div className="poc-crumb">
@@ -128,7 +131,11 @@ export function PocRolloutDetail({ view, steps, revision }: {
             {settled && view.url ? (
               <>{t("pocs.rollout.sub.healthy")}{" "}
                 <a href={view.url} target="_blank" rel="noreferrer" data-testid="poc-rollout-url">{view.url} ↗</a></>
-            ) : failed ? t("pocs.rollout.sub.failed") : t("pocs.rollout.sub.following")}
+            ) : failed ? t("pocs.rollout.sub.failed")
+              : unfollowed ? <>{t(`pocs.rollout.sub.${view.rolloutState as "unfollowed" | "refused"}`)}{view.url && (
+                <>{" "}<a href={view.url} target="_blank" rel="noreferrer" data-testid="poc-rollout-url">{view.url} ↗</a></>
+              )}</>
+              : t("pocs.rollout.sub.following")}
           </div>
           <div className="poc-meta">
             {view.revision !== null && (

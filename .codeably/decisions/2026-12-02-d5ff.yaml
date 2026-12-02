@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-d5ff
+
+decisions:
+  - category: Architecture
+    chose: "Argo CD is connected only when url and token_secret are both set; an empty token_secret is no longer a load problem, so the url can be saved before a token exists"
+    over: "Keeping token_secret required whenever an argo block exists"
+    reason: "decider: operator (2026-12-02: 'the Argo CD token / config is really optional ... I don't know when I'll get a token'). One test, PocArgoConfig.IsConnected, is read by the follow, the template checklist and Test connection."
+  - category: Architecture
+    chose: "A 401/403 from Argo CD, or a token secret without a usable value, ends a deploy/act follow OK with the revision's rollout state 'refused' (a warning) — the 2e9e sentence naming both causes stays in the step; a refused delete still fails (7adec); other non-transient Argo errors still fail; Degraded/sync errors still fail"
+    over: "Failing the run on any refusal, as c81ec did; or treating a refusal exactly like 'not connected' with no warning"
+    reason: "decider: operator (task statement). The deployment commit is done and the app may well run; a 403 can also mean the Application does not exist, so when the address did not answer the step and the detail note say the app may not be running."
+  - category: Implementation
+    chose: "Two new PocRolloutStates values, 'unfollowed' and 'refused', written for poc-deploy and rollback; stop/start/apply leave the rollout state as a settled act does. IsDeployed(healthy|unfollowed|refused) admits rollback and counts for 'old pods still serve'"
+    over: "A new stored PocStates value 'deployed'"
+    reason: "decider: agent. A stored state would touch every rule that reads Ready (acts plan, delete pending, lifetime, transfer); the row stays ready/stopped as committed and the difference lives on the revision."
+  - category: Implementation
+    chose: "'deployed' ('Deployed, not followed' / 'Bereitgestellt, nicht verfolgt') is a SHOWN state only: PocStates.Shown returns it for a ready row whose running revision is unfollowed/refused and whose address did not answer; once the address answered it reads ready"
+    over: "Showing ready whenever the commit went through; or 'deployed' even when the address answered"
+    reason: "decider: agent. Ready used to mean 'confirmed serving'; an answering address confirms that something serves it, an unanswered one does not, and the header must not overclaim."
+  - category: Implementation
+    chose: "Header and story read the same last run: PocStates.Shown reads 'failed' for an importing row whose last run failed, whether or not the GitOps commit already put a revision on the row"
+    over: "b518b's 'revision is null' condition"
+    reason: "decider: agent. The live 'Importing' header beside a story stopped at Rollout came from that condition: the commit set the revision, the follow failed, so Shown fell back to the row's importing. Shown is display only; IsDeletePending and IsGone read the stored row, unchanged."
+  - category: Implementation
+    chose: "Live without Argo CD: GET https://<host><readiness path or />, then http:// when https gets no answer; redirects not followed; any status below 500 = answered; polled every pocs.rollout.poll_seconds (also each request's timeout) until pocs.rollout.address_wait_seconds (default 180, 0-1800, 0 = no check) or the follow budget. The answered scheme://host is stored on the revision (PocRevisions.LiveUrl, three migrations) and becomes the PoC's link"
+    over: "Treating any address answer as Live without storing where; a scheme setting on the target; checking on page reads"
+    reason: "decider: operator for the rule (task statement: any non-5xx within a bounded time; http for the test cluster); agent for the storage — the links were always https, so an http-only cluster needs the scheme that answered. Checking on page reads would be a server write outside a run. A 404 counts as answered as the task said; it proves something serves the host, not which revision."
+  - category: Implementation
+    chose: "New limit pocs.rollout.address_wait_seconds = 180, 0 to 1800; reason in its message: the app-of-apps reads the GitOps repo every 3 minutes by default, and a longer wait holds the PoC's run slot for a check that decides nothing. Each request's timeout reuses poll_seconds"
+    over: "Reusing deadline_seconds (600) for the wait; a second key for the request timeout"
+    reason: "decider: agent (CLAUDE.md 'a new limit earns its place'). Reusing poll_seconds keeps one hung request from delaying the next reading without another key."
+  - category: Security
+    chose: "The address check dials through its own callback that resolves once and refuses loopback, link-local (cloud metadata) and unspecified addresses, with no proxy; private ranges stay allowed; only the status is read"
+    over: "web_fetch's PublicAddressRule (refuses private ranges); no guard"
+    reason: "decider: agent. The host is the operator's domain_pattern plus a person's label, so a wildcard-DNS pattern could aim it at the server itself; PoCs are often served on internal ingresses, so private ranges must stay reachable."
+  - category: Implementation
+    chose: "The follow writes ONE outcome after the address check, so the Rollout page (which stops polling once a rollout state exists) and the header never see a half-written end"
+    over: "Writing the rollout state, then the address"
+    reason: "decider: agent (adversarial review finding)."
+  - category: Implementation
+    chose: "The detail page shows an amber note (role=status, not alert) only for a refused running revision, with the two causes and fixes and the Rollout page link; a not-connected revision shows no banner — its state word and story say it"
+    over: "A banner for both"
+    reason: "decider: agent. Not connected is the operator's choice, not something to fix."

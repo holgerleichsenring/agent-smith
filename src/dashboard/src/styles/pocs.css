@@ -268,6 +268,9 @@
 .mock-pocs .poc-mini b.done { background: var(--ok); }
 .mock-pocs .poc-mini b.running { background: var(--run); }
 .mock-pocs .poc-mini b.bad { background: var(--bad); }
+/* 2026-12-02-d5ff: not followed (note) and Argo CD refused (warn) — neither a failure. */
+.mock-pocs .poc-mini b.note { background: var(--idle); }
+.mock-pocs .poc-mini b.warn { background: var(--run); }
 .mock-pocs .poc-chain { list-style: none; margin: 0; padding: 2px 16px 14px; }
 .mock-pocs .poc-stage { position: relative; display: grid; grid-template-columns: 22px 1fr auto; gap: 2px 12px; padding: 7px 0; }
 .mock-pocs .poc-stage::before { content: ""; position: absolute; left: 10px; top: 29px; bottom: -7px; width: 2px; background: var(--line-2); }
@@ -277,6 +280,8 @@
 .mock-pocs .poc-stage.done .poc-stage-mark { border-color: var(--ok); background: var(--ok); color: var(--panel); }
 .mock-pocs .poc-stage.bad .poc-stage-mark { border-color: var(--bad); background: var(--bad); color: var(--panel); }
 .mock-pocs .poc-stage.running .poc-stage-mark { border-color: var(--run); }
+.mock-pocs .poc-stage.warn .poc-stage-mark { border-color: var(--run); background: var(--run); color: var(--panel); }
+.mock-pocs .poc-stage.note .poc-stage-mark { border-color: var(--idle); color: var(--ink-3); }
 .mock-pocs .poc-stage.running .poc-stage-mark::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--run); animation: poc-pulse 1.2s infinite; }
 @keyframes poc-pulse { 50% { opacity: 0.3; } }
 @media (prefers-reduced-motion: reduce) { .mock-pocs .poc-stage.running .poc-stage-mark::after { animation: none; } }
@@ -294,6 +299,7 @@
 /* 2026-12-01-b518b: a PoC whose last run failed says so on its card and its detail page. */
 .mock-pocs .poc-failure { margin: 6px 0; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--bad) 45%, var(--bg)); background: var(--bad-wash); border-radius: var(--r-s); font-size: 13px; overflow-wrap: anywhere; }
 .mock-pocs .poc-detail > .poc-failure { margin-bottom: 12px; }
+.mock-pocs .poc-warning { margin: 6px 0 12px; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--run) 45%, var(--bg)); background: var(--run-wash); border-radius: var(--r-s); font-size: 13px; overflow-wrap: anywhere; }
 /* 2026-12-01-b518d: the technical key beneath a PoC's address, and the rename / address controls. */
 .mock-pocs .poc-key { font-size: 11px; color: var(--muted, inherit); opacity: 0.8; overflow-wrap: anywhere; }
 .mock-pocs .poc-naming { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }

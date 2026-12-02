@@ -5,4 +5,8 @@ namespace AgentSmith.Server.Services.Pocs.Detail;
 /// 2026-12-01-7cfbc: when it was uploaded and the stage it is blocked at, for the PoC's story.</summary>
 internal sealed record PocRevisionRow(
     int Number, string State, string? Digest, string? RolloutState, DateTimeOffset? RolloutAt, string? RunId, string? CommitSha,
-    bool MayRollBack, bool Current, DateTimeOffset UploadedAt, string? BlockedStage);
+    bool MayRollBack, bool Current, DateTimeOffset UploadedAt, string? BlockedStage)
+{
+    /// <summary>2026-12-02-d5ff: the address that answered after a follow without Argo CD, null when none did.</summary>
+    public string? LiveUrl { get; init; }
+}

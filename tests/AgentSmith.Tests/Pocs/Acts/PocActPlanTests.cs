@@ -48,7 +48,15 @@ public sealed class PocActPlanTests
     [Fact]
     public void Decide_RollbackToANeverHealthyRevision_IsRefused() =>
         _plan.Decide(new PocActOrder(PocActKinds.Rollback, 1), Row(), HealthyOlder with { RolloutState = PocRolloutStates.Failed }, 256)
-            .Refusal.Should().Contain("never rolled out healthy");
+            .Refusal.Should().Contain("never rolled out;");
+
+    // 2026-12-02-d5ff: a revision committed without Argo CD following it was deployed, so it may be rolled back to.
+    [Theory]
+    [InlineData(PocRolloutStates.Unfollowed)]
+    [InlineData(PocRolloutStates.Refused)]
+    public void Decide_RollbackToANotFollowedRevision_IsAdmitted(string state) =>
+        _plan.Decide(new PocActOrder(PocActKinds.Rollback, 1), Row(), HealthyOlder with { RolloutState = state }, 256)
+            .Refusal.Should().BeNull();
 
     [Fact]
     public void Decide_RollbackToTheCurrentRevision_IsRefused() =>

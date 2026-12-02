@@ -34,6 +34,15 @@ public sealed class PocRepository(IUnitOfWork unitOfWork)
     public async Task<IReadOnlyList<PocRevision>> RevisionsAsync(long pocId, CancellationToken ct) =>
         await unitOfWork.Set<PocRevision>().AsNoTracking().Where(r => r.PocId == pocId).OrderByDescending(r => r.Number).ToListAsync(ct);
 
+    /// <summary>2026-12-02-d5ff: how each PoC's running revision (Poc.Revision) rolled out — what the state a person is
+    /// shown and the PoC's link read (PocStates.Shown, PocRunningRollout.UrlOf).</summary>
+    public async Task<IReadOnlyDictionary<long, AgentSmith.Contracts.Pocs.PocRunningRollout>> RunningRolloutsAsync(
+        IReadOnlyList<long> pocIds, CancellationToken ct) =>
+        await unitOfWork.Set<PocRevision>().AsNoTracking()
+            .Where(r => pocIds.Contains(r.PocId) && unitOfWork.Set<Poc>().Any(p => p.Id == r.PocId && p.Revision == r.Number))
+            .Select(r => new { r.PocId, r.RolloutState, r.LiveUrl })
+            .ToDictionaryAsync(r => r.PocId, r => new AgentSmith.Contracts.Pocs.PocRunningRollout(r.RolloutState, r.LiveUrl), ct);
+
     public Task<Poc?> FindAsync(long id, CancellationToken ct) => Rows().FirstOrDefaultAsync(p => p.Id == id, ct);
 
     // 2026-12-01-9351b: a PoC is read with its co-makers, because who may see and act on it is decided on the row.

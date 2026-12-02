@@ -1218,6 +1218,10 @@ namespace AgentSmith.Infrastructure.Persistence.Postgresql.Migrations
                     b.Property<string>("ImageVerdictJson")
                         .HasColumnType("text");
 
+                    b.Property<string>("LiveUrl")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
                     b.Property<string>("ManifestJson")
                         .HasColumnType("text");
 

@@ -846,6 +846,7 @@ pocs:
   #   deadline_seconds: 600
   #   end_margin_seconds: 60
   #   commit_allowance_seconds: 120
+  #   address_wait_seconds: 180   # 2026-12-02-d5ff: without Argo CD, how long the PoC's address may take to answer
   # 2026-11-23-c81ee: a PoC's lifetime (defaults shown). A PoC expires lifetime_days after its creation;
   # its owner sees reminders on its page, may extend it max_owner_extensions times (an admin further);
   # an expired PoC whose owner saw no reminder is stopped, then deleted unseen_delete_after_days later.

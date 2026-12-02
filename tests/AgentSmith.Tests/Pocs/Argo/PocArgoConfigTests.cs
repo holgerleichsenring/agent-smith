@@ -19,15 +19,28 @@ public sealed class PocArgoConfigTests
         pocs.Problems().Should().BeEmpty("2026-11-30-c7d6: argo is optional; without it no rollout is followed");
     }
 
+    // 2026-12-02-d5ff: Argo CD is optional — an empty block and a url without a token are no problem, only not connected.
     [Fact]
-    public void Problems_NeedsOnlyUrlAndTokenSecret()
+    public void Problems_AnEmptyBlockOrAMissingToken_IsNoProblem_ButNotConnected()
     {
         var argo = new PocArgoConfig();
 
-        argo.Problems("main").Should().HaveCount(2).And.Contain(p => p.Contains(".url of target")).And.Contain(p => p.Contains(".token_secret"));
+        argo.Problems("main").Should().BeEmpty();
+        argo.IsConnected.Should().BeFalse();
         argo.Url = "https://argocd.example.internal";
+        argo.Problems("main").Should().BeEmpty("a token may come later");
+        argo.IsConnected.Should().BeFalse();
         argo.TokenSecret = "poc_argo_token";
         argo.Problems("main").Should().BeEmpty("2026-12-01-f674: the project is optional, the ApplicationSet keys are retired");
+        argo.IsConnected.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Problems_ATokenWithoutUrl_NamesTheUrl()
+    {
+        var argo = new PocArgoConfig { TokenSecret = "poc_argo_token" };
+
+        argo.Problems("main").Should().ContainSingle().Which.Should().Contain(".url of target");
     }
 
     // 2026-11-30-4b84d, reversed in part by 2026-12-01-f674 (operator): http to any host is accepted.

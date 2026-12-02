@@ -82,4 +82,25 @@ describe("pocChain", () => {
     expect(refused[0].look).toBe("bad");
     expect(refused[1].sentence).toBe("pocs.story.notReached");
   });
+
+  // 2026-12-02-d5ff: a rollout Argo CD did not follow is a note (not connected) or a warning (refused), never bad; Live is
+  // decided by the address check.
+  it("pocChain_Unfollowed_RolloutIsANote_LiveWaitsWithoutAnAnswer", () => {
+    const stages = pocChain({ ...REVISION, rolloutState: "unfollowed" }, steps(...COMMANDS.map(() => "success")), "https://todo.example");
+    expect(stages[8]).toMatchObject({ id: "rollout", look: "note", sentence: "pocs.story.rollout.note" });
+    expect(stages[9]).toMatchObject({ id: "live", look: "pending", sentence: "pocs.story.live.unconfirmed" });
+    expect(looks(stages)).not.toContain("bad");
+  });
+
+  it("pocChain_Refused_AddressAnswered_RolloutWarnsLiveIsDone", () => {
+    const stages = pocChain({ ...REVISION, rolloutState: "refused", liveUrl: "http://todo.example" }, steps(...COMMANDS.map(() => "success")), "http://todo.example");
+    expect(stages[8]).toMatchObject({ look: "warn", sentence: "pocs.story.rollout.warn" });
+    expect(stages[9]).toMatchObject({ look: "done", sentence: "pocs.story.live.answered", url: "http://todo.example" });
+  });
+
+  it("pocChain_Refused_WithoutSteps_ReadsFromTheRevision", () => {
+    const stages = pocChain({ ...REVISION, rolloutState: "refused" }, null, null);
+    expect(stages[8].look).toBe("warn");
+    expect(stages[9].sentence).toBe("pocs.story.live.unconfirmed");
+  });
 });

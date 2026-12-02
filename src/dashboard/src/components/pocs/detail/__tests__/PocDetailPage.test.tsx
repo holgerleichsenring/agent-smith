@@ -121,6 +121,33 @@ describe("PocDetailPage", () => {
     expect(screen.queryByTestId("poc-transferred")).not.toBeInTheDocument();
   });
 
+  // 2026-12-02-d5ff: Argo CD refused to show the rollout — an amber note with the fix, no failure alert, the neutral state word.
+  it("PocDetailPage_ArgoRefused_ShowsAWarningWithTheFix_NotAFailure", async () => {
+    getDetail.mockResolvedValue(detail({ state: "deployed" }));
+    getRevisions.mockResolvedValue({ revisions: [revision(3, { current: true, rolloutState: "refused" }), ...REVISIONS.slice(1)] });
+    await shown();
+    const note = screen.getByTestId("poc-detail-argo-refused");
+    expect(note).toHaveAttribute("role", "status");
+    expect(note).toHaveTextContent("Argo CD refused to show the rollout");
+    expect(note).toHaveTextContent("may not be running");
+    expect(note).toHaveTextContent("root application");
+    expect(screen.getByTestId("poc-detail-argo-refused-steps")).toHaveAttribute("href", expect.stringContaining("r-3"));
+    expect(screen.queryByTestId("poc-detail-failure")).not.toBeInTheDocument();
+    expect(screen.getByTestId("poc-detail-state")).toHaveTextContent("Deployed, not followed");
+  });
+
+  it("PocDetailPage_ArgoRefused_AddressAnswered_SaysTheAppRuns", async () => {
+    getRevisions.mockResolvedValue({ revisions: [revision(3, { current: true, rolloutState: "refused", liveUrl: "http://todo.poc.example.internal" })] });
+    await shown();
+    expect(screen.getByTestId("poc-detail-argo-refused")).toHaveTextContent("the address answers, so the app runs");
+  });
+
+  it("PocDetailPage_NotConnected_ShowsNoWarning", async () => {
+    getRevisions.mockResolvedValue({ revisions: [revision(3, { current: true, rolloutState: "unfollowed" })] });
+    await shown();
+    expect(screen.queryByTestId("poc-detail-argo-refused")).not.toBeInTheDocument();
+  });
+
   it("PocDetailPage_DeletePending_ShowsTheBadge", async () => {
     getDetail.mockResolvedValue(detail({ deletePending: true }));
     await shown();

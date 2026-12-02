@@ -27,16 +27,20 @@ public sealed class PocArgoConfig
     /// <summary>How many days before the token's expiry the probe and the studio warn.</summary>
     public int TokenWarnDays { get; set; } = 14;
 
+    /// <summary>2026-12-02-d5ff: Argo CD is connected once both <see cref="Url"/> and <see cref="TokenSecret"/> are set;
+    /// until then no rollout is followed and the PoC's address is checked instead.</summary>
+    public bool IsConnected => !string.IsNullOrWhiteSpace(Url) && !string.IsNullOrWhiteSpace(TokenSecret);
+
     /// <summary>What is wrong with these values, one sentence each naming the key, the value and the reason. Local values
-    /// only: whether <see cref="TokenSecret"/> names a catalog secret is a load finding.</summary>
+    /// only: whether <see cref="TokenSecret"/> names a catalog secret is a load finding. 2026-12-02-d5ff: an empty
+    /// token_secret is no problem — Argo CD is optional, and a block without a token is not connected yet; the url is
+    /// checked once the url or the token_secret is set.</summary>
     public IEnumerable<string> Problems(string target)
     {
         string K(string field) => $"{Key}.{field} of target '{target}'";
-        if (!PocServiceUrl.Accepts(Url))
+        var set = !string.IsNullOrWhiteSpace(Url) || !string.IsNullOrWhiteSpace(TokenSecret);
+        if (set && !PocServiceUrl.Accepts(Url))
             yield return $"{K("url")} is '{Url}'; {PocServiceUrl.Rule}, because the role token is sent there";
-        if (string.IsNullOrWhiteSpace(TokenSecret))
-            yield return $"{K("token_secret")} is empty; name the catalog secret of the AppProject role token, because every "
-                + "PoC rollout is read with it";
         if (TokenWarnDays < 0)
             yield return $"{K("token_warn_days")} is {TokenWarnDays}; it must be 0 or more, because a role token expires "
                 + "silently and every PoC run then fails; two weeks leaves time to mint and store a new one";

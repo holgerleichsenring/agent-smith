@@ -70,7 +70,7 @@ public sealed class PocRevision : EntityBase
     public string? BlockedStage { get; set; }
 
     /// <summary>2026-11-23-c81ec: how the latest rollout follow of this revision ended (PocRolloutStates: healthy |
-    /// failed), null while none ended.</summary>
+    /// failed; 2026-12-02-d5ff: unfollowed | refused), null while none ended.</summary>
     public string? RolloutState { get; set; }
 
     /// <summary>2026-11-23-c81ec: when that follow ended, UTC ticks.</summary>
@@ -78,4 +78,8 @@ public sealed class PocRevision : EntityBase
 
     /// <summary>2026-11-23-c81ec: the GitOps commit the latest follow of this revision followed — the Rollout page's link.</summary>
     public string? RolloutCommitSha { get; set; }
+
+    /// <summary>2026-12-02-d5ff: after a follow without Argo CD, the address that answered the check (scheme://host) —
+    /// the PoC's link from then on; null when none answered or nothing was checked.</summary>
+    public string? LiveUrl { get; set; }
 }

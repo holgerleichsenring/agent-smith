@@ -23,6 +23,12 @@ public sealed class PocRolloutConfig
     /// <summary>What sealing and the GitOps commit with its re-plans may take between the build and the follow.</summary>
     public int CommitAllowanceSeconds { get; set; } = 120;
 
+    public const string AddressWaitSecondsKey = Key + ".address_wait_seconds";
+
+    /// <summary>2026-12-02-d5ff: how long a follow without Argo CD waits for the PoC's address to answer; 0 checks
+    /// nothing.</summary>
+    public int AddressWaitSeconds { get; set; } = 180;
+
     public IReadOnlyList<string> Problems()
     {
         var problems = new List<string>();
@@ -38,6 +44,10 @@ public sealed class PocRolloutConfig
         if (CommitAllowanceSeconds < 0)
             problems.Add($"{CommitAllowanceSecondsKey} is {CommitAllowanceSeconds}; it must be 0 or more, because sealing "
                 + "and the GitOps commit with its re-plans run between the build and the follow");
+        if (AddressWaitSeconds is < 0 or > 1800)
+            problems.Add($"{AddressWaitSecondsKey} is {AddressWaitSeconds}; it must be 0 to 1800, because the app-of-apps reads "
+                + "the GitOps repo every 3 minutes by default, so a new file reaches the cluster within that, and a longer wait "
+                + "holds the PoC's run slot for a check that decides nothing");
         return problems;
     }
 }

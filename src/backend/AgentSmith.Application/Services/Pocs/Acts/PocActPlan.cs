@@ -57,8 +57,9 @@ public sealed class PocActPlan
     {
         if (order.Revision is not { } n) return PocActDecision.Refused($"A rollback of '{poc.Name}' names the revision to roll back to");
         if (target is null || target.Number != n) return PocActDecision.Refused($"'{poc.Name}' has no revision {n}");
-        if (target.RolloutState != PocRolloutStates.Healthy || target.Digest is not { } digest)
-            return PocActDecision.Refused($"Revision {n} of '{poc.Name}' never rolled out healthy; a rollback goes only to a healthy revision");
+        // 2026-12-02-d5ff: a revision committed without Argo CD following it was deployed too (PocRolloutStates.IsDeployed).
+        if (!PocRolloutStates.IsDeployed(target.RolloutState) || target.Digest is not { } digest)
+            return PocActDecision.Refused($"Revision {n} of '{poc.Name}' never rolled out; a rollback goes only to a revision that was deployed");
         if (n == current.Revision || digest == current.ImageDigest)
             return PocActDecision.Refused($"'{poc.Name}' already runs revision {current.Revision} ({current.ImageDigest}); roll back to another one");
         return new PocActDecision(current with { Revision = n, ImageDigest = digest }, false, null);

@@ -67,7 +67,8 @@ public sealed class ArgoCdHttp(HttpClient http, Uri server, string token, ILogge
                 "; the role token is refused or its AppProject role lacks the permission (pocs.targets[].argo.token_secret)",
             _ => string.Empty,
         };
-        return new ArgoCdException($"Argo CD {Server} answered status {code} for {path}{why}", isTransient: code >= 500);
+        return new ArgoCdException($"Argo CD {Server} answered status {code} for {path}{why}", isTransient: code >= 500,
+            isRefusal: status is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden); // 2026-12-02-d5ff
     }
 
     private const string ApplicationsPath = "api/v1/applications/";

@@ -366,7 +366,8 @@ export async function putPocVariables(pocId: number, body: PocVariablesChange, s
 // recorded it. rolloutState is null while the run still follows Argo CD; url is set only once it settled healthy. A
 // foreign PoC or run answers an empty 404, read here as "not found".
 
-export type PocRolloutState = "healthy" | "failed";
+// 2026-12-02-d5ff: unfollowed (Argo CD not connected) and refused (Argo CD refused to be read) — committed, not followed.
+export type PocRolloutState = "healthy" | "failed" | "unfollowed" | "refused";
 
 export interface PocRolloutView {
   pocId: number;
@@ -547,6 +548,8 @@ export interface PocRevisionRow {
   /** 2026-12-01-7cfbc: when it was uploaded (ISO) and the stage it is blocked at ("code" | "image"). */
   uploadedAt?: string | null;
   blockedStage?: string | null;
+  /** 2026-12-02-d5ff: after a follow without Argo CD, the address that answered (scheme://host); null when none did. */
+  liveUrl?: string | null;
 }
 
 export interface PocRevisionList {

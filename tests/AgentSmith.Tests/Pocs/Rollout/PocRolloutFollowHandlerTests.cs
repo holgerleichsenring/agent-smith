@@ -26,6 +26,7 @@ public sealed class PocRolloutFollowHandlerTests
 
     private readonly FakeArgoCd _argo = new();
     private readonly FakeRolloutStore _store = new();
+    private readonly FakeAddressProbe _probe = new();
     private readonly SkippingClock _clock = new();
     private readonly List<L1StepDetailEvent> _lines = [];
     private readonly FakeGitOpsStore _pocs = new()
@@ -124,28 +125,91 @@ public sealed class PocRolloutFollowHandlerTests
         (_argo.Polls, _clock.Waits).Should().Be((1, 0));
     }
 
+    // 2026-12-02-d5ff: a refusal is a warning, not a failure — the commit is done; the address decides Live.
     [Fact]
-    public async Task Execute_ArgoRefusesTheToken_FailsAndRecordsNothing()
+    public async Task Execute_ArgoRefusesTheToken_EndsDeployedAsRefused_AndChecksTheAddress()
     {
-        _argo.Refusal = new AgentSmith.Contracts.Exceptions.ArgoCdException("Argo CD https://argocd.poc.example.internal answered status 401 for api/v1/applications/poc-todo");
+        _argo.Refusal = new AgentSmith.Contracts.Exceptions.ArgoCdException(
+            "Argo CD https://argocd.poc.example.internal answered status 403 for api/v1/applications/poc-todo; either the token's role lacks "
+            + "'applications, get' or the application does not exist", isRefusal: true);
+        _probe.Status = url => url.Scheme == "https" ? 200 : null;
+
+        var result = await Handler().ExecuteAsync(Context(), default);
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        result.Message.Should().Contain("refused to show the rollout").And.Contain("403").And.Contain("application does not exist")
+            .And.Contain("https://todo.poc.example.internal/ answered (status 200)").And.NotContain("may not be running");
+        _store.Outcomes.Single().Should().Match<PocRolloutOutcome>(o => o.RolloutState == PocRolloutStates.Refused
+            && o.PocState == PocStates.Ready && o.LiveUrl == "https://todo.poc.example.internal" && o.WritesLiveUrl);
+        _store.Commits.Should().Equal("c0ffee");
+    }
+
+    [Fact]
+    public async Task Execute_ArgoRefuses_AndTheAddressNeverAnswers_SaysItMayNotRun_ButDoesNotFail()
+    {
+        _argo.Refusal = new AgentSmith.Contracts.Exceptions.ArgoCdException("answered status 401", isRefusal: true);
+
+        var result = await Handler().ExecuteAsync(Context(), default);
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        result.Message.Should().Contain("pocs.rollout.address_wait_seconds (180 s)").And.Contain("may not be running");
+        _store.Outcomes.Single().Should().Match<PocRolloutOutcome>(o => o.RolloutState == PocRolloutStates.Refused && o.LiveUrl == null);
+    }
+
+    [Fact]
+    public async Task Execute_AnArgoErrorThatIsNoRefusal_StillFailsAndRecordsNothing()
+    {
+        _argo.Refusal = new AgentSmith.Contracts.Exceptions.ArgoCdException("Argo CD https://argocd.poc.example.internal answered no JSON");
 
         var result = await Handler().ExecuteAsync(Context(), default);
 
         result.IsSuccess.Should().BeFalse();
-        result.Message.Should().Contain("401").And.Contain("Nothing was recorded");
+        result.Message.Should().Contain("Nothing was recorded");
         _store.Outcomes.Should().BeEmpty();
     }
 
-    // 2026-11-30-c7d6: a target without argo follows nothing; the PoC takes the committed state.
+    // 2026-11-30-c7d6 / 2026-12-02-d5ff: a target without argo follows nothing; the PoC takes the committed state, the
+    // revision reads unfollowed, and an address that answers over http only is the PoC's link.
     [Fact]
-    public async Task Execute_NoArgo_EndsSayingTheRolloutIsNotFollowed_AndTheStateIsTheCommittedOne()
+    public async Task Execute_NoArgo_EndsUnfollowed_AndRecordsTheAddressThatAnswered()
     {
+        _probe.Status = url => url.Scheme == "http" ? 404 : null;
+
         var result = await Handler(argo: false).ExecuteAsync(Context(), default);
 
         result.IsSuccess.Should().BeTrue(result.Message);
-        result.Message.Should().Contain("the rollout is not followed: pocs.targets[].argo is not set");
-        _store.Outcomes.Single().Should().Match<PocRolloutOutcome>(o => o.RolloutState == null && o.PocState == PocStates.Ready);
+        result.Message.Should().Contain("Argo CD is not connected (pocs.targets[].argo is not set)")
+            .And.Contain("http://todo.poc.example.internal/ answered (status 404)");
+        _store.Outcomes.Single().Should().Match<PocRolloutOutcome>(o => o.RolloutState == PocRolloutStates.Unfollowed
+            && o.PocState == PocStates.Ready && o.LiveUrl == "http://todo.poc.example.internal");
+        _store.Commits.Should().Equal("c0ffee");
         _argo.Polls.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Execute_ArgoWithoutToken_IsNotConnected()
+    {
+        _probe.Status = _ => 200;
+
+        var result = await Handler(token: false).ExecuteAsync(Context(), default);
+
+        result.Message.Should().Contain("pocs.targets[].argo.token_secret is empty");
+        _store.Outcomes.Single().RolloutState.Should().Be(PocRolloutStates.Unfollowed);
+        _argo.Polls.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Execute_NoArgo_AStop_ClearsTheAddress_AndLeavesTheRolloutState()
+    {
+        _pocs.Poc = _pocs.Poc with { Replicas = 0 };
+        var context = Context();
+        context.Pipeline.Set(ContextKeys.PocAct, PocActKinds.Stop);
+
+        (await Handler(argo: false).ExecuteAsync(context, default)).IsSuccess.Should().BeTrue();
+
+        _store.Outcomes.Single().Should().Match<PocRolloutOutcome>(o => o.RolloutState == null && o.PocState == PocStates.Stopped
+            && o.LiveUrl == null && o.WritesLiveUrl);
+        _probe.Probed.Should().BeEmpty();
     }
 
     [Fact]
@@ -196,7 +260,7 @@ public sealed class PocRolloutFollowHandlerTests
     {
         var context = Context();
         context.Pipeline.Set(ContextKeys.PocRolloutAbsent, true);
-        _argo.Refusal = new AgentSmith.Contracts.Exceptions.ArgoCdException("answered status 403");
+        _argo.Refusal = new AgentSmith.Contracts.Exceptions.ArgoCdException("answered status 403", isRefusal: true);
 
         var result = await Handler().ExecuteAsync(context, default);
 
@@ -225,10 +289,11 @@ public sealed class PocRolloutFollowHandlerTests
         return new PocRolloutFollowContext(pipeline, new ResolvedProject { Name = "poc-ann" }, PocSeeds.From(pipeline));
     }
 
-    private PocRolloutFollowHandler Handler(IModelRunSlots? slots = null, bool argo = true)
+    private PocRolloutFollowHandler Handler(IModelRunSlots? slots = null, bool argo = true, bool token = true)
     {
         var config = new AgentSmithConfig { Pocs = PocsConfigTests.Sound() };
         if (!argo) config.Pocs.Targets[0].Argo = null;
+        if (!token) config.Pocs.Targets[0].Argo!.TokenSecret = string.Empty;
         var source = new PocsConfigSource(Mock.Of<IConfigurationLoader>(l => l.LoadConfig(It.IsAny<string>()) == config), new ServerContext("c.yml"));
         var events = new Mock<IEventPublisher>();
         events.Setup(e => e.PublishAsync(It.IsAny<RunEvent>(), It.IsAny<CancellationToken>()))
@@ -236,6 +301,6 @@ public sealed class PocRolloutFollowHandlerTests
         var lines = new PocRolloutLines(events.Object, Mock.Of<IRunContextAccessor>(), NullLogger<PocRolloutLines>.Instance);
         return new PocRolloutFollowHandler(_pocs, _store, source, _argo, new PocRolloutExpectation(), new PocRolloutDeadline(_store, _clock, slots),
             new PocRolloutWatch(new PocRolloutVerdict(), lines, _clock, NullLogger<PocRolloutWatch>.Instance), new PocRolloutRecord(_store, _clock),
-            NullLogger<PocRolloutFollowHandler>.Instance);
+            new PocNotFollowedRecord(_store, new PocAddressWatch(_probe, lines, _clock), _clock), NullLogger<PocRolloutFollowHandler>.Instance);
     }
 }

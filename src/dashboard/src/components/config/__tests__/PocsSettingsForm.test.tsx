@@ -111,7 +111,7 @@ describe("PocsSettingsForm", () => {
       blockedRetentionDays: 7,
       variables: { maxNames: 64, maxValueKb: 4 },
       gitops: { commitAttempts: 3, maxFolderFiles: 500 },
-      rollout: { pollSeconds: 10, deadlineSeconds: 600, endMarginSeconds: 60, commitAllowanceSeconds: 120 },
+      rollout: { pollSeconds: 10, deadlineSeconds: 600, endMarginSeconds: 60, commitAllowanceSeconds: 120, addressWaitSeconds: 180 },
       runWallTimeSeconds: 2700,
       readinessPathMaxChars: 256,
       lifetime: { intervalSeconds: 3600, extendDays: 90, maxOwnerExtensions: 2, unseenDeleteAfterDays: 30 },

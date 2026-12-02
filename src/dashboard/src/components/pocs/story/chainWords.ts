@@ -27,6 +27,8 @@ export function gistOf(t: T, stages: ChainStage[], live: boolean): { text: strin
   if (stages.some((stage) => stage.look === "running") || live) return { text: t("pocs.story.gist.onItsWay"), tone: "run" };
   const last = stages[stages.length - 1];
   if (last.url) return { text: t("pocs.story.gist.live"), tone: "ok" };
+  // 2026-12-02-d5ff: committed, Argo CD did not follow it, and the address has not answered.
+  if (stages.some((stage) => stage.look === "note" || stage.look === "warn")) return { text: t("pocs.story.gist.notFollowed"), tone: "idle" };
   if (last.look === "done") return { text: t("pocs.story.gist.done"), tone: "ok" };
   return { text: t("pocs.story.gist.waiting"), tone: "idle" };
 }

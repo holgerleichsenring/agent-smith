@@ -38,6 +38,27 @@ public sealed class PocRolloutStoreTests : IDisposable
         (await store.HasHealthyRolloutAsync(poc.Id, _ct)).Should().BeTrue();
     }
 
+    // 2026-12-02-d5ff: a not-followed outcome writes the address that answered, counts as deployed for a later failure,
+    // and is what the readers see of the running revision; a later outcome that writes no address leaves it.
+    [Fact]
+    public async Task RecordOutcome_NotFollowed_WritesTheLiveUrl_AndTheRunningRolloutReadsIt()
+    {
+        var poc = await SeedAsync();
+        await _db.Set<Poc>().Where(p => p.Id == poc.Id).ExecuteUpdateAsync(set => set.SetProperty(p => p.Revision, 2));
+        var store = new PocRolloutRepository(_db);
+        var at = new DateTimeOffset(2026, 12, 2, 12, 0, 0, TimeSpan.Zero);
+
+        await store.RecordOutcomeAsync(new PocRolloutOutcome(poc.Id, 2, PocRolloutStates.Refused, at, PocStates.Ready)
+        {
+            LiveUrl = "http://shop.poc.example.internal", WritesLiveUrl = true,
+        }, _ct);
+        await store.RecordOutcomeAsync(new PocRolloutOutcome(poc.Id, 2, null, at, PocStates.Ready), _ct);
+
+        (await store.HasHealthyRolloutAsync(poc.Id, _ct)).Should().BeTrue();
+        var running = await new PocRepository(_db).RunningRolloutsAsync([poc.Id], _ct);
+        running[poc.Id].Should().Be(new PocRunningRollout(PocRolloutStates.Refused, "http://shop.poc.example.internal"));
+    }
+
     [Fact]
     public async Task RevisionOfRun_IsTheRunsRevision_ElseTheCurrentOne()
     {

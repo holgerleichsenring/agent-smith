@@ -26,6 +26,10 @@ public sealed class PocArgoDraftCheck(
         var problems = request.Argo.Problems(request.Target).ToList();
         if (problems.Count > 0)
             return Task.FromResult(new DraftCheckReport([DraftCheckStep.Fail(DraftCheckStep.Values, string.Join("; ", problems))]));
+        if (!request.Argo.IsConnected) // 2026-12-02-d5ff
+            return Task.FromResult(new DraftCheckReport([DraftCheckStep.Fail(DraftCheckStep.Values, $"{PocArgoConfig.Key}.url and "
+                + ".token_secret are not both set, so there is nothing to test; without them PoCs still deploy, and each run checks "
+                + "the PoC's address instead of following its rollout")]));
         var (step, token) = Secret(request.Argo.TokenSecret);
         return token is null
             ? Task.FromResult(new DraftCheckReport([step]))

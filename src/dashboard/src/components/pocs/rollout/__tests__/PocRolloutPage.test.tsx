@@ -123,6 +123,28 @@ describe("PocRolloutPage", () => {
     expect(screen.getByTestId("poc-rollout-step-PocRolloutFollow-look")).toHaveTextContent("running");
   });
 
+  // 2026-12-02-d5ff: committed without Argo CD following it — no failure; refused is said, and an answered address is linked.
+  it("PocRolloutPage_Refused_SaysSoAndLinksTheAddressThatAnswered", async () => {
+    getRollout.mockResolvedValue(rollout({ rolloutState: "refused", url: "http://todo.poc.example.internal" }));
+    fetchSteps.mockResolvedValue(STEPS);
+    render(<PocRolloutPage pocId={4} runId="r-7" />);
+
+    expect(await screen.findByTestId("poc-rollout-state")).toHaveTextContent("Argo CD refused");
+    expect(screen.getByTestId("poc-rollout-sub")).toHaveTextContent("Argo CD refused to show the rollout");
+    expect(screen.getByTestId("poc-rollout-url")).toHaveAttribute("href", "http://todo.poc.example.internal");
+    expect(screen.getByTestId("poc-rollout")).toHaveAttribute("data-rollout", "refused");
+  });
+
+  it("PocRolloutPage_Unfollowed_IsNeutral", async () => {
+    getRollout.mockResolvedValue(rollout({ rolloutState: "unfollowed", url: null }));
+    fetchSteps.mockResolvedValue(STEPS);
+    render(<PocRolloutPage pocId={4} runId="r-7" />);
+
+    expect(await screen.findByTestId("poc-rollout-state")).toHaveTextContent("Not followed");
+    expect(screen.getByTestId("poc-rollout-sub")).toHaveTextContent("Argo CD is not connected");
+    expect(screen.queryByTestId("poc-rollout-url")).not.toBeInTheDocument();
+  });
+
   it("PocRolloutPage_NotFound_SaysSo", async () => {
     getRollout.mockResolvedValue(null);
     render(<PocRolloutPage pocId={4} runId="r-x" />);
