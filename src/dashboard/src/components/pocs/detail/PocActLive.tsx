@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { relativeAgo } from "@/components/jobs/RunStats";
 import { useDateLocale, useT } from "@/hooks/useT";
-import { pocRolloutPagePath } from "@/lib/pocRevisionPath";
+import { pocRolloutPagePath, pocSectionPath } from "@/lib/pocRevisionPath";
 import type { PocAct, PocClusterAct } from "@/lib/pocsApi";
 import { fetchRunSteps, type RunStepRow } from "@/lib/runStepsApi";
 import { cn } from "@/lib/utils";
@@ -69,7 +69,7 @@ export function PocActLive({ pocId, card, version, blocked, acts, onRetry, show 
       at: new Date(run!.finishedAt ?? startedAt).toLocaleTimeString(locale, { timeStyle: "short" }),
     });
   return (
-    <div className={cn("poc-act-live", outcome)} data-testid="poc-act-live" data-outcome={card.kind === "pending" ? "pending" : outcome}
+    <div id="poc-act-live" className={cn("poc-act-live", outcome)} data-testid="poc-act-live" data-outcome={card.kind === "pending" ? "pending" : outcome}
       role={outcome === "failed" ? "alert" : "status"}>
       <div className="poc-act-live-head">
         <b data-testid="poc-act-live-head">{head}</b>
@@ -95,8 +95,16 @@ export function PocActLive({ pocId, card, version, blocked, acts, onRetry, show 
       )}
       <div className="poc-act-live-foot">
         {runLink}
-        {/* A rollback names its revision, a deployment's delete its title: neither is posted again from here. */}
-        {run && outcome === "failed" && (run.act === "rollback" || run.act === "delete"
+        {/* A rollback names its revision, a deployment's delete its title: neither is posted again from here.
+            2026-12-02-7754: a failed Delete PoC opens its confirmation in the danger zone (onRetry), which asks for the title again. */}
+        {run && outcome === "failed" && run.act === "remove" ? (blocked || !acts.remove
+          ? <button type="button" className="btn" disabled data-testid="poc-act-live-retry-remove">{t("pocs.act.retryRemove")}</button>
+          : (
+            <Link href={pocSectionPath(pocId, "danger")} className="btn" data-testid="poc-act-live-retry-remove"
+              onClick={() => onRetry("remove")}>
+              {t("pocs.act.retryRemove")}
+            </Link>
+          )) : run && outcome === "failed" && (run.act === "rollback" || run.act === "delete"
           ? <span className="poc-meta">{t(run.act === "rollback" ? "pocs.act.retryRollback" : "pocs.act.retryDelete")}</span>
           : (
             <button type="button" className="btn" disabled={blocked || !acts[run.act]} data-testid="poc-act-live-retry" onClick={() => onRetry(run.act)}>

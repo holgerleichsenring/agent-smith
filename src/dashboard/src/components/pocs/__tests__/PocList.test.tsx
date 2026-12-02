@@ -22,6 +22,17 @@ function list(pocs: PocRow[], mayImport = true): PocListAnswer {
 }
 
 describe("PocList", () => {
+  // 2026-12-02-7754: the PoC page sends the list here once Delete PoC's run deleted the PoC.
+  it("PocList_AfterDeletePoc_SaysWhichPocWasDeleted", () => {
+    render(<PocList list={list([poc(1, "shift-planner", "ready")])} showSettings deleted="Todo" />);
+    expect(screen.getByTestId("pocs-deleted")).toHaveTextContent("Todo was deleted.");
+  });
+
+  it("PocList_WithoutADelete_ShowsNoNotice", () => {
+    render(<PocList list={list([])} showSettings />);
+    expect(screen.queryByTestId("pocs-deleted")).not.toBeInTheDocument();
+  });
+
   it("PocList_NoPocs_ShowsTheEmptyStateAndTheTargetStrip", () => {
     render(<PocList list={list([])} showSettings />);
     expect(screen.getByTestId("pocs-empty")).toHaveTextContent("No PoCs yet");

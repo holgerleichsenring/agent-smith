@@ -22,6 +22,7 @@ const LABELS: Record<string, TextKey> = {
   SealPocVariables: "pocs.story.stage.seal",
   GitOpsCommit: "pocs.story.stage.gitops",
   PocRolloutFollow: "pocs.story.stage.rollout",
+  PocRemove: "pocs.act.step.remove", // 2026-12-02-7754
 };
 
 const RUNNING: Record<string, TextKey> = {
@@ -29,6 +30,7 @@ const RUNNING: Record<string, TextKey> = {
   SealPocVariables: "pocs.story.seal.running",
   GitOpsCommit: "pocs.story.gitops.running",
   PocRolloutFollow: "pocs.act.step.rollout.running",
+  PocRemove: "pocs.act.step.remove.running",
 };
 
 /** The act run's steps as the card shows them. */
@@ -44,21 +46,21 @@ export function actSteps(t: T, rows: RunStepRow[]): ActStep[] {
 
 const RUNNING_HEAD: Record<PocClusterAct, TextKey> = {
   stop: "pocs.act.running.stop", start: "pocs.act.running.start", rollback: "pocs.act.running.rollback", apply: "pocs.act.running.apply",
-  delete: "pocs.act.running.delete",
+  delete: "pocs.act.running.delete", remove: "pocs.act.running.remove",
 };
 const DONE_HEAD: Record<PocClusterAct, TextKey> = {
   stop: "pocs.act.done.stop", start: "pocs.act.done.start", rollback: "pocs.act.done.rollback", apply: "pocs.act.done.apply",
-  delete: "pocs.act.done.delete",
+  delete: "pocs.act.done.delete", remove: "pocs.act.done.remove",
 };
 const FAILED_HEAD: Record<PocClusterAct, TextKey> = {
   stop: "pocs.act.failed.stop", start: "pocs.act.failed.start", rollback: "pocs.act.failed.rollback", apply: "pocs.act.failed.apply",
-  delete: "pocs.act.failed.delete",
+  delete: "pocs.act.failed.delete", remove: "pocs.act.failed.remove",
 };
 
-/** The act's name as its button says it: "Apply", "Roll back", "Delete deployment". */
+/** The act's name as its button says it: "Apply", "Roll back", "Delete deployment", "Delete PoC". */
 export const ACT_LABEL: Record<PocClusterAct, TextKey> = {
   stop: "pocs.detail.act.stop", start: "pocs.detail.act.start", rollback: "pocs.detail.act.rollback", apply: "pocs.detail.act.apply",
-  delete: "pocs.detail.act.delete",
+  delete: "pocs.detail.act.delete", remove: "pocs.detail.act.remove",
 };
 
 /** The card's headline for an act by its outcome: "Applying the current settings", "Applied", "Apply didn't go through". */

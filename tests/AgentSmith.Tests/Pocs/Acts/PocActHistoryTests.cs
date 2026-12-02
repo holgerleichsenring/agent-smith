@@ -130,6 +130,24 @@ public sealed class PocActHistoryTests(PocVariablesFixture fixture) : IClassFixt
         newest.GetProperty("outcome").GetString().Should().Be("running", detail.GetRawText());
     }
 
+    // 2026-12-02-7754: Delete PoC is followed like the other acts — the read after its 201 names its run live and lists it
+    // running, though a remove writes no audit entry (it is found through LastRunId).
+    [Fact]
+    public async Task Detail_AfterADeletePocPost_ListsTheRemoveRunRunning()
+    {
+        var poc = await SeedAsync("follow-remove");
+        var post = await _client.CallAsync(Ann, HttpMethod.Post, $"/api/pocs/{poc.Id}/acts/remove", new { confirmName = "follow-remove" });
+        post.StatusCode.Should().Be(HttpStatusCode.Created, await post.Content.ReadAsStringAsync());
+        var runId = (await Json(post)).GetProperty("runId").GetString();
+
+        var detail = await Json(await _client.CallAsync(Ann, HttpMethod.Get, $"/api/pocs/{poc.Id}"));
+
+        detail.GetProperty("liveRunId").GetString().Should().Be(runId, detail.GetRawText());
+        var newest = detail.GetProperty("actRuns")[0];
+        (newest.GetProperty("runId").GetString(), newest.GetProperty("act").GetString(), newest.GetProperty("outcome").GetString())
+            .Should().Be((runId, "remove", "running"), detail.GetRawText());
+    }
+
     private static async Task<JsonElement> Json(HttpResponseMessage response) =>
         JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
 

@@ -283,6 +283,34 @@ public sealed class PocRolloutFollowHandlerTests
         _store.Undeployed.Should().BeEmpty();
     }
 
+    // 2026-12-02-7754: Delete PoC's deletion commit is done, so a follow Argo CD refuses goes on to delete the PoC, saying
+    // the prune is not confirmed; the deployment is not recorded undeployed — the row goes in the next step.
+    [Fact]
+    public async Task Execute_ACommittedRemove_ArgoRefuses403_GoesOn_SayingThePruneIsNotConfirmed()
+    {
+        var context = Context();
+        context.Pipeline.Set(ContextKeys.PocRolloutAbsent, true);
+        context.Pipeline.Set(ContextKeys.PocAct, PocActKinds.Remove);
+        _argo.Refusal = new AgentSmith.Contracts.Exceptions.ArgoCdException("answered status 403", isRefusal: true);
+
+        var result = await Handler().ExecuteAsync(context, default);
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        result.Message.Should().Contain("403").And.Contain("not confirmed").And.Contain("deleted next");
+        _store.Undeployed.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Execute_ACommittedRemove_AnArgoErrorThatIsNoRefusal_StillFails()
+    {
+        var context = Context();
+        context.Pipeline.Set(ContextKeys.PocRolloutAbsent, true);
+        context.Pipeline.Set(ContextKeys.PocAct, PocActKinds.Remove);
+        _argo.Refusal = new AgentSmith.Contracts.Exceptions.ArgoCdException("Argo CD https://argocd.poc.example.internal answered no JSON");
+
+        (await Handler().ExecuteAsync(context, default)).IsSuccess.Should().BeFalse();
+    }
+
     [Fact]
     public async Task Execute_NoChecksumPlaced_SettlesWhateverTheAnnotation()
     {
