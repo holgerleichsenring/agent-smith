@@ -1,12 +1,13 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PocDetail } from "@/lib/pocsApi";
-import { pocTabOf, pocTabPath, type PocTab } from "@/lib/pocRevisionPath";
+import { POC_SECTIONS, pocSectionOf, pocSectionPath, type PocSection } from "@/lib/pocRevisionPath";
 import { PocDetailPage } from "../PocDetailPage";
 
-// 2026-12-02-765fd: the PoC page is a frame and four tabs with their own addresses. The header and the act under way sit
-// above every tab; each tab shows only its own sections; a tab switch keeps the page's state (the act under way, the one
-// reminder-seen post); the danger zone ends Settings; the header holds no edits.
+// 2026-12-02-765fd: the PoC page is a frame with parts of their own addresses. The header and the act under way sit above
+// every part; each shows only its own content; a switch keeps the page's state (the act under way, the one reminder-seen
+// post); the header holds no edits. 2026-12-02-29a3a: the parts are sections in the shared section nav — Overview,
+// Deployments, then Settings: General, Variables, Readiness, People, Danger zone.
 
 const getDetail = vi.fn();
 const getRevisions = vi.fn();
@@ -48,8 +49,14 @@ function detail(over: Partial<PocDetail> = {}): PocDetail {
   };
 }
 
-const SECTIONS: Record<PocTab, string> = {
-  running: "poc-tab-panel-running", history: "poc-tab-panel-history", settings: "poc-tab-panel-settings", people: "poc-tab-panel-people",
+const SECTIONS: Record<PocSection, string> = {
+  overview: "poc-section-overview", deployments: "poc-section-deployments", general: "poc-section-general",
+  variables: "poc-section-variables", readiness: "poc-section-readiness", people: "poc-section-people", danger: "poc-section-danger",
+};
+
+const LABELS: Record<PocSection, string> = {
+  overview: "Overview", deployments: "Deployments", general: "General", variables: "Variables", readiness: "Readiness",
+  people: "People", danger: "Danger zone",
 };
 
 beforeEach(() => {
@@ -59,46 +66,84 @@ beforeEach(() => {
   postSeen.mockResolvedValue(undefined);
 });
 
-describe("PocTabs", () => {
-  it.each(["running", "history", "settings", "people"] as PocTab[])("Tab_%s_IsCurrent_AndShowsOnlyItsSections", async (tab) => {
-    render(<PocDetailPage pocId={4} tab={tab} />);
+describe("PocSections", () => {
+  it.each([...POC_SECTIONS])("Section_%s_IsCurrent_AndShowsOnlyItself", async (section) => {
+    render(<PocDetailPage pocId={4} section={section} />);
     await screen.findByTestId("poc-detail");
 
-    expect(screen.getByTestId(`poc-tab-${tab}`)).toHaveAttribute("aria-current", "page");
-    expect(screen.getByTestId(`poc-tab-${tab}`)).toHaveAttribute("href", pocTabPath(4, tab));
+    const item = screen.getByTestId(`section-nav-item-${LABELS[section]}`);
+    expect(item).toHaveAttribute("aria-current", "page");
+    expect(item).toHaveAttribute("href", pocSectionPath(4, section));
     for (const [other, id] of Object.entries(SECTIONS)) {
-      if (other === tab) expect(screen.getByTestId(id)).toBeInTheDocument();
+      if (other === section) expect(screen.getByTestId(id)).toBeInTheDocument();
       else expect(screen.queryByTestId(id)).not.toBeInTheDocument();
     }
     expect(screen.getByTestId("poc-detail-header")).toBeInTheDocument();
   });
 
+  it("Nav_ListsTheSectionsInOrder_UnderThePocsTitle_WithTheWayBackToAllPocs", async () => {
+    render(<PocDetailPage pocId={4} section="overview" />);
+    await screen.findByTestId("poc-detail");
+
+    const nav = screen.getByTestId("poc-nav");
+    const links = Array.from(nav.querySelectorAll("a")).map((a) => a.textContent);
+    expect(links).toEqual(["All PoCs", "Overview", "Deployments", "General", "Variables", "Readiness", "People", "Danger zone"]);
+    expect(screen.getByTestId("poc-nav-back")).toHaveAttribute("href", "/pocs");
+    expect(screen.getByTestId("section-nav-group-To-do")).toBeInTheDocument();
+    expect(screen.getByTestId("section-nav-group-Settings")).toBeInTheDocument();
+    expect(screen.getByTestId("section-nav-item-Danger zone")).toHaveClass("danger");
+    expect(nav).toHaveClass("strip");
+  });
+
+  it("Nav_ForWhoMayNotDelete_HasNoDangerZone_AndItsAddressSaysSo", async () => {
+    getDetail.mockImplementation(() => Promise.resolve(detail({ mayAct: false })));
+    render(<PocDetailPage pocId={4} section="danger" />);
+    await screen.findByTestId("poc-detail");
+
+    expect(screen.queryByTestId("section-nav-item-Danger zone")).not.toBeInTheDocument();
+    expect(screen.getByTestId("poc-section-danger-none")).toHaveTextContent("There is nothing you can delete here.");
+  });
+
+  it("General_PictureBesideNameAndAddress_LifetimeAsARowBelow", async () => {
+    render(<PocDetailPage pocId={4} section="general" />);
+    await screen.findByTestId("poc-detail");
+
+    const card = screen.getByTestId("poc-general-box");
+    expect(card).toContainElement(screen.getByTestId("poc-settings-image-box"));
+    expect(card).toContainElement(screen.getByTestId("poc-settings-naming-box"));
+    expect(card.firstElementChild).toBe(screen.getByTestId("poc-settings-image-box"));
+    const lifetime = screen.getByTestId("poc-detail-lifetime");
+    expect(card.compareDocumentPosition(lifetime) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(lifetime).toHaveClass("poc-lifetime-row");
+  });
+
+  it("Variables_SaveAndApply_SitsInTheVariablesCardBesideAddVariable", async () => {
+    render(<PocDetailPage pocId={4} section="variables" />);
+    const save = await screen.findByTestId("poc-detail-variables-save");
+
+    const card = screen.getByTestId("poc-detail-variables-table");
+    expect(card).toContainElement(save);
+    expect(save).toHaveTextContent("Save and apply");
+    expect(save).toHaveClass("primary");
+    expect(save.parentElement).toContainElement(screen.getByTestId("poc-detail-variables-table-add"));
+  });
+
   it("ASwitch_KeepsThePendingActUnderTheHeader_AndPostsSeenOnce", async () => {
     postAct.mockReturnValue(new Promise(() => undefined));
-    const view = render(<PocDetailPage pocId={4} tab="running" />);
+    const view = render(<PocDetailPage pocId={4} section="overview" />);
     await screen.findByTestId("poc-detail");
     fireEvent.click(screen.getByTestId("poc-detail-act-apply"));
     expect(screen.getByTestId("poc-act-live")).toHaveAttribute("data-outcome", "pending");
 
-    view.rerender(<PocDetailPage pocId={4} tab="settings" />);
+    view.rerender(<PocDetailPage pocId={4} section="readiness" />);
 
     expect(screen.getByTestId("poc-act-live")).toHaveAttribute("data-outcome", "pending");
     expect(screen.getByTestId("poc-detail-readiness-save")).toBeDisabled();
     await waitFor(() => expect(postSeen).toHaveBeenCalledTimes(1));
   });
 
-  it("Settings_ListsItsSectionsInOrder_TheDangerZoneLast", async () => {
-    render(<PocDetailPage pocId={4} tab="settings" />);
-    await screen.findByTestId("poc-detail");
-
-    const links = Array.from(screen.getByTestId("poc-settings-nav").querySelectorAll("a")).map((a) => a.getAttribute("href"));
-    expect(links).toEqual(["#poc-settings-variables", "#poc-settings-readiness", "#poc-settings-naming", "#poc-settings-image",
-      "#poc-settings-lifetime", "#poc-settings-danger"]);
-    expect(screen.getByTestId("poc-settings-danger")).toContainElement(screen.getByTestId("poc-detail-danger-remove"));
-  });
-
   it("Header_HoldsNoEdits_OpensTheLiveAddress_AndOffersTheNextVersion", async () => {
-    render(<PocDetailPage pocId={4} tab="running" />);
+    render(<PocDetailPage pocId={4} section="overview" />);
     const header = await screen.findByTestId("poc-detail-header");
 
     expect(header.querySelector(".poc-edit")).toBeNull();
@@ -110,20 +155,20 @@ describe("PocTabs", () => {
 
   it("Header_WithoutALiveAddress_HasNoOpen_AndForWhoMayNotAct_NoNextVersion", async () => {
     getDetail.mockImplementation(() => Promise.resolve(detail({ url: null, mayAct: false })));
-    render(<PocDetailPage pocId={4} tab="running" />);
+    render(<PocDetailPage pocId={4} section="overview" />);
     await screen.findByTestId("poc-detail-header");
 
     expect(screen.queryByTestId("poc-detail-url")).not.toBeInTheDocument();
     expect(screen.queryByTestId("poc-detail-new-version")).not.toBeInTheDocument();
   });
 
-  it("WithoutATab_ThePageReadsItFromTheAddress", async () => {
-    pathname.current = "/pocs/4/settings";
+  it("WithoutASection_ThePageReadsItFromTheAddress", async () => {
+    pathname.current = "/pocs/4/variables";
     try {
       render(<PocDetailPage pocId={4} />);
       await screen.findByTestId("poc-detail");
-      expect(screen.getByTestId("poc-tab-settings")).toHaveAttribute("aria-current", "page");
-      expect(screen.getByTestId("poc-tab-panel-settings")).toBeInTheDocument();
+      expect(screen.getByTestId("section-nav-item-Variables")).toHaveAttribute("aria-current", "page");
+      expect(screen.getByTestId("poc-section-variables")).toBeInTheDocument();
     } finally {
       pathname.current = "/pocs/4";
     }
@@ -137,14 +182,14 @@ describe("PocTabs", () => {
       commitSha: "abc1234def", mayRollBack: false, current: true, uploadedAt: "2026-12-01T10:00:00Z", blockedStage: null,
       scans: { code: fact("passed"), image: fact("passed", 2) },
     }] });
-    const view = render(<PocDetailPage pocId={4} tab="running" />);
+    const view = render(<PocDetailPage pocId={4} section="overview" />);
     await screen.findByTestId("poc-detail");
 
     await waitFor(() => expect(screen.getByTestId("poc-running-last-scan")).toHaveTextContent("Last scan: nothing blocks · 2 notes"));
     expect(screen.getByTestId("poc-running-last-scan-link")).toHaveAttribute("href", "/pocs/4/revisions/3");
     expect(screen.getByTestId("poc-running-source")).toHaveTextContent("abc1234");
 
-    view.rerender(<PocDetailPage pocId={4} tab="history" />);
+    view.rerender(<PocDetailPage pocId={4} section="deployments" />);
     expect(screen.getByTestId("poc-detail-revision-3-scans")).toHaveTextContent("Code ✓ · Image ✓ 2 notes");
   });
 
@@ -155,17 +200,21 @@ describe("PocTabs", () => {
       commitSha: "abc1234def", mayRollBack: false, current: true, uploadedAt: null, blockedStage: null,
       scans: { code: fact("passed"), image: fact("no-report") },
     }] });
-    render(<PocDetailPage pocId={4} tab="running" />);
+    render(<PocDetailPage pocId={4} section="overview" />);
 
     await waitFor(() => expect(screen.getByTestId("poc-running-last-scan")).toHaveTextContent("Code ✓ · Image no scan report"));
     expect(screen.getByTestId("poc-running-last-scan")).not.toHaveTextContent("nothing blocks");
   });
 
-  it("pocTabOf_ReadsTheTabFromTheAddress", () => {
-    expect(pocTabOf("/pocs/4")).toBe("running");
-    expect(pocTabOf("/pocs/4/history")).toBe("history");
-    expect(pocTabOf("/pocs/4/settings/")).toBe("settings");
-    expect(pocTabOf("/pocs/4/people")).toBe("people");
-    expect(pocTabOf(null)).toBe("running");
+  it("pocSectionOf_ReadsTheSectionFromTheAddress", () => {
+    expect(pocSectionOf("/pocs/4")).toBe("overview");
+    expect(pocSectionOf("/pocs/4/deployments")).toBe("deployments");
+    expect(pocSectionOf("/pocs/4/general/")).toBe("general");
+    for (const section of ["variables", "readiness", "people", "danger"]) expect(pocSectionOf(`/pocs/4/${section}`)).toBe(section);
+    expect(pocSectionOf("/pocs/4/history")).toBe("overview");
+    expect(pocSectionOf("/pocs/4/overview")).toBe("overview");
+    expect(pocSectionOf(null)).toBe("overview");
+    expect(pocSectionPath(4, "overview")).toBe("/pocs/4");
+    expect(pocSectionPath(4, "danger")).toBe("/pocs/4/danger");
   });
 });

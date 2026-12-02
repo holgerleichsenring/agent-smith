@@ -11,7 +11,7 @@ vi.mock("@/hooks/useShellScope", () => ({ useShellScope: () => shell.scope }));
 vi.mock("@/hooks/useRunStepEvents", () => ({ useRunStepEvents: () => ({ events: [] }) }));
 
 import { PocCard } from "../PocCard";
-import { RunningTab } from "../detail/RunningTab";
+import { OverviewSection } from "../detail/OverviewSection";
 import type { ActProgress } from "../detail/useActProgress";
 import { PocRevisionDetail } from "../blocked/PocRevisionPage";
 import { PocRolloutDetail } from "../rollout/PocRolloutPage";
@@ -52,8 +52,8 @@ function pages() {
   return render(
     <>
       <PocCard poc={ROW} />
-      {/* 2026-12-02-765fd: the last-run link moved from the header to the Running tab's last act. */}
-      <RunningTab poc={DETAIL} revisions={[]} busy={false} onAct={async () => true} progress={IDLE} />
+      {/* 2026-12-02-765fd: the last-run link moved from the header to the Running tab's last act (2026-12-02-29a3a: Overview). */}
+      <OverviewSection poc={DETAIL} revisions={[]} busy={false} onAct={async () => true} progress={IDLE} />
       <PocRevisionDetail view={REVISION} />
       <PocRolloutDetail view={ROLLOUT} steps={STEPS} revision={REVISION} />
     </>,

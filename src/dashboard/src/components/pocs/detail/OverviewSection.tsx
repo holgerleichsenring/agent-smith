@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useT } from "@/hooks/useT";
 import { useShellScope } from "@/hooks/useShellScope";
 import type { PocDetail, PocRevisionRow } from "@/lib/pocsApi";
-import { pocRevisionPagePath, pocTabPath } from "@/lib/pocRevisionPath";
+import { pocRevisionPagePath, pocSectionPath } from "@/lib/pocRevisionPath";
 import { lastScanLine } from "@/lib/pocScans";
 import { runPath } from "@/lib/runPath";
 import { ActButtons } from "./ActButtons";
@@ -13,17 +13,18 @@ import { shortDigest } from "./DesiredState";
 import { PocActLive } from "./PocActLive";
 import type { ActProgress } from "./useActProgress";
 
+// 2026-12-02-29a3a: the Overview section (the Running tab before; the operator renamed it).
 // 2026-12-02-765fd: the Running tab — the running revision's head and its facts (address, image, replicas, readiness,
 // source commit, the last act as one line), then the cluster acts. It grew out of DesiredState; the act under way sits
 // under the header on every tab, so only its folded line is here.
 
-export function RunningTab({ poc, revisions, busy, onAct, progress, extra }: {
+export function OverviewSection({ poc, revisions, busy, onAct, progress, extra }: {
   poc: PocDetail; revisions: PocRevisionRow[]; busy: boolean; onAct: RunAct; progress: ActProgress; extra?: React.ReactNode;
 }) {
   const t = useT();
   const current = revisions.find((row) => row.current) ?? null;
   return (
-    <div className="poc-tab-panel" data-testid="poc-tab-panel-running">
+    <div className="poc-tab-panel" data-testid="poc-section-overview">
       <section className="poc-box" data-testid="poc-detail-desired">
         <RevisionHead poc={poc} current={current} />
         <dl className="poc-kv poc-facts">
@@ -63,7 +64,7 @@ function RevisionHead({ poc, current }: { poc: PocDetail; current: PocRevisionRo
       <h2 data-testid="poc-detail-desired-revision">
         {poc.desired.revision !== null ? t("pocs.rollout.revision", { revision: poc.desired.revision }) : t("pocs.running.noRevision")}
       </h2>
-      <Link href={pocTabPath(poc.id, "history")} data-testid="poc-running-story">{t("pocs.running.story")} →</Link>
+      <Link href={pocSectionPath(poc.id, "deployments")} data-testid="poc-running-story">{t("pocs.running.story")} →</Link>
       {current?.uploadedAt && <span className="poc-meta">{t("pocs.running.uploaded", { at: new Date(current.uploadedAt).toLocaleString() })}</span>}
     </div>
   );

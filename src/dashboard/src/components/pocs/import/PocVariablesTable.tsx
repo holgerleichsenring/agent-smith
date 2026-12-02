@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useT } from "@/hooks/useT";
 import type { PocVariableInput } from "@/lib/pocsApi";
 
@@ -26,8 +27,12 @@ export function variablesToSend(rows: PocVariableInput[]): PocVariableInput[] {
   return rows.filter((row) => row.name.trim() !== "").map((row) => ({ ...row, name: row.name.trim() }));
 }
 
-export function PocVariablesTable({ rows, onChange, disabled, testId = "poc-variables" }: {
+// 2026-12-02-29a3a: the PoC page puts its save in the footer row beside Add variable (footer) and what the save did under
+// it (children); the import page passes neither.
+
+export function PocVariablesTable({ rows, onChange, disabled, testId = "poc-variables", footer, children }: {
   rows: PocVariableInput[]; onChange: (rows: PocVariableInput[]) => void; disabled?: boolean; testId?: string;
+  footer?: ReactNode; children?: ReactNode;
 }) {
   const t = useT();
   const setAt = (i: number, patch: Partial<PocVariableInput>) =>
@@ -84,7 +89,9 @@ export function PocVariablesTable({ rows, onChange, disabled, testId = "poc-vari
           onClick={() => onChange([...rows, emptyVariable()])}>
           {t("pocs.variables.add")}
         </button>
+        {footer}
       </div>
+      {children}
     </section>
   );
 }

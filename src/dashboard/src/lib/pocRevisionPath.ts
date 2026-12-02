@@ -14,20 +14,21 @@ export function pocDetailPagePath(pocId: number): string {
   return `/pocs/${encodeURIComponent(String(pocId))}`;
 }
 
-/** 2026-12-02-765fd: the tabs of a PoC's page, each with its own address. */
-export type PocTab = "running" | "history" | "settings" | "people";
+/** 2026-12-02-29a3a: the sections of a PoC's page in the order its section nav lists them, each with its own address
+ *  (765fd's four tabs before). */
+export type PocSection = "overview" | "deployments" | "general" | "variables" | "readiness" | "people" | "danger";
 
-export const POC_TABS: readonly PocTab[] = ["running", "history", "settings", "people"];
+export const POC_SECTIONS: readonly PocSection[] = ["overview", "deployments", "general", "variables", "readiness", "people", "danger"];
 
-/** 2026-12-02-765fd: the address of one tab of a PoC's page; Running is the PoC's own address. */
-export function pocTabPath(pocId: number, tab: PocTab): string {
-  return tab === "running" ? pocDetailPagePath(pocId) : `${pocDetailPagePath(pocId)}/${tab}`;
+/** 2026-12-02-29a3a: the address of one section of a PoC's page; Overview is the PoC's own address. */
+export function pocSectionPath(pocId: number, section: PocSection): string {
+  return section === "overview" ? pocDetailPagePath(pocId) : `${pocDetailPagePath(pocId)}/${section}`;
 }
 
-/** 2026-12-02-765fd: the tab an address of a PoC's page names; any other address is Running. */
-export function pocTabOf(pathname: string | null | undefined): PocTab {
+/** 2026-12-02-29a3a: the section an address of a PoC's page names; any other address is Overview. */
+export function pocSectionOf(pathname: string | null | undefined): PocSection {
   const last = (pathname ?? "").replace(/\/+$/, "").split("/").pop();
-  return POC_TABS.includes(last as PocTab) ? (last as PocTab) : "running";
+  return last !== "overview" && POC_SECTIONS.includes(last as PocSection) ? (last as PocSection) : "overview";
 }
 
 /** 2026-12-01-7adea: the import page bound to one PoC — the ZIP becomes its next revision. */

@@ -126,6 +126,7 @@
 .mock-shell.section-nav .nav-h { padding: 14px 10px 4px; }
 .sn-back { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 6px; color: var(--ink-3); text-decoration: none; font-size: 13px; }
 .sn-back:hover { color: var(--ink); }
+.mock-shell.section-nav .nav.danger { color: var(--bad); }
 
 @media (max-width: 760px) {
   .app-sidebar { flex-basis: 62px; width: 62px; }
@@ -138,6 +139,11 @@
   .app-topbar { padding: 0 16px; }
   .with-section-nav { flex-direction: column; }
   .mock-shell.section-nav { position: static; flex-basis: auto; width: 100%; max-height: none; border-right: 0; border-bottom: 1px solid var(--color-app-line); }
+  /* 2026-12-02-29a3a: a strip is one row that scrolls sideways; its group headings give way to the rows */
+  .mock-shell.section-nav.strip { flex-direction: row; align-items: center; overflow-x: auto; padding: 4px 10px; scrollbar-width: none; }
+  .mock-shell.section-nav.strip::-webkit-scrollbar { display: none; }
+  .mock-shell.section-nav.strip .nav-h { display: none; }
+  .mock-shell.section-nav.strip .nav, .mock-shell.section-nav.strip .sn-back { flex: none; min-height: 44px; white-space: nowrap; }
 }
 
 /* ===== state pills (2026-11-16-0440b) ====================================== */

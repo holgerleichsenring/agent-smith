@@ -31,6 +31,10 @@ export interface SectionNavItemProps {
    * The href stays real, so the item is still copyable and openable in a tab.
    */
   onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
+  /** 2026-12-02-29a3a: a plain row, without the icon slot (a PoC's sections). */
+  plain?: boolean;
+  /** 2026-12-02-29a3a: a row whose page holds irreversible acts reads red. */
+  tone?: "danger";
 }
 
 export function SectionNavItem(props: SectionNavItemProps) {
@@ -44,9 +48,9 @@ export function SectionNavItem(props: SectionNavItemProps) {
       data-hot={props.hot ? "true" : "false"}
       aria-current={props.active ? "page" : undefined}
       onClick={props.onClick}
-      className={cn("nav", props.active && "on")}
+      className={cn("nav", props.active && "on", props.tone)}
     >
-      <span className="ni">
+      {!props.plain && <span className="ni">
         {props.icon ?? (
           <span
             data-testid="section-nav-item-dot"
@@ -61,7 +65,7 @@ export function SectionNavItem(props: SectionNavItemProps) {
             aria-label={props.hot ? t("shell.nav.dot.attention") : props.live ? t("shell.nav.dot.live") : t("shell.nav.dot.idle")}
           />
         )}
-      </span>
+      </span>}
       {props.label}
       {props.count !== undefined && (
         <span
