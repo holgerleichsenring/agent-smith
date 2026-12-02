@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-8d8d
+goal: "Stop, Start, Apply and Roll back show their run live in the cluster card and stay in the PoC's history, and a story with many revisions folds its older rows into one line."
+
+applies_to: "dashboard (pocs/detail: ActButtons, PocActLive, useActProgress, actRunWords, PocDetailPage; pocs/story: PocStory, ActStoryRow, storyFold; pocsApi, pocClusterActs, pocs.css, i18n); default (Pocs/Detail: PocActHistory, PocActRunView, PocDetailAnswer, PocDetailReader; PocLastRun)"
+
+requires: [2026-12-01-e317, 2026-12-01-7cfbc, 2026-12-01-9351b, 2026-12-02-d5ff]
+
+upgrade_impact: "Behind pocs.enabled. GET /api/pocs/{id} answers a new field actRuns. No schema change."
+
+facts:
+  - claim: "Stop, Start, Rollback and Apply each queue a run of the PocRender preset: LoadCatalog, PocAct, SealPocVariables, GitOpsCommit, PocRolloutFollow; LoadCatalog is an internal step."
+    evidence: "src/backend/AgentSmith.Contracts/Commands/PipelinePresets.Poc.cs:31-41, src/backend/AgentSmith.Contracts/Commands/CommandStepClasses.Map.cs:96"
+  - claim: "A variables change and a readiness change start the same poc-apply run through PocActLauncher."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Variables/PocVariableApply.cs:14, src/dashboard/src/components/pocs/detail/ReadinessSetting.tsx"
+  - claim: "The server already refuses a second run of a PoC while one is live: the run gate's claim loses and the act answers 409 naming the run."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/PocRunGate.cs:41-50, tests/AgentSmith.Tests/Pocs/Acts/PocActEndpointTests.cs:Act_WhileARunIsLive_Answers409NamingIt"
+  - claim: "An act's audit entry (with its run id) is written when its GitOps commit lands (PocActedEvent), not when the run ends; a failed act before the commit leaves no entry, only Poc.LastRunId names it."
+    evidence: "src/backend/AgentSmith.Infrastructure.Persistence/Services/PocActedProjection.cs, src/backend/AgentSmith.Infrastructure.Persistence/Repositories/PocRunGateRepository.cs:24-27"
+  - claim: "Runs carry no PoC id, so a PoC's runs are found only through its revisions, its audit entries and LastRunId — the same three the PoC run-steps route admits."
+    evidence: "src/backend/AgentSmith.Infrastructure.Persistence/Entities/Run.cs, src/backend/AgentSmith.Infrastructure.Persistence/Repositories/PocRepository.cs:23-26"
+  - claim: "The page already has a started notice per act (poc-acted), a failure line for any failed last run (PocFailureLine) and the full audit list; the story marks the newest revision live for any live run."
+    evidence: "src/dashboard/src/components/pocs/detail/PocDetailPage.tsx:183-198, src/dashboard/src/components/pocs/detail/AuditList.tsx, src/dashboard/src/components/pocs/story/PocStory.tsx:35,58"
+  - claim: "The detail page re-reads itself every ROLLOUT_POLL_INTERVAL_MS while liveRunId is set; onAct clears busy as soon as the POST answers."
+    evidence: "src/dashboard/src/components/pocs/detail/PocDetailPage.tsx:72-82,125-139"
+  - claim: "The revisions route answers every revision of the PoC, newest first, unpaged."
+    evidence: "src/backend/AgentSmith.Infrastructure.Persistence/Repositories/PocRepository.cs:33-35"
+  - claim: "The revision Retry (7adeb) re-runs a poc-deploy of a revision; it does not fit an act run."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Detail/PocDetailReader.cs:48-53"
+
+scope:
+  in: >
+    SERVER: PocActHistory lists the PoC's cluster-act runs (stop, start, rollback, apply — by the run's preset) found
+    through its audit entries' run ids and LastRunId, newest first: run id, act, actor (the audit entry's; null before
+    the commit landed), byYou, startedAt, finishedAt, outcome (running while it is the live run, done when delivered,
+    failed otherwise, cancelled included — an unfinished run that is not the live one failed), the reason (the run's
+    summary) when failed, and expiry (its audit act is 'expired': the lifetime pass's stop, labelled so). byYou compares
+    the audit actor with the caller's principal, the value the launcher records. A run that failed before its commit has
+    no audit entry and is listed only while LastRunId names it.
+    GET /api/pocs/{id} carries it as actRuns. PocLastRun gains StartedAt.
+    CARD: the cluster card's top shows the newest act run: while it runs (or the click awaits the server) a live
+    mini-story — header "<Applying the current settings> · started 12 s ago", a segmented bar and the run's own
+    non-internal steps (from the PoC run-steps route) with each finished step's time and the running step's sentence;
+    done and watched on this page — "Applied · took 48 s · 10:53", all steps green, then after 30 s one line
+    "Applied 2m ago" (on a page load it is that line at once); failed — expanded, red, the reason and Retry (the same
+    act again; none for a rollback). The steps are read again on every page re-read while it runs and once when it ended.
+    REPLACES: the card replaces the poc-acted started notice for these four acts (Delete keeps it) and owns a failed
+    act's alert: PocFailureLine stays for every other failed last run. AuditList stays the full trail.
+    PENDING: a click on one of the four acts shows it running at once, until the page read lists the run id (watched);
+    a refused POST clears it and shows the refusal. Gating reads pending or liveRunId, never busy alone.
+    GATING: while an act or any other run of the PoC runs, Stop/Start/Apply are disabled: the running act's line reads
+    "Running now.", the others "Waits until <Act> is done." (another run: "Waits until the PoC's current run is done.").
+    HISTORY: the story feed interleaves act rows with the revisions by time: act tag, outcome, by whom and when, its
+    duration, its run page. The story marks a revision live only when its own run is the live one.
+    FOLD: the story always shows the current revision (none: the newest), the newest revision and a running act; then
+    the 3 most recent other entries; everything older folds into one line ("46 older revisions · 3 went live · 5 older
+    acts · last 30 Oct"; went live = rolloutState healthy or a liveUrl) with Show all, which shows them all in place.
+  out: "A duration estimate (dropped by the operator). Server and client paging of revisions. Grouping failed attempts between two live revisions. Delete's progress (danger zone). Recording an act run at claim time so one that failed before its commit stays listed after the next run (a schema change, its own spec)."
+
+steps:
+  - id: server
+    action: "PocLastRun.StartedAt; PocActRunView; PocActHistory; PocDetailAnswer.ActRuns; PocDetailReader wiring; DI."
+  - id: model
+    action: "pocsApi PocActRun; actRunWords (step words, header words); storyFold (pure fold)."
+  - id: ui
+    action: "PocActLive, ActButtons gating, PocDetailPage pending + failure banner, PocStory act rows + fold line, pocs.css, i18n en + de."
+  - id: tests
+    action: "Below."
+
+tests:
+  - "PocActHistoryTests (HTTP, PocActEndpointTests fixture): actRuns lists audit and last-run act runs newest first with outcome, actor and reason; a poc-deploy run is not listed; an unfinished non-live run is failed"
+  - "PocActLive/PocDetailPage vitest: a click shows the act running before the POST answers; the run's steps with times and the running sentence; siblings disabled with the wait line; done shows took then collapses; a failed act stays expanded with the reason and Retry re-posts the act"
+  - "PocStory vitest: act rows in the feed; with 50 revisions the current and newer ones and 3 more show, the fold line counts the rest, Show all shows them all; a running act is never folded"
+  - "storyFold unit tests: no current revision, current is the newest, failed revisions newer than current, only acts, summary counts"
+  - "PocActEndpointTests: the PoC run-steps route reads an act run through its audit entry after LastRunId moved on"
+  - "PocDetailPage vitest: a refused act clears the pending state; the newest revision is not live during an act run"
+
+done:
+  - "Affected dotnet and vitest classes green, pnpm build green; full gate green at the spec commit."
