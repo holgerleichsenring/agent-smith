@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.248.0](https://github.com/codeably-ai/codeably/compare/v0.247.0...v0.248.0) (2026-12-02)
+
+
+### Features
+
+* **pocs:** Stop, Start and Apply show their run live and stay in the history (2026-12-02-8d8d) ([180669c](https://github.com/codeably-ai/codeably/commit/180669c5a3cc58b9342ac4c4b60b64e0f837c44d))
+* **pocs:** Stop, Start and Apply show their run live and stay in the history (2026-12-02-8d8d) ([7c39b7f](https://github.com/codeably-ai/codeably/commit/7c39b7f6949c59654a8c6e393826a82a2eca654f))
+
+
+### Bug Fixes
+
+* **pocs:** a 404 is not live; names that must start with a letter come from {namespace} (2026-12-02-ceb4) ([d90d884](https://github.com/codeably-ai/codeably/commit/d90d8840fcdab6df5b00357ad14e85e910463d66))
+* **pocs:** a 404 is not live; names that must start with a letter come from {namespace} (2026-12-02-ceb4) ([8c89743](https://github.com/codeably-ai/codeably/commit/8c897430ba8bb0feef90ae37b65881b468f8b83c))
+* **pocs:** a template line holding only {variables} drops out when there are none (2026-12-02-a44d) ([22832db](https://github.com/codeably-ai/codeably/commit/22832dbf5d27041ec5a6e4e538841a22104cae15))
+* **pocs:** a template line holding only {variables} drops out when there are none (2026-12-02-a44d) ([23067a2](https://github.com/codeably-ai/codeably/commit/23067a241676e9c4847decc508a84da8c3d787e8))
+
 ## [0.247.0](https://github.com/codeably-ai/codeably/compare/v0.246.0...v0.247.0) (2026-12-02)
 
 
