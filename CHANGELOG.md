@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.252.0](https://github.com/codeably-ai/codeably/compare/v0.251.0...v0.252.0) (2026-12-02)
+
+
+### Features
+
+* **skills:** pin codeably-skills v5.51.0, asset codeably-skills-&lt;version&gt;.tar.gz only (2026-12-02-2558) ([16eaf43](https://github.com/codeably-ai/codeably/commit/16eaf430dceda2c03339952cfca529a48909a622))
+* **skills:** pin codeably-skills v5.51.0, download only codeably-skills-&lt;version&gt;.tar.gz, accept the codeably-skills evidence qualifier (2026-12-02-2558) ([bf7d864](https://github.com/codeably-ai/codeably/commit/bf7d86417afd05595f70020b621fa99ea56694af))
+
 ## [0.251.0](https://github.com/codeably-ai/codeably/compare/v0.250.0...v0.251.0) (2026-12-02)
 
 
