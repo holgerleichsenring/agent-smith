@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.247.0](https://github.com/codeably-ai/codeably/compare/v0.246.0...v0.247.0) (2026-12-02)
+
+
+### Features
+
+* **pocs:** a new PoC's folder and branch carry no person (2026-12-01-9351a) ([60f7a25](https://github.com/codeably-ai/codeably/commit/60f7a25e764901a91ee99ca0e738c3a2df05c99f))
+* **pocs:** an admin hands a PoC to a project — poc-transfer copies its code onto a branch and starts a Work it out (2026-12-01-bfd2a) ([669957b](https://github.com/codeably-ai/codeably/commit/669957b6cc7ec21c4f02d7b9ee1788f2efc09872))
+* **pocs:** an admin transfers a PoC to a project and starts a Work it out (2026-12-01-bfd2a, 2026-12-01-bfd2b) ([ef5b945](https://github.com/codeably-ai/codeably/commit/ef5b94541ceb37f943292f29b018f102da4ef9d6))
+* **pocs:** an owner change moves the PoC into the new owner's project (2026-12-02-d5fb) ([3909bb8](https://github.com/codeably-ai/codeably/commit/3909bb86907171905623dcced9671ea66e01e641))
+* **pocs:** an owner change moves the PoC into the new owner's project (2026-12-02-d5fb) ([83d7048](https://github.com/codeably-ai/codeably/commit/83d7048baea978b9fe43ac08d4b7a85fdd0bc447))
+* **pocs:** Argo CD is optional, a refused follow warns (2026-12-02-d5ff) ([7693d22](https://github.com/codeably-ai/codeably/commit/7693d22ee50f5e08c88edfa35c4366045f5d41d4))
+* **pocs:** Argo CD is optional, a refused follow warns (2026-12-02-d5ff) ([d46be21](https://github.com/codeably-ai/codeably/commit/d46be21f85c2292d61d22e843522572bd7b3998f))
+* **pocs:** several makers per PoC (2026-12-01-9351b) ([e064d10](https://github.com/codeably-ai/codeably/commit/e064d10d612f89b81ca7f4eeb8a31320537bc872))
+* **pocs:** several makers per PoC; folder and branch without a person (2026-12-01-9351a, 2026-12-01-9351b) ([c20fccd](https://github.com/codeably-ai/codeably/commit/c20fccdfc054901f5786d9eb926f92be6b913be9))
+* **pocs:** the PoC page offers admins a Hand over card and dialog, and shows every viewer the hand-over (2026-12-01-bfd2b) ([c909df8](https://github.com/codeably-ai/codeably/commit/c909df8afdf09b4b8e2e087bdb18a6b1a29ae846))
+* **pocs:** warn when the template sits in the GitOps root's sync scope; explain Argo CD's 403 (2026-12-01-2e9e) ([75f3f4a](https://github.com/codeably-ai/codeably/commit/75f3f4a203f0b5f914bc498efdddb226d2473a1d))
+* **pocs:** warn when the template sits in the GitOps root's sync scope; explain Argo CD's 403 (2026-12-01-2e9e) ([8604df9](https://github.com/codeably-ai/codeably/commit/8604df9930afca5bf00b3fc0b79e8a762f0aafc7))
+* **website:** the vibe coding page tells the PoC lifecycle up to transfer (2026-12-01-a290) ([6ba8f05](https://github.com/codeably-ai/codeably/commit/6ba8f05005c5bb1777e5b50a089c75b56da01e6e))
+* **website:** who has your company's vibe coding under control? (2026-12-01-a290) ([e61b501](https://github.com/codeably-ai/codeably/commit/e61b5016bf1bb58a400c0a5aa3de1955a029c948))
+* **website:** who has your company's vibe coding under control? (2026-12-01-a290) ([25ac175](https://github.com/codeably-ai/codeably/commit/25ac175b8fc6dcb1d32173e9490859294fa19090))
+
 ## [0.246.0](https://github.com/codeably-ai/codeably/compare/v0.245.0...v0.246.0) (2026-12-01)
 
 
