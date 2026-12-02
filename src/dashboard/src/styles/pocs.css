@@ -173,20 +173,17 @@
 .mock-pocs .poc-detail-main { min-width: 0; }
 .mock-pocs .poc-detail-host { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .mock-pocs .poc-detail-head .poc-meta { margin-top: 6px; }
-.mock-pocs .poc-detail-head .poc-key-inline { white-space: nowrap; }
 .mock-pocs .poc-edit { display: inline-grid; place-items: center; padding: 4px; border: 0; border-radius: var(--r-s); background: none; color: var(--ink-3); cursor: pointer; }
 .mock-pocs .poc-edit:hover { background: var(--panel-2); color: var(--ink); }
 .mock-pocs .poc-edit:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; color: var(--ink); }
 @media (max-width: 600px) {
   .mock-pocs .m-head.poc-detail-head { grid-template-columns: auto minmax(0, 1fr); }
   .mock-pocs .poc-detail-cta { grid-column: 1 / -1; }
-  .mock-pocs .poc-detail-cta .btn { display: block; width: 100%; text-align: center; }
 }
 .mock-pocs .poc-detail-head .msub a { color: var(--ink-2); text-decoration: none; }
 .mock-pocs .poc-detail-head .msub a:hover { color: var(--ink); }
 .mock-pocs .poc-detail-head .poc-meta a { color: var(--ink-2); }
 .mock-pocs .poc-detail-state { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--ink-2); }
-.mock-pocs .poc-detail-cols { margin-top: 16px; }
 .mock-pocs .poc-acted { margin-bottom: 12px; padding: 12px 16px; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--panel); color: var(--ink-2); }
 .mock-pocs .poc-acted a { color: var(--ink); }
 .mock-pocs .poc-table-scroll { overflow-x: auto; }
@@ -341,3 +338,32 @@
 @media (max-width: 560px) { .mock-pocs .poc-act-entry { grid-template-columns: auto minmax(0, 1fr); } }
 .mock-pocs .poc-story-fold { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 14px; border: 1px dashed var(--line-2); border-radius: var(--r); }
 @media (prefers-reduced-motion: reduce) { .mock-pocs .poc-act-bar i.running { animation: none; } }
+
+/* 2026-12-02-765fd: the PoC page's tabs. The header, the act under way and the banners sit above them on every tab. */
+.mock-pocs .poc-detail-cta { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.mock-pocs .poc-detail > .poc-act-live { margin: 0 0 14px; }
+.mock-pocs .poc-tabs { display: flex; gap: 4px; margin: 18px 0 16px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.mock-pocs .poc-tabs::-webkit-scrollbar { display: none; }
+.mock-pocs .poc-tabs a { flex: none; padding: 10px 14px; color: var(--ink-3); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; font-size: 14px; }
+.mock-pocs .poc-tabs a:hover { color: var(--ink); }
+.mock-pocs .poc-tabs a.on { color: var(--ink); border-bottom-color: var(--accent, var(--ink)); font-weight: 600; }
+.mock-pocs .poc-tab-panel { display: flex; flex-direction: column; gap: 14px; }
+.mock-pocs .poc-running-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; }
+.mock-pocs .poc-running-head h2 { margin: 0; }
+.mock-pocs .poc-facts .poc-act-line { margin: 0; }
+.mock-pocs .poc-settings { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; align-items: start; }
+.mock-pocs .poc-settings-nav { display: flex; flex-direction: column; gap: 2px; }
+.mock-pocs .poc-settings-nav a { padding: 8px 10px; border-radius: var(--r); color: var(--ink-2); text-decoration: none; font-size: 13.5px; }
+.mock-pocs .poc-settings-nav a:hover { background: var(--panel); color: var(--ink); }
+.mock-pocs .poc-settings-body { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.mock-pocs .poc-settings-section { scroll-margin-top: 12px; }
+@media (max-width: 600px) {
+  .mock-pocs .poc-detail-cta { flex-wrap: nowrap; }
+  .mock-pocs .poc-detail-cta .btn { flex: 1; min-height: 44px; }
+  .mock-pocs .poc-tabs a { min-height: 44px; display: inline-flex; align-items: center; }
+  .mock-pocs .poc-settings { grid-template-columns: minmax(0, 1fr); }
+  .mock-pocs .poc-settings-nav { position: static; flex-direction: row; overflow-x: auto; }
+  .mock-pocs .poc-settings-nav a { flex: none; min-height: 44px; display: inline-flex; align-items: center; }
+  .mock-pocs .poc-tab-panel .btn, .mock-pocs .poc-detail > .poc-alert .btn, .mock-pocs .poc-act-live .btn { min-height: 44px; }
+  .mock-pocs .poc-detail > .poc-act-live .poc-act-steps li:not(.running):not(.bad) { display: none; }
+}

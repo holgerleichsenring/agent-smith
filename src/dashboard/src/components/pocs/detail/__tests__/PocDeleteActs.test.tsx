@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PocDetail, PocRevisionRow } from "@/lib/pocsApi";
 import { PocDetailPage } from "../PocDetailPage";
+import type { PocTab } from "@/lib/pocRevisionPath";
 
 // 2026-12-02-765fb: the two deletes — Delete deployment and Delete PoC, each with its own title confirmation — the page of
 // a PoC that is not deployed (when and by whom, its newest deployed revision again, no stop, start or apply), and the page
@@ -66,9 +67,17 @@ beforeEach(() => {
   getRevisions.mockResolvedValue({ revisions: [revision(3, { current: true }), revision(2, { mayRollBack: true })] });
 });
 
-async function shown() {
-  render(<PocDetailPage pocId={4} />);
+// 2026-12-02-765fd: the page renders the tab its address names; a test names the tab it looks at, and switchTo moves to
+// another one on the same mounted page, as a click on the tab bar does.
+let view: ReturnType<typeof render> | null = null;
+
+async function shown(tab: PocTab = "running") {
+  view = render(<PocDetailPage pocId={4} tab={tab} />);
   return screen.findByTestId("poc-detail");
+}
+
+function switchTo(tab: PocTab) {
+  view!.rerender(<PocDetailPage pocId={4} tab={tab} />);
 }
 
 function confirmWith(title: string) {
@@ -78,7 +87,7 @@ function confirmWith(title: string) {
 
 describe("PocDeleteActs", () => {
   it("DangerZone_TwoRows_EachOpensItsOwnConfirmation", async () => {
-    await shown();
+    await shown("settings");
     fireEvent.click(screen.getByTestId("poc-detail-act-remove"));
 
     const dialog = screen.getByTestId("poc-detail-delete-dialog");
@@ -104,6 +113,7 @@ describe("PocDeleteActs", () => {
     expect(banner).toHaveTextContent("by Holger L.");
     expect(banner).toHaveTextContent("Revisions, variables and history are kept.");
     for (const act of ["stop", "start", "apply"]) expect(screen.queryByTestId(`poc-detail-act-${act}`)).not.toBeInTheDocument();
+    switchTo("settings");
     expect(screen.queryByTestId("poc-detail-danger-delete")).not.toBeInTheDocument();
     expect(screen.getByTestId("poc-detail-act-remove")).toBeEnabled();
     fireEvent.click(screen.getByTestId("poc-detail-redeploy"));
@@ -114,7 +124,7 @@ describe("PocDeleteActs", () => {
   it("Undeployed_WithoutADeployedRevision_OffersOnlyDeletePoc", async () => {
     getDetail.mockResolvedValue(UNDEPLOYED);
     getRevisions.mockResolvedValue({ revisions: [revision(1, { rolloutState: null, state: "blocked" })] });
-    await shown();
+    await shown("settings");
 
     expect(screen.queryByTestId("poc-detail-redeploy")).not.toBeInTheDocument();
     expect(screen.getByTestId("poc-detail-undeployed-none")).toHaveTextContent("No revision of it was ever deployed.");
@@ -124,7 +134,7 @@ describe("PocDeleteActs", () => {
   it("DeletePoc_PostsRemove_ThenA404ReadSaysThePocWasDeleted", async () => {
     postAct.mockResolvedValue({ pocId: 4, act: "remove", runId: "r-40" });
     getDetail.mockResolvedValueOnce(detail()).mockResolvedValueOnce(detail({ liveRunId: "r-40", lastRunId: "r-40" })).mockResolvedValue(null);
-    await shown();
+    await shown("settings");
     fireEvent.click(screen.getByTestId("poc-detail-act-remove"));
     confirmWith("Todo");
 

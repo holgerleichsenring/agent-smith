@@ -11,7 +11,8 @@ vi.mock("@/hooks/useShellScope", () => ({ useShellScope: () => shell.scope }));
 vi.mock("@/hooks/useRunStepEvents", () => ({ useRunStepEvents: () => ({ events: [] }) }));
 
 import { PocCard } from "../PocCard";
-import { PocHeader } from "../detail/PocHeader";
+import { RunningTab } from "../detail/RunningTab";
+import type { ActProgress } from "../detail/useActProgress";
 import { PocRevisionDetail } from "../blocked/PocRevisionPage";
 import { PocRolloutDetail } from "../rollout/PocRolloutPage";
 
@@ -43,11 +44,16 @@ const STEPS = ["PocPipelineBuildCommand", "GitOpsCommitCommand"].map((commandNam
   resultMessage: null, llmCalls: 0, costUsd: 0, sandboxCommands: 0, subAgents: 0,
 }));
 
+const IDLE: ActProgress = {
+  card: null, busyAct: null, otherRun: false, following: false, begin: () => undefined, queued: () => undefined, drop: () => undefined,
+};
+
 function pages() {
   return render(
     <>
       <PocCard poc={ROW} />
-      <PocHeader poc={DETAIL} onImageChanged={() => undefined} />
+      {/* 2026-12-02-765fd: the last-run link moved from the header to the Running tab's last act. */}
+      <RunningTab poc={DETAIL} revisions={[]} busy={false} onAct={async () => true} progress={IDLE} />
       <PocRevisionDetail view={REVISION} />
       <PocRolloutDetail view={ROLLOUT} steps={STEPS} revision={REVISION} />
     </>,

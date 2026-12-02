@@ -55,6 +55,7 @@ describe("PocRevisionDetail", () => {
     render(<PocRevisionDetail view={view({ verdict: { blocks: [SECRET, finding()], notes: [NOTE], isBlocked: true, overrulable: false } })} />);
 
     expect(screen.getByTestId("poc-revision-state")).toHaveTextContent("Blocked by the scan");
+    expect(screen.queryByTestId("poc-tabs")).not.toBeInTheDocument(); // 2026-12-02-765fd: outside the PoC page's tab group
     expect(screen.getByTestId("poc-revision-sub")).toHaveTextContent("2 findings stop this revision.");
     expect(screen.getByTestId("poc-finding-sec:abc")).toHaveTextContent("src/config.py:14");
     expect(screen.getByTestId("poc-finding-sec:abc")).toHaveTextContent("Secret");

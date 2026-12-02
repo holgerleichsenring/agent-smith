@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-765fd
+
+decisions:
+  - category: Implementation
+    chose: "The PoC page is a header, the act under way, the banners and four tabs with their own URLs (/pocs/{id} Running, /history, /settings, /people); Settings ends with the danger zone; phone width stacks, the tab bar scrolls sideways, targets are 44 px"
+    over: "One long page with a main column and a side rail"
+    reason: "decider: operator (approved mock: PocRunning, PocSettings, PocUndeployed, PocPhone; brief slice d)."
+  - category: Implementation
+    chose: "A route group app/pocs/[pocId]/(tabs)/ whose layout mounts PocDetailPage once; the four tab pages render nothing and the page reads its tab from the address (pocTabOf)"
+    over: "Four pages each rendering the page (state re-mounted on every switch), or a layout over all of [pocId] (the revision and rollout pages would get a tab bar and a second poll)"
+    reason: "decider: agent (spec review). The reads, polling, the act under way and the one reminder-seen post live across a tab switch; revisions/ and rollouts/ stay outside the group."
+  - category: Implementation
+    chose: "The tab bar is links with aria-current, as TicketSectionBar"
+    over: "The mock's role=tab with aria-selected"
+    reason: "decider: agent. Each tab is a page with its own address; links are what a reader and a screen reader expect there."
+  - category: Implementation
+    chose: "The act card renders under the header only while pending, running or just ended (PocActLive show=open); its folded line is the Running tab's 'Last act' fact (show=folded)"
+    over: "The card with its folded line under the header on every tab"
+    reason: "decider: agent (spec review). The folded line would repeat the Running fact on every tab."
+  - category: Implementation
+    chose: "Header: picture (display only), title, state with the running revision, address, owner, days left, delete-pending badge, Open ↗ and Import new version. The title, address and picture edits moved to Settings (pencils kept there), with the technical name; the project to People; the last-run link into Running's last act"
+    over: "Keeping the edit pencils and the key in the header"
+    reason: "decider: agent, after the mock's header. Move, not copy: every component lives on one tab."
+  - category: Implementation
+    chose: "DesiredState grew into the Running tab's facts (address, image, replicas, readiness, source commit, last act) under a revision head that links History; TransferredMark stays in the frame; Readiness and the variables save wait while an act or run is under way"
+    over: "A facts card beside DesiredState; TransferredMark on People only"
+    reason: "decider: agent (spec review). The hand-over mark concerns every viewer of every tab; an apply from Settings must not race a live run."
+  - category: Implementation
+    chose: "The primary's label is 'Import new version' (was 'Upload new version')"
+    over: "Keeping 'Upload new version'"
+    reason: "decider: agent, after the approved mock and the brief, which both name it so."
+  - category: Implementation
+    chose: "On a phone the act card under the header shows its head, its elapsed time and only the running step; Stop/Start/Apply keep one wait line each"
+    over: "The mock's one shared wait line under a three-button row"
+    reason: "decider: agent. The per-button wait lines are the gating 8d8d shipped and its tests read; a shared line would be a second wording for the same state."

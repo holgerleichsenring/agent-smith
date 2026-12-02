@@ -5,7 +5,6 @@ import type { TextKey } from "@/lib/i18n/translate";
 import type { PocAct, PocDetail } from "@/lib/pocsApi";
 import type { RunAct } from "./actRefusal";
 import { ACT_LABEL } from "./actRunWords";
-import { PocActLive } from "./PocActLive";
 import type { ActProgress } from "./useActProgress";
 
 // 2026-11-23-c81ed: Stop, Start and Apply — each enabled only when the server's answer admits it from the PoC's state
@@ -15,7 +14,8 @@ import type { ActProgress } from "./useActProgress";
 // (DeleteZone).
 // 2026-12-02-8d8d: the newest act's run on top (PocActLive); while one runs — or any other run of the PoC — the buttons
 // wait, and their lines say for what.
-// 2026-12-02-765fb: a PoC that is not deployed has nothing to stop, start or apply; its card still shows the last act.
+// 2026-12-02-765fb: a PoC that is not deployed has nothing to stop, start or apply.
+// 2026-12-02-765fd: the act's card moved under the page header (every tab); the buttons and their wait lines stay here.
 
 const BUTTONS: { act: Exclude<PocAct, "rollback" | "delete">; label: TextKey; help: TextKey }[] = [
   { act: "stop", label: "pocs.detail.act.stop", help: "pocs.detail.act.stop.help" },
@@ -25,7 +25,7 @@ const BUTTONS: { act: Exclude<PocAct, "rollback" | "delete">; label: TextKey; he
 
 export function ActButtons({ poc, busy, onAct, progress }: { poc: PocDetail; busy: boolean; onAct: RunAct; progress: ActProgress }) {
   const t = useT();
-  const { card, busyAct, otherRun } = progress;
+  const { busyAct, otherRun } = progress;
   const waiting = busy || !!busyAct || otherRun;
   const line = (act: PocAct, help: TextKey) => {
     if (busyAct === act) return t("pocs.act.runningNow");
@@ -36,10 +36,6 @@ export function ActButtons({ poc, busy, onAct, progress }: { poc: PocDetail; bus
     <section className="poc-box poc-acts" data-testid="poc-detail-acts">
       <h2>{t("pocs.detail.acts.title")}</h2>
       <p className="poc-meta">{poc.mayAct ? t("pocs.detail.acts.note") : t("pocs.detail.acts.mayNot")}</p>
-      {card && (
-        <PocActLive key={card.kind === "run" ? card.run.runId : "pending"} pocId={poc.id} card={card} version={poc}
-          blocked={waiting} acts={poc.acts} onRetry={(act) => void onAct(act)} />
-      )}
       {poc.state !== "undeployed" && <div className="poc-act-rows">
         {BUTTONS.map(({ act, label, help }) => (
           <div key={act} className="poc-act-row">
