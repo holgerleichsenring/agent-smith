@@ -30,7 +30,7 @@ export function ScanSection({ stage, fact, blocks, notes, pipelineUrl }: {
   const tone = fact.status === "blocked" || fact.status === "failed" ? "bad" : fact.status === "passed" || fact.status === "overruled" ? "ok" : "run";
   const id = `poc-scan-${stage}`;
   return (
-    <section className="poc-box poc-scan" data-testid={id} data-status={fact.status}>
+    <section className="poc-box poc-scan" id={id} data-testid={id} data-status={fact.status}>
       <h2>
         {t(stage === "code" ? "pocs.scan.code" : "pocs.scan.image")}{" "}
         <span className={cn("poc-badge", tone)} data-testid={`${id}-status`}><span className="poc-badge-dot" aria-hidden="true" />{scanStatusWords(t, fact)}</span>

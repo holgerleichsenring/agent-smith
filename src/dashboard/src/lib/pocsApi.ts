@@ -247,6 +247,10 @@ export interface PocRevisionView {
   scans?: PocScanFacts | null;
   /** 2026-12-02-29a3b: the PoC's audit entries recorded with this revision, oldest first. */
   audit?: PocAuditEntry[];
+  /** 2026-12-02-d593: the PoC runs this revision; the address that answered without Argo CD; the PoC's link while ready. */
+  current?: boolean;
+  liveUrl?: string | null;
+  url?: string | null;
 }
 
 
@@ -392,6 +396,8 @@ export interface PocRolloutView {
   sourceCommitSha: string | null;
   gitopsCommitSha: string | null;
   gitopsCommitUrl: string | null;
+  /** 2026-12-02-d593: the run's pipeline — poc-deploy for a revision's way, poc-stop and the other acts otherwise. */
+  pipeline?: string | null;
 }
 
 export function pocRolloutPath(pocId: number, runId: string): string {

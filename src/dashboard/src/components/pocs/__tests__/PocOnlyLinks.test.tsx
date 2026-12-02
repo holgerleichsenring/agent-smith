@@ -39,7 +39,7 @@ const ROLLOUT: PocRolloutView = {
   sourceCommitSha: "1111111aaaaaaa", gitopsCommitSha: "2222222bbbbbbb", gitopsCommitUrl: "https://git.example.internal/commit/2222222",
 };
 
-const STEPS = ["PocPipelineBuildCommand", "GitOpsCommitCommand"].map((commandName, stepIndex) => ({
+const STEPS = ["PocIntakeCommand", "PocPipelineBuildCommand", "GitOpsCommitCommand"].map((commandName, stepIndex) => ({
   stepIndex, stepName: commandName, displayName: null, commandName, planned: false, status: "success", durationSeconds: 1,
   resultMessage: null, llmCalls: 0, costUsd: 0, sandboxCommands: 0, subAgents: 0,
 }));
@@ -72,7 +72,7 @@ describe("PoC pages and internal links", () => {
     const view = pages();
     const hrefs = Array.from(view.container.querySelectorAll("a")).map((a) => a.getAttribute("href") ?? "");
     expect(hrefs.filter((href) => INTERNAL.test(href))).toEqual([]);
-    expect(screen.getByTestId("poc-rollout-step-GitOpsCommit-commit")).toHaveTextContent("2222222");
+    expect(screen.getByTestId("poc-rollout-chain-gitops-commit")).toHaveTextContent("2222222");
   });
 
   it("PocPages_FullScope_KeepTheirLinks", () => {
@@ -83,6 +83,7 @@ describe("PoC pages and internal links", () => {
     expect(screen.getByTestId("poc-revision-run")).toBeInTheDocument();
     expect(screen.getByTestId("poc-revision-pipeline")).toBeInTheDocument();
     expect(screen.getByTestId("poc-rollout-run")).toBeInTheDocument();
-    expect(screen.getByTestId("poc-rollout-step-GitOpsCommit-commit")).toHaveAttribute("href", ROLLOUT.gitopsCommitUrl);
+    expect(screen.getByTestId("poc-rollout-chain-gitops-commit")).toHaveAttribute("href", ROLLOUT.gitopsCommitUrl);
+    expect(screen.getByTestId("poc-rollout-chain-build-pipeline")).toHaveAttribute("href", ROLLOUT.pipelineUrl);
   });
 });

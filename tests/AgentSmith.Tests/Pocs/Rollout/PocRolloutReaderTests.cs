@@ -44,6 +44,24 @@ public sealed class PocRolloutReaderTests : IDisposable
         (await Reader().ReadAsync(poc.Id + 99, "run-1", default)).Should().BeNull();
     }
 
+    // 2026-12-02-d593: the page tells a revision's run from an act's by the run's pipeline, also while it waits to start.
+    [Fact]
+    public async Task Read_NamesTheRunsPipeline_NullForARunWithoutARow()
+    {
+        var poc = PocRows.Poc("todo", "poc-ann");
+        poc.LastRunId = "run-stop";
+        await PocRows.AddAsync(_db, poc);
+        _db.Add(new PocRevision
+        {
+            PocId = poc.Id, Number = 1, UploadSession = "s", UploadId = "u1", State = PocRevisionStates.Built, Actor = "ann-sub", RunId = "run-1",
+        });
+        _db.Add(new Run { Id = "run-stop", Project = "poc-ann", Pipeline = "poc-stop", TicketId = "", Status = "queued" });
+        await _db.SaveChangesAsync();
+
+        (await Reader().ReadAsync(poc.Id, "run-stop", default))!.Pipeline.Should().Be("poc-stop");
+        (await Reader().ReadAsync(poc.Id, "run-1", default))!.Pipeline.Should().BeNull();
+    }
+
     private PocRolloutReader Reader()
     {
         var pocs = PocsConfigTests.Sound();

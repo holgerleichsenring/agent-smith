@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-d593
+
+decisions:
+  - category: Implementation
+    chose: "The revision's vertical stepper (RevisionStory + ChainStages from 9da00138c^) is back at the top of the revision page and on its run's Rollout page; the chips (StepStrip) and the box per step go"
+    over: "Keeping the chips on the revision page and the step boxes on the Rollout page"
+    reason: "decider: operator. The page got much worse without the stepper and they want the previous one back."
+  - category: Implementation
+    chose: "An act run's Rollout page draws its own steps (actSteps) with the same row drawing (StageList) as the chain; the act card under the PoC header keeps its compact list"
+    over: "Drawing the act card with StageList too, or showing an act run as the ten-stage chain"
+    reason: "decider: operator for the act run and for keeping the act card (29a3c/8d8d); agent for one row drawing (StageList) shared by both steppers on the pages."
+  - category: Implementation
+    chose: "The Rollout answer names the run's pipeline (Pipeline, from its run row); a run of any pipeline but poc-deploy is an act run, and a queued one says it hasn't started yet"
+    over: "Guessing from the steps (no PocIntake step); comparing the run id with the revision's run id (a retry or overrule re-stamps it)"
+    reason: "decider: agent (diff review). A queued run has no steps yet, so the guess showed a queued stop as the current revision's finished way and stopped re-reading; the run row knows its pipeline."
+  - category: Implementation
+    chose: "rolloutEnded reads a settled rollout state only for a revision's run; an act run's page re-reads until its steps end, and its badge says Following while it runs or Failed when a step failed"
+    over: "Leaving the act run's page frozen on the current revision's settled state"
+    reason: "decider: agent. The Rollout answer of an act run falls back to the current revision, so the page stopped reading at once and the live stepper the operator asked for would never move."
+  - category: Implementation
+    chose: "The revision answer carries Current, LiveUrl and Url, and the PoC's address comes from one PocAddress helper the list, detail and revision readers share"
+    over: "Passing current: true and no address as StepStrip did; a third copy of the address code"
+    reason: "decider: agent (spec review). Without them Live says 'Healthy, but not serving right now.' for a PoC that serves, where History linked the address."
+  - category: Implementation
+    chose: "On the revision page the stepper's head leaves out the revision number, the scan marks and Details; on the Rollout page it leaves out Rollout →; a blocked stage's See why links the scan section (#poc-scan-code|image) on the revision page and the revision page from the Rollout page"
+    over: "The full head of the History row on both pages"
+    reason: "decider: agent (spec review). The page head says the number and the scan sections the marks; a link to the page you are on is noise."
+  - category: Implementation
+    chose: "Under their stages the Rollout page keeps the pipeline link (Build), the GitOps commit (Deployment commit) and the Argo CD readings (Rollout); the other steps' live lines are not shown"
+    over: "Every step's live lines, as the step boxes had"
+    reason: "decider: agent. The readings are the page's reason to exist (c81ec); the stepper's sentences say what the other steps do, and their lines are on the run page."
+  - category: Implementation
+    chose: "StepStrip's blocks count and overruled mark go with it"
+    over: "Carrying them into the stage sentence"
+    reason: "decider: agent. The code and image scan sections right below say both; the sha and digest stay in the stage sentences."
