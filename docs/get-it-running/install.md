@@ -1,8 +1,5 @@
 # Install
 
-!!! info "Formerly Agent Smith"
-    codeably was called Agent Smith until November 2026. The CLI, the config file `codeably.yml` and the images still carry that name; their rename follows.
-
 <p class="cb-lead">Three ways to get codeably on a machine. Pick the one that matches how you plan to run it. The current release is <strong>0.248.0</strong><!-- x-release-please-version -->.</p>
 
 - **CLI single-binary** — fastest path. Good for trying things out on your laptop, good for cron jobs and short-lived runs. Single download, no daemon.
@@ -19,10 +16,10 @@ The release page on GitHub publishes a single-file executable for macOS, Linux, 
 ```bash
 # Linux / macOS — adjust the version + arch for your machine
 VERSION=0.248.0
-curl -L -o agent-smith \
+curl -L -o codeably \
   https://github.com/codeably-ai/codeably/releases/download/v${VERSION}/codeably-linux-x64
-chmod +x agent-smith
-sudo mv agent-smith /usr/local/bin/
+chmod +x codeably
+sudo mv codeably /usr/local/bin/
 
 codeably --help
 ```

@@ -14,12 +14,12 @@ anything. Worker mode is that run, minus the money and the clock.
 The worker enters as the **model**, not as an agent. Per call it receives what the
 provider would have received — the system prompt, the whole conversation including
 previous tool calls and their results, and the tool definitions with their JSON schemas —
-and answers with assistant text or tool calls. agent-smith executes those tool calls.
+and answers with assistant text or tool calls. codeably executes those tool calls.
 
 That distinction is the whole point. Handing an agent CLI the ticket and a sandbox and
 letting it use its own tools would bypass the machinery under test: the master loop, the
 ledger, the reminders, the acceptance gate, the keystone. A green run would then say
-nothing about agent-smith.
+nothing about codeably.
 
 ## Prerequisites
 

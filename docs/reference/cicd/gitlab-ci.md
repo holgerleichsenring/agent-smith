@@ -18,9 +18,9 @@ security-scan:
     GIT_DEPTH: 500  # history for the git history scan
   before_script:
     - apt-get update -qq && apt-get install -y -qq curl ca-certificates git > /dev/null
-    - curl -fsSL -o /usr/local/bin/agent-smith
+    - curl -fsSL -o /usr/local/bin/codeably
         https://github.com/codeably-ai/codeably/releases/latest/download/codeably-linux-x64
-    - chmod +x /usr/local/bin/agent-smith
+    - chmod +x /usr/local/bin/codeably
   script:
     - codeably security-scan
         --config ci/codeably.yml
@@ -59,9 +59,9 @@ api-scan:
   image: debian:bookworm-slim
   before_script:
     - apt-get update -qq && apt-get install -y -qq curl ca-certificates > /dev/null
-    - curl -fsSL -o /usr/local/bin/agent-smith
+    - curl -fsSL -o /usr/local/bin/codeably
         https://github.com/codeably-ai/codeably/releases/latest/download/codeably-linux-x64
-    - chmod +x /usr/local/bin/agent-smith
+    - chmod +x /usr/local/bin/codeably
   script:
     - codeably api-scan
         --config ci/codeably.yml
@@ -123,9 +123,9 @@ security-scan:
   tags:
     - arm64
   before_script:
-    - curl -fsSL -o /usr/local/bin/agent-smith
+    - curl -fsSL -o /usr/local/bin/codeably
         https://github.com/codeably-ai/codeably/releases/latest/download/codeably-linux-arm64
-    - chmod +x /usr/local/bin/agent-smith
+    - chmod +x /usr/local/bin/codeably
 ```
 
 ## Quality gate
