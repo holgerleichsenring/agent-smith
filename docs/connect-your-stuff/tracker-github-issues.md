@@ -8,7 +8,7 @@ Configuration for a server lives in the database and you edit it in the dashboar
 
 GitHub specifics: pick type `github` on the tracker and the form asks for the repository URL (the repo whose issues are the tickets) and the auth secret. Trigger statuses and open states stay empty for GitHub, since issues are open or closed and the routing happens on labels. The "Default pipeline" field sets what an issue runs when no label in the tracker's label map matched.
 
-The full tour is on [The Config studio](../configure-it/config-studio.md); what follows is the same wiring written as YAML, which is what the CLI reads directly and what `agent-smith config import` takes.
+The full tour is on [The Config studio](../configure-it/config-studio.md); what follows is the same wiring written as YAML, which is what the CLI reads directly and what `codeably config import` takes.
 
 ## The same thing as YAML
 
@@ -94,7 +94,7 @@ With only this token, every push, pull request, comment and label move is record
 
 - **Webhook** (preferred). One webhook per repo, or one org-level webhook. The server listens on port 8081; point the webhook at `POST /webhook/github` (or the generic `POST /webhook` — the platform is auto-detected from the headers). Verification is HMAC via the `X-Hub-Signature-256` header, checked against the `GITHUB_WEBHOOK_SECRET` environment variable on the server process — there is no secret key in the config. See [Webhooks: GitHub](../trigger-it/webhooks.md#github).
 - **Polling**. Add `polling: { enabled: true, interval_seconds: 60 }` to the tracker when webhooks can't reach the server.
-- **Manual CLI**. `agent-smith code --ticket 54 --project github-todolist`.
+- **Manual CLI**. `codeably code --ticket 54 --project github-todolist`.
 
 ## What gets written back to the ticket
 

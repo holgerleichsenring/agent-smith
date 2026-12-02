@@ -6,7 +6,7 @@ An agent is a provider, a catalog of the models it may call, and a pick from tha
 
 Where you create it depends on how you run codeably. On a server it's the **Agents** catalog in the [Config studio](../configure-it/config-studio.md): New agent, pick the provider, and the form asks for exactly the fields that provider needs. The provider list comes from the server's own registry, so anything you can pick is something the runtime can actually construct.
 
-For the CLI, and for `agent-smith config import`, the same thing is an entry under `agents:` in `codeably.yml`. Every block below is that YAML form. The drawer has four tabs, Models, Activities, Provider and Tuning; [The Config studio](../configure-it/config-studio.md#agents) walks through them.
+For the CLI, and for `codeably config import`, the same thing is an entry under `agents:` in `codeably.yml`. Every block below is that YAML form. The drawer has four tabs, Models, Activities, Provider and Tuning; [The Config studio](../configure-it/config-studio.md#agents) walks through them.
 
 ## Model roles
 
@@ -90,7 +90,7 @@ agents:
     network_timeout_seconds: 300   # default; per-call timeout for OpenAI, Azure OpenAI, Ollama, Gemini and Copilot (a Copilot turn: per silence)
 ```
 
-The framework rate-limits itself per model deployment (provider type, endpoint and the deployment on Azure, the model elsewhere), with one budget for requests and one for tokens per minute that every caller of the deployment shares: the master, its sub-agents, compaction and any other task. When `rate_limit` is unset, a default is picked from the agent type: 50 requests / 40k input tokens per minute for a Claude API key, 5 / 20k for a Claude subscription OAuth token, 60 / 60k for OpenAI, Azure OpenAI and Copilot. Set `rate_limit` to the deployment's real quota (on Azure, its TPM and RPM), in the YAML or on the agent's Provider tab in the dashboard. Each number may be left unset for the provider default; when several agents reach one deployment, the lowest number any of them sets applies. A change reaches the deployment when the next client for it is built (the next step or run), no restart. `agent-smith doctor` calls this out.
+The framework rate-limits itself per model deployment (provider type, endpoint and the deployment on Azure, the model elsewhere), with one budget for requests and one for tokens per minute that every caller of the deployment shares: the master, its sub-agents, compaction and any other task. When `rate_limit` is unset, a default is picked from the agent type: 50 requests / 40k input tokens per minute for a Claude API key, 5 / 20k for a Claude subscription OAuth token, 60 / 60k for OpenAI, Azure OpenAI and Copilot. Set `rate_limit` to the deployment's real quota (on Azure, its TPM and RPM), in the YAML or on the agent's Provider tab in the dashboard. Each number may be left unset for the provider default; when several agents reach one deployment, the lowest number any of them sets applies. A change reaches the deployment when the next client for it is built (the next step or run), no restart. `codeably doctor` calls this out.
 
 The budget counts what the provider counts. A call reserves an estimate (scaled by how far earlier estimates missed the provider's count) and is settled to the provider's own count when it answers. On Azure and OpenAI cached prompt tokens count in full; on Claude cache writes count in full, and cache reads, which Anthropic's limit doesn't count, count a tenth here as headroom. OpenAI counts the request's `max_tokens` at admission and keeps it, so the budget does too. Azure counts the tokens a call actually generated, so the budget settles an Azure call to its input plus its generated output, not to `max_tokens`. Azure and OpenAI also say on every response how much of the minute is left (`x-ratelimit-remaining-tokens`, `x-ratelimit-remaining-requests`), and the budget never believes more is left than that. The budget is per server process; the provider's remaining-quota headers are what a second replica's calls show up in. The dashboard's connection check shows each deployment's free quota in this process under Model quota.
 
@@ -260,7 +260,7 @@ Three things differ from the providers above:
 - The Copilot runtime is not part of the default server image. Build the image with `--build-arg COPILOT_CLI_VERSION=<version>` (the version the bundled SDK expects) and it lands at the path `COPILOT_CLI_PATH` points to, `/opt/copilot/runtime/copilot-runtime`. Nothing downloads it at run time.
 - A seat is billed in premium requests, not per token. The `pricing` rows are a proxy you declare; a flat-rate seat is honestly entered as zero, and the run's cost cap is then approximate for this agent. The provider's own premium-request meter goes into the run trace next to it.
 
-The runtime's own context management and tool search are switched off, so compaction and cost accounting work as for any other provider. `agent-smith doctor` probes a Copilot agent with a real one-token call, which costs one premium request per run of the doctor.
+The runtime's own context management and tool search are switched off, so compaction and cost accounting work as for any other provider. `codeably doctor` probes a Copilot agent with a real one-token call, which costs one premium request per run of the doctor.
 
 ## External worker (no provider key)
 
@@ -308,6 +308,6 @@ A traced run stores every model call's prompt as sent, the answer with its tool 
 
 ## Next
 
-- [First run](../get-it-running/first-run.md) — once one provider is wired up, `agent-smith demo` proves it in minutes.
+- [First run](../get-it-running/first-run.md) — once one provider is wired up, `codeably demo` proves it in minutes.
 - [Skills catalog](../how-it-works/skills-catalog.md) — the role definitions the agent runs come embedded with every release.
 - [Host it](../host-it/docker-compose.md).

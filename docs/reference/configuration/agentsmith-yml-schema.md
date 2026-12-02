@@ -141,5 +141,5 @@ The declaration requires an exact (wildcard-free) repo reference.
 | `A routing rule on project 'X' names pipeline 'fix-bug', which this product does not offer any more` | A retired pipeline name; write `code` |
 
 All findings are reported in one pass when the configuration loads, and
-`agent-smith config validate` prints the same list without starting a
+`codeably config validate` prints the same list without starting a
 server.

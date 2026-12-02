@@ -8,7 +8,7 @@ Configuration for a server lives in the database and you edit it in the dashboar
 
 GitLab specifics: pick type `gitlab` on the tracker and the form asks for the project path (the GitLab project whose issues are the tickets), an optional base URL and the auth secret, plus the label and state vocabulary GitLab uses. The "Default pipeline" field sets what an issue runs when no label in the tracker's label map matched.
 
-The full tour is on [The Config studio](../configure-it/config-studio.md); what follows is the same wiring written as YAML, which is what the CLI reads directly and what `agent-smith config import` takes.
+The full tour is on [The Config studio](../configure-it/config-studio.md); what follows is the same wiring written as YAML, which is what the CLI reads directly and what `codeably config import` takes.
 
 ## The same thing as YAML
 
@@ -102,7 +102,7 @@ A project or group access token comes with its own bot user. Name it as the proj
 
 - **Webhook** (preferred). GitLab posts on issue events. The server listens on port 8081; point the webhook at `POST /webhook/gitlab` (or the generic `POST /webhook` — the platform is auto-detected from the headers). Verification compares the `X-Gitlab-Token` header against the `GITLAB_WEBHOOK_TOKEN` environment variable on the server process — there is no secret key in the config. Set up in [Webhooks: GitLab](../trigger-it/webhooks.md#gitlab).
 - **Polling**. Set `polling.enabled: true` (per-tracker) for self-managed GitLab on a network where webhooks can't reach the orchestrator.
-- **Manual CLI**. `agent-smith code --ticket 54 --project gitlab-todolist`.
+- **Manual CLI**. `codeably code --ticket 54 --project gitlab-todolist`.
 
 ## What gets written back to the ticket
 

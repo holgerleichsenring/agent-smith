@@ -1,7 +1,7 @@
 # Project resolution strategies
 
 !!! note "Which surface reads this"
-    The YAML on this page is the file format. On a server the same values live in the database and are edited in the [Config studio](../../configure-it/config-studio.md) (the project drawer's **routing** tab); the CLI reads them from `codeably.yml`. `agent-smith config import` moves one into the other. See [Where configuration lives](../../configure-it/index.md).
+    The YAML on this page is the file format. On a server the same values live in the database and are edited in the [Config studio](../../configure-it/config-studio.md) (the project drawer's **routing** tab); the CLI reads them from `codeably.yml`. `codeably config import` moves one into the other. See [Where configuration lives](../../configure-it/index.md).
 
 When a ticket event arrives, by webhook or by polling, codeably has to answer one question: *which project owns this ticket?* Each project answers it with one resolution rule.
 

@@ -31,14 +31,14 @@ jobs:
       - name: Download codeably
         run: |
           curl -fsSL -o agent-smith \
-            https://github.com/codeably-ai/codeably/releases/latest/download/agent-smith-linux-x64
+            https://github.com/codeably-ai/codeably/releases/latest/download/codeably-linux-x64
           chmod +x agent-smith
 
       - name: Run security scan
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          ./agent-smith security-scan \
+          ./codeably security-scan \
             --config ci/codeably.yml \
             --agent ci-scan \
             --source-path . \
@@ -79,14 +79,14 @@ jobs:
       - name: Download codeably
         run: |
           curl -fsSL -o agent-smith \
-            https://github.com/codeably-ai/codeably/releases/latest/download/agent-smith-linux-x64
+            https://github.com/codeably-ai/codeably/releases/latest/download/codeably-linux-x64
           chmod +x agent-smith
 
       - name: Run API security scan
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          ./agent-smith api-scan \
+          ./codeably api-scan \
             --config ci/codeably.yml \
             --agent ci-scan \
             --swagger https://api.staging.example.com/swagger/v1/swagger.json \
@@ -117,13 +117,13 @@ Post the Markdown report as a sticky PR comment:
 
 ## Other runners
 
-For ARM64 runners, download `agent-smith-linux-arm64`. On macOS runners, use `agent-smith-osx-arm64` (Apple silicon) or `agent-smith-osx-x64`:
+For ARM64 runners, download `codeably-linux-arm64`. On macOS runners, use `codeably-osx-arm64` (Apple silicon) or `codeably-osx-x64`:
 
 ```yaml
       - name: Download codeably (ARM64)
         run: |
           curl -fsSL -o agent-smith \
-            https://github.com/codeably-ai/codeably/releases/latest/download/agent-smith-linux-arm64
+            https://github.com/codeably-ai/codeably/releases/latest/download/codeably-linux-arm64
           chmod +x agent-smith
 ```
 

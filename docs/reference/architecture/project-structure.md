@@ -99,10 +99,10 @@ codeably/
 
 | Image | Built from |
 |-------|------------|
-| `holgerleichsenring/agent-smith-server` | `src/backend/AgentSmith.Server/Dockerfile` |
-| `holgerleichsenring/agent-smith-cli` | `src/backend/AgentSmith.Cli/Dockerfile` |
+| `holgerleichsenring/codeably-server` | `src/backend/AgentSmith.Server/Dockerfile` |
+| `holgerleichsenring/codeably-cli` | `src/backend/AgentSmith.Cli/Dockerfile` |
 | `holgerleichsenring/agent-smith-sandbox-agent` | `src/backend/AgentSmith.Sandbox.Agent/Dockerfile` |
-| `holgerleichsenring/agentsmith-dashboard` | `src/dashboard/Dockerfile` |
+| `holgerleichsenring/codeably-dashboard` | `src/dashboard/Dockerfile` |
 
 ## Key files
 

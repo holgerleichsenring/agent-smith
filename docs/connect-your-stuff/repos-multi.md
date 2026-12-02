@@ -19,7 +19,7 @@ Configuration for a server lives in the database and you edit it in the dashboar
 
 For several repos, tick them all on the project drawer's **repos** tab. If they live under one org, group or Azure DevOps project, add a **Connection** instead and let the project pull repos from that scope. Pick the connection and the drawer lists what discovery found there, with a filter box and a count of how many matched. Tick individual repos, or type a wildcard like `TodoList.*` into the filter and add it as a rule: the rule shows how many repos it matches right now, and repos it covers show as covered instead of offering a second pick. A rule means a new sibling repo doesn't need a new catalog entry. Above the list the drawer shows the connection's last successful discovery with its repo count, the last failed attempt with its reason, and **Refresh now**; the **Repositories** page shows the same per connection.
 
-The full tour is on [The Config studio](../configure-it/config-studio.md); what follows is the same wiring written as YAML, which is what the CLI reads directly and what `agent-smith config import` takes.
+The full tour is on [The Config studio](../configure-it/config-studio.md); what follows is the same wiring written as YAML, which is what the CLI reads directly and what `codeably config import` takes.
 
 ## The same thing as YAML
 

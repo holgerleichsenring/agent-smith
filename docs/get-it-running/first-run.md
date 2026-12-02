@@ -4,13 +4,13 @@ Two steps. Step 1 proves the whole loop in minutes on a bundled sample project �
 
 ## Step 1 — the demo
 
-`agent-smith demo` materializes a tiny C# project (with a seeded, deterministic bug and a failing unit test that pins the expected behavior) into a local git workspace, files an inline ticket describing the bug, and runs the real `code` pipeline against it. No tracker, no repo remote, no Docker, no Redis — the result is a local commit plus a printed diff.
+`codeably demo` materializes a tiny C# project (with a seeded, deterministic bug and a failing unit test that pins the expected behavior) into a local git workspace, files an inline ticket describing the bug, and runs the real `code` pipeline against it. No tracker, no repo remote, no Docker, no Redis — the result is a local commit plus a printed diff.
 
 The demo needs no config file. Export one key and run it:
 
 ```bash
 export OPENAI_API_KEY=sk-...        # or ANTHROPIC_API_KEY=sk-ant-...
-agent-smith demo
+codeably demo
 ```
 
 When no config is found, the demo writes one agent for the key you set next to its workspace (`<workspace>.codeably.yml`), prints the path and runs on it. With `OPENAI_API_KEY` that is gpt-4.1 with gpt-4.1-mini for the cheap roles; with only `ANTHROPIC_API_KEY` it is claude-sonnet-4-6 with claude-haiku-4-5. The agent reads its key from the environment; no `secrets:` entry is needed.
@@ -19,7 +19,7 @@ The CLI looks for a config in this order: `./.codeably/codeably.yml`, `./config/
 
 What happens, in order:
 
-1. **Preflight** — the relevant subset of `agent-smith doctor` (config schema, LLM reachable, sandbox spawn, infra). A broken environment fails here with a fix hint, before any pipeline tokens are spent. Redis is not required: the check reports it as skipped for one-shot CLI runs.
+1. **Preflight** — the relevant subset of `codeably doctor` (config schema, LLM reachable, sandbox spawn, infra). A broken environment fails here with a fix hint, before any pipeline tokens are spent. Redis is not required: the check reports it as skipped for one-shot CLI runs.
 2. **Workspace** — the bundled sample project is extracted to a temp directory and git-initialized with one baseline commit (`--workspace DIR` to choose the location, `--agent NAME` to pick a specific agent from your config).
 3. **The run** — the real `code` preset, headless and in-process: inline ticket → checkout → analyze → derive the spec → coding master → verify → commit. Same production path your real tickets will take.
 4. **The result** — a local commit fixing the seeded bug, the `git diff HEAD~1` printed to your terminal, and the workspace left in place for inspection.
@@ -79,7 +79,7 @@ secrets:
 
 The shape is catalog-first: top-level `agents:` / `repos:` / `trackers:` define what exists, `projects:` wires them together by name. See [Repos: mono-repo](../connect-your-stuff/repos-mono.md) for the smallest viable shape, [Repos: multi-repo](../connect-your-stuff/repos-multi.md) for the version with three or four sibling repos.
 
-Once you move to a long running server, this same wiring moves into the database and you edit it in the dashboard instead, and the file shrinks to `persistence:` plus `secrets:`. You don't have to redo it by hand: `agent-smith config import ./codeably.yml` takes exactly this file. [Where configuration lives](../configure-it/index.md) explains the split.
+Once you move to a long running server, this same wiring moves into the database and you edit it in the dashboard instead, and the file shrinks to `persistence:` plus `secrets:`. You don't have to redo it by hand: `codeably config import ./codeably.yml` takes exactly this file. [Where configuration lives](../configure-it/index.md) explains the split.
 
 ### Set the secrets
 
@@ -93,13 +93,13 @@ The `${...}` references in `codeably.yml` resolve from the environment, and each
 ### Check the wiring, then run
 
 ```bash
-agent-smith doctor
+codeably doctor
 ```
 
 The doctor actively probes everything the run will need — config schema, LLM reachable, tracker auth, repo access, skills catalog, sandbox spawn — and prints a fix hint per failed check. Green means the run below won't die on plumbing.
 
 ```bash
-agent-smith code --ticket 54 --project todolist
+codeably code --ticket 54 --project todolist
 ```
 
 In CLI mode the sandbox is in-process, so no Docker is required. The run goes through the `code` pipeline:
@@ -135,7 +135,7 @@ If the run fails, the ticket gets the `codeably:failed` label and a comment with
 `--headless` runs without interactive prompts, which is what you want in cron or CI:
 
 ```bash
-agent-smith code --ticket 54 --project todolist --headless
+codeably code --ticket 54 --project todolist --headless
 ```
 
 Server mode (Docker / k8s) always runs headless. There is no plan approval step in either mode: the question a run can't answer goes back to the ticket as a handback instead.

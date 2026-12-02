@@ -13,7 +13,7 @@ agentsmith archive export store.zip --config /etc/agentsmith/codeably.yml
 
 # 2. point persistence.provider / persistence.connection_string at the NEW database,
 #    then create its schema
-agentsmith database migrate --config /etc/agentsmith/codeably.yml
+codeably database migrate --config /etc/agentsmith/codeably.yml
 
 # 3. write the archive into it
 agentsmith archive import store.zip --config /etc/agentsmith/codeably.yml
@@ -78,5 +78,5 @@ not redacted — a redacted copy would not restore. Keep it where you would keep
 backup: encrypted at rest, access-controlled, and off developer laptops and ticket
 attachments. Delete it once the move is verified.
 
-The YAML config export (`agentsmith config export`) is a different thing and stays what it
+The YAML config export (`codeably config export`) is a different thing and stays what it
 is: a curated, editable document, not a copy of a table.

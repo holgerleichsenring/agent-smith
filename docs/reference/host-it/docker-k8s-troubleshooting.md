@@ -2,7 +2,7 @@
 
 The failures you are most likely to meet when you host the server yourself, with the
 message you'll see and what to do about it. Most of them are also caught earlier by
-`agent-smith doctor` or the startup preflight on `/health`; when something looks off,
+`codeably doctor` or the startup preflight on `/health`; when something looks off,
 look there first.
 
 ## The server can't reach Redis

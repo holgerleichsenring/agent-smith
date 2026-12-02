@@ -1,7 +1,7 @@
 # PR Comment Integration
 
 !!! note "Which surface reads this"
-    The YAML on this page is the file format. On a server the same values live in the database and are edited in the [Config studio](../../configure-it/config-studio.md); the CLI reads them from `codeably.yml`. `agent-smith config import` moves one into the other. See [Where configuration lives](../../configure-it/index.md).
+    The YAML on this page is the file format. On a server the same values live in the database and are edited in the [Config studio](../../configure-it/config-studio.md); the CLI reads them from `codeably.yml`. `codeably config import` moves one into the other. See [Where configuration lives](../../configure-it/index.md).
 
 codeably can be started and answered from pull request comments, and a label on a pull request can ask for a security scan. All of it arrives through the same webhook receiver.
 

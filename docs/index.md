@@ -88,11 +88,11 @@ See [Connect your AI provider](connect-your-stuff/ai-providers.md) for the confi
 The pages below are the fast-path. The only thing step 2 needs is an API key for an AI provider — everything else comes later.
 
 1. [Install](get-it-running/install.md) — CLI binary, Docker image, or k8s.
-2. [First run](get-it-running/first-run.md) — `agent-smith demo` proves the whole loop on a bundled sample project. One LLM key, no tracker, no Docker, minutes.
+2. [First run](get-it-running/first-run.md) — `codeably demo` proves the whole loop on a bundled sample project. One LLM key, no tracker, no Docker, minutes.
 3. [Connect your tracker](connect-your-stuff/tracker-azure-devops.md) — pick the page for your tracker.
 4. [Connect your repos](connect-your-stuff/repos-mono.md) — single repo, or [multi-repo](connect-your-stuff/repos-multi.md) if your project spans more than one.
 5. [Connect your AI provider](connect-your-stuff/ai-providers.md) — the config block for the provider you have.
-6. Point the loop at a real ticket: `agent-smith code --ticket 54 --project todolist` — the [first-run page](get-it-running/first-run.md) walks it end to end. `agent-smith doctor` before that tells you whether the wiring holds.
+6. Point the loop at a real ticket: `codeably code --ticket 54 --project todolist` — the [first-run page](get-it-running/first-run.md) walks it end to end. `codeably doctor` before that tells you whether the wiring holds.
 
 Then [pick a trigger mode](trigger-it/webhooks.md) (webhook is what you want for production) and [pick a host setup](host-it/docker-compose.md) (docker-compose is the easiest, k8s is what you want for shared use). Once it runs server-side, the [dashboard](reference/operations/dashboard.md) is where you start work and watch it.
 

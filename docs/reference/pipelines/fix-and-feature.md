@@ -137,16 +137,16 @@ The master runs the repo's build and tests itself as it works; `VerifySpec` then
 
 ```bash
 # Work a ticket
-agent-smith code --ticket 54 --project todolist
+codeably code --ticket 54 --project todolist
 
 # No interactive prompts (what CI and cron want)
-agent-smith code --ticket 54 --project todolist --headless
+codeably code --ticket 54 --project todolist --headless
 
 # Dry run -- print the pipeline steps without executing
-agent-smith code --ticket 54 --project todolist --dry-run
+codeably code --ticket 54 --project todolist --dry-run
 ```
 
-`agent-smith fix` and `agent-smith feature` still work as aliases; they print a deprecation notice and run `code`. All options are on [Trigger: CLI](../../trigger-it/cli.md).
+`codeably fix` and `agent-smith feature` still work as aliases; they print a deprecation notice and run `code`. All options are on [Trigger: CLI](../../trigger-it/cli.md).
 
 ## Output
 

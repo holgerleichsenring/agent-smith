@@ -201,19 +201,19 @@ The `--output` flag takes a comma-separated list of `console` (default), `summar
 
 ```bash
 # Scan a local checkout, console output
-agent-smith security-scan --agent claude-scan --source-path .
+codeably security-scan --agent claude-scan --source-path .
 
 # SARIF output for CI integration
-agent-smith security-scan --agent claude-scan --source-path . --output sarif --output-dir ./reports
+codeably security-scan --agent claude-scan --source-path . --output sarif --output-dir ./reports
 
 # Scan a specific branch, markdown output
-agent-smith security-scan --agent claude-scan --source-path ./my-api --branch feature/auth --output markdown
+codeably security-scan --agent claude-scan --source-path ./my-api --branch feature/auth --output markdown
 
 # Dry run — show the pipeline without executing
-agent-smith security-scan --agent claude-scan --source-path ./my-project --dry-run
+codeably security-scan --agent claude-scan --source-path ./my-project --dry-run
 
 # Combine output formats
-agent-smith security-scan --agent claude-scan --source-path ./my-project --output sarif,markdown,console --output-dir ./reports
+codeably security-scan --agent claude-scan --source-path ./my-project --output sarif,markdown,console --output-dir ./reports
 ```
 
 `--branch` checks out that branch and scans it in full; there is no diff-only scan. `--agent` picks an agent from the config's `agents:` catalog and runs the scan without a project. `--project` still works and scans the project's repositories; in a multi-repo project, `--repo NAME` scopes the scan to one of them.

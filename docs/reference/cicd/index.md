@@ -25,11 +25,11 @@ Download the self-contained binary for your runner's platform. No Docker and no 
 
 ```bash
 curl -fsSL -o agent-smith \
-  https://github.com/codeably-ai/codeably/releases/latest/download/agent-smith-linux-x64
+  https://github.com/codeably-ai/codeably/releases/latest/download/codeably-linux-x64
 chmod +x agent-smith
 
 # Scan the checked-out repository
-./agent-smith security-scan \
+./codeably security-scan \
   --config ci/codeably.yml \
   --agent ci-scan \
   --source-path . \
@@ -41,11 +41,11 @@ Available platforms:
 
 | Platform         | Binary name                   |
 |------------------|-------------------------------|
-| Linux x64        | `agent-smith-linux-x64`       |
-| Linux ARM64      | `agent-smith-linux-arm64`     |
-| macOS x64        | `agent-smith-osx-x64`         |
-| macOS ARM64      | `agent-smith-osx-arm64`       |
-| Windows x64      | `agent-smith-win-x64.exe`     |
+| Linux x64        | `codeably-linux-x64`       |
+| Linux ARM64      | `codeably-linux-arm64`     |
+| macOS x64        | `codeably-osx-x64`         |
+| macOS ARM64      | `codeably-osx-arm64`       |
+| Windows x64      | `codeably-win-x64.exe`     |
 
 `latest` follows every release. Pin a version in a pipeline you depend on by replacing `latest/download` with `download/v<version>`.
 
@@ -54,7 +54,7 @@ Available platforms:
 
 ## Docker approach
 
-The CLI is also published as the `holgerleichsenring/agent-smith-cli` image. Its entrypoint is the CLI, so the container arguments are the command line.
+The CLI is also published as the `holgerleichsenring/codeably-cli` image. Its entrypoint is the CLI, so the container arguments are the command line.
 
 ```bash
 docker run --rm \
@@ -62,7 +62,7 @@ docker run --rm \
   -v "$PWD":/repo \
   -v "$PWD/results":/output \
   -v /var/run/docker.sock:/var/run/docker.sock \
-  holgerleichsenring/agent-smith-cli:latest \
+  holgerleichsenring/codeably-cli:latest \
   security-scan --config /repo/ci/codeably.yml --agent ci-scan \
     --source-path /repo --output console,sarif,markdown --output-dir /output
 ```

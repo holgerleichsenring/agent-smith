@@ -35,7 +35,7 @@ spec:
           # (StoreMigrateRun) — the kubelet pulls one image for both containers instead of the
           # ~1 GB SDK-based CLI image. Migrate applies the schema and every data migration the
           # store has not had, each once and recorded, then exits; the server itself never migrates.
-          image: holgerleichsenring/agent-smith-server:0.248.0  # x-release-please-version
+          image: holgerleichsenring/codeably-server:0.248.0  # x-release-please-version
           imagePullPolicy: IfNotPresent
           command: ["dotnet", "AgentSmith.Server.dll", "database", "migrate"]
           # 2026-09-04-102b: the database, for an installation that keeps it out of the
@@ -65,7 +65,7 @@ spec:
               mountPath: /var/lib/agentsmith
       containers:
         - name: server
-          image: holgerleichsenring/agent-smith-server:0.248.0  # x-release-please-version
+          image: holgerleichsenring/codeably-server:0.248.0  # x-release-please-version
           imagePullPolicy: IfNotPresent  # prod: Always
           ports:
             - name: http
@@ -253,7 +253,7 @@ spec:
         # p0246g/p0349: holds the SQLite system-of-record (the init container
         # migrates it, the server reads it). Since p0349 this DB is ALSO where
         # the operator's CONFIGURATION lives (everything entered in the Config
-        # Studio or seeded via `agentsmith config import`) — an emptyDir here
+        # Studio or seeded via `codeably config import`) — an emptyDir here
         # would wipe that configuration and all run history on EVERY pod
         # restart. Do not downgrade this to emptyDir. Alternative: point
         # persistence.connection_string at an external Postgres/SQLServer.

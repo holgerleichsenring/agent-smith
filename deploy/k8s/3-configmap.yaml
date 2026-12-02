@@ -8,7 +8,7 @@
 # skills, settings — lives in the DATABASE. Configure it in the Config Studio
 # (the dashboard UI) or seed it once from a YAML file:
 #
-#   agentsmith config import <yaml>      # guarded: empty store, or --force
+#   codeably config import <yaml>      # guarded: empty store, or --force
 #
 # There is NO auto-seed: a fresh (empty) DB boots UNCONFIGURED — pipelines and
 # pollers stay idle while the Config Studio is reachable to enter configuration.

@@ -7,7 +7,7 @@ This section documents the on-disk file format. Before you use it, know which su
 
     The **CLI** is the other case. It reads this whole file, exactly as documented below.
 
-    The two are bridged by `agent-smith config import` / `export`. [Where configuration lives](../../configure-it/index.md) has the full model and a per-block table.
+    The two are bridged by `codeably config import` / `export`. [Where configuration lives](../../configure-it/index.md) has the full model and a per-block table.
 
 ## Configuration files
 

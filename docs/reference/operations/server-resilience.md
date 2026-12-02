@@ -37,7 +37,7 @@ A finding names the subsystem, a severity (`blocking` or `advisory`) and a reaso
 }
 ```
 
-The server also logs one line at startup with the count and a pointer to this route. With any blocking finding, the dashboard shows an amber banner over every page, "Running degraded — 1 blocking finding. Everything not named below still runs.", followed by the findings. `agent-smith config validate` prints the same findings for a configuration file without starting a server.
+The server also logs one line at startup with the count and a pointer to this route. With any blocking finding, the dashboard shows an amber banner over every page, "Running degraded — 1 blocking finding. Everything not named below still runs.", followed by the findings. `codeably config validate` prints the same findings for a configuration file without starting a server.
 
 ## `GET /health`
 
@@ -64,7 +64,7 @@ Liveness. It answers `200` whenever the listener is alive, needs no token, and c
 }
 ```
 
-`preflight.status` is `pending` until the startup run finished, then `pass` or `fail`. The checks are the same ones `agent-smith doctor` runs, plus the server-only ones such as `sign-in`. Don't point probes here: reading the subsystem states can build a background worker on the spot, and that waits on Redis when Redis is gone.
+`preflight.status` is `pending` until the startup run finished, then `pass` or `fail`. The checks are the same ones `codeably doctor` runs, plus the server-only ones such as `sign-in`. Don't point probes here: reading the subsystem states can build a background worker on the spot, and that waits on Redis when Redis is gone.
 
 `subsystems` lists each background subsystem the server runs (below) with its state, the reason it is not up, and when that last changed. `status` is `degraded` while any of them is `down` or `degraded`, and `ok` otherwise; a `disabled` subsystem was switched off on purpose and does not count against it. The code stays `200` either way.
 

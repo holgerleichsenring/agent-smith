@@ -36,8 +36,8 @@ The CLI is a different animal. One shot runs, with no database and no Redis behi
 The CLI looks for `.codeably/codeably.yml` in the working directory, then `config/codeably.yml`, then `.agentsmith/codeably.yml` in your home directory. `--config /path/to/codeably.yml` overrides all of it.
 
 ```bash
-agent-smith doctor --config ./codeably.yml
-agent-smith code --ticket 54 --project todolist
+codeably doctor --config ./codeably.yml
+codeably code --ticket 54 --project todolist
 ```
 
 `--ticket` takes the ticket the way its tracker writes it: `54` on GitHub, GitLab or Azure DevOps, `TL-54` on Jira. `fix` and `feature` still work as deprecated aliases of `code`.
@@ -50,11 +50,11 @@ So a laptop that drives runs from the CLI and a server that runs the same projec
 
 ```bash
 # database -> file, for backup, review, or seeding a second environment
-agent-smith config export --output ./agentsmith-backup.yml
+codeably config export --output ./agentsmith-backup.yml
 
 # file -> database, guarded
-agent-smith config import ./codeably.yml
-agent-smith config import ./codeably.yml --force   # overwrite a non-empty store
+codeably config import ./codeably.yml
+codeably config import ./codeably.yml --force   # overwrite a non-empty store
 ```
 
 Import refuses a store that already holds configuration unless you pass `--force`, and `persistence:` is excluded in both directions, because it belongs to the file and importing it into the database it describes would be nonsense. An import is also refused when one catalog in the file carries two spellings of one name (`TodoList` and `todolist`); names are matched without regard to case, so the two would be one entity. The refusal names both, and nothing is written.
@@ -64,7 +64,7 @@ Export round-trips: the YAML that comes out loads back through the same loader t
 There's a third command worth knowing before a rollout:
 
 ```bash
-agent-smith config validate
+codeably config validate
 ```
 
 It reports what the server would report about this configuration, without starting a server, and exits non-zero on anything blocking. That makes it gateable in CI.

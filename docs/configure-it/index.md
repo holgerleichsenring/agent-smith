@@ -31,7 +31,7 @@ So a server that boots with a full `codeably.yml` mounted at `/app/config/codeab
 If you already have a working `codeably.yml`, import it. Once:
 
 ```bash
-agent-smith config import ./codeably.yml
+codeably config import ./codeably.yml
 ```
 
 The import is guarded. It refuses to run against a store that already has content unless you pass `--force`, so the destructive version is one you type on purpose. `persistence:` is deliberately excluded from the import, since it stays in the file where the bootstrap can find it. An import that carries two spellings of one name (`TodoList` and `todolist` as two projects, say) is refused as a whole and names both; see [names are case-insensitive](config-studio.md#names-are-case-insensitive).
@@ -39,7 +39,7 @@ The import is guarded. It refuses to run against a store that already has conten
 The studio has the same thing as a button (**Import codeably.yml**, top of every catalog page), and the other direction too, **Export codeably.yml**, or from the command line:
 
 ```bash
-agent-smith config export --output ./agentsmith-backup.yml
+codeably config export --output ./agentsmith-backup.yml
 ```
 
 Export gives you back a file that round-trips through the real loader, which makes it a backup, a code review artifact, and the thing you hand to a second environment. Secrets come out as env var names, never values.
@@ -48,7 +48,7 @@ Export gives you back a file that round-trips through the real loader, which mak
 
 The studio writes a change record for each edit: who, when, which fields, old value to new value. The Changes view lists them newest first, and each one has a revert button.
 
-A row written by `agent-smith config import` says `by cli-import`; edits from the studio carry the person, and changes the [admin assistant](../how-it-works/admin-assistant.md) applied carry the person and the run.
+A row written by `codeably config import` says `by cli-import`; edits from the studio carry the person, and changes the [admin assistant](../how-it-works/admin-assistant.md) applied carry the person and the run.
 
 A config write also bumps a counter in Redis, and the running server watches it. Change a tracker's polling interval and the poller picks it up on its next cycle, with no restart in the loop. The exceptions are the bootstrap slice (change `persistence:` and you're restarting the process, by definition) and the handful of settings the [Settings](settings.md) page marks as read at startup.
 

@@ -46,13 +46,13 @@ The report is written in plain language. The master's methodology ships as the `
 ## Running
 
 ```bash
-agent-smith legal --source ./contracts/supplier-agreement.pdf
+codeably legal --source ./contracts/supplier-agreement.pdf
 ```
 
 `--project` names the project from your config and defaults to `legal`. `--output` chooses how `DeliverOutput` delivers: `console` (the default) or `markdown`. Any other value is refused before the run starts. `--output-dir` names the directory the Markdown report is written to. `--dry-run` shows the pipeline without running it.
 
 ```bash
-agent-smith legal --source ./contracts/supplier-agreement.pdf --output markdown --output-dir ./reports
+codeably legal --source ./contracts/supplier-agreement.pdf --output markdown --output-dir ./reports
 ```
 
 ## Delivery

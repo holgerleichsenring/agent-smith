@@ -19,8 +19,8 @@ What to do instead:
       reads from the mounted file.
   * Everything else (agents, trackers, repos, projects, triggers, settings):
       configure in the Config Studio (dashboard), or seed an empty DB once:
-        agentsmith config import <your-codeably.yml>
+        codeably config import <your-codeably.yml>
       Export the DB back to YAML for backup/DR:
-        agentsmith config export --output codeably.yml
+        codeably config export --output codeably.yml
 EOF
 exit 1

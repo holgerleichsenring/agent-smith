@@ -3,7 +3,7 @@
 The CLI binary is one process, one run, exit. Good for:
 
 - Trying things out on your laptop without setting up Docker.
-- Cron-driven runs (a Jenkins job that runs `agent-smith code` on a schedule).
+- Cron-driven runs (a Jenkins job that runs `codeably code` on a schedule).
 - Air-gapped environments where you can't run a daemon.
 
 For long-lived setups with webhooks, you want [docker-compose](docker-compose.md) or [kubernetes](kubernetes.md) instead.
@@ -35,7 +35,7 @@ For systemd-managed runs:
 ```ini
 [Service]
 EnvironmentFile=/etc/agent-smith/secrets.env
-ExecStart=/usr/local/bin/agent-smith code --ticket ${TICKET_ID} --project todolist --headless --config /etc/codeably/codeably.yml
+ExecStart=/usr/local/bin/codeably code --ticket ${TICKET_ID} --project todolist --headless --config /etc/codeably/codeably.yml
 ```
 
 For GitHub Actions / Azure Pipelines / GitLab CI, set them as masked CI secrets.
@@ -56,10 +56,10 @@ A CLI run also records its facts to a database, the same way a server run does. 
 
 ## Exit codes
 
-Zero on success (PR opened, ticket updated), non-zero on failure with the failing step + error message on the output. `agent-smith doctor` has the same contract — 0 all-green, 1 on any failed check — which makes it the natural gate before a scheduled run:
+Zero on success (PR opened, ticket updated), non-zero on failure with the failing step + error message on the output. `codeably doctor` has the same contract — 0 all-green, 1 on any failed check — which makes it the natural gate before a scheduled run:
 
 ```bash
-agent-smith doctor --json && agent-smith code --ticket "$TICKET" --project todolist --headless
+codeably doctor --json && codeably code --ticket "$TICKET" --project todolist --headless
 ```
 
 Wrap in cron / CI accordingly.

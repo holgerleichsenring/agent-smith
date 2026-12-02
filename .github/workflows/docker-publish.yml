@@ -82,10 +82,12 @@ jobs:
       matrix:
         include:
           - image: agent-smith-cli
+            new_image: codeably-cli
             dockerfile: src/backend/AgentSmith.Cli/Dockerfile
             publish: always
             platforms: linux/amd64,linux/arm64
           - image: agent-smith-server
+            new_image: codeably-server
             dockerfile: src/backend/AgentSmith.Server/Dockerfile
             publish: always
             platforms: linux/amd64,linux/arm64
@@ -98,6 +100,7 @@ jobs:
           # rhythm as cli + server, so every release-please squash-merge pushes
           # the matching sandbox-agent build to Docker Hub.
           - image: agent-smith-sandbox-agent
+            new_image: codeably-sandbox-agent
             dockerfile: src/backend/AgentSmith.Sandbox.Agent/Dockerfile
             publish: always
             platforms: linux/amd64,linux/arm64
@@ -115,6 +118,7 @@ jobs:
           # buys nothing here — unlike the .NET legs, which build multi-arch
           # cleanly. Build this leg for linux/amd64 only.
           - image: agentsmith-dashboard
+            new_image: codeably-dashboard
             dockerfile: src/dashboard/Dockerfile
             publish: always
             platforms: linux/amd64
@@ -169,7 +173,10 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.DOCKER_NAMESPACE }}/${{ matrix.image }}
+          # 2026-12-02-ab71d: one build, every tag under the codeably name and, until 2026-12-02-ab71g, the old one.
+          images: |
+            ${{ env.DOCKER_NAMESPACE }}/${{ matrix.new_image }}
+            ${{ env.DOCKER_NAMESPACE }}/${{ matrix.image }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=raw,value=${{ steps.release_tags.outputs.version }},enable=${{ steps.release_tags.outputs.is_release == 'true' }}
@@ -354,7 +361,10 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.DOCKER_NAMESPACE }}/agent-smith-sandbox-browser
+          # 2026-12-02-ab71d: both names, made from the same digests below.
+          images: |
+            ${{ env.DOCKER_NAMESPACE }}/codeably-sandbox-browser
+            ${{ env.DOCKER_NAMESPACE }}/agent-smith-sandbox-browser
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=raw,value=${{ steps.release_tags.outputs.version }},enable=${{ steps.release_tags.outputs.is_release == 'true' }}
@@ -389,4 +399,21 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: ${{ env.DOCKER_NAMESPACE }}/agent-smith-server
+          readme-filepath: deploy/DOCKERHUB_DESCRIPTION.md
+
+      # 2026-12-02-ab71d: the codeably-* repositories get the same text.
+      - name: Update codeably-cli description
+        uses: peter-evans/dockerhub-description@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: ${{ env.DOCKER_NAMESPACE }}/codeably-cli
+          readme-filepath: deploy/DOCKERHUB_DESCRIPTION.md
+
+      - name: Update codeably-server description
+        uses: peter-evans/dockerhub-description@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: ${{ env.DOCKER_NAMESPACE }}/codeably-server
           readme-filepath: deploy/DOCKERHUB_DESCRIPTION.md
