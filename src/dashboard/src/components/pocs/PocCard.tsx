@@ -6,7 +6,6 @@ import { pocDetailPagePath, pocRevisionPagePath } from "@/lib/pocRevisionPath";
 import type { PocRow } from "@/lib/pocsApi";
 import { runPath } from "@/lib/runPath";
 import { useShellScope } from "@/hooks/useShellScope";
-import { PocFailureLine } from "./PocFailureLine";
 import { PocPicture } from "./PocPicture";
 import { pocDot } from "./pocStates";
 import { PocStateLabel } from "./PocStateLabel";
@@ -16,7 +15,8 @@ import { PocStateLabel } from "./PocStateLabel";
 // 2026-11-23-933dc: a blocked PoC links to its latest revision's page, which says why.
 // 2026-11-23-c81ee: a badge while its reminder window is open ("Expires in N days") and once it expired.
 // 2026-12-01-7cfbb: the last run links the generic run page only for a caller the whole shell is for.
-// 2026-12-01-b518b: a failed last run is said with its sentence.
+// 2026-12-01-b518b: a failed last run was said with its sentence; 2026-12-02-5301 took that off the card — the state is
+// enough on the list, and the PoC's own page says the sentence.
 // 2026-12-01-b518c: its picture (the owner's, or the built-in app icon) in place of the grey placeholder block.
 // 2026-12-01-9351b: 'Shared with you' when the caller works on it as a co-maker.
 
@@ -53,7 +53,6 @@ export function PocCard({ poc }: { poc: PocRow }) {
             </span>
           ) : null}
         </div>
-        {poc.lastFailure && <PocFailureLine pocId={poc.id} failure={poc.lastFailure} testId={`poc-card-${poc.id}-failure`} />}
         {poc.state === "blocked" && poc.latestRevision != null && (
           <Link className="poc-why" href={pocRevisionPagePath(poc.id, poc.latestRevision)} data-testid={`poc-card-${poc.id}-why`}>
             {t("pocs.card.whyBlocked")} →

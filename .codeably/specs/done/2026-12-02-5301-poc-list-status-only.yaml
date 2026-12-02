@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-5301
+goal: "A PoC card on the list says its state and links its last run but no longer shows the last run's failure message; the PoC's own page still does."
+
+applies_to: "dashboard (PocCard on the /pocs list)"
+
+requires: [2026-12-01-b518b]
+
+upgrade_impact: >
+  None. No migration, permission, config key or default changes. The list answer is unchanged.
+
+facts:
+  - claim: "PocCard renders PocFailureLine for a PoC whose last run failed, right after the status line; it is the only reader of the list answer's lastFailure in the dashboard."
+    evidence: "src/dashboard/src/components/pocs/PocCard.tsx:56"
+  - claim: "The detail page renders the same PocFailureLine with the retry act, so the full message stays there."
+    evidence: "src/dashboard/src/components/pocs/detail/PocDetailPage.tsx:376-379"
+  - claim: "The status line (dot, state, owner, badges) and the 'Last run →' link (full scope only) are separate from the failure line."
+    evidence: "src/dashboard/src/components/pocs/PocCard.tsx:39-55,64-69"
+  - claim: "The server's list answer carries LastFailure; PocAdminViewTests asserts it on GET /api/pocs as well as on the detail, and the last run also feeds the shown state (PocStates.Shown)."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/PocListReader.cs:33,60,63; tests/AgentSmith.Tests/Pocs/Acts/PocAdminViewTests.cs:62-72"
+
+scope:
+  in: >
+    Remove the PocFailureLine from PocCard. Replace the list test that asserts the failure box with one that a card
+    whose last run failed shows no failure text and keeps its status line and its Last run link.
+  out: >
+    The detail, run and rollout pages; any other card content; the server's list contract (LastFailure stays in the
+    answer: it is a public API field with a server test of its own, and dropping it is a separate contract change).
+
+steps:
+  - id: card
+    action: "Drop the PocFailureLine import and render from PocCard.tsx; update its header comment."
+  - id: tests
+    action: "Replace PocCard_ALastFailure_SaysTheSentence_AndLinksTheDeploysSteps with PocCard_AFailedLastRun_ShowsNoFailureText_KeepsStatusAndLastRun."
+
+tests:
+  - "PocList.test.tsx: PocCard_AFailedLastRun_ShowsNoFailureText_KeepsStatusAndLastRun: no poc-card-N-failure, no 'The last run failed' text, the card's data-state, the dot, the state label and the owner present, poc-card-N-run links the run"
+
+  - "PocFailureLine.test.tsx: the sentence-less and non-deploy cases the old card test proved move to the component's own test (the detail page still renders it)"
+
+definition_of_done:
+  - "The /pocs card shows no failure box for a failed last run; status line and Last run link unchanged."
+  - "PocDetailPage tests asserting the failure line still pass."
+  - "Spec gate green."
