@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-cd21
+goal: "An empty or whitespace sandbox agent registry means not set and resolves to ghcr.io/codeably-ai; a pulled image reference never lacks a registry."
+
+applies_to: "default (AgentImageDefaults, AgentImageResolver, BrowserImageResolver, AgentVersionResolver, DeploymentDefaultsApplier, InheritedSandboxProjection, ConfigResolutionPass, ConfigSnapshotMapper) + dashboard (SettingsForm sandbox registry placeholder)"
+
+requires: [2026-12-02-01f0a]
+
+upgrade_impact: >
+  An empty sandbox.agent_registry (global, per project or deployment.registry) used to form a bare
+  codeably-sandbox-agent:<tag>, which Docker reads as docker.io/library/…; it now forms
+  ghcr.io/codeably-ai/codeably-sandbox-agent:<tag>. A locally built carrier is used by tagging it with that full name.
+
+facts:
+  - claim: "SandboxGlobalConfig.AgentRegistry defaults to AgentImageDefaults.DefaultRegistry by property initializer only; a stored value replaces it."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/SandboxGlobalConfig.cs:18"
+  - claim: "The Settings studio's sandbox registry field saves the text box verbatim, so a cleared field stores agentRegistry \"\"."
+    evidence: "src/dashboard/src/components/config/SettingsForm.tsx:169"
+  - claim: "The settings endpoint stores the posted doc as the sandbox singleton; the assembler deserializes it into SandboxGlobalConfig."
+    evidence: "src/backend/AgentSmith.Server/Extensions/ConfigSettingsEndpoints.cs:51; src/backend/AgentSmith.Infrastructure.Core/Services/Configuration/Studio/ConfigDocumentTaxonomy.cs:37"
+  - claim: "AgentImageResolver forms codeably-sandbox-agent:<tag> without a registry when the effective registry is empty, and a test pins that."
+    evidence: "src/backend/AgentSmith.Application/Services/Sandbox/AgentImageResolver.cs:27-29; tests/AgentSmith.Tests/Sandbox/AgentImageResolverTests.cs:50"
+  - claim: "BrowserImageResolver repeats the same layering and the same bare-name branch."
+    evidence: "src/backend/AgentSmith.Application/Services/Sandbox/BrowserImageResolver.cs:18-24"
+  - claim: "The inherited projection reports the raw global field as the registry a project inherits."
+    evidence: "src/backend/AgentSmith.Application/Services/Configuration/InheritedSandboxProjection.cs:65"
+  - claim: "The project sandbox form maps a blank text to undefined and shows the projection's value as placeholder; the global form shows no placeholder."
+    evidence: "src/dashboard/src/components/config/ProjectSandboxSection.tsx:46,146; src/dashboard/src/components/config/SettingsForm.tsx:169-171"
+  - claim: "DeploymentDefaultsApplier treats an empty sandbox registry as unset but tests deployment fields with IsNullOrEmpty only."
+    evidence: "src/backend/AgentSmith.Infrastructure.Core/Services/Configuration/DeploymentDefaultsApplier.cs:18,25-33"
+  - claim: "AgentVersionResolver treats an empty pin as unset but takes a whitespace pin as a tag."
+    evidence: "src/backend/AgentSmith.Application/Services/Sandbox/AgentVersionResolver.cs:30-31,49-50"
+  - claim: "The other sandbox fields the studio saves cannot store a blank over a default: the two timeouts keep their value when cleared, the bound and the hold window clear to null, the registry list is empty-means-default by contract."
+    evidence: "src/dashboard/src/components/config/SettingsForm.tsx:178-198; src/backend/AgentSmith.Contracts/Models/Configuration/SandboxGlobalConfig.cs:73-79"
+
+scope:
+  in: >
+    AgentImageDefaults gains Registry(project, global): the first non-blank (trimmed) else DefaultRegistry.
+    Both image resolvers use it and always prefix it. The projection
+    reports a blank global as CodeDefault(DefaultRegistry), a named one as Global. ConfigSnapshotMapper's
+    globals show the effective registry. DeploymentDefaultsApplier treats whitespace as unset on both sides.
+    AgentVersionResolver and ConfigResolutionPass.IsAgentOverride treat a whitespace version or registry as unset.
+    The global Settings registry field shows the projection's process-wide registry as its placeholder (the
+    startup value, like every restart-bound sandbox field; none when the projection fetch failed).
+    upgrading.md Unreleased gets one line; the troubleshooting page quotes the full image name.
+  out: >
+    Normalising what the studio stores (a blank stays stored; it now reads as not set). Trailing-slash handling.
+    The toolchain image and resource fields (no saved-blank trap found).
+
+steps:
+  - id: tests
+    action: "Failing tests first: resolvers with \"\" and \"  \" registry, whitespace version pin, applier with whitespace, projection source, settings round-trip from a saved blank to the image reference."
+  - id: rule
+    action: "AgentImageDefaults.Registry; resolvers, projection, snapshot, applier, version resolver, IsAgentOverride use it."
+  - id: dashboard
+    action: "SettingsForm sandbox registry placeholder from inheritedSandbox.processWide.agentRegistry; test."
+  - id: docs
+    action: "upgrading.md Unreleased line; docker-k8s-troubleshooting.md quotes ghcr.io/codeably-ai/codeably-sandbox-agent:<tag>."
+
+tests:
+  - "AgentImageResolverTests: Resolve_EmptyRegistry_OmitsPrefix replaced by blank-registry -> default; whitespace project registry falls through"
+  - "BrowserImageResolverTests: blank global registry -> ghcr.io/codeably-ai"
+  - "AgentVersionResolverTests: whitespace pin derives"
+  - "DeploymentDefaultsApplierTests: whitespace sandbox registry takes deployment.registry; whitespace deployment registry fills nothing"
+  - "SettingsRoundTripTests: saved agentRegistry \"\" plus deployment.registry -> that registry"
+  - "InheritedSandboxProjectionTests: blank global registry reported as code default ghcr.io/codeably-ai"
+  - "SettingsRoundTripTests: saved agentRegistry \"\" -> resolver names ghcr.io/codeably-ai"
+  - "dashboard SettingsForm: registry placeholder shows the process-wide value; no placeholder when the projection is unavailable"
+
+done:
+  - given: "the Settings studio saved agentRegistry \"\" and no deployment.registry"
+    when: "the carrier image is resolved for a project with no override"
+    then: "it is ghcr.io/codeably-ai/codeably-sandbox-agent:<tag>, and the browser image likewise"
+  - given: "a global registry \"  \" and a project registry \" \""
+    when: "either image is resolved"
+    then: "the default registry is used; no reference without a registry is formed"
+  - given: "a blank global registry"
+    when: "the inherited projection is read"
+    then: "agentRegistry is ghcr.io/codeably-ai with source code-default, and the global Settings field shows it as placeholder"
+  - given: "agent_version \"  \""
+    when: "the version is resolved"
+    then: "it is derived from the server's release, not pinned"
+  - "dotnet build, the full suite, the dashboard tests and the spec gate are green."

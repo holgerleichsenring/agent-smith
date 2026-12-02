@@ -30,7 +30,7 @@ listed under `sandbox-backend` at `GET /api/config/findings`.
 ## The sandbox agent image is missing
 
 ```
-Sandbox agent image 'codeably-sandbox-agent:<tag>' not found locally and not pullable from a registry.
+Sandbox agent image 'ghcr.io/codeably-ai/codeably-sandbox-agent:<tag>' not found locally and not pullable from a registry.
 ```
 
 The carrier image isn't on the host and couldn't be pulled. Pull

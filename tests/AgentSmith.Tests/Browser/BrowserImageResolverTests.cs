@@ -29,4 +29,16 @@ public sealed class BrowserImageResolverTests
 
         resolver.Resolve(project).Should().Be("mirror.example/codeably-sandbox-browser:0.153.0");
     }
+
+    /// <summary>2026-12-02-cd21: a cleared registry is the default one, not a bare Docker Hub name.</summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void BrowserImageResolver_BlankRegistries_UseTheDefaultRegistry(string blank)
+    {
+        var resolver = new BrowserImageResolver(Options.Create(new SandboxGlobalConfig { AgentRegistry = blank }), Versions);
+        var project = new ResolvedProject { Name = "p", Sandbox = new SandboxConfig { AgentRegistry = blank } };
+
+        resolver.Resolve(project).Should().Be("ghcr.io/codeably-ai/codeably-sandbox-browser:0.153.0");
+    }
 }

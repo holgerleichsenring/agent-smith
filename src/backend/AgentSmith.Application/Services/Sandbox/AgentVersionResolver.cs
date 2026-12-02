@@ -27,9 +27,9 @@ public sealed class AgentVersionResolver(
 {
     public AgentVersionChoice Resolve(ResolvedProject projectConfig)
     {
-        var pinned = FirstNonEmpty(projectConfig.Sandbox?.AgentVersion, globalConfig.Value.AgentVersion);
-        if (!string.IsNullOrEmpty(pinned))
-            return new AgentVersionChoice(pinned!, build.Version, IsPinned: true);
+        var pinned = FirstNamed(projectConfig.Sandbox?.AgentVersion, globalConfig.Value.AgentVersion);
+        if (pinned is not null)
+            return new AgentVersionChoice(pinned, build.Version, IsPinned: true);
 
         var derived = build.Version?.Trim();
         if (string.IsNullOrEmpty(derived)) throw UndeducibleVersion();
@@ -46,6 +46,7 @@ public sealed class AgentVersionResolver(
             + "projects.<name>.sandbox.agent_version) in codeably.yml to name a published "
             + "tag explicitly.");
 
-    private static string? FirstNonEmpty(string? a, string? b) =>
-        !string.IsNullOrEmpty(a) ? a : b;
+    // 2026-12-02-cd21: a blank is "not set" — a cleared field must not pin a tag of spaces.
+    private static string? FirstNamed(string? a, string? b) =>
+        !string.IsNullOrWhiteSpace(a) ? a.Trim() : !string.IsNullOrWhiteSpace(b) ? b.Trim() : null;
 }

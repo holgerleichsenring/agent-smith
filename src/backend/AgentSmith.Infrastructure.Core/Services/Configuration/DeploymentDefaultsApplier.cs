@@ -15,20 +15,21 @@ public sealed class DeploymentDefaultsApplier
     public void Apply(RawAgentSmithConfig raw)
     {
         var deployment = raw.Deployment;
-        if (string.IsNullOrEmpty(deployment.Registry) && string.IsNullOrEmpty(deployment.Version)) return;
+        if (string.IsNullOrWhiteSpace(deployment.Registry) && string.IsNullOrWhiteSpace(deployment.Version)) return;
 
         ApplySandbox(raw.Sandbox, deployment);
     }
 
     private static void ApplySandbox(SandboxGlobalConfig sandbox, DeploymentConfig deployment)
     {
-        if (IsUnsetRegistry(sandbox.AgentRegistry) && !string.IsNullOrEmpty(deployment.Registry))
-            sandbox.AgentRegistry = deployment.Registry;
-        if (string.IsNullOrEmpty(sandbox.AgentVersion)) sandbox.AgentVersion = deployment.Version;
+        if (IsUnsetRegistry(sandbox.AgentRegistry) && !string.IsNullOrWhiteSpace(deployment.Registry))
+            sandbox.AgentRegistry = deployment.Registry.Trim();
+        if (string.IsNullOrWhiteSpace(sandbox.AgentVersion) && !string.IsNullOrWhiteSpace(deployment.Version))
+            sandbox.AgentVersion = deployment.Version.Trim();
     }
 
     // The sandbox agent registry carries a non-empty built-in default, so "unset" means
-    // empty OR still equal to that default — deployment.registry then takes authority.
+    // blank OR still equal to that default — deployment.registry then takes authority.
     private static bool IsUnsetRegistry(string registry) =>
-        string.IsNullOrEmpty(registry) || registry == AgentImageDefaults.DefaultRegistry;
+        AgentImageDefaults.Registry(registry) == AgentImageDefaults.DefaultRegistry;
 }

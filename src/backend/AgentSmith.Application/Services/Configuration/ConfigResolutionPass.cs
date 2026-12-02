@@ -108,5 +108,5 @@ public sealed class ConfigResolutionPass : IConfigResolver
             : ResolvedValue<string>.Override(p.Sandbox!.ToolchainImage!);
 
     private static bool IsAgentOverride(ResolvedProject p) =>
-        !string.IsNullOrEmpty(p.Sandbox?.AgentRegistry) || !string.IsNullOrEmpty(p.Sandbox?.AgentVersion);
+        !string.IsNullOrWhiteSpace(p.Sandbox?.AgentRegistry) || !string.IsNullOrWhiteSpace(p.Sandbox?.AgentVersion);
 }

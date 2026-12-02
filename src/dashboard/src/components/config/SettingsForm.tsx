@@ -30,7 +30,7 @@ import { BranchCleanupForm, HoldsForm, PreconditionsForm } from "./SweepSettings
 import { TicketsForm } from "./TicketsSettingsForm";
 import { SandboxImageTrustFields } from "./SandboxImageTrustFields";
 import { PocsSettingsForm } from "./PocsSettingsForm";
-import { useConfigCatalogContext } from "./ConfigCatalogProvider";
+import { useConfigCatalogContext, useInheritedSandbox } from "./ConfigCatalogProvider";
 import { useT } from "@/hooks/useT";
 import type { TextKey } from "@/lib/i18n/translate";
 
@@ -164,10 +164,13 @@ function SandboxForm({
 }) {
   const set = patcher(value, onChange);
   const t = useT();
+  // 2026-12-02-cd21: a cleared registry is the built-in one — shown, not left blank. The
+  // projection's value is the one in force (read at startup, like the field's effect).
+  const inheritedRegistry = useInheritedSandbox()?.processWide.agentRegistry.value || undefined;
   return (
     <>
       <TextField label={t("config.sandboxSetting.registry.label")} value={value.agentRegistry} onChange={(v) => set({ agentRegistry: v })}
-        mono testId="setting-sandbox-registry"
+        mono placeholder={inheritedRegistry} testId="setting-sandbox-registry"
         help={t("config.sandboxSetting.registry.help")} />
       <TextField label={t("config.sandboxSetting.version.label")} value={value.agentVersion} onChange={(v) => set({ agentVersion: v })}
         mono placeholder="0.48.0" testId="setting-sandbox-version"
