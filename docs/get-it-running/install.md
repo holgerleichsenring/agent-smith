@@ -1,6 +1,6 @@
 # Install
 
-<p class="cb-lead">Three ways to get codeably on a machine. Pick the one that matches how you plan to run it. The current release is <strong>0.251.0</strong><!-- x-release-please-version -->.</p>
+<p class="cb-lead">Three ways to get codeably on a machine. Pick the one that matches how you plan to run it. The current release is <strong>0.252.0</strong><!-- x-release-please-version -->.</p>
 
 - **CLI single-binary** — fastest path. Good for trying things out on your laptop, good for cron jobs and short-lived runs. Single download, no daemon.
 - **Docker / docker-compose** — good for a small team setup or a long-lived server on one host. The server, a Redis, a one-shot database-migrate job and (optionally) the dashboard come up together with one `docker compose up`.
@@ -15,7 +15,7 @@ The release page on GitHub publishes a single-file executable for macOS, Linux, 
 <!-- x-release-please-start-version -->
 ```bash
 # Linux / macOS — adjust the version + arch for your machine
-VERSION=0.251.0
+VERSION=0.252.0
 curl -L -o codeably \
   https://github.com/codeably-ai/codeably/releases/download/v${VERSION}/codeably-linux-x64
 chmod +x codeably
@@ -79,9 +79,9 @@ Pull the images and check they're there:
 
 <!-- x-release-please-start-version -->
 ```bash
-docker pull ghcr.io/codeably-ai/codeably-server:0.251.0
-docker pull ghcr.io/codeably-ai/codeably-cli:0.251.0
-docker pull ghcr.io/codeably-ai/codeably-sandbox-agent:0.251.0
+docker pull ghcr.io/codeably-ai/codeably-server:0.252.0
+docker pull ghcr.io/codeably-ai/codeably-cli:0.252.0
+docker pull ghcr.io/codeably-ai/codeably-sandbox-agent:0.252.0
 docker pull redis:7-alpine
 ```
 <!-- x-release-please-end -->
@@ -110,7 +110,7 @@ Every release tag is published to the GitHub Container Registry (`ghcr.io/codeab
 ```yaml
 deployment:
   registry: my-mirror.example/agent-smith
-  version: 0.251.0
+  version: 0.252.0
 ``` Skills ship embedded in the release — every binary carries the exact catalog it was tested with, so there is nothing to pin. The Skills setting (or a `skills:` block for the CLI) is an override for skills development or air-gap mirrors — see [Skills catalog](../how-it-works/skills-catalog.md).
 <!-- x-release-please-end -->
 
