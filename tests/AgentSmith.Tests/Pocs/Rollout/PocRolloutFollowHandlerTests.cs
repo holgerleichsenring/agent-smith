@@ -173,17 +173,31 @@ public sealed class PocRolloutFollowHandlerTests
     [Fact]
     public async Task Execute_NoArgo_EndsUnfollowed_AndRecordsTheAddressThatAnswered()
     {
-        _probe.Status = url => url.Scheme == "http" ? 404 : null;
+        _probe.Status = url => url.Scheme == "http" ? 200 : null;
 
         var result = await Handler(argo: false).ExecuteAsync(Context(), default);
 
         result.IsSuccess.Should().BeTrue(result.Message);
         result.Message.Should().Contain("Argo CD is not connected (pocs.targets[].argo is not set)")
-            .And.Contain("http://todo.poc.example.internal/ answered (status 404)");
+            .And.Contain("http://todo.poc.example.internal/ answered (status 200)");
         _store.Outcomes.Single().Should().Match<PocRolloutOutcome>(o => o.RolloutState == PocRolloutStates.Unfollowed
             && o.PocState == PocStates.Ready && o.LiveUrl == "http://todo.poc.example.internal");
         _store.Commits.Should().Equal("c0ffee");
         _argo.Polls.Should().Be(0);
+    }
+
+    // 2026-12-02-ceb4: the gateway's 404 for a host with no route is an answer, not the app — no LiveUrl, no failure.
+    [Fact]
+    public async Task Execute_NoArgo_ThePocAnswers404_IsNotLive_AndSaysNothingIsRouted()
+    {
+        _probe.Status = _ => 404;
+
+        var result = await Handler(argo: false).ExecuteAsync(Context(), default);
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        result.Message.Should().Contain("did not confirm the app").And.Contain("nothing is routed there yet (404)");
+        _store.Outcomes.Single().Should().Match<PocRolloutOutcome>(o => o.RolloutState == PocRolloutStates.Unfollowed
+            && o.PocState == PocStates.Ready && o.LiveUrl == null && o.WritesLiveUrl);
     }
 
     [Fact]

@@ -4,13 +4,15 @@ using AgentSmith.Contracts.Pocs;
 namespace AgentSmith.Application.Services.Pocs.GitOps;
 
 /// <summary>
-/// 2026-12-01-ebf3c: the example PoC Check template fills a template with — 'example' in poc-example, the target's host
+/// 2026-12-01-ebf3c: the example PoC Check template fills a template with — '1-example' in poc-1-example, the target's host
 /// pattern (or example.example.internal), port 8080, the target's registry (or registry.example.internal/pocs) at a fixed
 /// digest, one replica, one plain variable and one sealed secret named as the target's secret provider names it.
 /// </summary>
 public sealed class PocTemplateExample(IEnumerable<IPocSecretProvider> providers)
 {
-    public const string Name = "example";
+    /// <summary>2026-12-02-ceb4: shaped like a real key, '&lt;id&gt;-&lt;slug&gt;', so a name that breaks on a leading digit
+    /// shows in the check.</summary>
+    public const string Name = "1-example";
     public const string Checksum = "example-checksum";
     public const string FallbackDomain = "{app}.example.internal";
     public static readonly string Digest = "sha256:" + new string('0', 64);

@@ -41,6 +41,7 @@ public sealed class PocTemplateChecklist(PocVariablesReach reach, PocSealedScope
                 $"no Namespace {input.Namespace}: the first sync of the ConfigMap and the sealed secrets fails"),
             .. Argo(input.Target, docs, input.Namespace),
             .. SyncScope(input.Target),
+            .. DnsNames(docs),
             Of("skipped", template.Skipped.Count == 0, "every file is YAML",
                 $"{string.Join(", ", template.Skipped)} is not YAML and is skipped at every deploy"),
             Of("domain_pattern", !string.IsNullOrWhiteSpace(input.Target.DomainPattern), "pocs.targets[].domain_pattern is set",
@@ -64,6 +65,18 @@ public sealed class PocTemplateChecklist(PocVariablesReach reach, PocSealedScope
     private static IEnumerable<Item> SyncScope(PocTargetConfig target)
     {
         if (PocTemplateSyncScope.Warning(target) is { } warning) yield return new Item("sync_scope", false, warning);
+    }
+
+    // 2026-12-02-ceb4: only present when it warns — a hint over the fields PocTemplateDnsNames reads, never a refusal.
+    private static IEnumerable<Item> DnsNames(List<YamlMappingNode> docs)
+    {
+        var found = PocTemplateDnsNames.DigitLeading(docs);
+        if (found.Count == 0) yield break;
+        yield return new Item("dns_names", false, $"{string.Join("; ", found)}: a PoC's key ({{app}}, here "
+            + $"'{PocTemplateExample.Name}') starts with a digit, but a Kubernetes Service name must start with a letter "
+            + "(DNS-1035), so the sync fails when this becomes one. Take names from \"{namespace}\" (poc-<key>) instead. A hint: it "
+            + "reads a Service's metadata.name, the Application's helm releaseName and the values app.name, deployments[].name, "
+            + "nameOverride and fullnameOverride");
     }
 
     private IEnumerable<Item> Scope(PocTargetConfig target, PocPlacements placements)

@@ -1437,12 +1437,12 @@ export const coreMessages = {
   "pocs.state.deployed": { en: "Deployed, not followed", de: "Bereitgestellt, nicht verfolgt" },
   "pocs.detail.argoRefused.title": { en: "Argo CD refused to show the rollout.", de: "Argo CD hat den Rollout nicht gezeigt." },
   "pocs.detail.argoRefused.answered": {
-    en: "The deployment commit is done and the address answers, so the app runs; codeably just cannot follow its rollouts.",
-    de: "Der Deployment-Commit ist erledigt und die Adresse antwortet, die App läuft also; codeably kann ihren Rollouts nur nicht folgen.",
+    en: "The deployment commit is done and the app answered at its address, so it runs; codeably just cannot follow its rollouts.",
+    de: "Der Deployment-Commit ist erledigt und die App hat unter ihrer Adresse geantwortet, sie läuft also; codeably kann ihren Rollouts nur nicht folgen.",
   },
   "pocs.detail.argoRefused.unanswered": {
-    en: "The deployment commit is done, but the address did not answer while the run waited, so the app may not be running.",
-    de: "Der Deployment-Commit ist erledigt, aber die Adresse hat nicht geantwortet, solange der Run gewartet hat; die App läuft vielleicht nicht.",
+    en: "The deployment commit is done, but the address did not confirm the app while the run waited (no answer, or nothing routed there yet), so the app may not be running.",
+    de: "Der Deployment-Commit ist erledigt, aber die Adresse hat die App nicht bestätigt, solange der Run gewartet hat (keine Antwort, oder dorthin ist noch nichts geroutet); die App läuft vielleicht nicht.",
   },
   "pocs.detail.argoRefused.fix": {
     en: "Argo CD answered 401 or 403: either the role token is refused or lacks 'applications, get' (the target's Argo CD token), or the Application does not exist because the root application does not pick up the PoC's file. Fix one of them, then retry; or clear the target's Argo CD settings to stop following.",
@@ -2044,8 +2044,8 @@ export const coreMessages = {
   "config.pocs.rollout.commitAllowanceSeconds": { en: "Commit allowance (seconds)", de: "Zeit für den Commit (Sekunden)" },
   "config.pocs.rollout.addressWaitSeconds": { en: "Address wait without Argo CD (seconds)", de: "Warten auf die Adresse ohne Argo CD (Sekunden)" },
   "config.pocs.rollout.addressWaitSeconds.help": {
-    en: "Without Argo CD, how long a run waits for the PoC's address to answer (https, then http). 0 to 1800; 0 checks nothing.",
-    de: "Ohne Argo CD: wie lange ein Run auf eine Antwort der PoC-Adresse wartet (https, dann http). 0 bis 1800; 0 prüft nichts.",
+    en: "Without Argo CD, how long a run waits for the PoC's address to confirm the app (https, then http; 2xx or 3xx, or 401/403 on '/'; a 404 does not). 0 to 1800; 0 checks nothing.",
+    de: "Ohne Argo CD: wie lange ein Run wartet, bis die PoC-Adresse die App bestätigt (https, dann http; 2xx oder 3xx, oder 401/403 auf '/'; ein 404 nicht). 0 bis 1800; 0 prüft nichts.",
   },
   "config.pocs.rollout.commitAllowanceSeconds.help": {
     en: "0 or more; sealing and the GitOps commit run between the build and the follow",
@@ -2182,10 +2182,10 @@ export const coreMessages = {
     en: "Committed, but Argo CD refused to show the rollout: the token is refused, or the root application does not pick up the PoC's file.",
     de: "Committet, aber Argo CD hat den Rollout nicht gezeigt: Das Token wird abgelehnt, oder die Root-Application nimmt die Datei des PoC nicht auf.",
   },
-  "pocs.story.live.answered": { en: "The address answers. Open it, share it.", de: "Die Adresse antwortet. Öffnen und teilen." },
+  "pocs.story.live.answered": { en: "The app answers at its address. Open it, share it.", de: "Die App antwortet unter ihrer Adresse. Öffnen und teilen." },
   "pocs.story.live.unconfirmed": {
-    en: "Not confirmed: the address did not answer while the run waited. It may still come up; a retry checks again.",
-    de: "Nicht bestätigt: Die Adresse hat nicht geantwortet, solange der Run gewartet hat. Sie kann noch kommen; ein erneuter Versuch prüft wieder.",
+    en: "Not confirmed: the address gave no answer, or answered that nothing is routed there yet (404), while the run waited. It may still come up; a retry checks again.",
+    de: "Nicht bestätigt: Die Adresse hat nicht geantwortet, oder geantwortet, dass dorthin noch nichts geroutet ist (404), solange der Run gewartet hat. Sie kann noch kommen; ein erneuter Versuch prüft wieder.",
   },
   "pocs.story.live.done": { en: "Open it, share it.", de: "Öffnen und teilen." },
   "pocs.story.live.pending": { en: "The address opens once the rollout is healthy.", de: "Die Adresse geht auf, sobald der Rollout gesund ist." },

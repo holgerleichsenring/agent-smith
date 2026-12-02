@@ -116,8 +116,8 @@ Placeholders are plain text replacement, done before the YAML is read:
 
 | Placeholder | Becomes |
 |---|---|
-| `{app}` | the PoC's technical key |
-| `{namespace}` | `poc-<key>` |
+| `{app}` | the PoC's technical key, `<id>-<slug>`: it may start with a digit, so use it for labels, file names and images, not for names that must start with a letter |
+| `{namespace}` | `poc-<key>`: starts with a letter, so take a Service name, a Helm release name or a chart's `name` value from it |
 | `{host}` | the target's host pattern, with the PoC's address for `{app}` |
 | `{port}` | the port the Dockerfile exposes |
 | `{image}` | the image by digest, `<login server>/<repository>/<key>:<commit>@sha256:…` |
@@ -160,7 +160,7 @@ spec:
     targetRevision: main
     helm:
       valuesObject:
-        name: "{app}"
+        name: "{namespace}"
         image: "{image}"
         replicas: {replicas}
         port: {port}
@@ -227,7 +227,7 @@ codeably cannot see this Application: the Argo CD read token may read only the P
 1. **Fill the target** in Settings > **PoCs**: source repo, GitOps repo and push token, registry, host pattern, Sealed Secrets certificate, Argo CD URL, token and project, and the agent pool if you need one. Switch PoCs on.
 2. **Install.** In the target's section, Install writes the pipeline file into the source repo's default branch, creates the pipeline on Azure DevOps (`poc-build-<target>`) with its push variables, and writes the starter template into an empty template folder. **Check build setup** then shows what it found: the pipeline file, the pipeline and its variables.
 3. **Replace the starter** with your own template if you use a chart, and commit it to the GitOps repo.
-4. **Check template.** It fills the template for an example PoC and shows the one file a deploy would write, with a checklist: the image and host reach the output, the variables reach the container, the scope fits `{sealed_variables}`, an Application `poc-example` is there when Argo CD is set. It writes nothing.
+4. **Check template.** It fills the template for an example PoC and shows the one file a deploy would write, with a checklist: the image and host reach the output, the variables reach the container, the scope fits `{sealed_variables}`, an Application `poc-1-example` is there when Argo CD is set, and no Service, release or chart name starts with a digit (the example key `1-example` is shaped like a real one). It writes nothing.
 5. **Grant makers** the `poc` role.
 6. **Upload the sample.** Zip the contents of `samples/poc-weather` so the `Dockerfile` is at the top level, import it with a title and an address, and add `DEFAULT_CITY` as a plain variable. Follow the stages on the PoC's page. Once it is live, set `/healthz` as its readiness path.
 
