@@ -180,7 +180,7 @@ describe("ProfileMenu", () => {
     expect(screen.getByTestId("profile-language-de")).toHaveTextContent("Deutsch");
     fireEvent.click(screen.getByTestId("profile-language-de"));
     expect(screen.getByTestId("profile-name")).toHaveTextContent("Diese Installation");
-    expect(backing.get("agentsmith.language")).toBe("de");
+    expect(backing.get("codeably.language")).toBe("de");
     expect(document.documentElement.lang).toBe("de");
     open();
     expect(screen.getByTestId("profile-settings")).toHaveTextContent("Einstellungen");

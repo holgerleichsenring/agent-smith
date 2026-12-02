@@ -4141,7 +4141,7 @@ describe("a page addressed with a ticket and no project", () => {
   // the ticket the address named had nowhere to appear: the ticket field and the project choice
   // render only while no conversation is open. A ticket with no conversation starts a fresh one.
   it("SpecDialogSurface_TicketAddressWhileAConversationIsHeld_StartsAFreshOneWithTheTicket", async () => {
-    window.localStorage.setItem("agentsmith.spec-dialog.dialog-id", "d-held");
+    window.localStorage.setItem("codeably.spec-dialog.dialog-id", "d-held");
     const projects = [SAMPLE_SCOPE, { name: "beta", repos: ["repo-b"], templates: [] }];
     fetchSpecDialog.mockImplementation(async (dialogId: string) =>
       view(dialogId === "d-held" ? { projects } : { dialogId, session: null, projects }),

@@ -2,6 +2,7 @@
 
 import { useT } from "@/hooks/useT";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { readRenamed } from "@/lib/browserStorage";
 
 // 2026-11-19-7c42b: the proposal pane is as wide as the operator drags it. It starts at 40% of the page, stays
 // between 320px and 70% of what the conversations' bar leaves, and the width is remembered per browser, as the
@@ -9,7 +10,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Keyb
 // clamps the same bounds, so a width saved on a wider screen never squeezes the exchange. Below the two-column
 // breakpoint the pane sits under the exchange and the handle hides.
 
-const KEY = "agentsmith.dialog-pane-width";
+const KEY = "codeably.dialog-pane-width";
 export const PANE_MIN_PX = 320;
 export const PANE_MAX_SHARE = 0.7;
 /** The conversations' bar and the handle, which the pane's share is not taken from. */
@@ -27,7 +28,7 @@ export function usePaneWidth(): [number | null, (width: number | null, remember?
   const [width, setWidth] = useState<number | null>(null);
   useEffect(() => {
     try {
-      const stored = Number(window.localStorage.getItem(KEY));
+      const stored = Number(readRenamed(window.localStorage, KEY));
       if (stored > 0) setWidth(stored);
     } catch {
       /* starts at 40% */

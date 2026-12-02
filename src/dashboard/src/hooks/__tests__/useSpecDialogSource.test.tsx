@@ -34,7 +34,7 @@ vi.mock("@/lib/specDialogApi", () => ({
 
 const { useSpecDialog } = await import("../useSpecDialog");
 
-const STORAGE_KEY = "agentsmith.spec-dialog.dialog-id";
+const STORAGE_KEY = "codeably.spec-dialog.dialog-id";
 
 function emptyView(dialogId: string): SpecDialogView {
   return {

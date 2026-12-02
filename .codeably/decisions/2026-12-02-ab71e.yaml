@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-ab71e
+
+decisions:
+  - category: Implementation
+    chose: "One readRenamed(storage, key): the codeably key, else the agentsmith value copied over and the old key removed"
+    over: "A one-off migration that walks every agentsmith.* key at page load"
+    reason: "decider: operator (2026-12-02 brief: one-time copy-on-read in the browser), claude (the shape). Each module reads its own key when it needs it, so a copy at the read is exactly once per key; a walk at load would be a second place that knows the key list."
+  - category: Scope
+    chose: "The sign-in sentinel changes its key without a copy"
+    over: "Copying it like the others"
+    reason: "decider: claude. It is sessionStorage — one tab's attempt; copying it could revive a mark forget() had already cleared, and a lost one costs one more redirect."
+  - category: Scope
+    chose: "The copy-on-read stays until ab71g, then reads codeably keys only"
+    over: "Keeping it for good"
+    reason: "decider: operator (named, time-boxed transition). A browser not opened in three months starts with default settings, which is the whole cost."

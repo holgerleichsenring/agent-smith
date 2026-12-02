@@ -16,7 +16,7 @@
 // It is also what a deliberate sign-out leaves behind, so the gate offers the door
 // rather than walking the person back through it.
 
-const KEY = "agentsmith.signin.authority-reached";
+const KEY = "codeably.signin.authority-reached";
 
 /** Test-visible so the gate's own tests can state the tab's starting position. */
 export function theAuthorityWasReached(): boolean {

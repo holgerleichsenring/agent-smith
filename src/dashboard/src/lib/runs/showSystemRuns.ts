@@ -1,15 +1,17 @@
+import { readRenamed } from "@/lib/browserStorage";
+
 // 2026-11-24-35ff: whether the runs list shows the runs the server starts itself, per browser. Off by default. One value
 // for the whole page, so the list and the sidebar's Runs count change together. Blocked storage keeps the choice for this
 // page only.
 
-const KEY = "agentsmith.show-system-runs";
+const KEY = "codeably.show-system-runs";
 
 let current: boolean | null = null;
 const listeners = new Set<() => void>();
 
 function stored(): boolean {
   try {
-    return window.localStorage.getItem(KEY) === "1";
+    return readRenamed(window.localStorage, KEY) === "1";
   } catch {
     return false;
   }

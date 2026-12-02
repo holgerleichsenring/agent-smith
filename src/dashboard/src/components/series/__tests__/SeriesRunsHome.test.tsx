@@ -93,12 +93,12 @@ describe("SeriesRunsHome", () => {
     fireEvent.change(screen.getByTestId("series-project"), { target: { value: "billing" } });
 
     await waitFor(() => expect(hoisted.runs).toHaveBeenLastCalledWith("billing", expect.anything()));
-    expect(storage.get("agentsmith.series-project")).toBe("billing");
+    expect(storage.get("codeably.series-project")).toBe("billing");
   });
 
   it("SeriesList_ARememberedProject_IsTheFirstRead", async () => {
     const storage = stubStorage();
-    storage.set("agentsmith.series-project", "shop");
+    storage.set("codeably.series-project", "shop");
     render(<SeriesRunsHome />);
 
     await waitFor(() => expect(hoisted.runs).toHaveBeenCalledTimes(1));

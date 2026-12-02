@@ -1,17 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { readRenamed } from "@/lib/browserStorage";
 
 // 2026-11-16-0440c: whether the sidebar shows icons only, remembered per browser. Read after
 // mount, because the prerendered shell has no storage; blocked storage leaves it wide.
 
-const KEY = "agentsmith.sidebar-collapsed";
+const KEY = "codeably.sidebar-collapsed";
 
 export function useSidebarCollapsed(): [boolean, () => void] {
   const [collapsed, setCollapsed] = useState(false);
   useEffect(() => {
     try {
-      setCollapsed(window.localStorage.getItem(KEY) === "1");
+      setCollapsed(readRenamed(window.localStorage, KEY) === "1");
     } catch {
       /* stays wide */
     }
