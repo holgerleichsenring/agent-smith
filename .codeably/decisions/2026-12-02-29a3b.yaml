@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-29a3b
+
+decisions:
+  - category: Implementation
+    chose: "Deployments is only a table, one row per revision: revision with LIVE on the current one, status dot and words, source commit, by and files, when, the two scan marks, and one action; a click on the row opens /pocs/{id}/revisions/{n}"
+    over: "History's story with its folded feed of revisions and act runs, and the audit list under it"
+    reason: "decider: operator (feedback item 4, approved mock PocNavDeployments)."
+  - category: Implementation
+    chose: "An audit entry belongs to the revision its event named, stored in a new nullable PocAuditEntries.Revision; the revision page lists its entries; the Overview lists, under its facts, the entries with no revision (hand-overs, people changes, a deployment's delete, and every entry recorded before the column)"
+    over: "Matching entries to a revision by run id; parsing 'revision N' out of the reason"
+    reason: "decider: agent (spec review). A retry or overrule re-stamps PocRevision.RunId, so a run id loses the import's entry; the events already carry the revision. The operator left the home of entries without a revision to the agent: Overview under Last act."
+  - category: Implementation
+    chose: "An act's entry (stop, start, apply, rollback, extend) belongs to the revision its commit named, so it shows on that revision's page"
+    over: "Act entries always on the Overview"
+    reason: "decider: agent. PocActedEvent carries the revision the desired state names; the approved mock says the audit (who stopped, applied, extended) moves into each row's story."
+  - category: Implementation
+    chose: "The revision row carries By (the owner's or a co-maker's name, else the principal as stored), ChangedFiles (added, removed or re-hashed files against the next older revision with a manifest) and FirstImport"
+    over: "Showing the raw principal, or the manifest's total file count"
+    reason: "decider: agent. The mock's 'Holger L. · 14 files' and 'first import' are a name and a change count; a former co-maker or the owner before a hand-over has no name on the PoC any more and shows as stored."
+  - category: Implementation
+    chose: "Status words are the story's gist (gistOf over pocChain from the row): Live, On its way (only while the revision's own run is the PoC's live run), Stopped at: <stage>, Went through, Waiting, Deployed, not followed"
+    over: "New per-revision status sentences from the server ('Blocked: secret in code')"
+    reason: "decider: agent. One wording for a revision's state across the dashboard; no second status path."
+  - category: Implementation
+    chose: "One action per row: Retry where the server offers it, else Roll back where allowed, else Findings (a blocked revision, to its page), else Why (a revision stopped at a stage, to its rollout page, or its page without a run)"
+    over: "Several buttons per row"
+    reason: "decider: agent, after the mock (one action per row)."
+  - category: Implementation
+    chose: "The revision link stretches over its row (a CSS ::after), the action sits above it"
+    over: "A row click handler with router.push"
+    reason: "decider: agent. A real link: keyboard, middle-click and screen readers work, and no button sits inside an anchor."
+  - category: Implementation
+    chose: "PocStory, RevisionStory, ActStoryRow, ChainStages and storyFold go with their tests and keys; the revision page keeps its chain strip and both scans; Overview's 'Its story' links the running revision's page"
+    over: "Keeping the story components for the revision page"
+    reason: "decider: agent. The revision page already draws the chain (StepStrip) and the scans; a failed stage's detail is on the rollout page Why links."
+  - category: Implementation
+    chose: "pocChain's per-stage sentences and their keys stay, though no component reads them in this slice"
+    over: "Deleting them with ChainStages"
+    reason: "decider: agent (diff review). 29a3c's revision card under the header shows the running stage's sentence from them."

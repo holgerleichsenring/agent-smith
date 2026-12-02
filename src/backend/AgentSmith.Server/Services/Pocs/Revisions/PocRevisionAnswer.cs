@@ -34,4 +34,7 @@ internal sealed record PocRevisionAnswer(
 
     /// <summary>2026-12-02-765fe: its code scan and its image scan, told apart.</summary>
     public PocScanFacts? Scans { get; init; }
+
+    /// <summary>2026-12-02-29a3b: the PoC's audit entries recorded with this revision, oldest first.</summary>
+    public IReadOnlyList<Detail.PocAuditView> Audit { get; init; } = [];
 }

@@ -13,7 +13,7 @@ import {
 import { useActProgress } from "./useActProgress";
 import { isClusterAct } from "@/lib/pocClusterActs";
 import { actRefusal } from "./actRefusal";
-import { AuditList } from "./AuditList";
+import { DeploymentsTable } from "./DeploymentsTable";
 import { DeleteDialog, type DeleteAct } from "./DeleteDialog";
 import { DeleteZone, mayShowDeleteZone } from "./DeleteZone";
 import { PocActLive } from "./PocActLive";
@@ -30,7 +30,6 @@ import { ReadinessSetting } from "./ReadinessSetting";
 import { TransferCard } from "./TransferCard";
 import { TransferredMark } from "./TransferredMark";
 import { UndeployedBanner } from "./UndeployedBanner";
-import { PocStory } from "../story/PocStory";
 import { PocFailureLine } from "../PocFailureLine";
 import { ArgoRefusedNote } from "./ArgoRefusedNote";
 import { ROLLOUT_POLL_INTERVAL_MS } from "../rollout/PocRolloutPage";
@@ -57,6 +56,8 @@ import "@/styles/pocs.css";
 // offers its newest deployed revision again.
 // 2026-12-02-29a3a: the tabs became sections with the shared section nav beside the frame — Overview, Deployments, and
 // Settings as General, Variables, Readiness, People and the Danger zone, each with its own address.
+// 2026-12-02-29a3b: Deployments is one table of the revisions (DeploymentsTable); the audit moved onto each revision's
+// page, and what belongs to no revision onto the Overview.
 
 const POCS_LIST_PATH = "/pocs";
 
@@ -288,9 +289,8 @@ export function PocDetailView({ poc, revisions, reread, reads, issued, onRemoved
     overview: <OverviewSection poc={poc} revisions={revisions} busy={busy} onAct={onAct} progress={progress} />,
     deployments: (
       <div className="poc-tab-panel" data-testid="poc-section-deployments">
-        <PocStory poc={poc} revisions={revisions} mayRollBack={poc.acts.rollback} busy={busy || !!progress.busyAct} onAct={onAct}
+        <DeploymentsTable poc={poc} revisions={revisions} busy={busy || !!progress.busyAct} onAct={onAct}
           onRetry={(revision) => void onRetry(revision)} />
-        <AuditList pocId={poc.id} audit={poc.audit} />
       </div>
     ),
     general: <GeneralSection poc={poc} onChanged={reread}

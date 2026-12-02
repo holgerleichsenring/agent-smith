@@ -174,8 +174,8 @@ describe("PocSections", () => {
     }
   });
 
-  // 2026-12-02-765fe: History marks each revision's two scans; Running says what the live revision's scans found.
-  it("Scans_MarkedOnHistoryRows_AndOneLineOnRunning", async () => {
+  // 2026-12-02-765fe: each revision's row marks its two scans (29a3b: Deployments); Overview says what the live revision's scans found.
+  it("Scans_MarkedOnDeploymentRows_AndOneLineOnOverview", async () => {
     const fact = (status: string, notes = 0) => ({ status, at: null, seconds: null, blocks: 0, notes, lifted: 0 });
     getRevisions.mockResolvedValue({ revisions: [{
       number: 3, state: "built", digest: "sha256:" + "a".repeat(64), rolloutState: "healthy", rolloutAt: null, runId: "r-3",
@@ -190,7 +190,7 @@ describe("PocSections", () => {
     expect(screen.getByTestId("poc-running-source")).toHaveTextContent("abc1234");
 
     view.rerender(<PocDetailPage pocId={4} section="deployments" />);
-    expect(screen.getByTestId("poc-detail-revision-3-scans")).toHaveTextContent("Code ✓ · Image ✓ 2 notes");
+    expect(screen.getByTestId("poc-deployment-3-scans")).toHaveTextContent("Code ✓ · Image ✓ 2 notes");
   });
 
   it("Scans_ALiveRevisionWithoutAnImageReport_SaysSoOnRunning", async () => {

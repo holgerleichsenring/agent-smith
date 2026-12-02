@@ -8,6 +8,7 @@ import { pocRevisionPagePath, pocSectionPath } from "@/lib/pocRevisionPath";
 import { lastScanLine } from "@/lib/pocScans";
 import { runPath } from "@/lib/runPath";
 import { ActButtons } from "./ActButtons";
+import { AuditList } from "./AuditList";
 import type { RunAct } from "./actRefusal";
 import { shortDigest } from "./DesiredState";
 import { PocActLive } from "./PocActLive";
@@ -23,6 +24,7 @@ export function OverviewSection({ poc, revisions, busy, onAct, progress, extra }
 }) {
   const t = useT();
   const current = revisions.find((row) => row.current) ?? null;
+  const others = poc.audit.filter((entry) => entry.revision == null);
   return (
     <div className="poc-tab-panel" data-testid="poc-section-overview">
       <section className="poc-box" data-testid="poc-detail-desired">
@@ -52,6 +54,9 @@ export function OverviewSection({ poc, revisions, busy, onAct, progress, extra }
         )}
         {extra}
       </section>
+      {/* 2026-12-02-29a3b: under the last act, what happened to the PoC with no revision of its own; the rest is on each
+          revision's page. */}
+      {others.length > 0 && <AuditList pocId={poc.id} audit={others} title={t("pocs.audit.others")} />}
       <ActButtons poc={poc} busy={busy} onAct={onAct} progress={progress} />
     </div>
   );
@@ -64,7 +69,8 @@ function RevisionHead({ poc, current }: { poc: PocDetail; current: PocRevisionRo
       <h2 data-testid="poc-detail-desired-revision">
         {poc.desired.revision !== null ? t("pocs.rollout.revision", { revision: poc.desired.revision }) : t("pocs.running.noRevision")}
       </h2>
-      <Link href={pocSectionPath(poc.id, "deployments")} data-testid="poc-running-story">{t("pocs.running.story")} →</Link>
+      {/* 2026-12-02-29a3b: the running revision's story is its page; without one, the Deployments. */}
+      <Link href={current ? pocRevisionPagePath(poc.id, current.number) : pocSectionPath(poc.id, "deployments")} data-testid="poc-running-story">{t("pocs.running.story")} →</Link>
       {current?.uploadedAt && <span className="poc-meta">{t("pocs.running.uploaded", { at: new Date(current.uploadedAt).toLocaleString() })}</span>}
     </div>
   );

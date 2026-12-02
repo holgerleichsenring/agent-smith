@@ -50,6 +50,7 @@ public sealed class PocGitOpsStoreTests : IDisposable
         var entry = await _db.Set<PocAuditEntry>().AsNoTracking().SingleAsync();
         (entry.Act, entry.Actor, entry.RunId).Should().Be((PocActs.Deployed, "ann-sub", "run-1"));
         entry.Reason.Should().Contain("revision 1").And.Contain("sha1");
+        entry.Revision.Should().Be(1); // 2026-12-02-29a3b
     }
 
     private async Task<Poc> SeedAsync()

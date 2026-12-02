@@ -162,6 +162,18 @@ describe("PocRevisionDetail", () => {
     expect(screen.getByTestId("poc-step-imageScan")).toHaveAttribute("data-look", "pending");
   });
 
+  // 2026-12-02-29a3b: the audit entries recorded with the revision are on its page.
+  it("PocRevisionDetail_ListsItsAuditEntries", () => {
+    render(<PocRevisionDetail view={view({ audit: [
+      { at: "2026-11-23T10:00:00Z", actor: "Ann", act: "imported", reason: null, runId: "r-9", revision: 3 },
+      { at: "2026-11-23T11:00:00Z", actor: "Ann", act: "deployed", reason: "revision 3", runId: "r-9", revision: 3 },
+    ] })} />);
+
+    expect(screen.getByTestId("poc-detail-audit-0")).toHaveTextContent("Imported");
+    expect(screen.getByTestId("poc-detail-audit-1")).toHaveTextContent("revision 3");
+    expect(screen.getByTestId("poc-detail-audit-1-run")).toHaveAttribute("href", "/pocs/4/rollouts/r-9");
+  });
+
   it("PocRevisionDetail_OlderRevision_LinksTheLatest", () => {
     render(<PocRevisionDetail view={view({ latestRevision: 5 })} />);
     expect(screen.getByTestId("poc-revision-newer").querySelector("a")).toHaveAttribute("href", "/pocs/4/revisions/5");

@@ -98,6 +98,7 @@ public sealed class PocScanStoreTests : IDisposable
         var entry = await _db.Set<PocAuditEntry>().AsNoTracking().SingleAsync();
         (entry.Act, entry.Actor, entry.Reason, entry.RunId).Should().Be((PocActs.Overruled, "admin-sub", "demo only", "run-9"));
         entry.FindingIdsJson.Should().Be("""["osv:1","osv:2"]""");
+        entry.Revision.Should().Be(1); // 2026-12-02-29a3b
     }
 
     private PocScanRepository Scans() => new(_db);

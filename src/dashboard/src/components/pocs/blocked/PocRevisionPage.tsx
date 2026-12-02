@@ -11,6 +11,7 @@ import { fetchRunSteps, type RunStepRow } from "@/lib/runStepsApi";
 import { ROLLOUT_POLL_INTERVAL_MS } from "../rollout/PocRolloutPage";
 import { runPath } from "@/lib/runPath";
 import { useShellScope } from "@/hooks/useShellScope";
+import { AuditList } from "../detail/AuditList";
 import { AgentExplanation } from "./AgentExplanation";
 import { OverruleBox } from "./OverruleBox";
 import { ScanSection } from "./ScanSection";
@@ -23,6 +24,7 @@ import "@/styles/pocs.css";
 // 2026-12-01-7cfbb: the run and pipeline links only for a caller the whole shell is for.
 // 2026-12-01-7cfbc: the strip reads the revision's run steps, and the page re-reads both while the server names a run of
 // the PoC under way (liveRunId); it stops once none is.
+// 2026-12-02-29a3b: a row of the PoC's Deployments opens this page; it lists the audit entries recorded with the revision.
 
 const POCS_LIST_PATH = "/pocs";
 
@@ -133,6 +135,8 @@ export function PocRevisionDetail({ view, steps = null }: { view: PocRevisionVie
           <ScanSection stage="code" fact={scans.code} blocks={view.verdict?.blocks ?? []} notes={view.verdict?.notes ?? []} />
           <ScanSection stage="image" fact={scans.image} blocks={view.blockedStage === "image" ? view.imageVerdict?.blocks ?? [] : []}
             notes={view.imageVerdict?.notes ?? []} pipelineUrl={full ? view.pipelineUrl : null} />
+          {/* 2026-12-02-29a3b: who imported, deployed or overruled this revision, and the acts whose commit named it. */}
+          <AuditList pocId={view.pocId} audit={view.audit ?? []} />
         </div>
         <div className="poc-col-side">
           {(blocked || view.explanation) && <AgentExplanation explanation={view.explanation} />}

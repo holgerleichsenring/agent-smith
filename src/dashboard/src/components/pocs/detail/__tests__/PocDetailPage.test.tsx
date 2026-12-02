@@ -183,8 +183,8 @@ describe("PocDetailPage", () => {
     }));
     retry.mockResolvedValue({ pocId: 4, revision: 3, runId: "r-30" });
     await shown("deployments");
-    expect(screen.getByTestId("poc-detail-revision-3-retry")).toBeInTheDocument();
-    expect(screen.queryByTestId("poc-detail-revision-2-retry")).not.toBeInTheDocument();
+    expect(screen.getByTestId("poc-deployment-3-retry")).toBeInTheDocument();
+    expect(screen.queryByTestId("poc-deployment-2-retry")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("poc-detail-failure-retry"));
 
@@ -352,7 +352,7 @@ describe("PocDetailPage", () => {
     await shown();
     for (const act of ["stop", "start", "apply"]) expect(screen.getByTestId(`poc-detail-act-${act}`)).toBeDisabled();
     switchTo("deployments");
-    expect(screen.queryByTestId("poc-detail-revision-2-rollback")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("poc-deployment-2-rollback")).not.toBeInTheDocument();
     switchTo("danger");
     expect(screen.queryByTestId("poc-detail-danger")).not.toBeInTheDocument();
     switchTo("readiness");
@@ -427,25 +427,49 @@ describe("PocDetailPage", () => {
     await waitFor(() => expect(postAct).toHaveBeenCalledWith(4, "delete", { confirmName: "Weather App" }));
   });
 
-  it("PocDetailPage_Revisions_LinkTheRolloutPages_RollBackOnlyWhereAllowed", async () => {
+  // 2026-12-02-29a3b: Deployments is one row per revision with one action; the row opens the revision's page.
+  it("PocDetailPage_Deployments_OneRowPerRevision_OneActionEach_TheRowOpensTheRevisionPage", async () => {
     postAct.mockResolvedValue({ pocId: 4, act: "rollback", runId: "r-22" });
+    getRevisions.mockResolvedValue({ revisions: [
+      revision(4, { state: "blocked", blockedStage: "code", commitSha: null, rolloutState: null, by: "Ann", changedFiles: 1 }),
+      revision(3, { current: true, by: "Ann", changedFiles: 14, scans: {
+        code: { status: "passed", at: null, seconds: null, blocks: 0, notes: 0, lifted: 0 },
+        image: { status: "passed", at: null, seconds: null, blocks: 0, notes: 238, lifted: 0 },
+      } }),
+      revision(2, { mayRollBack: true, by: "Bob", changedFiles: 2 }),
+      revision(1, { rolloutState: "failed", runId: "r-1", by: "Ann", firstImport: true }),
+    ] });
     await shown("deployments");
-    expect(screen.getByTestId("poc-detail-revision-3-rollout-link")).toHaveAttribute("href", "/pocs/4/rollouts/r-3");
-    expect(screen.getByTestId("poc-detail-revision-2-rollout-link")).toHaveAttribute("href", "/pocs/4/rollouts/r-2");
-    expect(screen.queryByTestId("poc-detail-revision-1-rollout-link")).not.toBeInTheDocument();
-    expect(screen.getByTestId("poc-detail-revision-3-current")).toBeInTheDocument();
-    expect(screen.getByTestId("poc-detail-revision-1-rollout")).toHaveTextContent("Failed");
-    expect(screen.queryByTestId("poc-detail-revision-3-rollback")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("poc-detail-revision-1-rollback")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByTestId("poc-detail-revision-2-rollback"));
+    expect(within(screen.getByTestId("poc-section-deployments")).getAllByTestId(/^poc-deployment-\d+$/)).toHaveLength(4);
+    expect(screen.getByTestId("poc-deployment-3-live")).toHaveTextContent("LIVE");
+    expect(screen.queryByTestId("poc-deployment-2-live")).not.toBeInTheDocument();
+    expect(screen.getByTestId("poc-deployment-3-open")).toHaveAttribute("href", "/pocs/4/revisions/3");
+    expect(screen.getByTestId("poc-deployment-3-source")).toHaveTextContent("1111111");
+    expect(screen.getByTestId("poc-deployment-4-source")).toHaveTextContent("—");
+    expect(screen.getByTestId("poc-deployment-3-by")).toHaveTextContent("Ann · 14 files");
+    expect(screen.getByTestId("poc-deployment-1-by")).toHaveTextContent("Ann · first import");
+    expect(screen.getByTestId("poc-deployment-3-scans")).toHaveTextContent("Code ✓ · Image ✓ 238 notes");
+    expect(screen.getByTestId("poc-deployment-4-status")).toHaveAttribute("data-tone", "bad");
+
+    expect(screen.getByTestId("poc-deployment-4-findings")).toHaveAttribute("href", "/pocs/4/revisions/4");
+    expect(screen.getByTestId("poc-deployment-1-why")).toHaveAttribute("href", "/pocs/4/rollouts/r-1");
+    expect(screen.queryByTestId("poc-deployment-3-rollback")).not.toBeInTheDocument();
+    expect(screen.getByTestId("poc-deployment-3").querySelectorAll(".poc-dep-act > *")).toHaveLength(0);
+    fireEvent.click(screen.getByTestId("poc-deployment-2-rollback"));
     await waitFor(() => expect(postAct).toHaveBeenCalledWith(4, "rollback", { revision: 2 }));
   });
 
   it("PocDetailPage_RollbackNotAdmitted_HidesRollBack", async () => {
     getDetail.mockResolvedValue(detail({ acts: { stop: true, start: false, rollback: false, apply: true, delete: true, remove: true } }));
     await shown("deployments");
-    expect(screen.queryByTestId("poc-detail-revision-2-rollback")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("poc-deployment-2-rollback")).not.toBeInTheDocument();
+  });
+
+  // 2026-12-02-29a3b: Deployments holds the table only.
+  it("PocDetailPage_Deployments_HoldsNoAuditList", async () => {
+    await shown("deployments");
+    expect(screen.queryByTestId("poc-detail-audit")).not.toBeInTheDocument();
   });
 
   it("PocDetailPage_Readiness_PostsApplyWithTcpOrThePath", async () => {
@@ -558,12 +582,28 @@ describe("PocDetailPage", () => {
     await waitFor(() => expect(screen.getByTestId("poc-act-live")).toHaveAttribute("data-outcome", "running"));
   });
 
-  it("PocDetailPage_Audit_ListsEntriesWithTheirRolloutLinks", async () => {
-    await shown("deployments");
-    expect(screen.getByTestId("poc-detail-audit-0")).toHaveTextContent("Imported");
-    expect(screen.getByTestId("poc-detail-audit-0-run")).toHaveAttribute("href", "/pocs/4/rollouts/r-1");
+  // 2026-12-02-29a3b: the Overview lists, under its facts, the entries recorded with no revision; the others are on their
+  // revision's page.
+  it("PocDetailPage_Overview_ListsTheAuditEntriesWithoutARevision_WithTheirRolloutLinks", async () => {
+    getDetail.mockResolvedValue(detail({ audit: [
+      { at: "2026-11-23T10:00:00Z", actor: "Ann", act: "imported", reason: null, runId: "r-1", revision: 1 },
+      { at: "2026-11-23T11:00:00Z", actor: "Ann", act: "transferred", reason: null, runId: "r-5", revision: null },
+      { at: "2026-11-23T12:00:00Z", actor: "Ann", act: "stopped", reason: null, runId: null },
+    ] }));
+    await shown();
+    const list = screen.getByTestId("poc-detail-audit");
+    expect(list).toHaveTextContent("Other activity");
+    expect(screen.getByTestId("poc-detail-audit-0")).toHaveTextContent("Handed over");
+    expect(screen.getByTestId("poc-detail-audit-0-run")).toHaveAttribute("href", "/pocs/4/rollouts/r-5");
     expect(screen.getByTestId("poc-detail-audit-1")).toHaveTextContent("Stopped");
-    expect(screen.queryByTestId("poc-detail-audit-1-run")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("poc-detail-audit-2")).not.toBeInTheDocument();
+    expect(screen.getByTestId("poc-detail-desired").compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("PocDetailPage_Overview_EveryEntryWithARevision_NoList", async () => {
+    getDetail.mockResolvedValue(detail({ audit: [{ at: "2026-11-23T10:00:00Z", actor: "Ann", act: "imported", reason: null, runId: "r-1", revision: 1 }] }));
+    await shown();
+    expect(screen.queryByTestId("poc-detail-audit")).not.toBeInTheDocument();
   });
 });
 
@@ -751,64 +791,17 @@ describe("pocDate", () => {
     expect(pocDate("soon", "en")).toBe("soon");
   });
 
-  // 2026-12-01-7cfbc: the revisions are the PoC's story — the newest and the current one open with their ten stages.
-  it("PocStory_NewestAndCurrentOpen_OlderOpensOnClickAndReadsItsSteps", async () => {
-    await shown("deployments");
-    expect(screen.getByTestId("poc-detail-revision-3-chain")).toBeInTheDocument();
-    expect(screen.queryByTestId("poc-detail-revision-2-chain")).not.toBeInTheDocument();
-    expect(screen.getByTestId("poc-detail-revision-3-chain-live-url")).toHaveAttribute("href", "https://todo.poc.example.internal");
-    await waitFor(() => expect(fetchSteps).toHaveBeenCalledWith("r-3", expect.anything(), 4));
-    expect(fetchSteps).not.toHaveBeenCalledWith("r-2", expect.anything(), 4);
-
-    fireEvent.click(screen.getByTestId("poc-detail-revision-2-toggle"));
-
-    expect(screen.getByTestId("poc-detail-revision-2-chain-live")).toHaveTextContent("Was live until a newer revision took over.");
-    await waitFor(() => expect(fetchSteps).toHaveBeenCalledWith("r-2", expect.anything(), 4));
-  });
-
-  // 2026-12-01-e317: the read that finds the run ended settles the story too, not only the header and the banner.
-  it("PocDetailPage_RunEnded_StoryReadsTheStepsAgain", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    try {
-      const row = (stepIndex: number, commandName: string, status: string | null) => ({
-        stepIndex, stepName: commandName, displayName: null, commandName, planned: status === null, status,
-        durationSeconds: null, resultMessage: null, llmCalls: null, costUsd: null, sandboxCommands: null, subAgents: null,
-      });
-      const building = [row(0, "PocIntake", "completed"), row(1, "PocCodeScan", "completed"),
-        row(2, "PocSourceCommit", "completed"), row(3, "PocPipelineBuild", "running")];
-      const failed = [...building.slice(0, 3), row(3, "PocPipelineBuild", "failed")];
-      fetchSteps.mockResolvedValueOnce(building).mockResolvedValue(failed);
-      getDetail.mockResolvedValueOnce(detail({ liveRunId: "r-3" })).mockResolvedValue(detail({
-        liveRunId: null, state: "failed",
-        lastFailure: { runId: "r-3", pipeline: "poc-deploy", sentence: "Build failed", at: "2026-12-01T10:00:00Z" },
-      }));
-      await shown("deployments");
-      await waitFor(() => expect(screen.getByTestId("poc-detail-revision-3-chain-build")).toHaveAttribute("data-look", "running"));
-
-      await vi.advanceTimersByTimeAsync(3100);
-
-      await waitFor(() => expect(screen.getByTestId("poc-detail-state")).toHaveTextContent("Failed"));
-      expect(screen.getByTestId("poc-detail-failure")).toHaveTextContent("Build failed");
-      await waitFor(() => expect(screen.getByTestId("poc-detail-revision-3-chain-build")).toHaveAttribute("data-look", "bad"));
-      expect(fetchSteps.mock.calls.filter(([id]) => id === "r-3")).toHaveLength(2);
-      await vi.advanceTimersByTimeAsync(9000);
-      expect(fetchSteps.mock.calls.filter(([id]) => id === "r-3")).toHaveLength(2);
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
   it("PocDetailPage_LiveRun_ReReadsUntilItEnded", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       getDetail.mockResolvedValueOnce(detail({ liveRunId: "r-3" })).mockResolvedValue(detail({ liveRunId: null }));
       await shown("deployments");
-      expect(screen.getByTestId("poc-story-live")).toBeInTheDocument();
+      expect(screen.getByTestId("poc-deployment-3-status")).toHaveTextContent("On its way"); // 29a3b: its run is the live one
       await vi.advanceTimersByTimeAsync(3100);
       await waitFor(() => expect(getDetail).toHaveBeenCalledTimes(2));
       await vi.advanceTimersByTimeAsync(9000);
       expect(getDetail).toHaveBeenCalledTimes(2);
-      expect(screen.queryByTestId("poc-story-live")).not.toBeInTheDocument();
+      expect(screen.getByTestId("poc-deployment-3-status")).not.toHaveTextContent("On its way");
     } finally {
       vi.useRealTimers();
     }

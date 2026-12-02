@@ -20,7 +20,7 @@ public sealed class PocOverruledProjection : IRunEventFamily
         if (await uow.Set<PocAuditEntry>().AnyAsync(a => a.RunId == e.RunId && a.Act == PocActs.Overruled, ct)) return;
         uow.Add(new PocAuditEntry
         {
-            PocId = e.PocId, AtTicks = e.Timestamp.UtcTicks, Actor = e.Actor, Act = PocActs.Overruled, RunId = e.RunId,
+            PocId = e.PocId, AtTicks = e.Timestamp.UtcTicks, Revision = e.Revision, Actor = e.Actor, Act = PocActs.Overruled, RunId = e.RunId,
             Reason = Bounded(e.Reason), FindingIdsJson = System.Text.Json.JsonSerializer.Serialize(e.FindingIds),
         });
         await uow.SaveChangesAsync(ct);

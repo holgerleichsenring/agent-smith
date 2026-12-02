@@ -132,7 +132,7 @@ public sealed class PocImportStoreTests : IDisposable
         await projection.ApplyAsync(_db, imported, null, _ct);
 
         var entry = (await new PocAuditRepository(_db).ListAsync(7, _ct)).Should().ContainSingle().Subject;
-        (entry.Act, entry.Actor, entry.RunId).Should().Be((PocActs.Imported, "ann-sub", "run-1"));
+        (entry.Act, entry.Actor, entry.RunId, entry.Revision).Should().Be((PocActs.Imported, "ann-sub", "run-1", 1)); // 29a3b
     }
 
     private PocImportRepository Imports() => new(_db, new SqliteUniqueViolationTranslator());

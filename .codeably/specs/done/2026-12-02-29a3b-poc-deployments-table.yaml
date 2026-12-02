@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-29a3b
+goal: "A PoC's Deployments section is one table, a row per revision with status, source, by, files, when, scans and one action; a row opens the revision page, which shows its audit."
+
+applies_to: "dashboard (pocs/detail: DeploymentsTable, OverviewSection, AuditList; pocs/blocked/PocRevisionPage; pocs/story removed but chainWords; lib/pocsApi; pocs.css; i18n) and server (Pocs/Detail/PocRevisionRow, PocAuditView, PocDetailReader, PocRevisionChanges; Pocs/Revisions/PocRevisionAnswer, PocRevisionReader; PocAuditEntry.Revision with a migration per provider; the four audit projections)"
+
+requires: [2026-12-02-29a3a]
+
+upgrade_impact: "Migration AddPocAuditRevision (nullable PocAuditEntries.Revision; entries recorded before it stay without a revision and list on Overview). Additive fields on GET /api/pocs/{id}/revisions (by, changedFiles, firstImport), the detail audit (revision) and GET /api/pocs/{id}/revisions/{n} (audit). Line in docs/host-it/upgrading.md."
+
+facts:
+  - claim: "A revision row carries number, state, digest, rollout, runId, commitSha, mayRollBack, current, uploadedAt, blockedStage, liveUrl, scans; no actor and no file count."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Detail/PocRevisionRow.cs, src/backend/AgentSmith.Server/Services/Pocs/Detail/PocDetailReader.cs:64-74"
+  - claim: "PocRevision stores Actor (a principal) and ManifestJson (path -> sha256, crc32, size), parsed by PocManifest.FromJson; Poc keeps Owner/OwnerName and Makers with Principal/Name."
+    evidence: "src/backend/AgentSmith.Infrastructure.Persistence/Entities/PocRevision.cs:28-35, src/backend/AgentSmith.Application/Services/Pocs/PocManifest.cs, src/backend/AgentSmith.Infrastructure.Persistence/Entities/PocMaker.cs"
+  - claim: "Audit entries store a run id but no revision; a retry or overrule re-stamps PocRevision.RunId, so a run id does not tie an entry to its revision. The events (PocImported, PocDeployed, PocOverruled, PocActed) carry the revision."
+    evidence: "src/backend/AgentSmith.Infrastructure.Persistence/Services/PocImportedProjection.cs, PocDeployedProjection.cs, PocOverruledProjection.cs, PocActedProjection.cs; src/backend/AgentSmith.Contracts/Events/PocActedEvent.cs"
+  - claim: "History today is PocStory (revisions and act runs, folded) and AuditList."
+    evidence: "src/dashboard/src/components/pocs/detail/PocDetailPage.tsx:275-281"
+
+scope:
+  in: >
+    SERVER: PocAuditEntry gains a nullable Revision, written by the four projections from their event's revision;
+    PocAuditView carries it. PocRevisionRow gains By (OwnerName when the actor is the owner, a co-maker's name, else the
+    principal as stored — a former co-maker shows so), ChangedFiles (paths added, removed or with another sha256 than
+    the next older revision with a manifest; each revision compared with that one only; null without a manifest or
+    when none is older) and FirstImport (a manifest and no older one). PocRevisionAnswer gains Audit: the PoC's audit
+    entries recorded with that revision.
+    DASHBOARD: DeploymentsTable — header Revision, Status, Source, By, When, Scans; a row per revision newest first:
+    'rN' with a LIVE tag on the current one, status dot and words (gistOf over pocChain; a revision whose run is the
+    PoC's live run reads 'On its way'), short commit sha,
+    'by · N files' or 'by · first import', relative time, the scan marks (scanMark code · image), and one action:
+    Retry (the server's retryRevision), else Roll back (row.mayRollBack and acts.rollback), else Findings (a blocked
+    revision, to its page), else Why (a revision stopped at a stage, to its rollout page when it has a run). A click on
+    the row (and the revision link) opens /pocs/{id}/revisions/{n}. Nothing else on Deployments.
+    AUDIT: the revision page lists its audit entries (AuditList); Overview lists the entries without a revision under
+    the facts. PocStory, RevisionStory, ActStoryRow, ChainStages and storyFold go
+    with their tests; chainWords stays.
+    PHONE: each row stacks (revision and status, then source/by/when, then scans and the action), 44 px targets.
+  out: "A new server status wording per revision. Paging the table."
+
+steps:
+  - id: server
+    action: "By, ChangedFiles, FirstImport on PocRevisionRow (PocRevisionChanges); Audit on PocRevisionAnswer; unit tests."
+  - id: table
+    action: "DeploymentsTable with status, marks and one action; row navigation."
+  - id: audit
+    action: "AuditList on the revision page and on Overview (unattached entries)."
+  - id: remove
+    action: "Remove the story components and their tests; css; i18n."
+
+tests:
+  - "PocRevisionChanges xunit: changed, added, removed counted; first manifest is first import; no manifest is null"
+  - "PocDetailReader/PocRevisionReader xunit: by resolves owner, co-maker, raw principal; revision answer lists only its revision's audit entries"
+  - "Projection xunit: imported, deployed, overruled and acted entries record the event's revision"
+  - "DeploymentsTable vitest: columns, LIVE tag, scan marks, one action per row by rule, row click opens the revision page, a live run's row reads On its way"
+  - "Overview vitest: unattached audit entries listed, revision ones not"
+  - "PocRevisionPage vitest: lists its audit entries"
+
+done:
+  - "Affected test classes green, pnpm build and backend build green; full gate green at the spec commit."

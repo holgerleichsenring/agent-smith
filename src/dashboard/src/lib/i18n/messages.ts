@@ -1378,6 +1378,23 @@ export const coreMessages = {
   "pocs.sections.people": { en: "People", de: "Personen" },
   "pocs.sections.danger": { en: "Danger zone", de: "Gefahrenzone" },
   "pocs.sections.danger.none": { en: "There is nothing you can delete here.", de: "Hier gibt es nichts, was du löschen kannst." },
+  // 2026-12-02-29a3b: the Deployments table.
+  "pocs.deployments.none": { en: "Nothing imported yet.", de: "Noch nichts importiert." },
+  "pocs.deployments.revision": { en: "Revision", de: "Revision" },
+  "pocs.deployments.status": { en: "Status", de: "Status" },
+  "pocs.deployments.source": { en: "Source", de: "Quelle" },
+  "pocs.deployments.by": { en: "By", de: "Von" },
+  "pocs.deployments.when": { en: "When", de: "Wann" },
+  "pocs.deployments.scans": { en: "Scans", de: "Scans" },
+  "pocs.deployments.live": { en: "LIVE", de: "LIVE" },
+  "pocs.deployments.firstImport": { en: "first import", de: "erster Import" },
+  "pocs.deployments.files": {
+    en: { one: "1 file", other: "{count} files" },
+    de: { one: "1 Datei", other: "{count} Dateien" },
+  },
+  "pocs.deployments.findings": { en: "Findings", de: "Funde" },
+  "pocs.deployments.why": { en: "Why", de: "Warum" },
+  "pocs.audit.others": { en: "Other activity", de: "Weitere Aktivität" },
   "pocs.header.open": { en: "Open", de: "Öffnen" },
   "pocs.running.address": { en: "Address", de: "Adresse" },
   "pocs.running.source": { en: "Source", de: "Quelle" },
@@ -1552,7 +1569,6 @@ export const coreMessages = {
   "pocs.naming.editAddress": { en: "Change address", de: "Adresse ändern" },
   "pocs.naming.save": { en: "Save", de: "Speichern" },
   "pocs.naming.cancel": { en: "Cancel", de: "Abbrechen" },
-  "pocs.story.titleOf": { en: "Story of {title}", de: "Verlauf von {title}" },
   // 2026-12-01-b518c: a PoC's picture on its page.
   // 2026-12-01-e317: the icon buttons on the picture and the remove confirm.
   "pocs.image.add": { en: "Add picture", de: "Bild hinzufügen" },
@@ -2181,13 +2197,6 @@ export const coreMessages = {
   "pocs.rollout.sub.failed": { en: "The rollout did not settle.", de: "Der Rollout ist nicht zur Ruhe gekommen." },
   "pocs.rollout.revision": { en: "Revision r{revision}", de: "Revision r{revision}" },
   // --- 2026-12-01-7cfbc: a PoC's story, one revision's way from upload to its address ---
-  "pocs.story.title": { en: "How each upload went live", de: "Wie jeder Upload live ging" },
-  "pocs.story.none": { en: "No upload yet.", de: "Noch kein Upload." },
-  "pocs.story.revision": { en: "Revision {revision}", de: "Revision {revision}" },
-  "pocs.story.uploaded": { en: "uploaded {at}", de: "hochgeladen {at}" },
-  "pocs.story.live": { en: "Updates every few seconds while it is on its way.", de: "Aktualisiert sich alle paar Sekunden, solange es unterwegs ist." },
-  "pocs.story.details": { en: "Details", de: "Details" },
-  "pocs.story.seeWhy": { en: "See why", de: "Warum ansehen" },
   "pocs.story.gist.live": { en: "Live", de: "Live" },
   "pocs.story.gist.onItsWay": { en: "On its way", de: "Unterwegs" },
   "pocs.story.gist.stopped": { en: "Stopped at: {stage}", de: "Angehalten bei: {stage}" },
@@ -2296,7 +2305,6 @@ export const coreMessages = {
   "pocs.detail.desired.replicas": { en: "Replicas", de: "Replicas" },
   "pocs.detail.desired.digest": { en: "Image digest", de: "Image-Digest" },
   "pocs.detail.desired.readiness": { en: "Readiness probe", de: "Readiness-Probe" },
-  "pocs.detail.revisions.current": { en: "current", de: "aktuell" },
   "pocs.detail.acts.title": { en: "In the cluster", de: "Im Cluster" },
   "pocs.detail.acts.note": {
     en: "Each one is a run that commits the PoC's desired state to the GitOps repo. Argo CD carries it out.",
@@ -2355,21 +2363,6 @@ export const coreMessages = {
   "pocs.act.step.act.running": { en: "Working out what the cluster should run…", de: "Ermittelt, was im Cluster laufen soll…" },
   "pocs.act.step.rollout.running": { en: "The cluster is carrying it out…", de: "Der Cluster setzt es um…" },
   "pocs.act.step.running": { en: "Working on it…", de: "Läuft…" },
-  "pocs.story.act.by": { en: "by {who}, {at}", de: "von {who}, {at}" },
-  "pocs.story.act.you": { en: "you", de: "dir" },
-  "pocs.story.act.running": { en: "Running", de: "Läuft" },
-  "pocs.story.act.failed": { en: "Didn't go through", de: "Hat nicht geklappt" },
-  "pocs.story.fold.revisions": {
-    en: { one: "1 older revision", other: "{count} older revisions" },
-    de: { one: "1 ältere Revision", other: "{count} ältere Revisionen" },
-  },
-  "pocs.story.fold.live": { en: { one: "1 went live", other: "{count} went live" }, de: { one: "1 ging live", other: "{count} gingen live" } },
-  "pocs.story.fold.acts": {
-    en: { one: "1 older action", other: "{count} older actions" },
-    de: { one: "1 ältere Aktion", other: "{count} ältere Aktionen" },
-  },
-  "pocs.story.fold.last": { en: "last {at}", de: "zuletzt {at}" },
-  "pocs.story.fold.showAll": { en: "Show all", de: "Alle zeigen" },
   // 2026-12-01-e317: the danger zone at the end of the rail.
   // 2026-12-02-765fb: two rows — the deployment, and the PoC itself.
   "pocs.detail.danger.title": { en: "Danger zone", de: "Gefahrenzone" },
