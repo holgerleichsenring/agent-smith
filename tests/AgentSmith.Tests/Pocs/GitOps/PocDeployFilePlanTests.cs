@@ -17,10 +17,11 @@ public sealed class PocDeployFilePlanTests
         new(_file, PocRenderRig.SealedDocuments(_file), new PocLegacyDeployFolder(_file));
 
     private async Task<(PocDeployChanges? Plan, string? Refusal)> RunAsync(PocSealResult seal, PocDeployPaths? paths = null, PocTemplate? template = null) =>
-        await Plan().PlanAsync(_branch.Tree(), paths ?? Paths, Rendered(template), seal, 500, default);
+        await Plan().PlanAsync(_branch.Tree(), paths ?? Paths, Rendered(seal, template), seal, 500, default);
 
-    private static PocRendered Rendered(PocTemplate? template = null) =>
-        PocRenderRig.Render().Render(template ?? PocRenderRig.StarterTemplate(), PocRenderRig.Input()).Rendered!;
+    // 2026-12-02-a44d: rendered with the seal the plan reads, because a seal without secrets leaves {sealed_variables} out.
+    private static PocRendered Rendered(PocSealResult seal, PocTemplate? template = null) =>
+        PocRenderRig.Render().Render(template ?? PocRenderRig.StarterTemplate(), PocRenderRig.Input(seal: seal)).Rendered!;
 
     private async Task<PocDeployChanges> PlannedAsync(PocSealResult seal, PocTemplate? template = null)
     {

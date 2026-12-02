@@ -169,7 +169,7 @@ public sealed class GitOpsCommitHandlerTests
             _rig.Branch.Files.Remove(path);
         _rig.Branch.Files["poc-template/app/application.yaml"] = PocRenderRig.ChartTemplate;
 
-        var result = await _rig.RunAsync(PocRenderRig.Seal());
+        var result = await _rig.RunAsync(PocRenderRig.Seal(secrets: true));
 
         result.IsSuccess.Should().BeFalse();
         result.Message.Should().Contain("pocs.targets[].secrets.scope of target").And.Contain("strict");

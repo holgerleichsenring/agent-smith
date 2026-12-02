@@ -13,13 +13,17 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 /// deploy would write, &lt;deploy_root&gt;/example.yaml, with the example's sealed document. Read-only. It never refuses: a
 /// repo that does not resolve, a template that cannot be read or filled, or a host error answers no files and one ⚠
 /// item saying why. 2026-12-01-d644a: the template is read from a sparse clone of the GitOps repo in a sandbox, so the
-/// connection's token needs repository read access only, no API scope.
+/// connection's token needs repository read access only, no API scope. 2026-12-02-a44d: it fills the template a second
+/// time for the example without variables and answers that file too, so a key left out for want of variables shows.
 /// </summary>
 public sealed class PocTemplateCheck(
     PocsConfigSource config, PocTargetRepos repos, IPocGitOpsCheckout checkout, PocTemplateRead read, PocAppRender render,
     PocTemplateExample example, PocTemplateChecklist checklist, PocDeployFile file, PocSealedDocuments sealedDocuments,
     ILogger<PocTemplateCheck> logger) : IPocTemplateCheck
 {
+    public const string WithoutVariablesKey = "without_variables";
+    public const string WithoutVariablesSuffix = "(without variables)";
+
     public async Task<PocTemplateCheckReport> RunAsync(PocTemplateCheckRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -36,7 +40,14 @@ public sealed class PocTemplateCheck(
             var (rendered, refused) = render.Render(template, input);
             if (rendered is null) return Broken(refused!);
             var text = file.Compose(input.Name, rendered.Documents, Sealed(input, rendered));
-            return new([new PocTemplateCheckFile(target.DeployFile(input.Name), text)], checklist.Check(template, rendered, input, text));
+            var items = checklist.Check(template, rendered, input, text);
+            var bare = example.WithoutVariables(target);
+            var (renderedBare, refusedBare) = render.Render(template, bare);
+            List<PocTemplateCheckFile> files = [new(target.DeployFile(input.Name), text)];
+            if (renderedBare is null)
+                return new(files, [.. items, new PocTemplateCheckItem(WithoutVariablesKey, false, $"A PoC without variables cannot be filled: {refusedBare}")]);
+            files.Add(new($"{target.DeployFile(bare.Name)} {WithoutVariablesSuffix}", file.Compose(bare.Name, renderedBare.Documents, [])));
+            return new(files, items);
         }
         catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or YamlException or ArgumentException or IOException)
         {

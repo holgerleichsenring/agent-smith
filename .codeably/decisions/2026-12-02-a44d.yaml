@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-a44d
+
+decisions:
+  - category: Implementation
+    chose: "Leave the key out in the parsed YAML (the placer removes a block-mapping key whose whole value is the sentinel when there is nothing to place), not by deleting the template's text line"
+    over: "A regex over the template text that drops '<indent><key>: {variables}  # comment' lines before parsing"
+    reason: "decider: agent. The render parses and re-serialises every file, so indentation, comments and line endings of the source never reach the output either way. A text regex would also drop such a line inside a block scalar ('values: |'), turning today's refusal into a silent render only for PoCs without variables; the parsed node tells a block mapping from a flow mapping, a sequence item and a scalar."
+  - category: Implementation
+    chose: "A left-out {variables} still counts as placed: no ConfigMap poc-config and no envFrom ref to it. A left-out {sealed_variables} adds no placement, which is already what a PoC without secrets needs"
+    over: "Treating the template as if it never named {variables}, which writes an empty poc-config and an envFrom ref the chart never asked for"
+    reason: "decider: agent. The template chose to take the variables through its values; having none does not change that choice."
+  - category: Implementation
+    chose: "Only a key in a block mapping is left out; a sequence item or a flow-mapping value keeps '{}', and a parent left without keys renders as '{}' — documented, not removed"
+    over: "Removing list items, flow entries or empty parents too"
+    reason: "decider: operator for the scope (task statement: a line whose value is exactly the placeholder); agent for not cascading — removing a parent changes the chart's structure in ways the template author did not write."
+  - category: Implementation
+    chose: "Check template renders the example a second time without variables and answers that file as '<deploy file> (without variables)'; a refusal of that render is a warning item 'without_variables'"
+    over: "Showing only the example with variables"
+    reason: "decider: operator (task statement: if cheap). One extra in-process render; it shows the dropped keys before an upload."
+  - category: Implementation
+    chose: "Under a strict seal scope, a PoC without secret variables whose template places {sealed_variables} deploys: the key is left out, so nothing is placed and the scope refusal does not apply"
+    over: "Keeping the refusal for every PoC on such a template"
+    reason: "decider: agent. Nothing is sealed, so the scope binds nothing; the refusal returns as soon as the PoC has a secret, and Check template's example (which has one) still warns."

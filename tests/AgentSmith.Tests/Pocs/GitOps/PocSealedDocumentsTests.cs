@@ -7,8 +7,9 @@ namespace AgentSmith.Tests.Pocs.GitOps;
 /// has none, or missing when an unchanged seal finds no file to keep them from.</summary>
 public sealed class PocSealedDocumentsTests
 {
+    // 2026-12-02-a44d: a seal with secrets, so {sealed_variables} is placed rather than left out.
     private static PocRendered Chart() =>
-        PocRenderRig.Render().Render(PocRenderRig.Chart(), PocRenderRig.Input()).Rendered!;
+        PocRenderRig.Render().Render(PocRenderRig.Chart(), PocRenderRig.Input(seal: PocRenderRig.Seal(secrets: true))).Rendered!;
 
     [Fact]
     public void Placed_AFreshSeal_FillsTheMap_ANoSecretSealLeavesItEmpty_AnUnchangedOneWithoutAFileIsMissing()

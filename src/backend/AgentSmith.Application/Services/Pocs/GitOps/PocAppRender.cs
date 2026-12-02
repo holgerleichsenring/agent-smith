@@ -29,7 +29,7 @@ public sealed class PocAppRender(
         var (files, unreadable) = Parse(template, input);
         if (files is null) return (null, unreadable);
         if (Taken(files) is { } taken) return (null, taken);
-        var (placements, misplaced) = placer.Place(files, input.Plain);
+        var (placements, misplaced) = placer.Place(files, input.Plain, input.Seal.HasSecrets);
         if (placements is null) return (null, misplaced);
         var (setDeployment, refused) = Owned(files, input, placements);
         if (refused is not null) return (null, refused);

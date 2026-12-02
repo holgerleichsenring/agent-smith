@@ -262,6 +262,18 @@ public sealed class PocAppRenderTests
         text.Should().Contain("configMap: {\"MODE\": \"on\"}").And.Contain("sealedSecret: {}").And.NotContain("kind: ConfigMap");
     }
 
+    // 2026-12-02-a44d: a PoC without variables leaves both keys out, and the left-out {variables} still keeps poc-config out.
+    [Fact]
+    public void Render_TheChartTemplateWithoutVariables_LeavesBothKeysOut_AndWritesNoConfigMap()
+    {
+        var (rendered, refused) = PocRenderRig.Render().Render(PocRenderRig.Chart(), PocRenderRig.Input());
+
+        refused.Should().BeNull();
+        (rendered!.Placements.Variables, rendered.Placements.HasSealed).Should().Be((true, false));
+        PocYamlWriter.Write(rendered.Documents).Should().NotContain("configMap").And.NotContain("sealedSecret")
+            .And.NotContain("kind: ConfigMap").And.Contain("replicas: 1");
+    }
+
     private const string OwnEnvFrom = """
         apiVersion: apps/v1
         kind: Deployment
