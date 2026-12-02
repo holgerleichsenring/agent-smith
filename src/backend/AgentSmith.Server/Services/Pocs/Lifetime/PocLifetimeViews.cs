@@ -16,7 +16,7 @@ namespace AgentSmith.Server.Services.Pocs.Lifetime;
 /// </summary>
 internal sealed class PocLifetimeViews(PocLifetime lifetime, PocActAccess access, TimeProvider clock)
 {
-    public PocLifetimeView? Of(ClaimsPrincipal user, Poc poc, PocsConfig pocs, long? latestExpiredAtTicks)
+    public PocLifetimeView? Of(ClaimsPrincipal user, Poc poc, PocsConfig pocs)
     {
         ArgumentNullException.ThrowIfNull(poc);
         ArgumentNullException.ThrowIfNull(pocs);
@@ -24,7 +24,6 @@ internal sealed class PocLifetimeViews(PocLifetime lifetime, PocActAccess access
         var state = lifetime.Of(PocActSubjects.Facts(poc), target, clock.GetUtcNow());
         var allowance = pocs.Lifetime.MaxOwnerExtensions;
         var mayExtend = access.MayAct(user, poc) && (poc.Extensions < allowance || access.IsAdmin(user));
-        return new PocLifetimeView(state.ExpiresAt, state.DaysLeft, state.IsWindowOpen, state.IsExpired,
-            lifetime.DeletesAt(state, latestExpiredAtTicks, pocs.Lifetime.UnseenDeleteAfterDays), poc.Extensions, allowance, mayExtend);
+        return new PocLifetimeView(state.ExpiresAt, state.DaysLeft, state.IsWindowOpen, state.IsExpired, poc.Extensions, allowance, mayExtend);
     }
 }

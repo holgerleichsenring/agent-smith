@@ -57,7 +57,7 @@ public sealed class PocActHandler(
 
     private async Task<CommandResult> PlanAsync(PocActContext context, string act, PocActSubject poc, PocsConfig pocs, CancellationToken ct)
     {
-        var order = new PocActOrder(act, context.Seeds.Revision, context.Seeds.Readiness) { LifetimeCase = context.Seeds.LifetimeCase };
+        var order = new PocActOrder(act, context.Seeds.Revision, context.Seeds.Readiness);
         var target = act == PocActKinds.Rollback && order.Revision is { } n ? await store.RevisionAsync(poc.PocId, n, ct) : null;
         var decision = plan.Decide(order, poc, target, pocs.ReadinessPathMaxChars);
         if (decision.Refusal is { } refusal) return CommandResult.Fail($"{refusal}.");

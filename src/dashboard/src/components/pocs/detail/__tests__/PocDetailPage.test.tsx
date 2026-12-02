@@ -535,13 +535,13 @@ describe("PocDetailPage", () => {
 // 2026-11-23-c81ee: the lifetime panel, the reminder banner with its seen post, Extend, and the expired PoC.
 function lifetime(over: Partial<PocLifetime> = {}): PocLifetime {
   return {
-    expiresAt: "2026-12-07T12:00:00Z", daysLeft: 13, windowOpen: true, expired: false, deletesAt: null,
+    expiresAt: "2026-12-07T12:00:00Z", daysLeft: 13, windowOpen: true, expired: false,
     extensions: 1, ownerAllowance: 2, mayExtend: true, ...over,
   };
 }
 
 const EXPIRED = lifetime({
-  expiresAt: "2026-11-20T12:00:00Z", daysLeft: 0, windowOpen: false, expired: true, deletesAt: "2026-12-20T12:00:00Z",
+  expiresAt: "2026-11-20T12:00:00Z", daysLeft: 0, windowOpen: false, expired: true,
 });
 
 describe("PocDetailPage lifetime", () => {
@@ -607,7 +607,7 @@ describe("PocDetailPage lifetime", () => {
     expect(screen.getByTestId("poc-detail-lifetime-extensions")).toHaveTextContent("2 of 2 extensions used");
   });
 
-  it("PocDetailPage_Expired_StartDisabledUntilExtend_BannerNamesDeletesAt", async () => {
+  it("PocDetailPage_Expired_StartDisabledUntilExtend_BannerSaysTheDeploymentGoes", async () => {
     const stopped = { stop: false, start: false, rollback: false, apply: false, delete: true, remove: true };
     getDetail
       .mockResolvedValueOnce(detail({ state: "stopped", acts: stopped, lifetime: EXPIRED }))
@@ -621,8 +621,7 @@ describe("PocDetailPage lifetime", () => {
     const banner = screen.getByTestId("poc-detail-banner");
     expect(banner).toHaveAttribute("data-lifetime", "expired");
     expect(banner).toHaveTextContent("todo expired on 20 November 2026");
-    expect(screen.getByTestId("poc-detail-banner-why")).toHaveTextContent("no reminder was seen in time");
-    expect(screen.getByTestId("poc-detail-banner-why")).toHaveTextContent("It will be deleted on 20 December 2026 unless it is extended");
+    expect(screen.getByTestId("poc-detail-banner-why")).toHaveTextContent("Its deployment is deleted at the next lifetime check unless it is extended. The PoC stays.");
     expect(screen.getByTestId("poc-detail-act-start")).toBeDisabled();
     expect(postSeen).not.toHaveBeenCalled();
 
@@ -637,16 +636,26 @@ describe("PocDetailPage lifetime", () => {
     postAct.mockResolvedValue({ pocId: 4, act: "delete", runId: "r-42" });
     getDetail.mockResolvedValue(detail({
       state: "stopped", acts: { stop: false, start: false, rollback: false, apply: false, delete: true, remove: true },
-      lifetime: { ...EXPIRED, deletesAt: null },
+      lifetime: { ...EXPIRED },
     }));
     await shown();
-    expect(screen.getByTestId("poc-detail-banner-why")).toHaveTextContent("due for deletion unless it is extended");
+    expect(screen.getByTestId("poc-detail-banner-why")).toHaveTextContent("deleted at the next lifetime check");
 
     fireEvent.click(screen.getByTestId("poc-detail-banner-delete"));
     expect(screen.getByTestId("poc-detail-banner")).toContainElement(screen.getByTestId("poc-detail-delete-dialog"));
     fireEvent.change(screen.getByTestId("poc-detail-delete-name"), { target: { value: "todo" } });
     fireEvent.click(screen.getByTestId("poc-detail-delete-confirm"));
     await waitFor(() => expect(postAct).toHaveBeenCalledWith(4, "delete", { confirmName: "todo" }));
+  });
+
+  // 2026-12-02-765fc: an expired PoC whose deployment is gone asks for an extension before it is deployed again.
+  it("PocDetailPage_ExpiredAndNotDeployed_BannerSaysExtendThenDeploy", async () => {
+    getDetail.mockResolvedValue(detail({
+      state: "undeployed", acts: { stop: false, start: false, rollback: false, apply: false, delete: false, remove: true }, lifetime: EXPIRED,
+    }));
+    await shown();
+    expect(screen.getByTestId("poc-detail-banner-why")).toHaveTextContent("Its deployment was deleted. Extend it, then deploy it again.");
+    expect(screen.getByTestId("poc-detail-banner-why")).not.toHaveTextContent("Start is available");
   });
 
   it("PocDetailPage_Expired_DeleteNotAdmitted_NoBannerDelete", async () => {

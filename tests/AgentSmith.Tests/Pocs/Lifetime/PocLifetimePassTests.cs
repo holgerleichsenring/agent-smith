@@ -33,28 +33,22 @@ public sealed class PocLifetimePassTests(PocVariablesFixture fixture) : IClassFi
 {
     private readonly PocImportClient _client = new(fixture);
 
+    // 2026-12-02-765fc: an expired PoC gets Delete deployment at once, seen or not; once not deployed nothing more.
     [Fact]
-    public async Task Pass_StopsAnExpiredUnseenPoc_ThenNothingUntilTheUnseenDays_ThenDeletes()
+    public async Task Pass_DeletesTheDeploymentOfAnExpiredPoc_ThenNothingOnceItIsNotDeployed()
     {
-        fixture.Pocs.Lifetime.UnseenDeleteAfterDays = 10;
         var poc = await SeedAsync("unseen-app", DateTimeOffset.UtcNow.AddDays(-20));
 
         await PassAsync();
-        var stop = Queued(poc.Id).Should().ContainSingle().Subject;
-        await FinishAsync(stop.RunId!, PocStates.Stopped);
-        await _client.ReadAsync(async db => { db.Add(PocRows.Entry(poc.Id, PocActs.Expired, stop.RunId, DateTimeOffset.UtcNow.UtcTicks)); return await db.SaveChangesAsync(); });
-        await PassAsync();
-        var afterStop = Queued(poc.Id).Count;
-        var elevenDaysAgo = DateTimeOffset.UtcNow.AddDays(-11).UtcTicks;
-        await _client.ReadAsync(db => db.Set<PocAuditEntry>().Where(e => e.RunId == stop.RunId)
-            .ExecuteUpdateAsync(set => set.SetProperty(e => e.AtTicks, elevenDaysAgo)));
+        var delete = Queued(poc.Id).Should().ContainSingle().Subject;
+        await _client.ReadAsync(db => db.Set<Poc>().Where(p => p.Id == poc.Id).ExecuteUpdateAsync(set => set
+            .SetProperty(p => p.State, PocStates.Undeployed).SetProperty(p => p.Revision, (int?)null)));
+        await FinishAsync(delete.RunId!, PocStates.Undeployed);
         await PassAsync();
 
-        (stop.PipelineName, stop.Context![ContextKeys.PocLifetimeCase].ToString(), stop.Context[ContextKeys.PocActor].ToString())
-            .Should().Be((PipelinePresets.PocStopName, PocLifetimeCases.ExpiryStop, PocLifetimePass.Actor));
-        afterStop.Should().Be(1, "the expiry stop is younger than unseen_delete_after_days");
-        var delete = Queued(poc.Id).Last();
-        (delete.PipelineName, delete.Context![ContextKeys.PocLifetimeCase].ToString()).Should().Be((PipelinePresets.PocDeleteName, PocLifetimeCases.UnseenDelete));
+        (delete.PipelineName, delete.Context![ContextKeys.PocLifetimeCase].ToString(), delete.Context[ContextKeys.PocActor].ToString())
+            .Should().Be((PipelinePresets.PocDeleteName, PocLifetimeCases.Expiry, PocLifetimePass.Actor));
+        Queued(poc.Id).Should().ContainSingle("a not-deployed PoC stays until someone deletes it");
     }
 
     [Fact]
@@ -70,7 +64,7 @@ public sealed class PocLifetimePassTests(PocVariablesFixture fixture) : IClassFi
     }
 
     [Fact]
-    public async Task Purge_RemovesAnEightDayOldBlockedUpload_TheOverruleIsRefusedSayingSo_AndTheNextPassRemovesThePoc()
+    public async Task Purge_RemovesAnEightDayOldBlockedUpload_TheOverruleIsRefusedSayingSo_AndThePocStays()
     {
         var poc = await BlockedAsync("blocked-app", daysOld: 8);
         var purge = await RunPurgeAsync();
@@ -82,8 +76,7 @@ public sealed class PocLifetimePassTests(PocVariablesFixture fixture) : IClassFi
 
         overrule.StatusCode.Should().Be(HttpStatusCode.Gone);
         (await overrule.Content.ReadAsStringAsync()).Should().Contain("revision 1").And.Contain("after 7 days").And.Contain(PocsConfig.BlockedRetentionDaysKey);
-        var removal = Queued(poc.Id).Should().ContainSingle().Subject;
-        (removal.PipelineName, removal.Context![ContextKeys.PocLifetimeCase].ToString()).Should().Be((PipelinePresets.PocDeleteName, PocLifetimeCases.Removal));
+        Queued(poc.Id).Should().BeEmpty("2026-12-02-765fc: nothing deletes a whole PoC automatically");
     }
 
     private async Task<AgentSmith.Domain.Models.CommandResult> RunPurgeAsync()

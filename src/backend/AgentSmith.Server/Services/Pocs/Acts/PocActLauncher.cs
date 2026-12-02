@@ -25,7 +25,7 @@ internal sealed class PocActLauncher(PocRunGate gate, PocActPlan plan, TicketPro
         ArgumentNullException.ThrowIfNull(request);
         if (!PocActKinds.IsAct(act)) return (null, PocRefusal.NotFound);
         if (WhyBad(poc, act, request) is { } bad) return (null, PocRefusal.BadRequest(bad));
-        if (plan.WhyNot(act, expiry.Subject(poc), lifetimeCase) is { } why) return (null, PocRefusal.Conflict(Sentence(why)));
+        if (plan.WhyNot(act, expiry.Subject(poc)) is { } why) return (null, PocRefusal.Conflict(Sentence(why)));
         var seeds = Seeds(poc, act, request, actor);
         if (lifetimeCase is not null) seeds[ContextKeys.PocLifetimeCase] = lifetimeCase; // 2026-11-23-c81ee
         var (runId, heldBy) = await gate.QueueAsync(poc, PocActKinds.PresetOf(act), $"starting — {act} of {poc.Name}", seeds, ct, handover);

@@ -31,8 +31,14 @@ public static class RetiredPocConfigKeys
         + "token_secret, project, token_warn_days). Delete the old ApplicationSet and its poc-* Applications on Argo CD "
         + "with --cascade=false before the upgrade, or their finalizer prunes each PoC when its folder goes. A save drops the key.";
 
+    private const string PocUnseenDeleteGone =
+        "an expired PoC is no longer stopped first and deleted later (2026-12-02-765fc): on expiry the lifetime pass deletes "
+        + "only its deployment, whether its owner saw a reminder or not, and the PoC stays until someone deletes it. A save "
+        + "drops the key.";
+
     public static IReadOnlyList<RetiredConfigKey> All { get; } =
     [
+        new("pocs.lifetime.unseen_delete_after_days", "2026-12-02", PocUnseenDeleteGone),
         new("pocs.targets.*.registry.type", "2026-12-01", PocRegistryCredentialGone),
         new("pocs.targets.*.registry.pull_user", "2026-12-01", PocRegistryCredentialGone),
         new("pocs.targets.*.registry.pull_auth", "2026-12-01", PocRegistryCredentialGone),

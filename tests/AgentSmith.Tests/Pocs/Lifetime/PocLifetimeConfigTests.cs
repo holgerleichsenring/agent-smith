@@ -10,8 +10,8 @@ public sealed class PocLifetimeConfigTests
     public void Problems_Defaults_None()
     {
         new PocLifetimeConfig().Problems().Should().BeEmpty();
-        (new PocLifetimeConfig().IntervalSeconds, new PocLifetimeConfig().ExtendDays, new PocLifetimeConfig().MaxOwnerExtensions,
-            new PocLifetimeConfig().UnseenDeleteAfterDays).Should().Be((3600, 90, 2, 30));
+        (new PocLifetimeConfig().IntervalSeconds, new PocLifetimeConfig().ExtendDays, new PocLifetimeConfig().MaxOwnerExtensions)
+            .Should().Be((3600, 90, 2));
     }
 
     [Fact]
@@ -29,16 +29,9 @@ public sealed class PocLifetimeConfigTests
     }
 
     [Fact]
-    public void Problems_UnseenDeleteAfterZeroDays_IsRefusedNamingValueReasonAndKey()
-    {
-        new PocLifetimeConfig { UnseenDeleteAfterDays = 0 }.Problems().Should().ContainSingle()
-            .Which.Should().Contain("pocs.lifetime.unseen_delete_after_days is 0").And.Contain("before its owner could see the banner");
-    }
-
-    [Fact]
     public void PocsConfigProblems_IncludeTheLifetimeBlock()
     {
-        new PocsConfig { Lifetime = new PocLifetimeConfig { UnseenDeleteAfterDays = 0 } }.Problems()
-            .Should().Contain(p => p.Contains(PocLifetimeConfig.UnseenDeleteAfterDaysKey));
+        new PocsConfig { Lifetime = new PocLifetimeConfig { ExtendDays = 0 } }.Problems()
+            .Should().Contain(p => p.Contains(PocLifetimeConfig.ExtendDaysKey));
     }
 }

@@ -114,7 +114,7 @@ describe("PocsSettingsForm", () => {
       rollout: { pollSeconds: 10, deadlineSeconds: 600, endMarginSeconds: 60, commitAllowanceSeconds: 120, addressWaitSeconds: 180 },
       runWallTimeSeconds: 2700,
       readinessPathMaxChars: 256,
-      lifetime: { intervalSeconds: 3600, extendDays: 90, maxOwnerExtensions: 2, unseenDeleteAfterDays: 30 },
+      lifetime: { intervalSeconds: 3600, extendDays: 90, maxOwnerExtensions: 2 },
       display: { imageMaxKb: 512, titleMaxChars: 80 }, // 2026-12-01-b518c, b518d
     });
   });
@@ -475,9 +475,9 @@ describe("PocsSettingsForm", () => {
     expect(saved.runWallTimeSeconds).toBe(2700);
   });
 
-  // 2026-11-23-c81ee: the lifetime block — the pass interval, the days one extension adds, the owner's allowance and the
-  // unseen delete — edits and round-trips, and every other change sends it too.
-  it("PocsSettingsForm_Lifetime_UnseenDeleteAfterDays_EditsAndRoundTrips", () => {
+  // 2026-11-23-c81ee: the lifetime block — the pass interval, the days one extension adds and the owner's allowance —
+  // edits and round-trips, and every other change sends it too. 2026-12-02-765fc: there is no unseen-delete field.
+  it("PocsSettingsForm_Lifetime_EditsAndRoundTrips_WithoutAnUnseenDelete", () => {
     const seen: SettingValue[] = [];
     render(<Harness seen={seen} />);
     fireEvent.click(screen.getByTestId("setting-pocs-lifetime-toggle"));
@@ -485,16 +485,15 @@ describe("PocsSettingsForm", () => {
     expect(screen.getByTestId("setting-pocs-lifetime-intervalSeconds")).toHaveValue(3600);
     expect(screen.getByTestId("setting-pocs-lifetime-extendDays")).toHaveValue(90);
     expect(screen.getByTestId("setting-pocs-lifetime-maxOwnerExtensions")).toHaveValue(2);
-    expect(screen.getByTestId("setting-pocs-lifetime-unseenDeleteAfterDays")).toHaveValue(30);
-    fireEvent.change(screen.getByTestId("setting-pocs-lifetime-unseenDeleteAfterDays"), { target: { value: "45" } });
+    expect(screen.queryByTestId("setting-pocs-lifetime-unseenDeleteAfterDays")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByTestId("setting-pocs-lifetime-extendDays"), { target: { value: "45" } });
 
     let saved = JSON.parse(JSON.stringify(seen[seen.length - 1])) as PocsSetting;
-    expect(saved.lifetime).toEqual({ ...POC_LIFETIME_DEFAULTS, unseenDeleteAfterDays: 45 });
-    expect(screen.getByTestId("setting-pocs-lifetime-unseenDeleteAfterDays")).toHaveValue(45);
+    expect(saved.lifetime).toEqual({ ...POC_LIFETIME_DEFAULTS, extendDays: 45 });
 
     fireEvent.click(screen.getByTestId("setting-pocs-enabled"));
     saved = JSON.parse(JSON.stringify(seen[seen.length - 1])) as PocsSetting;
-    expect(saved.lifetime.unseenDeleteAfterDays).toBe(45);
+    expect(saved.lifetime.extendDays).toBe(45);
   });
 
   it("PocsSettingsForm_ReadWithoutLifetime_SendsTheDefaults", () => {

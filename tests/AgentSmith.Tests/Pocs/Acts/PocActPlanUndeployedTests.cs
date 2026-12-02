@@ -44,7 +44,7 @@ public sealed class PocActPlanUndeployedTests
     [InlineData(PocActKinds.Apply)]
     [InlineData(PocActKinds.Delete)]
     public void WhyNot_FromUndeployed_RefusesEveryActButTheRedeploy(string act) =>
-        _plan.WhyNot(act, Undeployed()).Should().Contain("not deployed");
+        _plan.WhyNot(act, Undeployed()).Should().Match(why => why.Contains("not deployed") || why.Contains("no deployment to delete"));
 
     [Fact]
     public void WhyNot_DeleteFromUndeployed_AfterAFailedRedeployCommittedARevision_IsAdmitted() =>

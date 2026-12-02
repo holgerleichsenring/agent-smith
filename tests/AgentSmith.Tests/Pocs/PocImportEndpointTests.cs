@@ -151,6 +151,21 @@ public sealed class PocImportEndpointTests(PocImportFixture fixture) : IClassFix
         (await refused.Content.ReadAsStringAsync()).Should().Contain("Change the address under Name and address first");
     }
 
+    // 2026-12-02-765fc: a new version of an expired PoC is refused until it is extended, as start and redeploy are.
+    [Fact]
+    public async Task Start_Replace_AnExpiredPoc_IsRefusedNamingExtend()
+    {
+        var poc = await SeedValidatedAsync("old", "poc-ann", "ann-person", port: 9000);
+        var expired = DateTimeOffset.UtcNow.AddDays(-2).UtcTicks;
+        await _client.ReadAsync(db => db.Set<Poc>().Where(p => p.Id == poc.Id).ExecuteUpdateAsync(set => set.SetProperty(p => p.ExpiresAtTicks, expired)));
+        var upload = await _client.UploadIdAsync(Ann, PocZips.App());
+
+        var refused = await _client.StartAsync(Ann, upload, new { choice = "replace", pocId = poc.Id, confirmed = true });
+
+        refused.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await refused.Content.ReadAsStringAsync()).Should().Contain("extend it before importing a new version");
+    }
+
     // 2026-12-01-7adea: an upload from a PoC's own page names it — compared with it whatever the file is called; another
     // person's PoC is the empty 404 before anything is stored; an admin replaces any PoC.
     [Fact]

@@ -34,37 +34,19 @@ public sealed class PocLifetimeStoreTests : IDisposable
     }
 
     [Fact]
-    public async Task Live_ReadsFactsTheLatestExpiredEntry_AndWhetherABlockedPocsUploadIsGone()
+    public async Task Live_ReadsTheLivePocsFacts_WithoutTheRefusedOnes()
     {
         var ready = await PocRows.AddAsync(_db, PocRows.Poc("ready", "poc-ann"));
         var kept = await BlockedAsync("kept", keepUpload: true);
-        var gone = await BlockedAsync("gone", keepUpload: false);
         var refused = PocRows.Poc("dead", "poc-ann");
         refused.State = PocStates.Refused;
         await PocRows.AddAsync(_db, refused);
-        _db.AddRange(PocRows.Entry(ready.Id, PocActs.Expired, "r1", at: 100), PocRows.Entry(ready.Id, PocActs.Expired, "r2", at: 300),
-            PocRows.Entry(ready.Id, PocActs.Stopped, "r3", at: 900));
-        await _db.SaveChangesAsync();
 
         var live = await new PocLifetimeRepository(_db).LiveAsync(default);
 
-        live.Select(s => s.Name).Should().Equal("ready", "kept", "gone");
-        live[0].Should().Match<PocLifetimeSubject>(s => s.LatestExpiredAtTicks == 300 && s.Lifetime.CreatedAt == ready.CreatedAt && !s.UploadGone);
-        (live[1].UploadGone, live[2].UploadGone).Should().Be((false, true));
+        live.Select(s => s.Name).Should().Equal("ready", "kept");
+        live[0].Lifetime.CreatedAt.Should().Be(ready.CreatedAt);
         (await new PocLifetimeRepository(_db).ReadAsync(kept.Id, default))!.Revision.Should().BeNull();
-        gone.Id.Should().Be(live[2].PocId);
-    }
-
-    // 2026-12-01-b518b: an import that never deployed is read like a blocked one.
-    [Fact]
-    public async Task Live_ReadsWhetherANeverDeployedImportsUploadIsGone()
-    {
-        await BlockedAsync("imp-kept", keepUpload: true, PocStates.Importing);
-        await BlockedAsync("imp-gone", keepUpload: false, PocStates.Importing);
-
-        var live = await new PocLifetimeRepository(_db).LiveAsync(default);
-
-        live.Select(s => (s.Name, s.UploadGone)).Should().Equal(("imp-kept", false), ("imp-gone", true));
     }
 
     [Fact]
@@ -88,17 +70,16 @@ public sealed class PocLifetimeStoreTests : IDisposable
         var projection = new PocActedProjection();
         var at = DateTimeOffset.UtcNow;
 
-        await projection.ApplyAsync(_db, new PocActedEvent("run-stop", at, poc.Id, PocActKinds.Stop, "poc-lifetime",
-            "stopped, not deleted: no reminder was seen before expiry", 2, null, PocActs.Expired), null, default);
+        await projection.ApplyAsync(_db, new PocActedEvent("run-stop", at, poc.Id, PocActKinds.Delete, "poc-lifetime",
+            "deployment deleted on expiry, reminder not seen; the PoC stays", 2, null, PocActs.Expired), null, default);
         await projection.ApplyAsync(_db, new PocActedEvent("run-ext", at, poc.Id, PocActs.Extended, "ann", "extension 1 of 2", null, null,
             PocActs.Extended), null, default);
 
         var entries = await new PocAuditRepository(_db).ListAsync(poc.Id, default);
         entries.Select(e => (e.Act, e.Reason)).Should().BeEquivalentTo(new[]
         {
-            (PocActs.Expired, "stopped, not deleted: no reminder was seen before expiry, revision 2"), (PocActs.Extended, "extension 1 of 2"),
+            (PocActs.Expired, "deployment deleted on expiry, reminder not seen; the PoC stays, revision 2"), (PocActs.Extended, "extension 1 of 2"),
         });
-        (await new PocAuditRepository(_db).LatestAsync([poc.Id], PocActs.Expired, default))[poc.Id].Should().Be(at.UtcTicks);
     }
 
     public void Dispose()

@@ -17,20 +17,19 @@ public sealed class PocActPlan
 {
     private static readonly string[] Deployed = [PocStates.Ready, PocStates.Stopped, PocStates.Failed];
 
-    /// <summary>Why <paramref name="act"/> cannot run from the row's state, or null when it may. 2026-11-23-c81ee: an expiry
-    /// stop (<paramref name="lifetimeCase"/>) runs from stopped too, so the stop that starts the unseen-delete clock is
-    /// recorded; a start of an expired PoC is refused until it is extended.</summary>
-    public string? WhyNot(string act, PocActSubject poc, string? lifetimeCase = null)
+    /// <summary>Why <paramref name="act"/> cannot run from the row's state, or null when it may. 2026-11-23-c81ee: a start of
+    /// an expired PoC is refused until it is extended. 2026-12-02-765fc: a delete needs a deployment to delete.</summary>
+    public string? WhyNot(string act, PocActSubject poc)
     {
         ArgumentNullException.ThrowIfNull(poc);
         if (!PocActKinds.IsAct(act)) return $"'{act}' is not a PoC act; the acts are {string.Join(", ", PocActKinds.All)}";
         if (act == PocActKinds.Remove) return null;
         if (act == PocActKinds.Delete)
-            return poc.State == PocStates.Undeployed && poc.Revision is null ? $"'{poc.Name}' is not deployed; there is no deployment to delete" : null;
+            return poc.Revision is null && !poc.IsDeletePending ? $"'{poc.Name}' has no deployment to delete; Delete PoC removes the PoC itself" : null;
         if (poc.State == PocStates.Undeployed) return WhyNotRedeploy(act, poc);
         string[] from = act switch
         {
-            PocActKinds.Stop => lifetimeCase == PocLifetimeCases.ExpiryStop ? Deployed : [PocStates.Ready, PocStates.Failed],
+            PocActKinds.Stop => [PocStates.Ready, PocStates.Failed],
             PocActKinds.Start => [PocStates.Stopped], _ => Deployed,
         };
         if (!from.Contains(poc.State)) return $"'{poc.Name}' is {poc.State}; {act} needs it {string.Join(" or ", from)}";
@@ -54,7 +53,7 @@ public sealed class PocActPlan
     public PocActDecision Decide(PocActOrder order, PocActSubject poc, PocActRevision? target, int readinessMaxChars)
     {
         ArgumentNullException.ThrowIfNull(order);
-        if (WhyNot(order.Act, poc, order.LifetimeCase) is { } why) return PocActDecision.Refused(why);
+        if (WhyNot(order.Act, poc) is { } why) return PocActDecision.Refused(why);
         var current = poc.State == PocStates.Undeployed // 2026-12-02-765fb: nothing runs; a redeploy starts 1 replica
             ? new PocDesiredState(1, 0, string.Empty, poc.ReadinessPath)
             : new PocDesiredState(poc.Replicas, poc.Revision ?? 0, poc.ImageDigest ?? string.Empty, poc.ReadinessPath);

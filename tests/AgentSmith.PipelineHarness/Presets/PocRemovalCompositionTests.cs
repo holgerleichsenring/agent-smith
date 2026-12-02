@@ -21,16 +21,15 @@ namespace AgentSmith.PipelineHarness.Presets;
 
 /// <summary>
 /// 2026-11-23-c81ee, real server composition on SQLite with the faked git host and Argo: a PoC blocked before it ever
-/// deployed keeps its upload pocs.blocked_retention_days; the purge run deletes the 8-day-old upload, the lifetime plan
-/// then finds it due for removal, and the poc-delete it starts commits nothing (no deploy folder exists) and settles the
-/// PoC undeployed, holding its name and its slot (2026-12-02-765fb); Delete PoC (poc-remove) then deletes it with its
-/// audit — so its owner, at a per_person_limit of 1, imports a new PoC of that name.
+/// deployed keeps its upload pocs.blocked_retention_days; the purge run deletes the 8-day-old upload. 2026-12-02-765fc:
+/// nothing removes the PoC then — the lifetime plan finds nothing due and it keeps its owner's slot; Delete PoC (poc-remove,
+/// 2026-12-02-765fb) deletes it with its audit, so its owner, at a per_person_limit of 1, imports a new PoC of that name.
 /// </summary>
 [Trait("Category", "PipelineHarness")]
 public sealed class PocRemovalCompositionTests
 {
     [Fact]
-    public async Task Removal_AfterThePurge_UndeploysTheBlockedPoc_DeletePocFreesItsNameAndItsSlot()
+    public async Task AfterThePurge_TheBlockedPocStays_DeletePocFreesItsNameAndItsSlot()
     {
         await using var repo = await PocHarnessRepo.CreateAsync();
         if (repo is null) return;
@@ -49,17 +48,10 @@ public sealed class PocRemovalCompositionTests
 
         var purge = await new PipelineRunner(harness.Services) { RepoOverride = repo.Repo }.RunAsync(PipelinePresets.PocUploadPurgeName);
         purge.IsSuccess.Should().BeTrue(purge.Message);
-        await DueAsync(sp, pocId);
-        await LaunchAndRunAsync(sp, harness.Services, repo, pocId);
-
-        var row = await RowAsync(sp, pocId);
-        (row.State, row.LiveName).Should().Be((PocStates.Undeployed, row.Address));
-        await events.ListedRunsAsync(harness.Services); // the server's drain: the act projection writes the audit entry
-        var audit = await sp.GetRequiredService<AgentSmithDbContext>().Set<PocAuditEntry>().AsNoTracking()
-            .Where(e => e.PocId == pocId && e.Act == PocActs.Deleted).ToListAsync();
-        audit.Should().ContainSingle().Which.Reason.Should().Contain(PocsConfig.BlockedRetentionDaysKey).And.Contain("never deployed");
-        (await repo.OriginAsync("rev-parse", "main")).Should().Be(head, "a PoC that never deployed has no deploy folder to remove");
-        (await ImportAsync(sp)).Answer.Should().BeNull("the undeployed PoC still holds its owner's one slot");
+        await NothingDueAsync(sp, pocId);
+        (await RowAsync(sp, pocId)).State.Should().Be(PocStates.Blocked);
+        (await repo.OriginAsync("rev-parse", "main")).Should().Be(head, "nothing touched the GitOps repo");
+        (await ImportAsync(sp)).Answer.Should().BeNull("the blocked PoC still holds its owner's one slot");
 
         await RemoveAsync(sp, harness.Services, repo, pocId);
         (await sp.GetRequiredService<AgentSmithDbContext>().Set<PocAuditEntry>().AsNoTracking().AnyAsync(e => e.PocId == pocId)).Should().BeFalse();
@@ -91,23 +83,10 @@ public sealed class PocRemovalCompositionTests
         return await sp.GetRequiredService<PocImportLauncher>().ImportAsync(Lee, upload!.UploadId, new PocImportRequest("new", null, "todo", "todo", null, false), default);
     }
 
-    private static async Task DueAsync(IServiceProvider sp, long pocId)
+    private static async Task NothingDueAsync(IServiceProvider sp, long pocId)
     {
         var subject = await sp.GetRequiredService<IPocLifetimeStore>().ReadAsync(pocId, default);
-        subject!.UploadGone.Should().BeTrue("the purge deleted the 8-day-old upload");
-        sp.GetRequiredService<PocLifetimePlan>().CaseOf(subject, null, new PocLifetimeConfig(), DateTimeOffset.UtcNow).Should().Be(PocLifetimeCases.Removal);
-    }
-
-    private static async Task LaunchAndRunAsync(IServiceProvider sp, IServiceProvider services, PocHarnessRepo repo, long pocId)
-    {
-        var poc = await RowAsync(sp, pocId);
-        var (answer, refusal) = await sp.GetRequiredService<PocActLauncher>().LaunchAsync(poc, PocActKinds.Delete,
-            new PocActRequest(ConfirmName: poc.Name), PocLifetimePass.Actor, default, lifetimeCase: PocLifetimeCases.Removal);
-        answer.Should().NotBeNull(refusal?.Reason);
-        var runner = new PipelineRunner(services) { RepoOverride = repo.Repo };
-        foreach (var (key, value) in repo.Queued.Single(q => q.RunId == answer!.RunId).Context!) runner.RequestContext[key] = value;
-        var result = await runner.RunAsync(PipelinePresets.PocDeleteName);
-        result.IsSuccess.Should().BeTrue(result.Message);
+        sp.GetRequiredService<PocLifetimePlan>().CaseOf(subject!, null).Should().BeNull("nothing deletes a whole PoC automatically");
     }
 
     // 2026-12-02-765fb: Delete PoC, launched as the detail page does — confirmed by its title.

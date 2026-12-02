@@ -35,7 +35,7 @@ public sealed class PocExtendHandlerTests
 
     private void Poc(int extensions, string state = PocStates.Ready, int createdDaysAgo = 80) =>
         _store.Subjects.Add(new PocLifetimeSubject(7, "shop", "main", state, 1, 2,
-            new PocLifetimeFacts(_clock.Now.AddDays(-createdDaysAgo), null, null, extensions), null, false, null));
+            new PocLifetimeFacts(_clock.Now.AddDays(-createdDaysAgo), null, null, extensions), null));
 
     private Task<AgentSmith.Domain.Models.CommandResult> ExtendAsync(bool mayExceed = false)
     {

@@ -17,10 +17,11 @@ namespace AgentSmith.Server.Services.Pocs.Import;
 /// that already exists is refused before anything is written. 2026-12-01-7cfbb: a name another person holds is refused
 /// without saying a PoC holds it, unless the caller holds pocs.admin. 2026-12-01-b518d: new takes a title and an ADDRESS
 /// (PocAddressCheck — the old name rules, now the address's); the key is minted from the row id and the title.
+/// 2026-12-02-765fc: a new version of an expired PoC is refused until it is extended.
 /// </summary>
 internal sealed class PocImportChoice(
     PocRepository pocs, PocImportRepository imports, PocIdentity identity, PocActAccess acts, ProjectAccess access,
-    PocProjectProvisioner provisioner, PocRunGate gate, PocAddressCheck addresses)
+    PocProjectProvisioner provisioner, PocRunGate gate, PocAddressCheck addresses, Lifetime.PocExpiry expiry)
 {
     private static readonly string[] Admin = [Permissions.PocsAdmin];
 
@@ -33,6 +34,8 @@ internal sealed class PocImportChoice(
         if (!PocStates.IsLive(poc.State)) return (null, PocImportRefusals.NotLive(poc));
         if (Acts.PocActSubjects.Map(poc).IsDeletePending) return (null, PocImportRefusals.DeletePending(poc)); // 2026-11-23-c81ed
         if (poc.LiveName is null) return (null, PocRefusal.Conflict(NoAddress(poc))); // 2026-12-02-765fb
+        if (expiry.Subject(poc).ExpiredOn is { } expired) // 2026-12-02-765fc: as start and redeploy
+            return (null, PocRefusal.Conflict($"'{poc.Name}' expired on {expired:yyyy-MM-dd}; extend it before importing a new version."));
         var match = (await identity.CompareAsync(poc.Id, admitted, config.Archive, ct)).Match;
         if (match.Verdict == PocMatchVerdicts.Ask && !request.Confirmed) return (null, PocImportRefusals.DifferentApp(poc, match));
         return await gate.LiveRunAsync(poc, ct) is { } live ? (null, PocImportRefusals.InProgress(poc, live)) : (poc, null);

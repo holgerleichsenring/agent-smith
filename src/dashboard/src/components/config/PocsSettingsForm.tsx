@@ -21,7 +21,7 @@ import { MachineIdentityFields } from "./MachineIdentityFields";
 // 2026-11-23-933da: the PoCs settings (agentsmith.yml pocs:) — the switch first, then the agent and tracker every
 // person's poc- project names, then the targets. Every field stays editable while the switch is off, so a target can
 // be set up before anyone sees the page. The server refuses what PocsConfig.Problems() names; this form only edits.
-// 2026-11-23-c81ee: the lifetime block (pass interval, extension days and allowance, unseen delete) is always sent.
+// 2026-11-23-c81ee: the lifetime block (pass interval, extension days and allowance) is always sent.
 // 2026-11-24-f965: while the switch is on, an empty agent, tracker, target list, target name or source repository says
 // "required" at its field; a refused save's sentences are placed at the fields their keys name (pocsProblems).
 // 2026-11-25-0873: the machine identity every PoC act runs under (pocs.machine), the same fields as a project's.
@@ -80,7 +80,7 @@ export const POC_DISPLAY_DEFAULTS: PocDisplaySetting = { imageMaxKb: 512, titleM
 
 /** 2026-11-23-c81ee: the server's lifetime defaults (PocLifetimeConfig); like archive, always sent back. */
 export const POC_LIFETIME_DEFAULTS: PocLifetimeSetting = {
-  intervalSeconds: 3600, extendDays: 90, maxOwnerExtensions: 2, unseenDeleteAfterDays: 30,
+  intervalSeconds: 3600, extendDays: 90, maxOwnerExtensions: 2,
 };
 
 /** A new target carries the server's defaults; the address has none, only a placeholder. 2026-12-01-f674: the deploy
@@ -244,7 +244,6 @@ const LIFETIME_FIELDS: { key: keyof PocLifetimeSetting; label: TextKey; help: Te
   { key: "intervalSeconds", label: "config.pocs.lifetime.intervalSeconds", help: "config.pocs.lifetime.intervalSeconds.help" },
   { key: "extendDays", label: "config.pocs.lifetime.extendDays", help: "config.pocs.lifetime.extendDays.help" },
   { key: "maxOwnerExtensions", label: "config.pocs.lifetime.maxOwnerExtensions", help: "config.pocs.lifetime.maxOwnerExtensions.help" },
-  { key: "unseenDeleteAfterDays", label: "config.pocs.lifetime.unseenDeleteAfterDays", help: "config.pocs.lifetime.unseenDeleteAfterDays.help" },
 ];
 
 function PocArchiveFields({ archive, onChange }: { archive: PocArchiveSetting; onChange: (patch: Partial<PocArchiveSetting>) => void }) {

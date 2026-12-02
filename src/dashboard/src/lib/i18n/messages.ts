@@ -2066,16 +2066,16 @@ export const coreMessages = {
     en: "the longest readiness path an owner may set on a PoC's detail page — a probe path, not a payload",
     de: "der längste Readiness-Pfad, den jemand auf der Detailseite eines PoC setzen darf — ein Prüfpfad, keine Nutzlast",
   },
-  // 2026-11-23-c81ee: pocs.lifetime — the poc-lifetime pass, Extend and the unseen delete.
+  // 2026-11-23-c81ee: pocs.lifetime — the poc-lifetime pass and Extend (2026-12-02-765fc: the unseen delete is retired).
   "config.pocs.lifetime.title": { en: "Lifetime", de: "Laufzeit" },
   "config.pocs.lifetime.help": {
-    en: "how often expiring PoCs are checked, how far Extend moves the expiry, and when an expired PoC nobody looked at is deleted; a target's lifetime and reminder days are set on the target",
-    de: "wie oft ablaufende PoCs geprüft werden, wie weit Verlängern das Ablaufdatum verschiebt und wann ein abgelaufener PoC, den niemand angesehen hat, gelöscht wird; Laufzeit und Erinnerungstage stehen am Ziel",
+    en: "how often expiring PoCs are checked and how far Extend moves the expiry; on expiry a PoC's deployment is deleted and the PoC stays. A target's lifetime and reminder days are set on the target",
+    de: "wie oft ablaufende PoCs geprüft werden und wie weit Verlängern das Ablaufdatum verschiebt; beim Ablauf wird das Deployment eines PoC gelöscht, der PoC bleibt. Laufzeit und Erinnerungstage stehen am Ziel",
   },
   "config.pocs.lifetime.intervalSeconds": { en: "Check every (seconds)", de: "Prüfen alle (Sekunden)" },
   "config.pocs.lifetime.intervalSeconds.help": {
-    en: "how often the poc-lifetime pass looks for expired PoCs and starts their stop or delete runs",
-    de: "wie oft der poc-lifetime-Durchlauf nach abgelaufenen PoCs sucht und deren Stopp- oder Lösch-Runs startet",
+    en: "how often the poc-lifetime pass looks for expired PoCs and deletes their deployment",
+    de: "wie oft der poc-lifetime-Durchlauf nach abgelaufenen PoCs sucht und deren Deployment löscht",
   },
   "config.pocs.lifetime.extendDays": { en: "Days one extension adds", de: "Tage pro Verlängerung" },
   "config.pocs.lifetime.extendDays.help": {
@@ -2086,11 +2086,6 @@ export const coreMessages = {
   "config.pocs.lifetime.maxOwnerExtensions.help": {
     en: "how many times an owner may extend a PoC; after that only an admin can",
     de: "wie oft jemand den eigenen PoC verlängern darf; danach nur noch ein Admin",
-  },
-  "config.pocs.lifetime.unseenDeleteAfterDays": { en: "Delete unseen after (days)", de: "Ungesehen löschen nach (Tagen)" },
-  "config.pocs.lifetime.unseenDeleteAfterDays.help": {
-    en: "days after an expiry stop that an expired PoC whose owner saw no reminder is deleted, unless it is extended",
-    de: "Tage nach einem Ablauf-Stopp, nach denen ein abgelaufener PoC, dessen Besitzer keine Erinnerung gesehen hat, gelöscht wird, wenn er nicht verlängert wird",
   },
   "config.pocs.runWallTimeSeconds": { en: "PoC run wall time (seconds)", de: "Wall-Time eines PoC-Runs (Sekunden)" },
   "config.pocs.runWallTimeSeconds.help": {
@@ -2486,17 +2481,21 @@ export const coreMessages = {
     de: { one: "{name} läuft am {date} ab — noch 1 Tag", other: "{name} läuft am {date} ab — noch {count} Tage" },
   },
   "pocs.detail.banner.expiringHelp": {
-    en: "Extend it if it is still needed; once it expires it is stopped or deleted.",
-    de: "Verlängere ihn, wenn er noch gebraucht wird; sobald er abläuft, wird er gestoppt oder gelöscht.",
+    en: "Extend it if it is still needed. Once it expires, its deployment is deleted. The PoC stays.",
+    de: "Verlängere ihn, wenn er noch gebraucht wird. Sobald er abläuft, wird sein Deployment gelöscht. Der PoC bleibt.",
   },
   "pocs.detail.banner.expired": { en: "{name} expired on {date}", de: "{name} ist am {date} abgelaufen" },
-  "pocs.detail.banner.expiredUnseen": {
-    en: "It was stopped because it expired and no reminder was seen in time. It will be deleted on {date} unless it is extended.",
-    de: "Er wurde gestoppt, weil er abgelaufen ist und keine Erinnerung rechtzeitig gesehen wurde. Er wird am {date} gelöscht, wenn er nicht verlängert wird.",
+  "pocs.detail.banner.expiredDeployed": {
+    en: "Its deployment is deleted at the next lifetime check unless it is extended. The PoC stays.",
+    de: "Sein Deployment wird bei der nächsten Laufzeitprüfung gelöscht, wenn er nicht verlängert wird. Der PoC bleibt.",
   },
-  "pocs.detail.banner.expiredDue": {
-    en: "It is stopped because it expired, and it is due for deletion unless it is extended.",
-    de: "Er ist gestoppt, weil er abgelaufen ist, und wird gelöscht, wenn er nicht verlängert wird.",
+  "pocs.detail.banner.expiredNeverRan": {
+    en: "It never ran on the cluster, so there is nothing to delete. Extend it to keep working on it.",
+    de: "Er lief nie im Cluster, also gibt es nichts zu löschen. Verlängere ihn, um weiter daran zu arbeiten.",
+  },
+  "pocs.detail.banner.expiredUndeployed": {
+    en: "Its deployment was deleted. Extend it, then deploy it again.",
+    de: "Sein Deployment wurde gelöscht. Verlängere ihn, dann kannst du ihn wieder deployen.",
   },
   "pocs.detail.banner.startAfterExtend": {
     en: "Start is available again once it is extended.",

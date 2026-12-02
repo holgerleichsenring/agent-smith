@@ -58,8 +58,6 @@ export interface PocLifetime {
   /** The reminder window is open and the PoC has not expired yet. */
   windowOpen: boolean;
   expired: boolean;
-  /** ISO date an expired PoC that was stopped unseen is deleted unless extended; null otherwise. */
-  deletesAt: string | null;
   extensions: number;
   /** pocs.lifetime.max_owner_extensions. */
   ownerAllowance: number;

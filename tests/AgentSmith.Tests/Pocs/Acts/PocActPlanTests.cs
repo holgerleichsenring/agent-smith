@@ -64,12 +64,15 @@ public sealed class PocActPlanTests
             .Refusal.Should().Contain("already runs revision 2");
 
     [Fact]
-    public void Decide_Delete_WantsTheAbsence_FromAnyStateButUndeployed()
+    public void Decide_Delete_WantsTheAbsence_OnlyWithADeployment()
     {
-        _plan.Decide(new PocActOrder(PocActKinds.Delete), Row(PocStates.Blocked, revision: null, digest: null), null, 256).Absent.Should().BeTrue();
-        _plan.Decide(new PocActOrder(PocActKinds.Delete), Row(PocStates.Ready, revision: null, digest: null), null, 256).Absent.Should().BeTrue();
+        _plan.Decide(new PocActOrder(PocActKinds.Delete), Row(PocStates.Ready), null, 256).Absent.Should().BeTrue();
+        _plan.Decide(new PocActOrder(PocActKinds.Delete), Row(PocStates.Ready, revision: null, digest: null), null, 256).Absent
+            .Should().BeTrue("a pending delete is retried");
+        _plan.Decide(new PocActOrder(PocActKinds.Delete), Row(PocStates.Blocked, revision: null, digest: null), null, 256)
+            .Refusal.Should().Contain("no deployment to delete", "2026-12-02-765fc: a never-deployed PoC goes with Delete PoC");
         _plan.Decide(new PocActOrder(PocActKinds.Delete), Row(PocStates.Undeployed, revision: null, digest: null), null, 256)
-            .Refusal.Should().Contain("not deployed");
+            .Refusal.Should().Contain("no deployment to delete");
     }
 
     [Theory]

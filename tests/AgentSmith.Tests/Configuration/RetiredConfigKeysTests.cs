@@ -149,6 +149,25 @@ public sealed class RetiredConfigKeysTests
         finding.Reason.Should().Contain("projects.<name>.registries").And.Contain("data migration");
     }
 
+    // 2026-12-02-765fc: expiry deletes only the deployment; the unseen-delete delay is retired, in the file and stored.
+    [Fact]
+    public void RetiredConfigKeys_PocUnseenDeleteAfterDays_ReportsAdvisoryInTheFileAndStored()
+    {
+        const string yaml = """
+            pocs:
+              lifetime:
+                unseen_delete_after_days: 45
+            """;
+        ConfigDocRow[] rows = [new("pocs", "default", """{"Lifetime":{"UnseenDeleteAfterDays":45,"ExtendDays":90}}""", 1)];
+
+        var file = _detector.InYaml(yaml, "config/agentsmith.yml").Should().ContainSingle().Which;
+        var stored = _detector.InStoredDocuments(rows).Should().ContainSingle().Which;
+
+        (file.Severity, file.Field).Should().Be((StartupFindingSeverity.Advisory, "pocs.lifetime.unseen_delete_after_days"));
+        stored.Field.Should().Be("pocs.lifetime.unseen_delete_after_days");
+        file.Reason.Should().Contain("deletes only its deployment");
+    }
+
     [Fact]
     public void RetiredConfigKeys_AStoredRegistriesSingleton_ReportsAdvisory()
     {

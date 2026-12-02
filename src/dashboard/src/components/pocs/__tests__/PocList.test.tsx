@@ -75,7 +75,7 @@ describe("PocList", () => {
   // 2026-11-23-c81ee: a card carries "Expires in N days" while the reminder window is open and "Expired" once it expired.
   it("PocList_LifetimeBadge_ExpiringAndExpired_NothingOtherwise", () => {
     const life = (over: Partial<PocLifetime>): PocLifetime => ({
-      expiresAt: "2026-12-07T12:00:00Z", daysLeft: 13, windowOpen: false, expired: false, deletesAt: null, extensions: 0,
+      expiresAt: "2026-12-07T12:00:00Z", daysLeft: 13, windowOpen: false, expired: false, extensions: 0,
       ownerAllowance: 2, mayExtend: true, ...over,
     });
     render(<PocList list={list([

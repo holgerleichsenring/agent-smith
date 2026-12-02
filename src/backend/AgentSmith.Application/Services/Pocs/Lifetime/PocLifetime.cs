@@ -38,13 +38,4 @@ public sealed class PocLifetime
         return pocs.Targets.FirstOrDefault(t => string.Equals(t.Name, target, StringComparison.OrdinalIgnoreCase));
     }
 
-    /// <summary>When an expired PoC whose owner saw no reminder is deleted: <paramref name="unseenDeleteAfterDays"/> after its
-    /// latest 'expired' audit entry, when that entry lies at or after the expiry (an expiry stop of this expiry); else
-    /// null.</summary>
-    public DateTimeOffset? DeletesAt(PocLifetimeState state, long? latestExpiredAtTicks, int unseenDeleteAfterDays)
-    {
-        ArgumentNullException.ThrowIfNull(state);
-        if (!state.IsExpired || state.IsSeen || latestExpiredAtTicks is not { } at || at < state.ExpiresAt.UtcTicks) return null;
-        return new DateTimeOffset(at, TimeSpan.Zero).AddDays(unseenDeleteAfterDays);
-    }
 }

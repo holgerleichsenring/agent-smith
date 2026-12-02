@@ -32,7 +32,6 @@ internal sealed class PocDetailReader(
         var entries = await audit.ListAsync(poc.Id, ct);
         var last = poc.LastRunId is { } runId && (await runs.RunsAsync([runId], ct)).TryGetValue(runId, out var run) ? run : null;
         var running = (await pocs.RunningRolloutsAsync([poc.Id], ct)).GetValueOrDefault(poc.Id); // 2026-12-02-d5ff
-        var expired = entries.Where(e => e.Act == PocActs.Expired).Select(e => (long?)e.AtTicks).Max(); // 2026-11-23-c81ee
         var liveRunId = await gate.LiveRunAsync(poc, ct);
         var caller = SpecDialog.SpecDialogOwnership.PrincipalOf(user);
         return new PocDetailAnswer(poc.Id, poc.Name, poc.Project, poc.Target, host,
@@ -42,7 +41,7 @@ internal sealed class PocDetailReader(
             Acts(subject, mayAct, mayManage), config.ReadinessPathMaxChars,
             [.. entries.Select(e => new PocAuditView(new DateTimeOffset(e.AtTicks, TimeSpan.Zero), e.Actor, e.Act, e.Reason, e.RunId))])
         {
-            Lifetime = lifetimes.Of(user, poc, config, expired), LiveRunId = liveRunId, // 2026-12-01-7cfbc
+            Lifetime = lifetimes.Of(user, poc, config), LiveRunId = liveRunId, // 2026-12-01-7cfbc
             LastFailure = Models.PocLastFailureView.Map(last), // 2026-12-01-b518b
             ImageVersion = poc.ImageSetId, // 2026-12-01-b518c
             Title = poc.Title, Address = poc.Address, // 2026-12-01-b518d
