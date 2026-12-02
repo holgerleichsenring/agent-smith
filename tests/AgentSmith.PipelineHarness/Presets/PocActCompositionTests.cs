@@ -16,14 +16,15 @@ namespace AgentSmith.PipelineHarness.Presets;
 /// <summary>
 /// 2026-11-23-c81ed, real server composition: after poc-deploy put a PoC on main and it settled ready, poc-stop commits
 /// replicas 0 to the deploy folder and the faked Argo (read from main) settles it stopped; poc-start commits replicas 1
-/// and it settles ready again; poc-delete removes the folder, the Application goes and the PoC is deleted with its name
-/// free. Each act is one commit on main; the source folder stays.
+/// and it settles ready again; poc-delete removes the folder, the Application goes and the PoC is undeployed with its address
+/// kept (2026-12-02-765fb); a rollback deploys revision 1 again; poc-remove removes the file and deletes the PoC's rows.
+/// Each act is one commit on main; the source folder stays.
 /// </summary>
 [Trait("Category", "PipelineHarness")]
 public sealed class PocActCompositionTests
 {
     [Fact]
-    public async Task StopThenStartThenDelete_CommitReplicasZeroThenOne_ThenRemoveTheFolder_AndEachSettles()
+    public async Task StopStartDeleteRedeployRemove_EachIsOneCommit_AndEachSettles()
     {
         await using var repo = await PocHarnessRepo.CreateAsync();
         if (repo is null) return;
@@ -48,15 +49,27 @@ public sealed class PocActCompositionTests
         // 2026-12-01-ebf3a: the source lives on the PoC's branch; a local repository's branches are not deleted by codeably.
         (await repo.OriginAsync("ls-tree", "-r", "--name-only", $"poc/main/{key}")).Should().Contain("app.py");
         var deleted = await RowAsync(sp, pocId);
-        (deleted.State, deleted.LiveName, deleted.Revision).Should().Be((PocStates.Deleted, (string?)null, (int?)null));
+        (deleted.State, deleted.LiveName, deleted.Revision).Should().Be((PocStates.Undeployed, deleted.Address, (int?)null));
+
+        await ActAsync(harness.Services, repo, PipelinePresets.PocRollbackName, pocId, revision: 1); // 2026-12-02-765fb: the redeploy
+        var redeployed = await RowAsync(sp, pocId);
+        (redeployed.State, redeployed.Revision, redeployed.Replicas).Should().Be((PocStates.Ready, 1, 1));
+
+        await ActAsync(harness.Services, repo, PipelinePresets.PocRemoveName, pocId);
+        (await repo.OriginAsync("ls-tree", "-r", "--name-only", "main")).Should().NotContain($"deploy/{key}");
+        var db = sp.GetRequiredService<AgentSmithDbContext>();
+        (await db.Set<Poc>().AsNoTracking().AnyAsync(p => p.Id == pocId)).Should().BeFalse();
+        (await db.Set<PocRevision>().AsNoTracking().AnyAsync(r => r.PocId == pocId)).Should().BeFalse();
+        (await db.Set<PocAuditEntry>().AsNoTracking().AnyAsync(e => e.PocId == pocId)).Should().BeFalse();
     }
 
-    private static async Task ActAsync(IServiceProvider services, PocHarnessRepo repo, string preset, long pocId)
+    private static async Task ActAsync(IServiceProvider services, PocHarnessRepo repo, string preset, long pocId, int? revision = null)
     {
         var before = await repo.OriginAsync("rev-parse", "main");
         var runner = new PipelineRunner(services) { RepoOverride = repo.Repo };
         runner.RequestContext[ContextKeys.PocId] = pocId.ToString(System.Globalization.CultureInfo.InvariantCulture);
         runner.RequestContext[ContextKeys.PocActor] = "lee-sub";
+        if (revision is { } n) runner.RequestContext[ContextKeys.PocRevision] = n.ToString(System.Globalization.CultureInfo.InvariantCulture);
         var result = await runner.RunAsync(preset);
         result.IsSuccess.Should().BeTrue($"{preset}: {result.Message}");
         (await repo.OriginAsync("rev-list", "--count", $"{before}..main")).Trim().Should().Be("1", $"{preset} is one commit on main");

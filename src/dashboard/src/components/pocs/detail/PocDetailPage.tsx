@@ -14,7 +14,7 @@ import { useActProgress } from "./useActProgress";
 import { isClusterAct } from "@/lib/pocClusterActs";
 import { actRefusal } from "./actRefusal";
 import { AuditList } from "./AuditList";
-import { DeleteDialog } from "./DeleteDialog";
+import { DeleteDialog, type DeleteAct } from "./DeleteDialog";
 import { DeleteZone } from "./DeleteZone";
 import { DesiredState } from "./DesiredState";
 import { LifetimeBanner } from "./LifetimeBanner";
@@ -25,6 +25,7 @@ import { PocHeader } from "./PocHeader";
 import { ReadinessSetting } from "./ReadinessSetting";
 import { TransferCard } from "./TransferCard";
 import { TransferredMark } from "./TransferredMark";
+import { UndeployedBanner } from "./UndeployedBanner";
 import { PocStory } from "../story/PocStory";
 import { PocFailureLine } from "../PocFailureLine";
 import { ArgoRefusedNote } from "./ArgoRefusedNote";
@@ -44,6 +45,9 @@ import "@/styles/pocs.css";
 // 2026-12-02-765fa: a failed later read keeps the page and says so; every read goes through one latest-wins guard; the
 // page reads again while it follows a run — one the server names live or a pending act's — and a variables save shows
 // its apply in the cluster card from the click.
+// 2026-12-02-765fb: a deployment's delete is a cluster act like the others; Delete PoC keeps the started notice, and once
+// its run deleted the row the page's 404 says the PoC was deleted. A PoC that is not deployed shows when and by whom, and
+// offers its newest deployed revision again.
 
 const POCS_LIST_PATH = "/pocs";
 
@@ -110,6 +114,9 @@ function usePocRead(pocId: number) {
 export function PocDetailPage({ pocId }: { pocId: number }) {
   const t = useT();
   const { load, read, forget, issued } = usePocRead(pocId);
+  // 2026-12-02-765fb: Delete PoC was started from this page, so a later 404 means it is gone, not that it never was.
+  const [removed, setRemoved] = useState(false);
+  const onRemoved = useCallback(() => setRemoved(true), []);
   const valid = Number.isInteger(pocId) && pocId > 0;
 
   useEffect(() => {
@@ -124,7 +131,19 @@ export function PocDetailPage({ pocId }: { pocId: number }) {
   const reread = useCallback(() => void read(), [read]);
 
   if (load.status === "ok") {
-    return <PocDetailView poc={load.poc} revisions={load.revisions} reread={reread} reads={load.reads} issued={issued} />;
+    return (
+      <PocDetailView poc={load.poc} revisions={load.revisions} reread={reread} reads={load.reads} issued={issued} onRemoved={onRemoved} />
+    );
+  }
+  if (removed && load.status === "missing") {
+    return (
+      <>
+        <div className="poc-crumb"><Link href={POCS_LIST_PATH}>{t("pocs.title")}</Link></div>
+        <div className="msub note" data-testid="poc-detail-removed">
+          {t("pocs.detail.removed")}{" "}<Link href={POCS_LIST_PATH} data-testid="poc-detail-removed-list">{t("pocs.detail.removed.back")}</Link>
+        </div>
+      </>
+    );
   }
   const sentence = !valid || load.status === "missing" ? t("pocs.detail.notFound")
     : load.status === "failed" ? t("pocs.detail.failed", { message: load.message })
@@ -153,21 +172,26 @@ interface PocDetailViewProps {
   reread: () => void;
   reads: PocReads;
   issued: () => number;
+  /** 2026-12-02-765fb: Delete PoC was queued. */
+  onRemoved?: () => void;
 }
 
-export function PocDetailView({ poc, revisions, reread, reads, issued }: PocDetailViewProps) {
+export function PocDetailView({ poc, revisions, reread, reads, issued, onRemoved }: PocDetailViewProps) {
   const t = useT();
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
-  // 2026-12-02-8d8d: the cluster card follows stop, start, rollback and apply; only a delete keeps the started notice.
-  const [deleting, setDeleting] = useState<PocActed | null>(null);
+  // 2026-12-02-8d8d: the cluster card follows stop, start, rollback, apply and (765fb) a deployment's delete; Delete PoC
+  // keeps the started notice, and the page reads on while its run has not failed.
+  const [removing, setRemoving] = useState<PocActed | null>(null);
   const progress = useActProgress(poc, reads.request, issued);
   const stale = reads.stale;
-  useFollowReads(!reads.refused && (progress.following || stale !== null), reads.settled, reread);
+  const removeFollowed = removing !== null && !(poc.lastRunId === removing.runId && poc.lastFailure);
+  useFollowReads(!reads.refused && (progress.following || stale !== null || removeFollowed), reads.settled, reread);
   const [extended, setExtended] = useState<PocExtended | null>(null);
   const [retried, setRetried] = useState<PocOverruled | null>(null);
-  // The delete dialog opens where it was asked for: the danger zone or the expiry banner.
-  const [deleteFrom, setDeleteFrom] = useState<"zone" | "banner" | null>(null);
+  // A delete dialog opens where it was asked for: the danger zone (for either act) or the expiry banner (the deployment's).
+  const [zoneDelete, setZoneDelete] = useState<DeleteAct | null>(null);
+  const [bannerDelete, setBannerDelete] = useState(false);
   const seenPosted = useRef(false);
   const lifetime = poc.lifetime ?? null;
   const reminderOpen = !!lifetime && lifetime.windowOpen && !lifetime.expired;
@@ -185,7 +209,10 @@ export function PocDetailView({ poc, revisions, reread, reads, issued }: PocDeta
     try {
       const run = await postPocAct(poc.id, act, body);
       if (isClusterAct(act)) progress.queued(run.runId);
-      else setDeleting(run);
+      else if (act === "remove") {
+        setRemoving(run);
+        onRemoved?.();
+      }
       reread();
       return true;
     } catch (err) {
@@ -228,8 +255,9 @@ export function PocDetailView({ poc, revisions, reread, reads, issued }: PocDeta
   const actOwnsFailure = progress.card?.kind === "run" && progress.card.last && progress.card.run.outcome === "failed";
 
   const deleteDialog = poc.acts.delete
-    ? <DeleteDialog name={poc.title || poc.name} busy={busy} onAct={onAct} onClose={() => setDeleteFrom(null)} />
+    ? <DeleteDialog act="delete" name={poc.title || poc.name} busy={busy} onAct={onAct} onClose={() => setBannerDelete(false)} />
     : null;
+  const waits = busy || !!progress.busyAct || progress.otherRun;
 
   return (
     <div className="poc-detail" data-testid="poc-detail" data-state={poc.state}>
@@ -237,14 +265,15 @@ export function PocDetailView({ poc, revisions, reread, reads, issued }: PocDeta
       <TransferredMark poc={poc} />
       {lifetime && (
         <LifetimeBanner poc={poc} lifetime={lifetime} busy={busy} onExtend={() => void onExtend()}
-          onDelete={() => setDeleteFrom("banner")}>
-          {deleteFrom === "banner" && deleteDialog}
+          onDelete={() => setBannerDelete(true)}>
+          {bannerDelete && deleteDialog}
         </LifetimeBanner>
       )}
-      {deleting && (
-        <div className="poc-acted" role="status" data-testid="poc-detail-acted" data-act="delete">
-          {t("pocs.detail.started.delete")}{" "}
-          <Link href={pocRolloutPagePath(poc.id, deleting.runId)} data-testid="poc-detail-acted-run">{t("pocs.rollout.title")} →</Link>
+      {poc.state === "undeployed" && <UndeployedBanner poc={poc} revisions={revisions} busy={waits} onAct={onAct} />}
+      {removing && (
+        <div className="poc-acted" role="status" data-testid="poc-detail-acted" data-act="remove">
+          {t("pocs.detail.started.remove")}{" "}
+          <Link href={pocRolloutPagePath(poc.id, removing.runId)} data-testid="poc-detail-acted-run">{t("pocs.rollout.title")} →</Link>
         </div>
       )}
       {retried && (
@@ -279,8 +308,7 @@ export function PocDetailView({ poc, revisions, reread, reads, issued }: PocDeta
           {/* 2026-12-01-bfd2b: an admin hands the PoC over to a project; not a danger, so above the zone. */}
           <TransferCard poc={poc} onDone={reread} />
           {/* 2026-12-01-e317: the rarest and only irreversible act, apart at the end of the rail. */}
-          <DeleteZone poc={poc} busy={busy} onAct={onAct} deleting={deleteFrom === "zone"}
-            setDeleting={(open) => setDeleteFrom(open ? "zone" : null)} />
+          <DeleteZone poc={poc} busy={busy} onAct={onAct} deleting={zoneDelete} setDeleting={setZoneDelete} />
         </div>
       </div>
     </div>

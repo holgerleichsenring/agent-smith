@@ -36,18 +36,17 @@ public sealed class PocActStoreTests : IDisposable
     }
 
     [Fact]
-    public async Task RecordAbsent_ThenRecordDeleted_NullTheDesiredState_ThenFreeTheName_SoANewPocTakesIt()
+    public async Task RecordAbsent_ThenRecordUndeployed_NullTheDesiredState_AndKeepTheAddress()
     {
         var poc = await SeedAsync();
         await new PocGitOpsRepository(_db).RecordAbsentAsync(poc.Id, _ct);
         var pending = await _db.Set<Poc>().AsNoTracking().SingleAsync(p => p.Id == poc.Id);
         (pending.Revision, pending.ImageDigest, pending.State, pending.LiveName).Should().Be(((int?)null, (string?)null, PocStates.Ready, "shop"));
 
-        await new PocRolloutRepository(_db).RecordDeletedAsync(poc.Id, _ct);
-        await PocRows.AddAsync(_db, PocRows.Poc("shop", "poc-bob"));
+        await new PocRolloutRepository(_db).RecordUndeployedAsync(poc.Id, _ct);
 
-        var rows = await _db.Set<Poc>().AsNoTracking().Where(p => p.Name == "shop").OrderBy(p => p.Id).ToListAsync();
-        rows.Select(p => (p.State, p.LiveName)).Should().Equal((PocStates.Deleted, null), (PocStates.Ready, "shop"));
+        var row = await _db.Set<Poc>().AsNoTracking().SingleAsync(p => p.Id == poc.Id);
+        (row.State, row.LiveName, row.Revision).Should().Be((PocStates.Undeployed, "shop", (int?)null));
     }
 
     [Fact]

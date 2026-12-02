@@ -6,8 +6,9 @@ import { ApiResponseError, apiFetch, readJson, refused } from "@/lib/apiResponse
 
 export const POCS_PATH = "/api/pocs";
 
-/** The states a PoC row carries; later specs write them, this one only reads them. */
-export type PocState = "importing" | "refused" | "blocked" | "ready" | "failed" | "stopped" | "deleted";
+/** The states a PoC row carries; later specs write them, this one only reads them. 2026-12-02-765fb: undeployed replaces
+ *  deleted — a deleted PoC has no row. */
+export type PocState = "importing" | "refused" | "blocked" | "ready" | "failed" | "stopped" | "undeployed";
 
 export interface PocRow {
   id: number;
@@ -408,7 +409,8 @@ export async function getPocRollout(pocId: number, runId: string, signal?: Abort
 // changes the desired state and commits it; a refusal is one plain sentence (400, 409 while a run is live or when the
 // state does not admit the act), a foreign PoC an empty 404.
 
-export type PocAct = "stop" | "start" | "rollback" | "apply" | "delete";
+// 2026-12-02-765fb: delete deletes the deployment (the PoC stays, not deployed); remove deletes the PoC with its data.
+export type PocAct = "stop" | "start" | "rollback" | "apply" | "delete" | "remove";
 
 export interface PocDesired {
   replicas: number;
@@ -421,7 +423,7 @@ export interface PocAuditEntry {
   /** ISO timestamp. */
   at: string;
   actor: string;
-  /** imported, overruled, deployed, stopped, started, rolled-back, deleted, extended, expired. */
+  /** imported, overruled, deployed, stopped, started, rolled-back, deleted (the deployment), extended, expired. */
   act: string;
   reason: string | null;
   runId: string | null;
@@ -468,8 +470,8 @@ export interface PocDetail {
   actRuns?: PocActRun[];
 }
 
-/** 2026-12-02-8d8d: the acts whose run the cluster card follows live. */
-export type PocClusterAct = Extract<PocAct, "stop" | "start" | "rollback" | "apply">;
+/** 2026-12-02-8d8d: the acts whose run the cluster card follows live; 2026-12-02-765fb: a deployment's delete too. */
+export type PocClusterAct = Extract<PocAct, "stop" | "start" | "rollback" | "apply" | "delete">;
 
 /** 2026-12-02-8d8d: one cluster-act run. actor is null until the act's commit landed; a failed run carries its sentence;
  *  expiry marks the lifetime pass's stop. */

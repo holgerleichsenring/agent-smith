@@ -15,6 +15,7 @@ import type { ActProgress } from "./useActProgress";
 // (DeleteZone).
 // 2026-12-02-8d8d: the newest act's run on top (PocActLive); while one runs — or any other run of the PoC — the buttons
 // wait, and their lines say for what.
+// 2026-12-02-765fb: a PoC that is not deployed has nothing to stop, start or apply; its card still shows the last act.
 
 const BUTTONS: { act: Exclude<PocAct, "rollback" | "delete">; label: TextKey; help: TextKey }[] = [
   { act: "stop", label: "pocs.detail.act.stop", help: "pocs.detail.act.stop.help" },
@@ -39,7 +40,7 @@ export function ActButtons({ poc, busy, onAct, progress }: { poc: PocDetail; bus
         <PocActLive key={card.kind === "run" ? card.run.runId : "pending"} pocId={poc.id} card={card} version={poc}
           blocked={waiting} acts={poc.acts} onRetry={(act) => void onAct(act)} />
       )}
-      <div className="poc-act-rows">
+      {poc.state !== "undeployed" && <div className="poc-act-rows">
         {BUTTONS.map(({ act, label, help }) => (
           <div key={act} className="poc-act-row">
             <button type="button" className="btn" disabled={waiting || !poc.acts[act]} data-testid={`poc-detail-act-${act}`}
@@ -49,7 +50,7 @@ export function ActButtons({ poc, busy, onAct, progress }: { poc: PocDetail; bus
             <span className="poc-meta" id={`poc-act-help-${act}`} data-testid={`poc-detail-act-${act}-help`}>{line(act, help)}</span>
           </div>
         ))}
-      </div>
+      </div>}
     </section>
   );
 }

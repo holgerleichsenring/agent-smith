@@ -35,7 +35,7 @@ internal sealed class PocActLauncher(PocRunGate gate, PocActPlan plan, TicketPro
     private string? WhyBad(Poc poc, string act, PocActRequest request)
     {
         if (act == PocActKinds.Rollback && request.Revision is null) return "A rollback names the revision to roll back to.";
-        if (act == PocActKinds.Delete && !Confirms(poc, request.ConfirmName?.Trim()))
+        if (act is PocActKinds.Delete or PocActKinds.Remove && !Confirms(poc, request.ConfirmName?.Trim())) // 2026-12-02-765fb: both deletes
             return $"A delete is confirmed by typing the PoC's title '{TitleOf(poc)}'; '{request.ConfirmName}' is not it.";
         if (request.Readiness is null) return null;
         if (act != PocActKinds.Apply) return "Only an apply sets the readiness probe.";

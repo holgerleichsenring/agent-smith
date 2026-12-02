@@ -64,15 +64,15 @@ public sealed class PocActPlanTests
             .Refusal.Should().Contain("already runs revision 2");
 
     [Fact]
-    public void Decide_Delete_WantsTheAbsence_FromAnyStateButDeleted()
+    public void Decide_Delete_WantsTheAbsence_FromAnyStateButUndeployed()
     {
         _plan.Decide(new PocActOrder(PocActKinds.Delete), Row(PocStates.Blocked, revision: null, digest: null), null, 256).Absent.Should().BeTrue();
         _plan.Decide(new PocActOrder(PocActKinds.Delete), Row(PocStates.Ready, revision: null, digest: null), null, 256).Absent.Should().BeTrue();
-        _plan.Decide(new PocActOrder(PocActKinds.Delete), Row(PocStates.Deleted), null, 256).Refusal.Should().Contain("deleted already");
+        _plan.Decide(new PocActOrder(PocActKinds.Delete), Row(PocStates.Undeployed, revision: null, digest: null), null, 256)
+            .Refusal.Should().Contain("not deployed");
     }
 
     [Theory]
-    [InlineData(PocStates.Deleted)]
     [InlineData(PocStates.Importing)]
     [InlineData(PocStates.Refused)]
     [InlineData(PocStates.Blocked)]

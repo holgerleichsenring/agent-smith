@@ -18,6 +18,7 @@ internal sealed class PocRetryRule(PocUploadStore uploads)
     {
         ArgumentNullException.ThrowIfNull(poc);
         ArgumentNullException.ThrowIfNull(row);
+        if (poc.LiveName is null) return PocImportChoice.NoAddress(poc); // 2026-12-02-765fb
         if (WhyNot(row, latest, poc.LastRunId, last, uploadKept: true) is { } why) return why;
         if (row.CommitSha is not null) return null;
         return WhyNot(row, latest, poc.LastRunId, last, await uploads.ReadAsync(row.UploadSession, row.UploadId, ct) is not null);

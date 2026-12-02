@@ -15,7 +15,7 @@ public sealed class PocLifetimeRepository(IUnitOfWork unitOfWork)
 {
     public async Task<IReadOnlyList<PocLifetimeSubject>> LiveAsync(CancellationToken ct) =>
         await SubjectsAsync(unitOfWork.Set<Poc>().AsNoTracking()
-            .Where(p => p.State != PocStates.Refused && p.State != PocStates.Deleted).OrderBy(p => p.Id), ct);
+            .Where(p => p.State != PocStates.Refused).OrderBy(p => p.Id), ct);
 
     public async Task<PocLifetimeSubject?> ReadAsync(long pocId, CancellationToken ct) =>
         (await SubjectsAsync(unitOfWork.Set<Poc>().AsNoTracking().Where(p => p.Id == pocId), ct)).FirstOrDefault();

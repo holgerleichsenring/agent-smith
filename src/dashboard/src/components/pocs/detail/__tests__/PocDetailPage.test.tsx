@@ -56,7 +56,7 @@ function detail(over: Partial<PocDetail> = {}): PocDetail {
     url: "https://todo.poc.example.internal", state: "ready", ownerName: "Ann", lastRunId: "r-9",
     desired: { replicas: 1, revision: 3, imageDigest: DIGEST, readinessPath: "/health" },
     deletePending: false, mayAct: true,
-    acts: { stop: true, start: false, rollback: true, apply: true, delete: true },
+    acts: { stop: true, start: false, rollback: true, apply: true, delete: true, remove: true },
     readinessPathMaxChars: 200,
     audit: [
       { at: "2026-11-23T10:00:00Z", actor: "Ann", act: "imported", reason: null, runId: "r-1" },
@@ -311,7 +311,7 @@ describe("PocDetailPage", () => {
     expect(screen.getByTestId("poc-detail-act-delete")).toBeEnabled();
   });
 
-  // 2026-12-01-e317: the cluster acts say what they do; Delete lives only in the danger zone.
+  // 2026-12-01-e317: the cluster acts say what they do; Delete lives only in the danger zone. 2026-12-02-765fb: two rows.
   it("PocDetailPage_ClusterActsExplained_DeleteOnlyInTheDangerZone", async () => {
     await shown();
     const acts = screen.getByTestId("poc-detail-acts");
@@ -321,16 +321,20 @@ describe("PocDetailPage", () => {
     expect(screen.getByTestId("poc-detail-act-apply-help")).toHaveTextContent("Commits the current settings again.");
     expect(acts).not.toContainElement(screen.getByTestId("poc-detail-act-delete"));
     const zone = screen.getByTestId("poc-detail-danger");
-    expect(zone).toHaveTextContent("Delete this PoC");
-    expect(zone).toHaveTextContent("This can't be undone.");
+    expect(screen.getByTestId("poc-detail-danger-delete")).toHaveTextContent("Delete the deployment");
+    expect(screen.getByTestId("poc-detail-danger-delete")).toHaveTextContent("keeps its revisions, variables, history, name and address");
+    expect(screen.getByTestId("poc-detail-danger-remove")).toHaveTextContent("Delete this PoC");
+    expect(screen.getByTestId("poc-detail-danger-remove")).toHaveTextContent("This can't be undone.");
     expect(zone).toContainElement(screen.getByTestId("poc-detail-act-delete"));
+    expect(zone).toContainElement(screen.getByTestId("poc-detail-act-remove"));
     expect(screen.getByTestId("poc-detail-act-delete")).toHaveClass("btn", "danger");
-    expect(screen.getByTestId("poc-detail-act-delete")).toHaveTextContent("Delete PoC…");
+    expect(screen.getByTestId("poc-detail-act-delete")).toHaveTextContent("Delete deployment…");
+    expect(screen.getByTestId("poc-detail-act-remove")).toHaveTextContent("Delete PoC…");
   });
 
   it("PocDetailPage_MayNotAct_EverythingDisabled", async () => {
     getDetail.mockResolvedValue(detail({
-      mayAct: false, acts: { stop: false, start: false, rollback: false, apply: false, delete: false },
+      mayAct: false, acts: { stop: false, start: false, rollback: false, apply: false, delete: false, remove: false },
     }));
     await shown();
     for (const act of ["stop", "start", "apply"]) expect(screen.getByTestId(`poc-detail-act-${act}`)).toBeDisabled();
@@ -363,8 +367,13 @@ describe("PocDetailPage", () => {
     expect(await screen.findByTestId("poc-detail-refusal")).toHaveTextContent("run r-3 of todo is still running");
   });
 
+  // 2026-12-02-765fb: a deployment's delete is followed in the cluster card, not by a started notice.
   it("PocDetailPage_Delete_RequiresTypingTheName_AndPostsIt", async () => {
     postAct.mockResolvedValue({ pocId: 4, act: "delete", runId: "r-21" });
+    getDetail.mockResolvedValueOnce(detail()).mockResolvedValue(detail({
+      liveRunId: "r-21", lastRunId: "r-21",
+      actRuns: [{ runId: "r-21", act: "delete", actor: null, byYou: false, startedAt: new Date().toISOString(), finishedAt: null, outcome: "running", reason: null, expiry: false }],
+    }));
     await shown();
     fireEvent.click(screen.getByTestId("poc-detail-act-delete"));
     const confirm = screen.getByTestId("poc-detail-delete-confirm");
@@ -378,7 +387,9 @@ describe("PocDetailPage", () => {
     fireEvent.click(confirm);
 
     await waitFor(() => expect(postAct).toHaveBeenCalledWith(4, "delete", { confirmName: "todo" }));
-    expect(await screen.findByTestId("poc-detail-acted-run")).toHaveAttribute("href", "/pocs/4/rollouts/r-21");
+    expect(await screen.findByTestId("poc-act-live-run")).toHaveAttribute("href", "/pocs/4/rollouts/r-21");
+    expect(screen.getByTestId("poc-act-live-head")).toHaveTextContent("Deleting the deployment");
+    expect(screen.queryByTestId("poc-detail-acted")).not.toBeInTheDocument();
     await waitFor(() => expect(screen.queryByTestId("poc-detail-delete-dialog")).not.toBeInTheDocument());
   });
 
@@ -416,7 +427,7 @@ describe("PocDetailPage", () => {
   });
 
   it("PocDetailPage_RollbackNotAdmitted_HidesRollBack", async () => {
-    getDetail.mockResolvedValue(detail({ acts: { stop: true, start: false, rollback: false, apply: true, delete: true } }));
+    getDetail.mockResolvedValue(detail({ acts: { stop: true, start: false, rollback: false, apply: true, delete: true, remove: true } }));
     await shown();
     expect(screen.queryByTestId("poc-detail-revision-2-rollback")).not.toBeInTheDocument();
   });
@@ -597,7 +608,7 @@ describe("PocDetailPage lifetime", () => {
   });
 
   it("PocDetailPage_Expired_StartDisabledUntilExtend_BannerNamesDeletesAt", async () => {
-    const stopped = { stop: false, start: false, rollback: false, apply: false, delete: true };
+    const stopped = { stop: false, start: false, rollback: false, apply: false, delete: true, remove: true };
     getDetail
       .mockResolvedValueOnce(detail({ state: "stopped", acts: stopped, lifetime: EXPIRED }))
       .mockResolvedValue(detail({
@@ -625,7 +636,7 @@ describe("PocDetailPage lifetime", () => {
   it("PocDetailPage_Expired_BannerDeleteOpensTheDeleteDialog", async () => {
     postAct.mockResolvedValue({ pocId: 4, act: "delete", runId: "r-42" });
     getDetail.mockResolvedValue(detail({
-      state: "stopped", acts: { stop: false, start: false, rollback: false, apply: false, delete: true },
+      state: "stopped", acts: { stop: false, start: false, rollback: false, apply: false, delete: true, remove: true },
       lifetime: { ...EXPIRED, deletesAt: null },
     }));
     await shown();
@@ -640,7 +651,7 @@ describe("PocDetailPage lifetime", () => {
 
   it("PocDetailPage_Expired_DeleteNotAdmitted_NoBannerDelete", async () => {
     getDetail.mockResolvedValue(detail({
-      state: "stopped", acts: { stop: false, start: false, rollback: false, apply: false, delete: false }, lifetime: EXPIRED,
+      state: "stopped", acts: { stop: false, start: false, rollback: false, apply: false, delete: false, remove: false }, lifetime: EXPIRED,
     }));
     await shown();
     expect(screen.queryByTestId("poc-detail-banner-delete")).not.toBeInTheDocument();

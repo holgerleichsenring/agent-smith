@@ -39,7 +39,9 @@ public sealed class PocLifetimeStoreTests : IDisposable
         var ready = await PocRows.AddAsync(_db, PocRows.Poc("ready", "poc-ann"));
         var kept = await BlockedAsync("kept", keepUpload: true);
         var gone = await BlockedAsync("gone", keepUpload: false);
-        await PocRows.AddAsync(_db, PocRows.Poc("dead", "poc-ann", deleted: true));
+        var refused = PocRows.Poc("dead", "poc-ann");
+        refused.State = PocStates.Refused;
+        await PocRows.AddAsync(_db, refused);
         _db.AddRange(PocRows.Entry(ready.Id, PocActs.Expired, "r1", at: 100), PocRows.Entry(ready.Id, PocActs.Expired, "r2", at: 300),
             PocRows.Entry(ready.Id, PocActs.Stopped, "r3", at: 900));
         await _db.SaveChangesAsync();

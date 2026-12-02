@@ -1450,7 +1450,7 @@ export const coreMessages = {
   },
   "pocs.state.failed": { en: "Failed", de: "Fehlgeschlagen" },
   "pocs.state.stopped": { en: "Stopped", de: "Gestoppt" },
-  "pocs.state.deleted": { en: "Deleted", de: "Gelöscht" },
+  "pocs.state.undeployed": { en: "Not deployed", de: "Nicht bereitgestellt" }, // 2026-12-02-765fb
   "pocs.empty.title": { en: "No PoCs yet", de: "Noch keine PoCs" },
   "pocs.empty.body": { en: "Your PoCs show up here once you import one.", de: "Deine PoCs erscheinen hier, sobald du eines importierst." },
   "pocs.filtered.empty": { en: "No PoCs in this state.", de: "Keine PoCs in diesem Zustand." },
@@ -2210,6 +2210,9 @@ export const coreMessages = {
   "pocs.rollout.noLines": { en: "Nothing recorded yet.", de: "Noch nichts aufgezeichnet." },
   // --- PoC detail page (2026-11-23-c81ed) ---
   "pocs.detail.loading": { en: "Reading the PoC…", de: "Der PoC wird gelesen…" },
+  // 2026-12-02-765fb: the page after Delete PoC ran.
+  "pocs.detail.removed": { en: "This PoC was deleted.", de: "Dieser PoC wurde gelöscht." },
+  "pocs.detail.removed.back": { en: "Back to all PoCs", de: "Zurück zu allen PoCs" },
   "pocs.detail.notFound": {
     en: "This PoC does not exist, or you may not see it.",
     de: "Diesen PoC gibt es nicht, oder du darfst ihn nicht sehen.",
@@ -2266,6 +2269,15 @@ export const coreMessages = {
   "pocs.act.done.rollback": { en: "Rolled back", de: "Zurückgerollt" },
   "pocs.act.done.apply": { en: "Applied", de: "Angewendet" },
   "pocs.act.done.expiry": { en: "Stopped at expiry", de: "Beim Ablauf gestoppt" },
+  // 2026-12-02-765fb: deleting the deployment is followed like the other cluster acts.
+  "pocs.act.running.delete": { en: "Deleting the deployment", de: "Die Bereitstellung wird gelöscht" },
+  "pocs.act.done.delete": { en: "Deployment deleted", de: "Bereitstellung gelöscht" },
+  "pocs.act.done.expiryDelete": { en: "Deployment deleted at expiry", de: "Bereitstellung beim Ablauf gelöscht" },
+  "pocs.act.failed.delete": { en: "Deleting the deployment didn't go through", de: "Löschen der Bereitstellung hat nicht geklappt" },
+  "pocs.act.retryDelete": {
+    en: "To try again, delete the deployment again in the danger zone.",
+    de: "Für einen neuen Versuch lösche die Bereitstellung in der Gefahrenzone noch einmal.",
+  },
   "pocs.act.failed.stop": { en: "Stop didn't go through", de: "Stoppen hat nicht geklappt" },
   "pocs.act.failed.start": { en: "Start didn't go through", de: "Starten hat nicht geklappt" },
   "pocs.act.failed.rollback": { en: "Roll back didn't go through", de: "Zurückrollen hat nicht geklappt" },
@@ -2302,22 +2314,51 @@ export const coreMessages = {
   "pocs.story.fold.last": { en: "last {at}", de: "zuletzt {at}" },
   "pocs.story.fold.showAll": { en: "Show all", de: "Alle zeigen" },
   // 2026-12-01-e317: the danger zone at the end of the rail.
-  "pocs.detail.danger.title": { en: "Delete this PoC", de: "Diesen PoC löschen" },
-  "pocs.detail.danger.help": {
-    en: "Removes it from the cluster, deletes its code branch and this page, and frees the address. This can't be undone.",
-    de: "Entfernt ihn aus dem Cluster, löscht seinen Code-Branch und diese Seite und gibt die Adresse frei. Das lässt sich nicht rückgängig machen.",
+  // 2026-12-02-765fb: two rows — the deployment, and the PoC itself.
+  "pocs.detail.danger.title": { en: "Danger zone", de: "Gefahrenzone" },
+  "pocs.detail.danger.delete.title": { en: "Delete the deployment", de: "Bereitstellung löschen" },
+  "pocs.detail.danger.delete.help": {
+    en: "Takes the app off the cluster and removes its files from the GitOps repository. The PoC keeps its revisions, variables, history, name and address. You can deploy it again later. Stop only sets it to 0 replicas.",
+    de: "Nimmt die App aus dem Cluster und entfernt ihre Dateien aus dem GitOps-Repository. Der PoC behält Revisionen, Variablen, Verlauf, Namen und Adresse. Du kannst ihn später wieder bereitstellen. Stoppen setzt nur auf 0 Replicas.",
   },
-  "pocs.detail.danger.open": { en: "Delete PoC…", de: "PoC löschen…" },
-  "pocs.detail.act.delete": { en: "Delete", de: "Löschen" },
+  "pocs.detail.danger.delete.open": { en: "Delete deployment…", de: "Bereitstellung löschen…" },
+  "pocs.detail.danger.remove.title": { en: "Delete this PoC", de: "Diesen PoC löschen" },
+  "pocs.detail.danger.remove.help": {
+    en: "Deletes the deployment if there is one, then the PoC itself: revisions, variables, uploads and history. Its name and address become free. This can't be undone.",
+    de: "Löscht die Bereitstellung, falls es eine gibt, dann den PoC selbst: Revisionen, Variablen, Uploads und Verlauf. Name und Adresse werden frei. Das lässt sich nicht rückgängig machen.",
+  },
+  "pocs.detail.danger.remove.open": { en: "Delete PoC…", de: "PoC löschen…" },
+  "pocs.detail.act.delete": { en: "Delete deployment", de: "Bereitstellung löschen" },
   "pocs.detail.act.rollback": { en: "Roll back", de: "Zurückrollen" },
-  "pocs.detail.started.delete": { en: "The PoC is being deleted.", de: "Der PoC wird gelöscht." },
-  "pocs.detail.delete.title": { en: "Delete {name}", de: "{name} löschen" },
+  "pocs.detail.started.remove": { en: "The PoC is being deleted.", de: "Der PoC wird gelöscht." },
+  "pocs.detail.delete.title": { en: "Delete the deployment of {name}", de: "Bereitstellung von {name} löschen" },
   "pocs.detail.delete.help": {
-    en: "This removes the PoC from the cluster and deletes its source branch; its address can be taken again afterwards.",
-    de: "Das entfernt den PoC aus dem Cluster und löscht seinen Source-Branch; seine Adresse ist danach wieder frei.",
+    en: "This takes the app off the cluster. The PoC stays, with its revisions, name and address.",
+    de: "Das nimmt die App aus dem Cluster. Der PoC bleibt, mit Revisionen, Namen und Adresse.",
+  },
+  "pocs.detail.remove.title": { en: "Delete {name} for good", de: "{name} endgültig löschen" },
+  "pocs.detail.remove.help": {
+    en: "This deletes the deployment, then the PoC with its revisions, variables, uploads and history. Its address becomes free.",
+    de: "Das löscht die Bereitstellung, dann den PoC mit Revisionen, Variablen, Uploads und Verlauf. Seine Adresse wird frei.",
   },
   "pocs.detail.delete.label": { en: "Type the title {name} to confirm", de: "Zum Bestätigen den Titel {name} eingeben" },
-  "pocs.detail.delete.confirm": { en: "Delete the PoC", de: "PoC löschen" },
+  "pocs.detail.delete.confirm": { en: "Delete the deployment", de: "Bereitstellung löschen" },
+  "pocs.detail.remove.confirm": { en: "Delete the PoC", de: "PoC löschen" },
+  // 2026-12-02-765fb: the page of a PoC without a deployment.
+  "pocs.undeployed.when": {
+    en: "The deployment was deleted on {when}, by {who}.",
+    de: "Die Bereitstellung wurde am {when} von {who} gelöscht.",
+  },
+  "pocs.undeployed.unknown": { en: "The deployment was deleted.", de: "Die Bereitstellung wurde gelöscht." },
+  "pocs.undeployed.help": {
+    en: "Nothing of it runs on the cluster any more. Revisions, variables and history are kept.",
+    de: "Davon läuft nichts mehr im Cluster. Revisionen, Variablen und Verlauf bleiben erhalten.",
+  },
+  "pocs.undeployed.noRevision": {
+    en: "No revision of it was ever deployed. Delete the PoC in the danger zone if nobody needs it.",
+    de: "Keine Revision davon war je bereitgestellt. Lösche den PoC in der Gefahrenzone, wenn ihn niemand braucht.",
+  },
+  "pocs.undeployed.redeploy": { en: "Deploy revision {revision} again", de: "Revision {revision} erneut bereitstellen" },
   "pocs.detail.delete.cancel": { en: "Cancel", de: "Abbrechen" },
   "pocs.detail.readiness.title": { en: "Readiness", de: "Readiness" },
   "pocs.detail.readiness.help": {
@@ -2351,7 +2392,7 @@ export const coreMessages = {
   "pocs.detail.audit.stopped": { en: "Stopped", de: "Gestoppt" },
   "pocs.detail.audit.started": { en: "Started", de: "Gestartet" },
   "pocs.detail.audit.rolledBack": { en: "Rolled back", de: "Zurückgerollt" },
-  "pocs.detail.audit.deleted": { en: "Deleted", de: "Gelöscht" },
+  "pocs.detail.audit.deleted": { en: "Deployment deleted", de: "Bereitstellung gelöscht" },
   "pocs.detail.audit.extended": { en: "Extended", de: "Verlängert" },
   "pocs.detail.audit.expired": { en: "Expired", de: "Abgelaufen" },
   "pocs.detail.audit.transferred": { en: "Handed over", de: "Übergeben" },

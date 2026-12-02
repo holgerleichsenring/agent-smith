@@ -39,6 +39,7 @@ public sealed class TestMigrationRuleTests
         "StoreMigrateRunTests.cs", // 2026-11-22-747da: `database migrate` end to end, twice
         "StoredSecretScopeMigrationTests.cs", // 2026-11-23-933dg: an installation row kept through the (Scope, Name) key rebuild
         "PocBranchMigrationTests.cs", // 2026-12-01-9351a: an existing PoC keeps the branch and folder it lives on
+        "PocUndeployedMigrationTests.cs", // 2026-12-02-765fb: deleted PoCs become undeployed and take a free address back
     ];
 
     [Fact]

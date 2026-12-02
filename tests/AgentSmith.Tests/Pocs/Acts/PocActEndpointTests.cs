@@ -17,7 +17,7 @@ namespace AgentSmith.Tests.Pocs.Acts;
 /// 2026-11-23-c81ed, over HTTP on an enforcing server: the owner's act queues its preset in the PoC's project with string
 /// seeds; another person's PoC is an empty 404; a live run answers 409 naming it; a state the act is not allowed from and
 /// a wrong delete confirmation are refused; the detail answer names a pending delete and the acts allowed; a variable
-/// change on a deployed PoC queues poc-apply by the gate's handover, on a deleted one nothing.
+/// change on a deployed PoC queues poc-apply by the gate's handover, on an undeployed one nothing (2026-12-02-765fb).
 /// </summary>
 [Trait("TestProcess", "env-1")]
 [Collection(EnvVarCollection.Name)]
@@ -128,6 +128,29 @@ public sealed class PocActEndpointTests(PocVariablesFixture fixture) : IClassFix
         fixture.Queued.Should().Contain(q => q.PipelineName == PipelinePresets.PocDeleteName && q.Context![ContextKeys.PocId].ToString() == poc.Id.ToString());
     }
 
+    // 2026-12-02-765fb: Delete PoC is confirmed by the title like a delete; once its run's last step deleted the row, the
+    // detail answers 404, the list leaves it out and none of its audit is left.
+    [Fact]
+    public async Task Remove_NeedsTheTitle_AndAfterItsRun_TheDetailIs404_TheListOmitsIt_AndNoAuditIsLeft()
+    {
+        var poc = await SeedAsync("rm-app");
+        await _client.ReadAsync(async db => { db.Add(PocRows.Entry(poc.Id, PocActs.Imported, "run-rm")); return await db.SaveChangesAsync(); });
+
+        var wrong = await _client.CallAsync(Ann, HttpMethod.Post, $"/api/pocs/{poc.Id}/acts/remove", new { confirmName = "rm" });
+        var right = await _client.CallAsync(Ann, HttpMethod.Post, $"/api/pocs/{poc.Id}/acts/remove", new { confirmName = "rm-app" });
+
+        wrong.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        right.StatusCode.Should().Be(HttpStatusCode.Created, await right.Content.ReadAsStringAsync());
+        var runId = (await Json(right)).GetProperty("runId").GetString();
+        fixture.Queued.Should().ContainSingle(q => q.RunId == runId).Which.PipelineName.Should().Be(PipelinePresets.PocRemoveName);
+        await using (var scope = fixture.Server.Services.CreateAsyncScope()) // the run's last step, PocRemove
+            await scope.ServiceProvider.GetRequiredService<IPocRemovalStore>().RemoveAsync(poc.Id, default);
+        (await _client.CallAsync(Ann, HttpMethod.Get, $"/api/pocs/{poc.Id}")).StatusCode.Should().Be(HttpStatusCode.NotFound);
+        var list = await Json(await _client.CallAsync(Ann, HttpMethod.Get, "/api/pocs"));
+        list.GetProperty("pocs").EnumerateArray().Select(r => r.GetProperty("id").GetInt64()).Should().NotContain(poc.Id);
+        (await _client.ReadAsync(db => db.Set<PocAuditEntry>().AsNoTracking().CountAsync(e => e.PocId == poc.Id))).Should().Be(0);
+    }
+
     [Fact]
     public async Task Detail_NamesAPendingDelete_TheAllowedActs_AndTheAuditTrail()
     {
@@ -144,6 +167,7 @@ public sealed class PocActEndpointTests(PocVariablesFixture fixture) : IClassFix
 
         detail.GetProperty("deletePending").GetBoolean().Should().BeTrue();
         detail.GetProperty("acts").GetProperty("delete").GetBoolean().Should().BeTrue();
+        detail.GetProperty("acts").GetProperty("remove").GetBoolean().Should().BeTrue();
         detail.GetProperty("acts").GetProperty("stop").GetBoolean().Should().BeFalse();
         detail.GetProperty("audit")[0].GetProperty("act").GetString().Should().Be(PocActs.Deleted);
         detail.GetProperty("readinessPathMaxChars").GetInt32().Should().Be(256);
@@ -175,12 +199,12 @@ public sealed class PocActEndpointTests(PocVariablesFixture fixture) : IClassFix
     }
 
     [Fact]
-    public async Task Variables_OnADeployedPoc_QueuePocApplyByHandover_OnADeletedOneNothing()
+    public async Task Variables_OnADeployedPoc_QueuePocApplyByHandover_OnAnUndeployedOneNothing()
     {
         var deployed = await SeedAsync("apply-vars");
         var deleted = await SeedAsync("gone-vars");
-        await _client.ReadAsync(db => db.Set<Poc>().Where(p => p.Id == deleted.Id)
-            .ExecuteUpdateAsync(set => set.SetProperty(p => p.State, PocStates.Deleted).SetProperty(p => p.LiveName, (string?)null)));
+        await _client.ReadAsync(db => db.Set<Poc>().Where(p => p.Id == deleted.Id).ExecuteUpdateAsync(set => set
+            .SetProperty(p => p.State, PocStates.Undeployed).SetProperty(p => p.Revision, (int?)null).SetProperty(p => p.ImageDigest, (string?)null)));
         var change = new { set = new[] { new { name = "LOG_LEVEL", secret = false, value = "debug" } } };
 
         var applied = await Json(await _client.CallAsync(Ann, HttpMethod.Put, $"/api/pocs/{deployed.Id}/variables", change));
@@ -190,6 +214,7 @@ public sealed class PocActEndpointTests(PocVariablesFixture fixture) : IClassFix
         fixture.Queued.Should().ContainSingle(q => q.RunId == applyRun).Which.PipelineName.Should().Be(PipelinePresets.PocApplyName);
         (await _client.ReadAsync(db => db.Set<Poc>().AsNoTracking().SingleAsync(p => p.Id == deployed.Id))).LastRunId.Should().Be(applyRun);
         none.GetProperty("applyRunId").ValueKind.Should().Be(JsonValueKind.Null);
+        none.GetProperty("applyNote").GetString().Should().Contain("is not deployed");
         fixture.Queued.Should().NotContain(q => q.PipelineName == PipelinePresets.PocApplyName
             && q.Context![ContextKeys.PocId].ToString() == deleted.Id.ToString());
     }

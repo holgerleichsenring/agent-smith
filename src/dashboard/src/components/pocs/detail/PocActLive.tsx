@@ -89,8 +89,9 @@ export function PocActLive({ pocId, card, version, blocked, acts, onRetry }: {
       )}
       <div className="poc-act-live-foot">
         {runLink}
-        {run && outcome === "failed" && (run.act === "rollback"
-          ? <span className="poc-meta">{t("pocs.act.retryRollback")}</span>
+        {/* A rollback names its revision, a deployment's delete its title: neither is posted again from here. */}
+        {run && outcome === "failed" && (run.act === "rollback" || run.act === "delete"
+          ? <span className="poc-meta">{t(run.act === "rollback" ? "pocs.act.retryRollback" : "pocs.act.retryDelete")}</span>
           : (
             <button type="button" className="btn" disabled={blocked || !acts[run.act]} data-testid="poc-act-live-retry" onClick={() => onRetry(run.act)}>
               {t("pocs.retry")}

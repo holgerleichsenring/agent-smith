@@ -6,7 +6,7 @@ namespace AgentSmith.Application.Services.Pocs.Lifetime;
 /// <summary>
 /// 2026-11-23-c81ee: the PocAct step's re-check of a lifetime case — the PoC re-read now, put through the same
 /// <see cref="PocLifetimePlan"/> the pass decided with. Still due: the audit act and reason the run records. No longer due
-/// (extended meanwhile, a new upload, deleted already): why there is nothing to do, and the run ends green saying so.
+/// (extended meanwhile, a new upload, not deployed already): why there is nothing to do, and the run ends green saying so.
 /// </summary>
 public sealed class PocLifetimeRecheck(
     IPocLifetimeStore store, PocLifetime lifetime, PocLifetimePlan plan, PocLifetimeReasons reasons, TimeProvider clock)
@@ -15,7 +15,7 @@ public sealed class PocLifetimeRecheck(
     {
         ArgumentNullException.ThrowIfNull(pocs);
         if (await store.ReadAsync(pocId, ct) is not { } poc) return (null, $"PoC {pocId} is gone");
-        if (poc.State == PocStates.Deleted) return (null, $"'{poc.Name}' is deleted already");
+        if (poc.State == PocStates.Undeployed) return (null, $"'{poc.Name}' is not deployed already"); // 2026-12-02-765fb
         var now = clock.GetUtcNow();
         var state = lifetime.TargetOf(pocs, poc.Target) is { } target ? lifetime.Of(poc.Lifetime, target, now) : null;
         var due = plan.CaseOf(poc, state, pocs.Lifetime, now);

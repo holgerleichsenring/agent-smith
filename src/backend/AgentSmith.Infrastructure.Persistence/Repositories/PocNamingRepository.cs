@@ -1,4 +1,3 @@
-using AgentSmith.Contracts.Pocs;
 using AgentSmith.Infrastructure.Persistence.Contracts;
 using AgentSmith.Infrastructure.Persistence.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -8,7 +7,7 @@ namespace AgentSmith.Infrastructure.Persistence.Repositories;
 /// <summary>
 /// 2026-12-01-b518d: the two writes of what a PoC is called and where it is reached — its title, and its address with the
 /// live address the unique (Target, LiveName) index holds. A concurrent taker of the address is a unique violation, read
-/// as 'taken'. A deleted PoC is never written.
+/// as 'taken'. 2026-12-02-765fb: an undeployed PoC is written too; a deleted one has no row.
 /// </summary>
 public sealed class PocNamingRepository(IUnitOfWork unitOfWork, IUniqueViolationTranslator violations)
 {
@@ -29,6 +28,5 @@ public sealed class PocNamingRepository(IUnitOfWork unitOfWork, IUniqueViolation
         }
     }
 
-    private IQueryable<Poc> Live(long pocId) =>
-        unitOfWork.Set<Poc>().Where(p => p.Id == pocId && p.State != PocStates.Deleted);
+    private IQueryable<Poc> Live(long pocId) => unitOfWork.Set<Poc>().Where(p => p.Id == pocId);
 }

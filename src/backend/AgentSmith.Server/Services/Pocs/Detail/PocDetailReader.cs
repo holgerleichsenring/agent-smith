@@ -48,7 +48,7 @@ internal sealed class PocDetailReader(
             Title = poc.Title, Address = poc.Address, // 2026-12-01-b518d
             Makers = Makers.PocMakersView.Of(poc, mayManage, access.IsAdmin(user), caller), // 9351b
             RetryRevision = mayAct && PocStates.IsLive(poc.State) && !subject.IsDeletePending ? await RetryAsync(poc, last, ct) : null,
-            MayTransfer = access.IsAdmin(user) && poc.State != PocStates.Deleted, // 2026-12-01-bfd2a
+            MayTransfer = access.IsAdmin(user), // 2026-12-01-bfd2a
             Transfers = PocTransferView.Of(entries, caller),
             ActRuns = await history.OfAsync(poc, entries, liveRunId, caller, ct), // 2026-12-02-8d8d
         };
@@ -76,9 +76,9 @@ internal sealed class PocDetailReader(
         plan.Decide(new PocActOrder(PocActKinds.Rollback, revision.Number), poc,
             new PocActRevision(revision.Number, revision.Digest, revision.CommitSha, revision.RolloutState), max).Refusal is null;
 
-    // 2026-12-01-9351b: a co-maker does everything the owner does but delete.
+    // 2026-12-01-9351b: a co-maker does everything the owner does but delete (2026-12-02-765fb: either delete).
     private PocActsView Acts(PocActSubject poc, bool mayAct, bool mayManage) => new(
         mayAct && plan.WhyNot(PocActKinds.Stop, poc) is null, mayAct && plan.WhyNot(PocActKinds.Start, poc) is null,
         mayAct && plan.WhyNot(PocActKinds.Rollback, poc) is null, mayAct && plan.WhyNot(PocActKinds.Apply, poc) is null,
-        mayManage && plan.WhyNot(PocActKinds.Delete, poc) is null);
+        mayManage && plan.WhyNot(PocActKinds.Delete, poc) is null, mayManage && plan.WhyNot(PocActKinds.Remove, poc) is null);
 }

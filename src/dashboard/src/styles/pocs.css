@@ -211,6 +211,11 @@
 .mock-pocs .poc-act-row .poc-meta { line-height: 1.4; }
 .mock-pocs .poc-danger { border-color: color-mix(in srgb, var(--bad) 45%, var(--line-2)); }
 .mock-pocs .poc-danger > h2 { color: var(--bad); }
+/* 2026-12-02-765fb: the two danger rows, Delete deployment and Delete PoC. */
+.mock-pocs .poc-danger-row { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--line-2); }
+.mock-pocs .poc-danger-row h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.mock-pocs .poc-danger-row p { margin: 0; }
+.mock-pocs .poc-danger-row .poc-delete { align-self: stretch; }
 .mock-pocs .poc-danger .poc-delete { margin-top: 0; padding: 0; border: 0; background: none; }
 /* 2026-12-01-bfd2b: the hand-over dialog's note, styled as the fields beside it. */
 .mock-pocs .poc-transfer .poc-field textarea { box-sizing: border-box; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; resize: vertical; }

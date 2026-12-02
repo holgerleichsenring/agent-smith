@@ -40,7 +40,7 @@ function detail(over: Partial<PocDetail> = {}): PocDetail {
     id: 4, name: "todo", title: "todo", address: "todo", project: "poc-ann", target: "main", host: "todo.poc.example.internal",
     url: "https://todo.poc.example.internal", state: "ready", ownerName: "Ann", lastRunId: "r-9",
     desired: { replicas: 1, revision: 3, imageDigest: null, readinessPath: null },
-    deletePending: false, mayAct: true, acts: { stop: true, start: false, rollback: true, apply: true, delete: true },
+    deletePending: false, mayAct: true, acts: { stop: true, start: false, rollback: true, apply: true, delete: true, remove: true },
     readinessPathMaxChars: 200, audit: [], ...over,
   };
 }

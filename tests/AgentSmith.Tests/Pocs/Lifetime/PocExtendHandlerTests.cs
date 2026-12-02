@@ -85,14 +85,14 @@ public sealed class PocExtendHandlerTests
     }
 
     [Fact]
-    public async Task Extend_ADeletedPoc_IsRefused()
+    public async Task Extend_ARefusedPoc_IsRefused()
     {
-        Poc(0, PocStates.Deleted);
+        Poc(0, PocStates.Refused);
 
         var result = await ExtendAsync(mayExceed: true);
 
         result.IsSuccess.Should().BeFalse();
-        result.Message.Should().Contain("'shop' is deleted");
+        result.Message.Should().Contain("'shop' is refused");
         _store.Extended.Should().BeEmpty();
     }
 }

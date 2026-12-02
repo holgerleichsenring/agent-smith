@@ -14,4 +14,8 @@ public sealed record PocActSubject(
 
     /// <summary>2026-11-23-c81ee: when the PoC expired, set only while it is expired — PocActPlan refuses its start.</summary>
     public DateTimeOffset? ExpiredOn { get; init; }
+
+    /// <summary>2026-12-02-765fb: whether the row holds its address (LiveName set) — a PoC migrated from the old deleted state
+    /// may have lost it to another PoC, and is deployed again only once it has an address.</summary>
+    public bool HoldsAddress { get; init; } = true;
 }

@@ -10,7 +10,8 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 /// one file, and its old folder of the folder-per-PoC model (<see cref="PocDeployRemovalPlan"/>); the operator's
 /// app-of-apps then drops what the file held and prunes it. Once the commit landed, or nothing was left, the row's
 /// Revision, ImageDigest and seal fingerprint are nulled, so a pending or failed follow can never re-render the file.
-/// 2026-12-01-ebf3a: the GitOps commit step then deletes the PoC's source branch. 2026-12-01-d644a: planned from a sparse
+/// 2026-12-02-765fb: the source branch stays (poc-remove's PocRemove step deletes it), and a remove publishes no acted
+/// event — its run deletes the PoC's audit with its row. 2026-12-01-d644a: planned from a sparse
 /// clone of the GitOps repo and committed with a plain push (rebased over another commit), no host API; nothing left to
 /// remove commits nothing and sets no PocCommitSha, so the follow skips Argo CD (7adec).
 /// </summary>
@@ -26,7 +27,8 @@ public sealed class PocGitOpsDelete(IPocGitOpsCheckout checkout, PocDeployRemova
             : await tree.CommitAsync(plan.Changes, $"poc {job.Poc.Name}: delete", PocTargetRepos.PushAs(job.Repo, job.Target), job.Bounds.CommitAttempts, ct);
         await store.RecordAbsentAsync(job.Poc.PocId, ct);
         if (sha is not null) job.Pipeline.Set(ContextKeys.PocCommitSha, sha);
-        await acted.PublishAsync(job.Pipeline, job.Poc.PocId, PocActKinds.Delete, null, sha, job.Actor, ct);
+        var act = job.Pipeline.TryGet<string>(ContextKeys.PocAct, out var carried) && carried is not null ? carried : PocActKinds.Delete;
+        if (act != PocActKinds.Remove) await acted.PublishAsync(job.Pipeline, job.Poc.PocId, act, null, sha, job.Actor, ct);
         var said = sha is null
             ? $"The deployment file {job.Paths.File} of '{job.Poc.Name}' is already gone; nothing was committed."
             : $"The deployment file {job.Paths.File} of '{job.Poc.Name}' is removed in commit {sha} ({plan.Changes.Count} file(s) deleted); "

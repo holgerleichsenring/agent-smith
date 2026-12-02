@@ -3,17 +3,17 @@ using FluentAssertions;
 
 namespace AgentSmith.Tests.Pocs;
 
-/// <summary>2026-11-23-933da: the one definition of a live PoC — a blocked one counts toward the per-person limit until
-/// c81ee's removal sets it deleted.</summary>
+/// <summary>2026-11-23-933da: the one definition of a live PoC — 2026-12-02-765fb: every state but refused, an undeployed one
+/// too; a deleted PoC has no row.</summary>
 public sealed class PocStatesTests
 {
     [Fact]
-    public void IsLive_EveryStateButRefusedAndDeleted()
+    public void IsLive_EveryStateButRefused()
     {
         PocStates.All.Where(PocStates.IsLive).Should().Equal(
-            PocStates.Importing, PocStates.Blocked, PocStates.Ready, PocStates.Failed, PocStates.Stopped);
+            PocStates.Importing, PocStates.Blocked, PocStates.Ready, PocStates.Failed, PocStates.Stopped, PocStates.Undeployed);
         PocStates.IsLive(PocStates.Refused).Should().BeFalse();
-        PocStates.IsLive(PocStates.Deleted).Should().BeFalse();
+        PocStates.All.Should().NotContain("deleted");
     }
 
     [Fact]

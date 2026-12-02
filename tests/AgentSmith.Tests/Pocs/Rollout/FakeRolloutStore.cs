@@ -23,11 +23,11 @@ internal sealed class FakeRolloutStore : IPocRolloutStore
         return Task.CompletedTask;
     }
 
-    public List<long> Deleted { get; } = [];
+    public List<long> Undeployed { get; } = [];
 
-    public Task RecordDeletedAsync(long pocId, CancellationToken ct)
+    public Task RecordUndeployedAsync(long pocId, CancellationToken ct)
     {
-        Deleted.Add(pocId);
+        Undeployed.Add(pocId);
         return Task.CompletedTask;
     }
 

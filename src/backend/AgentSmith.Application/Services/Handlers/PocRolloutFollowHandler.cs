@@ -44,7 +44,7 @@ public sealed class PocRolloutFollowHandler(
         // 2026-12-01-7adec: a delete whose GitOps step found the file already gone committed nothing — no sha — so the
         // app-of-apps holds nothing of the PoC for Argo CD to prune; the delete ends here without reading Argo CD.
         var committed = context.Pipeline.TryGet<string>(ContextKeys.PocCommitSha, out var sha) && !string.IsNullOrEmpty(sha);
-        if (expected.Absent && !committed) return await record.NothingToPruneAsync(poc.PocId, poc.Name, cancellationToken);
+        if (expected.Absent && !committed) return await record.NothingToPruneAsync(poc.PocId, poc.Name, ActOf(context), cancellationToken);
         if (!expected.Absent && committed) await store.RecordCommitAsync(poc.PocId, poc.Revision!.Value, sha!, cancellationToken);
         return await FollowOrNotAsync(context, poc, target, all, expected, cancellationToken);
     }
@@ -54,7 +54,7 @@ public sealed class PocRolloutFollowHandler(
         CancellationToken ct)
     {
         var budget = await deadlines.OfAsync(context.Pipeline, all, ct);
-        var act = context.Pipeline.TryGet<string>(ContextKeys.PocAct, out var carried) ? carried : null; // 2026-11-23-c81ed
+        var act = ActOf(context); // 2026-11-23-c81ed
         var end = new PocNotFollowed(poc.PocId, poc.Name, poc.Revision ?? 0, target.HostOf(poc.Address), poc.ReadinessPath, expected, act,
             PocRolloutStates.Unfollowed, target.Argo is null ? NotSet : NoToken);
         if (target.Argo is not { IsConnected: true } argo) return await notFollowed.EndAsync(context.Pipeline, end, all.Rollout, budget, ct);
@@ -74,4 +74,7 @@ public sealed class PocRolloutFollowHandler(
             return CommandResult.Fail($"The rollout of '{poc.Name}' could not be followed: {ex.Message}. Nothing was recorded; a retry reads again.");
         }
     }
+
+    private static string? ActOf(PocRolloutFollowContext context) =>
+        context.Pipeline.TryGet<string>(ContextKeys.PocAct, out var carried) ? carried : null;
 }

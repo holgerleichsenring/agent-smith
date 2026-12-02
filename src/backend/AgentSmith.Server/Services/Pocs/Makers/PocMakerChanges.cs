@@ -11,8 +11,8 @@ namespace AgentSmith.Server.Services.Pocs.Makers;
 /// <summary>
 /// 2026-12-01-9351b: changes who makes a PoC — a database write with its audit entry, no run. Adding or removing a co-maker
 /// is the owner's or pocs.admin's (anyone else: the empty 404); handing the PoC to a new owner is pocs.admin's. Only a person
-/// from <see cref="PocMakerCandidates"/> can be added or made owner (a current co-maker can be made owner too). A deleted
-/// PoC changes nothing. The per-person limit is an import check and does not apply to an admin's change of owner.
+/// from <see cref="PocMakerCandidates"/> can be added or made owner (a current co-maker can be made owner too).
+/// 2026-12-02-765fb: an undeployed PoC changes like any other; a deleted one has no row. The per-person limit is an import check and does not apply to an admin's change of owner.
 /// 2026-12-02-d5fb: a change of owner moves the PoC into the new owner's poc- project (<see cref="PocOwnerProject"/>), so its
 /// next runs land there; it waits for a run under way to end, so a run and its PoC never sit in two projects.
 /// </summary>
@@ -31,7 +31,6 @@ internal sealed class PocMakerChanges(
     {
         if (await ManagedAsync(user, pocId, ct) is not { } poc) return (null, PocRefusal.NotFound);
         if (await PersonAsync(subject, ct) is not { } person) return (null, NotAMaker(subject));
-        if (poc.State == PocStates.Deleted) return (null, Deleted(poc));
         if (!await makers.AddAsync(poc.Id, person, By(user), Now, ct))
             return (null, PocRefusal.Conflict($"{person.Name} already works on '{poc.Title}'."));
         return (await ViewAsync(user, pocId, ct), null);
@@ -40,7 +39,6 @@ internal sealed class PocMakerChanges(
     public async Task<(PocMakersView?, PocRefusal?)> RemoveAsync(ClaimsPrincipal user, long pocId, long makerId, CancellationToken ct)
     {
         if (await ManagedAsync(user, pocId, ct) is not { } poc) return (null, PocRefusal.NotFound);
-        if (poc.State == PocStates.Deleted) return (null, Deleted(poc));
         return await makers.RemoveAsync(pocId, makerId, By(user), Now, ct) is null
             ? (null, PocRefusal.NotFound) : (await ViewAsync(user, pocId, ct), null);
     }
@@ -51,7 +49,6 @@ internal sealed class PocMakerChanges(
         var person = poc.Makers.FirstOrDefault(m => m.Principal == subject) is { } maker
             ? new PocPerson(maker.Principal, maker.Name) : await PersonAsync(subject, ct);
         if (person is null) return (null, NotAMaker(subject));
-        if (poc.State == PocStates.Deleted) return (null, Deleted(poc));
         if (poc.Owner == person.Principal) return (null, AlreadyOwns(person, poc));
         if (await gate.LiveRunAsync(poc, ct) is { } live)
             return (null, PocRefusal.Conflict($"A run of '{poc.Title}' is under way ({live}); change its owner once it ends, so the run "
@@ -85,6 +82,4 @@ internal sealed class PocMakerChanges(
 
     private static PocRefusal NotAMaker(string? subject) => PocRefusal.BadRequest(
         $"'{subject}' is not someone who may make PoCs here. Pick a person from the list: they need the PoC maker grant and must have signed in once.");
-
-    private static PocRefusal Deleted(Poc poc) => PocRefusal.Conflict($"'{poc.Title}' is deleted; who makes it cannot change.");
 }

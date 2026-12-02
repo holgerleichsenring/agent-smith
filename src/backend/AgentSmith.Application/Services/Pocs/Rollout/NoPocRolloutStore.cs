@@ -13,5 +13,5 @@ public sealed class NoPocRolloutStore : IPocRolloutStore
 
     public Task RecordOutcomeAsync(PocRolloutOutcome outcome, CancellationToken ct) => Task.CompletedTask;
 
-    public Task RecordDeletedAsync(long pocId, CancellationToken ct) => Task.CompletedTask;
+    public Task RecordUndeployedAsync(long pocId, CancellationToken ct) => Task.CompletedTask;
 }

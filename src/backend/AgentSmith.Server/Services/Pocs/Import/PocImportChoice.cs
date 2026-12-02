@@ -32,6 +32,7 @@ internal sealed class PocImportChoice(
             return (null, PocRefusal.NotFound);
         if (!PocStates.IsLive(poc.State)) return (null, PocImportRefusals.NotLive(poc));
         if (Acts.PocActSubjects.Map(poc).IsDeletePending) return (null, PocImportRefusals.DeletePending(poc)); // 2026-11-23-c81ed
+        if (poc.LiveName is null) return (null, PocRefusal.Conflict(NoAddress(poc))); // 2026-12-02-765fb
         var match = (await identity.CompareAsync(poc.Id, admitted, config.Archive, ct)).Match;
         if (match.Verdict == PocMatchVerdicts.Ask && !request.Confirmed) return (null, PocImportRefusals.DifferentApp(poc, match));
         return await gate.LiveRunAsync(poc, ct) is { } live ? (null, PocImportRefusals.InProgress(poc, live)) : (poc, null);
@@ -88,4 +89,8 @@ internal sealed class PocImportChoice(
         Title = title, Address = address, LiveName = address, Project = project, Target = target.Name,
         Owner = owner, OwnerName = DisplayName.Of(user) ?? owner, State = PocStates.Importing,
     };
+
+    /// <summary>2026-12-02-765fb: a PoC that lost its address while it was deleted (another PoC took it) gets a new one first.</summary>
+    public static string NoAddress(Poc poc) =>
+        $"'{poc.Name}' has no address of its own: another PoC took '{poc.Address}'. Change the address under Name and address first.";
 }

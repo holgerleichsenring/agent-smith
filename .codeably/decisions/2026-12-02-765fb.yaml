@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-765fb
+
+decisions:
+  - category: Implementation
+    chose: "Two delete acts: Delete deployment (takes the app off the cluster and removes its GitOps file; the PoC stays) and Delete PoC (the deployment first, then the PoC with its revisions, variables, sealed secrets, uploads and audit; name and address become free), each a run, each confirmed by typing the title"
+    over: "One delete that removes the deployment and frees the name in one go"
+    reason: "decider: operator. A deleted deployment must be redeployable; cleaning a PoC up for good is its own, rarer act."
+  - category: Implementation
+    chose: "Stored state 'undeployed' (shown 'Not deployed') replaces 'deleted'; an undeployed PoC holds its name and address, counts against the per-person limit and keeps its expiry (PocStates.IsLive is every state but refused)"
+    over: "Keeping 'deleted' beside a new state, or freeing the slot while not deployed"
+    reason: "decider: operator. PocActs.Deleted stays: old audit rows hold it, and a deployment's delete still records it."
+  - category: Implementation
+    chose: "Migration MovePocDeletedToUndeployed (SQLite, SqlServer, Postgresql): every 'deleted' row becomes 'undeployed', so Delete PoC can clean it up"
+    over: "Leaving old deleted rows behind, or deleting them in the migration"
+    reason: "decider: operator. Upgrading note under Unreleased."
+  - category: Implementation
+    chose: "Both deletes need what today's delete needs: pocs.write on the PoC and MayManage (owner or pocs.admin, not a co-maker), on the route and in the detail answer"
+    over: "A separate permission for Delete PoC"
+    reason: "decider: operator ('same rule as today's delete for both')."
+  - category: Implementation
+    chose: "After Delete PoC the detail URL answers 404 and the list no longer shows it, because no row is left; the page that started it says 'This PoC was deleted.' with the list link on that 404"
+    over: "A tombstone row or a 'deleted' filter in the list"
+    reason: "decider: operator ('after the PoC is deleted the detail URL answers not found; the list no longer shows it')."
+  - category: Implementation
+    chose: "Keep the act and preset names: 'delete' / poc-delete is the deployment's delete; the new act is 'remove' / poc-remove"
+    over: "Renaming delete to undeploy and giving the PoC's delete the old name"
+    reason: "decider: agent. Old audit rows, the lifetime pass (PocLifetimeCases.ActOf), routes and run history already say delete for exactly what Delete deployment does; renaming would split one act across two names in stored data."
+  - category: Implementation
+    chose: "'Deploy revision N again' is the rollback act from undeployed, to a deployed revision, with 1 replica; refused while expired ('extend it first', as start) and while the row holds no address; from undeployed no stop, start, apply or delete (delete only when a failed redeploy left a revision on the row, so its committed file can be removed again)"
+    over: "A new redeploy act or preset"
+    reason: "decider: agent. One deploy path (no second path): rollback already commits a revision's digest from a row whose Revision and ImageDigest are null. A failed redeploy leaves the row undeployed with a revision; refusing delete then would leave a committed file nothing could remove but Delete PoC."
+  - category: Implementation
+    chose: "Delete PoC deletes the PoC's own source branch (PocSourceBranchDelete, never failing the run); a deployment's delete no longer deletes it"
+    over: "Committing the removal of a source folder on the default branch, as the brief said"
+    reason: "decider: agent. Since 2026-12-01-ebf3a a PoC's code lives only on its branch poc/<target>/<key>; the 'source folder' of the brief is that branch. A deployment's delete must keep it, or the PoC could not be redeployed or handed over."
+  - category: Implementation
+    chose: "Registry images are left to the registry's retention"
+    over: "Deleting the PoC's image repository"
+    reason: "decider: agent, the brief's default. codeably holds no registry credential (2026-12-01-3515a)."
+  - category: Implementation
+    chose: "poc-remove = LoadCatalog, PocAct, GitOpsCommit, PocRolloutFollow, PocRemove: the follow waits for Argo CD's prune like a delete but writes no state, and PocRemove runs only after it, so the address is freed only once the app is gone; GitOpsCommit publishes no acted event for remove and AuditActOf(remove) is an explicit 'no audit act'"
+    over: "Deleting the row at the GitOps commit, or recording an audit entry the same run deletes"
+    reason: "decider: agent. Freeing the address while the old app still answers would let a new PoC take a host that is still served."
+  - category: Implementation
+    chose: "PocRemove deletes the secret values first and fails the run, row intact, when the PoC has values and the vault is unavailable or a delete fails; a PoC with no values needs no vault. Then the source branch, then one transaction: the PoC's own upload files (each revision's UploadSession + UploadId: the session key is per owner), its picture files, audit entries, revisions, makers and the row"
+    over: "Deleting the row first and leaving orphaned secret rows to a purge"
+    reason: "decider: agent. Secrets are the one part not in the database transaction; doing them first keeps a retry able to find everything. The purge's deleted-PoC parts (variables, pictures) are gone with it: no PoC is left in a deleted state for them to find."
+  - category: Implementation
+    chose: "Migration tie-break: a migrated PoC takes its Address back as LiveName only when no PoC of its target holds that address; of several migrated PoCs with one address, the highest Id does. One left without an address changes it first (PocAddressChange no longer returns early when LiveName differs from Address)"
+    over: "Giving no address back, or failing the migration on a conflict"
+    reason: "decider: agent. (Target, LiveName) is unique; the newest is the one its owner most likely means."
+  - category: Implementation
+    chose: "The PocRemove step and its secret removal are registered with the server's installation pipelines (AdminPipelineExtensions), beside poc-variables and the purge, which write through the same SecretWrite"
+    over: "Registering them with the other PoC steps"
+    reason: "decider: agent. ISecretVault exists only in the server's composition; the CLI's composition would fail validation otherwise."
+  - category: Implementation
+    chose: "A deployment's delete is followed in the cluster card like stop, start, rollback and apply (PocActHistory and pocClusterActs include it); a failed one says to delete it again in the danger zone instead of offering Retry, because the act needs the typed title"
+    over: "Keeping the started notice for it"
+    reason: "decider: agent, per the spec (one path). Delete PoC keeps the started notice: once its run ends nothing of the PoC is left to read."
+  - category: Implementation
+    chose: "The migration gives an undeployed PoC whose key a newer PoC holds the key, branch and folder '<key>-old-<id>'"
+    over: "Guarding every act, upload and retry against a shared key, or leaving the shared key"
+    reason: "decider: agent (diff review). Before keys were id-prefixed a deleted PoC's name could be taken again; revived as undeployed it would remove or overwrite the newer PoC's file and branch. Its own resources were removed by its delete, so a new key costs nothing but its old image repository: a redeploy of such a row fails at rollout instead of touching the newer PoC."
+  - category: Implementation
+    chose: "A PoC without LiveName is refused a new version and a retry ('change the address first'); an expired undeployed PoC's new version deploys with 0 replicas"
+    over: "Checking the address only on redeploy"
+    reason: "decider: agent (diff review). Every path that renders the PoC's host must refuse a host another PoC holds, and an upload must not start what an expired PoC may not run."
+  - category: Implementation
+    chose: "No guard in the acted projection against a PoC removed meanwhile"
+    over: "Checking the Poc row before inserting an audit entry"
+    reason: "decider: agent. A delete's late audit row after a remove is an orphan with no reader (no foreign key, nothing lists audit without its PoC); not worth a second read per event."

@@ -15,7 +15,7 @@ function poc(over: Partial<PocDetail> = {}): PocDetail {
   return {
     id: 4, name: "todo", title: "todo", address: "todo", project: "poc-ann", target: "main", host: null, url: null, state: "ready",
     ownerName: "Ann", lastRunId: null, desired: { replicas: 1, revision: 48, imageDigest: null, readinessPath: null },
-    deletePending: false, mayAct: true, acts: { stop: true, start: false, rollback: true, apply: true, delete: true },
+    deletePending: false, mayAct: true, acts: { stop: true, start: false, rollback: true, apply: true, delete: true, remove: true },
     readinessPathMaxChars: 200, audit: [], ...over,
   };
 }

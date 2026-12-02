@@ -27,7 +27,6 @@ internal sealed class PocTransferLauncher(
         var (choice, refused) = await targets.ChooseAsync(user, request.Project, request.Repo, ct);
         if (choice is null) return (null, refused);
         var title = string.IsNullOrWhiteSpace(poc.Title) ? poc.Name : poc.Title;
-        if (poc.State == PocStates.Deleted) return (null, PocRefusal.Conflict($"'{title}' is deleted; there is nothing to hand over."));
         if (await CommittedAsync(poc, ct) is not { } revision)
             return (null, PocRefusal.Conflict($"'{title}' has no revision committed to its source repo yet, so there is no code to hand over."));
         var (runId, heldBy) = await gate.ClaimAsync(poc, PipelinePresets.PocTransferName, $"handing {poc.Name} to {choice.Project}", ct);

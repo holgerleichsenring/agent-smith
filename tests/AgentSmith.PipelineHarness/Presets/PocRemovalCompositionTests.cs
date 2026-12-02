@@ -22,14 +22,15 @@ namespace AgentSmith.PipelineHarness.Presets;
 /// <summary>
 /// 2026-11-23-c81ee, real server composition on SQLite with the faked git host and Argo: a PoC blocked before it ever
 /// deployed keeps its upload pocs.blocked_retention_days; the purge run deletes the 8-day-old upload, the lifetime plan
-/// then finds it due for removal, and the poc-delete it starts commits nothing (no deploy folder exists), settles the
-/// PoC deleted with its name free — so its owner, at a per_person_limit of 1, imports a new PoC of that name.
+/// then finds it due for removal, and the poc-delete it starts commits nothing (no deploy folder exists) and settles the
+/// PoC undeployed, holding its name and its slot (2026-12-02-765fb); Delete PoC (poc-remove) then deletes it with its
+/// audit — so its owner, at a per_person_limit of 1, imports a new PoC of that name.
 /// </summary>
 [Trait("Category", "PipelineHarness")]
 public sealed class PocRemovalCompositionTests
 {
     [Fact]
-    public async Task Removal_AfterThePurge_DeletesTheBlockedPoc_FreeingItsNameAndItsSlot()
+    public async Task Removal_AfterThePurge_UndeploysTheBlockedPoc_DeletePocFreesItsNameAndItsSlot()
     {
         await using var repo = await PocHarnessRepo.CreateAsync();
         if (repo is null) return;
@@ -52,12 +53,16 @@ public sealed class PocRemovalCompositionTests
         await LaunchAndRunAsync(sp, harness.Services, repo, pocId);
 
         var row = await RowAsync(sp, pocId);
-        (row.State, row.LiveName).Should().Be((PocStates.Deleted, (string?)null));
+        (row.State, row.LiveName).Should().Be((PocStates.Undeployed, row.Address));
         await events.ListedRunsAsync(harness.Services); // the server's drain: the act projection writes the audit entry
         var audit = await sp.GetRequiredService<AgentSmithDbContext>().Set<PocAuditEntry>().AsNoTracking()
             .Where(e => e.PocId == pocId && e.Act == PocActs.Deleted).ToListAsync();
         audit.Should().ContainSingle().Which.Reason.Should().Contain(PocsConfig.BlockedRetentionDaysKey).And.Contain("never deployed");
         (await repo.OriginAsync("rev-parse", "main")).Should().Be(head, "a PoC that never deployed has no deploy folder to remove");
+        (await ImportAsync(sp)).Answer.Should().BeNull("the undeployed PoC still holds its owner's one slot");
+
+        await RemoveAsync(sp, harness.Services, repo, pocId);
+        (await sp.GetRequiredService<AgentSmithDbContext>().Set<PocAuditEntry>().AsNoTracking().AnyAsync(e => e.PocId == pocId)).Should().BeFalse();
         var (again, refused) = await ImportAsync(sp);
         again.Should().NotBeNull(refused?.Reason);
         again!.PocId.Should().NotBe(pocId);
@@ -103,6 +108,24 @@ public sealed class PocRemovalCompositionTests
         foreach (var (key, value) in repo.Queued.Single(q => q.RunId == answer!.RunId).Context!) runner.RequestContext[key] = value;
         var result = await runner.RunAsync(PipelinePresets.PocDeleteName);
         result.IsSuccess.Should().BeTrue(result.Message);
+    }
+
+    // 2026-12-02-765fb: Delete PoC, launched as the detail page does — confirmed by its title.
+    private static async Task RemoveAsync(IServiceProvider sp, IServiceProvider services, PocHarnessRepo repo, long pocId)
+    {
+        var poc = await RowAsync(sp, pocId);
+        var db = sp.GetRequiredService<AgentSmithDbContext>();
+        var run = await db.Set<Run>().SingleAsync(r => r.Id == poc.LastRunId); // the delete run ended, as the server records it
+        (run.FinishedAt, run.Status) = (DateTimeOffset.UtcNow, AgentSmith.Contracts.Runs.RunStatuses.Success);
+        await db.SaveChangesAsync();
+        var (answer, refusal) = await sp.GetRequiredService<PocActLauncher>().LaunchAsync(poc, PocActKinds.Remove,
+            new PocActRequest(ConfirmName: poc.Title), "lee-sub", default);
+        answer.Should().NotBeNull(refusal?.Reason);
+        var runner = new PipelineRunner(services) { RepoOverride = repo.Repo };
+        foreach (var (key, value) in repo.Queued.Single(q => q.RunId == answer!.RunId).Context!) runner.RequestContext[key] = value;
+        var result = await runner.RunAsync(PipelinePresets.PocRemoveName);
+        result.IsSuccess.Should().BeTrue(result.Message);
+        (await sp.GetRequiredService<AgentSmithDbContext>().Set<Poc>().AsNoTracking().AnyAsync(p => p.Id == pocId)).Should().BeFalse();
     }
 
     private static Task<Poc> RowAsync(IServiceProvider sp, long pocId) =>

@@ -51,7 +51,7 @@ internal sealed class PocActRig
         else context.Pipeline.Remove(ContextKeys.PocRevision);
         context.Pipeline.Remove(ContextKeys.PocImageDigest);
         if (readiness is not null) context.Pipeline.Set(ContextKeys.PocReadiness, readiness);
-        if (preset == PipelinePresets.PocDeleteName) context.Pipeline.Remove(ContextKeys.PocSeal);
+        if (preset is PipelinePresets.PocDeleteName or PipelinePresets.PocRemoveName) context.Pipeline.Remove(ContextKeys.PocSeal);
         var act = await ActHandler().ExecuteAsync(new PocActContext(context.Pipeline, context.Project, preset, PocSeeds.From(context.Pipeline)), default);
         if (!act.IsSuccess) return (act, null, context.Pipeline);
         var commit = await Commit.Handler().ExecuteAsync(context with { Seeds = PocSeeds.From(context.Pipeline) }, default);

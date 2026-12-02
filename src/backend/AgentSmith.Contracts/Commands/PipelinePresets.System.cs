@@ -25,7 +25,7 @@ public static partial class PipelinePresets
         [DeployName] = PipelineOrigin.Work,
         [PocDeployName] = PipelineOrigin.Work, [PocVariablesName] = PipelineOrigin.Work, [PocStopName] = PipelineOrigin.Work,
         [PocStartName] = PipelineOrigin.Work, [PocRollbackName] = PipelineOrigin.Work, [PocApplyName] = PipelineOrigin.Work,
-        [PocDeleteName] = PipelineOrigin.Work, [PocExtendName] = PipelineOrigin.Work, [PocTransferName] = PipelineOrigin.Work, // 2026-12-01-bfd2a
+        [PocDeleteName] = PipelineOrigin.Work, [PocRemoveName] = PipelineOrigin.Work, [PocExtendName] = PipelineOrigin.Work, [PocTransferName] = PipelineOrigin.Work, // 2026-12-01-bfd2a
         [CloseName] = PipelineOrigin.Work, [ReopenName] = PipelineOrigin.Work, [AmendName] = PipelineOrigin.Work,
         [CommentName] = PipelineOrigin.Work,
         [AdminTurnName] = PipelineOrigin.Work, [ConfigName] = PipelineOrigin.Work, [SecretName] = PipelineOrigin.Work, [RepairName] = PipelineOrigin.Work,

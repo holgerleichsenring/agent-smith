@@ -43,6 +43,16 @@ public static partial class PipelinePresets
     public static readonly IReadOnlyList<string> PocDelete =
         [CommandNames.LoadCatalog, CommandNames.PocAct, CommandNames.GitOpsCommit, CommandNames.PocRolloutFollow];
 
+    /// <summary>2026-12-02-765fb: the run that deletes a PoC itself — its deployment as poc-delete removes it, then, once
+    /// Argo CD pruned it, its secrets, source branch, uploads, picture and rows (PocRemove).</summary>
+    public const string PocRemoveName = "poc-remove";
+
+    public static readonly IReadOnlyList<string> PocRemove =
+    [
+        CommandNames.LoadCatalog, CommandNames.PocAct, CommandNames.GitOpsCommit, CommandNames.PocRolloutFollow,
+        CommandNames.PocRemove,
+    ];
+
     /// <summary>2026-11-23-c81ee: the run that extends a PoC's lifetime, in its poc- project, started only through IActRun
     /// by the extend route so the button gets its answer.</summary>
     public const string PocExtendName = "poc-extend";

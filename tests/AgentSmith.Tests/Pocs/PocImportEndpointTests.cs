@@ -136,6 +136,21 @@ public sealed class PocImportEndpointTests(PocImportFixture fixture) : IClassFix
         (await confirmed.Content.ReadFromJsonAsync<PocImportClient.StartAnswer>())!.Revision.Should().Be(2);
     }
 
+    // 2026-12-02-765fb: an undeployed PoC whose address another PoC took gets a new address before a new version deploys.
+    [Fact]
+    public async Task Start_Replace_AnUndeployedPocWithoutItsAddress_IsRefusedNamingTheFix()
+    {
+        var poc = await SeedValidatedAsync("lost", "poc-ann", "ann-person", port: 9000);
+        await _client.ReadAsync(db => db.Set<Poc>().Where(p => p.Id == poc.Id).ExecuteUpdateAsync(set => set
+            .SetProperty(p => p.State, PocStates.Undeployed).SetProperty(p => p.LiveName, (string?)null)));
+        var upload = await _client.UploadIdAsync(Ann, PocZips.App());
+
+        var refused = await _client.StartAsync(Ann, upload, new { choice = "replace", pocId = poc.Id, confirmed = true });
+
+        refused.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await refused.Content.ReadAsStringAsync()).Should().Contain("Change the address under Name and address first");
+    }
+
     // 2026-12-01-7adea: an upload from a PoC's own page names it — compared with it whatever the file is called; another
     // person's PoC is the empty 404 before anything is stored; an admin replaces any PoC.
     [Fact]
@@ -227,12 +242,12 @@ public sealed class PocImportEndpointTests(PocImportFixture fixture) : IClassFix
         (await admin.Content.ReadAsStringAsync()).Should().Contain("'bobs-app' is taken on target 'main'");
     }
 
-    // 2026-11-23-c81ed: a settled delete cleared LiveName, so the name is free on the target again; a pending delete
-    // (ready, no revision) refuses a replace, which would re-render the folder the delete removed.
+    // 2026-11-23-c81ed: a PoC that holds no address (2026-12-02-765fb: a migrated undeployed one that lost it) leaves the name
+    // free on the target; a pending delete (ready, no revision) refuses a replace, which would re-render the folder the delete removed.
     [Fact]
-    public async Task Start_New_TheNameOfADeletedPoc_IsAdmitted_APendingDeleteRefusesAReplace()
+    public async Task Start_New_TheAddressOfAPocWithoutOne_IsAdmitted_APendingDeleteRefusesAReplace()
     {
-        await _client.ReadAsync(async db => await PocRows.AddAsync(db, PocRows.Poc("freed-app", "poc-bob", deleted: true)));
+        await _client.ReadAsync(async db => await PocRows.AddAsync(db, PocRows.Poc("freed-app", "poc-bob", withoutAddress: true)));
         var pending = await SeedAsync("pending-app", "poc-ann", "ann-person", PocStates.Ready);
         await _client.ReadAsync(db => db.Set<Poc>().Where(p => p.Id == pending.Id)
             .ExecuteUpdateAsync(set => set.SetProperty(p => p.Revision, (int?)null).SetProperty(p => p.ImageDigest, (string?)null)));

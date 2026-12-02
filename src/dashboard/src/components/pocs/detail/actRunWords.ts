@@ -44,24 +44,29 @@ export function actSteps(t: T, rows: RunStepRow[]): ActStep[] {
 
 const RUNNING_HEAD: Record<PocClusterAct, TextKey> = {
   stop: "pocs.act.running.stop", start: "pocs.act.running.start", rollback: "pocs.act.running.rollback", apply: "pocs.act.running.apply",
+  delete: "pocs.act.running.delete",
 };
 const DONE_HEAD: Record<PocClusterAct, TextKey> = {
   stop: "pocs.act.done.stop", start: "pocs.act.done.start", rollback: "pocs.act.done.rollback", apply: "pocs.act.done.apply",
+  delete: "pocs.act.done.delete",
 };
 const FAILED_HEAD: Record<PocClusterAct, TextKey> = {
   stop: "pocs.act.failed.stop", start: "pocs.act.failed.start", rollback: "pocs.act.failed.rollback", apply: "pocs.act.failed.apply",
+  delete: "pocs.act.failed.delete",
 };
 
-/** The act's name as its button says it: "Apply", "Roll back". */
+/** The act's name as its button says it: "Apply", "Roll back", "Delete deployment". */
 export const ACT_LABEL: Record<PocClusterAct, TextKey> = {
   stop: "pocs.detail.act.stop", start: "pocs.detail.act.start", rollback: "pocs.detail.act.rollback", apply: "pocs.detail.act.apply",
+  delete: "pocs.detail.act.delete",
 };
 
 /** The card's headline for an act by its outcome: "Applying the current settings", "Applied", "Apply didn't go through". */
 export function actHead(t: T, act: PocClusterAct, outcome: PocActRun["outcome"], expiry = false): string {
   if (outcome === "running") return t(RUNNING_HEAD[act]);
   if (outcome === "failed") return t(FAILED_HEAD[act]);
-  return t(expiry ? "pocs.act.done.expiry" : DONE_HEAD[act]);
+  if (!expiry) return t(DONE_HEAD[act]);
+  return t(act === "delete" ? "pocs.act.done.expiryDelete" : "pocs.act.done.expiry");
 }
 
 /** Whole seconds between two ISO times (the second defaults to now); 0 when either does not parse. */

@@ -31,6 +31,10 @@ public sealed class PocDesiredStates(IPocGitOpsStore store, PocsConfigSource con
         var expired = lifetime.ExpiredOn(poc.Lifetime, lifetime.TargetOf(config.Current(), poc.Target), clock.GetUtcNow());
         var note = expired is { } on
             ? $"'{poc.Name}' expired on {on:yyyy-MM-dd}: revision {revision} is deployed stopped; extend it, then start it. " : null;
-        return (new PocDesiredState(expired is null ? 1 : poc.Replicas, revision, digest, poc.ReadinessPath), false, null, note);
+        return (new PocDesiredState(expired is null ? 1 : ExpiredReplicas(poc), revision, digest, poc.ReadinessPath), false, null, note);
     }
+
+    // 2026-12-02-765fb: an expired PoC keeps its replicas — but one whose deployment was deleted has no running pod to keep,
+    // so an upload deploys it stopped, as the note says.
+    private static int ExpiredReplicas(PocGitOpsSubject poc) => poc.State == PocStates.Undeployed ? 0 : poc.Replicas;
 }

@@ -17,6 +17,6 @@ public interface IPocRolloutStore
 
     Task RecordOutcomeAsync(PocRolloutOutcome outcome, CancellationToken ct);
 
-    /// <summary>2026-11-23-c81ed: a settled delete — the PoC deleted and its LiveName null, which frees its name and host.</summary>
-    Task RecordDeletedAsync(long pocId, CancellationToken ct);
+    /// <summary>2026-12-02-765fb: a settled delete — the PoC undeployed; it keeps its LiveName, so its name and host stay its own.</summary>
+    Task RecordUndeployedAsync(long pocId, CancellationToken ct);
 }
