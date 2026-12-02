@@ -46,6 +46,7 @@ public sealed class PocScanRepository(IUnitOfWork unitOfWork)
         var blocked = outcome.State == PocRevisionStates.Blocked;
         var row = await unitOfWork.Set<PocRevision>().FirstAsync(r => r.PocId == outcome.PocId && r.Number == outcome.Revision, ct);
         (row.State, row.VerdictJson, row.BlockedStage) = (outcome.State, outcome.VerdictJson, blocked ? PocScanStages.Code : null);
+        (row.CodeScannedAtTicks, row.CodeScanMs) = (outcome.ScannedAt?.UtcTicks, outcome.ScanMs); // 2026-12-02-765fe
         if (blocked) row.Explanation = outcome.Explanation;
         await unitOfWork.SaveChangesAsync(ct);
         var (from, to) = blocked ? (new[] { PocStates.Importing, PocStates.Blocked }, PocStates.Blocked) : ([PocStates.Blocked], PocStates.Importing);

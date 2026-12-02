@@ -2,6 +2,7 @@
 // IS the feature switch: 200 = on and readable, 404 = pocs.enabled is off, 403 = the caller lacks pocs.read. It is
 // asked with or without a token, so an installation without sign-in learns the switch too.
 
+import type { PocScanFacts } from "@/lib/pocScans";
 import { ApiResponseError, apiFetch, readJson, refused } from "@/lib/apiResponse";
 
 export const POCS_PATH = "/api/pocs";
@@ -242,6 +243,8 @@ export interface PocRevisionView {
   rolloutState?: PocRolloutState | null;
   rolloutAt?: string | null;
   liveRunId?: string | null;
+  /** 2026-12-02-765fe: its code scan and its image scan, told apart. */
+  scans?: PocScanFacts | null;
 }
 
 
@@ -570,6 +573,8 @@ export interface PocRevisionRow {
   blockedStage?: string | null;
   /** 2026-12-02-d5ff: after a follow without Argo CD, the address that answered (scheme://host); null when none did. */
   liveUrl?: string | null;
+  /** 2026-12-02-765fe: its code scan and image scan, for the History marks and the Running line. */
+  scans?: PocScanFacts | null;
 }
 
 export interface PocRevisionList {

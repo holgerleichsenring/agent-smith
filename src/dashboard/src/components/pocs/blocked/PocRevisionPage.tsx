@@ -12,9 +12,9 @@ import { ROLLOUT_POLL_INTERVAL_MS } from "../rollout/PocRolloutPage";
 import { runPath } from "@/lib/runPath";
 import { useShellScope } from "@/hooks/useShellScope";
 import { AgentExplanation } from "./AgentExplanation";
-import { BlockingFinding } from "./BlockingFinding";
 import { OverruleBox } from "./OverruleBox";
-import { ScanNotes } from "./ScanNotes";
+import { ScanSection } from "./ScanSection";
+import type { PocScanFacts } from "@/lib/pocScans";
 import { StepStrip } from "./StepStrip";
 import "@/styles/pocs.css";
 
@@ -25,6 +25,10 @@ import "@/styles/pocs.css";
 // the PoC under way (liveRunId); it stops once none is.
 
 const POCS_LIST_PATH = "/pocs";
+
+// 2026-12-02-765fe: an answer without scan facts (a server before them) says nothing about either scan.
+const UNKNOWN: PocScanFacts["code"] = { status: "not-run", at: null, seconds: null, blocks: 0, notes: 0, lifted: 0 };
+const UNKNOWN_SCANS: PocScanFacts = { code: UNKNOWN, image: UNKNOWN };
 
 type Load =
   | { status: "loading" } | { status: "missing" } | { status: "failed"; message: string }
@@ -83,7 +87,7 @@ export function PocRevisionDetail({ view, steps = null }: { view: PocRevisionVie
   const blocked = view.state === "blocked";
   const imageStage = view.blockedStage === "image";
   const blocks = (blocked ? blockingVerdict(view)?.blocks : view.verdict?.blocks) ?? [];
-  const notes = [...(view.verdict?.notes ?? []), ...(view.imageVerdict?.notes ?? [])];
+  const scans = view.scans ?? UNKNOWN_SCANS;
   return (
     <div data-testid="poc-revision" data-state={view.state}>
       <div className="poc-crumb">
@@ -125,12 +129,10 @@ export function PocRevisionDetail({ view, steps = null }: { view: PocRevisionVie
       <StepStrip view={view} steps={steps} />
       <div className="poc-cols">
         <div className="poc-col-main">
-          {blocks.map((finding) => <BlockingFinding key={finding.id} finding={finding} />)}
-          {view.verdict === null && <div className="poc-meta" data-testid="poc-revision-not-scanned">{t("pocs.revision.notScanned")}</div>}
-          {view.verdict !== null && blocks.length === 0 && (
-            <div className="poc-meta" data-testid="poc-revision-no-blocks">{t("pocs.revision.noBlocks")}</div>
-          )}
-          <ScanNotes notes={notes} open={!blocked} />
+          {/* 2026-12-02-765fe: the code scan and the image scan, each with its own status, time, findings and notes. */}
+          <ScanSection stage="code" fact={scans.code} blocks={view.verdict?.blocks ?? []} notes={view.verdict?.notes ?? []} />
+          <ScanSection stage="image" fact={scans.image} blocks={view.blockedStage === "image" ? view.imageVerdict?.blocks ?? [] : []}
+            notes={view.imageVerdict?.notes ?? []} pipelineUrl={full ? view.pipelineUrl : null} />
         </div>
         <div className="poc-col-side">
           {(blocked || view.explanation) && <AgentExplanation explanation={view.explanation} />}

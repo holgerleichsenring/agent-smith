@@ -1198,6 +1198,12 @@ namespace AgentSmith.Infrastructure.Persistence.Postgresql.Migrations
                         .HasMaxLength(16)
                         .HasColumnType("character varying(16)");
 
+                    b.Property<int?>("CodeScanMs")
+                        .HasColumnType("integer");
+
+                    b.Property<long?>("CodeScannedAtTicks")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("CommitSha")
                         .HasMaxLength(191)
                         .HasColumnType("character varying(191)");
@@ -1214,6 +1220,9 @@ namespace AgentSmith.Infrastructure.Persistence.Postgresql.Migrations
 
                     b.Property<string>("Explanation")
                         .HasColumnType("text");
+
+                    b.Property<long?>("ImageScannedAtTicks")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("ImageVerdictJson")
                         .HasColumnType("text");

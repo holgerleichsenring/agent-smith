@@ -129,6 +129,38 @@ describe("PocTabs", () => {
     }
   });
 
+  // 2026-12-02-765fe: History marks each revision's two scans; Running says what the live revision's scans found.
+  it("Scans_MarkedOnHistoryRows_AndOneLineOnRunning", async () => {
+    const fact = (status: string, notes = 0) => ({ status, at: null, seconds: null, blocks: 0, notes, lifted: 0 });
+    getRevisions.mockResolvedValue({ revisions: [{
+      number: 3, state: "built", digest: "sha256:" + "a".repeat(64), rolloutState: "healthy", rolloutAt: null, runId: "r-3",
+      commitSha: "abc1234def", mayRollBack: false, current: true, uploadedAt: "2026-12-01T10:00:00Z", blockedStage: null,
+      scans: { code: fact("passed"), image: fact("passed", 2) },
+    }] });
+    const view = render(<PocDetailPage pocId={4} tab="running" />);
+    await screen.findByTestId("poc-detail");
+
+    await waitFor(() => expect(screen.getByTestId("poc-running-last-scan")).toHaveTextContent("Last scan: nothing blocks · 2 notes"));
+    expect(screen.getByTestId("poc-running-last-scan-link")).toHaveAttribute("href", "/pocs/4/revisions/3");
+    expect(screen.getByTestId("poc-running-source")).toHaveTextContent("abc1234");
+
+    view.rerender(<PocDetailPage pocId={4} tab="history" />);
+    expect(screen.getByTestId("poc-detail-revision-3-scans")).toHaveTextContent("Code ✓ · Image ✓ 2 notes");
+  });
+
+  it("Scans_ALiveRevisionWithoutAnImageReport_SaysSoOnRunning", async () => {
+    const fact = (status: string) => ({ status, at: null, seconds: null, blocks: 0, notes: 0, lifted: 0 });
+    getRevisions.mockResolvedValue({ revisions: [{
+      number: 3, state: "built", digest: "sha256:" + "a".repeat(64), rolloutState: "healthy", rolloutAt: null, runId: "r-3",
+      commitSha: "abc1234def", mayRollBack: false, current: true, uploadedAt: null, blockedStage: null,
+      scans: { code: fact("passed"), image: fact("no-report") },
+    }] });
+    render(<PocDetailPage pocId={4} tab="running" />);
+
+    await waitFor(() => expect(screen.getByTestId("poc-running-last-scan")).toHaveTextContent("Code ✓ · Image no scan report"));
+    expect(screen.getByTestId("poc-running-last-scan")).not.toHaveTextContent("nothing blocks");
+  });
+
   it("pocTabOf_ReadsTheTabFromTheAddress", () => {
     expect(pocTabOf("/pocs/4")).toBe("running");
     expect(pocTabOf("/pocs/4/history")).toBe("history");

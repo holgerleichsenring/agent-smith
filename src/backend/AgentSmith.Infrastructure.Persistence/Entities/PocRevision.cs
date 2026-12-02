@@ -69,6 +69,16 @@ public sealed class PocRevision : EntityBase
     /// <summary>2026-11-23-933dd: the stage a blocked revision is blocked at ('code' | 'image'), null when not blocked.</summary>
     public string? BlockedStage { get; set; }
 
+    /// <summary>2026-12-02-765fe: when the code scan's verdict was recorded (UTC ticks) and how long that scan took (ms);
+    /// null for a revision scanned before.</summary>
+    public long? CodeScannedAtTicks { get; set; }
+
+    public int? CodeScanMs { get; set; }
+
+    /// <summary>2026-12-02-765fe: when the image scan's result was recorded (UTC ticks) — it runs inside the host pipeline,
+    /// so its time is the pipeline's; null for a revision built before.</summary>
+    public long? ImageScannedAtTicks { get; set; }
+
     /// <summary>2026-11-23-c81ec: how the latest rollout follow of this revision ended (PocRolloutStates: healthy |
     /// failed; 2026-12-02-d5ff: unfollowed | refused), null while none ended.</summary>
     public string? RolloutState { get; set; }

@@ -18,7 +18,7 @@ namespace AgentSmith.Server.Services.Pocs.Detail;
 internal sealed class PocDetailReader(
     PocRepository pocs, PocAuditRepository audit, PocActAccess access, PocActPlan plan, TicketProjects projects,
     Lifetime.PocExpiry expiry, Lifetime.PocLifetimeViews lifetimes, PocRunGate gate, PocLifetimeRunRepository runs,
-    Revisions.PocRetryRule retry, PocActHistory history)
+    Revisions.PocRetryRule retry, PocActHistory history, Revisions.PocScanFactsReader scans)
 {
     public async Task<PocDetailAnswer?> ReadAsync(ClaimsPrincipal user, long pocId, CancellationToken ct)
     {
@@ -66,9 +66,12 @@ internal sealed class PocDetailReader(
         var subject = expiry.Subject(poc);
         var mayAct = access.MayAct(user, poc);
         var max = projects.Config().Pocs.ReadinessPathMaxChars;
-        return new PocRevisionsAnswer([.. (await pocs.RevisionsAsync(poc.Id, ct)).Select(r => new PocRevisionRow(
+        var rows = await pocs.RevisionsAsync(poc.Id, ct);
+        var facts = await scans.OfAsync(rows, ct); // 2026-12-02-765fe
+        return new PocRevisionsAnswer([.. rows.Select(r => new PocRevisionRow(
             r.Number, r.State, r.Digest, r.RolloutState, r.RolloutAtTicks is { } at ? new DateTimeOffset(at, TimeSpan.Zero) : null,
-            r.RunId, r.CommitSha, mayAct && MayRollBack(subject, r, max), r.Number == poc.Revision, r.CreatedAt, r.BlockedStage) { LiveUrl = r.LiveUrl })]);
+            r.RunId, r.CommitSha, mayAct && MayRollBack(subject, r, max), r.Number == poc.Revision, r.CreatedAt, r.BlockedStage)
+            { LiveUrl = r.LiveUrl, Scans = facts[r.Number] })]);
     }
 
     private bool MayRollBack(PocActSubject poc, PocRevision revision, int max) =>

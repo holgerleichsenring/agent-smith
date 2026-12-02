@@ -12,7 +12,7 @@ internal static class PocUploadExtensions
             .AddSingleton<Revisions.PocOverruleRule>().AddScoped<Revisions.PocRevisionReader>().AddScoped<Rollouts.PocRolloutReader>().AddScoped<Revisions.PocOverruleLauncher>().AddScoped<Revisions.PocRetryRule>().AddScoped<Revisions.PocRetryLauncher>() /* 2026-12-01-7adeb */
             .AddScoped<Targets.PocTargetInstallLauncher>() // 2026-11-23-933dd
             .AddScoped<Variables.PocVariableLauncher>().AddScoped<Variables.PocVariableReader>() // 2026-11-23-933dg
-            .AddScoped<Acts.PocActLauncher>().AddScoped<Detail.PocDetailReader>().AddScoped<Variables.PocVariableApply>().AddScoped<Detail.PocActHistory>() // 2026-11-23-c81ed, 2026-12-02-8d8d
+            .AddScoped<Acts.PocActLauncher>().AddScoped<Detail.PocDetailReader>().AddScoped<Variables.PocVariableApply>().AddScoped<Detail.PocActHistory>().AddScoped<Revisions.PocScanFactsReader>().AddScoped<Revisions.PocScanFactRule>() // 2026-11-23-c81ed, 2026-12-02-8d8d
             .AddScoped<Lifetime.PocExpiry>().AddScoped<Lifetime.PocReminderSeen>() // 2026-11-23-c81ee
             .AddScoped<Lifetime.PocExtendLauncher>().AddScoped<Lifetime.PocLifetimePass>()
             .AddScoped<Transfer.PocTransferAccess>().AddScoped<Transfer.PocTransferTargets>().AddScoped<Transfer.PocTransferConversation>() // 2026-12-01-bfd2a

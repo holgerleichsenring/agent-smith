@@ -1324,6 +1324,48 @@ export const coreMessages = {
   },
   "pocs.detail.newVersion": { en: "Import new version", de: "Neue Version importieren" },
   // 2026-12-02-765fd: the PoC page's tabs, its header and the Running, Settings and People tabs.
+  // 2026-12-02-765fe: a revision's code scan and image scan, told apart.
+  "pocs.scan.code": { en: "Code scan", de: "Code-Scan" },
+  "pocs.scan.image": { en: "Image scan", de: "Image-Scan" },
+  "pocs.scan.mark.code": { en: "Code", de: "Code" },
+  "pocs.scan.mark.image": { en: "Image", de: "Image" },
+  "pocs.scan.status.passed": { en: "Passed", de: "Bestanden" },
+  "pocs.scan.status.blocked": { en: "Blocked", de: "Blockiert" },
+  "pocs.scan.status.overruled": {
+    en: { one: "Overruled: 1 finding lifted", other: "Overruled: {count} findings lifted" },
+    de: { one: "Übergangen: 1 Fund freigegeben", other: "Übergangen: {count} Funde freigegeben" },
+  },
+  "pocs.scan.status.running": { en: "Running", de: "Läuft" },
+  "pocs.scan.status.failed": { en: "Failed, no result", de: "Fehlgeschlagen, kein Ergebnis" },
+  "pocs.scan.status.noReport": { en: "No scan report", de: "Kein Scan-Bericht" },
+  "pocs.scan.status.notRun": { en: "Not run", de: "Nicht gelaufen" },
+  "pocs.scan.notRun.why": {
+    en: "The chain stopped before this scan.",
+    de: "Die Kette hat vor diesem Scan angehalten.",
+  },
+  "pocs.scan.noReport.why": {
+    en: "The image was built and pushed, but the pipeline left no scan report.",
+    de: "Das Image wurde gebaut und gepusht, aber die Pipeline hat keinen Scan-Bericht hinterlassen.",
+  },
+  "pocs.scan.ranAt": { en: "Ran {at}", de: "Gelaufen {at}" },
+  "pocs.scan.took": { en: "took {took}", de: "dauerte {took}" },
+  "pocs.scan.inPipeline": { en: "It runs inside the build pipeline.", de: "Er läuft in der Build-Pipeline." },
+  "pocs.scan.pipelineLink": { en: "Build pipeline", de: "Build-Pipeline" },
+  "pocs.scan.notes": {
+    en: { one: "1 note", other: "{count} notes" },
+    de: { one: "1 Hinweis", other: "{count} Hinweise" },
+  },
+  "pocs.scan.blocks": {
+    en: { one: "1 finding blocks", other: "{count} findings block" },
+    de: { one: "1 Fund blockiert", other: "{count} Funde blockieren" },
+  },
+  "pocs.scan.nothing": { en: "Nothing found.", de: "Nichts gefunden." },
+  "pocs.scan.last.label": { en: "Last scan:", de: "Letzter Scan:" },
+  "pocs.scan.last.clean": { en: "nothing blocks", de: "nichts blockiert" },
+  "pocs.scan.last.overruled": {
+    en: { one: "overruled · 1 lifted", other: "overruled · {count} lifted" },
+    de: { one: "übergangen · 1 freigegeben", other: "übergangen · {count} freigegeben" },
+  },
   "pocs.tabs.label": { en: "PoC sections", de: "Bereiche des PoC" },
   "pocs.tabs.running": { en: "Running", de: "Läuft" },
   "pocs.tabs.history": { en: "History", de: "Verlauf" },
@@ -1710,8 +1752,6 @@ export const coreMessages = {
   "pocs.revision.blocks": { en: "blocks", de: "blockiert" },
   "pocs.revision.fix": { en: "How to fix:", de: "So behebst du es:" },
   "pocs.revision.aliases": { en: "Also known as", de: "Auch bekannt als" },
-  "pocs.revision.noBlocks": { en: "Nothing blocks this revision.", de: "Nichts blockiert diese Revision." },
-  "pocs.revision.notScanned": { en: "This revision has not been scanned yet.", de: "Diese Revision wurde noch nicht gescannt." },
   "pocs.revision.notes.title": {
     en: { one: "1 note that doesn't block", other: "{count} notes that don't block" },
     de: { one: "1 Hinweis, der nicht blockiert", other: "{count} Hinweise, die nicht blockieren" },

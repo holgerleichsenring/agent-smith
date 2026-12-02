@@ -9,5 +9,5 @@ public sealed class NoPocBuildStore : IPocBuildStore
 
     public Task RecordImageBlockAsync(long pocId, int revision, string verdictJson, CancellationToken ct) => Task.CompletedTask;
 
-    public Task RecordBuiltAsync(long pocId, int revision, string digest, string verdictJson, CancellationToken ct) => Task.CompletedTask;
+    public Task RecordBuiltAsync(long pocId, int revision, string digest, string? verdictJson, CancellationToken ct) => Task.CompletedTask;
 }

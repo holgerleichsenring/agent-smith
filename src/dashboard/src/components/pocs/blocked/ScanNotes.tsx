@@ -6,11 +6,11 @@ import { findingKindLabel, findingPlace } from "./BlockingFinding";
 
 // 2026-11-23-933dc: the findings that do not block, folded under one line that counts them.
 
-export function ScanNotes({ notes, open }: { notes: PocScanFinding[]; open?: boolean }) {
+export function ScanNotes({ notes, open, testId = "poc-revision-notes" }: { notes: PocScanFinding[]; open?: boolean; testId?: string }) {
   const t = useT();
   if (notes.length === 0) return null;
   return (
-    <details className="poc-box poc-notes" open={open} data-testid="poc-revision-notes">
+    <details className="poc-notes" open={open} data-testid={testId}>
       <summary><h2>{t("pocs.revision.notes.title", { count: notes.length })}</h2></summary>
       <ul>
         {notes.map((note) => {

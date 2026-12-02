@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useT } from "@/hooks/useT";
 import { useShellScope } from "@/hooks/useShellScope";
 import type { PocDetail, PocRevisionRow } from "@/lib/pocsApi";
-import { pocTabPath } from "@/lib/pocRevisionPath";
+import { pocRevisionPagePath, pocTabPath } from "@/lib/pocRevisionPath";
+import { lastScanLine } from "@/lib/pocScans";
 import { runPath } from "@/lib/runPath";
 import { ActButtons } from "./ActButtons";
 import type { RunAct } from "./actRefusal";
@@ -41,6 +42,13 @@ export function RunningTab({ poc, revisions, busy, onAct, progress, extra }: {
           </Fact>
           <Fact label={t("pocs.running.lastAct")} testId="poc-running-last-act"><LastAct poc={poc} progress={progress} /></Fact>
         </dl>
+        {/* 2026-12-02-765fe: what the live revision's scans found, one line to its page. */}
+        {current?.scans && (
+          <p className="poc-meta" data-testid="poc-running-last-scan">
+            {t("pocs.scan.last.label")} {lastScanLine(t, current.scans)}{" "}
+            <Link href={pocRevisionPagePath(poc.id, current.number)} data-testid="poc-running-last-scan-link">→</Link>
+          </p>
+        )}
         {extra}
       </section>
       <ActButtons poc={poc} busy={busy} onAct={onAct} progress={progress} />

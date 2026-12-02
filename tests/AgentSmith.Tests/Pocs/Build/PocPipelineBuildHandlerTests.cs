@@ -39,6 +39,20 @@ public sealed class PocPipelineBuildHandlerTests
         _rig.Starts.Single().Pipeline.Should().Be("poc-build.yml");
     }
 
+    // 2026-12-02-765fe: a green build that left no Trivy report records no image verdict, so the page says 'no scan report'.
+    [Fact]
+    public async Task Execute_GreenWithoutAScanReport_RecordsNoImageVerdict()
+    {
+        _rig.States("run-1", CiStates.Green);
+        _rig.Artifacts["run-1/digest.txt"] = PocBuildRig.Digest + "\n";
+
+        var result = await _rig.Handler().ExecuteAsync(_rig.Context(), default);
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        result.Message.Should().Contain("left no image scan report");
+        (_rig.Store.Rows[1].State, _rig.Store.Rows[1].ImageVerdictJson).Should().Be((PocRevisionStates.Built, null));
+    }
+
     [Fact]
     public async Task Execute_GreenWithADigestOfTheWrongShape_IsRefusedNamingIt()
     {

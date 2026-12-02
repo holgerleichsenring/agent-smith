@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-765fe
+goal: "Every revision tells its code scan and its image scan apart — passed, blocked, overruled or not run, when, how long, what it found — on its page, as two marks in History and one line on Running."
+
+applies_to: "default (Persistence: PocRevision columns + migrations x3, PocScanRepository/PocBuildRepository writes, a batched step-status read; Application: PocCodeScanHandler, PocBuildOutcome/PocBuildReport; Server: PocRevisionReader/PocRevisionAnswer, PocDetailReader.RevisionsAsync/PocRevisionRow, PocScanFacts); dashboard (pocs/blocked: PocRevisionPage, ScanNotes; lib/pocChain; pocs/story: RevisionStory; Running tab; pocsApi; i18n)"
+
+requires: [2026-12-02-765fd]
+
+upgrade_impact: "Migration: four nullable PocRevision columns (when each scan's result was recorded, the code scan's duration). GET /api/pocs/{id}/revisions/{n} and /revisions answer a new field scans. Revisions scanned before show 'time not recorded'."
+
+facts:
+  - claim: "The revision page merges the code scan's and the image scan's notes into one list and shows one 'not scanned' line from the code verdict alone."
+    evidence: "src/dashboard/src/components/pocs/blocked/PocRevisionPage.tsx:86-129"
+  - claim: "lib/pocChain already derives codeScan/imageScan looks from the run's step rows for the story, the step strip and the rollout page; it shows the image scan done whenever the build is done."
+    evidence: "src/dashboard/src/lib/pocChain.ts:14-16,66,74-82,105-117"
+  - claim: "A green build always records an image verdict, an empty one when the pipeline left no Trivy report; a blocked image records its verdict and BlockedStage image; RecordBuiltAsync overwrites State with built, so 'overruled' survives only in OverruledIdsJson."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Build/PocBuildOutcome.cs:35-36, src/backend/AgentSmith.Application/Services/Pocs/Build/PocBuildReport.cs:21, src/backend/AgentSmith.Infrastructure.Persistence/Repositories/PocBuildRepository.cs:22-29"
+  - claim: "A retry or overrule moves PocRevision.RunId to a new run whose code scan step only settles ('passed earlier'); RunStep rows have no start column, so step rows cannot honestly time a scan."
+    evidence: "src/backend/AgentSmith.Application/Services/Handlers/PocCodeScanHandler.cs:36-44, src/backend/AgentSmith.Infrastructure.Persistence/Repositories/PocRunGateRepository.cs:33-35"
+  - claim: "The image scan runs inside the host pipeline (PocPipelineBuild: start, build, Trivy, push, follow); the revision answer already carries PipelineUrl."
+    evidence: "src/backend/AgentSmith.Contracts/Commands/PipelinePresets.Poc.cs:10-20, src/backend/AgentSmith.Server/Services/Pocs/Revisions/PocRevisionReader.cs:29-31"
+
+scope:
+  in: >
+    RECORD: PocRevision gains CodeScannedAtTicks and CodeScanMs (written with the code verdict, the scan's own measured
+    time) and ImageScannedAtTicks (written with the image verdict). A green build without a Trivy report stores no image
+    verdict (null), shown 'no scan report'.
+    FACTS (server, one reader): per revision and stage a status — code: blocked (BlockedStage code and not lifted),
+    overruled (code ids in OverruledIdsJson), passed (verdict set, nothing blocks), running / failed (its step row in the
+    revision's run, failed also when the run finished with the row still running), not-run; image: blocked, overruled
+    (image ids lifted: 'N findings lifted', the lifted findings are not kept), passed (built with a verdict), no-report,
+    running, not-run (the chain stopped before the build, or the build failed before an image existed); a running step wins over a stored block or lift (an overrule's rescan). Plus when, the code
+    scan's seconds, block and note counts. Revisions route: counts and statuses from the rows it loads plus ONE step query
+    over all their run ids (CommandName PocCodeScan / PocPipelineBuild, latest per run and step) and one run-end query.
+    ONE PATH: pocChain reads scans.code/image for its two scan stages when the server sends them.
+    PAGE: two sections, Code scan and Image scan — status, when, how long (code), counts; image: 'runs inside the build
+    pipeline' with the pipeline link for its time; blocking findings first (BlockingFinding), notes below by severity
+    (ScanNotes per section). Replaces the merged notes and the single not-scanned line.
+    HISTORY: each revision row shows two small marks, e.g. 'Code ✓ · Image ✓ 2 notes', 'Image not run'.
+    RUNNING: one line for the live revision, 'Last scan: nothing blocks · 2 notes →' or 'overruled · N lifted →', to its page.
+  out: "Re-running a scan. Paging the revisions. Timing the image scan apart from its pipeline."
+
+steps:
+  - id: record
+    action: "Columns, migrations x3, writes in the code scan and the build outcome; no verdict without a report."
+  - id: facts
+    action: "PocScanFacts + reader (batched), wired into PocRevisionAnswer and PocRevisionRow."
+  - id: ui
+    action: "Two sections on the revision page; pocChain reads scans; marks in RevisionStory; last-scan line on Running; pocsApi; i18n en+de."
+  - id: tests
+    action: "Below."
+
+tests:
+  - "Scan facts tests: each status of both stages, including a retry run with a settled code step, an image overrule after a green rebuild, a green build with no report, a running step in a finished run"
+  - "PocRevisionEndpointTests (HTTP): the answer carries code and image facts; the revisions route carries them for every row with one step query"
+  - "PocCodeScanHandler / build outcome tests: when and how long recorded; no report stores no image verdict"
+  - "PocRevisionPage vitest: two sections with their own status and notes; 'Not run' when the chain stopped before the build"
+  - "pocChain vitest: the story and the revision page show the same scan status"
+  - "PocStory vitest: marks per row; Running tab vitest: the last-scan line links the live revision's page"
+
+done:
+  - "Affected dotnet and vitest classes green, pnpm build green; full gate green at the spec commit."

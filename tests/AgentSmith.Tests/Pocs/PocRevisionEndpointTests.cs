@@ -34,6 +34,21 @@ public sealed class PocRevisionEndpointTests(PocImportFixture fixture) : IClassF
         (answer.MayOverrule, answer.WhyNot).Should().Be((false, "a holder of pocs.overrule who can read this PoC's runs can lift this block"));
     }
 
+    // 2026-12-02-765fe: the revision answer and the revisions route tell the code scan and the image scan apart.
+    [Fact]
+    public async Task Read_AnImageBlock_TellsTheCodeScanPassed_AndTheImageScanBlocked_OnThePageAndInTheList()
+    {
+        var clean = new PocScanVerdict([], []);
+        var poc = await SeedAsync(clean, revisions: 2, image: Vulnerability());
+
+        var answer = await ReadAsync(Ann, poc.Id, 2);
+        var list = await SendAsync(Ann, HttpMethod.Get, $"/api/pocs/{poc.Id}/revisions");
+        var rows = (await list.Content.ReadFromJsonAsync<Rows>())!.Revisions;
+
+        (answer.Scans!.Code.Status, answer.Scans.Image.Status, answer.Scans.Image.Blocks).Should().Be(("passed", "blocked", 1));
+        rows.Should().HaveCount(2).And.OnlyContain(r => r.Scans != null && r.Scans.Code.Status == "passed" && r.Scans.Image.Status == "blocked");
+    }
+
     [Theory]
     [InlineData(Bob)]
     [InlineData(Overrulers)]
@@ -177,7 +192,15 @@ public sealed class PocRevisionEndpointTests(PocImportFixture fixture) : IClassF
     }
 
     private sealed record Answer(long PocId, int Revision, string State, PocScanVerdict? Verdict, string? Explanation, bool MayOverrule, string? WhyNot,
-        string? BlockedStage = null, PocScanVerdict? ImageVerdict = null);
+        string? BlockedStage = null, PocScanVerdict? ImageVerdict = null, Scans? Scans = null);
+
+    private sealed record Scan(string Status, int Blocks, int Notes, int Lifted);
+
+    private sealed record Scans(Scan Code, Scan Image);
+
+    private sealed record Row(int Number, Scans? Scans);
+
+    private sealed record Rows(IReadOnlyList<Row> Revisions);
 
     private sealed record Started(long PocId, int Revision, string RunId);
 }

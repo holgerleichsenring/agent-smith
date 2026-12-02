@@ -104,3 +104,24 @@ describe("pocChain", () => {
     expect(stages[9].sentence).toBe("pocs.story.live.unconfirmed");
   });
 });
+
+// 2026-12-02-765fe: one path — when the server sends its scan facts they decide the two scan stages, steps or not.
+describe("pocChain with scan facts", () => {
+  const fact = (status: string) => ({ status, at: null, seconds: null, blocks: 0, notes: 0, lifted: 0 });
+
+  it("pocChain_ScanFacts_DecideTheScanStages_OverTheSteps", () => {
+    const revision: ChainRevision = { ...REVISION, scans: { code: fact("passed"), image: fact("no-report") } };
+    const stages = pocChain(revision, steps("completed", "completed", "completed", "completed"), null);
+
+    expect(stages.find((stage) => stage.id === "codeScan")!.look).toBe("done");
+    expect(stages.find((stage) => stage.id === "imageScan")!.look).toBe("warn");
+  });
+
+  it("pocChain_ScanFacts_BlockedAndNotRun_ReadAsBadAndPending", () => {
+    const revision: ChainRevision = { state: "blocked", blockedStage: "code", commitSha: null, scans: { code: fact("blocked"), image: fact("not-run") } };
+    const stages = pocChain(revision, null, null);
+
+    expect(stages.find((stage) => stage.id === "codeScan")!.look).toBe("bad");
+    expect(stages.find((stage) => stage.id === "imageScan")!.look).toBe("pending");
+  });
+});
