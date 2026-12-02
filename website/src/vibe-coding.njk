@@ -1,0 +1,232 @@
+---
+layout: layouts/base.njk
+permalink: /vibe-coding/
+title: "Who has your company's vibe coding under control? · codeably.ai"
+description: "People across your company build small apps with AI tools. codeably hosts them safely on your own platform, lets their makers keep shipping new versions, and ends each one: it expires, or an admin hands it to a project where developers take over."
+---
+<main>
+
+<header class="page-hero">
+  <div class="wrap">
+    <div class="eyebrow"><b aria-hidden="true">●</b> codeably for <b>PoCs</b></div>
+    <h1><span class="ln"><span class="w1">Who has your</span></span><span class="ln"><span><span class="out">company's vibe coding</span></span></span><span class="ln"><span class="w3">under control?</span></span></h1>
+    <p class="lede">Picture someone in sales building a pricing calculator over a weekend, or someone in finance with a dashboard on their laptop that half the team ends up using. AI tools make that easy, and you can't switch it off by not wanting it.</p>
+    <p class="lede">codeably gives these apps a place on your own platform. They run there safely, their makers keep improving them there, and each one ends one of two ways: it expires, or it becomes a real project.</p>
+    <ol class="cycle" aria-label="The lifecycle of a PoC">
+      <li><span class="cycle-n">1</span><b>Built anywhere</b><span>with whatever AI tool the maker likes</span></li>
+      <li><span class="cycle-n">2</span><b>Hosted</b><span>one upload, one line, your cluster</span></li>
+      <li><span class="cycle-n">3</span><b>New versions</b><span>upload again, deploy is solved</span></li>
+      <li class="fork"><span class="cycle-n">4</span><b>Expires <i>or</i> graduates</b><span>its time runs out, or an admin transfers it to a project</span></li>
+    </ol>
+    <div class="cta-row">
+      <a href="#line" class="btn btn-go">See the line</a>
+      <a href="#transfer" class="btn btn-ghost">How a PoC graduates</a>
+    </div>
+  </div>
+</header>
+
+<section class="prose" id="situation">
+  <div class="wrap">
+    <div class="ch-head">
+      <div class="num" aria-hidden="true">01</div>
+      <h2>It happens <em>either way</em></h2>
+      <p>Prototypes, internal tools, demos for a customer meeting. People build them with AI tools because they can, and many of them are useful. Ignoring that doesn't stop it. The trouble starts when the apps need to run somewhere.</p>
+    </div>
+    <div class="prose-grid">
+      <div>
+        <h3>They end up wherever is closest</h3>
+        <p>A laptop, a personal cloud account, a free hosting tier. The API key sits in the code. When the person who built it goes on holiday, so does the knowledge of where it runs and who can reach it.</p>
+      </div>
+      <div>
+        <h3>IT gets two bad choices</h3>
+        <p>Block the tools and the apps move further out of sight. Let it go and lose track of what runs where. Neither one gives the builders a proper place to put their work.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="line">
+  <div class="wrap">
+    <div class="ch-head">
+      <div class="num" aria-hidden="true">02</div>
+      <h2>Host it on <em>one line</em></h2>
+      <p>codeably is a software factory: one line that every change runs through, from ticket to pull request. A PoC gets a line of its own. The maker uploads a ZIP, and every upload, the first one and every new version, takes the same ten stages. Each stage runs on your side.</p>
+    </div>
+
+    <div class="lanes" role="list" aria-label="The ten stages of a PoC upload, grouped by where they run">
+      <div class="lane" role="listitem">
+        <div class="lane-head"><span class="lane-where">codeably, in your estate</span></div>
+        <ol>
+          <li class="stg"><span class="stg-n">01</span><b>Upload checks</b><span>Safe paths, plain files, size limits. No secrets, no <code class="c">.env</code>, no compose files. A Dockerfile at the top with allowed instructions only and exactly one port.</span></li>
+          <li class="stg"><span class="stg-n">02</span><b>Code scan</b><span>Secrets and vulnerable dependencies. A blocked upload is never committed.</span></li>
+        </ol>
+      </div>
+      <div class="lane" role="listitem">
+        <div class="lane-head"><span class="lane-where">your source repository</span></div>
+        <ol>
+          <li class="stg"><span class="stg-n">03</span><b>Commit</b><span>The code goes to its own branch, one branch per PoC, which codeably never merges.</span></li>
+        </ol>
+      </div>
+      <div class="lane" role="listitem">
+        <div class="lane-head"><span class="lane-where">your pipeline, your build agents</span></div>
+        <ol>
+          <li class="stg"><span class="stg-n">04</span><b>Build</b><span>The image is built by your own pipeline on your own build agents.</span></li>
+          <li class="stg gate"><span class="stg-n">05</span><b>Image scan</b><span>Trivy scans the image. A critical finding blocks the PoC. Someone you allowed to overrule can lift a vulnerability block with a written reason, which goes to the audit trail.</span></li>
+          <li class="stg"><span class="stg-n">06</span><b>Push</b><span>The image goes to your registry. The push credential is a secret of your pipeline, set by you or by codeably at install, and only the push job uses it.</span></li>
+        </ol>
+      </div>
+      <div class="lane" role="listitem">
+        <div class="lane-head"><span class="lane-where">your GitOps repository and cluster</span></div>
+        <ol>
+          <li class="stg"><span class="stg-n">07</span><b>Seal</b><span>Secret variables are sealed for your cluster. Nobody can read a value back, codeably included.</span></li>
+          <li class="stg"><span class="stg-n">08</span><b>Deployment commit</b><span>One file per PoC, filled from your platform team's template, committed to your GitOps repository.</span></li>
+          <li class="stg"><span class="stg-n">09</span><b>Rollout</b><span>Argo CD rolls it out. codeably reads along until the PoC is healthy.</span></li>
+          <li class="stg live"><span class="stg-n">10</span><b>Live</b><span>The PoC answers at the address its maker picked.</span></li>
+        </ol>
+      </div>
+    </div>
+    <p class="more"><a href="{{ site.docsUrl }}/how-it-works/pocs/">Every stage and every check, in the docs</a></p>
+  </div>
+</section>
+
+<section class="prose" id="platform">
+  <div class="wrap">
+    <div class="ch-head">
+      <div class="num" aria-hidden="true">03</div>
+      <h2>What the platform team <em>keeps</em></h2>
+      <p>Nothing on this line runs on codeably's infrastructure. It runs on yours, under the rules your platform team already set.</p>
+    </div>
+    <div class="prose-grid">
+      <div>
+        <h3>Their template, their chart</h3>
+        <p>Every PoC is rendered from a template in your GitOps repository. Routing, auth, network policy, quotas and resources are whatever your platform team writes there, your own Helm chart included. Check template shows it filled for an example PoC before anyone uploads.</p>
+      </div>
+      <div>
+        <h3>Their pipeline and their cluster</h3>
+        <p>codeably builds no images. Your pipeline builds, scans and pushes on build agents you choose, a dedicated pool for PoCs if your registry sits behind a firewall. Your cluster pulls from your registry and your Argo CD deploys. The scanners' thresholds decide what gets through.</p>
+      </div>
+      <div>
+        <h3>Credentials that reach one place</h3>
+        <p>The GitOps push token can write that one repository and nothing else. The registry push credential is used only by the pipeline's push job. Secret values are sealed for the cluster, so the only place they can be decrypted is inside it.</p>
+      </div>
+      <div>
+        <h3>Who gets in</h3>
+        <p>Signing in grants nothing. An admin decides ahead of time who may make PoCs, through an app role, a directory group or a person grant. Everyone else who signs in sees a screen that says they have no access yet.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="maker">
+  <div class="wrap">
+    <div class="ch-head">
+      <div class="num" aria-hidden="true">04</div>
+      <h2>Keep building it, <em>deploy is solved</em></h2>
+      <p>The maker goes on working with their AI tool and uploads the next version whenever it's ready. The page they see shows their own PoCs and nothing else of the product: no tickets, no runs, no settings. Each version takes the same line to the same address.</p>
+    </div>
+
+    <div class="ch-body">
+      <div>
+        <div class="example-label">Example · a PoC after its third upload</div>
+        <div class="app">
+          <div class="app-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="path">PoCs · Room booking</span><span class="tag proven">live</span></div>
+          <div class="app-body">
+            <div class="tp-head">
+              <p class="tp-title">Room booking</p>
+              <div class="cells">
+                <div class="cell">owner<b>you</b></div>
+                <div class="cell">revision<b>3</b></div>
+                <div class="cell">expires<b>in 41 days</b></div>
+                <div class="cell">extensions left<b>2</b></div>
+              </div>
+            </div>
+            <div>
+              <div class="who">revision 3 · the story</div>
+              <ol class="story">
+                {%- for s in ["upload", "code scan", "source commit", "build", "image scan", "push", "seal", "deployment commit", "rollout", "live"] %}
+                <li><span class="dot proven" aria-hidden="true"></span>{{ s }}</li>
+                {%- endfor %}
+              </ol>
+            </div>
+            <div class="att"><span class="dot proven" aria-hidden="true"></span><span>rooms.example.com</span><code>healthy</code></div>
+            <div class="poc-acts"><span class="btn btn-ghost btn-sm">Upload new version</span><span class="btn btn-ghost btn-sm">Stop</span><span class="btn btn-ghost btn-sm">Extend</span><span class="btn btn-ghost btn-sm">Delete</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes">
+        <div><h3>A story per revision</h3><p>Each upload shows its ten stages with a state, a time and one sentence. A blocked stage says what it found and how to fix it.</p></div>
+        <div><h3>New versions, same address</h3><p>Upload a new version of the same PoC, retry a failed one, or roll back to an earlier healthy revision.</p></div>
+        <div><h3>Variables and secrets</h3><p>Plain and secret variables reach the container as environment variables. A secret is stored encrypted and never shown again.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="prose" id="control">
+  <div class="wrap">
+    <div class="ch-head">
+      <div class="num" aria-hidden="true">05</div>
+      <h2>Hosted for <em>a while</em></h2>
+      <p>The question in the headline has an answer for every app on the line: who owns it, where it runs, how long it stays.</p>
+    </div>
+    <div class="prose-grid">
+      <div>
+        <h3>A lifetime</h3>
+        <p>A PoC expires, after 90 days by default. Its page shows a reminder from 14 days before, and the owner can extend it a limited number of times. Past that, an admin decides.</p>
+      </div>
+      <div>
+        <h3>A limit per person</h3>
+        <p>Each person can keep a set number of live PoCs on a target. The upload that would go over it is refused, and the message names the limit.</p>
+      </div>
+      <div>
+        <h3>Stop, start, delete</h3>
+        <p>The owner can stop a PoC and start it again. A delete removes it from the cluster and from both repositories, branch included. Only the owner or an admin can act on a PoC.</p>
+      </div>
+      <div>
+        <h3>A record of what happened</h3>
+        <p>Every upload, scan result, overrule and rollout is kept with the PoC. When someone asks what ran, who put it there and why a finding was let through, the answer is on its page.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="transfer">
+  <div class="wrap">
+    <div class="ch-head">
+      <div class="num" aria-hidden="true">06</div>
+      <h2>Or it <em>graduates</em></h2>
+      <p>Some PoCs turn out to be worth keeping. An admin opens the PoC and transfers it to a project with one button. codeably takes its files and starts a Work it out conversation in that project, and from there developers take over: specs, tickets and the software factory that builds the rest of your code.</p>
+    </div>
+
+    <ol class="grad" aria-label="What a transfer does">
+      <li class="stg"><span class="stg-n">PoC</span><b>Its files</b><span>The code the maker uploaded, as the PoC holds it.</span></li>
+      <li class="stg"><span class="stg-n">Project</span><b>Work it out</b><span>A conversation in an existing project, started with those files, where developers talk the change through with an agent that reads the code.</span></li>
+      <li class="stg"><span class="stg-n">Factory</span><b>Specs and tickets</b><span>What they agree on becomes tickets, and each ticket runs the line from spec to pull request.</span></li>
+    </ol>
+
+    <div class="prose-grid">
+      <div>
+        <h3>An admin decides</h3>
+        <p>Only an admin can transfer a PoC, and only into a project that already exists. The maker has no process to follow and nothing to file.</p>
+      </div>
+      <div>
+        <h3>Nothing goes dark</h3>
+        <p>The PoC keeps running until it expires, so people can go on using it while the project builds the real thing. The hand-over is recorded on the PoC.</p>
+      </div>
+    </div>
+    <p class="more"><a href="{{ site.docsUrl }}/how-it-works/work-it-out/">How Work it out works</a></p>
+  </div>
+</section>
+
+<section class="end">
+  <div class="wrap">
+    <h2>Give it <span class="g">a line.</span></h2>
+    <p>Built anywhere, hosted on your platform, then expired or handed to developers. PoCs are part of codeably, open source and on your infrastructure. Switch them on in the settings, point a target at your repositories and your cluster, and grant the people who build. Professional services through <a href="{{ site.partnerUrl }}">45level</a> if you want help setting it up.</p>
+    <div class="cta-row">
+      <a href="{{ site.docsUrl }}/get-it-running/install/" class="btn btn-go">Get started</a>
+      <a href="{{ site.docsUrl }}/how-it-works/pocs/" class="btn btn-ghost">How PoCs work</a>
+    </div>
+  </div>
+</section>
+</main>

@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-a290
+
+decisions:
+  - category: Architecture
+    chose: "The PoC line drawn in HTML and CSS: four lanes of stage cards grouped by where each stage runs"
+    over: "An inline SVG line like the home page's lifecycle stage"
+    reason: |
+      Ten stages with a sentence each reflow to one column at phone width; the SVG stage needs a 760 px min-width and side scroll.
+  - category: Scope
+    chose: "The story is told as the factory line (one line every PoC runs through) with control as what that line makes possible"
+    over: "Leading with cost or with a list of security features"
+    reason: |
+      The operator's positioning: codeably's core story is one line every change runs through; cost, limits and proof follow from it, never lead.
+  - category: Scope
+    chose: "Calls to action reuse the site's existing ones: Get started, the PoCs docs page, and 45level for services"
+    over: "A new contact form, address or demo booking"
+    reason: |
+      The site publishes no contact detail beyond the partner's site; inventing one is not this page's call.
+  - category: Scope
+    chose: "Only shipped, documented behaviour on the page; the maker panel is a drawn example with a placeholder app and address"
+    over: "Customer quotes, figures, logos or screenshots"
+    reason: |
+      None exist that may be published; DESIGN.md keeps screenshots in the docs and drawn panels on the stage.
+  - category: Scope
+    chose: "The page tells the whole lifecycle (it happens either way, host, new versions, expire or graduate) with a compact strip under the headline and a section of its own for the transfer"
+    over: "The first draft's arc that ended at hosting and control"
+    reason: |
+      The operator's direction on the draft (2026-12-01): hosting alone leaves the open question of what happens to a PoC worth keeping; the transfer into a project's Work it out closes it.
+  - category: Scope
+    chose: "The registry push credential is described as a pipeline secret, set by the operator or by codeably at install, used only by the push job"
+    over: "'Lives in the pipeline and nowhere else'"
+    reason: |
+      On Azure DevOps codeably holds the credential as a secret to write it into the pipeline at Install, so 'nowhere else' was false.
