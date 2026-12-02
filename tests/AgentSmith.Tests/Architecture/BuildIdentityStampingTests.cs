@@ -114,28 +114,28 @@ public sealed class BuildIdentityStampingTests
     private static int CountOf(string text, string needle) =>
         text.Split('\n').Count(l => l.Trim().StartsWith(needle, StringComparison.Ordinal));
 
-    /// <summary>2026-12-02-ab71d: every published image goes out under its codeably name and its old one, from one build.</summary>
+    /// <summary>2026-12-02-01f0a: every image goes to ghcr.io/codeably-ai under its codeably name, and nowhere else.</summary>
     [Fact]
-    public void EveryLeg_PublishesBothNames()
+    public void EveryLeg_PublishesToGhcrOnly()
     {
         var text = Read(Workflow);
-        foreach (var (old, current) in new[]
-        {
-            ("agent-smith-cli", "codeably-cli"), ("agent-smith-server", "codeably-server"),
-            ("agent-smith-sandbox-agent", "codeably-sandbox-agent"), ("agentsmith-dashboard", "codeably-dashboard"),
-        })
-            text.Should().Contain($"- image: {old}\n            new_image: {current}\n");
-        text.Should().Contain("${{ env.DOCKER_NAMESPACE }}/${{ matrix.new_image }}")
-            .And.Contain("${{ env.DOCKER_NAMESPACE }}/codeably-sandbox-browser");
+        foreach (var image in new[] { "codeably-cli", "codeably-server", "codeably-sandbox-agent", "codeably-dashboard" })
+            text.Should().Contain($"- image: {image}\n");
+        text.Should().Contain("REGISTRY: ghcr.io/codeably-ai")
+            .And.Contain("images: ${{ env.REGISTRY }}/${{ matrix.image }}")
+            .And.Contain("name=${{ env.REGISTRY }}/codeably-sandbox-browser,push-by-digest=true")
+            .And.Contain("org.opencontainers.image.source=${{ env.SOURCE_URL }}")
+            .And.Contain("password: ${{ secrets.GITHUB_TOKEN }}");
+        text.Should().NotContainAny("DOCKERHUB_", "holgerleichsenring", "agent-smith-", "agentsmith-dashboard", "new_image");
     }
 
-    /// <summary>2026-12-02-ab71d: the release carries each CLI binary as codeably-&lt;rid&gt; and as agent-smith-&lt;rid&gt;.</summary>
+    /// <summary>2026-12-02-01f0a: the release carries each CLI binary as codeably-&lt;rid&gt; only.</summary>
     [Fact]
-    public void Release_UploadsBothBinaryNames()
+    public void Release_UploadsCodeablyBinariesOnly()
     {
         var text = Read(".github/workflows/release-please.yml");
-        text.Should().Contain("name: codeably-linux-x64").And.Contain("binary: agent-smith-linux-x64")
-            .And.Contain("./publish/${{ matrix.name }} ./publish/${{ matrix.binary }}");
+        text.Should().Contain("name: codeably-linux-x64").And.Contain("./publish/${{ matrix.name }} --clobber");
+        text.Should().NotContain("agent-smith-linux").And.NotContain("matrix.binary");
     }
 
     private static string Read(string relative)

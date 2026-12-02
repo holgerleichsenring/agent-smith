@@ -27,17 +27,27 @@ public sealed class ScopedSecretNamesTests
     }
 
     [Fact]
-    public void For_SpellsTheRepositoryAsUppercaseHex()
+    public void For_UsesCodeablyPrefix()
     {
-        ScopedSecretNames.For("api", "DB_PASSWORD").Should().Be("AGENTSMITH_SECRET_617069__DB_PASSWORD");
+        ScopedSecretNames.For("api", "DB_PASSWORD").Should().Be("CODEABLY_REPO_SECRET_617069__DB_PASSWORD");
+    }
+
+    /// <summary>2026-12-02-01f0a: the operator's master-key names share CODEABLY_SECRET_ but are never scoped.</summary>
+    [Theory]
+    [InlineData("CODEABLY_SECRET_MASTER_KEY")]
+    [InlineData("CODEABLY_SECRET_KEY_VAULT_KEY")]
+    [InlineData("AGENTSMITH_SECRET_617069__DB_PASSWORD")]
+    public void MasterKeyName_NotScoped(string variable)
+    {
+        ScopedSecretNames.IsScoped(variable).Should().BeFalse();
     }
 
     [Theory]
     [InlineData("FEED_TOKEN")]
-    [InlineData("AGENTSMITH_SECRET_")]
-    [InlineData("AGENTSMITH_SECRET_6170__")]
-    [InlineData("AGENTSMITH_SECRET_617__X")]
-    [InlineData("AGENTSMITH_SECRET_ZZ__X")]
+    [InlineData("CODEABLY_REPO_SECRET_")]
+    [InlineData("CODEABLY_REPO_SECRET_6170__")]
+    [InlineData("CODEABLY_REPO_SECRET_617__X")]
+    [InlineData("CODEABLY_REPO_SECRET_ZZ__X")]
     public void TryParse_ANameThatIsNotAScopedSecret_IsRefused(string variable)
     {
         ScopedSecretNames.TryParse(variable, out _, out _).Should().BeFalse();

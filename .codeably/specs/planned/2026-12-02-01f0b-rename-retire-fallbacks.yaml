@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-01f0b
+goal: "codeably reads only its new names: no agentsmith.yml, ~/.agentsmith, AGENTSMITH_* variable, X-AgentSmith-Change header or agentsmith.* browser key; the upgrade page is a one-time cut checklist."
+
+applies_to: "default (RenamedPath, ProductConfigFile, ProductEnvironment, ProductVariables, server/migrate/CLI/sandbox startup, ConfigDiscovery, CliRunStoreLocation, DemoConfigFile, ServerSecretEnvNames, AzureDevOpsPrReviewVoteWebhookHandler, dashboard docker-entrypoint.sh, next.config.ts, lib/browserStorage, docs)"
+
+requires: [2026-12-02-01f0a]
+
+upgrade_impact: >
+  Breaking. agentsmith.yml, ~/.agentsmith/, every AGENTSMITH_* variable, the X-AgentSmith-Change header and the
+  dashboard's agentsmith.* browser keys are no longer read, and nothing warns about them. Rename them together with the
+  upgrade (docs/host-it/upgrading-from-agent-smith.md). Markers in tickets, pull requests and files stay read.
+
+facts:
+  - claim: "Supersedes the planned 2026-12-02-ab71g, which removed the same fallbacks on the first release on or after 2027-03-01; the operator moved the cut to now."
+    evidence: "observed: 2026-12-02, operator brief: hard cut, two installations, both changed by hand"
+  - claim: "RenamedPath.Resolve picks the new path, else a retired one with a warning; ProductConfigFile, ConfigDiscovery, CliRunStoreLocation and DemoConfigFile call it."
+    evidence: "src/backend/AgentSmith.Contracts/Naming/RenamedPath.cs:18; src/backend/AgentSmith.Cli/ConfigDiscovery.cs:39; src/backend/AgentSmith.Cli/Services/CliRunStoreLocation.cs:67; src/backend/AgentSmith.Cli/Services/Demo/DemoConfigFile.cs:55"
+  - claim: "ProductEnvironment.Get reads CODEABLY_<NAME>, else AGENTSMITH_<NAME>; Warning lists catalog names set only under the old spelling and is logged by server, migrate, CLI and sandbox agent."
+    evidence: "src/backend/AgentSmith.Sandbox.Wire/ProductEnvironment.cs:70; src/backend/AgentSmith.Server/Services/Startup/ServerHostFactory.cs:39; src/backend/AgentSmith.Sandbox.Agent/Program.cs:32; src/backend/AgentSmith.Cli/Program.cs:6"
+  - claim: "ServerSecretEnvNames denies AGENTSMITH_PERSISTENCE_CONNECTION beside the new name."
+    evidence: "src/backend/AgentSmith.Infrastructure/Services/Sandbox/ServerSecretEnvNames.cs:15"
+  - claim: "The Azure DevOps vote delivery is recognised by X-Codeably-Change or X-AgentSmith-Change."
+    evidence: "src/backend/AgentSmith.Server/Services/Webhooks/AzureDevOpsPrReviewVoteWebhookHandler.cs:33"
+  - claim: "The dashboard entrypoint reads ${CODEABLY_X:-${AGENTSMITH_X:-default}} and prints a warning; next.config.ts reads both backend URLs; readRenamed copies an agentsmith.* key over."
+    evidence: "src/dashboard/docker-entrypoint.sh:26; src/dashboard/next.config.ts:22; src/dashboard/src/lib/browserStorage.ts:14"
+
+scope:
+  in: >
+    FILES: RenamedPath and ResolvedPath go; ProductConfigFile keeps Name, PathVariable, ServerDirectory, ServerDefault,
+    RelativeDefault and answers a plain path (CONFIG_PATH when set, else /app/config/codeably.yml; Relative()
+    config/codeably.yml); RetiredName goes. Server, migrate, file store, dispatcher, tool runner and intent parser use it.
+    CLI: ConfigDiscovery looks for codeably.yml in .codeably/, config/, ~/.codeably/ only; run store ~/.codeably/runs.db;
+    demo config <workspace>.codeably.yml.
+    VARIABLES: ProductEnvironment keeps Prefix and Get (the one reader, now the new name only); RetiredPrefix, Retired,
+    Catalog, RetiredInUse and Warning go, and with them the four startup warning lines (operator: no warning).
+    ServerSecretEnvNames KEEPS AGENTSMITH_PERSISTENCE_CONNECTION: a deny, not a read — a forgotten old variable must not
+    reach in-process steps. Dashboard entrypoint reads CODEABLY_<NAME> only, no warning; next.config.ts the new name
+    only. deploy/apply-k8s-secret.sh, hooks/pre-commit and hooks/customer-name-gate.py read the new names only; the
+    fingerprints workflow passes secrets.CODEABLY_CUSTOMER_FINGERPRINTS (no secret of either name exists today).
+    HEADER: only X-Codeably-Change marks a vote delivery.
+    BROWSER: browserStorage.ts goes; the modules read their codeably.* key with getItem.
+    DOCS: upgrading-from-agent-smith.md becomes a one-time cut checklist with no dates (config file, env names, image
+    refs, registry setting, ADO header, ~/.codeably, ghcr.io allowed in mirror/firewall) plus what keeps its name;
+    upgrading.md's Unreleased gets the breaking line and loses 'keep working until 2027-03-01'; cli.md and index.md
+    lose the fallback sentences. Skills prose naming the repo says codeably-skills (skills-catalog.md, airgap.md mirror
+    examples, SkillsSourceMode/DefaultSourceHandler/PatternsDirectoryResolver comments, skills pull description).
+    Stale prose: pr-comments.md, upgrading.md's master key name, Server and CLI Dockerfile comments, the schema's
+    description. The planned ab71g file is deleted.
+  out: >
+    Marker READING (RenamedMarker retired forms, OwnPrNoteMarker, lifecycle labels, branch prefixes, comment headings)
+    and the Argo read of agent-smith.io/variables-checksum: existing data in tickets, pull requests, repositories and
+    clusters, kept for good. Redis keys, token claims, k8s names, agent-smith.io/poc, sandbox labels, the agentsmith OS
+    user, /var/lib/agentsmith, .NET names, config/agentsmith.schema.json. The .agentsmith/ methodology refusal (de1eb).
+    The skills tarball name. Historical version notes ('introduced in agent-smith-skills 2.0.0').
+
+steps:
+  - id: files
+    action: "Remove RenamedPath; ProductConfigFile plain paths; CLI discovery, run store, demo."
+  - id: variables
+    action: "ProductEnvironment new name only; drop warnings; deny list; dashboard entrypoint and next.config."
+  - id: header
+    action: "Vote header new name only."
+  - id: browser
+    action: "Drop browserStorage; callers getItem."
+  - id: docs
+    action: "Cut checklist page, upgrading.md Unreleased, cli.md, index.md, skills prose; delete planned ab71g."
+
+tests:
+  - "ProductEnvironmentTests: RetiredOnly_NotRead; NewSet_NewRead"
+  - "ProductConfigFileTests (Naming/ProductConfigFileTests.cs, replacing RenamedPathTests.cs): ConfigPathSet_Wins; Default_IsCodeably"
+  - "ConfigDiscoveryTests: RetiredOnly_NotFound"
+  - "RenamedMarkerReadTests: VoteHeader_OnlyNew"
+  - "dockerEntrypoint.test: RetiredBackendUrl_NotRead"
+
+done:
+  - given: "a server started with only AGENTSMITH_PERSISTENCE_PROVIDER set"
+    when: "it starts"
+    then: "it does not read it and logs no warning about it"
+  - given: "an Azure DevOps delivery carrying only X-AgentSmith-Change: review-vote"
+    when: "it reaches the vote handler"
+    then: "it is not handled as a vote"
+  - "grep -rn 'AGENTSMITH_' over src, deploy, hooks, .github and tools hits only ServerSecretEnvNames' deny entry; RenamedPath, readRenamed and X-AgentSmith-Change hit nothing in src."
+  - "dotnet build, the full suite, the dashboard tests and the spec gate are green."

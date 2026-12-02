@@ -21,12 +21,12 @@ It defines seven services:
 
 | Service | Image | Role |
 |---|---|---|
-| `server` | `holgerleichsenring/codeably-server` | The long-running process: webhooks (port 8081), polling, queue consumer, chat, reconcilers. |
-| `migrate` | `holgerleichsenring/codeably-cli` | One-shot `codeably database migrate` — applies schema migrations, then exits. The server waits for it. |
+| `server` | `ghcr.io/codeably-ai/codeably-server` | The long-running process: webhooks (port 8081), polling, queue consumer, chat, reconcilers. |
+| `migrate` | `ghcr.io/codeably-ai/codeably-cli` | One-shot `codeably database migrate` — applies schema migrations, then exits. The server waits for it. |
 | `redis` | `redis:7-alpine` | In-flight queue, change notifications, leases. AOF persistence on a volume. |
-| `dashboard` | `holgerleichsenring/codeably-dashboard` | Optional (compose profile `dashboard`), port 3000, proxies to the server. |
-| `sandbox-agent` | `holgerleichsenring/agent-smith-sandbox-agent` | Not a service — the carrier image the server injects into sandbox containers. Just needs to be present. |
-| `agentsmith` | `holgerleichsenring/codeably-cli` | One-shot CLI for ad-hoc runs against the same config. |
+| `dashboard` | `ghcr.io/codeably-ai/codeably-dashboard` | Optional (compose profile `dashboard`), port 3000, proxies to the server. |
+| `sandbox-agent` | `ghcr.io/codeably-ai/codeably-sandbox-agent` | Not a service — the carrier image the server injects into sandbox containers. Just needs to be present. |
+| `agentsmith` | `ghcr.io/codeably-ai/codeably-cli` | One-shot CLI for ad-hoc runs against the same config. |
 | `ollama` | `ollama/ollama` | Optional local model server, for running against Ollama instead of a hosted provider. |
 
 The env vars that matter on the server:

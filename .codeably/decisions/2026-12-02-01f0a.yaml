@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-01f0a
+
+decisions:
+  - category: Tooling
+    chose: "Images are pushed only to ghcr.io/codeably-ai with GITHUB_TOKEN; Docker Hub gets nothing new, and nothing there is deleted"
+    over: "ab71d's dual publish to Docker Hub until 2027-03-01, or a codeably organisation on Docker Hub"
+    reason: >
+      decider: operator (2026-12-02 brief: hard cut, two installations both changed by hand, images to ghcr pushed with
+      GITHUB_TOKEN, old Docker Hub images stay frozen). This replaces ab71d's publish path rather than adding a second
+      one; the Docker Hub secrets and the description-sync job leave the workflow.
+  - category: Implementation
+    chose: "org.opencontainers.image.source as a label on every image and as an index annotation on every multi-arch manifest (metadata-action annotations at manifest,index; imagetools --annotation index:)"
+    over: "The label only"
+    reason: "decider: claude (from the adversarial review). ghcr links a package to its repository from the source label, and for a multi-arch tag it reads the index, which carries no image config labels."
+  - category: Implementation
+    chose: "Cache scope keys follow the new image names (one cold build per image); the -release suffix and the concurrency group are unchanged"
+    over: "A separate cache_scope matrix field keeping the old names"
+    reason: "decider: claude. A key is only a cache name; keeping old names in the matrix to save one build would leave agent-smith-* in the workflow for good."
+  - category: Scope
+    chose: "The default sandbox registry becomes ghcr.io/codeably-ai; a stored holgerleichsenring registry is not mapped"
+    over: "Treating the old default as unset, or a config migration rewriting it"
+    reason: >
+      decider: operator (hand change at the cut). The Settings form stores the prefilled default, so an installation
+      may hold holgerleichsenring without anyone choosing it; the upgrade checklist names that field. A mapping would be
+      a second meaning of one value, kept for two installations that change once.
+  - category: Security
+    chose: "The carrier's scoped secret prefix becomes CODEABLY_REPO_SECRET_, and wire protocol 4 marks it; a workspace that scopes secrets refuses an agent below 4"
+    over: "CODEABLY_SECRET_ with no protocol bump, on the claim that a server and the carrier it starts always agree"
+    reason: >
+      decider: claude (from the adversarial review). The claim is false: a pinned agent_version or a mirror can hand a
+      new server an old carrier, which would strip nothing under the new prefix and pass every repository's secrets to
+      every command. CODEABLY_SECRET_ would also match the operator's CODEABLY_SECRET_MASTER_KEY* names, which the agent
+      drops from a step. AGENTSMITH_MUSL_LIB becomes CODEABLY_MUSL_LIB with no bump: the launcher that sets it and the
+      agent that reads it are one image.
+  - category: Scope
+    chose: "The skills catalog tarball keeps its name agentsmith-skills-<version>.tar.gz (SkillsRepositoryClient, SkillsCatalogFileName)"
+    over: "Renaming it here"
+    reason: >
+      decider: operator. Renaming the asset needs a codeably-skills release that publishes the new name first. Named
+      follow-up: rename the skills release asset to codeably-skills-<version>.tar.gz in codeably-ai/codeably-skills,
+      then switch SkillsRepositoryClient and Infrastructure.Core.csproj's SkillsCatalogFileName in one spec here.
+  - category: Scope
+    chose: "An installation moves to the first release published after this change, never to a build of main"
+    over: "Pushing the version tag on every main push to ghcr"
+    reason: "decider: claude. The server derives the carrier tag from version.txt, which only a release commit moves, and the version-tag rule (operator: keep it) publishes that tag only on the release commit; until the next release, ghcr holds latest only."

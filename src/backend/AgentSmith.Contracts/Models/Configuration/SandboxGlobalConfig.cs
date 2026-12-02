@@ -11,7 +11,7 @@ public sealed class SandboxGlobalConfig
 {
     /// <summary>
     /// Container registry the sandbox agent image is pulled from
-    /// (e.g. <c>holgerleichsenring</c>, <c>ghcr.io/my-org</c>, or a private
+    /// (e.g. <c>ghcr.io/codeably-ai</c>, the default, <c>ghcr.io/my-org</c>, or a private
     /// mirror). Combined with the constant image-name and <see cref="AgentVersion"/>
     /// to form the fully-qualified image reference.
     /// </summary>

@@ -100,7 +100,7 @@ api-scan-docker:
         -v $CI_PROJECT_DIR:/repo
         -v $CI_PROJECT_DIR/results:/output
         -v /var/run/docker.sock:/var/run/docker.sock
-        holgerleichsenring/codeably-cli:latest
+        ghcr.io/codeably-ai/codeably-cli:latest
         api-scan --config /repo/ci/codeably.yml --agent ci-scan
           --swagger https://api.staging.example.com/swagger/v1/swagger.json
           --target https://api.staging.example.com

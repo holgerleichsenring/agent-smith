@@ -43,7 +43,7 @@ int main(int argc, char **argv)
         if (existing && *existing) snprintf(path, sizeof path, "%s:%s", lib, existing);
         else snprintf(path, sizeof path, "%s", lib);
         setenv("LD_LIBRARY_PATH", path, 1);
-        setenv("AGENTSMITH_MUSL_LIB", lib, 1);
+        setenv("CODEABLY_MUSL_LIB", lib, 1);
         snprintf(target, sizeof target, "%s/musl/agent", dir);
     } else {
         snprintf(target, sizeof target, "%s/agent-gnu", dir);

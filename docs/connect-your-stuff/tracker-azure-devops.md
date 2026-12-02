@@ -47,7 +47,7 @@ The CLI reads this shape directly, and a server takes it through `codeably confi
 # yaml-language-server: $schema=https://raw.githubusercontent.com/codeably-ai/codeably/main/config/agentsmith.schema.json
 
 deployment:
-  registry: holgerleichsenring
+  registry: ghcr.io/codeably-ai
   version: 0.250.0
 
 agents:

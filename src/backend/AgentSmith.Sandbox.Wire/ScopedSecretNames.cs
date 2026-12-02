@@ -5,14 +5,16 @@ namespace AgentSmith.Sandbox.Wire;
 /// <summary>
 /// 2026-11-25-9992d: the one place a repository-scoped secret's container variable name is spelled. The pod carries
 /// <c>sandbox.secrets.repo_env</c> bindings of every repository in every toolchain container under
-/// <c>AGENTSMITH_SECRET_&lt;HEX&gt;__&lt;NAME&gt;</c>, HEX being the uppercase hex of the repository name's UTF-8 bytes,
+/// <c>CODEABLY_REPO_SECRET_&lt;HEX&gt;__&lt;NAME&gt;</c>, HEX being the uppercase hex of the repository name's UTF-8 bytes,
 /// so the name stays a valid Kubernetes env name whatever the repository is called and can never collide with a
 /// variable a command reads. The agent drops every such variable from a command's environment and hands back, under
 /// its plain NAME, only those of the repository the step runs for (<see cref="Step.SecretScope"/>).
+/// 2026-12-02-01f0a: the prefix was AGENTSMITH_SECRET_ up to wire protocol 3. It is not CODEABLY_SECRET_, which the
+/// operator's CODEABLY_SECRET_MASTER_KEY* names share: the agent drops every scoped variable from a step.
 /// </summary>
 public static class ScopedSecretNames
 {
-    public const string Prefix = "AGENTSMITH_SECRET_";
+    public const string Prefix = "CODEABLY_REPO_SECRET_";
 
     private const string Separator = "__";
 

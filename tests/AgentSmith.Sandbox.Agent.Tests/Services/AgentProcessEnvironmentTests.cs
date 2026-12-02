@@ -40,19 +40,19 @@ public class AgentProcessEnvironmentTests
     public void AgentProcessEnvironment_Scrub_DropsTheLaunchersLibraryPath()
     {
         var info = new ProcessStartInfo("sh");
-        info.Environment["AGENTSMITH_MUSL_LIB"] = "/shared/musl/lib";
+        info.Environment["CODEABLY_MUSL_LIB"] = "/shared/musl/lib";
         info.Environment["LD_LIBRARY_PATH"] = "/shared/musl/lib";
 
         AgentProcessEnvironment.Scrub(info, null);
 
-        info.Environment.Keys.Should().NotContain(["AGENTSMITH_MUSL_LIB", "LD_LIBRARY_PATH"]);
+        info.Environment.Keys.Should().NotContain(["CODEABLY_MUSL_LIB", "LD_LIBRARY_PATH"]);
     }
 
     [Fact]
     public void AgentProcessEnvironment_Scrub_KeepsTheImagesOwnLibraryPath()
     {
         var info = new ProcessStartInfo("sh");
-        info.Environment["AGENTSMITH_MUSL_LIB"] = "/shared/musl/lib";
+        info.Environment["CODEABLY_MUSL_LIB"] = "/shared/musl/lib";
         info.Environment["LD_LIBRARY_PATH"] = "/shared/musl/lib:/opt/tool/lib";
 
         AgentProcessEnvironment.Scrub(info, null);
@@ -64,13 +64,13 @@ public class AgentProcessEnvironmentTests
     public void AgentProcessEnvironment_Scrub_AStepsOwnLibraryPathWins()
     {
         var info = new ProcessStartInfo("sh");
-        info.Environment["AGENTSMITH_MUSL_LIB"] = "/shared/musl/lib";
+        info.Environment["CODEABLY_MUSL_LIB"] = "/shared/musl/lib";
         info.Environment["LD_LIBRARY_PATH"] = "/shared/musl/lib";
 
         AgentProcessEnvironment.Scrub(info, new Dictionary<string, string> { ["LD_LIBRARY_PATH"] = "/shared/musl/lib" });
 
         info.Environment["LD_LIBRARY_PATH"].Should().Be("/shared/musl/lib");
-        info.Environment.Keys.Should().NotContain("AGENTSMITH_MUSL_LIB");
+        info.Environment.Keys.Should().NotContain("CODEABLY_MUSL_LIB");
     }
 
     [Fact]

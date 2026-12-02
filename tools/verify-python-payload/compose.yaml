@@ -9,7 +9,7 @@
 
 services:
   inject:
-    image: agent-smith-sandbox-agent:local-verify
+    image: codeably-sandbox-agent:local-verify
     build:
       context: ../..
       dockerfile: src/backend/AgentSmith.Sandbox.Agent/Dockerfile

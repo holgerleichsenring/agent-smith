@@ -295,7 +295,7 @@ public sealed class PipelineSandboxCoordinatorMultiRepoTests
 
         private sealed class StubAgentImageResolver : IAgentImageResolver
         {
-            public string Resolve(ResolvedProject projectConfig) => "agent-smith-sandbox-agent:test";
+            public string Resolve(ResolvedProject projectConfig) => "codeably-sandbox-agent:test";
         }
     }
 }

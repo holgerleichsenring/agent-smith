@@ -70,7 +70,7 @@ public sealed class DockerHostResolutionTests
             .ThrowsAsync(new DockerApiException(System.Net.HttpStatusCode.NotFound, "no such image"));
 
         var act = async () => await BuildPresence(images)
-            .EnsurePresentAsync("agent-smith-sandbox-agent:latest", isCarrier: true, CancellationToken.None);
+            .EnsurePresentAsync("codeably-sandbox-agent:latest", isCarrier: true, CancellationToken.None);
 
         (await act.Should().ThrowAsync<InvalidOperationException>())
             .Which.Message.Should().Contain("build sandbox-agent");

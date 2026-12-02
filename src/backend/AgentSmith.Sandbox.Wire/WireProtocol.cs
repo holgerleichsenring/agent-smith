@@ -25,8 +25,11 @@ public static class WireProtocol
     /// <remarks>2026-10-08-e8b9j: 2 adds StepKind.WriteBytes with Append and RenameTo. An agent on
     /// 1 still reads every step this build sends and answers a WriteBytes as an unknown kind.
     /// 2026-11-25-9992d: 3 adds Step.SecretScope. An agent on 1 or 2 reads the step and ignores the scope, so its
-    /// commands would see no repository-scoped secret; a workspace whose project scopes secrets refuses such an agent.</remarks>
-    public const int Current = 3;
+    /// commands would see no repository-scoped secret; a workspace whose project scopes secrets refuses such an agent.
+    /// 2026-12-02-01f0a: 4 renames the scoped variables to CODEABLY_REPO_SECRET_ (ScopedSecretNames). An agent on 3
+    /// matches only the old prefix, so it would strip no scoped variable and hand every command every repository's
+    /// secrets; a workspace whose project scopes secrets refuses an agent below 4.</remarks>
+    public const int Current = 4;
 
     /// <summary>The oldest protocol version this build still understands.</summary>
     public const int MinimumSupported = 1;

@@ -11,7 +11,7 @@ namespace AgentSmith.Contracts.Sandbox;
 public sealed record SandboxSpec(
     string ToolchainImage,
     ResourceLimits Resources,
-    string AgentImage = "agent-smith-sandbox-agent:latest",
+    string AgentImage = "codeably-sandbox-agent:latest",
     SandboxSecurityContext? SecurityContext = null,
     int TimeoutSeconds = 120,
     IReadOnlyList<string>? ExtraBinds = null,

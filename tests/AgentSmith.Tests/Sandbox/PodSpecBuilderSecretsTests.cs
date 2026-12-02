@@ -124,7 +124,7 @@ public sealed class PodSpecBuilderSecretsTests
         env.Should().Contain(e => e.Name == "FEED_TOKEN" && e.ValueFrom.SecretKeyRef.Name == "build");
         env.Should().NotContain(e => e.Name == "DB_PASSWORD", "a scoped variable never travels under the name a command reads");
         var scoped = env.Single(e => e.Name == AgentSmith.Sandbox.Wire.ScopedSecretNames.For("api", "DB_PASSWORD"));
-        scoped.Name.Should().Be("AGENTSMITH_SECRET_617069__DB_PASSWORD");
+        scoped.Name.Should().Be("CODEABLY_REPO_SECRET_617069__DB_PASSWORD");
         scoped.Value.Should().BeNull();
         scoped.ValueFrom.SecretKeyRef.Name.Should().Be("api-creds");
         scoped.ValueFrom.SecretKeyRef.Key.Should().Be("db");

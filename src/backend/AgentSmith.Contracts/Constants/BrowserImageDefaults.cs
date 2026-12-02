@@ -8,7 +8,7 @@ namespace AgentSmith.Contracts.Constants;
 public static class BrowserImageDefaults
 {
     /// <summary>Image name (sans registry, sans tag) of the browser sandbox image published by this project's CI.</summary>
-    public const string SandboxBrowserImageName = "agent-smith-sandbox-browser";
+    public const string SandboxBrowserImageName = "codeably-sandbox-browser";
 
     /// <summary>Where the image bakes its render script; node is handed this path and one JSON file.</summary>
     public const string RenderScriptPath = "/opt/agentsmith/render.mjs";

@@ -84,7 +84,7 @@ public sealed class RenderReferenceToolTests
             .And.Contain("desktop screenshot of https://example.test/").And.Contain(": shown");
         _fixture.Deposited.Should().ContainSingle().Which.Bytes.Should().Equal(BrowserFakeSandbox.Jpeg);
         var spec = _fixture.Specs.Single();
-        spec.ToolchainImage.Should().Be("registry/agent-smith-sandbox-browser:9.9.9");
+        spec.ToolchainImage.Should().Be("registry/codeably-sandbox-browser:9.9.9");
         spec.TimeoutSeconds.Should().Be(600, "a cold pull of the browser image counts against readiness");
         spec.Resources.Should().Be(new ResourceLimits("500m", "2000m", "1Gi", "2Gi"));
         spec.ConversationId.Should().Be(BrowserRenderFixture.Conversation);

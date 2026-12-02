@@ -38,7 +38,7 @@
 # and refuses nothing.
 #
 # deployment:
-#   registry: holgerleichsenring
+#   registry: ghcr.io/codeably-ai
 #   version: 0.129.0
 
 # --- Per-language toolchain images (p0245) ---

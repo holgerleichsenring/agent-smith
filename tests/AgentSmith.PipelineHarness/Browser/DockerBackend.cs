@@ -14,8 +14,8 @@ namespace AgentSmith.PipelineHarness.Browser;
 /// </summary>
 internal sealed record DockerBackend(DockerSandboxFactory Factory)
 {
-    public static string AgentImage => Environment.GetEnvironmentVariable("HARNESS_AGENT_IMAGE") ?? "agent-smith-sandbox-agent:latest";
-    public static string BrowserImage => Environment.GetEnvironmentVariable("HARNESS_BROWSER_IMAGE") ?? "agent-smith-sandbox-browser:latest";
+    public static string AgentImage => Environment.GetEnvironmentVariable("HARNESS_AGENT_IMAGE") ?? "codeably-sandbox-agent:latest";
+    public static string BrowserImage => Environment.GetEnvironmentVariable("HARNESS_BROWSER_IMAGE") ?? "codeably-sandbox-browser:latest";
     private static string SandboxRedisUrl => Environment.GetEnvironmentVariable("HARNESS_SANDBOX_REDIS_URL") ?? "redis:6379";
     public static string RedisHostName => SandboxRedisUrl.Split(':')[0];
 

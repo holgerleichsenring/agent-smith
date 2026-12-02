@@ -18,7 +18,7 @@ public sealed class BrowserImageResolverTests
         var resolver = new BrowserImageResolver(Options.Create(new SandboxGlobalConfig()), Versions);
 
         resolver.Resolve(new ResolvedProject { Name = "p" })
-            .Should().Be("holgerleichsenring/agent-smith-sandbox-browser:0.153.0");
+            .Should().Be("ghcr.io/codeably-ai/codeably-sandbox-browser:0.153.0");
     }
 
     [Fact]
@@ -27,6 +27,6 @@ public sealed class BrowserImageResolverTests
         var resolver = new BrowserImageResolver(Options.Create(new SandboxGlobalConfig()), Versions);
         var project = new ResolvedProject { Name = "p", Sandbox = new SandboxConfig { AgentRegistry = "mirror.example" } };
 
-        resolver.Resolve(project).Should().Be("mirror.example/agent-smith-sandbox-browser:0.153.0");
+        resolver.Resolve(project).Should().Be("mirror.example/codeably-sandbox-browser:0.153.0");
     }
 }

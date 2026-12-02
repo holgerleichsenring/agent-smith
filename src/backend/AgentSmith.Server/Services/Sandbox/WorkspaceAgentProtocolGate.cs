@@ -11,7 +11,8 @@ namespace AgentSmith.Server.Services.Sandbox;
 /// </summary>
 public sealed class WorkspaceAgentProtocolGate
 {
-    public const int ScopedSecretsProtocol = 3; // not a limit: the wire protocol that introduced Step.SecretScope
+    // 3 added Step.SecretScope, 4 the CODEABLY_REPO_SECRET_ prefix (2026-12-02-01f0a).
+    public const int ScopedSecretsProtocol = 4; // not a limit: the wire protocol whose scoped secret names this build writes
 
     /// <summary>Throws, naming the agent image, the container's toolchain and the protocol its agent speaks, when an
     /// agent is below <see cref="ScopedSecretsProtocol"/>. Nothing is asked when no secret is scoped.</summary>

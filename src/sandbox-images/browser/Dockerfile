@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # 2026-10-01-283de: the browser sandbox image — a TOOLCHAIN image, not a carrier. The server's
-# spawners inject the agent binary from agent-smith-sandbox-agent into it like into any other
+# spawners inject the agent binary from codeably-sandbox-agent into it like into any other
 # toolchain image (it needs only glibc, which the Playwright Ubuntu base has), and the agent runs
 # `node /opt/agentsmith/render.mjs <request.json>` for render_reference. The server and the repo
 # sandboxes never run a browser; this image is the only place one exists.

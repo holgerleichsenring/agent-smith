@@ -106,7 +106,7 @@ For agents where you would rather run the CLI image than download the binary:
           -e ANTHROPIC_API_KEY \
           -v $(Build.SourcesDirectory):/repo \
           -v $(Build.ArtifactStagingDirectory)/security:/output \
-          holgerleichsenring/codeably-cli:latest \
+          ghcr.io/codeably-ai/codeably-cli:latest \
           security-scan --config /repo/ci/codeably.yml --agent ci-scan \
             --source-path /repo --output console,sarif,markdown --output-dir /output
 ```

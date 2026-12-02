@@ -28,6 +28,6 @@ config and `globals.css` pull from the generated `src/styles/tokens.json`.
 ## Docker
 
 ```
-docker build -f src/dashboard/Dockerfile -t agentsmith-dashboard .
+docker build -f src/dashboard/Dockerfile -t codeably-dashboard .
 docker compose -f deploy/docker-compose.yml --profile dashboard up
 ```

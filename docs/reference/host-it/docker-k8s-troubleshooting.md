@@ -30,11 +30,11 @@ listed under `sandbox-backend` at `GET /api/config/findings`.
 ## The sandbox agent image is missing
 
 ```
-Sandbox agent image 'agent-smith-sandbox-agent:<tag>' not found locally and not pullable from a registry.
+Sandbox agent image 'codeably-sandbox-agent:<tag>' not found locally and not pullable from a registry.
 ```
 
 The carrier image isn't on the host and couldn't be pulled. Pull
-`holgerleichsenring/agent-smith-sandbox-agent:<tag>`, or build it once with
+`ghcr.io/codeably-ai/codeably-sandbox-agent:<tag>`, or build it once with
 `docker compose -f deploy/docker-compose.yml --profile build-only build sandbox-agent`.
 Check that the tag in the message is the one you expect: it is derived from the
 server's release unless `sandbox.agent_version` or `deployment.version` pins it.
