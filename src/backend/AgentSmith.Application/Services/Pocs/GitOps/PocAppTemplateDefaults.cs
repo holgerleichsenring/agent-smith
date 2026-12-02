@@ -22,7 +22,7 @@ public sealed class PocAppTemplateDefaults(PocYamlFill fill)
         ArgumentNullException.ThrowIfNull(target);
         var scalars = new Dictionary<string, string>
         {
-            ["MARKER"] = $"agent-smith: poc app template of target {target.Name}, written once by poc-target-install; yours to edit",
+            ["MARKER"] = $"codeably: poc app template of target {target.Name}, written once by poc-target-install; yours to edit",
             ["GATEWAY_NAME"] = Json(target.Gateway.Name?.Trim() ?? string.Empty),
             ["GATEWAY_NAMESPACE"] = Json(target.Gateway.Namespace?.Trim() ?? string.Empty),
         };

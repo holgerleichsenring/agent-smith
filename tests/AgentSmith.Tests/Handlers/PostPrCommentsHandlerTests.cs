@@ -40,10 +40,10 @@ public sealed class PostPrCommentsHandlerTests
 
         result.IsSuccess.Should().BeTrue();
         posted.Should().NotBeNull();
-        posted!.TopLevelComment.Should().StartWith("<!-- agentsmith:pr-review:summary -->");
-        posted.InlineComments[0].Body.Should().StartWith("<!-- agentsmith:pr-review:src/A.cs:3 -->");
+        posted!.TopLevelComment.Should().StartWith("<!-- codeably:pr-review:summary -->");
+        posted.InlineComments[0].Body.Should().StartWith("<!-- codeably:pr-review:src/A.cs:3 -->");
         posted.InlineComments[0].Body.Should().EndWith("Finding one");
-        posted.InlineComments[1].Body.Should().StartWith("<!-- agentsmith:pr-review:src/B.cs:7 -->");
+        posted.InlineComments[1].Body.Should().StartWith("<!-- codeably:pr-review:src/B.cs:7 -->");
     }
 
     [Fact]
@@ -84,7 +84,7 @@ public sealed class PostPrCommentsHandlerTests
 
         result.IsSuccess.Should().BeTrue();
         posted!.InlineComments.Should().BeEmpty();
-        posted.TopLevelComment.Should().StartWith("<!-- agentsmith:pr-review:summary -->")
+        posted.TopLevelComment.Should().StartWith("<!-- codeably:pr-review:summary -->")
             .And.Contain("No findings");
     }
 
@@ -110,7 +110,7 @@ public sealed class PostPrCommentsHandlerTests
         var source = new Mock<ISourceProvider>();
         var provider = source.As<IPrCommentProvider>();
         provider.Setup(p => p.DeleteCommentsByMarkerAsync(
-                "42", "<!-- agentsmith:pr-review:", It.IsAny<CancellationToken>()))
+                "42", "<!-- codeably:pr-review:", It.IsAny<CancellationToken>()))
             .Callback(() => calls.Add("delete"))
             .ReturnsAsync(deletedOnFirstPass);
         provider.Setup(p => p.PostReviewBatchAsync("42", It.IsAny<PrReviewSummary>(), It.IsAny<CancellationToken>()))

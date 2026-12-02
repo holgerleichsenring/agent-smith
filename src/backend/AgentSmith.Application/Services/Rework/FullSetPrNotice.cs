@@ -16,7 +16,7 @@ namespace AgentSmith.Application.Services.Rework;
 public sealed partial class FullSetPrNotice(
     ISourceProviderFactory sources, Specs.ISeriesSettingsReader series, ILogger<FullSetPrNotice> logger) : IFullSetPrNotice
 {
-    public const string Marker = "<!-- agentsmith:rework -->";
+    public const string Marker = "<!-- codeably:rework -->"; // 2026-12-02-ab71a: was <!-- agentsmith:rework -->
 
     public async Task PostAsync(PipelineContext pipeline, SpecSet set, CancellationToken cancellationToken)
     {

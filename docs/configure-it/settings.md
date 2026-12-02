@@ -1,6 +1,6 @@
 # Settings
 
-Below the catalogs in the studio rail sit the global settings. Each setting is a typed form over a top level block of `agentsmith.yml`, and each one applies to every project unless a project overrides it.
+Below the catalogs in the studio rail sit the global settings. Each setting is a typed form over a top level block of `codeably.yml`, and each one applies to every project unless a project overrides it.
 
 The rail lists eight entries, in this order:
 
@@ -96,11 +96,11 @@ Leave the agent version empty and the sandbox agent tag is derived from the rele
 
 The image pin and the two timeouts are read from an instance built at startup, so they need the server restarted; each of those fields says so. The rest of the group applies without one:
 
-- `MaxConcurrentSandboxes`: the Docker capacity probe reads it each time it decides whether a run fits. It counts toolchain containers, not runs: a run whose repos need two images takes two. The field is optional (the same key is `max_concurrent_sandboxes` in `agentsmith.yml`), and left empty it falls back to the `SANDBOX_MAX_CONCURRENT` environment variable, then to the built-in default of 2. `0` means unbounded. It bounds the **Docker** backend only: a Kubernetes installation bounds sandboxes through its namespace `ResourceQuota` and the in-process backend is unbounded. The full story is on the [capacity page](../reference/operations/capacity.md#where-the-concurrent-sandbox-bound-is-set).
+- `MaxConcurrentSandboxes`: the Docker capacity probe reads it each time it decides whether a run fits. It counts toolchain containers, not runs: a run whose repos need two images takes two. The field is optional (the same key is `max_concurrent_sandboxes` in `codeably.yml`), and left empty it falls back to the `SANDBOX_MAX_CONCURRENT` environment variable, then to the built-in default of 2. `0` means unbounded. It bounds the **Docker** backend only: a Kubernetes installation bounds sandboxes through its namespace `ResourceQuota` and the in-process backend is unbounded. The full story is on the [capacity page](../reference/operations/capacity.md#where-the-concurrent-sandbox-bound-is-set).
 - Sandbox hold (seconds): how long a design conversation keeps the source sandboxes it opened after a turn, so the next question doesn't pay for the clone again. Empty falls back to `SANDBOX_HOLD_SECONDS`, then 180; `0` holds nothing. A project can override it on its own sandbox tab.
-- **Trusted image registries**: where a context's `stack.image` may come from (`allowed_registries` in `agentsmith.yml`). Each entry is a prefix of the image reference as Docker reads it, so an image with no registry host counts as `docker.io`: `sbtscala/` and `docker.io/sbtscala/` are the same entry, `docker.io/library/` is the Docker Hub official images (`node:22-bookworm`), and `docker.io/` alone trusts all of Docker Hub. With no entry the built-in default applies (`mcr.microsoft.com/`, `ghcr.io/` and `docker.io/library/`), and adding the first entry starts from those three as visible, removable rows, so naming one registry doesn't silently drop the others. **Allow new registries** (`allow_new_registries`) lets a ticket's code run add the registry of an image the list refuses, as a change attributed to that run and recorded in its decisions; a pull-request review or a security scan never adds one. Below it, **In force now** shows the boundary the next decision is judged against, as the server reads it, and says when the form has unsaved changes. A save applies to the next image decision. The boundary judges the `stack.image` a context declares, and a refused one falls back to the language default. An image you name yourself in a project's sandbox tab is your choice and passes as written, and so do the built-in fallbacks.
+- **Trusted image registries**: where a context's `stack.image` may come from (`allowed_registries` in `codeably.yml`). Each entry is a prefix of the image reference as Docker reads it, so an image with no registry host counts as `docker.io`: `sbtscala/` and `docker.io/sbtscala/` are the same entry, `docker.io/library/` is the Docker Hub official images (`node:22-bookworm`), and `docker.io/` alone trusts all of Docker Hub. With no entry the built-in default applies (`mcr.microsoft.com/`, `ghcr.io/` and `docker.io/library/`), and adding the first entry starts from those three as visible, removable rows, so naming one registry doesn't silently drop the others. **Allow new registries** (`allow_new_registries`) lets a ticket's code run add the registry of an image the list refuses, as a change attributed to that run and recorded in its decisions; a pull-request review or a security scan never adds one. Below it, **In force now** shows the boundary the next decision is judged against, as the server reads it, and says when the form has unsaved changes. A save applies to the next image decision. The boundary judges the `stack.image` a context declares, and a refused one falls back to the language default. An image you name yourself in a project's sandbox tab is your choice and passes as written, and so do the built-in fallbacks.
 
-**Harden sandboxes** (`hardening_enabled` in `agentsmith.yml`, off by default) runs Docker and Kubernetes sandboxes as uid 1000 with no Linux capabilities and no privilege escalation. It needs a server restart. Before turning it on, find the projects whose prerequisites install system packages (`apt-get`, `npm install -g`): they fail until their sandbox tab turns on **run sandboxes as root**, which then shows a warning on each of their runs. [Kubernetes](../host-it/kubernetes.md#what-a-sandbox-pod-runs-as) has the details.
+**Harden sandboxes** (`hardening_enabled` in `codeably.yml`, off by default) runs Docker and Kubernetes sandboxes as uid 1000 with no Linux capabilities and no privilege escalation. It needs a server restart. Before turning it on, find the projects whose prerequisites install system packages (`apt-get`, `npm install -g`): they fail until their sandbox tab turns on **run sandboxes as root**, which then shows a warning on each of their runs. [Kubernetes](../host-it/kubernetes.md#what-a-sandbox-pod-runs-as) has the details.
 
 Every one of these except `MaxConcurrentSandboxes`, hardening and the registry boundary can be overridden per project in the project drawer's sandbox tab (see [The Config studio](config-studio.md#the-project-drawer)). Image pull secrets and what the hold does to capacity live with the rest of the sandbox model on [Sandbox architecture](../reference/concepts/sandbox-architecture.md), and the registry boundary from the cluster side on [Kubernetes](../host-it/kubernetes.md#which-registries-a-toolchain-image-may-come-from).
 
@@ -203,7 +203,7 @@ codeably sets some fields itself, whatever the template says, when the template 
 - pod labels `app.kubernetes.io/name: app` and `agent-smith.io/poc: <name>` (the Service selector matches them).
 - the Deployment's annotation `argocd.argoproj.io/sync-wave: "1"`. Everything else, the sealed secrets included, stays in wave 0, so they are applied and healthy before the pod starts.
 - container `app`: the image by digest; a readiness probe, `httpGet` on the PoC's readiness path or `tcpSocket` on the port when it has none; `envFrom` the ConfigMap `poc-config` unless the template places `{variables}`, plus the Secret `poc-secrets` only when the PoC has a secret variable and the template does not place `{sealed_variables}`. The template's other `envFrom` items are kept after these; its own references to `poc-config` or `poc-secrets` are replaced. Proxy variables are the template's own.
-- the pod annotation `agent-smith.io/variables-checksum`, so a variable change restarts the pod.
+- the pod annotation `codeably.ai/variables-checksum` (a Deployment rendered before 2026-12-02 carries `agent-smith.io/variables-checksum`, still read), so a variable change restarts the pod.
 
 On an Ingress named `app`: the host on every rule; its class, annotations and TLS are the template's own. An HTTPRoute gets its host from `{host}`. A template without them is filled as it is.
 
@@ -278,7 +278,7 @@ spec:
             image: "{image}"
             replicas: {replicas}
             podAnnotations:
-              agent-smith.io/variables-checksum: "{variables_checksum}"
+              codeably.ai/variables-checksum: "{variables_checksum}"
             envFrom:
               - configMapRef: { name: poc-config }
               - secretRef: { name: poc-secrets, optional: true }
@@ -400,8 +400,8 @@ Whether a run records its conversation (every prompt as sent, every answer, ever
 
 ## What the settings rail leaves out
 
-`persistence:` is absent on purpose. It's bootstrap only, read from the file before the server can talk to a database, so making it editable in a UI backed by that database would be a circle. Change it in `agentsmith.yml` and restart.
+`persistence:` is absent on purpose. It's bootstrap only, read from the file before the server can talk to a database, so making it editable in a UI backed by that database would be a circle. Change it in `codeably.yml` and restart.
 
-`auth:` and `tool_runner:` are bootstrap as well: the token authority is wired before the database is reachable, and the scanners' runner is built at start. Both stay in the server's own `agentsmith.yml`. An import doesn't store them and says so, as it does for every other key of the file it doesn't keep.
+`auth:` and `tool_runner:` are bootstrap as well: the token authority is wired before the database is reachable, and the scanners' runner is built at start. Both stay in the server's own `codeably.yml`. An import doesn't store them and says so, as it does for every other key of the file it doesn't keep.
 
 `secrets:` is absent because it has its own catalog. The studio holds names, and values stay in the environment.

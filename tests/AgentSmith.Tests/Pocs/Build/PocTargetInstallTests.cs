@@ -156,7 +156,7 @@ public sealed class PocTargetInstallTests
         starter.Should().Contain("- name: \"poc-gateway\"").And.Contain("namespace: \"gateway-system\"")
             .And.Contain("hostnames: [\"{host}\"]").And.NotContain("@@");
         starter.Should().Contain("image: \"{image}\"").And.Contain("replicas: {replicas}")
-            .And.Contain("optional: true").And.Contain("agent-smith.io/variables-checksum: \"{variables_checksum}\"");
+            .And.Contain("optional: true").And.Contain("codeably.ai/variables-checksum: \"{variables_checksum}\"");
     }
 
     [Fact]

@@ -94,7 +94,7 @@ public sealed class CatalogPrinciplesTemplateSource(
         return $"""
             # Coding Principles
 
-            <!-- agentsmith:principles composed=core+{slug}{composed} status=proposed -->
+            <!-- codeably:principles composed=core+{slug}{composed} status=proposed -->
 
             Transferred by init-project from the authored universal core plus the
             '{slug}' language delta.{named} RATIFY by reviewing this file in the init pull

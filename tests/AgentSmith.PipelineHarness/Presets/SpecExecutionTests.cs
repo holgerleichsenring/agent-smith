@@ -145,7 +145,7 @@ public sealed class SpecExecutionTests
             "the master's question must park the ticket in one provider call").Subject;
         park.Status.Should().Be("Question");
         park.Comment.Should().Contain("Which auth scheme should the widget endpoint use?");
-        park.Comment.Should().Contain("agent-smith",
+        park.Comment.Should().Contain("codeably:open-questions",
             "the comment must carry the open-questions marker the answer parser keys on");
 
         // A parked run ships nothing: no specs/done record, no PR path.

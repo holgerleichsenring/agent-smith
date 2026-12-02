@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-ab71a
+
+decisions:
+  - category: Scope
+    chose: "Hidden markers are written as codeably and read under both names, for good"
+    over: "de1ed's 'markers stay as written, no dual read now'"
+    reason: >
+      decider: operator (2026-12-02 brief of series ab71: write the new form, read old and new everywhere codeably
+      parses them). de1ed deferred the marker rename to the layer that renames binary and env names; this series is that
+      layer, and the operator chose the dual read de1ed had refused for its own, earlier step. Read for good, as de1ee
+      decided for comment headings: tickets, pull requests and repository files are never migrated.
+  - category: Architecture
+    chose: "One RenamedMarker(Current, Retired) type in Contracts; each marker is a value of it"
+    over: "Each reader carrying its own pair of literals or regex alternation"
+    reason: "decider: claude. Writers keep their const (it feeds const strings and attribute regexes); readers ask the pair. Regex-only readers (spec region, label note, principles) alternate the two consts."
+  - category: Architecture
+    chose: "A new base-refresh note counts as ours"
+    over: "Keeping base-refresh outside OwnPrNoteMarker by giving it a non-matching spelling"
+    reason: >
+      decider: claude. Its old '<!-- agent-smith:' never matched the '<!-- agentsmith:' prefix, so a refusal posted by
+      our own token was read as a reviewer's note — a slip, not a design. The old spelling stays out of the prefix (no
+      second widening); the follow-up resolves both forms.
+  - category: Scope
+    chose: "agent-smith.io/poc, Docker container labels and sandbox pod metadata keep their names"
+    over: "Renaming them with the annotation"
+    reason: "decider: claude. The poc label sits in an immutable Deployment selector — a new key fails every existing PoC's sync; container and pod labels are how the reaper finds a one-run sandbox, so a rename orphans those in flight."
+  - category: Implementation
+    chose: "A render removes agent-smith.io/variables-checksum and sets codeably.ai/variables-checksum; the Argo read takes the new key, else the old"
+    over: "Writing both keys"
+    reason: "decider: claude. The key change restarts a PoC's pods once at its next deploy (the template changed); two keys would keep the old one forever."
+  - category: Scope
+    chose: "X-AgentSmith-Change is accepted until ab71g; X-Codeably-Change is documented"
+    over: "Accepting the old header for good"
+    reason: "decider: operator (the brief's transition rule: a named, time-boxed fallback). Unlike a marker it is configuration an operator can change in one subscription."
+  - category: Scope
+    chose: "Rolling upgrade: an old replica reads a new '<!-- codeably:' note as foreign"
+    over: "Shipping the readers one release before the writers"
+    reason: "decider: claude. The worst an old replica does is re-read a pull-request record or offer a note to the command parser, which finds no command in it; the window is one rollout."

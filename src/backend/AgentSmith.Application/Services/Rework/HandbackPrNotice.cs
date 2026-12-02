@@ -15,7 +15,7 @@ namespace AgentSmith.Application.Services.Rework;
 /// </summary>
 public sealed partial class HandbackPrNotice(ISourceProviderFactory sources, ILogger<HandbackPrNotice> logger) : IHandbackPrNotice
 {
-    public const string Marker = "<!-- agentsmith:handback -->";
+    public const string Marker = "<!-- codeably:handback -->"; // 2026-12-02-ab71a: was <!-- agentsmith:handback -->
 
     public async Task PostAsync(PipelineContext pipeline, string handback, CancellationToken cancellationToken)
     {

@@ -30,7 +30,13 @@ public sealed class RefreshedPullRequestFollowUp(
     private async Task<int> ResolveAsync(ISourceProvider provider, string url, string number, CancellationToken ct)
     {
         if (provider is not IPrMarkedThreadResolver threads) return 0;
-        try { return await threads.ResolveMarkedThreadsAsync(number, RefreshBranchBaseHandler.Marker, ct); }
+        try
+        {
+            var resolved = 0;
+            foreach (var marker in RefreshBranchBaseHandler.Markers.Forms) // 2026-12-02-ab71a
+                resolved += await threads.ResolveMarkedThreadsAsync(number, marker, ct);
+            return resolved;
+        }
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
         {
             logger.LogWarning(ex, "{Url}: the earlier refusal threads were not resolved", url);

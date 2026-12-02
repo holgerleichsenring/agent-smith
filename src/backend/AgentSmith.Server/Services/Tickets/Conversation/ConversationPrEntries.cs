@@ -36,7 +36,7 @@ public static partial class ConversationPrEntries
             entry.File, entry.Line,
             new { entry.Decision, entry.Standing, entry.Resolved, entry.ThreadHostId, entry.Truncated, entry.IsBot },
             record.Url, TicketTextFormat.Markdown);
-        if (!entry.IsOurs || !entry.Body.TrimStart().StartsWith(PrCommandTexts.Marker, StringComparison.Ordinal)) return view;
+        if (!entry.IsOurs || !PrCommandTexts.Markers.StartsIn(entry.Body.TrimStart())) return view;
         if (entry.Body.Contains(StartedNothing, StringComparison.OrdinalIgnoreCase))
             return view with { Kind = TicketConversationKinds.CommandAnswer, Detail = new { StartedNothing = true } };
         var named = NamedRun().Match(entry.Body) is { Success: true } match ? match.Groups[1].Value : null;

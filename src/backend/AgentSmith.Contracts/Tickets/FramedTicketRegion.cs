@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using AgentSmith.Contracts.Naming;
 
 namespace AgentSmith.Contracts.Tickets;
 
@@ -27,10 +28,22 @@ namespace AgentSmith.Contracts.Tickets;
 public static partial class FramedTicketRegion
 {
     /// <summary>The stable identifier a rewrite matches. Never reworded.</summary>
-    public const string BeginIdentifier = "agentsmith:spec:begin";
+    public const string BeginIdentifier = "codeably:spec:begin";
 
     /// <inheritdoc cref="BeginIdentifier"/>
-    public const string EndIdentifier = "agentsmith:spec:end";
+    public const string EndIdentifier = "codeably:spec:end";
+
+    /// <summary>2026-12-02-ab71a: the identifiers written before the rename; read for good, never written.</summary>
+    public const string RetiredBeginIdentifier = "agentsmith:spec:begin";
+
+    /// <inheritdoc cref="RetiredBeginIdentifier"/>
+    public const string RetiredEndIdentifier = "agentsmith:spec:end";
+
+    /// <summary>2026-12-02-ab71a: the begin identifier under either name.</summary>
+    public static RenamedMarker BeginMarker { get; } = new(BeginIdentifier, RetiredBeginIdentifier);
+
+    /// <summary>2026-12-02-ab71a: the end identifier under either name.</summary>
+    public static RenamedMarker EndMarker { get; } = new(EndIdentifier, RetiredEndIdentifier);
 
     /// <summary>The begin marker EXPLAINS ITSELF, because on Jira a person reads it literally.</summary>
     public const string Begin = "<!-- " + BeginIdentifier
@@ -58,7 +71,7 @@ public static partial class FramedTicketRegion
 
     // A marker without its partner: the framework's text is in there somewhere, so a second region would duplicate it.
     private static bool Damaged(string? body) => body is not null
-        && (body.Contains(BeginIdentifier, StringComparison.Ordinal) || body.Contains(EndIdentifier, StringComparison.Ordinal));
+        && (BeginMarker.In(body) || EndMarker.In(body));
 
     /// <summary>Whether this body carries a complete framework region.</summary>
     public static bool Marked(string? body) => !string.IsNullOrEmpty(body) && Pair().IsMatch(body);
@@ -66,7 +79,8 @@ public static partial class FramedTicketRegion
     // Non-greedy to the close for the reason the label note's stripper is: the display sentence
     // is prose, and a rewording of it could legitimately contain a '>'.
     [GeneratedRegex(
-        @"<!--\s*" + BeginIdentifier + @".*?-->.*?<!--\s*" + EndIdentifier + @"\s*-->",
+        @"<!--\s*(?:" + BeginIdentifier + "|" + RetiredBeginIdentifier + @").*?-->.*?<!--\s*(?:"
+        + EndIdentifier + "|" + RetiredEndIdentifier + @")\s*-->",
         RegexOptions.Singleline)]
     private static partial Regex Pair();
 }

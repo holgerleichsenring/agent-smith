@@ -1,7 +1,7 @@
 # PR Comment Integration
 
 !!! note "Which surface reads this"
-    The YAML on this page is the file format. On a server the same values live in the database and are edited in the [Config studio](../../configure-it/config-studio.md); the CLI reads them from `agentsmith.yml`. `agent-smith config import` moves one into the other. See [Where configuration lives](../../configure-it/index.md).
+    The YAML on this page is the file format. On a server the same values live in the database and are edited in the [Config studio](../../configure-it/config-studio.md); the CLI reads them from `codeably.yml`. `agent-smith config import` moves one into the other. See [Where configuration lives](../../configure-it/index.md).
 
 codeably can be started and answered from pull request comments, and a label on a pull request can ask for a security scan. All of it arrives through the same webhook receiver.
 
@@ -84,7 +84,7 @@ On GitLab (19.3 or later), **Request changes** on a codeably merge request start
 
 A comment counts as codeably's own only when it carries its marker **and** was written by the account behind the repository's token, on every host; a pasted marker is a stranger's comment, never collected as ours and never deleted when a review is re-posted.
 
-On Azure DevOps, add a **Pull request updated** subscription filtered to **Reviewer vote changed** (`ReviewerVoteNotification`) with the HTTP header `X-AgentSmith-Change: review-vote` and the same Basic credentials. A **Pull request created** or **Source branch updated** subscription is no longer needed: neither starts anything.
+On Azure DevOps, add a **Pull request updated** subscription filtered to **Reviewer vote changed** (`ReviewerVoteNotification`) with the HTTP header `X-Codeably-Change: review-vote` and the same Basic credentials. A subscription that still sends `X-AgentSmith-Change` is accepted until the first release on or after 2027-03-01. A **Pull request created** or **Source branch updated** subscription is no longer needed: neither starts anything.
 
 ## The pull request's record
 

@@ -1,6 +1,6 @@
 # Coding Principles
 
-<!-- agentsmith:principles composed=core+scala status=proposed -->
+<!-- codeably:principles composed=core+scala status=proposed -->
 
 Transferred by init-project from the authored universal core plus the
 'scala' language delta. RATIFY by reviewing this file in the init pull

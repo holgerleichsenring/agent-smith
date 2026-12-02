@@ -7,7 +7,7 @@ namespace AgentSmith.Tests.SpecDialog;
 /// <summary>2026-11-10-14a3c: each distinct principles file once, as status, Project Specifics and path.</summary>
 public sealed class DesignPrinciplesDigestTests
 {
-    private const string Body = "# Coding Principles\n\n<!-- agentsmith:principles composed=core+csharp status=proposed -->\n\n"
+    private const string Body = "# Coding Principles\n\n<!-- codeably:principles composed=core+csharp status=proposed -->\n\n"
         + "## One responsibility per unit\n\nA long rule body.\n\n## Project Specifics (ratified additions)\n\n"
         + "- Money is decimal, never double.\n";
 

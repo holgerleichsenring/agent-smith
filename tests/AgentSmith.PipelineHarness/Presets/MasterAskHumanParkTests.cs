@@ -53,7 +53,7 @@ public sealed class MasterAskHumanParkTests
             "the master's question must park the ticket in one provider call").Subject;
         park.Status.Should().Be("Question", "the ticket must move to needs_clarification_status");
         park.Comment.Should().Contain("Should the refresh window be 5 or 15 minutes?");
-        park.Comment.Should().Contain("agent-smith",
+        park.Comment.Should().Contain("codeably:open-questions",
             "the comment must carry the open-questions marker the answer parser keys on");
     }
 
