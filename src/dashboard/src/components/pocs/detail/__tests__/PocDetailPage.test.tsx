@@ -139,7 +139,7 @@ describe("PocDetailPage", () => {
   it("PocDetailPage_ArgoRefused_AddressAnswered_SaysTheAppRuns", async () => {
     getRevisions.mockResolvedValue({ revisions: [revision(3, { current: true, rolloutState: "refused", liveUrl: "http://todo.poc.example.internal" })] });
     await shown();
-    expect(screen.getByTestId("poc-detail-argo-refused")).toHaveTextContent("the address answers, so the app runs");
+    expect(screen.getByTestId("poc-detail-argo-refused")).toHaveTextContent("the app answered at its address, so it runs");
   });
 
   it("PocDetailPage_NotConnected_ShowsNoWarning", async () => {

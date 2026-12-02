@@ -44,7 +44,7 @@ public sealed class PocNotFollowedRecord(IPocRolloutStore store, PocAddressWatch
             ? $"Argo CD refused to show the rollout: {end.Why}"
             : $"Argo CD is not connected ({end.Why})";
         var seen = check is null ? string.Empty : $" {check.Sentence}.";
-        var maybe = end.RolloutState == PocRolloutStates.Refused && check is { Answered: null }
+        var maybe = end.RolloutState == PocRolloutStates.Refused && check is { Confirmed: null }
             ? " It may not be running: fix the token or the root application in Argo CD, then retry." : string.Empty;
         return $"{what} is committed to the GitOps repo; {argo}, so codeably does not follow the rollout.{seen} The PoC is {state} as "
             + $"committed.{maybe}";

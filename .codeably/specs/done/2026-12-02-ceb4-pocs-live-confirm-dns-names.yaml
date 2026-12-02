@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-ceb4
+goal: "Live without Argo CD needs a confirming answer (a 404 is not live), and Check template warns when a name that must start with a letter is rendered from a key that starts with a digit."
+
+applies_to: "default (PocAddressAnswer, PocAddressWatch, PocAddressCheck, PocNotFollowedRecord, PocTemplateExample, PocTemplateChecklist + PocTemplateDnsNames, PocPlaceholders doc) + dashboard (Live and Argo-refused words) + docs (pocs-platform, how-it-works/pocs, settings, agentsmith-yml)"
+
+requires: [2026-12-02-d5ff, 2026-12-01-b518d, 2026-12-01-ebf3c]
+
+upgrade_impact: "Behind pocs.enabled. No schema or config change. A follow without Argo CD now stores LiveUrl only for a confirming answer; a revision whose earlier check stored a LiveUrl for a 404 keeps it until its next deploy, retry, start or rollback re-checks. Check template's example PoC is now '1-example' (file deploy/1-example.yaml, Application poc-1-example)."
+
+facts:
+  - claim: "d5ff counts any status below 500 as answered; the answered scheme://host becomes the revision's LiveUrl, which makes the shown state ready instead of deployed."
+    evidence: "src/backend/AgentSmith.Contracts/Pocs/PocAddressAnswer.cs:7, src/backend/AgentSmith.Application/Services/Pocs/Rollout/PocAddressCheck.cs:10, src/backend/AgentSmith.Application/Services/Pocs/Rollout/PocNotFollowedRecord.cs:26-28, src/backend/AgentSmith.Contracts/Pocs/PocStates.cs:41"
+  - claim: "Other readers of LiveUrl key on null or not null only, so a LiveUrl written only for a confirming answer flows through them unchanged."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Rollouts/PocRolloutReader.cs:29, src/backend/AgentSmith.Server/Services/Pocs/Transfer/PocTransferBriefing.cs:25"
+  - claim: "The probe does not follow redirects and records only the status."
+    evidence: "src/backend/AgentSmith.Infrastructure/Services/Pocs/HttpPocAddressProbe.cs:7-8, src/backend/AgentSmith.Contracts/Pocs/PocAddressAnswer.cs:5"
+  - claim: "An https answer with any status skips the http try; only an https answer without a status tries http."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Rollout/PocAddressWatch.cs:36-44"
+  - claim: "The readiness path, when the PoC has one, is already the probed path."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Rollout/PocAddressWatch.cs:46-47, src/backend/AgentSmith.Application/Services/Pocs/Rollout/PocAddressWatch.cs:28"
+  - claim: "The dashboard reads only liveUrl set or not: the Live stage, the refused note and the shown state."
+    evidence: "src/dashboard/src/lib/pocChain.ts:147-150, src/dashboard/src/components/pocs/detail/ArgoRefusedNote.tsx:19"
+  - claim: "Check template fills the template for the example PoC 'example', which starts with a letter, so a key-derived name that breaks for '<id>-<slug>' keys passes the check."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocTemplateExample.cs:13, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocTemplateCheck.cs:36-41"
+  - claim: "{app} is the technical key '<id>-<slug>' for a new PoC; {namespace} is 'poc-<key>'."
+    evidence: "docs/configure-it/settings.md:186-187, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocPlaceholders.cs:24-25"
+
+scope:
+  in: >
+    LIVE RULE: an answer CONFIRMS the app when its status is 2xx or 3xx, or 401/403 when the probed path is '/' (an
+    auth proxy or the app refused an anonymous caller; a gateway-wide auth proxy answering 401 for every host would
+    still confirm, and the docs say so). With a readiness path (probed path not '/') only 2xx/3xx confirm. EXCEPT: an
+    http 3xx whose Location is https on the same host does not confirm (an http listener that upgrades every host says
+    nothing about a route); the probe now returns the Location header (PocAddressAnswer.Location). A 404 or any other
+    4xx is an answer that does not confirm; a 5xx, a connection error, a TLS error or a timeout is no answer.
+    PocAddressAnswer.Confirms (derived from the answer's own url path and Location, no parameter) holds the rule. The
+    watch keeps polling until an answer confirms or the wait/budget ends (pocs.rollout.address_wait_seconds unchanged);
+    https first, then http whenever https does not confirm (an https listener with no route answers 404 while the http
+    listener routes). A round keeps its most telling answer (any status beats no answer; https's on a tie). The note
+    names it: no answer; a 404 = 'the address answers, but nothing is routed there yet (404)'; a 5xx = only a server
+    error; another status = did not confirm the app. LiveUrl is the confirming answer's
+    scheme://host, null otherwise, so Shown stays 'deployed' (neutral) and Live stays pending 'not confirmed'.
+    WORDS: the step sentence, the refused note ('the app answered at its address, so it runs' / 'the address did not
+    confirm the app ... (no answer, or nothing routed there yet)'), the Live stage and the address_wait help say
+    'confirm', never 'answers so it runs'. Docs state the rule.
+    NAMES: PocTemplateExample's key becomes '1-example' (a realistic '<id>-<slug>' key starting with a digit). A new
+    checklist item 'dns_names', present only when it warns (like sync_scope): in the filled documents, a Service's
+    metadata.name; an Argo Application's spec.source.helm.releaseName (and each spec.sources[] entry); and in its helm
+    valuesObject (or values parsed as YAML; a values string that does not parse is skipped, never failing the check) the keys app.name, deployments[].name, nameOverride and fullnameOverride —
+    any of these starting with a digit is named with its value, and the sentence says a Service name must start with a
+    letter (DNS-1035), names should come from {namespace}, and that it is a hint over these fields only. Never a
+    failure of the check (Ok=false is the ⚠ every item uses; it refuses nothing).
+    DOCS: the placeholder tables (pocs-platform.md, settings.md) and PocPlaceholders say {app} may start with a digit
+    and fits labels, file names and images, names that must be DNS-1035 come from {namespace}; the example templates
+    use "{namespace}" for name values; how-it-works/pocs.md says when Live is confirmed; Check template's example name
+    in the docs becomes poc-1-example (settings.md, pocs-platform.md). PocTemplateCheckTests' example names move to
+    1-example. The unrelated Server/Services/Pocs/Naming/PocAddressAnswer and Import/PocAddressCheck are not touched.
+  out: "Changing the key format. Re-checking stored LiveUrls. Checking any other chart value or a Deployment's name (DNS-1123 allows a leading digit)."
+
+steps:
+  - id: live
+    action: "PocAddressAnswer.Confirms, PocAddressWatch (http fallback, notes), PocAddressCheck.Confirmed + sentence, PocNotFollowedRecord."
+  - id: names
+    action: "PocTemplateExample '1-example', PocTemplateDnsNames, checklist item, PocPlaceholders doc comment."
+  - id: dashboard
+    action: "i18n en/de for Live, refused note, address wait help."
+  - id: docs
+    action: "pocs-platform.md, settings.md, how-it-works/pocs.md, agentsmith-yml.md."
+  - id: tests
+    action: "Below."
+
+tests:
+  - "HttpPocAddressProbeTests (probe and PocAddressAnswer.Confirms):200, 301 confirm; 401/403 confirm on '/', not on a readiness path; 404, 400 answer but do not confirm; 502 is no answer; http 308 to https on the same host does not confirm, to another path on http does; the probe returns Location"
+  - "PocAddressWatchTests: 404 on both schemes until the wait ends -> no LiveUrl, note says nothing is routed there yet (404); https 404 then http 200 -> http; https 404 then http 301 to https -> not confirmed; https 404 then http no answer -> the note keeps the 404; readiness path + 401 -> not confirmed"
+  - "PocRolloutFollowHandlerTests: no Argo + 404 -> ok, unfollowed, LiveUrl null"
+  - "PocTemplateCheckTests: example file is deploy/1-example.yaml; a chart template with name '{app}' in valuesObject.app and deployments, a releaseName '{app}' and a Service named '{app}' -> one dns_names warning naming each field; the same with '{namespace}' -> no dns_names item; starter -> no item; an unparseable values string -> no dns_names item, the other items unchanged"
+
+done:
+  - "A 404 never makes a PoC Live or Ready; Check template warns on a digit-leading Service/release/chart name; affected tests and the full gate green."

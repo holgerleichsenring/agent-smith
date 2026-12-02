@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-ceb4
+
+decisions:
+  - category: Implementation
+    chose: "Live without Argo CD = a CONFIRMING answer: 2xx or 3xx, or 401/403 when the probed path is '/'; on a readiness path only 2xx/3xx. A 404 and every other 4xx answer but do not confirm; a 5xx, connection/TLS error or timeout is no answer. Rule in PocAddressAnswer.Confirms, derived from the answer's own url path"
+    over: "d5ff's 'any status below 500 = live'; or 2xx only"
+    reason: "decider: operator (2026-12-02 task: a 404 is not live; 401/403 = an auth-protected app answered; with a readiness path require 2xx/3xx). The live PoC read Ready while the gateway answered '404 page not found' for a host with no route. Supersedes d5ff's 'A 404 counts as answered'. A gateway-wide auth proxy answering 401 for every host still confirms; the docs say so."
+  - category: Implementation
+    chose: "An http 3xx whose Location is https on the same host does not confirm; the probe returns the Location header (resolved against the url)"
+    over: "Every 3xx confirms; or a 3xx confirms only on https"
+    reason: "decider: agent, from the adversarial review. An http listener that upgrades every host answers 301/308 for an unrouted host too, which would bring back the false Ready; an app on an http-only cluster may still redirect to its own login page, which must keep confirming."
+  - category: Implementation
+    chose: "http is tried whenever https does not confirm; a round keeps its most telling answer (a status beats no answer, https's on a tie) for the note"
+    over: "d5ff's 'an https status skips http'"
+    reason: "decider: agent. An https listener without the route answers 404 while the http listener routes it; the 404 must survive an http no-answer so the note can say 'nothing is routed there yet (404)'."
+  - category: Implementation
+    chose: "No confirmation within pocs.rollout.address_wait_seconds stays neutral: LiveUrl null, shown state 'deployed', Live pending 'not confirmed', the step ok with the note; stored LiveUrls from earlier checks are not re-checked"
+    over: "Failing the step, or a migration clearing existing LiveUrls"
+    reason: "decider: operator for neutral (task: 'a neutral not-confirmed sentence, not red'); agent for no data repair: startup changes nothing, and the next deploy, retry, start or rollback re-checks."
+  - category: Implementation
+    chose: "Check template's example key is '1-example' (realistic <id>-<slug>), and a 'dns_names' warning lists every rendered field that starts with a digit: a Service's metadata.name, an Application's helm releaseName (source and sources[]), and in valuesObject or a values string read as YAML the keys app.name, deployments[].name, nameOverride, fullnameOverride. Present only when it warns; a values string that does not parse is skipped"
+    over: "Keeping 'example' (hides digit-leading names); validating every value of any chart; making it a failure; changing the key format"
+    reason: "decider: operator (task: warning not failure, YAML structure checks fine, a heuristic only when worded as a hint, keep the key format — branches, folders, images and existing PoCs use it); agent for the field list: the fields a chart conventionally turns into a Service name, as the docs' own example shows. Deployment names are DNS-1123 and may start with a digit, so they are not checked."
+  - category: Scope
+    chose: "Placeholder tables, PocPlaceholders and the docs' example templates: {app} may start with a digit (labels, files, images); names that must be DNS-1035 come from {namespace}"
+    over: "Introducing a new placeholder for a letter-leading name"
+    reason: "decider: operator (task: the template now uses {namespace}). {namespace} is poc-<key>, already letter-leading and unique per PoC; no second placeholder needed."

@@ -25,9 +25,9 @@ public sealed class PocTemplateCheckTests
 
         var report = await Sut().RunAsync(new PocTemplateCheckRequest(target), default);
 
-        report.Files.Should().ContainSingle().Which.Name.Should().Be("deploy/example.yaml");
+        report.Files.Should().ContainSingle().Which.Name.Should().Be("deploy/1-example.yaml");
         report.Items.Where(i => !i.Ok).Should().BeEmpty();
-        report.Files[0].Text.Should().Contain("example.poc.example.internal").And.Contain("kind: HTTPRoute")
+        report.Files[0].Text.Should().Contain("1-example.poc.example.internal").And.Contain("kind: HTTPRoute")
             .And.Contain("kind: ConfigMap").And.Contain("kind: SealedSecret");
     }
 
@@ -40,7 +40,7 @@ public sealed class PocTemplateCheckTests
         var report = await Sut().RunAsync(new PocTemplateCheckRequest(Target()), default);
 
         report.Items.Where(i => !i.Ok).Select(i => i.Key).Should().Equal("argo");
-        report.Items.Single(i => i.Key == "argo").Sentence.Should().Contain("no Application poc-example");
+        report.Items.Single(i => i.Key == "argo").Sentence.Should().Contain("no Application poc-1-example");
     }
 
     // 2026-12-01-2e9e: deploy_root empty is the repo root, so the template folder lies in the root application's scope.
@@ -87,6 +87,59 @@ public sealed class PocTemplateCheckTests
         strict.Items.Single(i => i.Key == "variables").Ok.Should().BeTrue();
         strict.Items.Single(i => i.Key == "secrets_scope").Should().Match<PocTemplateCheckItem>(i => !i.Ok && i.Sentence.Contains("secrets.scope"));
         wide.Items.Single(i => i.Key == "secrets_scope").Should().Match<PocTemplateCheckItem>(i => i.Ok && i.Sentence.Contains("namespace-wide"));
+    }
+
+    // 2026-12-02-ceb4: the example key starts with a digit like a real one, so names taken from {app} show; {namespace} does not.
+    private static string NamedChart(string name) => "apiVersion: argoproj.io/v1alpha1\nkind: Application\nmetadata:\n  name: poc-{app}\n"
+        + $"spec:\n  project: pocs\n  source:\n    helm:\n      releaseName: \"{name}\"\n      valuesObject:\n        app:\n          name: \"{name}\"\n"
+        + $"        deployments:\n          - name: \"{name}\"\n            image: \"{{image}}\"\n            replicas: {{replicas}}\n"
+        + "  destination:\n    namespace: \"{namespace}\"\n---\napiVersion: v1\nkind: Service\nmetadata:\n"
+        + $"  name: \"{name}\"\n  namespace: \"{{namespace}}\"\n";
+
+    [Fact]
+    public async Task Run_NamesFromApp_WarnDnsNames_NamingEachField()
+    {
+        Seed([new("application.yaml", NamedChart("{app}"))]);
+
+        var report = await Sut().RunAsync(new PocTemplateCheckRequest(Target()), default);
+
+        report.Items.Single(i => i.Key == "dns_names").Should().Match<PocTemplateCheckItem>(i => !i.Ok
+            && i.Sentence.Contains("the Service's metadata.name is \"1-example\"") && i.Sentence.Contains("helm releaseName is \"1-example\"")
+            && i.Sentence.Contains("values app.name is \"1-example\"") && i.Sentence.Contains("values deployments[].name is \"1-example\"")
+            && i.Sentence.Contains("{namespace}") && i.Sentence.Contains("DNS-1035"));
+    }
+
+    [Fact]
+    public async Task Run_NamesFromNamespace_HaveNoDnsNamesItem()
+    {
+        Seed([new("application.yaml", NamedChart("{namespace}"))]);
+
+        var report = await Sut().RunAsync(new PocTemplateCheckRequest(Target()), default);
+
+        report.Items.Should().NotContain(i => i.Key == "dns_names");
+    }
+
+    [Fact]
+    public async Task Run_TheGatewayStarter_HasNoDnsNamesItem()
+    {
+        Seed(PocRenderRig.StarterTemplate().Files);
+
+        (await Sut().RunAsync(new PocTemplateCheckRequest(Target()), default)).Items.Should().NotContain(i => i.Key == "dns_names");
+    }
+
+    [Fact]
+    public void DnsNames_AValuesStringThatIsNoYaml_IsSkipped_AValuesStringIsRead()
+    {
+        static YamlDotNet.RepresentationModel.YamlMappingNode App(string values)
+        {
+            var stream = new YamlDotNet.RepresentationModel.YamlStream();
+            stream.Load(new StringReader("kind: Application\nspec:\n  source:\n    helm:\n      values: |\n"
+                + string.Concat(values.Split('\n').Select(l => $"        {l}\n"))));
+            return (YamlDotNet.RepresentationModel.YamlMappingNode)stream.Documents[0].RootNode;
+        }
+
+        PocTemplateDnsNames.DigitLeading([App("a: [")]).Should().BeEmpty();
+        PocTemplateDnsNames.DigitLeading([App("fullnameOverride: 1-example")]).Should().Equal("values fullnameOverride is \"1-example\"");
     }
 
     [Fact]

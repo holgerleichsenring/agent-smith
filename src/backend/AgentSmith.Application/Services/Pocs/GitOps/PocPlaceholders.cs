@@ -8,7 +8,9 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 /// {variables_checksum} the seal's checksum. Replaced as text before the file is parsed, so an unquoted {replicas}
 /// reads as an integer; the default template quotes each string. 2026-12-01-6f93: {variables} and {sealed_variables}
 /// become sentinels here, which <see cref="PocVariablePlacer"/> turns into the PoC's variables as flow mappings once
-/// the file is parsed — only a parsed node tells a whole value from a string fragment.</summary>
+/// the file is parsed — only a parsed node tells a whole value from a string fragment. 2026-12-02-ceb4: {app} is the
+/// key '&lt;id&gt;-&lt;slug&gt;' and may start with a digit — fit for labels, file names and images, not for a name that must be
+/// a DNS-1035 label (a Service, a Helm release a chart names its Service after); those take {namespace} (poc-&lt;key&gt;).</summary>
 public static class PocPlaceholders
 {
     public const string Checksum = "{variables_checksum}";
