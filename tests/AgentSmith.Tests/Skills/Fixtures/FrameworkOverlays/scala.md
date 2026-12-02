@@ -1,6 +1,6 @@
 # Scala Delta
 
-<!-- agentsmith:principles-delta scala v1 -->
+<!-- codeably:principles-delta scala v1 -->
 
 ## Additions
 

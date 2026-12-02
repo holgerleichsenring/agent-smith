@@ -11,7 +11,7 @@ Specifics" below; a re-init preserves this file, and a refresh keeps that sectio
 
 # Universal Coding Principles (Core)
 
-<!-- agentsmith:principles-core v1 -->
+<!-- codeably:principles-core v1 -->
 
 These principles are authored gold. They are authoritative: code moves toward
 them — they are never inferred from the code that happens to exist. They state
@@ -125,7 +125,7 @@ states what applies instead.
 
 # .NET / C# Delta
 
-<!-- agentsmith:principles-delta csharp v1 -->
+<!-- codeably:principles-delta csharp v1 -->
 
 ## Additions
 
@@ -136,7 +136,7 @@ states what applies instead.
   extract helper methods when reached. The Limits section states it as data.
   Source: measured — the p95 of CleanArchitecture (39), efcore (56) and
   aspire (70), tests and generated code excluded, ratified 2026-10-06
-  (agent-smith decisions/2026-10-03-24d4.yaml). No C# tool enables a method-length rule by default.
+  (codeably decisions/2026-10-03-24d4.yaml). No C# tool enables a method-length rule by default.
 - No class line limit is set: no C# source states one as a rule, and the
   same reference repositories' p95 ranges from 78 to 697 lines. Split by
   responsibility, as the core requires.

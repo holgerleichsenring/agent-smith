@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-2558
+goal: "codeably pins codeably-skills v5.51.0 and downloads only codeably-skills-<version>.tar.gz; the evidence grammar also accepts the codeably-skills qualifier."
+
+applies_to: "default (AgentSmith.Infrastructure.Core.csproj skills pin, SkillsRepositoryClient, SkillsConfigValidator, EvidencePolicy, EvidenceGrammar, principles goldens, evidence-cases.yaml, docs)"
+
+requires: [2026-12-02-01f0b]
+
+upgrade_impact: >
+  Breaking for a skills mirror and for a skills.version override: the server and `codeably skills pull` download
+  codeably-skills-<version>.tar.gz only, so a mirror needs the new file name and a pulled pin must be v5.51.0 or later
+  (the first release published under that name); an older pin is refused at startup.
+
+facts:
+  - claim: "The embedded catalog pin is v5.50.0, fetched and embedded as agentsmith-skills-$(SkillsCatalogVersion).tar.gz; that tarball is committed under Resources/."
+    evidence: "src/backend/AgentSmith.Infrastructure.Core/AgentSmith.Infrastructure.Core.csproj:54-58"
+  - claim: "The release URL names agentsmith-skills-{version}.tar.gz."
+    evidence: "src/backend/AgentSmith.Infrastructure.Core/Services/Skills/SkillsRepositoryClient.cs:29"
+  - claim: "codeably-skills v5.51.0 is released with codeably-skills-v5.51.0.tar.gz and .sha256 (a5502f90…); no master changed between v5.50.0 and v5.51.0; the principles markers now read codeably:principles-*."
+    evidence: "observed: 2026-12-02, gh release view v5.51.0 -R codeably-ai/codeably-skills; git diff v5.50.0..v5.51.0 --stat -- skills/_masters/ is empty"
+  - claim: "The pulled-pin floor is v5.50.0; releases before v5.51.0 carry only the agentsmith-skills asset name."
+    evidence: "src/backend/AgentSmith.Application/Services/Configuration/SkillsConfigValidator.cs:16"
+  - claim: "Fifteen pipeline-harness fixtures pin skills source default at v3.5.0, so a harness composition downloads that release over the network; v3.5.0 carries only the old asset name."
+    evidence: "tests/AgentSmith.PipelineHarness/Fixtures/agentsmith-admin.yml:112-115"
+  - claim: "The repository evidence policy treats agent-smith-skills and spec-first as unchecked qualifiers."
+    evidence: "src/backend/AgentSmith.Application/Services/Specs/EvidencePolicy.cs:30; src/backend/AgentSmith.Application/Services/Specs/EvidenceGrammar.cs:15"
+  - claim: "codeably's composer inlines the principles marker lines verbatim and does not parse them; the goldens carry them."
+    evidence: "tests/AgentSmith.Tests/Skills/Goldens/principles-csharp.md:14,128"
+  - claim: "The upgrade page says a skills mirror keeps the agentsmith-skills file name; the airgap page names it."
+    evidence: "docs/host-it/upgrading-from-agent-smith.md:75-76; docs/reference/skills/airgap.md:30,45,72"
+
+scope:
+  in: >
+    Pin v5.51.0 with its sha, SkillsCatalogFileName codeably-skills-…; the committed v5.50.0 tarball is replaced by the
+    v5.51.0 one. SkillsRepositoryClient asks for codeably-skills-{version}.tar.gz only (hard cut, 01f0b's decision);
+    its temp file name too. SkillsConfigValidator floor v5.51.0, reason names the asset. EvidencePolicy adds the
+    codeably-skills qualifier beside agent-smith-skills (old specs cite it; specs are immutable); the grammar comment
+    names it. evidence-cases.yaml mirrors the plugin's copy verbatim. Goldens regenerated for the new markers and
+    decisions wording; the overlay test fixtures (copies of the pinned catalog's scala delta and spark overlay) are
+    refreshed from v5.51.0. The harness fixtures switch to skills source embedded (the catalog this build pins, no
+    network). Docs: upgrading-from-agent-smith.md drops the tarball name and the skills markers from "what keeps its
+    name" and gains a skills-catalog checklist item; airgap.md names the new asset, `codeably skills pull` and v5.51.0 in its examples;
+    upgrading.md's existing Unreleased floor line (line 33) is rewritten to v5.51.0 and the asset name, not duplicated.
+  out: >
+    The embedded:// and release:// source labels, historical notes ('agent-smith-skills 2.6.0 rename'), test comments
+    naming the old repository, k8s resource names (agentsmith-skills-pvc), /var/lib/agentsmith.
+
+steps:
+  - id: pin
+    action: "csproj pin + file name; delete Resources/agentsmith-skills-v5.50.0.tar.gz, commit the v5.51.0 tarball."
+  - id: client
+    action: "Asset name in SkillsRepositoryClient (URL and temp file); floor, summary and reason in SkillsConfigValidator."
+  - id: evidence
+    action: "Qualifier codeably-skills; mirror evidence-cases.yaml."
+  - id: goldens
+    action: "Regenerate principles goldens and the overlay fixtures from v5.51.0; harness fixtures to source embedded."
+  - id: docs
+    action: "Upgrade checklist, airgap page, upgrading.md Unreleased line."
+
+tests:
+  - "SkillsRepositoryClientTests (new class): ResolveReleaseUrl_NamesCodeablyAsset"
+  - "SkillsConfigValidatorTests: OlderThanRenameRelease_Blocking rewritten (v5.50.0 refused, reason names v5.51.0 and codeably-skills); v5.51.0 passes"
+  - "EvidenceCheckTests: codeably-skills qualifier not reported as unknown"
+  - "EvidenceReferencesTests over the mirrored cases; ComposedPrinciplesGoldenTests"
+
+done:
+  - given: "no CODEABLY_SKILLS_REPOSITORY_URL override"
+    when: "the release URL for v5.51.0 is resolved"
+    then: "it is https://github.com/codeably-ai/codeably-skills/releases/download/v5.51.0/codeably-skills-v5.51.0.tar.gz"
+  - given: "skills.source default and skills.version v5.50.0"
+    when: "the configuration is validated"
+    then: "a blocking finding names v5.51.0 and the codeably-skills asset"
+  - given: "a fact citing codeably-skills:skills/x/SKILL.md:4"
+    when: "the repository evidence policy checks it"
+    then: "it is accepted unchecked, as agent-smith-skills still is"
+  - "git grep 'agentsmith-skills-' over src/ and docs/ hits only SkillsConfigValidator's summary, which says why older releases are refused."
+  - "dotnet build, the full suite, the dashboard tests and the spec gate are green."

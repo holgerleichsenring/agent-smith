@@ -1,7 +1,7 @@
 # Evidence grammar — PARSE cases (token -> path, lines, observed, minted).
 #
 # One file, copied verbatim between the spec-first plugin (skills/review-spec/evidence-cases.yaml,
-# run by `check-evidence.py --self-test`) and agent-smith (its EvidenceReferences test). Two
+# run by `check-evidence.py --self-test`) and codeably (its EvidenceReferences test). Two
 # repositories cannot read each other in CI, so the copy is a convention: change it in both.
 # Resolution (files, line bounds, dates, qualifiers) is each side's own policy and is not here.
 #
@@ -62,6 +62,12 @@
 - evidence: "agent-smith-skills:skills/x/SKILL.md:4"
   references:
     - { qualifier: agent-smith-skills, path: skills/x/SKILL.md, lines: "4" }
+  observations: 0
+  minted: 0
+
+- evidence: "codeably-skills:skills/x/SKILL.md:4"
+  references:
+    - { qualifier: codeably-skills, path: skills/x/SKILL.md, lines: "4" }
   observations: 0
   minted: 0
 

@@ -9,11 +9,13 @@ namespace AgentSmith.Application.Services.Configuration;
 /// is pulled (the default source) is judged, and only a tag that reads as a version.
 /// <para>2026-11-30-de1eb: the floor is the first release whose masters read and write the methodology
 /// directory as .codeably/ — an older one would send every master to a directory this release no longer has.</para>
+/// <para>2026-12-02-2558: the floor is the first release published as codeably-skills-&lt;version&gt;.tar.gz, the only
+/// asset name this release downloads; an older release carries agentsmith-skills-* alone and its pull would 404.</para>
 /// </summary>
 public sealed class SkillsConfigValidator
 {
-    /// <summary>The first skills release whose masters name the methodology directory .codeably/.</summary>
-    public const string MinimumVersion = "v5.50.0";
+    /// <summary>The first skills release published as codeably-skills-&lt;version&gt;.tar.gz.</summary>
+    public const string MinimumVersion = "v5.51.0";
 
     public IEnumerable<StartupFinding> Findings(SkillsConfig skills)
     {
@@ -22,8 +24,9 @@ public sealed class SkillsConfigValidator
         if (pinned >= Version.Parse(MinimumVersion.TrimStart('v'))) yield break;
         yield return new StartupFinding(
             StartupSubsystems.Configuration, StartupFindingSeverity.Blocking,
-            $"skills.version {skills.Version} predates {MinimumVersion}, the first skills release whose masters "
-            + $"read and write the methodology directory as .codeably/, and this release has no other. Pin {MinimumVersion} or later.",
+            $"skills.version {skills.Version} predates {MinimumVersion}, the first skills release published as "
+            + $"codeably-skills-<version>.tar.gz, the only file name this release downloads (older releases also predate "
+            + $"the .codeably/ methodology directory). Pin {MinimumVersion} or later.",
             Field: "skills.version");
     }
 

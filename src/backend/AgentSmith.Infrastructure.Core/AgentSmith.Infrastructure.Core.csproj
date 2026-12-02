@@ -51,9 +51,9 @@
   <!-- v3.16.0 silent-drop incident, made a build failure).               -->
   <!-- ================================================================== -->
   <PropertyGroup>
-    <SkillsCatalogVersion>v5.50.0</SkillsCatalogVersion>
-    <SkillsCatalogSha256>7094fc882f6d7d5839a9aa763a80546ab5aa60dbacba444ed75096f7f66c3007</SkillsCatalogSha256>
-    <SkillsCatalogFileName>agentsmith-skills-$(SkillsCatalogVersion).tar.gz</SkillsCatalogFileName>
+    <SkillsCatalogVersion>v5.51.0</SkillsCatalogVersion>
+    <SkillsCatalogSha256>a5502f9094c5100a41579c940c7e1584e71d1100efa14c2ee59a3cf80c686650</SkillsCatalogSha256>
+    <SkillsCatalogFileName>codeably-skills-$(SkillsCatalogVersion).tar.gz</SkillsCatalogFileName>
     <SkillsCatalogTarball>$(MSBuildProjectDirectory)/Resources/$(SkillsCatalogFileName)</SkillsCatalogTarball>
     <SkillsCatalogDownloadUrl>https://github.com/codeably-ai/codeably-skills/releases/download/$(SkillsCatalogVersion)/$(SkillsCatalogFileName)</SkillsCatalogDownloadUrl>
   </PropertyGroup>

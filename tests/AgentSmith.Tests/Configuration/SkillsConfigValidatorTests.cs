@@ -26,8 +26,9 @@ public sealed class SkillsConfigValidatorTests
         finding.Reason.Should().Contain(version).And.Contain(SkillsConfigValidator.MinimumVersion);
     }
 
-    /// <summary>2026-11-30-de1eb: a release older than the rename tells its masters to read .codeably/.</summary>
+    /// <summary>2026-12-02-2558: a release older than v5.51.0 carries only the agentsmith-skills-* asset name.</summary>
     [Theory]
+    [InlineData("v5.50.0")]
     [InlineData("v5.49.0")]
     [InlineData("v5.13.0")]
     public void OlderThanRenameRelease_Blocking(string version)
@@ -35,11 +36,11 @@ public sealed class SkillsConfigValidatorTests
         var finding = _sut.Findings(new SkillsConfig { Source = SkillsSourceMode.Default, Version = version }).Single();
 
         finding.Severity.Should().Be(StartupFindingSeverity.Blocking);
-        finding.Reason.Should().Contain(".codeably/").And.Contain("v5.50.0");
+        finding.Reason.Should().Contain("codeably-skills-<version>.tar.gz").And.Contain("v5.51.0");
     }
 
     [Theory]
-    [InlineData("v5.50.0")]
+    [InlineData("v5.51.0")]
     [InlineData("v5.51.2")]
     [InlineData("v6.0.0")]
     [InlineData("main")]

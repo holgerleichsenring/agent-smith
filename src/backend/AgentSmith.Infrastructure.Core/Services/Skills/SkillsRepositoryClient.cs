@@ -26,7 +26,7 @@ public sealed class SkillsRepositoryClient(
             baseUrl = DefaultRepoUrl;
 
         baseUrl = baseUrl.TrimEnd('/');
-        return new Uri($"{baseUrl}/releases/download/{version}/agentsmith-skills-{version}.tar.gz");
+        return new Uri($"{baseUrl}/releases/download/{version}/codeably-skills-{version}.tar.gz");
     }
 
     public async Task PullAsync(
@@ -36,7 +36,7 @@ public sealed class SkillsRepositoryClient(
         CancellationToken cancellationToken)
     {
         var tarballPath = Path.Combine(Path.GetTempPath(),
-            $"agentsmith-skills-{Guid.NewGuid():N}.tar.gz");
+            $"codeably-skills-{Guid.NewGuid():N}.tar.gz");
 
         try
         {

@@ -51,8 +51,7 @@ secrets:
   poc_argo_token: ${CODEABLY_TEST_POC_ARGO_TOKEN}
 
 skills:
-  source: default
-  version: v3.5.0
+  source: embedded
   cache_dir: /tmp/agentsmith-harness/skills
 
 sandbox:
