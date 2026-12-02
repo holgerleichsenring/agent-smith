@@ -32,4 +32,7 @@ internal sealed record PocDetailAnswer(
 
     /// <summary>2026-12-01-bfd2a: its hand-overs, newest first (PocTransferView).</summary>
     public IReadOnlyList<PocTransferView> Transfers { get; init; } = [];
+
+    /// <summary>2026-12-01-9351b: who makes it — the People panel.</summary>
+    public Makers.PocMakersView? Makers { get; init; }
 }

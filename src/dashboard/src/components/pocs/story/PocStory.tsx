@@ -20,7 +20,7 @@ export function PocStory({ poc, revisions, mayRollBack, busy, onAct, onRetry }: 
   const newest = revisions[0]?.number;
   const [open, setOpen] = useState<Set<number>>(
     () => new Set(revisions.filter((row) => row.number === newest || row.current).map((row) => row.number)));
-  const steps = useOpenRevisionSteps(revisions, open, poc.liveRunId ?? null);
+  const steps = useOpenRevisionSteps(poc.id, revisions, open, poc.liveRunId ?? null);
   const toggle = (n: number) => setOpen((was) => {
     const next = new Set(was);
     if (!next.delete(n)) next.add(n);
@@ -43,7 +43,8 @@ export function PocStory({ poc, revisions, mayRollBack, busy, onAct, onRetry }: 
 // 2026-12-01-e317: the read that finds the run ended reads the steps once more — the newest revision's and the ended
 // run's — so the story settles on the outcome the header and the failure banner already show from that same read.
 // Before, the steps stayed those of the last read while the run was under way (Build still running) until a reload.
-function useOpenRevisionSteps(revisions: PocRevisionRow[], open: Set<number>, liveRunId: string | null) {
+// 2026-12-01-9351b: the steps are read through the PoC, so a co-maker reads them too.
+function useOpenRevisionSteps(pocId: number, revisions: PocRevisionRow[], open: Set<number>, liveRunId: string | null) {
   const [steps, setSteps] = useState<Record<string, RunStepRow[] | null>>({});
   const asked = useRef(new Set<string>());
   const lastLive = useRef<string | null>(null);
@@ -58,7 +59,7 @@ function useOpenRevisionSteps(revisions: PocRevisionRow[], open: Set<number>, li
       if (asked.current.has(row.runId) && !again) return;
       asked.current.add(row.runId);
       const runId = row.runId;
-      fetchRunSteps(runId, abort.signal)
+      fetchRunSteps(runId, abort.signal, pocId)
         .then((read) => setSteps((was) => ({ ...was, [runId]: read })))
         .catch(() => {
           // An aborted read is asked again by the next pass; a failed one leaves the revision to decide its stages.
@@ -67,6 +68,6 @@ function useOpenRevisionSteps(revisions: PocRevisionRow[], open: Set<number>, li
         });
     });
     return () => abort.abort();
-  }, [revisions, open, liveRunId]);
+  }, [pocId, revisions, open, liveRunId]);
   return steps;
 }

@@ -24,7 +24,8 @@ public sealed class PocImportRepository(IUnitOfWork unitOfWork, IUniqueViolation
     /// <summary>The PoC holding the address <paramref name="address"/> on <paramref name="target"/>, deleted ones left out
     /// (2026-12-01-b518d: LiveName holds the live address).</summary>
     public Task<Poc?> HolderOfAsync(string target, string address, CancellationToken ct) =>
-        unitOfWork.Set<Poc>().AsNoTracking().FirstOrDefaultAsync(p => p.Target == target && p.LiveName == address, ct);
+        unitOfWork.Set<Poc>().AsNoTracking().Include(p => p.Makers) // 2026-12-01-9351b: who may act on it
+            .FirstOrDefaultAsync(p => p.Target == target && p.LiveName == address, ct);
 
     public Task<int> LiveCountAsync(string owner, string target, CancellationToken ct) =>
         unitOfWork.Set<Poc>().CountAsync(

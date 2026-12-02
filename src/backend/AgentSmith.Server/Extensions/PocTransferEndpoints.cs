@@ -7,7 +7,7 @@ namespace AgentSmith.Server.Extensions;
 
 /// <summary>
 /// 2026-12-01-bfd2a: an admin hands a PoC over to a project. Both routes open as the detail page does (pocs.read and
-/// runs.read in the PoC's project), then <see cref="PocTransferAccess"/> answers 403 with a sentence for a caller without
+/// admission to the PoC, 2026-12-01-9351b: PocRouteAccess), then <see cref="PocTransferAccess"/> answers 403 with a sentence for a caller without
 /// pocs.admin. GET lists the projects the caller may hand it to; POST runs the transfer and answers 202 with its run and
 /// the conversation it started.
 /// </summary>
@@ -15,8 +15,8 @@ internal static class PocTransferEndpoints
 {
     internal static RouteGroupBuilder MapPocTransferEndpoints(this RouteGroupBuilder pocs)
     {
-        pocs.MapGet("/pocs/{pocId:long}/transfer", TargetsAsync).Needs(Permissions.PocsRead, Permissions.RunsRead).InProject(ProjectFrom.Poc);
-        pocs.MapPost("/pocs/{pocId:long}/transfer", TransferAsync).Needs(Permissions.PocsRead, Permissions.RunsRead).InProject(ProjectFrom.Poc);
+        pocs.MapGet("/pocs/{pocId:long}/transfer", TargetsAsync).Needs(Permissions.PocsRead).InProject(ProjectFrom.Poc);
+        pocs.MapPost("/pocs/{pocId:long}/transfer", TransferAsync).Needs(Permissions.PocsRead).InProject(ProjectFrom.Poc);
         return pocs;
     }
 

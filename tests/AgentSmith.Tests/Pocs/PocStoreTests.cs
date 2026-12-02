@@ -85,16 +85,6 @@ public sealed class PocStoreTests : IDisposable
         trail.Select(e => e.Act).Should().Equal(PocActs.Imported, PocActs.Deployed);
     }
 
-    [Fact]
-    public async Task PocAsync_KnownId_ReadsItsProject_UnknownIdIsNull()
-    {
-        var poc = await PocRows.AddAsync(_db, PocRows.Poc("todo", "poc-ann"));
-        var reader = new ResourceProjectReader(_db);
-
-        (await reader.PocAsync(poc.Id, _ct)).Should().Be("poc-ann");
-        (await reader.PocAsync(poc.Id + 100, _ct)).Should().BeNull();
-    }
-
     private async Task SeedAsync()
     {
         await PocRows.AddAsync(_db, PocRows.Poc("todo", "poc-ann"));

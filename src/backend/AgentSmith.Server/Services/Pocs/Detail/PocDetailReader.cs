@@ -11,7 +11,7 @@ using AgentSmith.Server.Services.Tickets;
 namespace AgentSmith.Server.Services.Pocs.Detail;
 
 /// <summary>
-/// 2026-11-23-c81ed: a PoC's detail page and its revisions. The routes already required runs.read in the PoC's project;
+/// 2026-11-23-c81ed: a PoC's detail page and its revisions. The routes already admitted the caller to the PoC (2026-12-01-9351b: PocRouteAccess);
 /// which acts are offered is <see cref="PocActPlan"/>'s table for the row, and none for a caller who may not act on it
 /// (<see cref="PocActAccess"/>). A revision may be rolled back to when the plan would admit that rollback.
 /// </summary>
@@ -28,6 +28,7 @@ internal sealed class PocDetailReader(
             ?.HostOf(poc.Address); // 2026-12-01-b518d
         var subject = expiry.Subject(poc);
         var mayAct = access.MayAct(user, poc);
+        var mayManage = access.MayManage(user, poc); // 2026-12-01-9351b
         var entries = await audit.ListAsync(poc.Id, ct);
         var last = poc.LastRunId is { } runId && (await runs.RunsAsync([runId], ct)).TryGetValue(runId, out var run) ? run : null;
         var expired = entries.Where(e => e.Act == PocActs.Expired).Select(e => (long?)e.AtTicks).Max(); // 2026-11-23-c81ee
@@ -35,13 +36,14 @@ internal sealed class PocDetailReader(
             poc.State == PocStates.Ready && host is not null ? $"https://{host}" : null, PocStates.Shown(poc.State, poc.Revision, last),
             poc.OwnerName, poc.LastRunId,
             new PocDesiredView(poc.Replicas, poc.Revision, poc.ImageDigest, poc.ReadinessPath), subject.IsDeletePending, mayAct,
-            Acts(subject, mayAct), config.ReadinessPathMaxChars,
+            Acts(subject, mayAct, mayManage), config.ReadinessPathMaxChars,
             [.. entries.Select(e => new PocAuditView(new DateTimeOffset(e.AtTicks, TimeSpan.Zero), e.Actor, e.Act, e.Reason, e.RunId))])
         {
             Lifetime = lifetimes.Of(user, poc, config, expired), LiveRunId = await gate.LiveRunAsync(poc, ct), // 2026-12-01-7cfbc
             LastFailure = Models.PocLastFailureView.Map(last), // 2026-12-01-b518b
             ImageVersion = poc.ImageSetId, // 2026-12-01-b518c
             Title = poc.Title, Address = poc.Address, // 2026-12-01-b518d
+            Makers = Makers.PocMakersView.Of(poc, mayManage, access.IsAdmin(user), SpecDialog.SpecDialogOwnership.PrincipalOf(user)), // 9351b
             RetryRevision = mayAct && PocStates.IsLive(poc.State) && !subject.IsDeletePending ? await RetryAsync(poc, last, ct) : null,
             MayTransfer = access.IsAdmin(user) && poc.State != PocStates.Deleted, // 2026-12-01-bfd2a
             Transfers = PocTransferView.Of(entries, SpecDialog.SpecDialogOwnership.PrincipalOf(user)),
@@ -70,8 +72,9 @@ internal sealed class PocDetailReader(
         plan.Decide(new PocActOrder(PocActKinds.Rollback, revision.Number), poc,
             new PocActRevision(revision.Number, revision.Digest, revision.CommitSha, revision.RolloutState), max).Refusal is null;
 
-    private PocActsView Acts(PocActSubject poc, bool mayAct) => new(
+    // 2026-12-01-9351b: a co-maker does everything the owner does but delete.
+    private PocActsView Acts(PocActSubject poc, bool mayAct, bool mayManage) => new(
         mayAct && plan.WhyNot(PocActKinds.Stop, poc) is null, mayAct && plan.WhyNot(PocActKinds.Start, poc) is null,
         mayAct && plan.WhyNot(PocActKinds.Rollback, poc) is null, mayAct && plan.WhyNot(PocActKinds.Apply, poc) is null,
-        mayAct && plan.WhyNot(PocActKinds.Delete, poc) is null);
+        mayManage && plan.WhyNot(PocActKinds.Delete, poc) is null);
 }

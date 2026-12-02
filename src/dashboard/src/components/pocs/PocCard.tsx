@@ -18,6 +18,7 @@ import { PocStateLabel } from "./PocStateLabel";
 // 2026-12-01-7cfbb: the last run links the generic run page only for a caller the whole shell is for.
 // 2026-12-01-b518b: a failed last run is said with its sentence.
 // 2026-12-01-b518c: its picture (the owner's, or the built-in app icon) in place of the grey placeholder block.
+// 2026-12-01-9351b: 'Shared with you' when the caller works on it as a co-maker.
 
 export function PocCard({ poc }: { poc: PocRow }) {
   const t = useT();
@@ -39,6 +40,9 @@ export function PocCard({ poc }: { poc: PocRow }) {
           <span className={`poc-dot ${pocDot(poc.state)}`} aria-hidden="true" />
           <PocStateLabel state={poc.state} />
           <span className="poc-owner">{t("pocs.card.owner", { owner: poc.ownerName })}</span>
+          {poc.sharedWithYou && (
+            <span className="poc-badge ok poc-shared" data-testid={`poc-card-${poc.id}-shared`}>{t("pocs.card.shared")}</span>
+          )}
           {poc.lifetime?.expired ? (
             <span className="poc-badge bad poc-life" data-testid={`poc-card-${poc.id}-lifetime`} data-lifetime="expired">
               {t("pocs.card.expired")}

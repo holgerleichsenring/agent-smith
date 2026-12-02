@@ -41,5 +41,6 @@ public sealed class PocConfiguration : IEntityTypeConfiguration<Poc>
         builder.Property(p => p.ImageSetId).HasMaxLength(PersistenceLimits.IndexedString); // 2026-12-01-b518c
         builder.HasIndex(p => new { p.Target, p.LiveName }).IsUnique();
         builder.HasIndex(p => p.Project);
+        builder.HasMany(p => p.Makers).WithOne().HasForeignKey(m => m.PocId).OnDelete(DeleteBehavior.Cascade); // 2026-12-01-9351b
     }
 }

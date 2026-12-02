@@ -10,7 +10,7 @@ namespace AgentSmith.Server.Extensions;
 /// 2026-11-23-933da: the PoCs area. Every PoC route is mapped on one group behind <see cref="PocsGate"/>, so with
 /// pocs.enabled off each answers an empty 404 to a caller holding its permissions. The group's prefix is /api and each
 /// route names /pocs itself, so the list's pattern is /api/pocs without the trailing slash an empty route would add. The list needs pocs.read, which is
-/// global-only, so it declares no project; its rows are filtered by the caller's runs.read projects. PoC-keyed routes
+/// global-only, so it declares no project; its rows are the PoCs the caller owns or co-makes (2026-12-01-9351b), every PoC for a global reader. PoC-keyed routes
 /// of later slices are /api/pocs/{pocId:long}/… with InProject(ProjectFrom.Poc).
 /// 2026-11-23-933db: an upload (one ZIP, bounded at pocs.archive.max_zip_mb) and its Start need pocs.write, global and
 /// with no project source: the upload belongs to the caller, read back with their own key.
@@ -31,6 +31,7 @@ internal static class PocEndpoints
         pocs.MapPocImageEndpoints(); // 2026-12-01-b518c
         pocs.MapPocNamingEndpoints(); // 2026-12-01-b518d
         pocs.MapPocTransferEndpoints(); // 2026-12-01-bfd2a
+        pocs.MapPocMakerEndpoints().MapPocRunStepEndpoints(); // 2026-12-01-9351b
         return app;
     }
 

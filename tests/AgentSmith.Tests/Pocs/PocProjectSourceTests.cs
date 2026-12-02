@@ -9,8 +9,8 @@ using Microsoft.Data.Sqlite;
 namespace AgentSmith.Tests.Pocs;
 
 /// <summary>
-/// 2026-11-23-933da: a PoC-keyed route reads its project from the PoC row named by {pocId} — the owner's poc- project —
-/// so a foreign PoC answers the empty 404 of 4a4d; an unknown or malformed id is missing.
+/// 2026-11-23-933da: a PoC-keyed route is keyed by {pocId}. 2026-12-01-9351b: it is decided on the PoC itself
+/// (PocRouteAccess), so the project resolver names no project for it — a binding of the PoC's project admits nothing.
 /// </summary>
 public sealed class PocProjectSourceTests : IDisposable
 {
@@ -26,16 +26,14 @@ public sealed class PocProjectSourceTests : IDisposable
     }
 
     [Fact]
-    public async Task ResolveAsync_APocId_IsItsRowsProject_UnknownOrMalformedIsMissing()
+    public async Task ResolveAsync_APocId_NamesNoProject()
     {
         var poc = await PocRows.AddAsync(_db, PocRows.Poc("todo", "poc-ann"));
         var resolver = new ProjectSourceResolver(new ResourceProjectReader(_db));
 
-        var found = await resolver.ResolveAsync(ProjectFrom.Poc, Request(poc.Id.ToString()));
-        (found.Exists, found.Names.Single()).Should().Be((true, "poc-ann"));
-        (await resolver.ResolveAsync(ProjectFrom.Poc, Request((poc.Id + 9).ToString()))).Exists.Should().BeFalse();
-        (await resolver.ResolveAsync(ProjectFrom.Poc, Request("todo"))).Exists.Should().BeFalse("PoC routes are keyed by id");
+        (await resolver.ResolveAsync(ProjectFrom.Poc, Request(poc.Id.ToString()))).Exists.Should().BeFalse();
         ProjectFrom.Poc.Wire.Should().Be("poc");
+        ProjectFrom.Poc.IsCheckedAtTheRoute.Should().BeTrue("ProjectScopeMiddleware hands it to PocRouteAccess");
     }
 
     private static HttpContext Request(string pocId)

@@ -63,7 +63,7 @@ public sealed class PocImportStoreTests : IDisposable
         (first.Number, second.Number).Should().Be((1, 2));
         (await Imports().RevisionOfUploadAsync("u2", _ct)).Should().BeNull();
         (await Imports().ImportedUploadIdsAsync("s", _ct)).Should().Equal("u1");
-        (await Imports().OwnsInProjectAsync("poc-ann-sub", "poc-ann", _ct)).Should().BeTrue();
+        (await Imports().OwnsInProjectAsync("ann-person", "poc-ann", _ct)).Should().BeTrue();
     }
 
     [Fact]

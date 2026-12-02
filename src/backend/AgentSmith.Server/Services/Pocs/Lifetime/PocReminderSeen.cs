@@ -9,7 +9,7 @@ using AgentSmith.Server.Services.Tickets;
 namespace AgentSmith.Server.Services.Pocs.Lifetime;
 
 /// <summary>
-/// 2026-11-23-c81ee: the owner saw a reminder — recorded only when the caller IS the PoC's owner and the reminder window
+/// 2026-11-23-c81ee: the owner saw a reminder — recorded only when the caller IS the PoC's owner (2026-12-01-9351b: or a co-maker) and the reminder window
 /// is open now (an admin's view never counts as the owner's, and a view after the expiry never counts). Anything else
 /// records nothing; the route answers the same either way.
 /// </summary>
@@ -20,7 +20,7 @@ internal sealed class PocReminderSeen(
     public async Task<bool> RecordAsync(ClaimsPrincipal user, long pocId, CancellationToken ct)
     {
         if (await pocs.FindAsync(pocId, ct) is not { } poc || !PocStates.IsLive(poc.State)) return false;
-        if (!string.Equals(poc.Owner, SpecDialogOwnership.PrincipalOf(user), StringComparison.Ordinal)) return false;
+        if (!poc.HasMaker(SpecDialogOwnership.PrincipalOf(user))) return false; // 2026-12-01-9351b: owner or co-maker
         if (lifetime.TargetOf(projects.Config().Pocs, poc.Target) is not { } target) return false;
         var now = clock.GetUtcNow();
         if (!lifetime.Of(PocActSubjects.Facts(poc), target, now).IsWindowOpen) return false;

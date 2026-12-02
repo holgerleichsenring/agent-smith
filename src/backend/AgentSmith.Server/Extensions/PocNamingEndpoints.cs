@@ -12,8 +12,8 @@ namespace AgentSmith.Server.Extensions;
 /// <summary>
 /// 2026-12-01-b518d: what a PoC is called and where it is reached, on the PoCs group. The address check needs pocs.write
 /// alone — whoever may import may ask whether an address is free — and names nothing but 'taken'; the PoC it may count as
-/// the holder is honoured only for a caller who may act on it. The title and address edits need pocs.write and runs.read in
-/// the PoC's project, then PocActAccess.MayAct (another person's PoC: the empty 404). A title is a database write; an
+/// the holder is honoured only for a caller who may act on it. The title and address edits need pocs.write and admission to
+/// the PoC (2026-12-01-9351b: PocRouteAccess), then PocActAccess.MayAct (another person's PoC: the empty 404). A title is a database write; an
 /// address change of a deployed PoC starts a poc-apply run (PocAddressChange).
 /// </summary>
 internal static class PocNamingEndpoints
@@ -21,8 +21,8 @@ internal static class PocNamingEndpoints
     internal static RouteGroupBuilder MapPocNamingEndpoints(this RouteGroupBuilder pocs)
     {
         pocs.MapGet("/pocs/address-check", CheckAsync).Needs(Permissions.PocsWrite);
-        pocs.MapPut("/pocs/{pocId:long}/title", TitleAsync).Needs(Permissions.PocsWrite, Permissions.RunsRead).InProject(ProjectFrom.Poc);
-        pocs.MapPut("/pocs/{pocId:long}/address", AddressAsync).Needs(Permissions.PocsWrite, Permissions.RunsRead).InProject(ProjectFrom.Poc);
+        pocs.MapPut("/pocs/{pocId:long}/title", TitleAsync).Needs(Permissions.PocsWrite).InProject(ProjectFrom.Poc);
+        pocs.MapPut("/pocs/{pocId:long}/address", AddressAsync).Needs(Permissions.PocsWrite).InProject(ProjectFrom.Poc);
         return pocs;
     }
 

@@ -8,7 +8,8 @@ using AgentSmith.Server.Services.Tickets;
 namespace AgentSmith.Server.Services.Pocs.Rollouts;
 
 /// <summary>
-/// 2026-11-23-c81ec: one run of a PoC for its Rollout page. The route already required runs.read in the PoC's project.
+/// 2026-11-23-c81ec: one run of a PoC for its Rollout page. The route already admitted the caller to the PoC (2026-12-01-9351b:
+/// PocRouteAccess); a run no revision, audit entry or last run of the PoC names is not found.
 /// The URL is given only once the revision rolled out healthy and the PoC is ready; the GitOps commit's link is
 /// &lt;GitOps repo web URL&gt;/commit/&lt;sha&gt; (2026-12-01-ebf3a) (GitHub, Azure DevOps and GitLab all answer it) when the repo has an
 /// http(s) URL. 2026-12-01-b518b: the state is the one a person is shown (PocStates.Shown), as on the list and detail.
@@ -19,6 +20,7 @@ internal sealed class PocRolloutReader(PocRepository pocs, PocRolloutRepository 
     public async Task<PocRolloutAnswer?> ReadAsync(long pocId, string runId, CancellationToken ct)
     {
         if (await pocs.FindAsync(pocId, ct) is not { } poc) return null;
+        if (!await pocs.NamesRunAsync(pocId, runId, ct)) return null; // 2026-12-01-9351b: only a run of this PoC
         var revision = await rollouts.RevisionOfRunAsync(poc, runId, ct);
         var last = poc.LastRunId is { } lastId && (await runs.RunsAsync([lastId], ct)).TryGetValue(lastId, out var run) ? run : null;
         var config = projects.Config();

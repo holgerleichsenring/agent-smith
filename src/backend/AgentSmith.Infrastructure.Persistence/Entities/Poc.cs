@@ -2,7 +2,7 @@ namespace AgentSmith.Infrastructure.Persistence.Entities;
 
 /// <summary>
 /// 2026-11-23-933da: one PoC — an uploaded app hosted on a target. It belongs to its owner's poc- project, so who may
-/// see it is answered by that project's visibility. The desired state (<see cref="Replicas"/>, <see cref="Revision"/>,
+/// see it was answered by that project's visibility; 2026-12-01-9351b: it is answered by its owner and co-makers (<see cref="Makers"/>). The desired state (<see cref="Replicas"/>, <see cref="Revision"/>,
 /// <see cref="ImageDigest"/>) is read by every render and changed only by the lifecycle acts. Times are UTC ticks.
 /// </summary>
 public sealed class Poc : EntityBase, IProjectOwned
@@ -82,4 +82,13 @@ public sealed class Poc : EntityBase, IProjectOwned
     /// <summary>2026-12-01-b518c: the set id of the picture its owner gave it — one ReferenceFile of kind 'image' under the
     /// session key 'poc-image:&lt;id&gt;'; null shows the built-in app icon. It is the picture's cache version too.</summary>
     public string? ImageSetId { get; set; }
+
+    /// <summary>2026-12-01-9351b: the people working on it besides its owner; read with the row by PocRepository.</summary>
+    public List<PocMaker> Makers { get; set; } = [];
+
+    /// <summary>2026-12-01-9351b: whether this principal makes the PoC — its owner or one of its co-makers.</summary>
+    public bool HasMaker(string principal) => Owner == principal || IsCoMaker(principal);
+
+    /// <summary>2026-12-01-9351b: whether this principal is one of its co-makers (the owner is not).</summary>
+    public bool IsCoMaker(string principal) => Makers.Any(m => m.Principal == principal);
 }

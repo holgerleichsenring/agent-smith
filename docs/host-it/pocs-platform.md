@@ -33,7 +33,7 @@ flowchart LR
 9. **Argo CD rollout.** Your app-of-apps applies the file; codeably reads Argo CD until the PoC is Synced and Healthy.
 10. **Live.** The PoC answers at its address.
 
-Who sees what: nobody can upload until an admin grants them the `poc` role, through an Entra app role, a directory group or a person grant (see [Letting PoC makers in](../how-it-works/pocs.md#letting-poc-makers-in)). Each maker gets their own `poc-<person>` project at their first import and sees only their own PoCs. Admins see and act on every PoC.
+Who sees what: nobody can upload until an admin grants them the `poc` role, through an Entra app role, a directory group or a person grant (see [Letting PoC makers in](../how-it-works/pocs.md#letting-poc-makers-in)). Each maker gets their own `poc-<person>` project at their first import and sees only the PoCs they own or co-make; an owner adds co-makers on the PoC's page (see [Working on a PoC together](../how-it-works/pocs.md#working-on-a-poc-together)). Admins see and act on every PoC and can hand one to a new owner.
 
 ## Two repos per target
 

@@ -21,4 +21,7 @@ public sealed record PocListItem(
     public string Title { get; init; } = string.Empty;
 
     public string Address { get; init; } = string.Empty;
+
+    /// <summary>2026-12-01-9351b: the caller works on it as a co-maker — the card's 'Shared with you'.</summary>
+    public bool SharedWithYou { get; init; }
 }

@@ -9,8 +9,8 @@ using AgentSmith.Server.Services.Tickets;
 namespace AgentSmith.Server.Extensions;
 
 /// <summary>
-/// 2026-12-01-b518c: a PoC's picture, on the PoCs group. Reading needs pocs.read and runs.read in the PoC's project and
-/// answers the bytes (never a public URL); a replace or a remove needs pocs.write and runs.read there, then
+/// 2026-12-01-b518c: a PoC's picture, on the PoCs group. Reading needs pocs.read and admission to the PoC (2026-12-01-9351b: PocRouteAccess) and
+/// answers the bytes (never a public URL); a replace or a remove needs pocs.write there, then
 /// PocActAccess.MayAct — another person's PoC answers the empty 404. The body is the raw image, bounded before it is read at
 /// pocs.display.image_max_kb.
 /// </summary>
@@ -18,9 +18,9 @@ internal static class PocImageEndpoints
 {
     internal static RouteGroupBuilder MapPocImageEndpoints(this RouteGroupBuilder pocs)
     {
-        pocs.MapGet("/pocs/{pocId:long}/image", ReadAsync).Needs(Permissions.PocsRead, Permissions.RunsRead).InProject(ProjectFrom.Poc);
-        pocs.MapPut("/pocs/{pocId:long}/image", ReplaceAsync).Needs(Permissions.PocsWrite, Permissions.RunsRead).InProject(ProjectFrom.Poc);
-        pocs.MapDelete("/pocs/{pocId:long}/image", RemoveAsync).Needs(Permissions.PocsWrite, Permissions.RunsRead).InProject(ProjectFrom.Poc);
+        pocs.MapGet("/pocs/{pocId:long}/image", ReadAsync).Needs(Permissions.PocsRead).InProject(ProjectFrom.Poc);
+        pocs.MapPut("/pocs/{pocId:long}/image", ReplaceAsync).Needs(Permissions.PocsWrite).InProject(ProjectFrom.Poc);
+        pocs.MapDelete("/pocs/{pocId:long}/image", RemoveAsync).Needs(Permissions.PocsWrite).InProject(ProjectFrom.Poc);
         return pocs;
     }
 

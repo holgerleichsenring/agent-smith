@@ -27,8 +27,8 @@ internal sealed class PocAddressCheck(PocImportRepository imports, ProjectAccess
         var holder = await imports.HolderOfAsync(target.Name, address, ct);
         if (holder is null || holder.Id == self) return (null, null);
         var owner = SpecDialogOwnership.PrincipalOf(user);
-        if (self is null && holder.State == PocStates.Refused && holder.Owner == owner) return (holder, null);
-        return (null, Taken(address, target.Name, holder.Owner == owner || !access.Enforcing || access.HoldsEverywhere(user, Admin)));
+        if (self is null && holder.State == PocStates.Refused && holder.HasMaker(owner)) return (holder, null); // 9351b: any maker
+        return (null, Taken(address, target.Name, holder.HasMaker(owner) || !access.Enforcing || access.HoldsEverywhere(user, Admin)));
     }
 
     public static PocRefusal Taken(string address, string target, bool sayTaken) =>

@@ -17,8 +17,9 @@ public sealed class PocStatesTests
     }
 
     [Fact]
-    public void PocActs_All_NamesTheTenActs() =>
-        PocActs.All.Should().HaveCount(10).And.OnlyHaveUniqueItems().And.Contain(PocActs.RolledBack).And.Contain(PocActs.Transferred); // 2026-12-01-bfd2a
+    public void PocActs_All_NamesTheThirteenActs() =>
+        PocActs.All.Should().HaveCount(13).And.OnlyHaveUniqueItems().And.Contain(PocActs.RolledBack).And.Contain(PocActs.Transferred) // 2026-12-01-bfd2a
+            .And.Contain(PocActs.OwnerChanged); // 2026-12-01-9351b
 
     // 2026-12-01-b518b: an import that failed before deploying reads failed; nothing else changes what is shown.
     [Fact]
