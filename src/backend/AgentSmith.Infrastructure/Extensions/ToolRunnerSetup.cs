@@ -53,7 +53,7 @@ internal static class ToolRunnerSetup
 
     internal static ToolRunnerConfig LoadToolRunnerConfig()
     {
-        var path = ProductConfigFile.Relative().Path; // 2026-12-02-ab71b: codeably.yml, else agentsmith.yml
+        var path = ProductConfigFile.RelativeDefault;
         if (!File.Exists(path))
             return new ToolRunnerConfig();
 

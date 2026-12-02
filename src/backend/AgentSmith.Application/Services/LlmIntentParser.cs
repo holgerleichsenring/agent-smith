@@ -79,7 +79,7 @@ public sealed class LlmIntentParser(
     public async Task<ParsedIntent> ParseAsync(
         string userInput, CancellationToken cancellationToken)
     {
-        var request = await ParseToPipelineRequestAsync(userInput, ProductConfigFile.Relative().Path, cancellationToken);
+        var request = await ParseToPipelineRequestAsync(userInput, ProductConfigFile.RelativeDefault, cancellationToken);
 
         var ticketId = request.TicketId ?? throw new ConfigurationException(
             $"Could not extract ticket ID from input: '{userInput}'");

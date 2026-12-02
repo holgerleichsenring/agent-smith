@@ -19,7 +19,7 @@ public sealed class PodSpecBuilderResourcesTests
     private static readonly SandboxSpec MinimalSpec = new(
         ToolchainImage: "debian:bookworm",
         Resources: ResourceLimits.Default,
-        AgentImage: "agent-smith-sandbox-agent:latest");
+        AgentImage: "codeably-sandbox-agent:latest");
 
     [Fact]
     public void Build_LoaderInitContainer_HasCpuAndMemoryLimits()

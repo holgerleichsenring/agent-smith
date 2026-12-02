@@ -56,7 +56,6 @@ function run(env: Record<string, string>, command: string[] = ["true"]): string 
     env: {
       ...process.env,
       CODEABLY_BACKEND_URL: "",
-      AGENTSMITH_BACKEND_URL: "",
       CODEABLY_RUNTIME_SETTINGS_FILE: settingsFile,
       CODEABLY_ROUTES_MANIFEST_FILE: routesManifest,
       ...env,
@@ -180,8 +179,8 @@ describe("the dashboard image entrypoint's backend target", () => {
     expect(destinations()["/api/:path*"]).toBe("http://localhost:8081/api/:path*");
   });
 
-  // 2026-12-02-ab71c: the old AGENTSMITH_ name is read while the CODEABLY_ one is unset, and said so on stderr.
-  it("Entrypoint_RetiredBackendUrl_Read_Warns", () => {
+  // 2026-12-02-01f0b: the old AGENTSMITH_ name is no longer read, and nothing is said about it.
+  it("Entrypoint_RetiredBackendUrl_NotRead", () => {
     const started = spawnSync("sh", [ENTRYPOINT, "true"], {
       env: {
         ...process.env,
@@ -194,14 +193,8 @@ describe("the dashboard image entrypoint's backend target", () => {
     });
 
     expect(started.status).toBe(0);
-    expect(destinations()["/api/:path*"]).toBe("http://old:8081/api/:path*");
-    expect(started.stderr).toContain("AGENTSMITH_BACKEND_URL -> CODEABLY_BACKEND_URL");
-  });
-
-  it("Entrypoint_BothBackendUrls_NewWins", () => {
-    run({ CODEABLY_BACKEND_URL: "http://new:8081", AGENTSMITH_BACKEND_URL: "http://old:8081" });
-
-    expect(destinations()["/api/:path*"]).toBe("http://new:8081/api/:path*");
+    expect(destinations()["/api/:path*"]).toBe("http://localhost:8081/api/:path*");
+    expect(started.stderr).not.toContain("AGENTSMITH_BACKEND_URL");
   });
 
   it("Entrypoint_BackendUrlWithTrailingSlash_WritesNoDoubleSlash", () => {

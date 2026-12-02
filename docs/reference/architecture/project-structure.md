@@ -50,8 +50,7 @@ codeably/
 ├── deploy/
 │   ├── docker-compose.example.yml  # server, Redis, migrate job, dashboard
 │   ├── k8s/                        # numbered manifests (1-namespace.yaml … 12-pvc-persistence.yaml) + examples/ + sandbox-isolation/ (opt-in)
-│   ├── apply-k8s-secret.sh         # creates the Kubernetes secret
-│   └── DOCKERHUB_DESCRIPTION.md
+│   └── apply-k8s-secret.sh         # creates the Kubernetes secret
 │
 ├── tools/                          # Repository tooling
 │   ├── build-hub-event-types.mjs   #   dashboard event-type mirror check
@@ -99,10 +98,10 @@ codeably/
 
 | Image | Built from |
 |-------|------------|
-| `holgerleichsenring/codeably-server` | `src/backend/AgentSmith.Server/Dockerfile` |
-| `holgerleichsenring/codeably-cli` | `src/backend/AgentSmith.Cli/Dockerfile` |
-| `holgerleichsenring/agent-smith-sandbox-agent` | `src/backend/AgentSmith.Sandbox.Agent/Dockerfile` |
-| `holgerleichsenring/codeably-dashboard` | `src/dashboard/Dockerfile` |
+| `ghcr.io/codeably-ai/codeably-server` | `src/backend/AgentSmith.Server/Dockerfile` |
+| `ghcr.io/codeably-ai/codeably-cli` | `src/backend/AgentSmith.Cli/Dockerfile` |
+| `ghcr.io/codeably-ai/codeably-sandbox-agent` | `src/backend/AgentSmith.Sandbox.Agent/Dockerfile` |
+| `ghcr.io/codeably-ai/codeably-dashboard` | `src/dashboard/Dockerfile` |
 
 ## Key files
 

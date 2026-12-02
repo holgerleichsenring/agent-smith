@@ -29,7 +29,7 @@ The full tour is on [The Config studio](../configure-it/config-studio.md); what 
 # yaml-language-server: $schema=https://raw.githubusercontent.com/codeably-ai/codeably/main/config/agentsmith.schema.json
 
 deployment:
-  registry: holgerleichsenring
+  registry: ghcr.io/codeably-ai
   version: 0.250.0
 
 agents:

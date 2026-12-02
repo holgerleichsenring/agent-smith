@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { readRenamed } from "@/lib/browserStorage";
 
 // 2026-11-23-31dcc: the series list's project, remembered per browser; read after mount, because the prerendered shell
 // has no storage. Empty is every project; blocked storage keeps the choice for this page only.
@@ -15,7 +14,7 @@ export function useSeriesProjectFilter(): [string, (project: string) => void, bo
   const [ready, setReady] = useState(false);
   useEffect(() => {
     try {
-      setProject(readRenamed(window.localStorage, KEY) ?? "");
+      setProject(window.localStorage.getItem(KEY) ?? "");
     } catch {
       /* every project */
     }

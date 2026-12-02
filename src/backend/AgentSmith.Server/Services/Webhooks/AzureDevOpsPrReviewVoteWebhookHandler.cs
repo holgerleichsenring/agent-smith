@@ -21,19 +21,14 @@ public sealed class AzureDevOpsPrReviewVoteWebhookHandler(
 {
     public const string Header = "X-Codeably-Change";
 
-    /// <summary>2026-12-02-ab71a: the header a subscription made before the rename sends; accepted until 2026-12-02-ab71g.</summary>
-    public const string RetiredHeader = "X-AgentSmith-Change";
-
     public const string VoteValue = "review-vote";
 
     public bool CanHandle(string platform, string eventType) =>
         platform == "azuredevops" && string.Equals(eventType, "git.pullrequest.updated", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>2026-12-02-01f0b: only <see cref="Header"/>; X-AgentSmith-Change is no longer accepted.</summary>
     public static bool IsVoteDelivery(IDictionary<string, string> headers) =>
-        IsVote(headers, Header) || IsVote(headers, RetiredHeader);
-
-    private static bool IsVote(IDictionary<string, string> headers, string header) =>
-        headers.TryGetValue(header, out var value) && string.Equals(value.Trim(), VoteValue, StringComparison.OrdinalIgnoreCase);
+        headers.TryGetValue(Header, out var value) && string.Equals(value.Trim(), VoteValue, StringComparison.OrdinalIgnoreCase);
 
     public async Task<WebhookResult> HandleAsync(
         string payload, IDictionary<string, string> headers, CancellationToken cancellationToken = default)

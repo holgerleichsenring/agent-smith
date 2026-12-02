@@ -29,23 +29,18 @@ jobs:
         include:
           - rid: linux-x64
             os: ubuntu-latest
-            binary: agent-smith-linux-x64
             name: codeably-linux-x64
           - rid: linux-arm64
             os: ubuntu-latest
-            binary: agent-smith-linux-arm64
             name: codeably-linux-arm64
           - rid: osx-x64
             os: macos-latest
-            binary: agent-smith-osx-x64
             name: codeably-osx-x64
           - rid: osx-arm64
             os: macos-latest
-            binary: agent-smith-osx-arm64
             name: codeably-osx-arm64
           - rid: win-x64
             os: windows-latest
-            binary: agent-smith-win-x64.exe
             name: codeably-win-x64.exe
 
     runs-on: ${{ matrix.os }}
@@ -69,19 +64,17 @@ jobs:
 
       - name: Rename binary (Linux/macOS)
         if: runner.os != 'Windows'
-        run: mv ./publish/AgentSmith.Cli ./publish/${{ matrix.binary }}
+        run: mv ./publish/AgentSmith.Cli ./publish/${{ matrix.name }}
 
       - name: Rename binary (Windows)
         if: runner.os == 'Windows'
-        run: mv ./publish/AgentSmith.Cli.exe ./publish/${{ matrix.binary }}
+        run: mv ./publish/AgentSmith.Cli.exe ./publish/${{ matrix.name }}
 
       - name: Upload to release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        # 2026-12-02-ab71d: the same file under codeably-<rid> and, until 2026-12-02-ab71g, agent-smith-<rid>.
-        run: |
-          cp ./publish/${{ matrix.binary }} ./publish/${{ matrix.name }}
-          gh release upload ${{ needs.release-please.outputs.tag_name }} ./publish/${{ matrix.name }} ./publish/${{ matrix.binary }} --clobber
+        # 2026-12-02-01f0a: codeably-<rid> only; the agent-smith-<rid> alias ended with the hard cut.
+        run: gh release upload ${{ needs.release-please.outputs.tag_name }} ./publish/${{ matrix.name }} --clobber
         shell: bash
 
   # 2026-11-02-2b26g: the binary a reader downloads runs `demo` from an empty directory with a real key.

@@ -11,5 +11,5 @@ command -v git-secrets >/dev/null 2>&1 && { git secrets --pre_commit_hook -- "$@
 # The fingerprint list lives OUTSIDE any repository by default. An in-repo list
 # is one `git add -f` from being the leak it exists to prevent - which is how a
 # compiled cache of this very script once carried the list into a public repo.
-export CODEABLY_CUSTOMER_FINGERPRINTS_FILE="${CODEABLY_CUSTOMER_FINGERPRINTS_FILE:-${AGENTSMITH_CUSTOMER_FINGERPRINTS_FILE:-$HOME/.config/agent-smith/customer-fingerprints.txt}}"
+export CODEABLY_CUSTOMER_FINGERPRINTS_FILE="${CODEABLY_CUSTOMER_FINGERPRINTS_FILE:-$HOME/.config/agent-smith/customer-fingerprints.txt}"
 exec python3 "$(dirname "$0")/customer-name-gate.py"

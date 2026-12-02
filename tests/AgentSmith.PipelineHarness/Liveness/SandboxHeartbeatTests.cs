@@ -38,7 +38,7 @@ namespace AgentSmith.PipelineHarness.Liveness;
 [Trait("Tier", "Docker")]
 public sealed class SandboxHeartbeatTests(ITestOutputHelper output)
 {
-    private const string HarnessAgentImage = "agent-smith-sandbox-agent:latest";
+    private const string HarnessAgentImage = "codeably-sandbox-agent:latest";
     // The toolchain image runs /shared/agent (self-contained .NET 8 single-file
     // binary) as its main process. The binary needs glibc + libssl + libgcc;
     // Alpine's musl libc rejects it with "no such file or directory". The

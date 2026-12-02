@@ -9,7 +9,7 @@ The web UI for watching what codeably is doing, and, just as important, what it 
 
 ## Running it
 
-The dashboard is a Next.js app shipped as its own image (`holgerleichsenring/codeably-dashboard`), listening on port 3000.
+The dashboard is a Next.js app shipped as its own image (`ghcr.io/codeably-ai/codeably-dashboard`), listening on port 3000.
 
 - With docker-compose it sits behind the `dashboard` profile of `deploy/docker-compose.example.yml`: `docker compose --profile dashboard up -d`, then open `http://localhost:3000`.
 - On Kubernetes it's `deploy/k8s/10-deployment-dashboard.yaml` plus `11-service-dashboard.yaml`.

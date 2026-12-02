@@ -6,8 +6,8 @@ namespace AgentSmith.Tests.Cli;
 
 /// <summary>
 /// 2026-11-30-de1ed (fix of a de1eb regression): the home-directory config is a host path; only the working-directory
-/// lookup follows the methodology directory. 2026-12-02-ab71b: each slot is codeably.yml, agentsmith.yml the fallback,
-/// and the home slot is ~/.codeably/ with ~/.agentsmith/ read while the new one is missing.
+/// lookup follows the methodology directory. 2026-12-02-01f0b: each slot is codeably.yml only, the home slot ~/.codeably/;
+/// agentsmith.yml and ~/.agentsmith/ are no longer read.
 /// </summary>
 public sealed class ConfigDiscoveryTests
 {
@@ -21,16 +21,23 @@ public sealed class ConfigDiscoveryTests
     }
 
     [Fact]
-    public void RetiredOnly_Found()
+    public void RetiredOnly_NotFound()
     {
         var old = Path.Combine(Home, ".agentsmith", "agentsmith.yml");
-        var warnings = new List<string>();
 
-        ConfigDiscovery.Find(path => path == old, warnings.Add).Should().Be(old);
-        warnings.Should().ContainSingle().Which.Should().Contain("codeably.yml");
+        ConfigDiscovery.Find(path => path == old || path.EndsWith("agentsmith.yml", StringComparison.Ordinal))
+            .Should().Be("config/codeably.yml");
+    }
+
+    [Fact]
+    public void HomeFile_Found()
+    {
+        var home = Path.Combine(Home, ".codeably", "codeably.yml");
+
+        ConfigDiscovery.Find(path => path == home).Should().Be(home);
     }
 
     [Fact]
     public void Nothing_RelativeDefault() =>
-        ConfigDiscovery.Find(_ => false, _ => { }).Should().Be("config/codeably.yml");
+        ConfigDiscovery.Find(_ => false).Should().Be("config/codeably.yml");
 }

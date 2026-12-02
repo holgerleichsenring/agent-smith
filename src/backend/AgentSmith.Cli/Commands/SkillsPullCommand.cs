@@ -21,7 +21,7 @@ internal static class SkillsPullCommand
         var forceOption = new Option<bool>(
             "--force", "Re-pull even if the marker matches the requested version.");
 
-        var pullCmd = new Command("pull", "Download and extract the agentsmith-skills release tarball")
+        var pullCmd = new Command("pull", "Download and extract the codeably-skills release tarball")
         {
             versionOption, urlOption, outputOption, sha256Option, forceOption,
             configOption, verboseOption,

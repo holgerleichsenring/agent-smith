@@ -39,7 +39,7 @@ public sealed class DockerImagePresence(IDockerClient docker, ILogger<DockerImag
             throw new InvalidOperationException(
                 $"Sandbox agent image '{image}' not found locally and not pullable from a registry. " +
                 $"Build it once with: docker compose --profile build-only build sandbox-agent " +
-                $"(or: docker build -t {image} -f src/AgentSmith.Sandbox.Agent/Dockerfile .)", ex);
+                $"(or: docker build -t {image} -f src/backend/AgentSmith.Sandbox.Agent/Dockerfile .)", ex);
         }
         catch (DockerApiException ex)
         {

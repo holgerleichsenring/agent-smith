@@ -8,7 +8,7 @@ namespace AgentSmith.Infrastructure.Services.Security;
 ///
 /// Priority:
 ///   1. CODEABLY_CONFIG_DIR env var (operator override for custom patterns)
-///   2. Skill catalog root pulled from agentsmith-skills (cacheDir/patterns)
+///   2. Skill catalog root pulled from codeably-skills (cacheDir/patterns)
 ///   3. Local config/patterns (development convenience when running from repo root)
 /// </summary>
 public sealed class PatternsDirectoryResolver(ISkillsCatalogPath catalogPath)

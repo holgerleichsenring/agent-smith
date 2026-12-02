@@ -1,5 +1,4 @@
 using AgentSmith.Contracts.Constants;
-using AgentSmith.Contracts.Naming;
 
 namespace AgentSmith.Cli.Services.Demo;
 
@@ -46,14 +45,9 @@ internal static class DemoConfigFile
         return path;
     }
 
-    /// <summary>2026-12-02-ab71b: &lt;workspace&gt;.codeably.yml, or the &lt;workspace&gt;.agentsmith.yml an earlier demo wrote.</summary>
-    public static string PathFor(string workspaceDir) => PathFor(workspaceDir, File.Exists);
-
-    internal static string PathFor(string workspaceDir, Func<string, bool> exists)
-    {
-        var stem = Path.TrimEndingDirectorySeparator(Path.GetFullPath(workspaceDir));
-        return RenamedPath.Resolve(stem + ".codeably.yml", [stem + ".agentsmith.yml"], exists).Path;
-    }
+    /// <summary>2026-12-02-ab71b: &lt;workspace&gt;.codeably.yml beside the workspace directory.</summary>
+    public static string PathFor(string workspaceDir) =>
+        Path.TrimEndingDirectorySeparator(Path.GetFullPath(workspaceDir)) + ".codeably.yml";
 
     public static string NoKeyLine() =>
         $"No config found ({string.Join(", ", ConfigDiscovery.Paths)}) and neither {AgentEnvKeys.OpenAiApiKey} "

@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { shortRunId } from "@/lib/runId";
-import { readRenamed } from "@/lib/browserStorage";
 
 // 2026-11-16-0440c: the sidebar's Recent group — the last ticket and run pages THIS browser
 // opened, newest first. It is a per-viewer convenience, so it lives in localStorage and every
@@ -37,7 +36,7 @@ export function remember(list: readonly RecentPlace[], place: RecentPlace): Rece
 
 function read(): RecentPlace[] {
   try {
-    const parsed: unknown = JSON.parse(readRenamed(window.localStorage, KEY) ?? "[]");
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(KEY) ?? "[]");
     return Array.isArray(parsed)
       ? parsed.filter((p): p is RecentPlace => typeof p?.href === "string" && typeof p?.label === "string").slice(0, LIMIT)
       : [];

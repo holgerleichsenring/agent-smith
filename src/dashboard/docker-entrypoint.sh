@@ -18,29 +18,13 @@ set -eu
 # names the server already reads, so a compose file sets one value both services
 # see and the two cannot drift apart.
 
-# 2026-12-02-ab71c: every variable is CODEABLY_<NAME>; while that is unset or empty
-# the old AGENTSMITH_<NAME> is read, until the first release on or after 2027-03-01.
-# One line on stderr names each old name still in use. Nothing is exported.
+# 2026-12-02-ab71c: every variable is CODEABLY_<NAME>, its default used while it is
+# unset or empty. 2026-12-02-01f0b: the old AGENTSMITH_<NAME> is no longer read.
 setting() {
     eval "current=\${CODEABLY_$1:-}"
-    eval "retired=\${AGENTSMITH_$1:-}"
     if [ -n "$current" ]; then printf '%s' "$current"
-    elif [ -n "$retired" ]; then printf '%s' "$retired"
     else printf '%s' "${2:-}"; fi
 }
-
-retired_in_use=""
-for name in AUTH_AUTHORITY AUTH_CLIENT_ID AUTH_AUDIENCE AUTH_SCOPES AUTH_REDIRECT_PATH BACKEND_URL \
-    RUNTIME_SETTINGS_FILE ROUTES_MANIFEST_FILE; do
-    eval "current=\${CODEABLY_$name:-}"
-    eval "retired=\${AGENTSMITH_$name:-}"
-    if [ -z "$current" ] && [ -n "$retired" ]; then
-        retired_in_use="$retired_in_use AGENTSMITH_$name -> CODEABLY_$name,"
-    fi
-done
-if [ -n "$retired_in_use" ]; then
-    echo "docker-entrypoint: environment variables under their old names (read until the first release on or after 2027-03-01):${retired_in_use%,}." >&2
-fi
 
 # A variable rather than a constant, so the document's contract can be asserted
 # without building an image. The default is the static root this image serves.

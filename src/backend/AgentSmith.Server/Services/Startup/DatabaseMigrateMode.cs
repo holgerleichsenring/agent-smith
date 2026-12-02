@@ -31,16 +31,11 @@ public sealed class DatabaseMigrateMode
         });
         await using var provider = services.AddStoreMigrate(ConfigPath(args)).BuildServiceProvider();
         var logger = provider.GetRequiredService<ILoggerFactory>().CreateLogger<DatabaseMigrateMode>();
-        if (Renamed(args) is { } renamed) logger.LogWarning("Configuration file: {Warning}", renamed); // 2026-12-02-ab71b
-        if (ProductVariables.Warning() is { } variables) logger.LogWarning("{Warning}", variables); // 2026-12-02-ab71c
         return await provider.GetRequiredService<StoreMigrateRun>().RunAsync(CancellationToken.None);
     }
 
-    /// <summary>The --config value (either form), else CONFIG_PATH, else the image's mount point under codeably.yml
-    /// or, when only that exists, agentsmith.yml (2026-12-02-ab71b).</summary>
-    public string ConfigPath(string[] args) => Given(args) ?? ProductConfigFile.ForServer().Path;
-
-    private static string? Renamed(string[] args) => Given(args) is null ? ProductConfigFile.ForServer().Warning : null;
+    /// <summary>The --config value (either form), else CONFIG_PATH, else /app/config/codeably.yml.</summary>
+    public string ConfigPath(string[] args) => Given(args) ?? ProductConfigFile.ForServer();
 
     private static string? Given(string[] args)
     {

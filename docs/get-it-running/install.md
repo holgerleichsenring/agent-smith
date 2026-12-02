@@ -79,9 +79,9 @@ Pull the images and check they're there:
 
 <!-- x-release-please-start-version -->
 ```bash
-docker pull holgerleichsenring/codeably-server:0.250.0
-docker pull holgerleichsenring/codeably-cli:0.250.0
-docker pull holgerleichsenring/agent-smith-sandbox-agent:0.250.0
+docker pull ghcr.io/codeably-ai/codeably-server:0.250.0
+docker pull ghcr.io/codeably-ai/codeably-cli:0.250.0
+docker pull ghcr.io/codeably-ai/codeably-sandbox-agent:0.250.0
 docker pull redis:7-alpine
 ```
 <!-- x-release-please-end -->
@@ -104,7 +104,7 @@ The server needs:
 
 ## Pinning versions
 
-Every release tag is published on Docker Hub and on the GitHub releases page. Server, CLI, dashboard and sandbox-agent images ship from the same release. Pin the tag of the images you run. The sandbox-agent image needs no pin: its tag is derived from the release the running server is, so the two can't drift apart. Set **Configuration → Deployment** in the studio (the `deployment:` block in a file) or `sandbox.agent_version` only to run a different tag on purpose, say from an air-gapped mirror; a pin is reported as an advisory finding and never refused:
+Every release tag is published to the GitHub Container Registry (`ghcr.io/codeably-ai`) and on the GitHub releases page. Server, CLI, dashboard and sandbox-agent images ship from the same release. Pin the tag of the images you run. The sandbox-agent image needs no pin: its tag is derived from the release the running server is, so the two can't drift apart. Set **Configuration → Deployment** in the studio (the `deployment:` block in a file) or `sandbox.agent_version` only to run a different tag on purpose, say from an air-gapped mirror; a pin is reported as an advisory finding and never refused:
 
 <!-- x-release-please-start-version -->
 ```yaml

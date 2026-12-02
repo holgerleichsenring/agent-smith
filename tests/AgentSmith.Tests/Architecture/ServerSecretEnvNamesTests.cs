@@ -35,7 +35,7 @@ public sealed class ServerSecretEnvNamesTests
     [Fact]
     public void BothConnectionNames_Denied() =>
         ServerSecretEnvNames.All.Should().Contain(["CODEABLY_PERSISTENCE_CONNECTION", "AGENTSMITH_PERSISTENCE_CONNECTION"],
-            "an old name still set until 2026-12-02-ab71g carries the same connection string");
+            "an old name no longer read (2026-12-02-01f0b) may still be set and carries the same connection string");
 
     private static List<string> SecretFedVariables(string manifest)
     {

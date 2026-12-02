@@ -38,7 +38,7 @@ public sealed class SandboxAgentImageYamlTests : IDisposable
     {
         File.WriteAllText(_tempFile, """
             sandbox:
-              agent_registry: holgerleichsenring
+              agent_registry: ghcr.io/codeably-ai
               agent_version: 0.48.0
             agents:
               a: { type: Claude }
@@ -75,7 +75,7 @@ public sealed class SandboxAgentImageYamlTests : IDisposable
 
         var cfg = loader.LoadConfig(_tempFile);
 
-        cfg.Sandbox.AgentRegistry.Should().Be("holgerleichsenring");
+        cfg.Sandbox.AgentRegistry.Should().Be("ghcr.io/codeably-ai");
         cfg.Sandbox.AgentVersion.Should().Be("");
     }
 }

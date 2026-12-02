@@ -8,6 +8,6 @@ namespace AgentSmith.Application.Services.Sandbox;
 /// </summary>
 public interface IBrowserImageResolver
 {
-    /// <summary>Returns "{registry}/agent-smith-sandbox-browser:{version}".</summary>
+    /// <summary>Returns "{registry}/codeably-sandbox-browser:{version}".</summary>
     string Resolve(ResolvedProject projectConfig);
 }

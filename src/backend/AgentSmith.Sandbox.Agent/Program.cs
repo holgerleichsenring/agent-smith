@@ -29,8 +29,6 @@ internal static class Program
         root.SetHandler(async (redisUrl, jobId, runId, verbose, injectTarget) =>
         {
             using var loggerFactory = BuildLoggerFactory(verbose);
-            if (ProductEnvironment.Warning(Environment.GetEnvironmentVariable) is { } renamed) // 2026-12-02-ab71c
-                loggerFactory.CreateLogger("Program").LogWarning("{Warning}", renamed);
             try
             {
                 Environment.ExitCode = await DispatchAsync(redisUrl, jobId, runId, injectTarget, loggerFactory);

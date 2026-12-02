@@ -8,7 +8,12 @@ on:
     branches: [main]
 
 env:
-  DOCKER_NAMESPACE: holgerleichsenring
+  # 2026-12-02-01f0a: every image goes to the GitHub Container Registry, pushed with GITHUB_TOKEN. Docker Hub
+  # receives nothing; what was published there before stays as it was.
+  REGISTRY: ghcr.io/codeably-ai
+  SOURCE_URL: https://github.com/codeably-ai/codeably
+  # The source label links each package to this repository; on a multi-arch build it goes on the index too.
+  DOCKER_METADATA_ANNOTATIONS_LEVELS: manifest,index
   # A release-please merge is the only push that publishes version tags, so it gets its own
   # concurrency group (a feature push right after it must not cancel it) and writes its own
   # cache scope (so the two runs never write one gha cache key at the same time).
@@ -81,13 +86,11 @@ jobs:
     strategy:
       matrix:
         include:
-          - image: agent-smith-cli
-            new_image: codeably-cli
+          - image: codeably-cli
             dockerfile: src/backend/AgentSmith.Cli/Dockerfile
             publish: always
             platforms: linux/amd64,linux/arm64
-          - image: agent-smith-server
-            new_image: codeably-server
+          - image: codeably-server
             dockerfile: src/backend/AgentSmith.Server/Dockerfile
             publish: always
             platforms: linux/amd64,linux/arm64
@@ -98,9 +101,8 @@ jobs:
           # pushes by GITHUB_TOKEN actions don't fire downstream workflows by
           # design). publish: always brings it into the same per-main-push
           # rhythm as cli + server, so every release-please squash-merge pushes
-          # the matching sandbox-agent build to Docker Hub.
-          - image: agent-smith-sandbox-agent
-            new_image: codeably-sandbox-agent
+          # the matching sandbox-agent build to the registry.
+          - image: codeably-sandbox-agent
             dockerfile: src/backend/AgentSmith.Sandbox.Agent/Dockerfile
             publish: always
             platforms: linux/amd64,linux/arm64
@@ -117,8 +119,7 @@ jobs:
           # fails with "not found". The deploy target (AKS) is amd64, so arm64
           # buys nothing here — unlike the .NET legs, which build multi-arch
           # cleanly. Build this leg for linux/amd64 only.
-          - image: agentsmith-dashboard
-            new_image: codeably-dashboard
+          - image: codeably-dashboard
             dockerfile: src/dashboard/Dockerfile
             publish: always
             platforms: linux/amd64
@@ -140,12 +141,13 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Log in to Docker Hub
+      - name: Log in to the GitHub Container Registry
         if: github.event_name != 'pull_request'
         uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       # Release-please's GITHUB_TOKEN-driven tag push does NOT trigger downstream
       # workflows by GitHub design — so type=semver patterns never expand here
@@ -173,10 +175,9 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          # 2026-12-02-ab71d: one build, every tag under the codeably name and, until 2026-12-02-ab71g, the old one.
-          images: |
-            ${{ env.DOCKER_NAMESPACE }}/${{ matrix.new_image }}
-            ${{ env.DOCKER_NAMESPACE }}/${{ matrix.image }}
+          images: ${{ env.REGISTRY }}/${{ matrix.image }}
+          labels: org.opencontainers.image.source=${{ env.SOURCE_URL }}
+          annotations: org.opencontainers.image.source=${{ env.SOURCE_URL }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=raw,value=${{ steps.release_tags.outputs.version }},enable=${{ steps.release_tags.outputs.is_release == 'true' }}
@@ -191,6 +192,7 @@ jobs:
           push: ${{ github.event_name != 'pull_request' && (matrix.publish == 'always' || (matrix.publish == 'tags' && startsWith(github.ref, 'refs/tags/v'))) }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          annotations: ${{ steps.meta.outputs.annotations }}
           # 2026-08-25-8c97: stamp the build into the image. Both values already existed
           # here and neither reached a container, because this step passed no build args at
           # all. The revision is the identity — version.txt moves on release commits only,
@@ -226,6 +228,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -234,12 +237,13 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Log in to Docker Hub
+      - name: Log in to the GitHub Container Registry
         if: github.event_name != 'pull_request'
         uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Resolve release version
         id: release_tags
@@ -252,14 +256,14 @@ jobs:
           file: src/sandbox-images/browser/Dockerfile
           platforms: linux/${{ matrix.arch }}
           load: true
-          tags: agentsmith-browser:fixture
+          tags: codeably-browser:fixture
           build-args: |
             CODEABLY_BUILD_REVISION=${{ github.sha }}
             CODEABLY_RELEASE_VERSION=${{ steps.release_tags.outputs.version }}
           cache-from: |
-            type=gha,scope=agent-smith-sandbox-browser-${{ matrix.arch }}
-            type=gha,scope=agent-smith-sandbox-browser-${{ matrix.arch }}-release
-          cache-to: type=gha,mode=max,scope=agent-smith-sandbox-browser-${{ matrix.arch }}${{ env.CACHE_SUFFIX }}
+            type=gha,scope=codeably-sandbox-browser-${{ matrix.arch }}
+            type=gha,scope=codeably-sandbox-browser-${{ matrix.arch }}-release
+          cache-to: type=gha,mode=max,scope=codeably-sandbox-browser-${{ matrix.arch }}${{ env.CACHE_SUFFIX }}
 
       # A module script and a root-relative stylesheet render from the local origin; 127.0.0.1:6379,
       # a name resolving to 10.0.0.1, IPv6 / IPv4-mapped / 0.0.0.0 literals and a loopback websocket
@@ -269,7 +273,7 @@ jobs:
         run: |
           docker run --rm --add-host internal.test:10.0.0.1 \
             -v "${{ github.workspace }}/src/sandbox-images/browser/fixture:/fixture:ro" \
-            agentsmith-browser:fixture node /fixture/check.mjs
+            codeably-browser:fixture node /fixture/check.mjs
 
       # 2026-10-01-283di: compare_reference — a 900 px and a 1400 px page compare in one invocation,
       # the shorter padded with magenta and the pad counted as mismatch; styles per selector pair.
@@ -277,7 +281,7 @@ jobs:
         run: |
           docker run --rm \
             -v "${{ github.workspace }}/src/sandbox-images/browser/fixture:/fixture:ro" \
-            agentsmith-browser:fixture node /fixture/compare-check.mjs
+            codeably-browser:fixture node /fixture/compare-check.mjs
 
       - name: Push by digest
         id: push
@@ -287,13 +291,14 @@ jobs:
           context: .
           file: src/sandbox-images/browser/Dockerfile
           platforms: linux/${{ matrix.arch }}
-          outputs: type=image,name=${{ env.DOCKER_NAMESPACE }}/agent-smith-sandbox-browser,push-by-digest=true,name-canonical=true,push=true
+          outputs: type=image,name=${{ env.REGISTRY }}/codeably-sandbox-browser,push-by-digest=true,name-canonical=true,push=true
+          labels: org.opencontainers.image.source=${{ env.SOURCE_URL }}
           build-args: |
             CODEABLY_BUILD_REVISION=${{ github.sha }}
             CODEABLY_RELEASE_VERSION=${{ steps.release_tags.outputs.version }}
           cache-from: |
-            type=gha,scope=agent-smith-sandbox-browser-${{ matrix.arch }}
-            type=gha,scope=agent-smith-sandbox-browser-${{ matrix.arch }}-release
+            type=gha,scope=codeably-sandbox-browser-${{ matrix.arch }}
+            type=gha,scope=codeably-sandbox-browser-${{ matrix.arch }}-release
 
       - name: Export digest
         if: github.event_name != 'pull_request'
@@ -319,6 +324,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -334,11 +340,12 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Log in to Docker Hub
+      - name: Log in to the GitHub Container Registry
         uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       # The same tag rule as the matrix above: latest on main, the release version and its
       # major.minor only on the commit that changed version.txt — so the browser image always
@@ -361,10 +368,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          # 2026-12-02-ab71d: both names, made from the same digests below.
-          images: |
-            ${{ env.DOCKER_NAMESPACE }}/codeably-sandbox-browser
-            ${{ env.DOCKER_NAMESPACE }}/agent-smith-sandbox-browser
+          images: ${{ env.REGISTRY }}/codeably-sandbox-browser
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=raw,value=${{ steps.release_tags.outputs.version }},enable=${{ steps.release_tags.outputs.is_release == 'true' }}
@@ -375,45 +379,6 @@ jobs:
         run: |
           tags=$(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON")
           if [ -z "$tags" ]; then echo "no tag applies to this ref; nothing to publish"; exit 0; fi
-          docker buildx imagetools create $tags $(printf '${{ env.DOCKER_NAMESPACE }}/agent-smith-sandbox-browser@sha256:%s ' *)
-
-  update-dockerhub-description:
-    needs: docker
-    runs-on: ubuntu-latest
-    if: ${{ !cancelled() && needs.docker.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Update agent-smith description
-        uses: peter-evans/dockerhub-description@v4
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-          repository: ${{ env.DOCKER_NAMESPACE }}/agent-smith-cli
-          readme-filepath: deploy/DOCKERHUB_DESCRIPTION.md
-
-      - name: Update server description
-        uses: peter-evans/dockerhub-description@v4
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-          repository: ${{ env.DOCKER_NAMESPACE }}/agent-smith-server
-          readme-filepath: deploy/DOCKERHUB_DESCRIPTION.md
-
-      # 2026-12-02-ab71d: the codeably-* repositories get the same text.
-      - name: Update codeably-cli description
-        uses: peter-evans/dockerhub-description@v4
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-          repository: ${{ env.DOCKER_NAMESPACE }}/codeably-cli
-          readme-filepath: deploy/DOCKERHUB_DESCRIPTION.md
-
-      - name: Update codeably-server description
-        uses: peter-evans/dockerhub-description@v4
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-          repository: ${{ env.DOCKER_NAMESPACE }}/codeably-server
-          readme-filepath: deploy/DOCKERHUB_DESCRIPTION.md
+          docker buildx imagetools create $tags \
+            --annotation "index:org.opencontainers.image.source=${{ env.SOURCE_URL }}" \
+            $(printf '${{ env.REGISTRY }}/codeably-sandbox-browser@sha256:%s ' *)

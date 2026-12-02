@@ -60,7 +60,7 @@ services:
       args:
         CODEABLY_BUILD_REVISION:
         CODEABLY_RELEASE_VERSION:
-    image: codeably-cli:${CODEABLY_VERSION:-0.250.0}  # x-release-please-version
+    image: ghcr.io/codeably-ai/codeably-cli:${CODEABLY_VERSION:-0.250.0}  # x-release-please-version
     restart: "no"
     env_file:
       - ../.env
@@ -76,10 +76,9 @@ services:
   #
   #   docker compose --profile build-only build sandbox-agent
   #
-  # Required before the first labelled ticket triggers a pipeline; without
-  # the image present, the Docker sandbox backend fails with DockerImageNotFoundException
-  # for `agent-smith-sandbox-agent:<tag>`. Pull from holgerleichsenring on
-  # Docker Hub or build locally from src/backend/AgentSmith.Sandbox.Agent/Dockerfile.
+  # The server pulls `ghcr.io/codeably-ai/codeably-sandbox-agent:<tag>` itself when the
+  # first pipeline needs it. Build it here only to run a local change of the carrier: the
+  # build lands under the name the server pulls, so a local image wins over the registry.
   sandbox-agent:
     build:
       context: ..
@@ -87,7 +86,7 @@ services:
       args:
         CODEABLY_BUILD_REVISION:
         CODEABLY_RELEASE_VERSION:
-    image: agent-smith-sandbox-agent:${AGENT_VERSION:-${CODEABLY_VERSION:-0.250.0}}  # x-release-please-version
+    image: ghcr.io/codeably-ai/codeably-sandbox-agent:${AGENT_VERSION:-${CODEABLY_VERSION:-0.250.0}}  # x-release-please-version
     profiles: [build-only]
 
   redis:
@@ -139,7 +138,7 @@ services:
       args:
         CODEABLY_BUILD_REVISION:
         CODEABLY_RELEASE_VERSION:
-    image: codeably-server:${CODEABLY_VERSION:-0.250.0}  # x-release-please-version
+    image: ghcr.io/codeably-ai/codeably-server:${CODEABLY_VERSION:-0.250.0}  # x-release-please-version
     restart: "no"
     user: root  # the same user as the server below, which writes the same SQLite files
     env_file:
@@ -160,7 +159,7 @@ services:
       args:
         CODEABLY_BUILD_REVISION:
         CODEABLY_RELEASE_VERSION:
-    image: codeably-server:${CODEABLY_VERSION:-0.250.0}  # x-release-please-version
+    image: ghcr.io/codeably-ai/codeably-server:${CODEABLY_VERSION:-0.250.0}  # x-release-please-version
     restart: unless-stopped
     user: root  # docker socket access for the Docker sandbox backend (local dev)
     extra_hosts:
@@ -229,7 +228,7 @@ services:
       args:
         CODEABLY_BUILD_REVISION:
         CODEABLY_RELEASE_VERSION:
-    image: codeably-dashboard:${CODEABLY_VERSION:-0.250.0}  # x-release-please-version
+    image: ghcr.io/codeably-ai/codeably-dashboard:${CODEABLY_VERSION:-0.250.0}  # x-release-please-version
     profiles: [dashboard]
     restart: unless-stopped
     environment:

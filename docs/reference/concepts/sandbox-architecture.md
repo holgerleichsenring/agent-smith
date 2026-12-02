@@ -50,7 +50,7 @@ Pod (RestartPolicy=Never)
 │   labels: app, pipeline-id (the first container's job id), owner (this deployment), run-id, conversation-id
 │   annotations: agentsmith.io/job-ids (every container's job id, comma-separated)
 │   imagePullSecrets: sandbox.image_pull_secrets
-├── initContainer agent-loader     image: <agent_registry>/agent-smith-sandbox-agent:<tag>
+├── initContainer agent-loader     image: <agent_registry>/codeably-sandbox-agent:<tag>
 │   args: --inject /shared/agent
 │   volumeMounts: /shared
 ├── container toolchain-0          image: <first toolchain image>
@@ -75,9 +75,9 @@ shell line the model wrote) doesn't inherit `REDIS_URL` or `JOB_ID` unless the s
 them itself. That keeps them out of `env` and `ps`; it doesn't make them unreachable for a
 process that goes looking.
 
-`sandbox.secrets.repo_env` variables travel as `AGENTSMITH_SECRET_<HEX>__<NAME>`, HEX being
+`sandbox.secrets.repo_env` variables travel as `CODEABLY_REPO_SECRET_<HEX>__<NAME>`, HEX being
 the repository name's UTF-8 bytes in uppercase hex. Every step a repository's sandbox sends
-names that repository (`SecretScope`, wire protocol 3); the agent drops every scoped
+names that repository (`SecretScope`, wire protocol 3; the `CODEABLY_REPO_SECRET_` names from protocol 4); the agent drops every scoped
 variable from a command's environment and adds back the step's repository's under their
 plain names, unless the step sets the name itself. On Linux the agent makes itself
 non-dumpable at startup, so a command cannot read the full set from the agent's

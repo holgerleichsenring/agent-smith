@@ -21,11 +21,11 @@ jobs:
 
       - name: Scan added content in the pushed range
         env:
-          CODEABLY_CUSTOMER_FINGERPRINTS: ${{ secrets.AGENTSMITH_CUSTOMER_FINGERPRINTS }}
+          CODEABLY_CUSTOMER_FINGERPRINTS: ${{ secrets.CODEABLY_CUSTOMER_FINGERPRINTS }}
         run: |
           if [ -z "${CODEABLY_CUSTOMER_FINGERPRINTS}" ]; then
             echo "::warning::No fingerprint list configured - gate inert." \
-                 "Add the AGENTSMITH_CUSTOMER_FINGERPRINTS secret to arm it."
+                 "Add the CODEABLY_CUSTOMER_FINGERPRINTS secret to arm it."
             exit 0
           fi
           base="${{ github.event.pull_request.base.sha || github.event.before }}"

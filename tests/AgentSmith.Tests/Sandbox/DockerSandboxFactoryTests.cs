@@ -232,25 +232,25 @@ public sealed class DockerSandboxFactoryTests
         var factory = BuildFactory(docker, new DockerSandboxOptions());
 
         var act = async () => await factory.CreateAsync(
-            new SandboxSpec("debian:bookworm", ResourceLimits.Default, "agent-smith-sandbox-agent:latest",
+            new SandboxSpec("debian:bookworm", ResourceLimits.Default, "codeably-sandbox-agent:latest",
                 SecurityContext: SandboxSecurityContext.Root),
             CancellationToken.None);
 
         var ex = (await act.Should().ThrowAsync<InvalidOperationException>()).Which;
         ex.Message.Should().Contain("loader exited with code 1");
-        ex.Message.Should().Contain("agent-smith-sandbox-agent:latest");
+        ex.Message.Should().Contain("codeably-sandbox-agent:latest");
     }
 
     [Fact]
     public async Task CreateAsync_AgentCarrierImageMissingAndPullFails_ThrowsWithBuildHint()
     {
         var docker = BuildDockerMock(out _);
-        OverrideInspectMissing(docker, "agent-smith-sandbox-agent:latest");
+        OverrideInspectMissing(docker, "codeably-sandbox-agent:latest");
         OverridePullFails(docker);
         var factory = BuildFactory(docker, new DockerSandboxOptions());
 
         var act = async () => await factory.CreateAsync(
-            new SandboxSpec("alpine:3.20", ResourceLimits.Default, "agent-smith-sandbox-agent:latest"),
+            new SandboxSpec("alpine:3.20", ResourceLimits.Default, "codeably-sandbox-agent:latest"),
             CancellationToken.None);
 
         (await act.Should().ThrowAsync<InvalidOperationException>())

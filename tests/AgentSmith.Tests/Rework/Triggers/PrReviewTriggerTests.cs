@@ -21,7 +21,7 @@ public sealed class PrReviewTriggerTests
     private const string GitLabMr = "https://gitlab.example/o/app/-/merge_requests/4";
     private const string AzurePr = "https://dev.azure.com/org/proj/_git/r/pullrequest/9";
     private static readonly Dictionary<string, string> NoHeaders = new(StringComparer.OrdinalIgnoreCase);
-    private static readonly Dictionary<string, string> VoteHeader = new(StringComparer.OrdinalIgnoreCase) { ["X-AgentSmith-Change"] = "review-vote" };
+    private static readonly Dictionary<string, string> VoteHeader = new(StringComparer.OrdinalIgnoreCase) { ["X-Codeably-Change"] = "review-vote" };
     private readonly Mock<IPreviousAttemptReader> _attempts = new();
     private readonly Mock<IReworkNudges> _nudges = new();
     private readonly List<ReworkNudgeRequest> _nudged = [];

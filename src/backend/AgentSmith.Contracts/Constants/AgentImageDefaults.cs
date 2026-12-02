@@ -10,10 +10,10 @@ namespace AgentSmith.Contracts.Constants;
 public static class AgentImageDefaults
 {
     /// <summary>Image name (sans registry, sans tag) of the sandbox carrier image published by this project's CI.</summary>
-    public const string SandboxAgentImageName = "agent-smith-sandbox-agent";
+    public const string SandboxAgentImageName = "codeably-sandbox-agent";
 
     /// <summary>Default container registry for the sandbox agent image when neither codeably.yml nor per-project config specifies one.</summary>
-    public const string DefaultRegistry = "holgerleichsenring";
+    public const string DefaultRegistry = "ghcr.io/codeably-ai"; // 2026-12-02-01f0a: Docker Hub receives nothing new
 
     /// <summary>
     /// The version the in-process backend registers so an image reference can still be

@@ -82,8 +82,8 @@ If the new tag includes a breaking change to the concept vocabulary (renaming a 
 For air-gapped hosts and image builds there's a CLI verb that does the fetch/extract step ahead of time:
 
 ```bash
-agent-smith skills pull --version v5.41.0 --output /var/lib/agentsmith/skills
-agent-smith skills pull --url https://artifacts.internal.example/agent-smith-skills.tar.gz --sha256 <digest>
+codeably skills pull --version v5.41.0 --output /var/lib/agentsmith/skills
+codeably skills pull --url https://artifacts.internal.example/codeably-skills.tar.gz --sha256 <digest>
 ```
 
 `--version` and `--url` are mutually exclusive; both override the corresponding `skills:` config field, `--sha256` verifies the tarball, `--force` re-pulls over an existing cache. The extracted directory is exactly what a `skills: path:` override expects — pull once, mount read-only everywhere. See [Air-gap installs](../reference/skills/airgap.md) for the mirror patterns.

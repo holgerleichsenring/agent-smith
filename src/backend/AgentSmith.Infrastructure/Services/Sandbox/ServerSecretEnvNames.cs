@@ -12,7 +12,7 @@ public static class ServerSecretEnvNames
     public static IReadOnlyList<string> All =>
     [
         "REDIS_URL", "SANDBOX_REDIS_URL", "CODEABLY_PERSISTENCE_CONNECTION",
-        "AGENTSMITH_PERSISTENCE_CONNECTION", // 2026-12-02-ab71c: the old name, read until ab71g
+        "AGENTSMITH_PERSISTENCE_CONNECTION", // 2026-12-02-01f0b: no longer read, still denied — a forgotten one holds the same credential
         "GITHUB_WEBHOOK_SECRET", "GITLAB_WEBHOOK_TOKEN", "AZDO_WEBHOOK_SECRET", "JIRA_WEBHOOK_SECRET",
         "SLACK_BOT_TOKEN", "SLACK_SIGNING_SECRET", "TEAMS_APP_PASSWORD", "GH_TOKEN", "GOOGLE_API_KEY",
     ];

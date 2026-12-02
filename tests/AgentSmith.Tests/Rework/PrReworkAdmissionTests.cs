@@ -118,7 +118,7 @@ public sealed class PrReworkAdmissionTests
         """;
 
     private static readonly Dictionary<string, string> VoteHeader =
-        new(StringComparer.OrdinalIgnoreCase) { ["X-AgentSmith-Change"] = "review-vote" };
+        new(StringComparer.OrdinalIgnoreCase) { ["X-Codeably-Change"] = "review-vote" };
 
     private AzureDevOpsPrReviewVoteWebhookHandler Azure() =>
         new(Admission(_attempts.Object, _nudges.Object, Config()), Records(), NullLogger<AzureDevOpsPrReviewVoteWebhookHandler>.Instance);

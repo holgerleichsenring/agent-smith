@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 namespace AgentSmith.Infrastructure.Core.Services.Skills;
 
 /// <summary>
-/// Pulls the official skill catalog release from the agentsmith-skills repo,
+/// Pulls the official skill catalog release from the codeably-skills repo,
 /// caches it under <see cref="SkillsConfig.CacheDir"/>, and re-uses the cached
 /// extract on subsequent boots when the version marker matches.
 /// </summary>

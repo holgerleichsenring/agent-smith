@@ -54,7 +54,7 @@ Available platforms:
 
 ## Docker approach
 
-The CLI is also published as the `holgerleichsenring/codeably-cli` image. Its entrypoint is the CLI, so the container arguments are the command line.
+The CLI is also published as the `ghcr.io/codeably-ai/codeably-cli` image. Its entrypoint is the CLI, so the container arguments are the command line.
 
 ```bash
 docker run --rm \
@@ -62,7 +62,7 @@ docker run --rm \
   -v "$PWD":/repo \
   -v "$PWD/results":/output \
   -v /var/run/docker.sock:/var/run/docker.sock \
-  holgerleichsenring/codeably-cli:latest \
+  ghcr.io/codeably-ai/codeably-cli:latest \
   security-scan --config /repo/ci/codeably.yml --agent ci-scan \
     --source-path /repo --output console,sarif,markdown --output-dir /output
 ```

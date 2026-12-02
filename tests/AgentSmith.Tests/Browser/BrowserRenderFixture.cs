@@ -64,7 +64,7 @@ internal sealed class BrowserRenderFixture(bool spawnsContainers = true)
         var specBuilder = new SandboxSpecBuilder(new StubSandboxResourceResolver(),
             Mock.Of<IAgentImageResolver>(r => r.Resolve(It.IsAny<ResolvedProject>()) == "agent:test"));
         return new BrowserSandboxOpener(new SandboxContainerRuntime(spawnsContainers), this, specBuilder,
-            Mock.Of<IBrowserImageResolver>(r => r.Resolve(It.IsAny<ResolvedProject>()) == "registry/agent-smith-sandbox-browser:9.9.9"),
+            Mock.Of<IBrowserImageResolver>(r => r.Resolve(It.IsAny<ResolvedProject>()) == "registry/codeably-sandbox-browser:9.9.9"),
             Options.Create(new SandboxGlobalConfig()), Mock.Of<IRunContextAccessor>(), Holds,
             NullLogger<BrowserSandboxOpener>.Instance);
     }

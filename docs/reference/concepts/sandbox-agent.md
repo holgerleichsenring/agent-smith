@@ -6,7 +6,7 @@ shell commands, streams stdout/stderr back, and exits when told to.
 
 It is deliberately **boring**: no provider knowledge, no pipeline knowledge,
 no opinion on what languages or toolchains exist. The sandbox agent ships as
-**one carrier image** — `agent-smith-sandbox-agent` — that injects its own
+**one carrier image** — `codeably-sandbox-agent` — that injects its own
 binary into any official toolchain image via the **init-container pattern**.
 
 ## What it is
@@ -31,7 +31,7 @@ Each sandbox pod has an init container and one toolchain container per image, sh
 ```
 ┌──────────────────── Pod ─────────────────────┐
 │                                              │
-│  initContainer: agent-smith-sandbox-agent    │
+│  initContainer: codeably-sandbox-agent       │
 │  ┌────────────────────────────────────────┐  │
 │  │  ENTRYPOINT: /agent --inject /shared   │  │
 │  │  → cp /agent /shared/agent (exit 0)    │  │
@@ -94,7 +94,7 @@ spec:
       emptyDir: {}
   initContainers:
     - name: inject-agent
-      image: holgerleichsenring/agent-smith-sandbox-agent:0.250.0   # derived from the server's release
+      image: ghcr.io/codeably-ai/codeably-sandbox-agent:0.250.0   # derived from the server's release
       volumeMounts:
         - name: shared
           mountPath: /shared
@@ -264,13 +264,13 @@ redis-cli LPUSH sandbox:smoke-test:in '{
 Mimics the K8s two-container pattern using docker volumes:
 
 ```bash
-docker build -t agent-smith-sandbox-agent:smoke \
+docker build -t codeably-sandbox-agent:smoke \
   -f src/backend/AgentSmith.Sandbox.Agent/Dockerfile .
 
 docker volume create as-shared
 
 # init-container behavior: copy binary into the shared volume
-docker run --rm -v as-shared:/shared agent-smith-sandbox-agent:smoke
+docker run --rm -v as-shared:/shared codeably-sandbox-agent:smoke
 
 # main container behavior: run injected binary inside an UNMODIFIED upstream image
 docker run --rm --network=host -v as-shared:/shared \

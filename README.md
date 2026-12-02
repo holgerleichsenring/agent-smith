@@ -99,7 +99,7 @@ curl -sL https://github.com/codeably-ai/codeably/releases/latest/download/codeab
   -o /usr/local/bin/codeably && chmod +x /usr/local/bin/codeably
 
 # Docker (long-running server)
-docker pull holgerleichsenring/codeably-server:latest
+docker pull ghcr.io/codeably-ai/codeably-server:latest
 ```
 
 Every platform (Linux x64 / ARM64, macOS Intel / Apple Silicon, Windows) is on the [releases page](https://github.com/codeably-ai/codeably/releases). The [install guide](https://docs.codeably.ai/get-it-running/install/) walks through CLI / Docker / Kubernetes setups.

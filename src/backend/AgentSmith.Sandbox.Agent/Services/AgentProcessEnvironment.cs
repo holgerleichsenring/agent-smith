@@ -18,7 +18,7 @@ internal static class AgentProcessEnvironment
     internal static readonly string[] AgentOnly = ["REDIS_URL", "JOB_ID"];
 
     /// <summary>The launcher names the directory it prepended to LD_LIBRARY_PATH here.</summary>
-    internal const string MuslLibVariable = "AGENTSMITH_MUSL_LIB";
+    internal const string MuslLibVariable = "CODEABLY_MUSL_LIB";
 
     internal static void Scrub(
         ProcessStartInfo info, IReadOnlyDictionary<string, string>? stepEnv, string? secretScope = null)

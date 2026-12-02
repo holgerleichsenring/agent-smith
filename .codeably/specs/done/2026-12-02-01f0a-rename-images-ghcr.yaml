@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-01f0a
+goal: "Images are published only to ghcr.io/codeably-ai as codeably-*, the server pulls its sandbox images from there, the CLI ships as codeably-<rid> only, and the carrier's variables say CODEABLY_."
+
+applies_to: "default (docker-publish.yml, release-please.yml, AgentImageDefaults, BrowserImageDefaults, SandboxSpec, ScopedSecretNames, carrier launcher and AgentProcessEnvironment, deploy/, README, docs, tests)"
+
+requires: [2026-12-02-ab71d]
+
+upgrade_impact: >
+  Breaking. Images come from ghcr.io/codeably-ai/codeably-* only; Docker Hub receives nothing new. A stored or mounted
+  sandbox.agent_registry, a project's agent_registry or deployment.registry of holgerleichsenring (the Settings form
+  stores the prefilled default) must become ghcr.io/codeably-ai or be cleared, and a registry mirror or firewall must
+  allow ghcr.io. Release files are codeably-<rid> only. Move to the first release published after this change: a build
+  of main before it asks ghcr for a version tag that only that release publishes.
+
+facts:
+  - claim: "The publish workflow pushes every image to Docker Hub namespace holgerleichsenring under both codeably-* and the old name, logs in with DOCKERHUB_USERNAME/DOCKERHUB_TOKEN in three jobs and syncs Docker Hub descriptions in a fourth."
+    evidence: ".github/workflows/docker-publish.yml:11; .github/workflows/docker-publish.yml:143; .github/workflows/docker-publish.yml:380"
+  - claim: "The docker job already declares packages: write; the browser jobs declare contents: read only."
+    evidence: ".github/workflows/docker-publish.yml:127; .github/workflows/docker-publish.yml:228"
+  - claim: "The server pulls <registry>/agent-smith-sandbox-agent and agent-smith-sandbox-browser; the default registry is holgerleichsenring, and DeploymentDefaultsApplier treats a registry equal to that default as unset."
+    evidence: "src/backend/AgentSmith.Contracts/Constants/AgentImageDefaults.cs:13; src/backend/AgentSmith.Contracts/Constants/BrowserImageDefaults.cs:11; src/backend/AgentSmith.Infrastructure.Core/Services/Configuration/DeploymentDefaultsApplier.cs:33"
+  - claim: "The carrier tag is the running server's release unless agent_version pins one; the browser image shares registry and tag."
+    evidence: "src/backend/AgentSmith.Application/Services/Sandbox/AgentImageResolver.cs:25; src/backend/AgentSmith.Application/Services/Sandbox/BrowserImageResolver.cs:18"
+  - claim: "AGENTSMITH_SECRET_<HEX>__<NAME> is written by the server into a pod's toolchain containers and read by the carrier; AGENTSMITH_MUSL_LIB is set by the carrier's launcher and read by the carrier itself."
+    evidence: "src/backend/AgentSmith.Sandbox.Wire/ScopedSecretNames.cs:15; src/backend/AgentSmith.Server/Services/Sandbox/PodToolchainContainer.cs:76; src/backend/AgentSmith.Sandbox.Agent/launcher/launcher.c:46"
+  - claim: "Release CLI binaries are uploaded as codeably-<rid> and agent-smith-<rid>."
+    evidence: ".github/workflows/release-please.yml:81"
+  - claim: "Operator 2026-12-02: hard cut now, no deprecation window; images move to ghcr.io/codeably-ai pushed with GITHUB_TOKEN; Docker Hub gets nothing new and nothing there is deleted."
+    evidence: "observed: 2026-12-02, operator brief superseding 2026-12-02-ab71g"
+
+scope:
+  in: >
+    PUBLISH: docker-publish.yml logs in to ghcr.io with github.actor/GITHUB_TOKEN in the docker, browser-image and
+    browser-image-manifest jobs (packages: write on each that pushes); one image name per matrix leg (codeably-cli,
+    codeably-server, codeably-sandbox-agent, codeably-dashboard), the browser digest pushed to codeably-sandbox-browser
+    and joined there; REGISTRY env ghcr.io/codeably-ai replaces DOCKER_NAMESPACE. The org.opencontainers.image.source
+    label (https://github.com/codeably-ai/codeably) on every image and as an index annotation on multi-arch manifests.
+    The browser per-arch push carries the label; imagetools create adds the index annotation and joins digests from
+    codeably-sandbox-browser itself; the matrix build passes metadata-action's annotations at manifest and index level.
+    The version-tag rule (latest on main, version and major.minor only on the commit that changed version.txt), the
+    concurrency group and the -release cache-scope suffix are kept as they are; scope keys follow the image name (one
+    cold build). The update-dockerhub-description job and deploy/DOCKERHUB_DESCRIPTION.md go; no Docker Hub secret is
+    referenced any more.
+    RELEASE: release-please.yml builds and uploads codeably-<rid> only.
+    SERVER PULL: AgentImageDefaults.SandboxAgentImageName codeably-sandbox-agent, DefaultRegistry ghcr.io/codeably-ai;
+    BrowserImageDefaults.SandboxBrowserImageName codeably-sandbox-browser; SandboxSpec's default agent image
+    codeably-sandbox-agent:latest. No mapping of a stored holgerleichsenring registry (operator: hand change).
+    CARRIER VARIABLES: ScopedSecretNames.Prefix CODEABLY_REPO_SECRET_ (not CODEABLY_SECRET_, which the operator's
+    CODEABLY_SECRET_MASTER_KEY* and _KEY_VAULT_KEY names share, and the agent drops every scoped name from a step) and
+    the musl variable CODEABLY_MUSL_LIB (launcher.c and AgentProcessEnvironment ship in one binary). A pinned older
+    agent_version or a mirror can still hand a new server an old carrier, which would strip nothing under the new prefix
+    and give every command every repository's secrets: WireProtocol.Current and
+    WorkspaceAgentProtocolGate.ScopedSecretsProtocol go to 4, so a workspace that scopes secrets refuses an agent below 4.
+    EXAMPLES AND DOCS: deploy/ compose (image: ghcr.io/codeably-ai/codeably-*; the sandbox-agent tag is the name the
+    server pulls) and k8s manifests, README, docs pages naming an image, the Docker Hub namespace or the carrier's
+    variables, Dockerfile and code comments naming an old image (IBrowserImageResolver, SandboxGlobalConfig,
+    DockerImagePresence's build hint), config/codeably.example.yml, tools/verify-python-payload, harness default image
+    names. upgrading.md Unreleased gets the breaking ghcr line.
+  out: >
+    Deleting or changing anything on Docker Hub (operator: old images stay frozen). Kubernetes resource names,
+    namespaces, labels, PVCs (ab71a/ab71d). The skills tarball name agentsmith-skills-<version>.tar.gz (needs a skills
+    release first: named follow-up in decisions). The browser image's /opt/agentsmith path and the agentsmith OS user.
+    Removing the config/env/header/storage fallbacks (2026-12-02-01f0b).
+
+steps:
+  - id: publish
+    action: "docker-publish.yml to ghcr: logins, image names, labels/annotations, description job removed."
+  - id: release
+    action: "release-please.yml uploads codeably-<rid> only."
+  - id: pull
+    action: "Image name and registry defaults, SandboxSpec default; resolver tests."
+  - id: carrier
+    action: "CODEABLY_REPO_SECRET_ and CODEABLY_MUSL_LIB in Wire, launcher and agent; wire protocol 4; tests."
+  - id: examples
+    action: "deploy/, README, docs, config example, tools, harness defaults."
+
+tests:
+  - "BuildIdentityStampingTests: EveryLeg_PublishesToGhcrOnly; Release_UploadsCodeablyBinariesOnly"
+  - "AgentImageResolverTests and BrowserImageResolverTests: Default_IsGhcrCodeably"
+  - "ScopedSecretNamesTests: For_UsesCodeablyPrefix; MasterKeyName_NotScoped"
+  - "WorkspaceAgentProtocolGateTests: Protocol3Agent_RefusedWhenSecretsScoped"
+
+done:
+  - "docker-publish.yml names no Docker Hub secret, no holgerleichsenring and no agent-smith-*/agentsmith-dashboard image; every push goes to ghcr.io/codeably-ai."
+  - "A server with no registry configured resolves ghcr.io/codeably-ai/codeably-sandbox-agent:<its version>."
+  - "grep -rnE 'holgerleichsenring/|agent-smith-sandbox-(agent|browser)|agent-smith-(cli|server)|agentsmith-dashboard' over src, docs (outside run logs), deploy, tools, tests and README.md hits only Kubernetes resource names (kept), the dashboard's package name, OIDC client-id examples, a GitHub URL in a test and the workflow test's own negative list."
+  - "dotnet build, the full suite, the dashboard tests and the spec gate are green."
