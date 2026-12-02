@@ -45,12 +45,12 @@ public sealed class NodeSandboxExecutionTests(ITestOutputHelper output)
     public async Task NpmInstall_PrivateRegistryWithToken_Succeeds()
     {
         if (!SandboxToolAvailability.IsAvailable("npm")) return;
-        var registry = Environment.GetEnvironmentVariable("AGENTSMITH_TEST_NPM_REGISTRY");
-        var token = Environment.GetEnvironmentVariable("AGENTSMITH_TEST_NPM_TOKEN");
-        var packageName = Environment.GetEnvironmentVariable("AGENTSMITH_TEST_NPM_PACKAGE");
+        var registry = Environment.GetEnvironmentVariable("CODEABLY_TEST_NPM_REGISTRY");
+        var token = Environment.GetEnvironmentVariable("CODEABLY_TEST_NPM_TOKEN");
+        var packageName = Environment.GetEnvironmentVariable("CODEABLY_TEST_NPM_PACKAGE");
         if (string.IsNullOrWhiteSpace(registry) || string.IsNullOrWhiteSpace(token) || string.IsNullOrWhiteSpace(packageName))
         {
-            output.WriteLine("Skipped: AGENTSMITH_TEST_NPM_REGISTRY + AGENTSMITH_TEST_NPM_TOKEN + AGENTSMITH_TEST_NPM_PACKAGE not set");
+            output.WriteLine("Skipped: CODEABLY_TEST_NPM_REGISTRY + CODEABLY_TEST_NPM_TOKEN + CODEABLY_TEST_NPM_PACKAGE not set");
             return;
         }
 

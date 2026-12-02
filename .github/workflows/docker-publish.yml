@@ -60,13 +60,13 @@ jobs:
 
       - name: Test
         env:
-          AGENTSMITH_TEST_SKILLS_DIR: ${{ github.workspace }}/test-skills
+          CODEABLY_TEST_SKILLS_DIR: ${{ github.workspace }}/test-skills
         # p0239b tier model — three tiers, one metered step:
         #   1. FAST (this step, every PR/CI): unit tests + the in-process
         #      PipelineHarness (Category=PipelineHarness, scripted LLM, fake
         #      clock, StubSandbox). Deterministic, no docker, no paid API.
         #   2. DOCKER (opt-in): the Tier=Docker harness classes self-gate on
-        #      AGENTSMITH_HARNESS_DOCKER=1 + a reachable daemon; without it they
+        #      CODEABLY_HARNESS_DOCKER=1 + a reachable daemon; without it they
         #      emit a LOUD skip (DockerAvailability.CoverageNotExercised) — not
         #      filtered out, so the coverage gap stays visible in the CI log.
         #   3. REAL-MODEL (Category=LiveLLM, the ONLY metered step): a single
@@ -190,8 +190,8 @@ jobs:
           # so ~93% of published images carry their predecessor's version string and two
           # genuinely different builds compare equal. The version rides along to be read.
           build-args: |
-            AGENTSMITH_BUILD_REVISION=${{ github.sha }}
-            AGENTSMITH_RELEASE_VERSION=${{ steps.release_tags.outputs.version }}
+            CODEABLY_BUILD_REVISION=${{ github.sha }}
+            CODEABLY_RELEASE_VERSION=${{ steps.release_tags.outputs.version }}
           # Scope the cache per image so the matrix legs (server / dashboard /
           # cli) don't read+write one shared gha cache key within a run — that
           # cross-image contention is the same race the concurrency group guards
@@ -247,8 +247,8 @@ jobs:
           load: true
           tags: agentsmith-browser:fixture
           build-args: |
-            AGENTSMITH_BUILD_REVISION=${{ github.sha }}
-            AGENTSMITH_RELEASE_VERSION=${{ steps.release_tags.outputs.version }}
+            CODEABLY_BUILD_REVISION=${{ github.sha }}
+            CODEABLY_RELEASE_VERSION=${{ steps.release_tags.outputs.version }}
           cache-from: |
             type=gha,scope=agent-smith-sandbox-browser-${{ matrix.arch }}
             type=gha,scope=agent-smith-sandbox-browser-${{ matrix.arch }}-release
@@ -282,8 +282,8 @@ jobs:
           platforms: linux/${{ matrix.arch }}
           outputs: type=image,name=${{ env.DOCKER_NAMESPACE }}/agent-smith-sandbox-browser,push-by-digest=true,name-canonical=true,push=true
           build-args: |
-            AGENTSMITH_BUILD_REVISION=${{ github.sha }}
-            AGENTSMITH_RELEASE_VERSION=${{ steps.release_tags.outputs.version }}
+            CODEABLY_BUILD_REVISION=${{ github.sha }}
+            CODEABLY_RELEASE_VERSION=${{ steps.release_tags.outputs.version }}
           cache-from: |
             type=gha,scope=agent-smith-sandbox-browser-${{ matrix.arch }}
             type=gha,scope=agent-smith-sandbox-browser-${{ matrix.arch }}-release

@@ -38,10 +38,10 @@
 #      in the Config Studio (dashboard profile below), or seed an empty DB once:
 #        docker compose -f deploy/docker-compose.yml run --rm agentsmith config import /app/config/codeably.yml
 #      (The one-shot CLI pipelines keep reading the full file directly.)
-#   2. AGENTSMITH_VERSION in your .env (or shell) — ONE knob pins every image
+#   2. CODEABLY_VERSION in your .env (or shell) — ONE knob pins every image
 #      tag below to a released agent-smith version (default is the current
 #      release). AGENT_VERSION remains as a sandbox-agent-only override and
-#      falls back to AGENTSMITH_VERSION.
+#      falls back to CODEABLY_VERSION.
 
 services:
   agentsmith:
@@ -51,16 +51,16 @@ services:
       # 2026-09-25-9c4d: the identity the installation page reports. Written with NO VALUE on
       # purpose: compose then passes the variable only when the environment has it, and an unset
       # one leaves the image honestly unstamped ("not stated by this build"). Written as
-      # ${AGENTSMITH_BUILD_REVISION} instead, an unset variable is forced to an empty STRING that
+      # ${CODEABLY_BUILD_REVISION} instead, an unset variable is forced to an empty STRING that
       # overrides the Dockerfile's own ARG, with two warnings on the way past. Nothing inside a
       # build can derive the sha — compose has no command substitution and .dockerignore keeps
       # .git out of every context — so supply it in front of the build:
-      #   AGENTSMITH_BUILD_REVISION=$(git rev-parse HEAD) \
-      #   AGENTSMITH_RELEASE_VERSION=$(cat version.txt) docker compose build
+      #   CODEABLY_BUILD_REVISION=$(git rev-parse HEAD) \
+      #   CODEABLY_RELEASE_VERSION=$(cat version.txt) docker compose build
       args:
-        AGENTSMITH_BUILD_REVISION:
-        AGENTSMITH_RELEASE_VERSION:
-    image: agentsmith-cli:${AGENTSMITH_VERSION:-0.248.0}  # x-release-please-version
+        CODEABLY_BUILD_REVISION:
+        CODEABLY_RELEASE_VERSION:
+    image: agentsmith-cli:${CODEABLY_VERSION:-0.248.0}  # x-release-please-version
     restart: "no"
     env_file:
       - ../.env
@@ -85,9 +85,9 @@ services:
       context: ..
       dockerfile: src/backend/AgentSmith.Sandbox.Agent/Dockerfile
       args:
-        AGENTSMITH_BUILD_REVISION:
-        AGENTSMITH_RELEASE_VERSION:
-    image: agent-smith-sandbox-agent:${AGENT_VERSION:-${AGENTSMITH_VERSION:-0.248.0}}  # x-release-please-version
+        CODEABLY_BUILD_REVISION:
+        CODEABLY_RELEASE_VERSION:
+    image: agent-smith-sandbox-agent:${AGENT_VERSION:-${CODEABLY_VERSION:-0.248.0}}  # x-release-please-version
     profiles: [build-only]
 
   redis:
@@ -137,14 +137,14 @@ services:
       context: ..
       dockerfile: src/backend/AgentSmith.Server/Dockerfile
       args:
-        AGENTSMITH_BUILD_REVISION:
-        AGENTSMITH_RELEASE_VERSION:
-    image: agentsmith-server:${AGENTSMITH_VERSION:-0.248.0}  # x-release-please-version
+        CODEABLY_BUILD_REVISION:
+        CODEABLY_RELEASE_VERSION:
+    image: agentsmith-server:${CODEABLY_VERSION:-0.248.0}  # x-release-please-version
     restart: "no"
     user: root  # the same user as the server below, which writes the same SQLite files
     env_file:
-      # 2026-09-04-102b: both services read ../.env, so AGENTSMITH_PERSISTENCE_PROVIDER
-      # and AGENTSMITH_PERSISTENCE_CONNECTION set there reach this container AND the
+      # 2026-09-04-102b: both services read ../.env, so CODEABLY_PERSISTENCE_PROVIDER
+      # and CODEABLY_PERSISTENCE_CONNECTION set there reach this container AND the
       # server together — set as a pair they replace the config file's persistence
       # block, and one without the other is refused with a startup finding.
       - ../.env
@@ -158,9 +158,9 @@ services:
       context: ..
       dockerfile: src/backend/AgentSmith.Server/Dockerfile
       args:
-        AGENTSMITH_BUILD_REVISION:
-        AGENTSMITH_RELEASE_VERSION:
-    image: agentsmith-server:${AGENTSMITH_VERSION:-0.248.0}  # x-release-please-version
+        CODEABLY_BUILD_REVISION:
+        CODEABLY_RELEASE_VERSION:
+    image: agentsmith-server:${CODEABLY_VERSION:-0.248.0}  # x-release-please-version
     restart: unless-stopped
     user: root  # docker socket access for the Docker sandbox backend (local dev)
     extra_hosts:
@@ -196,15 +196,15 @@ services:
       # p0503b: the token authority. No authority means nothing authenticates, which is
       # what every installation before this did. An authority with ENFORCE unset validates
       # a presented token and refuses nothing.
-      - AGENTSMITH_AUTH_AUTHORITY=${AGENTSMITH_AUTH_AUTHORITY:-}
-      - AGENTSMITH_AUTH_AUDIENCE=${AGENTSMITH_AUTH_AUDIENCE:-}
-      - AGENTSMITH_AUTH_ENFORCE=${AGENTSMITH_AUTH_ENFORCE:-false}
+      - CODEABLY_AUTH_AUTHORITY=${CODEABLY_AUTH_AUTHORITY:-}
+      - CODEABLY_AUTH_AUDIENCE=${CODEABLY_AUTH_AUDIENCE:-}
+      - CODEABLY_AUTH_ENFORCE=${CODEABLY_AUTH_ENFORCE:-false}
       # p0503d: which claims carry the roles, and the grant that makes lockout
       # impossible while the mapping is still being worked out.
-      - AGENTSMITH_AUTH_ROLE_CLAIM=${AGENTSMITH_AUTH_ROLE_CLAIM:-}
-      - AGENTSMITH_AUTH_GROUP_CLAIM=${AGENTSMITH_AUTH_GROUP_CLAIM:-}
-      - AGENTSMITH_AUTH_NAME_CLAIM=${AGENTSMITH_AUTH_NAME_CLAIM:-}
-      - AGENTSMITH_ADMIN_GRANT=${AGENTSMITH_ADMIN_GRANT:-}
+      - CODEABLY_AUTH_ROLE_CLAIM=${CODEABLY_AUTH_ROLE_CLAIM:-}
+      - CODEABLY_AUTH_GROUP_CLAIM=${CODEABLY_AUTH_GROUP_CLAIM:-}
+      - CODEABLY_AUTH_NAME_CLAIM=${CODEABLY_AUTH_NAME_CLAIM:-}
+      - CODEABLY_ADMIN_GRANT=${CODEABLY_ADMIN_GRANT:-}
     ports:
       - "${SERVER_PORT:-8081}:8081"
     volumes:
@@ -227,9 +227,9 @@ services:
       context: ..
       dockerfile: src/dashboard/Dockerfile
       args:
-        AGENTSMITH_BUILD_REVISION:
-        AGENTSMITH_RELEASE_VERSION:
-    image: agentsmith-dashboard:${AGENTSMITH_VERSION:-0.248.0}  # x-release-please-version
+        CODEABLY_BUILD_REVISION:
+        CODEABLY_RELEASE_VERSION:
+    image: agentsmith-dashboard:${CODEABLY_VERSION:-0.248.0}  # x-release-please-version
     profiles: [dashboard]
     restart: unless-stopped
     environment:
@@ -239,7 +239,7 @@ services:
       # target so the browser stays same-origin. In compose, the dashboard's
       # Next.js server reaches the backend via compose DNS. Read by the image
       # entrypoint at start (2026-11-25-7f25a): a restart, never a rebuild.
-      - AGENTSMITH_BACKEND_URL=http://server:8081
+      - CODEABLY_BACKEND_URL=http://server:8081
       # 2026-08-25-21ae: read by the image entrypoint at start and written into a
       # document the browser fetches, NOT compiled into the bundle — so changing
       # one of these is a restart of this service, never a rebuild. Set none and
@@ -249,11 +249,11 @@ services:
       # secret is not.
       # AUTHORITY and AUDIENCE are the same variables the server reads above, so
       # one value serves both services and the two cannot drift apart.
-      - AGENTSMITH_AUTH_AUTHORITY=${AGENTSMITH_AUTH_AUTHORITY:-}
-      - AGENTSMITH_AUTH_CLIENT_ID=${AGENTSMITH_AUTH_CLIENT_ID:-}
-      - AGENTSMITH_AUTH_AUDIENCE=${AGENTSMITH_AUTH_AUDIENCE:-}
-      - AGENTSMITH_AUTH_SCOPES=${AGENTSMITH_AUTH_SCOPES:-}
-      - AGENTSMITH_AUTH_REDIRECT_PATH=${AGENTSMITH_AUTH_REDIRECT_PATH:-}
+      - CODEABLY_AUTH_AUTHORITY=${CODEABLY_AUTH_AUTHORITY:-}
+      - CODEABLY_AUTH_CLIENT_ID=${CODEABLY_AUTH_CLIENT_ID:-}
+      - CODEABLY_AUTH_AUDIENCE=${CODEABLY_AUTH_AUDIENCE:-}
+      - CODEABLY_AUTH_SCOPES=${CODEABLY_AUTH_SCOPES:-}
+      - CODEABLY_AUTH_REDIRECT_PATH=${CODEABLY_AUTH_REDIRECT_PATH:-}
     depends_on:
       - server
     ports:

@@ -1,9 +1,10 @@
 using AgentSmith.Contracts.Models.Configuration;
+using AgentSmith.Contracts.Naming;
 
 namespace AgentSmith.Infrastructure.Core.Services.Configuration;
 
 /// <summary>
-/// p0503b: lays the three AGENTSMITH_AUTH_* environment variables over whatever the config
+/// p0503b: lays the three CODEABLY_AUTH_* environment variables over whatever the config
 /// file declared. A Kubernetes operator reaches for environment variables — the authority
 /// and audience of a cluster's identity provider are per-environment values, and a mounted
 /// ConfigMap is the wrong place to vary them — so the environment wins, per field.
@@ -16,15 +17,15 @@ namespace AgentSmith.Infrastructure.Core.Services.Configuration;
 /// </summary>
 public sealed class AuthEnvironmentOverlay
 {
-    public const string AuthorityVar = "AGENTSMITH_AUTH_AUTHORITY";
-    public const string AudienceVar = "AGENTSMITH_AUTH_AUDIENCE";
-    public const string EnforceVar = "AGENTSMITH_AUTH_ENFORCE";
+    public const string AuthorityVar = "CODEABLY_AUTH_AUTHORITY";
+    public const string AudienceVar = "CODEABLY_AUTH_AUDIENCE";
+    public const string EnforceVar = "CODEABLY_AUTH_ENFORCE";
 
     // p0503d: the three claim NAMES a directory decides. They vary per identity provider
     // rather than per installation, so they belong beside the authority they arrive with.
-    public const string RoleClaimVar = "AGENTSMITH_AUTH_ROLE_CLAIM";
-    public const string GroupClaimVar = "AGENTSMITH_AUTH_GROUP_CLAIM";
-    public const string NameClaimVar = "AGENTSMITH_AUTH_NAME_CLAIM";
+    public const string RoleClaimVar = "CODEABLY_AUTH_ROLE_CLAIM";
+    public const string GroupClaimVar = "CODEABLY_AUTH_GROUP_CLAIM";
+    public const string NameClaimVar = "CODEABLY_AUTH_NAME_CLAIM";
 
     public TokenAuthorityConfig? Apply(TokenAuthorityConfig? declared)
     {
@@ -53,7 +54,7 @@ public sealed class AuthEnvironmentOverlay
 
     private static string? Read(string name)
     {
-        var value = Environment.GetEnvironmentVariable(name);
+        var value = ProductVariables.Get(name);
         return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     }
 

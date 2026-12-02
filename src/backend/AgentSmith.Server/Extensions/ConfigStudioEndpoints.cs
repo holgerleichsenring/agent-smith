@@ -8,7 +8,7 @@ namespace AgentSmith.Server.Extensions;
 /// entity, the capability and validation reads, catalog transfer, the attributed change
 /// feed and revert, and the settings singletons. Referential integrity is enforced in the
 /// store (unknown agent/tracker/repo ref on a project → <see cref="ConfigurationException"/>
-/// surfaced as 400). Mapped only inside Program.cs's <c>AGENTSMITH_UI_API_ENABLED</c>
+/// surfaced as 400). Mapped only inside Program.cs's <c>CODEABLY_UI_API_ENABLED</c>
 /// block, like the other dashboard endpoints, so a dashboard-less deployment never
 /// exposes the mutation surface.
 /// <para>

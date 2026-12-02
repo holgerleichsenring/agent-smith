@@ -63,7 +63,7 @@ public sealed class PocSecretStoreTests : IDisposable
         await _rig.SetAsync(SecretScope.Poc(poc.Id), "OPENAI_API_KEY", "poc-value-123456");
         var next = new MasterKeyRing(name => name switch
         {
-            MasterKeyRing.Variable => old.Key, "AGENTSMITH_SECRET_MASTER_KEY_PREVIOUS" => _rig.Key, _ => null,
+            MasterKeyRing.Variable => old.Key, "CODEABLY_SECRET_MASTER_KEY_PREVIOUS" => _rig.Key, _ => null,
         });
 
         (await new StoredSecretRepository(_rig.Db(), next, new SecretEnvelope(), TimeProvider.System).RewrapAsync(_ct)).Should().Be(1);

@@ -11,7 +11,7 @@ namespace AgentSmith.PipelineHarness.Presets;
 /// p0199 fast-tier api-security-scan coverage. The preset chains
 /// LoadSwagger + Nuclei + Spectral + ZAP scanner spawns. p0199f moved the
 /// scanner stubs into RealCompositionHarness defaults (env-gated by
-/// AGENTSMITH_HARNESS_REAL_SCANNERS=1), so this test just asserts the
+/// CODEABLY_HARNESS_REAL_SCANNERS=1), so this test just asserts the
 /// post-scanner chain (AgenticMaster + DeliverFindings) runs through.
 /// </summary>
 [Trait("Category", "PipelineHarness")]

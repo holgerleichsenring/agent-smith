@@ -20,14 +20,14 @@ internal sealed class JobLoop(
     // time, so a sandbox legitimately waits its turn for >5 min and self-killed
     // (exitCode 2 → "sandbox vanished" → run failed — the recurring bug). Default
     // 30 cycles (30 min) covers a long multi-repo run; tune via
-    // AGENTSMITH_SANDBOX_MAX_IDLE_CYCLES for outliers without rebuilding the image.
+    // CODEABLY_SANDBOX_MAX_IDLE_CYCLES for outliers without rebuilding the image.
     public static readonly int MaxIdleCycles = ResolveMaxIdleCycles();
 
     private const int DefaultMaxIdleCycles = 30;
 
     private static int ResolveMaxIdleCycles()
     {
-        var raw = Environment.GetEnvironmentVariable("AGENTSMITH_SANDBOX_MAX_IDLE_CYCLES");
+        var raw = ProductEnvironment.Get("CODEABLY_SANDBOX_MAX_IDLE_CYCLES", Environment.GetEnvironmentVariable);
         return int.TryParse(raw, out var n) && n > 0 ? n : DefaultMaxIdleCycles;
     }
 

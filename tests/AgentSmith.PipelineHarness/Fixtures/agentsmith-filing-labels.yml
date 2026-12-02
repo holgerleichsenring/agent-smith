@@ -37,7 +37,7 @@ projects:
     resolution: { tag: fixture-file }
 
 secrets:
-  gh_token: ${AGENTSMITH_TEST_AZDO_TOKEN}
+  gh_token: ${CODEABLY_TEST_AZDO_TOKEN}
 
 skills:
   source: default

@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-ab71c
+goal: "Every AGENTSMITH_* variable codeably reads is CODEABLY_*; one helper reads the new name first and the old as fallback, and startup logs one warning listing the old names in use."
+
+applies_to: "default (ProductEnvironment in Sandbox.Wire, every reader of an AGENTSMITH_ variable, server/CLI/sandbox startup warning, Dockerfiles, dashboard docker-entrypoint.sh and next.config.ts, deploy/, .env.example, workflows, docs, tests)"
+
+requires: [2026-12-02-ab71b]
+
+upgrade_impact: "Nothing breaks: an AGENTSMITH_X still set is read when CODEABLY_X is not, and the server logs which old names it read. Rename them in compose files, k8s manifests and secrets; the fallback ends with 2026-12-02-ab71g."
+
+facts:
+  - claim: "About 45 AGENTSMITH_ names are read across server, CLI, sandbox agent, dashboard entrypoint and tests, each by its own Environment.GetEnvironmentVariable or shell expansion."
+    evidence: "src/backend/AgentSmith.Infrastructure.Core/Services/Configuration/AuthEnvironmentOverlay.cs:19; src/dashboard/docker-entrypoint.sh:36; src/backend/AgentSmith.Sandbox.Agent/Services/JobLoop.cs:30"
+  - claim: "Sandbox.Wire is referenced by Contracts and by the sandbox agent, which cannot reference Contracts."
+    evidence: "src/backend/AgentSmith.Contracts/AgentSmith.Contracts.csproj:1; src/backend/AgentSmith.Sandbox.Agent/AgentSmith.Sandbox.Agent.csproj:1"
+  - claim: "The server writes AGENTSMITH_SECRET_<HEX>__<NAME> into toolchain containers and the carrier agent, which may be pinned to an older release, reads that prefix."
+    evidence: "src/backend/AgentSmith.Sandbox.Wire/ScopedSecretNames.cs:15"
+  - claim: "Operator 2026-12-02: read new first, old as fallback with a startup log warning listing the old names in use; one central helper; startup changes nothing beyond a log line."
+    evidence: "observed: 2026-12-02, operator brief of series 2026-12-02-ab71"
+
+scope:
+  in: >
+    ONE HELPER: Sandbox.Wire/ProductEnvironment — Prefix CODEABLY_, RetiredPrefix AGENTSMITH_; Get(name) reads the
+    CODEABLY_ name, else its AGENTSMITH_ twin (a name counts as set when non-empty, as the shell's ':-' does);
+    Retired(name); a named catalog of the operator-facing names; RetiredInUse(environment) lists, from that catalog
+    only, the old names set without their new twin (never a prefix scan: the carrier's own AGENTSMITH_SECRET_<HEX>__ and
+    AGENTSMITH_MUSL_LIB are not retired names). Every reader calls it; every constant names CODEABLY_.
+    DENY LIST: ServerSecretEnvNames carries both CODEABLY_ and AGENTSMITH_ persistence connection names until ab71g.
+    WARNING: server, database migrate, CLI and sandbox agent log one line at start when RetiredInUse is not empty,
+    naming each old name and its new one. Nothing is written.
+    DASHBOARD: docker-entrypoint.sh reads ${CODEABLY_X:-${AGENTSMITH_X:-default}} through one shell function and prints
+    the same warning; next.config.ts reads both.
+    BUILD: Dockerfiles and the publish workflow pass CODEABLY_BUILD_REVISION / CODEABLY_RELEASE_VERSION.
+    EXAMPLES AND DOCS: deploy/, .env.example, apply-k8s-secret.sh, workflows, config comments, docs, WORKER-MODE.md,
+    tools/screenshots and dashboard texts name CODEABLY_; hooks/customer-name-gate.py reads both; the fingerprints
+    workflow passes the unchanged GitHub secret AGENTSMITH_CUSTOMER_FINGERPRINTS as CODEABLY_CUSTOMER_FINGERPRINTS (a
+    repository secret name is not renamed from here); test-only variables (CODEABLY_TEST_*, CODEABLY_HARNESS_*, CODEABLY_WRITE_*) renamed alike and
+    read through the helper.
+  out: >
+    AGENTSMITH_SECRET_<HEX>__ scoped names (wire between server and a possibly older carrier; nobody sets them) and
+    AGENTSMITH_MUSL_LIB (set by the carrier's own launcher): product-internal, not operator-facing, kept for good.
+    AGENTSMITH_SECRET_MASTER_KEY* are operator names and ARE renamed; they never parse as scoped (no '__' after hex). CONFIG_PATH and other
+    unprefixed names. No variable is rewritten or exported at startup.
+
+steps:
+  - id: helper
+    action: "ProductEnvironment with tests."
+  - id: readers
+    action: "Every C# reader and constant through the helper."
+  - id: warning
+    action: "Startup warning in server, migrate, CLI, sandbox agent."
+  - id: dashboard
+    action: "Entrypoint function and warning; next.config.ts; entrypoint tests."
+  - id: examples
+    action: "Dockerfiles, workflows, deploy/, .env.example, docs, tests."
+
+tests:
+  - "ProductEnvironmentTests: NewSet_NewRead; OnlyRetired_RetiredRead; Both_NewWins; RetiredInUse_ListsOnlyUnshadowed"
+  - "dockerEntrypoint.test: RetiredBackendUrl_Read_Warns; NewWins"
+  - "AuthBootstrapReadTests: RetiredAuthority_StillApplied"
+  - "ServerSecretEnvNamesTests: BothConnectionNames_Denied"
+
+done:
+  - given: "a server started with only AGENTSMITH_PERSISTENCE_PROVIDER and AGENTSMITH_PERSISTENCE_CONNECTION"
+    when: "it starts"
+    then: "it uses them and logs one warning naming both and their CODEABLY_ names"
+  - "grep 'AGENTSMITH_' over src (non-test) hits only ProductEnvironment.RetiredPrefix, ScopedSecretNames, the musl variable, ServerSecretEnvNames' retired entry and the entrypoint's fallback function."
+  - "dotnet build, the full suite, the dashboard tests and the spec gate are green."

@@ -5,6 +5,7 @@ using AgentSmith.Server.Security;
 using AgentSmith.Server.Services.Startup;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using AgentSmith.Contracts.Naming;
 
 namespace AgentSmith.Server.Extensions;
 
@@ -28,7 +29,7 @@ internal static class CallerIdentityExtensions
         // The environment read is a captured delegate, not a registered service: the
         // grant is a value this composition root supplies, and a test states what is set
         // instead of mutating the process every other test in the suite shares.
-        services.AddSingleton(_ => new AdminGrant(Environment.GetEnvironmentVariable));
+        services.AddSingleton(_ => new AdminGrant(ProductVariables.Get));
         // 2026-08-25-1806: the mapping and its two readers are no longer startup values.
         // The source hands out the mapping in force and rebuilds the readers when a save
         // changes it, so a singleton lifetime here freezes nothing — which is what lets an

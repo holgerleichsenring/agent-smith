@@ -13,7 +13,7 @@ internal static class McpToolPins
 {
     public const string FileName = "mcp-tool-pins.tsv";
 
-    public const string WriteFlag = "AGENTSMITH_WRITE_MCP_PINS";
+    public const string WriteFlag = "CODEABLY_WRITE_MCP_PINS";
 
     private static readonly McpBindingText Text = new();
 

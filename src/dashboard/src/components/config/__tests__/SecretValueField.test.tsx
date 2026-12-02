@@ -13,7 +13,7 @@ import { SecretValueField } from "../SecretValueField";
 
 const view = {
   masterKeyPresent: true, masterKeyProblem: null, orphans: [],
-  masterKeySource: "Azure Key Vault key https://kv.vault.azure.net/keys/k/1 (AGENTSMITH_SECRET_MASTER_KEY_WRAPPED)",
+  masterKeySource: "Azure Key Vault key https://kv.vault.azure.net/keys/k/1 (CODEABLY_SECRET_MASTER_KEY_WRAPPED)",
   secrets: [{ name: "gh_token", variable: "GH_TOKEN", fromEnvironment: true, stored: { name: "gh_token", setBy: "ada", setAt: "2026-11-17T10:00:00Z", keyId: "env:1", keyCurrent: true, readable: true } }],
 };
 
@@ -45,9 +45,9 @@ describe("SecretValueField", () => {
   });
 
   it("names the missing master key", async () => {
-    api.fetchSecretValues.mockResolvedValue({ ...view, masterKeyPresent: false, masterKeyProblem: "No master key is configured: set AGENTSMITH_SECRET_MASTER_KEY" });
+    api.fetchSecretValues.mockResolvedValue({ ...view, masterKeyPresent: false, masterKeyProblem: "No master key is configured: set CODEABLY_SECRET_MASTER_KEY" });
     render(<SecretValueField name="gh_token" />);
 
-    await waitFor(() => expect(screen.getByTestId("secret-value-no-key").textContent).toContain("AGENTSMITH_SECRET_MASTER_KEY"));
+    await waitFor(() => expect(screen.getByTestId("secret-value-no-key").textContent).toContain("CODEABLY_SECRET_MASTER_KEY"));
   });
 });

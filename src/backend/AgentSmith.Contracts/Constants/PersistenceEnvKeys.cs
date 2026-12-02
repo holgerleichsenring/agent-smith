@@ -12,6 +12,6 @@ namespace AgentSmith.Contracts.Constants;
 /// </summary>
 public static class PersistenceEnvKeys
 {
-    public const string Provider = "AGENTSMITH_PERSISTENCE_PROVIDER";
-    public const string Connection = "AGENTSMITH_PERSISTENCE_CONNECTION";
+    public const string Provider = "CODEABLY_PERSISTENCE_PROVIDER";
+    public const string Connection = "CODEABLY_PERSISTENCE_CONNECTION";
 }

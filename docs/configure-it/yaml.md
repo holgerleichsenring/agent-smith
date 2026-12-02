@@ -21,8 +21,8 @@ The `${...}` references resolve from the process environment. Values never belon
 `persistence:` is the exception, and it cuts the other way: it is read *before* the secrets map exists, so a `${...}` inside `connection_string` is expanded by nothing and would be sent to the database as the password itself. A deployment that must keep the credential out of this file sets the pair
 
 ```
-AGENTSMITH_PERSISTENCE_PROVIDER=postgresql
-AGENTSMITH_PERSISTENCE_CONNECTION=Host=postgres;Database=agentsmith;Username=agentsmith;Password=…
+CODEABLY_PERSISTENCE_PROVIDER=postgresql
+CODEABLY_PERSISTENCE_CONNECTION=Host=postgres;Database=agentsmith;Username=agentsmith;Password=…
 ```
 
 which replaces the whole `persistence:` block wherever both are set, in the server and in the `database migrate` container alike, which is why they have to be set on both. Set one without the other and neither is used: the provider decides how the connection string is parsed, so half a pair is reported as a blocking startup finding and the file's block keeps running.

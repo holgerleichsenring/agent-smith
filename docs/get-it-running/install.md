@@ -92,7 +92,7 @@ docker pull redis:7-alpine
 The full compose walkthrough is on the [docker-compose host page](../host-it/docker-compose.md). The `codeably.yml` you put next to the compose file is the bootstrap slice, so `persistence:` and `secrets:` and nothing else. Set the secret env vars, `docker compose up -d`, then open the dashboard on port 3000 and build the catalog in the [Config studio](../configure-it/config-studio.md).
 
 !!! tip "Set a master key now"
-    To store tokens in the studio instead of the environment, the server needs a master key: `openssl rand -base64 32`, set as `AGENTSMITH_SECRET_MASTER_KEY` in the `.env` file. Keep a copy; without it stored values can't be opened. See [Secrets](../configure-it/secrets.md). If you already have a full config file from a CLI setup, `agent-smith config import ./codeably.yml` seeds the database from it in one go.
+    To store tokens in the studio instead of the environment, the server needs a master key: `openssl rand -base64 32`, set as `CODEABLY_SECRET_MASTER_KEY` in the `.env` file. Keep a copy; without it stored values can't be opened. See [Secrets](../configure-it/secrets.md). If you already have a full config file from a CLI setup, `agent-smith config import ./codeably.yml` seeds the database from it in one go.
 
 ## Kubernetes
 
@@ -101,7 +101,7 @@ For shared use and production. The server runs as a Deployment, gets its config 
 The server needs:
 - A `ServiceAccount` with permission to create / delete pods in the same namespace (the sandbox pods).
 - A `Service` of type `ClusterIP` (you'll front it with whatever ingress your cluster uses).
-- A `Secret` with your AI provider key and your tracker token, and `AGENTSMITH_SECRET_MASTER_KEY` if admins should store tokens in the studio ([Secrets](../configure-it/secrets.md)).
+- A `Secret` with your AI provider key and your tracker token, and `CODEABLY_SECRET_MASTER_KEY` if admins should store tokens in the studio ([Secrets](../configure-it/secrets.md)).
 - A `ConfigMap` mounted at `/app/config/codeably.yml`, carrying the bootstrap slice (`persistence:` and `secrets:`). The catalog lives in the database.
 - An init-container (the server image) running `database migrate` — the server never migrates its own database on startup, by design.
 

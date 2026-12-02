@@ -31,7 +31,7 @@ projects:
         token: ${jfrog_token}
 
 secrets:
-  github_token: ${AGENTSMITH_TEST_GH_TOKEN}
-  azure_artifacts_token: ${AGENTSMITH_TEST_AZURE_ARTIFACTS_TOKEN}
-  jfrog_token: ${AGENTSMITH_TEST_JFROG_TOKEN}
+  github_token: ${CODEABLY_TEST_GH_TOKEN}
+  azure_artifacts_token: ${CODEABLY_TEST_AZURE_ARTIFACTS_TOKEN}
+  jfrog_token: ${CODEABLY_TEST_JFROG_TOKEN}
 

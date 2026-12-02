@@ -276,7 +276,7 @@ agents:
     worker_structured_result: true     # ask the CLI for its JSON result
 ```
 
-Nothing falls into worker mode by accident: only an agent that declares this type uses it. `worker_structured_result` makes the CLI report the tokens it used; unset, it is on for the default `claude` binary and off for anything else, because an unknown binary handed an unknown flag exits non-zero. A Claude Code CLI (the default binary, or one with `worker_structured_result: true`) also runs without built-in tools, MCP servers or saved sessions, in its own empty directory under the temp directory. The reported figure is what each call records, so the run's cost shows the CLI's figure summed over its calls, and the run's `pipeline_cost_cap` counts it: a worker run over its cap stops like any other. The full wire format and the `AGENTSMITH_WORKER_CLI` overrides are in `WORKER-MODE.md` at the root of the [repository](https://github.com/codeably-ai/codeably).
+Nothing falls into worker mode by accident: only an agent that declares this type uses it. `worker_structured_result` makes the CLI report the tokens it used; unset, it is on for the default `claude` binary and off for anything else, because an unknown binary handed an unknown flag exits non-zero. A Claude Code CLI (the default binary, or one with `worker_structured_result: true`) also runs without built-in tools, MCP servers or saved sessions, in its own empty directory under the temp directory. The reported figure is what each call records, so the run's cost shows the CLI's figure summed over its calls, and the run's `pipeline_cost_cap` counts it: a worker run over its cap stops like any other. The full wire format and the `CODEABLY_WORKER_CLI` overrides are in `WORKER-MODE.md` at the root of the [repository](https://github.com/codeably-ai/codeably).
 
 ## Picking models per project
 
@@ -302,7 +302,7 @@ Whichever provider you pick, every run records token usage and dollar cost (from
 
 ## Recording what the model was told
 
-The numbers of a run are always recorded. The conversation itself is not, because it gets big fast. Switch it on under **Settings → Trace** in the Config studio (`trace.enabled: true` in `codeably.yml` for the CLI or an import), or with `AGENTSMITH_TRACE=true` in the environment. The environment wins over the stored setting in both directions (handy for a compose service or a k8s Job whose config is a read-only mount).
+The numbers of a run are always recorded. The conversation itself is not, because it gets big fast. Switch it on under **Settings → Trace** in the Config studio (`trace.enabled: true` in `codeably.yml` for the CLI or an import), or with `CODEABLY_TRACE=true` in the environment. The environment wins over the stored setting in both directions (handy for a compose service or a k8s Job whose config is a read-only mount).
 
 A traced run stores every model call's prompt as sent, the answer with its tool calls, and every tool result as the model received it. The entries go to the database next to the run's record, not to the container's filesystem, and every entry passes the secret masker first. Recording never fails a run.
 

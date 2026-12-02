@@ -48,7 +48,7 @@ public sealed class PocProjectProvisionerTests : IDisposable
             url: https://github.com/example/poc-src
             auth: token
         secrets:
-          token: ${AGENTSMITH_TEST_TOKEN}
+          token: ${CODEABLY_TEST_TOKEN}
         """;
 
     private readonly AccessTestHarness _h = new(adminGrant: "sub:rescue-0001");

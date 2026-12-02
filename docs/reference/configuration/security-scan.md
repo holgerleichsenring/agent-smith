@@ -30,7 +30,7 @@ What these limits did on a given run shows in the account under **What this scan
 
 ## Scanner tool files
 
-Nuclei, Spectral and OWASP ZAP run in the api-security-scan pipeline. Each reads a YAML file, looked up in `$AGENTSMITH_CONFIG_DIR`, then `$AGENTSMITH_CONFIG_DIR/config/`, then `./config/`, the working directory, and the install directory's `config/`. A missing file means the built-in defaults.
+Nuclei, Spectral and OWASP ZAP run in the api-security-scan pipeline. Each reads a YAML file, looked up in `$CODEABLY_CONFIG_DIR`, then `$CODEABLY_CONFIG_DIR/config/`, then `./config/`, the working directory, and the install directory's `config/`. A missing file means the built-in defaults.
 
 `nuclei.yaml`:
 

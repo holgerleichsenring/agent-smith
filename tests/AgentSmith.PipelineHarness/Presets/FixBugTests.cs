@@ -17,7 +17,7 @@ namespace AgentSmith.PipelineHarness.Presets;
 ///     the captured trail.
 /// </summary>
 [Trait("Category", "PipelineHarness")]
-// p0363: shares AGENTSMITH_TEST_AZDO_TOKEN (process-wide) with CompositionRootTests
+// p0363: shares CODEABLY_TEST_AZDO_TOKEN (process-wide) with CompositionRootTests
 // and FixBugDockerTests — serialized via the shared collection.
 [Collection("agentsmith-test-env-token")]
 public sealed class FixBugTests
@@ -176,7 +176,7 @@ public sealed class FixBugTests
         // YAML's registries block is silently ignored. Reproduce by
         // running the preset end-to-end and verifying the loaded config
         // surfaces a non-empty registries list.
-        Environment.SetEnvironmentVariable("AGENTSMITH_TEST_AZDO_TOKEN", "harness-pat");
+        Environment.SetEnvironmentVariable("CODEABLY_TEST_AZDO_TOKEN", "harness-pat");
         try
         {
             await using var harness = RealCompositionHarness.Build(FixturePaths.For(FixturePaths.Default));
@@ -194,7 +194,7 @@ public sealed class FixBugTests
         }
         finally
         {
-            Environment.SetEnvironmentVariable("AGENTSMITH_TEST_AZDO_TOKEN", null);
+            Environment.SetEnvironmentVariable("CODEABLY_TEST_AZDO_TOKEN", null);
         }
     }
 

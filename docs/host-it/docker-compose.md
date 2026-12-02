@@ -36,7 +36,7 @@ The env vars that matter on the server:
 REDIS_PASSWORD=…              # required; the server's REDIS_URL is redis:6379,password=${REDIS_PASSWORD}
 SANDBOX_TYPE=docker           # create each run's sandboxes as Docker containers on this host
 SERVER_PORT=8081              # published webhook/API port
-AGENTSMITH_VERSION=0.248.0    # image tag pin for all agent-smith images
+CODEABLY_VERSION=0.248.0    # image tag pin for all agent-smith images
 ```
 <!-- x-release-please-end -->
 
@@ -45,7 +45,7 @@ Plus your secrets (`ANTHROPIC_API_KEY` / `OPENAI_API_KEY`, tracker tokens, `GITH
 Tokens can also be stored in the dashboard instead, encrypted under a master key you add to the same `.env`:
 
 ```bash
-echo "AGENTSMITH_SECRET_MASTER_KEY=$(openssl rand -base64 32)" >> .env   # keep a copy: stored values need it
+echo "CODEABLY_SECRET_MASTER_KEY=$(openssl rand -base64 32)" >> .env   # keep a copy: stored values need it
 ```
 
 An environment variable still wins over a stored value. See [Secrets](../configure-it/secrets.md).
@@ -63,7 +63,7 @@ secrets:
 
 The provider keys don't need a `secrets:` entry; every agent reads its key straight from the environment (see [AI providers](../connect-your-stuff/ai-providers.md#api-keys)).
 
-A `${…}` placeholder inside `connection_string` is not expanded; this block is read before any secret exists. To keep a database password out of the file, set `AGENTSMITH_PERSISTENCE_PROVIDER` and `AGENTSMITH_PERSISTENCE_CONNECTION` in `.env` instead. Both `migrate` and `server` read that file, and the pair replaces the `persistence:` block. Setting only one of the two is refused with a startup finding.
+A `${…}` placeholder inside `connection_string` is not expanded; this block is read before any secret exists. To keep a database password out of the file, set `CODEABLY_PERSISTENCE_PROVIDER` and `CODEABLY_PERSISTENCE_CONNECTION` in `.env` instead. Both `migrate` and `server` read that file, and the pair replaces the `persistence:` block. Setting only one of the two is refused with a startup finding.
 
 The catalog (agents, trackers, repos, projects) lives in the database and gets edited in the dashboard. A big `codeably.yml` mounted here is not an error, it is just ignored past those two blocks, which is a confusing way to spend an afternoon. See [Where configuration lives](../configure-it/index.md).
 
@@ -154,7 +154,7 @@ What each release changes for you (migrations, permissions, configuration keys, 
 <!-- x-release-please-start-version -->
 ```bash
 # .env
-AGENTSMITH_VERSION=0.248.0
+CODEABLY_VERSION=0.248.0
 ```
 <!-- x-release-please-end -->
 
@@ -185,8 +185,8 @@ The migrate job re-runs on every `up` and applies whatever migrations the new ve
 `docker compose -f deploy/docker-compose.yml build` builds the CLI, `migrate` and `server`; `--profile build-only build sandbox-agent` and `--profile dashboard build dashboard` build the rest. Nothing inside a build can read the git revision, so pass the identity in front of it:
 
 ```bash
-AGENTSMITH_BUILD_REVISION=$(git rev-parse HEAD) \
-AGENTSMITH_RELEASE_VERSION=$(cat version.txt) \
+CODEABLY_BUILD_REVISION=$(git rev-parse HEAD) \
+CODEABLY_RELEASE_VERSION=$(cat version.txt) \
 docker compose -f deploy/docker-compose.yml build
 ```
 

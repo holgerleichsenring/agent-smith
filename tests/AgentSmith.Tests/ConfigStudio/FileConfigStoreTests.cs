@@ -61,7 +61,7 @@ public sealed class FileConfigStoreTests : IDisposable
             pipeline: code
         secrets:
           token: x
-          github_token: ${AGENTSMITH_TEST_GH_TOKEN}
+          github_token: ${CODEABLY_TEST_GH_TOKEN}
         """;
 
     [Fact]

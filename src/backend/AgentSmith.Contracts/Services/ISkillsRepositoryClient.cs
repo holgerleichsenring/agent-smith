@@ -7,7 +7,7 @@ public interface ISkillsRepositoryClient
 {
     /// <summary>
     /// Resolves the release URL for the given version. Honours the
-    /// <c>AGENTSMITH_SKILLS_REPOSITORY_URL</c> override if set.
+    /// <c>CODEABLY_SKILLS_REPOSITORY_URL</c> override if set.
     /// </summary>
     Uri ResolveReleaseUrl(string version);
 

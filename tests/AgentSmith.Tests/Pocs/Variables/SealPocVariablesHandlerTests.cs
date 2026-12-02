@@ -119,7 +119,7 @@ public sealed class SealPocVariablesHandlerTests : IDisposable
 
         var result = await Handler(new PocSealFingerprint(new MasterKeyRing(_ => null))).ExecuteAsync(context, default);
 
-        result.Message.Should().Contain("secret variables").And.Contain("AGENTSMITH_SECRET_MASTER_KEY");
+        result.Message.Should().Contain("secret variables").And.Contain("CODEABLY_SECRET_MASTER_KEY");
         context.Pipeline.Has(ContextKeys.PocSeal).Should().BeFalse();
     }
 

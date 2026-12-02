@@ -99,10 +99,10 @@ COPY --from=build --chmod=755 /publish/AgentSmith.Sandbox.Agent /agent
 # start being an answer: this image is the one the server's derived tag names, and an agent
 # that can say which build it is can be matched against the server that spawned it. Unset
 # when the image is built by hand, which is an absence, not a mismatch.
-ARG AGENTSMITH_BUILD_REVISION
-ARG AGENTSMITH_RELEASE_VERSION
-ENV AGENTSMITH_BUILD_REVISION=$AGENTSMITH_BUILD_REVISION
-ENV AGENTSMITH_RELEASE_VERSION=$AGENTSMITH_RELEASE_VERSION
+ARG CODEABLY_BUILD_REVISION
+ARG CODEABLY_RELEASE_VERSION
+ENV CODEABLY_BUILD_REVISION=$CODEABLY_BUILD_REVISION
+ENV CODEABLY_RELEASE_VERSION=$CODEABLY_RELEASE_VERSION
 # p0357: the relocatable CPython payload — --inject copies it to /shared/python and
 # the agent's ProcessRunner prepends its bin/ to every step's PATH.
 COPY --from=python-fetch /python /python

@@ -17,10 +17,10 @@ COPY src/sandbox-images/browser/render.mjs src/sandbox-images/browser/egress.mjs
      src/sandbox-images/browser/pages.mjs src/sandbox-images/browser/compare.mjs ./
 
 # Build identity, like every leg of the publish matrix stamps it.
-ARG AGENTSMITH_BUILD_REVISION
-ARG AGENTSMITH_RELEASE_VERSION
-ENV AGENTSMITH_BUILD_REVISION=$AGENTSMITH_BUILD_REVISION
-ENV AGENTSMITH_RELEASE_VERSION=$AGENTSMITH_RELEASE_VERSION
+ARG CODEABLY_BUILD_REVISION
+ARG CODEABLY_RELEASE_VERSION
+ENV CODEABLY_BUILD_REVISION=$CODEABLY_BUILD_REVISION
+ENV CODEABLY_RELEASE_VERSION=$CODEABLY_RELEASE_VERSION
 # The spawner overrides the entrypoint with the injected agent; standalone, the image renders.
 WORKDIR /work
 ENTRYPOINT []

@@ -1,4 +1,5 @@
 using AgentSmith.Contracts.Models.Configuration;
+using AgentSmith.Contracts.Naming;
 
 namespace AgentSmith.Infrastructure.Services.Workers;
 
@@ -11,9 +12,9 @@ namespace AgentSmith.Infrastructure.Services.Workers;
 /// </summary>
 public sealed class ExternalWorkerCliOptionsFactory
 {
-    public const string BinaryEnv = "AGENTSMITH_WORKER_CLI";
-    public const string ExtraArgsEnv = "AGENTSMITH_WORKER_CLI_ARGS";
-    public const string WorkingDirectoryEnv = "AGENTSMITH_WORKER_CWD";
+    public const string BinaryEnv = "CODEABLY_WORKER_CLI";
+    public const string ExtraArgsEnv = "CODEABLY_WORKER_CLI_ARGS";
+    public const string WorkingDirectoryEnv = "CODEABLY_WORKER_CWD";
     public const string DefaultBinary = "claude";
 
     /// <summary>2026-11-17-166ac: the worker's own empty directory under the temp directory.</summary>
@@ -51,7 +52,7 @@ public sealed class ExternalWorkerCliOptionsFactory
     }
 
     private static string ResolveBinary(AgentConfig agent) =>
-        FirstNonEmpty(Environment.GetEnvironmentVariable(BinaryEnv), agent.Endpoint) ?? DefaultBinary;
+        FirstNonEmpty(ProductVariables.Get(BinaryEnv), agent.Endpoint) ?? DefaultBinary;
 
     private static IReadOnlyList<string> BuildArguments(
         AgentConfig agent, string binary, ModelAssignment assignment)
@@ -60,7 +61,7 @@ public sealed class ExternalWorkerCliOptionsFactory
         if (!string.IsNullOrWhiteSpace(assignment.Model)) arguments.AddRange(["--model", assignment.Model]);
         if (WantsStructuredResult(agent, binary)) arguments.AddRange(StreamArguments);
         if (IsClaudeCode(agent, binary)) arguments.AddRange(IsolationArguments);
-        var extra = Environment.GetEnvironmentVariable(ExtraArgsEnv);
+        var extra = ProductVariables.Get(ExtraArgsEnv);
         if (!string.IsNullOrWhiteSpace(extra))
             arguments.AddRange(extra.Split(' ', StringSplitOptions.RemoveEmptyEntries
                 | StringSplitOptions.TrimEntries));
@@ -93,7 +94,7 @@ public sealed class ExternalWorkerCliOptionsFactory
     // sandbox clone, and a worker with file tools scanned it in the replay. One stable directory, not
     // one per call: the CLI names its working directory in its own prompt and keeps state per directory.
     private static string ResolveWorkingDirectory() =>
-        FirstNonEmpty(Environment.GetEnvironmentVariable(WorkingDirectoryEnv))
+        FirstNonEmpty(ProductVariables.Get(WorkingDirectoryEnv))
         ?? Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), WorkingDirectoryName)).FullName;
 
     private static string? FirstNonEmpty(params string?[] candidates) =>

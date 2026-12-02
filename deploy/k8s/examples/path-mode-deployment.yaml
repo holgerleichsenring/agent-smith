@@ -86,7 +86,7 @@ spec:
           ports:
             - containerPort: 8081
           env:
-            - name: AGENTSMITH_SKILLS_DIR
+            - name: CODEABLY_SKILLS_DIR
               value: "/var/lib/agentsmith/skills"
           volumeMounts:
             - name: config

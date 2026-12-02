@@ -111,7 +111,7 @@ public sealed class PersonalTokenStoreTests : IDisposable
     [Fact]
     public void Unavailable_NoMasterKey_NamesTheVariable()
     {
-        _harness.Store(null).Unavailable.Should().Contain("AGENTSMITH_SECRET_MASTER_KEY");
+        _harness.Store(null).Unavailable.Should().Contain("CODEABLY_SECRET_MASTER_KEY");
         _harness.Store(PersonalTokenStoreHarness.NewKey()).Unavailable.Should().BeNull();
     }
 

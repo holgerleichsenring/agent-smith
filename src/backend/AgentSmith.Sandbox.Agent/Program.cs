@@ -1,6 +1,7 @@
 using System.CommandLine;
 using AgentSmith.Sandbox.Agent.Services;
 using Microsoft.Extensions.Logging;
+using AgentSmith.Sandbox.Wire;
 
 namespace AgentSmith.Sandbox.Agent;
 
@@ -15,7 +16,7 @@ internal static class Program
             description: "Redis connection string (default from REDIS_URL env)");
         var jobIdOption = new Option<string?>("--job-id", "Sandbox job identifier");
         var runIdOption = new Option<string?>("--run-id",
-            getDefaultValue: () => Environment.GetEnvironmentVariable("AGENTSMITH_RUN_ID"),
+            getDefaultValue: () => ProductEnvironment.Get("CODEABLY_RUN_ID", Environment.GetEnvironmentVariable),
             description: "Owning pipeline-run id (enables the run-alive idle guard)");
         var verboseOption = new Option<bool>("--verbose", "Enable Debug-level logging");
         var injectOption = new Option<string?>("--inject",
@@ -28,6 +29,8 @@ internal static class Program
         root.SetHandler(async (redisUrl, jobId, runId, verbose, injectTarget) =>
         {
             using var loggerFactory = BuildLoggerFactory(verbose);
+            if (ProductEnvironment.Warning(Environment.GetEnvironmentVariable) is { } renamed) // 2026-12-02-ab71c
+                loggerFactory.CreateLogger("Program").LogWarning("{Warning}", renamed);
             try
             {
                 Environment.ExitCode = await DispatchAsync(redisUrl, jobId, runId, injectTarget, loggerFactory);

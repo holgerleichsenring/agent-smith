@@ -19,7 +19,7 @@ public sealed class PersonalTokenIssuerTests : IDisposable
         var issue = await Issuer(_harness.Store(null)).IssueAsync(Owner(), new PersonalTokenRequest("ci", "read", 7), CancellationToken.None);
 
         issue.Status.Should().Be(409);
-        issue.Error.Should().Contain("AGENTSMITH_SECRET_MASTER_KEY");
+        issue.Error.Should().Contain("CODEABLY_SECRET_MASTER_KEY");
         issue.Token.Should().BeNull();
     }
 

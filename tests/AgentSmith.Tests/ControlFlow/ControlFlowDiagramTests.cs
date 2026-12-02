@@ -10,7 +10,7 @@ namespace AgentSmith.Tests.ControlFlow;
 /// </summary>
 public sealed class ControlFlowDiagramTests
 {
-    private const string WriteFlag = "AGENTSMITH_WRITE_DIAGRAM";
+    private const string WriteFlag = "CODEABLY_WRITE_DIAGRAM";
 
     [Fact]
     public void ControlFlowDiagram_MatchesThePresets()

@@ -12,7 +12,7 @@ namespace AgentSmith.Tests.TestSupport;
 /// A SQL Server database of this test run's own, migrated by the shipped SQL Server
 /// migration set and dropped afterwards.
 /// <para>
-/// It exists so AGENTSMITH_TEST_DB_CONNSTR means ONE thing across the suite: a server that
+/// It exists so CODEABLY_TEST_DB_CONNSTR means ONE thing across the suite: a server that
 /// can be reached. Two tests reading it as "an already-migrated database" and as "a server
 /// to create one on" is a trap for whoever sets it — they get failures about missing tables
 /// and have no way to tell them from a real defect.

@@ -5,22 +5,22 @@ namespace AgentSmith.Infrastructure.Persistence.Services.Secrets;
 
 /// <summary>
 /// 2026-11-17-f3a8d: the master keys of the secret store, read from where the deployment keeps them and never from
-/// the database: AGENTSMITH_SECRET_MASTER_KEY (base64 of 32 bytes) or AGENTSMITH_SECRET_MASTER_KEY_FILE (a mounted
+/// the database: CODEABLY_SECRET_MASTER_KEY (base64 of 32 bytes) or CODEABLY_SECRET_MASTER_KEY_FILE (a mounted
 /// k8s secret), and the same pair with _PREVIOUS for reading what the key before a rotation wrapped. A key's id is an
 /// HMAC of a fixed label under the key, so it identifies the key without being a check value for a guessed one.
 /// <para>
-/// 2026-11-17-f3a8e: a slot may instead hold the key wrapped — AGENTSMITH_SECRET_MASTER_KEY_WRAPPED (or _FILE, and
+/// 2026-11-17-f3a8e: a slot may instead hold the key wrapped — CODEABLY_SECRET_MASTER_KEY_WRAPPED (or _FILE, and
 /// _PREVIOUS), the key encrypted RSA-OAEP-256 with the public half of the Azure Key Vault key that
-/// AGENTSMITH_SECRET_KEY_VAULT_KEY names (_PREVIOUS falls back to it). The vault unwraps it once, here; the
+/// CODEABLY_SECRET_KEY_VAULT_KEY names (_PREVIOUS falls back to it). The vault unwraps it once, here; the
 /// deployment then holds no raw key. The id names the key's bytes, whichever form delivered them, so a key moves from
 /// raw to wrapped without a re-wrap.
 /// </para>
 /// </summary>
 public sealed class MasterKeyRing
 {
-    public const string Variable = "AGENTSMITH_SECRET_MASTER_KEY";
+    public const string Variable = "CODEABLY_SECRET_MASTER_KEY";
     public const string WrappedVariable = Variable + "_WRAPPED";
-    public const string VaultKeyVariable = "AGENTSMITH_SECRET_KEY_VAULT_KEY";
+    public const string VaultKeyVariable = "CODEABLY_SECRET_KEY_VAULT_KEY";
     private const string FileSuffix = "_FILE";
     private const string PreviousSuffix = "_PREVIOUS";
     private const int KeyBytes = 32; // not a limit: AES-256 key size

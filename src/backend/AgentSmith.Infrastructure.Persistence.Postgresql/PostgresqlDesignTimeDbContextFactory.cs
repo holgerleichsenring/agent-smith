@@ -2,15 +2,16 @@ using AgentSmith.Contracts.Constants;
 using AgentSmith.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using AgentSmith.Contracts.Naming;
 
 namespace AgentSmith.Infrastructure.Persistence.Postgresql;
 
 /// <summary>
 /// Design-time factory for the PostgreSQL migration set. Lives in the migrations
 /// assembly so `dotnet ef` discovers it here, and is provider-fixed to npgsql so
-/// no AGENTSMITH_PERSISTENCE_PROVIDER env toggle is needed to generate/inspect it.
+/// no CODEABLY_PERSISTENCE_PROVIDER env toggle is needed to generate/inspect it.
 /// The connection string only has to PARSE (migrations add/script never connect);
-/// AGENTSMITH_PERSISTENCE_CONNECTION overrides it for design-time `database
+/// CODEABLY_PERSISTENCE_CONNECTION overrides it for design-time `database
 /// update` against a real server. Runtime migration application goes through
 /// `agentsmith database migrate` (config-driven), never this factory.
 /// </summary>
@@ -21,7 +22,7 @@ public sealed class PostgresqlDesignTimeDbContextFactory : IDesignTimeDbContextF
 
     public AgentSmithDbContext CreateDbContext(string[] args)
     {
-        var connection = Environment.GetEnvironmentVariable(PersistenceEnvKeys.Connection);
+        var connection = ProductVariables.Get(PersistenceEnvKeys.Connection);
         var builder = new DbContextOptionsBuilder<AgentSmithDbContext>()
             .UseNpgsql(
                 string.IsNullOrEmpty(connection) ? PlaceholderConnection : connection,

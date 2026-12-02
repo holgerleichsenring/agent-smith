@@ -92,9 +92,9 @@ an empty answer would become a failed run where it used to be a nudge.
 
 | Variable | Effect | Default |
 | --- | --- | --- |
-| `AGENTSMITH_WORKER_CLI` | CLI binary; wins over `agent.endpoint` | `claude` |
-| `AGENTSMITH_WORKER_CLI_ARGS` | extra CLI arguments, space-separated | – |
-| `AGENTSMITH_WORKER_CWD` | working directory of the CLI process | `<temp>/agentsmith-worker` |
+| `CODEABLY_WORKER_CLI` | CLI binary; wins over `agent.endpoint` | `claude` |
+| `CODEABLY_WORKER_CLI_ARGS` | extra CLI arguments, space-separated | – |
+| `CODEABLY_WORKER_CWD` | working directory of the CLI process | `<temp>/agentsmith-worker` |
 
 The working directory defaults to its own empty directory under the temp directory on
 purpose: the worker answers a model call, so it must not pick up the project instructions,

@@ -42,7 +42,7 @@ services:
     volumes:
       - ../codeably-skills:/var/lib/agentsmith/skills:ro
     environment:
-      AGENTSMITH_SKILLS_DIR: /var/lib/agentsmith/skills
+      CODEABLY_SKILLS_DIR: /var/lib/agentsmith/skills
 ```
 
 Together with `skills.source: path` in `codeably.yml`, this lets you edit
@@ -54,7 +54,7 @@ The test suite uses `./test-skills/` populated by `tools/fetch-skills.sh`.
 For local-iteration tests, point at your working copy instead:
 
 ```bash
-export AGENTSMITH_TEST_SKILLS_DIR=/path/to/codeably-skills
+export CODEABLY_TEST_SKILLS_DIR=/path/to/codeably-skills
 dotnet test
 ```
 

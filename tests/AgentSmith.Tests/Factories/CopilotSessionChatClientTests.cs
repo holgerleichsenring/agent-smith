@@ -239,10 +239,10 @@ public sealed class CopilotSessionChatClientTests
     [Fact]
     public void Builder_ApiKeySecretConfigured_PrefersItOverTheEnvironment()
     {
-        using var seat = new ScopedEnvironment(("AGENTSMITH_TEST_SEAT_A", "team-a-seat"),
+        using var seat = new ScopedEnvironment(("CODEABLY_TEST_SEAT_A", "team-a-seat"),
             (AgentSmith.Contracts.Constants.AgentEnvKeys.CopilotGitHubToken, "fallback-seat"));
         var builder = new CopilotChatClientBuilder(new FakeCopilotRuntime(), NullLoggerFactory.Instance, AgentSmith.Tests.TestSupport.TestCredentials.EnvironmentOnly);
-        var agent = new AgentConfig { Type = "copilot", Model = "gpt-5", ApiKeySecret = "AGENTSMITH_TEST_SEAT_A" };
+        var agent = new AgentConfig { Type = "copilot", Model = "gpt-5", ApiKeySecret = "CODEABLY_TEST_SEAT_A" };
 
         var client = builder.Build(agent, new ModelAssignment { Model = "gpt-5" });
 

@@ -11,7 +11,7 @@ namespace AgentSmith.Tests.TestSupport;
 public sealed class RequiresSqlServerFactAttribute : FactAttribute
 {
     /// <summary>The connection string the suite already uses for its SQL Server legs.</summary>
-    public const string ConnectionStringVariable = "AGENTSMITH_TEST_DB_CONNSTR";
+    public const string ConnectionStringVariable = "CODEABLY_TEST_DB_CONNSTR";
 
     public RequiresSqlServerFactAttribute()
     {

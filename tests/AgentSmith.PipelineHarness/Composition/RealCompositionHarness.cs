@@ -32,7 +32,7 @@ namespace AgentSmith.PipelineHarness.Composition;
 ///   IPromptCatalog / ISwaggerProvider: stubbed (skill-catalog + swagger
 ///     fetch are external data, not handler logic).
 ///   INucleiScanner / ISpectralScanner / IZapScanner: empty-findings stubs
-///     by default; the env-gate AGENTSMITH_HARNESS_REAL_SCANNERS=1 keeps
+///     by default; the env-gate CODEABLY_HARNESS_REAL_SCANNERS=1 keeps
 ///     the production adapters wired so an operator can run the heavy
 ///     scanner images against StubApiTargetHost (p0199f).
 ///   Progress / Dialogue: null transports (test ergonomics).
@@ -151,7 +151,7 @@ public sealed class RealCompositionHarness : IAsyncDisposable
         {
             var verbose = backend == SandboxBackend.Docker
                 || string.Equals(
-                    Environment.GetEnvironmentVariable("AGENTSMITH_HARNESS_VERBOSE"),
+                    Environment.GetEnvironmentVariable("CODEABLY_HARNESS_VERBOSE"),
                     "1", StringComparison.Ordinal);
             if (verbose)
             {
@@ -212,7 +212,7 @@ public sealed class RealCompositionHarness : IAsyncDisposable
 
         // p0199f: api-scan scanner adapters are stubbed by default — the
         // real Nuclei / Spectral / ZAP images are heavy and per-operator.
-        // AGENTSMITH_HARNESS_REAL_SCANNERS=1 keeps the production adapters
+        // CODEABLY_HARNESS_REAL_SCANNERS=1 keeps the production adapters
         // in place; tests that opt in own the cost (and the docker daemon).
         // p0343b: tests opt in via the realScanners PARAMETER, never by
         // mutating the process env — xUnit runs collections in parallel, and
@@ -294,7 +294,7 @@ public sealed class RealCompositionHarness : IAsyncDisposable
 
     public AgentSmithConfig Config => Services.GetRequiredService<AgentSmithConfig>();
 
-    public const string RealScannersEnv = "AGENTSMITH_HARNESS_REAL_SCANNERS";
+    public const string RealScannersEnv = "CODEABLY_HARNESS_REAL_SCANNERS";
 
     public static bool RealScannersOptedIn() =>
         string.Equals(

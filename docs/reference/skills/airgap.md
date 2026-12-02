@@ -22,7 +22,7 @@ skills:
 
 ```bash
 # Server env (Helm value, K8s env, docker-compose env_file)
-AGENTSMITH_SKILLS_REPOSITORY_URL=https://internal-mirror.example.com/agentsmith-skills
+CODEABLY_SKILLS_REPOSITORY_URL=https://internal-mirror.example.com/agentsmith-skills
 ```
 
 The server constructs the URL as:

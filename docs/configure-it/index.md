@@ -22,7 +22,7 @@ secrets:
 
 It's a chicken and egg thing. The connection to the database can't live in the database it describes, and the names of your secret environment variables have to be known before anything else loads. The optional `auth:` block (the token authority for dashboard sign-in) is read from the file for the same reason. Everything else (agents, trackers, connections, repos, projects, MCP servers, and the global settings groups) comes out of the database.
 
-The database connection can also come from the environment instead of the file. Set both `AGENTSMITH_PERSISTENCE_PROVIDER` and `AGENTSMITH_PERSISTENCE_CONNECTION` and they replace the whole `persistence:` block; [codeably.yml](yaml.md#as-a-server-bootstrap) has the details and the one trap.
+The database connection can also come from the environment instead of the file. Set both `CODEABLY_PERSISTENCE_PROVIDER` and `CODEABLY_PERSISTENCE_CONNECTION` and they replace the whole `persistence:` block; [codeably.yml](yaml.md#as-a-server-bootstrap) has the details and the one trap.
 
 So a server that boots with a full `codeably.yml` mounted at `/app/config/codeably.yml` will use the bootstrap slice and ignore the rest. The file isn't validated against what's in the database, and nothing warns you that the `projects:` block you just edited is inert. Put the catalog into the database instead, one of the two ways below.
 

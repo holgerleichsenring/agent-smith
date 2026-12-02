@@ -13,9 +13,9 @@ public sealed class ServerSecretEnvNamesTests
 {
     private static readonly string[] NotACredential =
     [
-        "AGENTSMITH_AUTH_AUTHORITY", "AGENTSMITH_AUTH_AUDIENCE", "AGENTSMITH_AUTH_ENFORCE",
-        "AGENTSMITH_AUTH_ROLE_CLAIM", "AGENTSMITH_AUTH_GROUP_CLAIM", "AGENTSMITH_AUTH_NAME_CLAIM",
-        "AGENTSMITH_PERSISTENCE_PROVIDER", "AGENTSMITH_ADMIN_GRANT",
+        "CODEABLY_AUTH_AUTHORITY", "CODEABLY_AUTH_AUDIENCE", "CODEABLY_AUTH_ENFORCE",
+        "CODEABLY_AUTH_ROLE_CLAIM", "CODEABLY_AUTH_GROUP_CLAIM", "CODEABLY_AUTH_NAME_CLAIM",
+        "CODEABLY_PERSISTENCE_PROVIDER", "CODEABLY_ADMIN_GRANT",
     ];
 
     [Fact]
@@ -31,6 +31,11 @@ public sealed class ServerSecretEnvNamesTests
             "a secret the server deployment injects must be stripped from in-process steps (ServerSecretEnvNames) "
             + "or named here as not a credential");
     }
+
+    [Fact]
+    public void BothConnectionNames_Denied() =>
+        ServerSecretEnvNames.All.Should().Contain(["CODEABLY_PERSISTENCE_CONNECTION", "AGENTSMITH_PERSISTENCE_CONNECTION"],
+            "an old name still set until 2026-12-02-ab71g carries the same connection string");
 
     private static List<string> SecretFedVariables(string manifest)
     {

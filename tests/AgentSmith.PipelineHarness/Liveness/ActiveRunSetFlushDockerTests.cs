@@ -15,7 +15,7 @@ namespace AgentSmith.PipelineHarness.Liveness;
 /// it finds nothing in Redis; the housekeeping re-seed — the real Lua script — puts the run
 /// back into the active set from its fresh row, the broadcaster discovers it, and its
 /// RunFinished reaches the row. The Redis is a container this test starts and removes, never
-/// the operator's: a flush is destructive. Runs only when AGENTSMITH_HARNESS_DOCKER=1.
+/// the operator's: a flush is destructive. Runs only when CODEABLY_HARNESS_DOCKER=1.
 /// </summary>
 [Trait("Category", "PipelineHarness")]
 [Trait("Tier", "Docker")]

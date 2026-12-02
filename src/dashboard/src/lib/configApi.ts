@@ -1137,7 +1137,7 @@ export interface PipelineDataFlowSetting {
   enforce: boolean;
 }
 
-/** Whether a run records its conversation. The AGENTSMITH_TRACE environment variable,
+/** Whether a run records its conversation. The CODEABLY_TRACE environment variable,
  *  when set, wins over the stored value. */
 export interface TraceSetting {
   enabled: boolean;

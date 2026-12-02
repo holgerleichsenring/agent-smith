@@ -77,11 +77,11 @@ public sealed class CsharpSandboxExecutionTests(ITestOutputHelper output)
     public async Task DotnetRestore_PrivateFeedWithPat_Succeeds()
     {
         if (!SandboxToolAvailability.IsAvailable("dotnet")) return;
-        var feedUrl = Environment.GetEnvironmentVariable("AGENTSMITH_TEST_NUGET_FEED");
-        var token = Environment.GetEnvironmentVariable("AGENTSMITH_TEST_NUGET_TOKEN");
+        var feedUrl = Environment.GetEnvironmentVariable("CODEABLY_TEST_NUGET_FEED");
+        var token = Environment.GetEnvironmentVariable("CODEABLY_TEST_NUGET_TOKEN");
         if (string.IsNullOrWhiteSpace(feedUrl) || string.IsNullOrWhiteSpace(token))
         {
-            output.WriteLine("Skipped: AGENTSMITH_TEST_NUGET_FEED + AGENTSMITH_TEST_NUGET_TOKEN not set");
+            output.WriteLine("Skipped: CODEABLY_TEST_NUGET_FEED + CODEABLY_TEST_NUGET_TOKEN not set");
             return;
         }
 

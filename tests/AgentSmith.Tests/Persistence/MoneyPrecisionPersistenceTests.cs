@@ -12,7 +12,7 @@ namespace AgentSmith.Tests.Persistence;
 /// 2026-08-28-b883: a money column returns what it was handed. SQL Server typed the three
 /// money columns decimal(18,2), which rounds every per-call cost a model produces to 0.00.
 /// The round trip runs on SQLite always, and on SQL Server too whenever
-/// AGENTSMITH_TEST_DB_CONNSTR names a SERVER, on which this creates and drops a database
+/// CODEABLY_TEST_DB_CONNSTR names a SERVER, on which this creates and drops a database
 /// of its own — the reading the archive tests already apply to it. The schema assertion
 /// reads the model and the shipped snapshot, so it runs everywhere.
 /// </summary>
@@ -20,7 +20,7 @@ public sealed class MoneyPrecisionPersistenceTests
 {
     private const string SqliteProvider = "sqlite";
     private const string SqlServerProvider = "sqlserver";
-    private const string SqlServerConnectionVariable = "AGENTSMITH_TEST_DB_CONNSTR";
+    private const string SqlServerConnectionVariable = "CODEABLY_TEST_DB_CONNSTR";
 
     /// <summary>The smallest per-call cost an observed live run produced; decimal(18,2) stores 0.00.</summary>
     private const decimal CallCost = 0.0003219m;

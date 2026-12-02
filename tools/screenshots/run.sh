@@ -27,7 +27,7 @@ unset ANTHROPIC_API_KEY OPENAI_API_KEY GITHUB_TOKEN JIRA_TOKEN AZURE_DEVOPS_TOKE
 export CONFIG_PATH="$DEMO_ROOT/config/codeably.yml"
 export GITHUB_TOKEN="demo-not-a-token"
 # A throwaway key for the stored-secret envelope; base64 of 32 random bytes.
-export AGENTSMITH_SECRET_MASTER_KEY="${AGENTSMITH_SECRET_MASTER_KEY:-$(openssl rand -base64 32)}"
+export CODEABLY_SECRET_MASTER_KEY="${CODEABLY_SECRET_MASTER_KEY:-$(openssl rand -base64 32)}"
 export REDIS_URL="${REDIS_URL:-127.0.0.1:6399}"   # nothing listens there: the server runs degraded, by design
 
 echo "== build"
@@ -63,7 +63,7 @@ PIDS+=($!)
 
 echo "== dashboard on :$DASHBOARD_PORT"
 (cd "$REPO/src/dashboard" && { [[ -d node_modules ]] || pnpm install --frozen-lockfile >/dev/null; } && pnpm gen:tokens >/dev/null && pnpm gen:types >/dev/null)
-(cd "$REPO/src/dashboard" && AGENTSMITH_BACKEND_URL="http://127.0.0.1:$SERVER_PORT" \
+(cd "$REPO/src/dashboard" && CODEABLY_BACKEND_URL="http://127.0.0.1:$SERVER_PORT" \
   exec pnpm exec next dev -p "$DASHBOARD_PORT" >"$DEMO_ROOT/logs/dashboard.log" 2>&1) &
 PIDS+=($!)
 

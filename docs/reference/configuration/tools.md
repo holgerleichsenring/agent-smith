@@ -116,7 +116,7 @@ rules:
 
 The **security-scan** pipeline uses regex pattern files to detect vulnerabilities before the AI panel reviews the code. Default patterns ship as part of the [codeably-skills](https://github.com/codeably-ai/codeably-skills) release tarball — the same artefact that carries the skill catalog. After the catalog is pulled, patterns live alongside skills under the cache directory (`{cacheDir}/patterns/*.yaml`) and are loaded automatically by the `StaticPatternScan` step.
 
-For per-deployment overrides, point `AGENTSMITH_CONFIG_DIR` at a directory that contains a `patterns/` subfolder — see [Custom Security Patterns](../security/custom-patterns.md).
+For per-deployment overrides, point `CODEABLY_CONFIG_DIR` at a directory that contains a `patterns/` subfolder — see [Custom Security Patterns](../security/custom-patterns.md).
 
 ### Format
 
@@ -169,10 +169,10 @@ codeably ships with 91 patterns across 6 categories:
 
 ### Custom Patterns
 
-Add custom pattern files to a directory you control and point `AGENTSMITH_CONFIG_DIR` at it (the resolver looks for a `patterns/` subfolder there). Files are auto-discovered on the next scan; use any filename ending in `.yaml`:
+Add custom pattern files to a directory you control and point `CODEABLY_CONFIG_DIR` at it (the resolver looks for a `patterns/` subfolder there). Files are auto-discovered on the next scan; use any filename ending in `.yaml`:
 
 ```yaml
-# ${AGENTSMITH_CONFIG_DIR}/patterns/custom-internal.yaml
+# ${CODEABLY_CONFIG_DIR}/patterns/custom-internal.yaml
 name: internal-rules
 patterns:
   - id: internal-api-endpoint

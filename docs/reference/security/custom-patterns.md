@@ -33,7 +33,7 @@ contains both:
 
 The pattern resolver looks at, in order:
 
-1. `${AGENTSMITH_CONFIG_DIR}/patterns/`, then `${AGENTSMITH_CONFIG_DIR}/config/patterns/`,
+1. `${CODEABLY_CONFIG_DIR}/patterns/`, then `${CODEABLY_CONFIG_DIR}/config/patterns/`,
    the operator override for custom or replacement patterns
 2. `{catalogRoot}/patterns/`, the patterns from the codeably-skills release
 3. `./config/patterns/`, then the install directory's `config/patterns/`
@@ -93,14 +93,14 @@ deployment:
 add or extend a YAML under `patterns/`. The next release ships it.
 
 **For your deployment only — operator override:** point
-`AGENTSMITH_CONFIG_DIR` at a directory that contains a `patterns/` subfolder
+`CODEABLY_CONFIG_DIR` at a directory that contains a `patterns/` subfolder
 with your custom YAMLs. The resolver picks that location up before the
 catalog. Mix-and-match isn't supported: when the override directory exists,
 the catalog patterns are not also loaded, so copy any defaults you want to
 keep into your override directory.
 
 ```yaml
-# ${AGENTSMITH_CONFIG_DIR}/patterns/my-org.yaml
+# ${CODEABLY_CONFIG_DIR}/patterns/my-org.yaml
 name: my-org
 patterns:
   - id: internal-api-key

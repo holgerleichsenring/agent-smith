@@ -24,7 +24,7 @@ namespace AgentSmith.Tests.Architecture;
 public sealed class SpecRecordRuleTests
 {
     private const string BaselineFile = "spec-record-baseline.tsv";
-    private const string WriteFlag = "AGENTSMITH_WRITE_SPEC_BASELINE";
+    private const string WriteFlag = "CODEABLY_WRITE_SPEC_BASELINE";
 
     private static readonly SpecRecord Record = SpecRecord.Current;
 
@@ -108,7 +108,7 @@ public sealed class SpecRecordRuleTests
 
     /// <summary>
     /// The ratchet: nothing new may be added, and nothing fixed may stay. Regenerate with
-    /// <c>AGENTSMITH_WRITE_SPEC_BASELINE=1</c> only when the baseline SHRINKS.
+    /// <c>CODEABLY_WRITE_SPEC_BASELINE=1</c> only when the baseline SHRINKS.
     /// </summary>
     private static void Assert(string kind, IReadOnlyCollection<string> violations, string because)
     {

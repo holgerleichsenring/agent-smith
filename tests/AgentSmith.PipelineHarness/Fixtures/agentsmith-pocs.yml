@@ -46,9 +46,9 @@ pocs:
   # 2026-11-23-933dg: scan.osv_image and scan.trivy_image are left to their pinned defaults.
 
 secrets:
-  gh_token: ${AGENTSMITH_TEST_AZDO_TOKEN}
-  poc_pull_token: ${AGENTSMITH_TEST_POC_PULL_TOKEN}
-  poc_argo_token: ${AGENTSMITH_TEST_POC_ARGO_TOKEN}
+  gh_token: ${CODEABLY_TEST_AZDO_TOKEN}
+  poc_pull_token: ${CODEABLY_TEST_POC_PULL_TOKEN}
+  poc_argo_token: ${CODEABLY_TEST_POC_ARGO_TOKEN}
 
 skills:
   source: default

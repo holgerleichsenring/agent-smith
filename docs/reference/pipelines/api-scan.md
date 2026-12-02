@@ -150,7 +150,7 @@ Output directory resolution order, first writable wins:
 
 ## Tool configuration
 
-The scanners read their settings from YAML files looked up in `$AGENTSMITH_CONFIG_DIR`, then `$AGENTSMITH_CONFIG_DIR/config/`, then `./config/`, the working directory, and the install directory's `config/`. `api-scan` sets `AGENTSMITH_CONFIG_DIR` to the directory of the `--config` file, so files placed next to your `codeably.yml` are found.
+The scanners read their settings from YAML files looked up in `$CODEABLY_CONFIG_DIR`, then `$CODEABLY_CONFIG_DIR/config/`, then `./config/`, the working directory, and the install directory's `config/`. `api-scan` sets `CODEABLY_CONFIG_DIR` to the directory of the `--config` file, so files placed next to your `codeably.yml` are found.
 
 `nuclei.yaml`:
 

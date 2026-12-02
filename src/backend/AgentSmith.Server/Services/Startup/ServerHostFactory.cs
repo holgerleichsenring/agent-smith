@@ -36,6 +36,7 @@ public static class ServerHostFactory
 
         var app = builder.Build();
         if (config.Warning is { } renamed) app.Logger.LogWarning("Configuration file: {Warning}", renamed);
+        if (ProductVariables.Warning() is { } variables) app.Logger.LogWarning("{Warning}", variables); // 2026-12-02-ab71c
         app.UseFailureReasons().MapServerEndpoints();
         if (DashboardApiExtensions.IsEnabled) app.MapDashboardApi();
         // p0503b: after the map calls, because MapDashboardApi is where UseCors is
@@ -87,7 +88,7 @@ public static class ServerHostFactory
         {
             o.ValidateScopes = true;
             o.ValidateOnBuild = string.Equals(
-                Environment.GetEnvironmentVariable("AGENTSMITH_VALIDATE_DI"), "true",
+                ProductVariables.Get("CODEABLY_VALIDATE_DI"), "true",
                 StringComparison.OrdinalIgnoreCase);
         });
     }

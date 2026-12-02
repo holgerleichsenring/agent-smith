@@ -21,11 +21,11 @@ namespace AgentSmith.Tests.Server;
 /// The assertion is a GOLDEN, not a count: a count is satisfied by the wrong permission
 /// on the right route, so the table pins verb, pattern and permission list and a route
 /// moving between permissions is a visible diff. Regenerate with
-/// AGENTSMITH_WRITE_ROUTE_BASELINE=1 — and read the diff, because that is the review.
+/// CODEABLY_WRITE_ROUTE_BASELINE=1 — and read the diff, because that is the review.
 /// </para>
 /// <para>
 /// The environment is PINNED rather than inherited: DashboardApiExtensions.IsEnabled
-/// reads AGENTSMITH_UI_API_ENABLED from the process on every call and caches nothing, so
+/// reads CODEABLY_UI_API_ENABLED from the process on every call and caches nothing, so
 /// a run that happened to see the dashboard API switched off would pass vacuously over
 /// the unconditional routes alone. Hence the explicit set and the env-var collection.
 /// </para>
@@ -34,9 +34,9 @@ namespace AgentSmith.Tests.Server;
 [Collection(EnvVarCollection.Name)]
 public sealed class RoutePermissionGuardTests
 {
-    private const string GateEnvVar = "AGENTSMITH_UI_API_ENABLED";
+    private const string GateEnvVar = "CODEABLY_UI_API_ENABLED";
     private const string BaselineFile = "route-permission-baseline.tsv";
-    private const string WriteFlag = "AGENTSMITH_WRITE_ROUTE_BASELINE";
+    private const string WriteFlag = "CODEABLY_WRITE_ROUTE_BASELINE";
 
     private static readonly string[] EntityBasePaths =
     [

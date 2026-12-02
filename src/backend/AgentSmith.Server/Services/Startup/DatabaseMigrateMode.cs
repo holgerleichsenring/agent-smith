@@ -30,9 +30,9 @@ public sealed class DatabaseMigrateMode
             builder.AddFilter(EfCoreCategory, LogLevel.Warning); // the SQL of every statement is not the operator's news
         });
         await using var provider = services.AddStoreMigrate(ConfigPath(args)).BuildServiceProvider();
-        if (Renamed(args) is { } renamed) // 2026-12-02-ab71b
-            provider.GetRequiredService<ILoggerFactory>().CreateLogger<DatabaseMigrateMode>()
-                .LogWarning("Configuration file: {Warning}", renamed);
+        var logger = provider.GetRequiredService<ILoggerFactory>().CreateLogger<DatabaseMigrateMode>();
+        if (Renamed(args) is { } renamed) logger.LogWarning("Configuration file: {Warning}", renamed); // 2026-12-02-ab71b
+        if (ProductVariables.Warning() is { } variables) logger.LogWarning("{Warning}", variables); // 2026-12-02-ab71c
         return await provider.GetRequiredService<StoreMigrateRun>().RunAsync(CancellationToken.None);
     }
 

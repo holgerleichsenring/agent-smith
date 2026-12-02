@@ -6,7 +6,7 @@
 # catalog materializes offline. Use this example only when you must run a
 # different catalog version than the image carries: the server then pulls from
 # an internal mirror. The default GitHub release URL is overridden via
-# AGENTSMITH_SKILLS_REPOSITORY_URL — the same release semantics
+# CODEABLY_SKILLS_REPOSITORY_URL — the same release semantics
 # (vX.Y.Z release path layout) just point at a different host.
 #
 # p0349: the skills BLOCK is configuration, and configuration lives in the DB —
@@ -81,9 +81,9 @@ spec:
           ports:
             - containerPort: 8081
           env:
-            - name: AGENTSMITH_SKILLS_REPOSITORY_URL
+            - name: CODEABLY_SKILLS_REPOSITORY_URL
               value: "https://internal-mirror.example.com/agentsmith-skills"
-            - name: AGENTSMITH_SKILLS_DIR
+            - name: CODEABLY_SKILLS_DIR
               value: "/var/lib/agentsmith/skills"
           volumeMounts:
             - name: config

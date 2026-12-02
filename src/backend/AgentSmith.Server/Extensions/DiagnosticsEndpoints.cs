@@ -10,7 +10,7 @@ namespace AgentSmith.Server.Extensions;
 /// <see cref="ConfigQueryEndpoints"/>'s static "how it's wired" view. Runs
 /// read-only probes against every configured repo + tracker on demand and
 /// reports the webhook panel. Mapped only inside Program.cs's
-/// <c>AGENTSMITH_UI_API_ENABLED</c> block, so a dashboard-less deployment never
+/// <c>CODEABLY_UI_API_ENABLED</c> block, so a dashboard-less deployment never
 /// exposes a token-exercising endpoint.
 /// </summary>
 internal static class DiagnosticsEndpoints

@@ -41,7 +41,7 @@ server's release unless `sandbox.agent_version` or `deployment.version` pins it.
 
 ## "The sandbox agent version is normally derived from the release this server is"
 
-The server was built without `AGENTSMITH_RELEASE_VERSION`, so it can't name its own
+The server was built without `CODEABLY_RELEASE_VERSION`, so it can't name its own
 release and has nothing to derive the agent tag from. That happens with images you
 build yourself. Either build with the identity passed in (see
 [docker-compose](../../host-it/docker-compose.md#building-the-images-yourself)) or set
