@@ -6,7 +6,7 @@ An agent is a provider, a catalog of the models it may call, and a pick from tha
 
 Where you create it depends on how you run codeably. On a server it's the **Agents** catalog in the [Config studio](../configure-it/config-studio.md): New agent, pick the provider, and the form asks for exactly the fields that provider needs. The provider list comes from the server's own registry, so anything you can pick is something the runtime can actually construct.
 
-For the CLI, and for `agent-smith config import`, the same thing is an entry under `agents:` in `agentsmith.yml`. Every block below is that YAML form. The drawer has four tabs, Models, Activities, Provider and Tuning; [The Config studio](../configure-it/config-studio.md#agents) walks through them.
+For the CLI, and for `codeably config import`, the same thing is an entry under `agents:` in `codeably.yml`. Every block below is that YAML form. The drawer has four tabs, Models, Activities, Provider and Tuning; [The Config studio](../configure-it/config-studio.md#agents) walks through them.
 
 ## Model roles
 
@@ -90,7 +90,7 @@ agents:
     network_timeout_seconds: 300   # default; per-call timeout for OpenAI, Azure OpenAI, Ollama, Gemini and Copilot (a Copilot turn: per silence)
 ```
 
-The framework rate-limits itself per model deployment (provider type, endpoint and the deployment on Azure, the model elsewhere), with one budget for requests and one for tokens per minute that every caller of the deployment shares: the master, its sub-agents, compaction and any other task. When `rate_limit` is unset, a default is picked from the agent type: 50 requests / 40k input tokens per minute for a Claude API key, 5 / 20k for a Claude subscription OAuth token, 60 / 60k for OpenAI, Azure OpenAI and Copilot. Set `rate_limit` to the deployment's real quota (on Azure, its TPM and RPM), in the YAML or on the agent's Provider tab in the dashboard. Each number may be left unset for the provider default; when several agents reach one deployment, the lowest number any of them sets applies. A change reaches the deployment when the next client for it is built (the next step or run), no restart. `agent-smith doctor` calls this out.
+The framework rate-limits itself per model deployment (provider type, endpoint and the deployment on Azure, the model elsewhere), with one budget for requests and one for tokens per minute that every caller of the deployment shares: the master, its sub-agents, compaction and any other task. When `rate_limit` is unset, a default is picked from the agent type: 50 requests / 40k input tokens per minute for a Claude API key, 5 / 20k for a Claude subscription OAuth token, 60 / 60k for OpenAI, Azure OpenAI and Copilot. Set `rate_limit` to the deployment's real quota (on Azure, its TPM and RPM), in the YAML or on the agent's Provider tab in the dashboard. Each number may be left unset for the provider default; when several agents reach one deployment, the lowest number any of them sets applies. A change reaches the deployment when the next client for it is built (the next step or run), no restart. `codeably doctor` calls this out.
 
 The budget counts what the provider counts. A call reserves an estimate (scaled by how far earlier estimates missed the provider's count) and is settled to the provider's own count when it answers. On Azure and OpenAI cached prompt tokens count in full; on Claude cache writes count in full, and cache reads, which Anthropic's limit doesn't count, count a tenth here as headroom. OpenAI counts the request's `max_tokens` at admission and keeps it, so the budget does too. Azure counts the tokens a call actually generated, so the budget settles an Azure call to its input plus its generated output, not to `max_tokens`. Azure and OpenAI also say on every response how much of the minute is left (`x-ratelimit-remaining-tokens`, `x-ratelimit-remaining-requests`), and the budget never believes more is left than that. The budget is per server process; the provider's remaining-quota headers are what a second replica's calls show up in. The dashboard's connection check shows each deployment's free quota in this process under Model quota.
 
@@ -260,7 +260,7 @@ Three things differ from the providers above:
 - The Copilot runtime is not part of the default server image. Build the image with `--build-arg COPILOT_CLI_VERSION=<version>` (the version the bundled SDK expects) and it lands at the path `COPILOT_CLI_PATH` points to, `/opt/copilot/runtime/copilot-runtime`. Nothing downloads it at run time.
 - A seat is billed in premium requests, not per token. The `pricing` rows are a proxy you declare; a flat-rate seat is honestly entered as zero, and the run's cost cap is then approximate for this agent. The provider's own premium-request meter goes into the run trace next to it.
 
-The runtime's own context management and tool search are switched off, so compaction and cost accounting work as for any other provider. `agent-smith doctor` probes a Copilot agent with a real one-token call, which costs one premium request per run of the doctor.
+The runtime's own context management and tool search are switched off, so compaction and cost accounting work as for any other provider. `codeably doctor` probes a Copilot agent with a real one-token call, which costs one premium request per run of the doctor.
 
 ## External worker (no provider key)
 
@@ -276,7 +276,7 @@ agents:
     worker_structured_result: true     # ask the CLI for its JSON result
 ```
 
-Nothing falls into worker mode by accident: only an agent that declares this type uses it. `worker_structured_result` makes the CLI report the tokens it used; unset, it is on for the default `claude` binary and off for anything else, because an unknown binary handed an unknown flag exits non-zero. A Claude Code CLI (the default binary, or one with `worker_structured_result: true`) also runs without built-in tools, MCP servers or saved sessions, in its own empty directory under the temp directory. The reported figure is what each call records, so the run's cost shows the CLI's figure summed over its calls, and the run's `pipeline_cost_cap` counts it: a worker run over its cap stops like any other. The full wire format and the `AGENTSMITH_WORKER_CLI` overrides are in `WORKER-MODE.md` at the root of the [repository](https://github.com/codeably-ai/codeably).
+Nothing falls into worker mode by accident: only an agent that declares this type uses it. `worker_structured_result` makes the CLI report the tokens it used; unset, it is on for the default `claude` binary and off for anything else, because an unknown binary handed an unknown flag exits non-zero. A Claude Code CLI (the default binary, or one with `worker_structured_result: true`) also runs without built-in tools, MCP servers or saved sessions, in its own empty directory under the temp directory. The reported figure is what each call records, so the run's cost shows the CLI's figure summed over its calls, and the run's `pipeline_cost_cap` counts it: a worker run over its cap stops like any other. The full wire format and the `CODEABLY_WORKER_CLI` overrides are in `WORKER-MODE.md` at the root of the [repository](https://github.com/codeably-ai/codeably).
 
 ## Picking models per project
 
@@ -302,12 +302,12 @@ Whichever provider you pick, every run records token usage and dollar cost (from
 
 ## Recording what the model was told
 
-The numbers of a run are always recorded. The conversation itself is not, because it gets big fast. Switch it on under **Settings → Trace** in the Config studio (`trace.enabled: true` in `agentsmith.yml` for the CLI or an import), or with `AGENTSMITH_TRACE=true` in the environment. The environment wins over the stored setting in both directions (handy for a compose service or a k8s Job whose config is a read-only mount).
+The numbers of a run are always recorded. The conversation itself is not, because it gets big fast. Switch it on under **Settings → Trace** in the Config studio (`trace.enabled: true` in `codeably.yml` for the CLI or an import), or with `CODEABLY_TRACE=true` in the environment. The environment wins over the stored setting in both directions (handy for a compose service or a k8s Job whose config is a read-only mount).
 
 A traced run stores every model call's prompt as sent, the answer with its tool calls, and every tool result as the model received it. The entries go to the database next to the run's record, not to the container's filesystem, and every entry passes the secret masker first. Recording never fails a run.
 
 ## Next
 
-- [First run](../get-it-running/first-run.md) — once one provider is wired up, `agent-smith demo` proves it in minutes.
+- [First run](../get-it-running/first-run.md) — once one provider is wired up, `codeably demo` proves it in minutes.
 - [Skills catalog](../how-it-works/skills-catalog.md) — the role definitions the agent runs come embedded with every release.
 - [Host it](../host-it/docker-compose.md).

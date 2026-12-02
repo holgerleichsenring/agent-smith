@@ -23,7 +23,9 @@ public sealed class PocDeploymentFields(PocContainerFields container)
         var template = Map(spec, "template");
         var metadata = Map(template, "metadata");
         Labels(Map(metadata, "labels"), input.Name);
-        Set(Map(metadata, "annotations"), PocManifestNames.ChecksumAnnotation, PocYamlText.Text(input.Seal.VariablesChecksum));
+        var annotations = Map(metadata, "annotations");
+        annotations.Children.Remove(new YamlScalarNode(PocManifestNames.RetiredChecksumAnnotation)); // 2026-12-02-ab71a
+        Set(annotations, PocManifestNames.ChecksumAnnotation, PocYamlText.Text(input.Seal.VariablesChecksum));
         var pod = Map(template, "spec");
         return Items(pod, "containers").FirstOrDefault(c => Text(c, "name") == PocManifestNames.App) is { } app
             ? container.Apply(app, input, placements)

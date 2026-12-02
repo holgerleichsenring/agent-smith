@@ -7,7 +7,7 @@ namespace AgentSmith.Tests.Skills;
 /// They are LLM skills — full behavior is exercised by integration runs;
 /// these tests ensure the prompts mention the specific guidance the spec calls out.
 /// Skills now live in the external agentsmith-skills repo. The catalog is
-/// resolved either from the AGENTSMITH_TEST_SKILLS_DIR env var, the
+/// resolved either from the CODEABLY_TEST_SKILLS_DIR env var, the
 /// ./test-skills directory populated by scripts/fetch-skills.sh, or an
 /// adjacent agentsmith-skills checkout — whichever is available.
 /// </summary>
@@ -15,7 +15,7 @@ public sealed class CodeAwareSkillContentTests
 {
     private static string ResolveSkillsRoot()
     {
-        var env = Environment.GetEnvironmentVariable("AGENTSMITH_TEST_SKILLS_DIR");
+        var env = Environment.GetEnvironmentVariable("CODEABLY_TEST_SKILLS_DIR");
         if (!string.IsNullOrWhiteSpace(env) && Directory.Exists(Path.Combine(env, "skills")))
             return Path.Combine(env, "skills", "api-security");
 
@@ -39,7 +39,7 @@ public sealed class CodeAwareSkillContentTests
         {
             throw new FileNotFoundException(
                 $"Skill '{name}' not available — run scripts/fetch-skills.sh or set " +
-                $"AGENTSMITH_TEST_SKILLS_DIR. Tried: {path}");
+                $"CODEABLY_TEST_SKILLS_DIR. Tried: {path}");
         }
         return File.ReadAllText(path);
     }

@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace AgentSmith.Tests.Workers;
 
 /// <summary>2026-11-17-166ac: the worker CLI runs in its own empty directory under the temp directory — never the
-/// temp directory itself, which holds every sandbox clone — and AGENTSMITH_WORKER_CWD still overrides it.</summary>
+/// temp directory itself, which holds every sandbox clone — and CODEABLY_WORKER_CWD still overrides it.</summary>
 [Trait("TestProcess", "env-1")]
 [Collection(EnvVarCollection.Name)]
 public sealed class WorkerWorkingDirectoryTests

@@ -9,7 +9,7 @@ namespace AgentSmith.PipelineHarness.Replay;
 /// p0427: switches the run trace ON for one harness composition and reads the recording
 /// back — the two halves of "a run records itself, and the record can be replayed".
 /// <para>
-/// The switch is replaced in the container rather than via AGENTSMITH_TRACE: xUnit runs
+/// The switch is replaced in the container rather than via CODEABLY_TRACE: xUnit runs
 /// collections in parallel, and a process-wide environment toggle would trace every other
 /// test that happens to be composing at the same moment.
 /// </para>

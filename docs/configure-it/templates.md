@@ -118,5 +118,5 @@ codeably uses one token per platform. A template in another organisation that to
 ## Next
 
 - [The Config studio](config-studio.md), the rest of the project drawer.
-- [agentsmith.yml reference](../reference/configuration/agentsmith-yml.md#projects), every project key.
+- [codeably.yml reference](../reference/configuration/agentsmith-yml.md#projects), every project key.
 - [Context file](../reference/concepts/context-file.md), what a context declares.

@@ -35,11 +35,11 @@ public static class RecordedRunFixtures
 
     /// <summary>
     /// How a recorded run BECOMES one of these fixtures: point
-    /// <c>AGENTSMITH_EXPORT_RECORDING</c> at a directory under <c>Fixtures/RecordedRuns/</c>
+    /// <c>CODEABLY_EXPORT_RECORDING</c> at a directory under <c>Fixtures/RecordedRuns/</c>
     /// and run the recording test — the same call an operator makes to turn a run that
     /// failed in production into a scenario this suite replays for good.
     /// </summary>
-    public const string ExportDirectoryVariable = "AGENTSMITH_EXPORT_RECORDING";
+    public const string ExportDirectoryVariable = "CODEABLY_EXPORT_RECORDING";
 
     public static async Task ExportIfRequestedAsync(RecordedTrace trace)
     {

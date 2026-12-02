@@ -9,7 +9,7 @@
 # path mode in the Config Studio, or seed it once from the skills-override.yml
 # shipped in this ConfigMap:
 #
-#   agentsmith config import /app/config/skills-override.yml
+#   codeably config import /app/config/skills-override.yml
 #
 # (guarded: empty store, or --force; run it from the CLI image with the same
 # config mount + persistence volume as the server).
@@ -33,7 +33,7 @@ metadata:
   namespace: agentsmith
 data:
   # Bootstrap slice — the ONLY part the server reads at boot (p0349).
-  agentsmith.yml: |
+  codeably.yml: |
     persistence:
       provider: sqlite
       connection_string: "Data Source=/var/lib/agentsmith/agentsmith.db"
@@ -71,9 +71,9 @@ spec:
       initContainers:
         - name: migrate
           # 2026-11-22-747db: the server image runs `database migrate` — one image for both containers.
-          image: holgerleichsenring/agent-smith-server:0.248.0  # x-release-please-version
+          image: holgerleichsenring/codeably-server:0.248.0  # x-release-please-version
           imagePullPolicy: IfNotPresent
-          command: ["dotnet", "AgentSmith.Server.dll", "database", "migrate", "--config", "/app/config/agentsmith.yml"]
+          command: ["dotnet", "AgentSmith.Server.dll", "database", "migrate"]
           volumeMounts:
             - name: config
               mountPath: /app/config
@@ -82,11 +82,11 @@ spec:
               mountPath: /var/lib/agentsmith
       containers:
         - name: server
-          image: holgerleichsenring/agent-smith-server:0.248.0  # x-release-please-version
+          image: holgerleichsenring/codeably-server:0.248.0  # x-release-please-version
           ports:
             - containerPort: 8081
           env:
-            - name: AGENTSMITH_SKILLS_DIR
+            - name: CODEABLY_SKILLS_DIR
               value: "/var/lib/agentsmith/skills"
           volumeMounts:
             - name: config

@@ -50,7 +50,7 @@
     <None Update="Configuration\TestData\**\*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Include="..\..\config\agentsmith.example.yml" Link="Configuration\TestData\agentsmith.example.yml">
+    <None Include="..\..\config\codeably.example.yml" Link="Configuration\TestData\codeably.example.yml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="Events\fixtures\**\*.json">

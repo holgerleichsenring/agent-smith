@@ -1,5 +1,5 @@
 # 2026-11-29-c7c2g: the MCP tools of both servers. A row per tool (endpoint, tool, sha256), then a row per
-# binding (endpoint, tool, value, method, route, arguments). Regenerate with AGENTSMITH_WRITE_MCP_PINS=1.
+# binding (endpoint, tool, value, method, route, arguments). Regenerate with CODEABLY_WRITE_MCP_PINS=1.
 /api/mcp	needs_me	482cc1f30cf96f834c6956c53a131f334f58cfe0037daf76eb3053ba6905fdb4
 /api/mcp	needs_me	-	GET	/api/tickets	query:bucket=needs_you project>query:project cursor>query:cursor limit>query:limit include_admin_holds?query:holds=admin
 /api/mcp	find	36c60a2a06f48b295d9f0ff3510da4d633edb7bb3e762bae7c258949cc851f6d

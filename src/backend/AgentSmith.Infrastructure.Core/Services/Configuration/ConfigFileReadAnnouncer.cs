@@ -3,7 +3,7 @@ using AgentSmith.Contracts.Events;
 namespace AgentSmith.Infrastructure.Core.Services.Configuration;
 
 /// <summary>
-/// p0173c/p0283b, extracted by 2026-09-04-102b: announces that agentsmith.yml was read, at
+/// p0173c/p0283b, extracted by 2026-09-04-102b: announces that codeably.yml was read, at
 /// most once per version of it. LoadConfig runs on every poll and every webhook — some thirty
 /// call sites — so announcing each call floods the event stream and the log with a fact that
 /// has not changed; the file's path, last-write-time and size decide whether it has.

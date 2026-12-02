@@ -23,7 +23,7 @@ public static class ReworkTexts
 
     /// <summary>2026-10-08-e8b9c: our PR comments open with this marker, so the review reader keeps them
     /// apart from what reviewers wrote.</summary>
-    public const string PrMarker = "<!-- agentsmith:rework -->";
+    public const string PrMarker = "<!-- codeably:rework -->"; // 2026-12-02-ab71a: was <!-- agentsmith:rework -->
 
     private const string Rule =
         "Comments on this pull request are collected; a comment `/codeably` or a Request changes reworks all of them.";

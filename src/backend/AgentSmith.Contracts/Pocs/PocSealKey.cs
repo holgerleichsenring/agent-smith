@@ -4,7 +4,7 @@ namespace AgentSmith.Contracts.Pocs;
 /// variables, the only thing sealed.</summary>
 public static class PocSealKey
 {
-    public const string MasterKeyVariable = "AGENTSMITH_SECRET_MASTER_KEY";
+    public const string MasterKeyVariable = "CODEABLY_SECRET_MASTER_KEY";
 
     public static string NeedsMasterKey(string target) =>
         $"sealing the secret variables of a PoC on target '{target}' needs a master key: the seal fingerprint is an HMAC "

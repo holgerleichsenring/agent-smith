@@ -14,13 +14,37 @@ set -eu
 # connection string never do — and there is no code path below that could tell
 # the difference.
 #
-# AGENTSMITH_AUTH_AUTHORITY and AGENTSMITH_AUTH_AUDIENCE are deliberately the
+# CODEABLY_AUTH_AUTHORITY and CODEABLY_AUTH_AUDIENCE are deliberately the
 # names the server already reads, so a compose file sets one value both services
 # see and the two cannot drift apart.
 
+# 2026-12-02-ab71c: every variable is CODEABLY_<NAME>; while that is unset or empty
+# the old AGENTSMITH_<NAME> is read, until the first release on or after 2027-03-01.
+# One line on stderr names each old name still in use. Nothing is exported.
+setting() {
+    eval "current=\${CODEABLY_$1:-}"
+    eval "retired=\${AGENTSMITH_$1:-}"
+    if [ -n "$current" ]; then printf '%s' "$current"
+    elif [ -n "$retired" ]; then printf '%s' "$retired"
+    else printf '%s' "${2:-}"; fi
+}
+
+retired_in_use=""
+for name in AUTH_AUTHORITY AUTH_CLIENT_ID AUTH_AUDIENCE AUTH_SCOPES AUTH_REDIRECT_PATH BACKEND_URL \
+    RUNTIME_SETTINGS_FILE ROUTES_MANIFEST_FILE; do
+    eval "current=\${CODEABLY_$name:-}"
+    eval "retired=\${AGENTSMITH_$name:-}"
+    if [ -z "$current" ] && [ -n "$retired" ]; then
+        retired_in_use="$retired_in_use AGENTSMITH_$name -> CODEABLY_$name,"
+    fi
+done
+if [ -n "$retired_in_use" ]; then
+    echo "docker-entrypoint: environment variables under their old names (read until the first release on or after 2027-03-01):${retired_in_use%,}." >&2
+fi
+
 # A variable rather than a constant, so the document's contract can be asserted
 # without building an image. The default is the static root this image serves.
-settings_file="${AGENTSMITH_RUNTIME_SETTINGS_FILE:-/app/public/runtime-settings.json}"
+settings_file="$(setting RUNTIME_SETTINGS_FILE /app/public/runtime-settings.json)"
 
 # What an operator typed is string CONTENT, not JSON: an unescaped quote or
 # backslash ends the string early and the browser reads nothing at all.
@@ -33,11 +57,11 @@ mkdir -p "$(dirname "$settings_file")"
 cat > "$settings_file" <<EOF
 {
   "auth": {
-    "authority": "$(json_string "${AGENTSMITH_AUTH_AUTHORITY:-}")",
-    "clientId": "$(json_string "${AGENTSMITH_AUTH_CLIENT_ID:-}")",
-    "audience": "$(json_string "${AGENTSMITH_AUTH_AUDIENCE:-}")",
-    "scopes": "$(json_string "${AGENTSMITH_AUTH_SCOPES:-}")",
-    "redirectPath": "$(json_string "${AGENTSMITH_AUTH_REDIRECT_PATH:-/signin-callback}")"
+    "authority": "$(json_string "$(setting AUTH_AUTHORITY)")",
+    "clientId": "$(json_string "$(setting AUTH_CLIENT_ID)")",
+    "audience": "$(json_string "$(setting AUTH_AUDIENCE)")",
+    "scopes": "$(json_string "$(setting AUTH_SCOPES)")",
+    "redirectPath": "$(json_string "$(setting AUTH_REDIRECT_PATH /signin-callback)")"
   }
 }
 EOF
@@ -51,8 +75,8 @@ EOF
 # on what a previous start wrote. WebSocket upgrades on /hub (SignalR) go through
 # the same rewrite, so they follow too. The image runs as root and /app is
 # writable; an image that drops to another user must keep this file writable.
-routes_manifest="${AGENTSMITH_ROUTES_MANIFEST_FILE:-/app/.next/routes-manifest.json}"
-backend_url="${AGENTSMITH_BACKEND_URL:-http://localhost:8081}"
+routes_manifest="$(setting ROUTES_MANIFEST_FILE /app/.next/routes-manifest.json)"
+backend_url="$(setting BACKEND_URL http://localhost:8081)"
 
 node -e '
 const fs = require("node:fs");
@@ -63,11 +87,11 @@ const fail = (message) => { console.error(`docker-entrypoint: ${message}`); proc
 let backend;
 try { backend = new URL(backendUrl); } catch { backend = null; }
 if (!backend || !["http:", "https:"].includes(backend.protocol) || backend.search || backend.hash)
-  fail(`AGENTSMITH_BACKEND_URL must be an http(s) URL without query or fragment, got "${backendUrl}"`);
+  fail(`CODEABLY_BACKEND_URL must be an http(s) URL without query or fragment, got "${backendUrl}"`);
 // Next reads a colon in a rewrite destination as a parameter, so an IPv6 literal
 // or a path with a colon would start fine and fail every proxied request.
 if (backend.hostname.includes(":") || backend.pathname.includes(":"))
-  fail(`AGENTSMITH_BACKEND_URL cannot carry a colon in its host or path (use a host name), got "${backendUrl}"`);
+  fail(`CODEABLY_BACKEND_URL cannot carry a colon in its host or path (use a host name), got "${backendUrl}"`);
 const base = (backend.origin + backend.pathname).replace(/\/+$/, "");
 
 if (!fs.existsSync(manifestPath)) fail(`no routes manifest at ${manifestPath}`);

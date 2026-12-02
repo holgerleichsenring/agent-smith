@@ -11,7 +11,7 @@ namespace AgentSmith.Tests.Skills;
 /// p0379: content assertions on the authored principles templates in the
 /// skills catalog (universal core + language deltas) and on the deterministic
 /// composition the backend performs with them. Tests resolve the catalog via
-/// TestSkillsRoot (AGENTSMITH_TEST_SKILLS_DIR / ./test-skills / adjacent
+/// TestSkillsRoot (CODEABLY_TEST_SKILLS_DIR / ./test-skills / adjacent
 /// checkout) and SKIP with a console note when the checkout predates the
 /// p0379 templates — they must not fail an older pinned catalog.
 /// </summary>
@@ -190,7 +190,7 @@ public sealed class PrinciplesTemplateContentTests
         Console.WriteLine(
             "PrinciplesTemplateContentTests SKIPPED: skills checkout has no " +
             "principles/core.md (no checkout). " +
-            "Point AGENTSMITH_TEST_SKILLS_DIR at an agent-smith-skills checkout with the p0379 templates.");
+            "Point CODEABLY_TEST_SKILLS_DIR at an agent-smith-skills checkout with the p0379 templates.");
         return false;
     }
 

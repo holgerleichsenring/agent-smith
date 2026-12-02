@@ -7,8 +7,8 @@ Your AI. Your infrastructure. Your rules.
 
 | Image | Purpose |
 |-------|---------|
-| `holgerleichsenring/agent-smith-cli` | CLI — one-shot commands (`code`, `security-scan`, `api-scan`, `mad`, `legal`, …) and `database migrate` for the server's init container |
-| `holgerleichsenring/agent-smith-server` | The server — webhooks, polling, Slack/Teams chat and the run queue on `:8081`; every run executes here and creates its sandboxes through Docker or Kubernetes |
+| `holgerleichsenring/codeably-cli` | CLI — one-shot commands (`code`, `security-scan`, `api-scan`, `mad`, `legal`, …) and `database migrate` for the server's init container |
+| `holgerleichsenring/codeably-server` | The server — webhooks, polling, Slack/Teams chat and the run queue on `:8081`; every run executes here and creates its sandboxes through Docker or Kubernetes |
 | `holgerleichsenring/agent-smith-sandbox-agent` | The agent inside each sandbox — started by the server per run, never run by hand |
 
 The images are published for `linux/amd64` and `linux/arm64`.
@@ -24,7 +24,7 @@ docker run --rm \
   -e GITHUB_TOKEN=ghp_... \
   -v ~/.ssh:/home/agentsmith/.ssh:ro \
   -v ./config:/app/config \
-  holgerleichsenring/agent-smith-cli \
+  holgerleichsenring/codeably-cli \
   code --ticket 42 --project my-api
 
 # Security scan a branch
@@ -32,11 +32,11 @@ docker run --rm \
   -e ANTHROPIC_API_KEY=sk-... \
   -e GITHUB_TOKEN=ghp_... \
   -v ./config:/app/config \
-  holgerleichsenring/agent-smith-cli \
+  holgerleichsenring/codeably-cli \
   security-scan --agent claude-default --branch feature/x --output console
 ```
 
-Run `docker run --rm holgerleichsenring/agent-smith-cli --help` for the full subcommand list.
+Run `docker run --rm holgerleichsenring/codeably-cli --help` for the full subcommand list.
 
 ### 2. Docker Compose
 

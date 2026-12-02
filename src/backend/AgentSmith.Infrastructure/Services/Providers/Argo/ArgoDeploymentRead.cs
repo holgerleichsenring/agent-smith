@@ -11,7 +11,10 @@ namespace AgentSmith.Infrastructure.Services.Providers.Argo;
 /// </summary>
 public static class ArgoDeploymentRead
 {
-    public const string ChecksumAnnotation = "agent-smith.io/variables-checksum";
+    public const string ChecksumAnnotation = "codeably.ai/variables-checksum";
+
+    /// <summary>2026-12-02-ab71a: the key a Deployment rendered before the rename carries; read when the new one is absent.</summary>
+    public const string RetiredChecksumAnnotation = "agent-smith.io/variables-checksum";
 
     public static ArgoLiveDeployment? From(JsonNode answer)
     {
@@ -22,7 +25,7 @@ public static class ArgoDeploymentRead
         var template = deployment["spec"]?["template"];
         return new ArgoLiveDeployment(
             Text(deployment["metadata"]?["name"]) ?? string.Empty, Images(template?["spec"]?["containers"] as JsonArray),
-            Text(template?["metadata"]?["annotations"]?[ChecksumAnnotation]),
+            Checksum(template?["metadata"]?["annotations"]),
             Int(deployment["spec"]?["replicas"]),
             Long(deployment["metadata"]?["generation"]) ?? 0, Long(deployment["status"]?["observedGeneration"]) ?? 0,
             Int(deployment["status"]?["readyReplicas"]) ?? 0, Int(deployment["status"]?["updatedReplicas"]) ?? 0);
@@ -36,6 +39,9 @@ public static class ArgoDeploymentRead
             : resources.Where(r => Text(r?["kind"]) == "Deployment" && Text(r?["group"]) == "apps" && Text(r?["name"]) is not null)
                 .Select(r => (Text(r!["namespace"]) ?? string.Empty, Text(r["name"])!)).ToList();
     }
+
+    private static string? Checksum(JsonNode? annotations) =>
+        Text(annotations?[ChecksumAnnotation]) ?? Text(annotations?[RetiredChecksumAnnotation]);
 
     private static List<string> Images(JsonArray? containers) =>
         containers?.Select(c => Text(c?["image"])).OfType<string>().ToList() ?? [];

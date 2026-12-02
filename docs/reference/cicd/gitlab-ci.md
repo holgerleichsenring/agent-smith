@@ -1,6 +1,6 @@
 # GitLab CI/CD
 
-The examples assume the repository carries `ci/agentsmith.yml` with an agent named `ci-scan`, as described on the [CI/CD overview](index.md#what-a-ci-run-needs).
+The examples assume the repository carries `ci/codeably.yml` with an agent named `ci-scan`, as described on the [CI/CD overview](index.md#what-a-ci-run-needs).
 
 ## Security scan (code analysis)
 
@@ -18,12 +18,12 @@ security-scan:
     GIT_DEPTH: 500  # history for the git history scan
   before_script:
     - apt-get update -qq && apt-get install -y -qq curl ca-certificates git > /dev/null
-    - curl -fsSL -o /usr/local/bin/agent-smith
-        https://github.com/codeably-ai/codeably/releases/latest/download/agent-smith-linux-x64
-    - chmod +x /usr/local/bin/agent-smith
+    - curl -fsSL -o /usr/local/bin/codeably
+        https://github.com/codeably-ai/codeably/releases/latest/download/codeably-linux-x64
+    - chmod +x /usr/local/bin/codeably
   script:
-    - agent-smith security-scan
-        --config ci/agentsmith.yml
+    - codeably security-scan
+        --config ci/codeably.yml
         --agent ci-scan
         --source-path $CI_PROJECT_DIR
         --output console,sarif,markdown
@@ -59,12 +59,12 @@ api-scan:
   image: debian:bookworm-slim
   before_script:
     - apt-get update -qq && apt-get install -y -qq curl ca-certificates > /dev/null
-    - curl -fsSL -o /usr/local/bin/agent-smith
-        https://github.com/codeably-ai/codeably/releases/latest/download/agent-smith-linux-x64
-    - chmod +x /usr/local/bin/agent-smith
+    - curl -fsSL -o /usr/local/bin/codeably
+        https://github.com/codeably-ai/codeably/releases/latest/download/codeably-linux-x64
+    - chmod +x /usr/local/bin/codeably
   script:
-    - agent-smith api-scan
-        --config ci/agentsmith.yml
+    - codeably api-scan
+        --config ci/codeably.yml
         --agent ci-scan
         --swagger https://api.staging.example.com/swagger/v1/swagger.json
         --target https://api.staging.example.com
@@ -100,8 +100,8 @@ api-scan-docker:
         -v $CI_PROJECT_DIR:/repo
         -v $CI_PROJECT_DIR/results:/output
         -v /var/run/docker.sock:/var/run/docker.sock
-        holgerleichsenring/agent-smith-cli:latest
-        api-scan --config /repo/ci/agentsmith.yml --agent ci-scan
+        holgerleichsenring/codeably-cli:latest
+        api-scan --config /repo/ci/codeably.yml --agent ci-scan
           --swagger https://api.staging.example.com/swagger/v1/swagger.json
           --target https://api.staging.example.com
           --output console,sarif --output-dir /output
@@ -123,9 +123,9 @@ security-scan:
   tags:
     - arm64
   before_script:
-    - curl -fsSL -o /usr/local/bin/agent-smith
-        https://github.com/codeably-ai/codeably/releases/latest/download/agent-smith-linux-arm64
-    - chmod +x /usr/local/bin/agent-smith
+    - curl -fsSL -o /usr/local/bin/codeably
+        https://github.com/codeably-ai/codeably/releases/latest/download/codeably-linux-arm64
+    - chmod +x /usr/local/bin/codeably
 ```
 
 ## Quality gate

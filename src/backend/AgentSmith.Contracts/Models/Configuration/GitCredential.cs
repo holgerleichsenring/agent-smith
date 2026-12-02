@@ -12,7 +12,7 @@ namespace AgentSmith.Contracts.Models.Configuration;
 /// </summary>
 public sealed record GitCredential(string? Token, bool Bearer = false, string? Scope = null)
 {
-    public const string BearerHeaderVariable = "AGENTSMITH_GIT_AUTH_HEADER";
+    public const string BearerHeaderVariable = "CODEABLY_GIT_AUTH_HEADER";
 
     public static GitCredential None { get; } = new((string?)null);
 

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -55,9 +55,10 @@ function run(env: Record<string, string>, command: string[] = ["true"]): string 
   return execFileSync("sh", [ENTRYPOINT, ...command], {
     env: {
       ...process.env,
+      CODEABLY_BACKEND_URL: "",
       AGENTSMITH_BACKEND_URL: "",
-      AGENTSMITH_RUNTIME_SETTINGS_FILE: settingsFile,
-      AGENTSMITH_ROUTES_MANIFEST_FILE: routesManifest,
+      CODEABLY_RUNTIME_SETTINGS_FILE: settingsFile,
+      CODEABLY_ROUTES_MANIFEST_FILE: routesManifest,
       ...env,
     },
     encoding: "utf8",
@@ -92,11 +93,11 @@ describe("the dashboard image entrypoint", () => {
 
   it("Entrypoint_NoVariablesSet_WritesADocumentWithEmptyValues", () => {
     run({
-      AGENTSMITH_AUTH_AUTHORITY: "",
-      AGENTSMITH_AUTH_CLIENT_ID: "",
-      AGENTSMITH_AUTH_AUDIENCE: "",
-      AGENTSMITH_AUTH_SCOPES: "",
-      AGENTSMITH_AUTH_REDIRECT_PATH: "",
+      CODEABLY_AUTH_AUTHORITY: "",
+      CODEABLY_AUTH_CLIENT_ID: "",
+      CODEABLY_AUTH_AUDIENCE: "",
+      CODEABLY_AUTH_SCOPES: "",
+      CODEABLY_AUTH_REDIRECT_PATH: "",
     });
 
     // Every value an installation identifies itself with is empty — nothing is
@@ -117,11 +118,11 @@ describe("the dashboard image entrypoint", () => {
 
   it("Entrypoint_VariablesSet_WritesThemVerbatim", () => {
     run({
-      AGENTSMITH_AUTH_AUTHORITY: "https://login.example.com/realms/agentsmith",
-      AGENTSMITH_AUTH_CLIENT_ID: "agentsmith-dashboard",
-      AGENTSMITH_AUTH_AUDIENCE: "agent-smith",
-      AGENTSMITH_AUTH_SCOPES: "openid profile",
-      AGENTSMITH_AUTH_REDIRECT_PATH: "/callback",
+      CODEABLY_AUTH_AUTHORITY: "https://login.example.com/realms/agentsmith",
+      CODEABLY_AUTH_CLIENT_ID: "agentsmith-dashboard",
+      CODEABLY_AUTH_AUDIENCE: "agent-smith",
+      CODEABLY_AUTH_SCOPES: "openid profile",
+      CODEABLY_AUTH_REDIRECT_PATH: "/callback",
     });
 
     expect(documentWritten()).toEqual({
@@ -138,7 +139,7 @@ describe("the dashboard image entrypoint", () => {
   it("Entrypoint_ValueCarriesAQuote_TheDocumentStaysReadable", () => {
     // A quote or a backslash written straight into the file ends the JSON string
     // early, and the browser then reads nothing at all rather than one bad field.
-    run({ AGENTSMITH_AUTH_CLIENT_ID: 'a"b\\c' });
+    run({ CODEABLY_AUTH_CLIENT_ID: 'a"b\\c' });
 
     expect(documentWritten().auth.clientId).toBe('a"b\\c');
   });
@@ -146,10 +147,10 @@ describe("the dashboard image entrypoint", () => {
   it("Entrypoint_AfterWriting_ExecsTheServer", () => {
     // The command's own output proves it ran, and that it could already see the
     // document — the ordering the whole mechanism depends on.
-    const output = run({ AGENTSMITH_AUTH_CLIENT_ID: "agentsmith-dashboard" }, [
+    const output = run({ CODEABLY_AUTH_CLIENT_ID: "agentsmith-dashboard" }, [
       "sh",
       "-c",
-      'printf "SERVER STARTED " && cat "$AGENTSMITH_RUNTIME_SETTINGS_FILE"',
+      'printf "SERVER STARTED " && cat "$CODEABLY_RUNTIME_SETTINGS_FILE"',
     ]);
 
     expect(output).toContain("SERVER STARTED");
@@ -160,10 +161,10 @@ describe("the dashboard image entrypoint", () => {
 // 2026-11-25-7f25a: `next build` resolves rewrites() and writes the destinations into
 // routes-manifest.json, which the standalone server reads at start; the variable the
 // config reads is gone by then. The entrypoint is what makes the container's
-// AGENTSMITH_BACKEND_URL the proxy target, WebSocket upgrades on /hub included.
+// CODEABLY_BACKEND_URL the proxy target, WebSocket upgrades on /hub included.
 describe("the dashboard image entrypoint's backend target", () => {
   it("Entrypoint_BackendUrlSet_BothProxyRulesPointAtIt", () => {
-    run({ AGENTSMITH_BACKEND_URL: "http://server:8081" });
+    run({ CODEABLY_BACKEND_URL: "http://server:8081" });
 
     expect(destinations()).toEqual({
       "/hub/:path*": "http://server:8081/hub/:path*",
@@ -179,8 +180,32 @@ describe("the dashboard image entrypoint's backend target", () => {
     expect(destinations()["/api/:path*"]).toBe("http://localhost:8081/api/:path*");
   });
 
+  // 2026-12-02-ab71c: the old AGENTSMITH_ name is read while the CODEABLY_ one is unset, and said so on stderr.
+  it("Entrypoint_RetiredBackendUrl_Read_Warns", () => {
+    const started = spawnSync("sh", [ENTRYPOINT, "true"], {
+      env: {
+        ...process.env,
+        CODEABLY_BACKEND_URL: "",
+        AGENTSMITH_BACKEND_URL: "http://old:8081",
+        CODEABLY_RUNTIME_SETTINGS_FILE: settingsFile,
+        CODEABLY_ROUTES_MANIFEST_FILE: routesManifest,
+      },
+      encoding: "utf8",
+    });
+
+    expect(started.status).toBe(0);
+    expect(destinations()["/api/:path*"]).toBe("http://old:8081/api/:path*");
+    expect(started.stderr).toContain("AGENTSMITH_BACKEND_URL -> CODEABLY_BACKEND_URL");
+  });
+
+  it("Entrypoint_BothBackendUrls_NewWins", () => {
+    run({ CODEABLY_BACKEND_URL: "http://new:8081", AGENTSMITH_BACKEND_URL: "http://old:8081" });
+
+    expect(destinations()["/api/:path*"]).toBe("http://new:8081/api/:path*");
+  });
+
   it("Entrypoint_BackendUrlWithTrailingSlash_WritesNoDoubleSlash", () => {
-    run({ AGENTSMITH_BACKEND_URL: "https://agentsmith.example.com/" });
+    run({ CODEABLY_BACKEND_URL: "https://agentsmith.example.com/" });
 
     expect(destinations()["/hub/:path*"]).toBe("https://agentsmith.example.com/hub/:path*");
   });
@@ -189,8 +214,8 @@ describe("the dashboard image entrypoint's backend target", () => {
     // A container restart keeps its filesystem: the second start reads the file the
     // first one wrote, so the target must be derived from the source, never patched
     // over the previous destination.
-    run({ AGENTSMITH_BACKEND_URL: "http://first:8081" });
-    run({ AGENTSMITH_BACKEND_URL: "http://second:8081" });
+    run({ CODEABLY_BACKEND_URL: "http://first:8081" });
+    run({ CODEABLY_BACKEND_URL: "http://second:8081" });
 
     expect(destinations()["/api/:path*"]).toBe("http://second:8081/api/:path*");
   });
@@ -198,7 +223,7 @@ describe("the dashboard image entrypoint's backend target", () => {
   it("Entrypoint_RewritesInBeforeAfterFallbackGroups_RewritesThemToo", () => {
     writeManifest({ beforeFiles: [], afterFiles: builtRewrites(), fallback: [] });
 
-    run({ AGENTSMITH_BACKEND_URL: "http://server:8081" });
+    run({ CODEABLY_BACKEND_URL: "http://server:8081" });
 
     const manifest = JSON.parse(readFileSync(routesManifest, "utf8")) as {
       rewrites: { afterFiles: Rewrite[] };
@@ -210,7 +235,7 @@ describe("the dashboard image entrypoint's backend target", () => {
   });
 
   it("Entrypoint_RewritingTheTarget_KeepsTheRestOfTheManifest", () => {
-    run({ AGENTSMITH_BACKEND_URL: "http://server:8081" });
+    run({ CODEABLY_BACKEND_URL: "http://server:8081" });
 
     const manifest = JSON.parse(readFileSync(routesManifest, "utf8")) as {
       version: number;
@@ -221,18 +246,18 @@ describe("the dashboard image entrypoint's backend target", () => {
   });
 
   it("Entrypoint_BackendUrlNotHttp_RefusesToStart", () => {
-    expect(runRefused({ AGENTSMITH_BACKEND_URL: "server:8081" })).toContain(
-      "AGENTSMITH_BACKEND_URL",
+    expect(runRefused({ CODEABLY_BACKEND_URL: "server:8081" })).toContain(
+      "CODEABLY_BACKEND_URL",
     );
   });
 
   it("Entrypoint_BackendUrlIsAnIpv6Literal_RefusesToStart", () => {
     // Next reads the colons as destination parameters and fails every request.
-    expect(runRefused({ AGENTSMITH_BACKEND_URL: "http://[::1]:8081" })).toContain("colon");
+    expect(runRefused({ CODEABLY_BACKEND_URL: "http://[::1]:8081" })).toContain("colon");
   });
 
   it("Entrypoint_BackendUrlWithSurroundingSpace_WritesTheParsedUrl", () => {
-    run({ AGENTSMITH_BACKEND_URL: " http://server:8081 " });
+    run({ CODEABLY_BACKEND_URL: " http://server:8081 " });
 
     expect(destinations()["/api/:path*"]).toBe("http://server:8081/api/:path*");
   });
@@ -240,7 +265,7 @@ describe("the dashboard image entrypoint's backend target", () => {
   it("Entrypoint_ManifestMissing_RefusesToStart", () => {
     rmSync(routesManifest);
 
-    expect(runRefused({ AGENTSMITH_BACKEND_URL: "http://server:8081" })).toContain(
+    expect(runRefused({ CODEABLY_BACKEND_URL: "http://server:8081" })).toContain(
       "no routes manifest",
     );
   });
@@ -248,21 +273,21 @@ describe("the dashboard image entrypoint's backend target", () => {
   it("Entrypoint_ProxyRuleMissing_RefusesToStart", () => {
     writeManifest(builtRewrites().filter((rule) => rule.source !== "/hub/:path*"));
 
-    expect(runRefused({ AGENTSMITH_BACKEND_URL: "http://server:8081" })).toContain("/hub/:path*");
+    expect(runRefused({ CODEABLY_BACKEND_URL: "http://server:8081" })).toContain("/hub/:path*");
   });
 
   it("NextConfig_ItsRewrites_AreExactlyTheRulesTheEntrypointRewrites", async () => {
     // The entrypoint names the two sources it rewrites and writes backend + source; a
     // rule added to next.config.ts that it does not know would keep its build-time
     // target, and a rule mapping to another path would be overwritten with the source.
-    const previous = process.env.AGENTSMITH_BACKEND_URL;
-    process.env.AGENTSMITH_BACKEND_URL = "http://backend.test";
+    const previous = process.env.CODEABLY_BACKEND_URL;
+    process.env.CODEABLY_BACKEND_URL = "http://backend.test";
     let rewrites: Rewrite[];
     try {
       rewrites = (await nextConfig.rewrites!()) as Rewrite[];
     } finally {
-      if (previous === undefined) delete process.env.AGENTSMITH_BACKEND_URL;
-      else process.env.AGENTSMITH_BACKEND_URL = previous;
+      if (previous === undefined) delete process.env.CODEABLY_BACKEND_URL;
+      else process.env.CODEABLY_BACKEND_URL = previous;
     }
 
     expect(rewrites.map((rule) => rule.source).sort()).toEqual(["/api/:path*", "/hub/:path*"]);

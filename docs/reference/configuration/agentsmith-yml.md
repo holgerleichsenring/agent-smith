@@ -1,13 +1,13 @@
-# agentsmith.yml reference
+# codeably.yml reference
 
 !!! note "Which surface reads this"
-    This page documents the file format. A **server** reads only the bootstrap slice (`persistence:`, `secrets:`, `auth:`, `tool_runner:`) from it and keeps everything else in its database, edited in the [Config studio](../../configure-it/config-studio.md). The **CLI** reads the whole file. Same shape either way, and `agent-smith config import` takes exactly this document. See [Where configuration lives](../../configure-it/index.md).
+    This page documents the file format. A **server** reads only the bootstrap slice (`persistence:`, `secrets:`, `auth:`, `tool_runner:`) from it and keeps everything else in its database, edited in the [Config studio](../../configure-it/config-studio.md). The **CLI** reads the whole file. Same shape either way, and `codeably config import` takes exactly this document. See [Where configuration lives](../../configure-it/index.md).
 
 The file is a set of named **catalogs** (agents, trackers, connections, repos, MCP servers, secrets) plus **projects** that wire catalog entries together by name, plus a handful of global settings blocks. Names are matched without regard to case, so `TodoList` and `todolist` are the same project; two entries of one catalog that differ only in case are refused.
 
-The annotated `config/agentsmith.example.yml` in the repo is the fullest worked example, and `config/agentsmith.schema.json` gives your editor completion (see [agentsmith.yml](../../configure-it/yaml.md#editor-support)).
+The annotated `config/codeably.example.yml` in the repo is the fullest worked example, and `config/agentsmith.schema.json` gives your editor completion (see [codeably.yml](../../configure-it/yaml.md#editor-support)).
 
-The loader ignores a key it doesn't know, so an older file keeps loading after an upgrade. The schema is therefore where a misspelt key is caught: it declares exactly the keys the loader reads, and every block refuses any other. The one exception is a retired block kept so an older file still validates: `pipeline_storage` is declared, marked deprecated, and ignored. `agent-smith config import` names each key of the file it doesn't store, with the reason: retired, bootstrap-only, or no such setting. A retired key in a loaded configuration is also reported as an advisory startup finding.
+The loader ignores a key it doesn't know, so an older file keeps loading after an upgrade. The schema is therefore where a misspelt key is caught: it declares exactly the keys the loader reads, and every block refuses any other. The one exception is a retired block kept so an older file still validates: `pipeline_storage` is declared, marked deprecated, and ignored. `codeably config import` names each key of the file it doesn't store, with the reason: retired, bootstrap-only, or no such setting. A retired key in a loaded configuration is also reported as an advisory startup finding.
 
 ## A complete small example
 
@@ -178,7 +178,7 @@ A discovery scope: host, org and auth once, and repos found under it by the prov
 | `auth` | name of an entry in `secrets:` |
 | `default_branch` | fallback only, used when the platform can't say what a repo's default branch is |
 
-A project references a connection's repos as `<connection>/<repo>`: exactly (`acme/todolist-api`) or by wildcard rule (`acme/todolist-*`, `"!acme/todolist-legacy"`). [agentsmith.yml schema](agentsmith-yml-schema.md#repos-entry-forms) has how each form resolves. GitLab repos found under a group are named by their path relative to it (`team-platform/todolist-api`).
+A project references a connection's repos as `<connection>/<repo>`: exactly (`acme/todolist-api`) or by wildcard rule (`acme/todolist-*`, `"!acme/todolist-legacy"`). [codeably.yml schema](agentsmith-yml-schema.md#repos-entry-forms) has how each form resolves. GitLab repos found under a group are named by their path relative to it (`team-platform/todolist-api`).
 
 ## repos
 
@@ -426,7 +426,7 @@ These blocks apply to every project unless a project overrides them. On a server
 | `dialogue` | `hot_wait_seconds` (600), `approval_timeout_seconds` (259200), `dashboard_url`, `admin_agent` (the agent the admin assistant runs on), `admin_read_limit` (50), `admin_result_max_chars` (40000), `series_master_budget_usd` (20), `series_master_budget_ask_usd` (2), `series_master_thread_max_chars` (60000), `series_master_thread_keep_turns` (4), `series_status_minutes` (15), `series_wake_settle_seconds` (60), `question_default_minutes` (120), `question_default_enabled` (true), `mock_max_chars` (90000), `mock_versions_per_spec` (20), `mock_versions_per_conversation` (100) |
 | `skills` | an override for where the skill catalog comes from; normally unset |
 | `pipeline_data_flow` | whether the data-flow gate warns or enforces |
-| `trace` | `enabled`: record every model call's prompt and answer. `AGENTSMITH_TRACE`, when set, wins over it |
+| `trace` | `enabled`: record every model call's prompt and answer. `CODEABLY_TRACE`, when set, wins over it |
 | `spec_review` | `reground_read_budget` (24): the file reads that re-check the citations of the spec a run enters (`design_turn`, `rounds`, `reviewers`, `max_concurrent`, `budget_share_percent`, `attack_look_floor` and `series_contract_max_chars` are retired) |
 | `series` | `max_specs` (24, at most 26), `specs_per_attempt` (8, at most 18), `seconds_per_spec` (0 = not measured), `budget_usd` (150, `0` = no attempt starts by itself), `wall_clock_hours` (12), `continue_after_wall_time` (true), `build_note_max_chars` (8000) |
 | `preconditions` | `recheck_interval_seconds` (300, at least 60): how often a run stopped on its preconditions is checked again; `interrupted_restart_window_minutes` (60, 0 = off): how far back a run a server stop broke off is restarted, see [Server resilience](../operations/server-resilience.md) |
@@ -442,6 +442,6 @@ These blocks apply to every project unless a project overrides them. On a server
 
 | Block | Description |
 |-------|-------------|
-| `persistence` | `provider` (`sqlite`, `postgresql`, `mysql`, `sqlserver`) and `connection_string`. Replaced by `AGENTSMITH_PERSISTENCE_PROVIDER` + `AGENTSMITH_PERSISTENCE_CONNECTION` when both are set |
+| `persistence` | `provider` (`sqlite`, `postgresql`, `mysql`, `sqlserver`) and `connection_string`. Replaced by `CODEABLY_PERSISTENCE_PROVIDER` + `CODEABLY_PERSISTENCE_CONNECTION` when both are set |
 | `auth` | the token authority dashboard sign-in validates against |
 | `tool_runner` | how the api-scan tools run, see [Tool configuration](tools.md). Read from the file at start, never stored or imported |

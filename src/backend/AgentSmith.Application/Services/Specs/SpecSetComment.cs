@@ -14,7 +14,7 @@ namespace AgentSmith.Application.Services.Specs;
 public static class SpecSetComment
 {
     /// <summary>Marks the comment as this system's reading, so a human can tell it from an answer.</summary>
-    public const string Marker = "<!-- agentsmith:derived-spec -->";
+    public const string Marker = "<!-- codeably:derived-spec -->"; // 2026-12-02-ab71a: was <!-- agentsmith:derived-spec -->
 
     /// <summary>
     /// 2026-09-08-4aa9: the heading phrase, which is how the next run finds our last cut

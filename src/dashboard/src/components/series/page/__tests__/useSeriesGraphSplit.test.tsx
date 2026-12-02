@@ -65,7 +65,7 @@ describe("the divider", () => {
     fireEvent.keyDown(divider, { key: "ArrowUp" });
     fireEvent.keyDown(divider, { key: "ArrowUp" });
     expect(divider).toHaveAttribute("aria-valuenow", "35");
-    expect(backing.get("agentsmith.series-graph-split")).toBe("0.350");
+    expect(backing.get("codeably.series-graph-split")).toBe("0.350");
 
     first.unmount();
     render(<SeriesRunPage id="sr-1" />);
@@ -84,7 +84,7 @@ describe("the divider", () => {
   });
 
   it("SeriesDivider_AFoldedGraph_HasNoDivider", async () => {
-    storage({ "agentsmith.series-graph-collapsed": "1" });
+    storage({ "codeably.series-graph-collapsed": "1" });
     render(<SeriesRunPage id="sr-1" />);
 
     expect(await screen.findByTestId("series-graph-collapsed")).toBeInTheDocument();

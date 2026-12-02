@@ -34,7 +34,7 @@ public sealed class PrCommentCommandAdmission(
         PrCommentCommand command, IPrCommentAuthorTrust trust, CancellationToken cancellationToken,
         IReadOnlySet<string>? allowedProjects = null)
     {
-        if (command.Body.StartsWith(OwnPrNoteMarker.Prefix, StringComparison.Ordinal))
+        if (OwnPrNoteMarker.StartsWithOurs(command.Body))
             return WebhookResult.NotHandled("our own note");
         await records.NudgeAsync(PrRecordDelivery.Of(command, allowedProjects), cancellationToken);
         if (TicketOf(command) is { } held && await series.TryAsync(command, held, trust, allowedProjects, cancellationToken))

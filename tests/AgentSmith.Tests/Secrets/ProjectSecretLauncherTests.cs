@@ -34,11 +34,11 @@ public sealed class ProjectSecretLauncherTests
     [Fact]
     public async Task ProjectSecretsRoute_NoMasterKey_Answers503WithoutRunning()
     {
-        _vault.Setup(v => v.Unavailable).Returns("No master key is configured: set AGENTSMITH_SECRET_MASTER_KEY.");
+        _vault.Setup(v => v.Unavailable).Returns("No master key is configured: set CODEABLY_SECRET_MASTER_KEY.");
 
         var (_, refusal) = await Launcher("alpha").RunAsync("alpha", Set, "ann", default);
 
-        (refusal!.Status, refusal.Reason.Contains("AGENTSMITH_SECRET_MASTER_KEY")).Should().Be((StatusCodes.Status503ServiceUnavailable, true));
+        (refusal!.Status, refusal.Reason.Contains("CODEABLY_SECRET_MASTER_KEY")).Should().Be((StatusCodes.Status503ServiceUnavailable, true));
         Ran().Should().BeFalse();
     }
 

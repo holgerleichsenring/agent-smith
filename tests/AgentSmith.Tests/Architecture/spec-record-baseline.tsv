@@ -1,6 +1,6 @@
 # p0430 spec-record ratchet baseline. Every violation as it stood when the rule was
 # installed (2026-08-17). Nothing new may join this list; an entry that is fixed must
-# leave it. Regenerate ONLY when it shrinks: AGENTSMITH_WRITE_SPEC_BASELINE=1
+# leave it. Regenerate ONLY when it shrinks: CODEABLY_WRITE_SPEC_BASELINE=1
 #
 # duplicate-id  two spec files declare the same `phase:` id (p0169j-a..d, whose
 #               slug tails the record still reads by prefix). p0131c left this

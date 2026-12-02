@@ -29,7 +29,7 @@ What stays environment-only is what the server needs before it can open the data
 
 ### Which variable a secret reads
 
-A secret you create in the studio reads the environment variable of exactly its name, case included: a secret `GITHUB_TOKEN` reads `GITHUB_TOKEN`, and a secret `github_token` reads a variable called `github_token`. So name it after the variable. A secret that came in through **Import agentsmith.yml** keeps the reference its file gave it, so `github_token: ${GITHUB_TOKEN}` reads `GITHUB_TOKEN`. An entry of the same name in the `secrets:` block of the server's own `agentsmith.yml` wins over both, on every load ([what a server reads from the file](index.md#what-a-server-reads-from-the-file)).
+A secret you create in the studio reads the environment variable of exactly its name, case included: a secret `GITHUB_TOKEN` reads `GITHUB_TOKEN`, and a secret `github_token` reads a variable called `github_token`. So name it after the variable. A secret that came in through **Import codeably.yml** keeps the reference its file gave it, so `github_token: ${GITHUB_TOKEN}` reads `GITHUB_TOKEN`. An entry of the same name in the `secrets:` block of the server's own `codeably.yml` wins over both, on every load ([what a server reads from the file](index.md#what-a-server-reads-from-the-file)).
 
 An agent's key secret is looked up by name, ignoring case: the agent reads the environment variable its `api_key_secret` spells, and if that is empty, the catalog secret of that name with its stored value. `api_key_secret: ANTHROPIC_API_KEY` finds a secret named `anthropic_api_key`. The fallback variables per provider are on [AI providers](../connect-your-stuff/ai-providers.md#api-keys).
 
@@ -51,8 +51,8 @@ openssl rand -base64 32       # make a key
 
 | Variable | What it holds |
 |---|---|
-| `AGENTSMITH_SECRET_MASTER_KEY` | the base64 key itself |
-| `AGENTSMITH_SECRET_MASTER_KEY_FILE` | a path to a file holding it, for a mounted k8s Secret |
+| `CODEABLY_SECRET_MASTER_KEY` | the base64 key itself |
+| `CODEABLY_SECRET_MASTER_KEY_FILE` | a path to a file holding it, for a mounted k8s Secret |
 
 In docker-compose, put it in the `.env` file the server reads. On Kubernetes, add it to the server's Secret.
 
@@ -61,7 +61,7 @@ In docker-compose, put it in the `.env` file the server reads. On Kubernetes, ad
 
 ### Rotating the master key
 
-Move the old key to `AGENTSMITH_SECRET_MASTER_KEY_PREVIOUS` (or `AGENTSMITH_SECRET_MASTER_KEY_PREVIOUS_FILE`), set the new one, restart, and press **Re-wrap with the current master key** in any secret drawer. Every stored value is then wrapped with the new key and the previous one can go. Identical current and previous keys are refused.
+Move the old key to `CODEABLY_SECRET_MASTER_KEY_PREVIOUS` (or `CODEABLY_SECRET_MASTER_KEY_PREVIOUS_FILE`), set the new one, restart, and press **Re-wrap with the current master key** in any secret drawer. Every stored value is then wrapped with the new key and the previous one can go. Identical current and previous keys are refused.
 
 ### When a value can't be opened
 
@@ -81,9 +81,9 @@ openssl rand 32 | openssl pkeyutl -encrypt -pubin -inkey key.pub.pem \
   -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -pkeyopt rsa_mgf1_md:sha256 | base64
 ```
 
-Set the output as `AGENTSMITH_SECRET_MASTER_KEY_WRAPPED` (or mount it and point `AGENTSMITH_SECRET_MASTER_KEY_WRAPPED_FILE` at it), and set `AGENTSMITH_SECRET_KEY_VAULT_KEY` to the key's versioned identifier, `https://<vault>.vault.azure.net/keys/<key>/<version>`. The server asks the vault to unwrap the key once, when it first needs it. It signs in as itself: workload identity, a managed identity (`AZURE_CLIENT_ID` picks a user-assigned one) or a service principal from the environment, never someone's `az login`. If the vault doesn't answer, stored values read as empty and the drawer says why.
+Set the output as `CODEABLY_SECRET_MASTER_KEY_WRAPPED` (or mount it and point `CODEABLY_SECRET_MASTER_KEY_WRAPPED_FILE` at it), and set `CODEABLY_SECRET_KEY_VAULT_KEY` to the key's versioned identifier, `https://<vault>.vault.azure.net/keys/<key>/<version>`. The server asks the vault to unwrap the key once, when it first needs it. It signs in as itself: workload identity, a managed identity (`AZURE_CLIENT_ID` picks a user-assigned one) or a service principal from the environment, never someone's `az login`. If the vault doesn't answer, stored values read as empty and the drawer says why.
 
-To move an existing raw key into the vault, wrap that same key (`echo <base64 key> | base64 -d | openssl pkeyutl …`) and swap the variable. Stored values keep opening without a re-wrap. For a new key, keep the old one as `AGENTSMITH_SECRET_MASTER_KEY_PREVIOUS` or `AGENTSMITH_SECRET_MASTER_KEY_WRAPPED_PREVIOUS` and press **Re-wrap**. A previous wrapped key is unwrapped with `AGENTSMITH_SECRET_KEY_VAULT_KEY_PREVIOUS`, or with the current vault key when that variable is unset.
+To move an existing raw key into the vault, wrap that same key (`echo <base64 key> | base64 -d | openssl pkeyutl …`) and swap the variable. Stored values keep opening without a re-wrap. For a new key, keep the old one as `CODEABLY_SECRET_MASTER_KEY_PREVIOUS` or `CODEABLY_SECRET_MASTER_KEY_WRAPPED_PREVIOUS` and press **Re-wrap**. A previous wrapped key is unwrapped with `CODEABLY_SECRET_KEY_VAULT_KEY_PREVIOUS`, or with the current vault key when that variable is unset.
 
 The key's source is part of the deployment and not a setting, because anyone who can write the database could otherwise point it at a key they hold. The secret drawer shows which source is in use.
 

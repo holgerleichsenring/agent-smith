@@ -6,7 +6,7 @@ namespace AgentSmith.Tests.Server.Mcp;
 
 /// <summary>
 /// 2026-11-29-c7c2g: every tool of both catalogs and every binding is pinned in mcp-tool-pins.tsv. A changed tool text,
-/// a rebound value or a swapped fixed value fails here until the file is regenerated with AGENTSMITH_WRITE_MCP_PINS=1,
+/// a rebound value or a swapped fixed value fails here until the file is regenerated with CODEABLY_WRITE_MCP_PINS=1,
 /// so the change is a reviewed diff line and the file's history is the audit.
 /// </summary>
 public sealed class McpToolPinTests
@@ -74,7 +74,7 @@ public sealed class McpToolPinTests
 
     private const string Header =
         "# 2026-11-29-c7c2g: the MCP tools of both servers. A row per tool (endpoint, tool, sha256), then a row per\n"
-        + "# binding (endpoint, tool, value, method, route, arguments). Regenerate with AGENTSMITH_WRITE_MCP_PINS=1.\n";
+        + "# binding (endpoint, tool, value, method, route, arguments). Regenerate with CODEABLY_WRITE_MCP_PINS=1.\n";
 
     private static IReadOnlyList<string> Changed(Func<McpTool, McpTool> change) =>
     [

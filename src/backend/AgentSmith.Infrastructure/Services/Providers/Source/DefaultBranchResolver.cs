@@ -7,7 +7,7 @@ namespace AgentSmith.Infrastructure.Services.Providers.Source;
 /// p0500: decides which branch a repository is READ on, for every remote source
 /// provider, in one place.
 /// <para>
-/// config/agentsmith.example.yml states the contract — "default_branch comes from
+/// config/codeably.example.yml states the contract — "default_branch comes from
 /// each discovered repo; the connection value is only a fallback" — and all three
 /// providers had it inverted, returning the configured value unconditionally and
 /// asking the platform only when nothing was configured. A connection-level

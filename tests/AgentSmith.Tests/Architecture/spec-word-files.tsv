@@ -11,8 +11,8 @@
 .codeably/schemas/plan.schema.json	Phase	1
 CLAUDE.md	phase	1
 WORKER-MODE.md	phase	2
-config/agentsmith.example.yml	phase	1
 config/agentsmith.schema.json	phase	1
+config/codeably.example.yml	phase	1
 docs/connect-your-stuff/tracker-azure-devops.md	phase	2
 docs/connect-your-stuff/tracker-jira.md	phase	1
 docs/how-it-works/spec-dialogue.md	phase	2

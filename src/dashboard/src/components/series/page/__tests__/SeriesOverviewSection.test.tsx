@@ -57,14 +57,14 @@ describe("the graph's fold", () => {
 
     expect(screen.queryByTestId("series-graph")).toBeNull();
     expect(screen.getByTestId("series-graph-collapsed")).toHaveTextContent("merged");
-    expect(backing.get("agentsmith.series-graph-collapsed")).toBe("1");
+    expect(backing.get("codeably.series-graph-collapsed")).toBe("1");
 
     first.unmount();
     render(<SeriesRunPage id="sr-1" />);
     expect(await screen.findByTestId("series-graph-collapsed")).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("series-graph-toggle"));
     expect(screen.getByTestId("series-graph")).toBeInTheDocument();
-    expect(backing.get("agentsmith.series-graph-collapsed")).toBe("0");
+    expect(backing.get("codeably.series-graph-collapsed")).toBe("0");
   });
 
   it("SeriesGraph_BlockedStorage_StartsOpen_AndStillFolds", async () => {

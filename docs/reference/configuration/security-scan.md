@@ -1,7 +1,7 @@
 # Security Scan Configuration
 
 !!! note "Which surface reads this"
-    The YAML on this page is the file format. On a server the same values live in the database and are edited in the [Config studio](../../configure-it/config-studio.md); the CLI reads them from `agentsmith.yml`. `agent-smith config import` moves one into the other. See [Where configuration lives](../../configure-it/index.md).
+    The YAML on this page is the file format. On a server the same values live in the database and are edited in the [Config studio](../../configure-it/config-studio.md); the CLI reads them from `codeably.yml`. `codeably config import` moves one into the other. See [Where configuration lives](../../configure-it/index.md).
 
 Settings for the security-scan and api-security-scan pipelines: the scan master's budget, the scanner tool files and trend analysis.
 
@@ -30,7 +30,7 @@ What these limits did on a given run shows in the account under **What this scan
 
 ## Scanner tool files
 
-Nuclei, Spectral and OWASP ZAP run in the api-security-scan pipeline. Each reads a YAML file, looked up in `$AGENTSMITH_CONFIG_DIR`, then `$AGENTSMITH_CONFIG_DIR/config/`, then `./config/`, the working directory, and the install directory's `config/`. A missing file means the built-in defaults.
+Nuclei, Spectral and OWASP ZAP run in the api-security-scan pipeline. Each reads a YAML file, looked up in `$CODEABLY_CONFIG_DIR`, then `$CODEABLY_CONFIG_DIR/config/`, then `./config/`, the working directory, and the install directory's `config/`. A missing file means the built-in defaults.
 
 `nuclei.yaml`:
 

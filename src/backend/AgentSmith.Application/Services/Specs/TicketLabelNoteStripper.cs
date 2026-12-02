@@ -31,8 +31,8 @@ public static partial class TicketLabelNoteStripper
     // Non-greedy to `-->` under Singleline rather than `[^>]*`: the display sentence is prose,
     // and a future rewording of it could legitimately contain a `>`.
     private const string NotePattern =
-        @"<!--\s*" + TicketLabelNote.BeginIdentifier + @".*?-->.*?<!--\s*"
-        + TicketLabelNote.EndIdentifier + @"\s*-->";
+        @"<!--\s*(?:" + TicketLabelNote.BeginIdentifier + "|" + TicketLabelNote.RetiredBeginIdentifier
+        + @").*?-->.*?<!--\s*(?:" + TicketLabelNote.EndIdentifier + "|" + TicketLabelNote.RetiredEndIdentifier + @")\s*-->";
 
     /// <summary>
     /// The ticket as every reader downstream sees it: its own text, without our note. A ticket

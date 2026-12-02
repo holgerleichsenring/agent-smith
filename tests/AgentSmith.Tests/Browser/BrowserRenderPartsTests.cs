@@ -65,7 +65,7 @@ public sealed class BrowserRenderPartsTests
         var hash = await materialiser.PrepareUnderAsync(sandbox, "conv", "s1", "sets/s1", CancellationToken.None);
         var again = await materialiser.PrepareUnderAsync(sandbox, "conv", "s1", "sets/s1", CancellationToken.None);
 
-        sandbox.Files.Keys.Should().Contain(["/work/sets/s1/index.html", "/work/sets/s1/.agentsmith-reference"]);
+        sandbox.Files.Keys.Should().Contain(["/work/sets/s1/index.html", "/work/sets/s1/.codeably-reference"]);
         again.Should().Be(hash);
         fixture.SetReads.Should().Be(1, "the marker says the set is already there");
     }

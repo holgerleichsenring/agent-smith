@@ -2,7 +2,7 @@
 
 The failures you are most likely to meet when you host the server yourself, with the
 message you'll see and what to do about it. Most of them are also caught earlier by
-`agent-smith doctor` or the startup preflight on `/health`; when something looks off,
+`codeably doctor` or the startup preflight on `/health`; when something looks off,
 look there first.
 
 ## The server can't reach Redis
@@ -41,7 +41,7 @@ server's release unless `sandbox.agent_version` or `deployment.version` pins it.
 
 ## "The sandbox agent version is normally derived from the release this server is"
 
-The server was built without `AGENTSMITH_RELEASE_VERSION`, so it can't name its own
+The server was built without `CODEABLY_RELEASE_VERSION`, so it can't name its own
 release and has nothing to derive the agent tag from. That happens with images you
 build yourself. Either build with the identity passed in (see
 [docker-compose](../../host-it/docker-compose.md#building-the-images-yourself)) or set

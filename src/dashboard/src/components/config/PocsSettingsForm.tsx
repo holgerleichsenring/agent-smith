@@ -18,7 +18,7 @@ import { PocsFieldNotes } from "./PocsFieldNotes";
 import { placePocsProblems } from "./pocsProblems";
 import { MachineIdentityFields } from "./MachineIdentityFields";
 
-// 2026-11-23-933da: the PoCs settings (agentsmith.yml pocs:) — the switch first, then the agent and tracker every
+// 2026-11-23-933da: the PoCs settings (codeably.yml pocs:) — the switch first, then the agent and tracker every
 // person's poc- project names, then the targets. Every field stays editable while the switch is off, so a target can
 // be set up before anyone sees the page. The server refuses what PocsConfig.Problems() names; this form only edits.
 // 2026-11-23-c81ee: the lifetime block (pass interval, extension days and allowance, unseen delete) is always sent.

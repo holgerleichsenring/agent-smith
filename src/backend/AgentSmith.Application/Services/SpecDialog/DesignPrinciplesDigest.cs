@@ -42,6 +42,6 @@ public static partial class DesignPrinciplesDigest
         return "#" + (next < 0 ? body[start..] : body[start..next]).Trim();
     }
 
-    [GeneratedRegex(@"agentsmith:principles\s+composed=(?<composed>\S+)\s+status=(?<status>[\w-]+)")]
+    [GeneratedRegex(@"(?:codeably|agentsmith):principles\s+composed=(?<composed>\S+)\s+status=(?<status>[\w-]+)")]
     private static partial Regex Marker();
 }

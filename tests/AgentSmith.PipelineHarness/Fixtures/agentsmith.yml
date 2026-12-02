@@ -1,7 +1,7 @@
 # p0199 harness fixture: mirrors operator-shape agentsmith.yml.
 # each project's registries: block (2026-11-25-9992d) is here so the composition-root tests can prove the
 # loaded config reaches handlers (the p0198-followup bug class). Token
-# resolves from AGENTSMITH_TEST_AZDO_TOKEN env var; missing-token tests
+# resolves from CODEABLY_TEST_AZDO_TOKEN env var; missing-token tests
 # leave it unset and assert SetupRegistryAuth still tolerates it.
 
 agents:
@@ -105,8 +105,8 @@ projects:
     repos: [spec-dialog-template-fixture]
 
 secrets:
-  azdo_token: ${AGENTSMITH_TEST_AZDO_TOKEN}
-  gh_token: ${AGENTSMITH_TEST_AZDO_TOKEN}
+  azdo_token: ${CODEABLY_TEST_AZDO_TOKEN}
+  gh_token: ${CODEABLY_TEST_AZDO_TOKEN}
 
 skills:
   source: default

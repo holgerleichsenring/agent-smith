@@ -14,8 +14,8 @@ customer names would itself violate the "no customer names in any file" rule
 (splitting them into fragments only hides the literal, not the name). The
 patterns come from the OPERATOR's environment instead, in priority:
 
-  1. env AGENTSMITH_CUSTOMER_FINGERPRINTS  — regexes, one per line or comma-separated
-  2. env AGENTSMITH_CUSTOMER_FINGERPRINTS_FILE — path to a patterns file
+  1. env CODEABLY_CUSTOMER_FINGERPRINTS (old: AGENTSMITH_…) — regexes, one per line or comma-separated
+  2. env CODEABLY_CUSTOMER_FINGERPRINTS_FILE (old: AGENTSMITH_…) — path to a patterns file
   3. hooks/customer-fingerprints.txt        — gitignored local file (one regex per
                                               line; blank lines and #-comments ignored)
 
@@ -24,7 +24,7 @@ never fails spuriously; the operator who knows their customer names owns the
 list, locally and as a CI secret.
 
 Enable the pre-commit hook with:  git config core.hooksPath hooks
-CI passes the list via the AGENTSMITH_CUSTOMER_FINGERPRINTS env from a secret.
+CI passes the list via the CODEABLY_CUSTOMER_FINGERPRINTS env from a secret.
 """
 import os
 import re
@@ -38,11 +38,11 @@ _LOCAL_LIST = Path.home() / ".config" / "agent-smith" / "customer-fingerprints.t
 
 
 def _load_patterns():
-    inline = os.environ.get("AGENTSMITH_CUSTOMER_FINGERPRINTS", "")
+    inline = os.environ.get("CODEABLY_CUSTOMER_FINGERPRINTS") or os.environ.get("AGENTSMITH_CUSTOMER_FINGERPRINTS", "")
     if inline.strip():
         raw = inline.replace(",", "\n")
     else:
-        path = os.environ.get("AGENTSMITH_CUSTOMER_FINGERPRINTS_FILE")
+        path = os.environ.get("CODEABLY_CUSTOMER_FINGERPRINTS_FILE") or os.environ.get("AGENTSMITH_CUSTOMER_FINGERPRINTS_FILE")
         src = Path(path) if path else _LOCAL_LIST
         raw = src.read_text() if src.exists() else ""
     return [ln.strip() for ln in raw.splitlines()
@@ -66,7 +66,7 @@ def main(argv):
     if not patterns:
         sys.stderr.write(
             "customer-name-gate: no fingerprint list configured "
-            "(set AGENTSMITH_CUSTOMER_FINGERPRINTS or "
+            "(set CODEABLY_CUSTOMER_FINGERPRINTS or "
             "~/.config/agent-smith/customer-fingerprints.txt) "
             "- gate inert.\n")
         return 0

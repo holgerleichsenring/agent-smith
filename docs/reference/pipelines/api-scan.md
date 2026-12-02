@@ -105,14 +105,14 @@ repos:
 
 None of these is raised as a finding. They reach the master as evidence, each paired with the verification-standard requirement that decides whether it matters (function-level access control, mass assignment, excessive data exposure), with the standard's catalogue version stated beside the ids. What the clients exercise is a **lower estimate**: the report says how many client files it read, how many call sites it found and how many files it could not decide, and an entry may be an artefact of an undecided file.
 
-When an input is missing, the difference is **not computed** and says why: no OpenAPI description, no repository declaring that it consumes this API, the client checkout not available to the run, or the client reading produced no usable report. A `consumes:` name that does not match the loaded description's title fails the run, because a difference computed over repositories you did not choose would read as a clean bill. See [agentsmith.yml schema](../configuration/agentsmith-yml-schema.md#per-repo-consumes-declaration).
+When an input is missing, the difference is **not computed** and says why: no OpenAPI description, no repository declaring that it consumes this API, the client checkout not available to the run, or the client reading produced no usable report. A `consumes:` name that does not match the loaded description's title fails the run, because a difference computed over repositories you did not choose would read as a clean bill. See [codeably.yml schema](../configuration/agentsmith-yml-schema.md#per-repo-consumes-declaration).
 
 ## Personas
 
 Pass credentials for up to three personas and `SessionSetup` signs them in against the target before the scanners run, so the scan can test authenticated behavior:
 
 ```bash
-agent-smith api-scan \
+codeably api-scan \
   --agent claude-scan \
   --swagger ./swagger.json \
   --target https://api.staging.example.com \
@@ -134,7 +134,7 @@ The `--output` flag accepts comma-separated values:
 | SARIF | `sarif` | `findings.sarif` (SARIF 2.1.0) written to the output directory |
 
 ```bash
-agent-smith api-scan \
+codeably api-scan \
   --agent claude-scan \
   --swagger https://api.example.com/swagger.json \
   --target https://api.example.com \
@@ -150,7 +150,7 @@ Output directory resolution order, first writable wins:
 
 ## Tool configuration
 
-The scanners read their settings from YAML files looked up in `$AGENTSMITH_CONFIG_DIR`, then `$AGENTSMITH_CONFIG_DIR/config/`, then `./config/`, the working directory, and the install directory's `config/`. `api-scan` sets `AGENTSMITH_CONFIG_DIR` to the directory of the `--config` file, so files placed next to your `agentsmith.yml` are found.
+The scanners read their settings from YAML files looked up in `$CODEABLY_CONFIG_DIR`, then `$CODEABLY_CONFIG_DIR/config/`, then `./config/`, the working directory, and the install directory's `config/`. `api-scan` sets `CODEABLY_CONFIG_DIR` to the directory of the `--config` file, so files placed next to your `codeably.yml` are found.
 
 `nuclei.yaml`:
 
@@ -197,20 +197,20 @@ The clone uses the repository's default branch. api-scan never checks out ticket
 
 ```bash
 # Scan a running API
-agent-smith api-scan \
+codeably api-scan \
   --agent claude-scan \
   --swagger ./swagger.json \
   --target https://api.staging.example.com
 
 # Scan with a remote swagger URL and the local source
-agent-smith api-scan \
+codeably api-scan \
   --agent claude-scan \
   --swagger https://api.example.com/swagger/v1/swagger.json \
   --target https://api.example.com \
   --source-path .
 
 # SARIF output for CI integration
-agent-smith api-scan \
+codeably api-scan \
   --agent claude-scan \
   --swagger ./swagger.json \
   --target https://localhost:5001 \
@@ -218,7 +218,7 @@ agent-smith api-scan \
   --output-dir ./test-results
 
 # Dry run — show the pipeline without executing
-agent-smith api-scan \
+codeably api-scan \
   --agent claude-scan \
   --swagger ./swagger.json \
   --target https://api.example.com \

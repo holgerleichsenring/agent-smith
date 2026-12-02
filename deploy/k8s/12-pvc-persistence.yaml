@@ -3,7 +3,7 @@
 # Backs /var/lib/agentsmith in the server pod: the SQLite system-of-record that
 # — since p0349 — ALSO holds the operator's entire configuration (agents,
 # trackers, repos, projects, triggers, settings entered in the Config Studio or
-# seeded via `agentsmith config import`). This volume MUST survive pod
+# seeded via `codeably config import`). This volume MUST survive pod
 # restarts; an emptyDir here would wipe run history AND the configuration on
 # every reschedule.
 #

@@ -18,7 +18,7 @@ namespace AgentSmith.Tests.Providers.Source;
 /// p0500 reversed WHICH branch wins. Here the mocked GitHttpClient names no
 /// repository default, so these exercise the FALLBACK arm: with the platform
 /// silent, the configured value is used, which is the contract
-/// config/agentsmith.example.yml states. The repository-wins arm is covered in
+/// config/codeably.example.yml states. The repository-wins arm is covered in
 /// AzureReposSourceProviderDefaultBranchTests, and the last case below pins that a
 /// repository that DOES answer overrides the configured name all the way into the
 /// descriptor.

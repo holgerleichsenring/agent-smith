@@ -3,7 +3,7 @@
 # inject the agent binary against a real image. a project's registries: block is
 # populated so SetupRegistryAuth stages credentials for the fixture's
 # private feed host (pkgs.dev.azure.com). The token resolves from
-# AGENTSMITH_TEST_AZDO_TOKEN — when present the staged credential lets
+# CODEABLY_TEST_AZDO_TOKEN — when present the staged credential lets
 # `dotnet restore` succeed against the private feed; when absent the
 # staging step still runs but downstream restore will fail per the
 # fixture's nuget.config.
@@ -40,8 +40,8 @@ projects:
     repos: [csharp-fixture]
 
 secrets:
-  azdo_token: ${AGENTSMITH_TEST_AZDO_TOKEN}
-  gh_token: ${AGENTSMITH_TEST_AZDO_TOKEN}
+  azdo_token: ${CODEABLY_TEST_AZDO_TOKEN}
+  gh_token: ${CODEABLY_TEST_AZDO_TOKEN}
 
 skills:
   source: default

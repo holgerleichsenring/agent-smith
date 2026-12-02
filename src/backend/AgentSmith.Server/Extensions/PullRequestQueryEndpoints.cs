@@ -13,7 +13,7 @@ namespace AgentSmith.Server.Extensions;
 /// newest-first. Served from the DB system-of-record (RunRepository): the durable
 /// per-repo PullRequestsJson projection (multi-repo complete), with pre-p0347 rows
 /// falling back to the run's lone PR url so history isn't blank. Mapped only inside
-/// Program.cs's <c>AGENTSMITH_UI_API_ENABLED</c> block, like the other read
+/// Program.cs's <c>CODEABLY_UI_API_ENABLED</c> block, like the other read
 /// endpoints, so a dashboard-less deployment never exposes it.
 ///
 /// LIVE PR state (merged/open/abandoned via the git provider's PR API) is the

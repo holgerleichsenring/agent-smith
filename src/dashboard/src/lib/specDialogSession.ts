@@ -1,3 +1,5 @@
+import { readRenamed } from "@/lib/browserStorage";
+
 // 2026-09-15-cb3e: the dialog id lives in the BROWSER, which is what 2026-09-15-9033
 // decided: a session is keyed on (platform, threadId) and the thread id is this. An id
 // lost on reload would silently start a second conversation beside the one still open, so
@@ -8,7 +10,7 @@
 // A reload there starts a new conversation, which is the honest outcome of a browser that
 // remembers nothing.
 
-const STORAGE_KEY = "agentsmith.spec-dialog.dialog-id";
+const STORAGE_KEY = "codeably.spec-dialog.dialog-id";
 
 let inMemory: string | null = null;
 
@@ -61,7 +63,7 @@ export function mintDialogId(): string {
 function held(): string | null {
   if (inMemory) return inMemory;
   try {
-    inMemory = window.localStorage.getItem(STORAGE_KEY);
+    inMemory = readRenamed(window.localStorage, STORAGE_KEY);
   } catch (cause) {
     console.debug("the spec dialog id could not be read from storage", cause);
   }

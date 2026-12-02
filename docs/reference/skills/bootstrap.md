@@ -60,7 +60,7 @@ defect". An existing `principles.md` is not overwritten by a plain re-init, so
 anything the operator ratified in the init pull request holds from then on.
 
 An init launched with **Refresh principles** (the dashboard toggle beside Initialize,
-or `agent-smith init --refresh-principles`) recomposes an existing `principles.md`:
+or `codeably init --refresh-principles`) recomposes an existing `principles.md`:
 core, language delta and framework overlays are regenerated from the current catalog,
 and the file's last `## Project Specifics` section is copied over verbatim. Everything
 above that heading is catalog text and is replaced. A file without the heading keeps

@@ -1,6 +1,6 @@
 # Coding Principles
 
-<!-- agentsmith:principles composed=core+scala+spark status=proposed -->
+<!-- codeably:principles composed=core+scala+spark status=proposed -->
 
 Transferred by init-project from the authored universal core plus the
 'scala' language delta. It adds the framework overlays 'spark', which the component's manifest declares. RATIFY by reviewing this file in the init pull

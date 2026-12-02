@@ -91,7 +91,7 @@ projects:
       ci_failed_checks_read: 5        # failed checks whose logs are read
 ```
 
-Every key with its default is in the [agentsmith.yml reference](../reference/configuration/agentsmith-yml.md). A configuration that still names one of the four keys `review` replaced is told so at startup, by key; `database migrate` moved a stored configuration onto `review` once.
+Every key with its default is in the [codeably.yml reference](../reference/configuration/agentsmith-yml.md). A configuration that still names one of the four keys `review` replaced is told so at startup, by key; `database migrate` moved a stored configuration onto `review` once.
 
 ## Next
 

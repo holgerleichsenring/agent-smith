@@ -1,7 +1,7 @@
 # Pipeline cost cap
 
 !!! note "Which surface reads this"
-    The YAML on this page is the file format. On a server the same values live in the database and are edited under **Configuration → Pipeline cost cap** in the [Config studio](../../configure-it/config-studio.md); the CLI reads them from `agentsmith.yml`. See [Where configuration lives](../../configure-it/index.md).
+    The YAML on this page is the file format. On a server the same values live in the database and are edited under **Configuration → Pipeline cost cap** in the [Config studio](../../configure-it/config-studio.md); the CLI reads them from `codeably.yml`. See [Where configuration lives](../../configure-it/index.md).
 
 Limits what a single pipeline run may spend, in USD and in tokens. Without a cap, a runaway run (a large swagger, a loop that keeps dispatching, a model routed wrong) can burn through an unbounded budget. With one, the run stops spending at a number you picked and says so.
 

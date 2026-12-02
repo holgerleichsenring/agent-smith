@@ -11,7 +11,7 @@ namespace AgentSmith.Contracts.Models.Configuration;
 /// numbers cannot — WHY a run did what it did.
 /// </para>
 /// <para>
-/// <see cref="Enabled"/> is overridden by the <c>AGENTSMITH_TRACE</c> environment
+/// <see cref="Enabled"/> is overridden by the <c>CODEABLY_TRACE</c> environment
 /// variable, because the two deployments that need it most — a k8s Job and a compose
 /// service — set environment, not configuration files, and a diagnostic nobody can switch
 /// on where the failure happens is no diagnostic.

@@ -1,4 +1,5 @@
 using AgentSmith.Contracts.Models.Configuration;
+using AgentSmith.Contracts.Naming;
 
 namespace AgentSmith.Application.Services.Pocs.Pipeline;
 
@@ -9,7 +10,10 @@ namespace AgentSmith.Application.Services.Pocs.Pipeline;
 /// </summary>
 public sealed class PocPipelineTemplate(GitHubPocWorkflow github, AzurePocPipeline azure, GitLabPocCi gitlab)
 {
-    public const string Marker = "# agent-smith: poc-build";
+    public const string Marker = "# codeably: poc-build";
+
+    /// <summary>2026-12-02-ab71a: the marker under either name; a file installed before the rename is still ours.</summary>
+    public static RenamedMarker Markers { get; } = new(Marker, "# agent-smith: poc-build");
 
     public (PocPipelineFile? File, string? Problem) Render(RepoType host, PocPipelineValues values)
     {
@@ -41,5 +45,5 @@ public sealed class PocPipelineTemplate(GitHubPocWorkflow github, AzurePocPipeli
     };
 
     /// <summary>Whether <paramref name="content"/> is a definition an install wrote.</summary>
-    public static bool IsOurs(string content) => content.StartsWith(Marker, StringComparison.Ordinal);
+    public static bool IsOurs(string content) => Markers.StartsIn(content);
 }

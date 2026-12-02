@@ -1,7 +1,7 @@
 namespace AgentSmith.Contracts.Models.Configuration;
 
 /// <summary>
-/// Hard limits of the agentic loops, bound from the agentsmith.yml <c>limits:</c> section (and
+/// Hard limits of the agentic loops, bound from the codeably.yml <c>limits:</c> section (and
 /// the Studio's limits document). All limits are global; per-project overrides are out of scope.
 /// 2026-11-17-274cb: the per-investigator and per-verifier tool caps, the LLM-call, input-token
 /// and skills-per-stage caps and the skill-call concurrency are retired — the skill-call runtime

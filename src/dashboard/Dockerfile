@@ -23,7 +23,7 @@ RUN corepack enable
 # 2026-11-25-7f25a: Next.js evaluates rewrites() at BUILD time and writes the
 # /api and /hub destinations into .next/routes-manifest.json. This build bakes the
 # local-dev default; docker-entrypoint.sh rewrites both destinations from the
-# container's AGENTSMITH_BACKEND_URL on every start, so no build arg sets the target.
+# container's CODEABLY_BACKEND_URL on every start, so no build arg sets the target.
 COPY --from=deps /repo/src/dashboard/node_modules ./node_modules
 COPY DESIGN.md /repo/DESIGN.md
 COPY tools/build-tokens.mjs /repo/tools/build-tokens.mjs
@@ -32,10 +32,10 @@ COPY tools/build-tokens.mjs /repo/tools/build-tokens.mjs
 # downloaded even after the pod that served it is gone — which is exactly the half of the
 # comparison a stale tab has to be able to state. It must be set before the bundle is
 # compiled, or the inlining has nothing to inline.
-ARG AGENTSMITH_BUILD_REVISION
-ARG AGENTSMITH_RELEASE_VERSION
-ENV NEXT_PUBLIC_BUILD_REVISION=$AGENTSMITH_BUILD_REVISION
-ENV NEXT_PUBLIC_RELEASE_VERSION=$AGENTSMITH_RELEASE_VERSION
+ARG CODEABLY_BUILD_REVISION
+ARG CODEABLY_RELEASE_VERSION
+ENV NEXT_PUBLIC_BUILD_REVISION=$CODEABLY_BUILD_REVISION
+ENV NEXT_PUBLIC_RELEASE_VERSION=$CODEABLY_RELEASE_VERSION
 COPY src/dashboard/ ./
 RUN OPENAPI_SOURCE=./openapi.stub.json pnpm build
 

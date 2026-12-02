@@ -109,7 +109,7 @@ public sealed class PocPipelineTemplateTests
     public void Render_EveryHost_IsYaml(RepoType host)
     {
         var yaml = Render(host);
-        var dump = Environment.GetEnvironmentVariable("AGENTSMITH_DUMP_POC_PIPELINE");
+        var dump = Environment.GetEnvironmentVariable("CODEABLY_DUMP_POC_PIPELINE");
         if (!string.IsNullOrEmpty(dump)) File.WriteAllText(Path.Combine(dump, host + ".yml"), yaml);
 
         var read = () => new YamlDotNet.Serialization.DeserializerBuilder().Build().Deserialize<object>(yaml);

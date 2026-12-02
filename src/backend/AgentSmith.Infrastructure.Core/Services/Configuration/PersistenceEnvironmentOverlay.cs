@@ -1,6 +1,7 @@
 using AgentSmith.Contracts.Constants;
 using AgentSmith.Contracts.Models.Configuration;
 using AgentSmith.Contracts.Services;
+using AgentSmith.Contracts.Naming;
 
 namespace AgentSmith.Infrastructure.Core.Services.Configuration;
 
@@ -47,7 +48,7 @@ public sealed class PersistenceEnvironmentOverlay(IStartupFindings? findings = n
 
     private static string? Read(string name)
     {
-        var value = Environment.GetEnvironmentVariable(name);
+        var value = ProductVariables.Get(name);
         return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     }
 }

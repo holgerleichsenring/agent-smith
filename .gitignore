@@ -41,8 +41,10 @@ deploy/k8s/secret-local.yaml
 
 ## Local config (only *.example.* templates are tracked)
 config/agentsmith.yml
+config/codeably.yml
 config/agentsmith.*.yml
-!config/agentsmith.example.yml
+config/codeably.*.yml
+!config/codeably.example.yml
 hooks/customer-fingerprints.txt
 config/jira/
 config/*.jira/

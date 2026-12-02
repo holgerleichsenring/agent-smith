@@ -24,7 +24,7 @@ namespace AgentSmith.PipelineHarness.Presets;
 /// orders — the passive-mode path already covers the production shape
 /// every operator's --target / --swagger invocation actually exercises.
 ///
-/// Tests A-B run only when AGENTSMITH_HARNESS_DOCKER=1 AND the docker
+/// Tests A-B run only when CODEABLY_HARNESS_DOCKER=1 AND the docker
 /// daemon is reachable; test D is a DI-shape assertion and runs always.
 /// CI sets neither env, so CI never picks the heavy tier up.
 /// </summary>

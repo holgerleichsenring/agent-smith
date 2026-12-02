@@ -19,7 +19,7 @@ internal static class ControlFlowDiagram
         <!-- Auto-generated from AgentSmith.Contracts.Commands.PipelinePresets by
              tests/AgentSmith.Tests/ControlFlow/ControlFlowDiagram.cs.
              Do not hand-edit. Change the presets, then regenerate by running the
-             ControlFlowDiagram test with AGENTSMITH_WRITE_DIAGRAM=1. -->
+             ControlFlowDiagram test with CODEABLY_WRITE_DIAGRAM=1. -->
         """;
 
     public static string Render()

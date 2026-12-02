@@ -370,7 +370,7 @@ components:
     cellPadding: "{spacing.md} {spacing.lg}"
     rowBorder: "{colors.mute}"
   ex-config-form-card:
-    description: "agentsmith.yml editor card. Re-uses feature-card chrome with text-input primitives inside."
+    description: "codeably.yml editor card. Re-uses feature-card chrome with text-input primitives inside."
     backgroundColor: "{colors.canvas-soft}"
     rounded: "{rounded.md}"
     padding: "{spacing.xl}"

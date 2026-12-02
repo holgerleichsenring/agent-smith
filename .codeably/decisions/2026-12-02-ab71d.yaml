@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-ab71d
+
+decisions:
+  - category: Tooling
+    chose: "Each image is pushed as codeably-* and under its old name from one build (metadata-action lists both); the old names stop with the first release on or after 2027-03-01"
+    over: "A second build for the new names, or switching names at once"
+    reason: >
+      decider: operator (2026-12-02 brief: publish under new names in addition to the old ones, same tags from the same
+      build, no second build; record when the old names stop). Release count is no clock here — the project cuts several
+      releases a day — so the end is a date, carried out by 2026-12-02-ab71g.
+  - category: Scope
+    chose: "Docker Hub namespace stays holgerleichsenring"
+    over: "Publishing under a codeably organisation"
+    reason: "decider: claude. A new Docker Hub organisation needs an account and push secrets this repository does not hold; the workflow change is not trivial without them."
+  - category: Scope
+    chose: "The server keeps pulling agent-smith-sandbox-agent/-browser until ab71g"
+    over: "Pulling codeably-* names now"
+    reason: "decider: claude (from the adversarial review). A pinned agent_version older than this release and an operator's registry mirror hold only the old names; both names carry the same bits. ab71g switches the pull, keeping the old name for versions older than the first dual publish. The compose example keeps the sandbox-agent tag the server looks for."
+  - category: Scope
+    chose: "The CLI ships as codeably-<rid>; agent-smith-<rid> stays as the transition alias (same file) until ab71g; the CLI image keeps its entrypoint"
+    over: "agent-smith/agentsmith wrapper commands inside the CLI image"
+    reason: "decider: operator (binary codeably, agent-smith kept as alias for the transition), claude (where the alias lives). The image never had a named command — docker run passes arguments to its entrypoint — so a wrapper there would be a new path, not a kept one."
+  - category: Implementation
+    chose: "The browser image's codeably-sandbox-browser tags are made by imagetools from the digests pushed to agent-smith-sandbox-browser"
+    over: "Pushing each architecture's digest to both repositories"
+    reason: "decider: claude. imagetools copies across repositories of one registry; one push per architecture keeps the fixture-tested digest the only one."
+  - category: Scope
+    chose: "No Kubernetes resource, namespace, Service or PVC in deploy/ is renamed; only image references and the CLI name change"
+    over: "Renaming the example resources too"
+    reason: "decider: operator (out of scope: names that would recreate PVCs), claude (none at all). Applying renamed manifests creates new resources beside the old ones, and agentsmith-persistence holds data."

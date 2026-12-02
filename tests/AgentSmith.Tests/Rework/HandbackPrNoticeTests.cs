@@ -29,7 +29,7 @@ public sealed class HandbackPrNoticeTests
         await new HandbackPrNotice(sources.Object, NullLogger<HandbackPrNotice>.Instance)
             .PostAsync(pipeline, "## Agent Smith — the ticket reads two ways", CancellationToken.None);
 
-        comments.Verify(c => c.PostCommentAsync("4", "<!-- agentsmith:handback -->\n## Agent Smith — the ticket reads two ways",
+        comments.Verify(c => c.PostCommentAsync("4", "<!-- codeably:handback -->\n## Agent Smith — the ticket reads two ways",
             It.IsAny<CancellationToken>()), Times.Once);
         comments.VerifyNoOtherCalls();
     }

@@ -56,7 +56,7 @@ public sealed class ConfigStudioApiSmokeTests
             repos: [test-repo]
             pipeline: code
         secrets:
-          github_token: ${AGENTSMITH_TEST_GH_TOKEN}
+          github_token: ${CODEABLY_TEST_GH_TOKEN}
         """;
 
     // p0345b: the operator's REAL config shape — discovery connections +
@@ -86,7 +86,7 @@ public sealed class ConfigStudioApiSmokeTests
             repos: [sample-cloud/Sample.Api.Server]
             pipeline: code
         secrets:
-          ado_token: ${AGENTSMITH_TEST_ADO_TOKEN}
+          ado_token: ${CODEABLY_TEST_ADO_TOKEN}
         """;
 
     [Fact]
@@ -271,7 +271,7 @@ public sealed class ConfigStudioApiSmokeTests
     // p0352 LIVE SMOKE: the UI import path — POST /api/config/import over the wire.
     // Empty store imports freely; a non-empty store is a 409 until ?force=true. This
     // is the studio's "Import agentsmith.yml" button hitting the real endpoint; with
-    // AGENTSMITH_TEST_DB_CONNSTR set it runs against a real (pre-migrated) SQL Server.
+    // CODEABLY_TEST_DB_CONNSTR set it runs against a real (pre-migrated) SQL Server.
     [Fact]
     public async Task ConfigStudioApi_Import_EmptyThenGuardThenForce()
     {
@@ -607,9 +607,9 @@ public sealed class ConfigStudioApiSmokeTests
 
         // p0349: the server studio is DbConfigStore over the relational store. Wire
         // the same stack over a per-test SQLite file so edits PERSIST in the DB.
-        // p0352: point at a pre-migrated SQL Server DB instead when AGENTSMITH_TEST_DB_CONNSTR
+        // p0352: point at a pre-migrated SQL Server DB instead when CODEABLY_TEST_DB_CONNSTR
         // is set — the same endpoints, exercised against the real relational provider.
-        var sqlServerConn = Environment.GetEnvironmentVariable("AGENTSMITH_TEST_DB_CONNSTR");
+        var sqlServerConn = Environment.GetEnvironmentVariable("CODEABLY_TEST_DB_CONNSTR");
         var useSqlServer = !string.IsNullOrWhiteSpace(sqlServerConn);
         builder.Services.AddDbContext<AgentSmithDbContext>(
             b =>
@@ -674,7 +674,7 @@ public sealed class ConfigStudioApiSmokeTests
         using var scope = app.Services.CreateScope();
         if (migrate)
         {
-            // A SQL Server store (AGENTSMITH_TEST_DB_CONNSTR) has no SQLite template to copy.
+            // A SQL Server store (CODEABLY_TEST_DB_CONNSTR) has no SQLite template to copy.
             var db = scope.ServiceProvider.GetRequiredService<AgentSmithDbContext>();
             if (db.Database.IsSqlite()) MigratedStoreTemplate.CopyInto(db);
             else db.Database.Migrate();

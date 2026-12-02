@@ -19,7 +19,7 @@ Figma's variables (design tokens) come from its Variables API, which needs a Fig
 
 While a design source names a secret, that secret can't be deleted. A project that names a design source the catalog doesn't hold is refused on save, and at startup it's a blocking finding that takes the project out rather than letting it start without the access it declared.
 
-The same thing in `agentsmith.yml`:
+The same thing in `codeably.yml`:
 
 ```yaml
 secrets:

@@ -10,6 +10,7 @@ using AgentSmith.Contracts.Sandbox;
 using AgentSmith.Contracts.Services;
 using AgentSmith.Domain.Models;
 using Microsoft.Extensions.Logging;
+using AgentSmith.Contracts.Naming;
 
 namespace AgentSmith.Application.Services.Handlers;
 
@@ -29,7 +30,10 @@ public sealed class RefreshBranchBaseHandler(
     ISourceProviderFactory sources, IEventPublisher events, RefreshedPullRequestFollowUp followUp, ILogger<RefreshBranchBaseHandler> logger)
     : ICommandHandler<RefreshBranchBaseContext>
 {
-    public const string Marker = "<!-- agent-smith:base-refresh -->";
+    public const string Marker = "<!-- codeably:base-refresh -->";
+
+    /// <summary>2026-12-02-ab71a: the marker under either name; refusals posted before the rename are resolved too.</summary>
+    public static RenamedMarker Markers { get; } = new(Marker, "<!-- agent-smith:base-refresh -->");
 
     public async Task<CommandResult> ExecuteAsync(RefreshBranchBaseContext context, CancellationToken cancellationToken)
     {

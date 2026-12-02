@@ -60,7 +60,7 @@ public sealed class PrStandingAct(IPrReviewAuthorTrust trust)
 
     private static bool IsCommand(PrReviewNote note, PreviousAttempt attempt) =>
         attempt.Precedes(note.At) && IsPerson(note) && !note.IsOurs
-        && !note.Body.StartsWith(OwnPrNoteMarker.Prefix, StringComparison.Ordinal)
+        && !OwnPrNoteMarker.StartsWithOurs(note.Body)
         && CommentCommandPrefix.IsCommand(note.Body);
 
     private static bool IsPerson(PrReviewNote note) => !note.IsBot && !note.IsSystem && note.Author is not null;

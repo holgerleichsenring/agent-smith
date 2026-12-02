@@ -22,7 +22,7 @@ namespace AgentSmith.PipelineHarness.Presets;
 /// DOCKER TIER, and that is not a choice. The claim is that a declared command RAN and
 /// that a defect made it exit non-zero; the fast tier's StubSandbox answers every step
 /// with exit 0, so it can watch the stages be resolved but can never watch one go red.
-/// This tier is opt-in (<c>AGENTSMITH_HARNESS_DOCKER=1</c>) and is NOT a CI gate — CI sets
+/// This tier is opt-in (<c>CODEABLY_HARNESS_DOCKER=1</c>) and is NOT a CI gate — CI sets
 /// neither the flag nor a docker daemon, and these tests log the gap rather than pass.
 /// </para>
 /// <para>

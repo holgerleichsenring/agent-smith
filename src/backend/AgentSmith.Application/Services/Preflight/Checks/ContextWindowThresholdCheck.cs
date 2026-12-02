@@ -25,7 +25,7 @@ public sealed class ContextWindowThresholdCheck(IPreflightConfigSource configSou
         var config = configSource.Resolve().Config;
         if (config is null)
             return Task.FromResult(
-                PreflightCheckResult.Skip("agentsmith.yml failed to load — see config-schema"));
+                PreflightCheckResult.Skip("codeably.yml failed to load — see config-schema"));
         if (config.Agents.Count == 0)
             return Task.FromResult(PreflightCheckResult.Skip("no agents configured"));
 
@@ -62,7 +62,7 @@ public sealed class ContextWindowThresholdCheck(IPreflightConfigSource configSou
                 "Lower agents.<name>.compaction.max_context_tokens (or its "
                 + "max_context_tokens_trigger_ratio) until threshold × ratio is below the role's "
                 + "context_window_tokens. Note the trigger ratio is NOT editable in the config "
-                + "studio — AgentCompactionSettings does not carry it — so edit agentsmith.yml "
+                + "studio — AgentCompactionSettings does not carry it — so edit codeably.yml "
                 + "or lower max_context_tokens instead.");
 
         var stated = unstated.Count == 0

@@ -6,6 +6,7 @@ using AgentSmith.Server.Contracts;
 using AgentSmith.Server.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using AgentSmith.Contracts.Naming;
 
 namespace AgentSmith.Server.Services.Startup;
 
@@ -21,21 +22,21 @@ namespace AgentSmith.Server.Services.Startup;
 /// </summary>
 public static class ServerHostFactory
 {
-    private const string ConfigPathEnvVar = "CONFIG_PATH";
-    private const string DefaultConfigPath = "/app/config/agentsmith.yml";
-
     public static Task<WebApplication> CreateAsync(
         string[] args, Action<IServiceCollection>? substitutions = null)
     {
         var builder = WebApplication.CreateBuilder(args);
+        var config = ProductConfigFile.ForServer(); // 2026-12-02-ab71b: codeably.yml, else agentsmith.yml
         var auth = TokenAuthority();
         ConfigureHost(builder);
-        ConfigureServices(builder, auth);
+        ConfigureServices(builder, auth, config.Path);
         builder.Services.AddServerPreflight(auth).AddStartupProbes().AddBuildIdentity().AddFailureReasons();
         // A test substitutes an absent dependency here; production passes nothing.
         substitutions?.Invoke(builder.Services);
 
         var app = builder.Build();
+        if (config.Warning is { } renamed) app.Logger.LogWarning("Configuration file: {Warning}", renamed);
+        if (ProductVariables.Warning() is { } variables) app.Logger.LogWarning("{Warning}", variables); // 2026-12-02-ab71c
         app.UseFailureReasons().MapServerEndpoints();
         if (DashboardApiExtensions.IsEnabled) app.MapDashboardApi();
         // p0503b: after the map calls, because MapDashboardApi is where UseCors is
@@ -59,12 +60,12 @@ public static class ServerHostFactory
             new AuthEnvironmentOverlay(), new PersistenceEnvironmentOverlay())
             .Read().Auth;
 
-    private static void ConfigureServices(WebApplicationBuilder builder, TokenAuthorityConfig? auth)
+    private static void ConfigureServices(WebApplicationBuilder builder, TokenAuthorityConfig? auth, string configPath)
     {
         // p0199: every IServiceCollection.Add* call lives in the shared
         // ServerCompositionBuilder so the real-composition harness builds an identical
         // DI graph. Web-only concerns stay here.
-        ServerCompositionBuilder.ConfigureServices(builder.Services, ConfigPath());
+        ServerCompositionBuilder.ConfigureServices(builder.Services, configPath);
         builder.Services.AddSandboxOptions(builder.Configuration);
         if (DashboardApiExtensions.IsEnabled) builder.Services.AddDashboardApi();
         builder.Services.AddServerAuthentication(auth);
@@ -87,11 +88,8 @@ public static class ServerHostFactory
         {
             o.ValidateScopes = true;
             o.ValidateOnBuild = string.Equals(
-                Environment.GetEnvironmentVariable("AGENTSMITH_VALIDATE_DI"), "true",
+                ProductVariables.Get("CODEABLY_VALIDATE_DI"), "true",
                 StringComparison.OrdinalIgnoreCase);
         });
     }
-
-    private static string ConfigPath() =>
-        Environment.GetEnvironmentVariable(ConfigPathEnvVar) ?? DefaultConfigPath;
 }

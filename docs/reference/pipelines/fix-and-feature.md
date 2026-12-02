@@ -2,7 +2,7 @@
 
 The **code** pipeline is codeably's coding workflow. It takes a ticket, reads the codebase, derives a specification, works it spec by spec, verifies each spec, and opens a pull request per repository.
 
-Bugs, features, refactors and migrations all run through it. The ticket's label is an input to the specification rather than a choice of pipeline. The names `fix-bug`, `fix-no-test`, `add-feature` and `phase-execution` no longer resolve: a server rewrites a stored configuration that still names them to `code` once at startup and says so, while a CLI `agentsmith.yml` carrying one fails until you edit it to `code`.
+Bugs, features, refactors and migrations all run through it. The ticket's label is an input to the specification rather than a choice of pipeline. The names `fix-bug`, `fix-no-test`, `add-feature` and `phase-execution` no longer resolve: a server rewrites a stored configuration that still names them to `code` once at startup and says so, while a CLI `codeably.yml` carrying one fails until you edit it to `code`.
 
 ## Pipeline steps
 
@@ -137,16 +137,16 @@ The master runs the repo's build and tests itself as it works; `VerifySpec` then
 
 ```bash
 # Work a ticket
-agent-smith code --ticket 54 --project todolist
+codeably code --ticket 54 --project todolist
 
 # No interactive prompts (what CI and cron want)
-agent-smith code --ticket 54 --project todolist --headless
+codeably code --ticket 54 --project todolist --headless
 
 # Dry run -- print the pipeline steps without executing
-agent-smith code --ticket 54 --project todolist --dry-run
+codeably code --ticket 54 --project todolist --dry-run
 ```
 
-`agent-smith fix` and `agent-smith feature` still work as aliases; they print a deprecation notice and run `code`. All options are on [Trigger: CLI](../../trigger-it/cli.md).
+`codeably fix` and `agent-smith feature` still work as aliases; they print a deprecation notice and run `code`. All options are on [Trigger: CLI](../../trigger-it/cli.md).
 
 ## Output
 

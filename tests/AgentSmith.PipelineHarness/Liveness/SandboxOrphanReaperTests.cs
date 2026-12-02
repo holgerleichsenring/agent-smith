@@ -25,7 +25,7 @@ namespace AgentSmith.PipelineHarness.Liveness;
 ///   - ForeignOwnerContainer_SurvivesAScanThatWouldReapIt: p0465 — a container
 ///     stamped with ANOTHER store's owner id, past the age rail and absent from
 ///     the active set, is never listed and therefore never removed.
-/// All run only when AGENTSMITH_HARNESS_DOCKER=1 AND docker is reachable.
+/// All run only when CODEABLY_HARNESS_DOCKER=1 AND docker is reachable.
 /// </summary>
 [Trait("Category", "PipelineHarness")]
 [Trait("Tier", "Docker")]

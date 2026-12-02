@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 namespace AgentSmith.Application.Services.Preflight;
 
 /// <summary>
-/// p0324: loads agentsmith.yml once (lazily) for the whole preflight run and turns a
+/// p0324: loads codeably.yml once (lazily) for the whole preflight run and turns a
 /// parse/IO failure into a result instead of an exception — the config-schema check
 /// reports it, every other check skips on it.
 /// </summary>

@@ -1,5 +1,6 @@
 using AgentSmith.Contracts.Models.Configuration;
 using AgentSmith.Infrastructure.Persistence.Models;
+using AgentSmith.Contracts.Naming;
 
 namespace AgentSmith.Cli.Services;
 
@@ -62,8 +63,10 @@ public static class CliRunStoreLocation
     private static string LocalStorePath()
     {
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        var directory = Path.Combine(home, ".agentsmith");
-        Directory.CreateDirectory(directory);
-        return Path.Combine(directory, "runs.db");
+        // 2026-12-02-ab71b: ~/.codeably/runs.db; a store kept under ~/.agentsmith/ is read until it is moved.
+        var store = RenamedPath.OnDisk(Path.Combine(home, ".codeably", "runs.db"), Path.Combine(home, ".agentsmith", "runs.db"));
+        if (store.Warning is { } renamed) Console.Error.WriteLine(renamed);
+        Directory.CreateDirectory(Path.GetDirectoryName(store.Path)!);
+        return store.Path;
     }
 }

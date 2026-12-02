@@ -157,7 +157,7 @@ public sealed class ContextImageTrustCheckTests
         var finding = await admitting.RunAsync("node:22-bookworm", PipelinePresets.SpecDeriveName);
 
         finding.Verdict.Should().Be(RunPreflightVerdict.Fail);
-        finding.Lever.Should().Contain("sandbox.allow_new_registries").And.Contain("agentsmith.yml");
+        finding.Lever.Should().Contain("sandbox.allow_new_registries").And.Contain("codeably.yml");
     }
 
     private sealed class AdmittingSetup : ISandboxRegistryTrustWriter, ISandboxSettingsReader

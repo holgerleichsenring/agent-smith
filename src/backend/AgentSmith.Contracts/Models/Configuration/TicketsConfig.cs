@@ -1,7 +1,7 @@
 namespace AgentSmith.Contracts.Models.Configuration;
 
 /// <summary>
-/// 2026-11-17-f9b0d: how the server keeps filed tickets' requirements and landings current, from agentsmith.yml's
+/// 2026-11-17-f9b0d: how the server keeps filed tickets' requirements and landings current, from codeably.yml's
 /// top-level <c>tickets:</c> block — the bound on showing requires links on a tracker, the window and cap of the
 /// dependents-wake recovery, and the cadence and caps of the pull-request re-read. The values the operator ratified
 /// on 2026-11-17 are the defaults. Global by design.

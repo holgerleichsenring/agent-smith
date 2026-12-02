@@ -5,7 +5,7 @@ import { DialogPaneHandle, PANE_MAX_SHARE, PANE_MIN_PX, clampPaneWidth, usePaneW
 
 // 2026-11-19-7c42b: the proposal under a question is the agent's own sentence, and the pane is as wide as dragged.
 
-const KEY = "agentsmith.dialog-pane-width";
+const KEY = "codeably.dialog-pane-width";
 
 describe("dialog decision words", () => {
   // This jsdom build ships no localStorage; a Map stands in for it, as in AppSidebar.test.

@@ -1,7 +1,7 @@
 namespace AgentSmith.Contracts.Models.Configuration;
 
 /// <summary>
-/// 2026-11-16-f3fbc: how often a ticket stuck on a precondition is checked again, from agentsmith.yml's top-level
+/// 2026-11-16-f3fbc: how often a ticket stuck on a precondition is checked again, from codeably.yml's top-level
 /// <c>preconditions:</c> block. A settings save re-checks at once; an init lands by a person or a pipeline and
 /// nothing reports it, so the interval is what notices it. Global: the check has no project dimension.
 /// </summary>

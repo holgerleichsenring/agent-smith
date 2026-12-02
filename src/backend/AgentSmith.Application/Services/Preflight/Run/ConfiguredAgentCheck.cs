@@ -20,7 +20,7 @@ public sealed class ConfiguredAgentCheck(AgentSmithConfig config) : IRunPrefligh
 {
     private const string ConfigLever =
         "the run received an empty configuration — pass --config to the CLI verb "
-        + "(the container's AGENTSMITH_CONFIG / the server's mounted agentsmith.yml)";
+        + "(the container's CODEABLY_CONFIG / the server's mounted codeably.yml)";
 
     public string Name => "config-loaded";
 

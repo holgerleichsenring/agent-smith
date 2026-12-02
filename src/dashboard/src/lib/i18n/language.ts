@@ -1,10 +1,11 @@
 import type { Language } from "./translate";
+import { readRenamed } from "@/lib/browserStorage";
 
 // 2026-11-22-5485a: which language the dashboard speaks, per browser. The operator's choice is kept in localStorage;
 // with none, the browser's language decides — German for de*, English for everything else. Blocked storage leaves the
 // choice for this page only. One value for the whole page, so a switch re-renders every component that reads it.
 
-const KEY = "agentsmith.language";
+const KEY = "codeably.language";
 
 let current: Language | null = null;
 const listeners = new Set<() => void>();
@@ -17,7 +18,7 @@ export function browserLanguage(): Language {
 
 function stored(): Language | null {
   try {
-    const value = window.localStorage.getItem(KEY);
+    const value = readRenamed(window.localStorage, KEY);
     return value === "de" || value === "en" ? value : null;
   } catch {
     return null;

@@ -4,7 +4,7 @@ namespace AgentSmith.Tests.TestSupport;
 /// Resolves the agent-smith-skills <c>skills/</c> root for tests. Mirrors the
 /// resolution in <see cref="TestPatternsDirectory"/> but returns the parent
 /// directory (the one that holds <c>concept-vocabulary.yaml</c>).
-/// Tests look at AGENTSMITH_TEST_SKILLS_DIR / ./test-skills /
+/// Tests look at CODEABLY_TEST_SKILLS_DIR / ./test-skills /
 /// adjacent agent-smith-skills checkout.
 ///
 /// p0125c-followup: the resolver REQUIRES <c>concept-vocabulary.yaml</c> to
@@ -20,7 +20,7 @@ internal static class TestSkillsRoot
 
     public static string? Resolve()
     {
-        var env = Environment.GetEnvironmentVariable("AGENTSMITH_TEST_SKILLS_DIR");
+        var env = Environment.GetEnvironmentVariable("CODEABLY_TEST_SKILLS_DIR");
         if (!string.IsNullOrWhiteSpace(env))
         {
             var direct = Path.Combine(env, "skills");

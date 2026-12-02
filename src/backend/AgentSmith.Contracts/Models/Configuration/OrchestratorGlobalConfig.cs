@@ -1,7 +1,7 @@
 namespace AgentSmith.Contracts.Models.Configuration;
 
 /// <summary>
-/// Process-wide run limits, loaded from agentsmith.yml's top-level <c>orchestrator:</c>
+/// Process-wide run limits, loaded from codeably.yml's top-level <c>orchestrator:</c>
 /// block. The block once also pinned a spawned orchestrator image; every run now executes
 /// in the server, so only the wall-time ceiling is left.
 /// </summary>

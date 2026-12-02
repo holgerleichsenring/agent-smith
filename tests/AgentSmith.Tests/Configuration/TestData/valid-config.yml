@@ -25,5 +25,5 @@ projects:
     coding_principles_path: ./config/principles.md
 
 secrets:
-  github_token: ${AGENTSMITH_TEST_GH_TOKEN}
+  github_token: ${CODEABLY_TEST_GH_TOKEN}
   anthropic_api_key: ${ANTHROPIC_API_KEY}

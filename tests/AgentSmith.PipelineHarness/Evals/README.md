@@ -20,7 +20,7 @@ dotnet test tests/AgentSmith.PipelineHarness --filter "FullyQualifiedName~Accoun
 | --- | --- |
 | `AZURE_OPENAI_API_KEY` + `AZURE_OPENAI_ENDPOINT` + `AZURE_OPENAI_DEPLOYMENT` | Azure OpenAI client (`AZURE_OPENAI_MODEL` optional, default `gpt-4.1`) |
 | `OPENAI_API_KEY` | public OpenAI fallback (`OPENAI_MODEL` optional, default `gpt-4.1`) |
-| *(none)* | **agent CLI** — the scan scoreboards need no key at all: `claude` on PATH is the whole prerequisite. `AGENTSMITH_WORKER_CLI` names a different binary, `AGENTSMITH_WORKER_MODEL` a different model (default `sonnet`). |
+| *(none)* | **agent CLI** — the scan scoreboards need no key at all: `claude` on PATH is the whole prerequisite. `CODEABLY_WORKER_CLI` names a different binary, `CODEABLY_WORKER_MODEL` a different model (default `sonnet`). |
 
 ### Scan scoreboards (2026-08-28-cc40)
 
@@ -60,7 +60,7 @@ finding's location is an endpoint and many carry no file at all. Report:
 `Reports/api-corpus/`.
 
 Two things that tier states out loud, because a score that hides them is a wrong score:
-the dynamic scanners are STUBBED unless `AGENTSMITH_HARNESS_REAL_SCANNERS=1` and a docker
+the dynamic scanners are STUBBED unless `CODEABLY_HARNESS_REAL_SCANNERS=1` and a docker
 daemon are present, and any step that was cut off or found nothing is named beside the
 number. Findings that name no declared endpoint are reported without a denominator rather
 than folded into a rate.

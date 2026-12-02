@@ -19,7 +19,7 @@ internal static class ConfigCommand
     public static Command Create(Option<string> configOption, Option<bool> verboseOption)
     {
         var output = new Option<string?>("--output", "Write the exported YAML here (default: stdout).");
-        var export = new Command("export", "Export the DB config store to agentsmith.yml (DB -> YAML).")
+        var export = new Command("export", "Export the DB config store to codeably.yml (DB -> YAML).")
         {
             configOption, verboseOption, output,
         };
@@ -28,7 +28,7 @@ internal static class ConfigCommand
             ctx.ParseResult.GetValueForOption(verboseOption),
             ctx.ParseResult.GetValueForOption(output)));
 
-        var file = new Argument<string>("yaml", "The agentsmith.yml to import.");
+        var file = new Argument<string>("yaml", "The codeably.yml to import.");
         var force = new Option<bool>("--force", "Overwrite a non-empty store (versions are bumped, history kept).");
         var import = new Command("import", "Import a YAML config into the DB store (YAML -> DB), guarded.")
         {

@@ -7,7 +7,7 @@ namespace AgentSmith.Infrastructure.Core.Services.Configuration.Studio;
 
 /// <summary>
 /// p0349: READ-ONLY file-backed <see cref="IConfigStore"/>. The canonical model is
-/// a full-fidelity <see cref="RawAgentSmithConfig"/> read from agentsmith.yml and
+/// a full-fidelity <see cref="RawAgentSmithConfig"/> read from codeably.yml and
 /// projected onto the studio catalog; an export round-trips through the real
 /// <c>YamlConfigurationLoader</c> untouched. This is the CLI's store — a one-shot
 /// scan never edits config, so the file-writeback that p0345 shipped (a no-op
@@ -88,7 +88,7 @@ public sealed class FileConfigStore(IConfigStoreLocation location,
 
     private static NotSupportedException ReadOnly() => new(
         "FileConfigStore is read-only. Edit config on the server's DbConfigStore " +
-        "(config studio); the CLI reads agentsmith.yml and never writes it back.");
+        "(config studio); the CLI reads codeably.yml and never writes it back.");
 
     private void EnsureLoaded()
     {

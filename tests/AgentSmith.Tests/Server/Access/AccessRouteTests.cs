@@ -20,7 +20,7 @@ namespace AgentSmith.Tests.Server.Access;
 [Collection(EnvVarCollection.Name)]
 public sealed class AccessRouteTests
 {
-    private const string GateEnvVar = "AGENTSMITH_UI_API_ENABLED";
+    private const string GateEnvVar = "CODEABLY_UI_API_ENABLED";
 
     [Fact]
     public void Access_RoutesNeedAccessPermissions_NotConfigWrite()

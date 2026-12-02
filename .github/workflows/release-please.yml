@@ -30,18 +30,23 @@ jobs:
           - rid: linux-x64
             os: ubuntu-latest
             binary: agent-smith-linux-x64
+            name: codeably-linux-x64
           - rid: linux-arm64
             os: ubuntu-latest
             binary: agent-smith-linux-arm64
+            name: codeably-linux-arm64
           - rid: osx-x64
             os: macos-latest
             binary: agent-smith-osx-x64
+            name: codeably-osx-x64
           - rid: osx-arm64
             os: macos-latest
             binary: agent-smith-osx-arm64
+            name: codeably-osx-arm64
           - rid: win-x64
             os: windows-latest
             binary: agent-smith-win-x64.exe
+            name: codeably-win-x64.exe
 
     runs-on: ${{ matrix.os }}
 
@@ -73,7 +78,10 @@ jobs:
       - name: Upload to release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload ${{ needs.release-please.outputs.tag_name }} ./publish/${{ matrix.binary }} --clobber
+        # 2026-12-02-ab71d: the same file under codeably-<rid> and, until 2026-12-02-ab71g, agent-smith-<rid>.
+        run: |
+          cp ./publish/${{ matrix.binary }} ./publish/${{ matrix.name }}
+          gh release upload ${{ needs.release-please.outputs.tag_name }} ./publish/${{ matrix.name }} ./publish/${{ matrix.binary }} --clobber
         shell: bash
 
   # 2026-11-02-2b26g: the binary a reader downloads runs `demo` from an empty directory with a real key.
@@ -111,12 +119,12 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release download ${{ needs.release-please.outputs.tag_name }} -p agent-smith-linux-x64 -D "$RUNNER_TEMP/bin"
-          chmod +x "$RUNNER_TEMP/bin/agent-smith-linux-x64"
+          gh release download ${{ needs.release-please.outputs.tag_name }} -p codeably-linux-x64 -D "$RUNNER_TEMP/bin"
+          chmod +x "$RUNNER_TEMP/bin/codeably-linux-x64"
 
       - name: Demo from an empty directory
         if: steps.key.outputs.present == 'true'
-        run: .github/scripts/demo-smoke.sh "$RUNNER_TEMP/bin/agent-smith-linux-x64"
+        run: .github/scripts/demo-smoke.sh "$RUNNER_TEMP/bin/codeably-linux-x64"
 
       - uses: actions/upload-artifact@v4
         if: failure()

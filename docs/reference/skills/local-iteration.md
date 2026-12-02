@@ -10,7 +10,7 @@ binary, without releasing a new version of `codeably-skills`.
 git clone https://github.com/codeably-ai/codeably-skills /path/to/codeably-skills
 
 # Point your local config at it
-# agentsmith.yml:
+# codeably.yml:
 skills:
   source: path
   path: /path/to/codeably-skills
@@ -42,10 +42,10 @@ services:
     volumes:
       - ../codeably-skills:/var/lib/agentsmith/skills:ro
     environment:
-      AGENTSMITH_SKILLS_DIR: /var/lib/agentsmith/skills
+      CODEABLY_SKILLS_DIR: /var/lib/agentsmith/skills
 ```
 
-Together with `skills.source: path` in `agentsmith.yml`, this lets you edit
+Together with `skills.source: path` in `codeably.yml`, this lets you edit
 SKILL.md on your host and have the container pick up the change immediately.
 
 ## Test runs
@@ -54,7 +54,7 @@ The test suite uses `./test-skills/` populated by `tools/fetch-skills.sh`.
 For local-iteration tests, point at your working copy instead:
 
 ```bash
-export AGENTSMITH_TEST_SKILLS_DIR=/path/to/codeably-skills
+export CODEABLY_TEST_SKILLS_DIR=/path/to/codeably-skills
 dotnet test
 ```
 
