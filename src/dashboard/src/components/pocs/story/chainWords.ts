@@ -2,7 +2,7 @@ import type { T, TextKey } from "@/lib/i18n/translate";
 import type { ChainStage } from "@/lib/pocChain";
 
 // 2026-12-01-7cfbc: how a stage's time and a revision's gist are worded. 2026-12-02-29a3b: the story went; the act card,
-// the scans and the Deployments table word with these.
+// the scans and the Deployments table word with these. 2026-12-02-d593: the stepper came back, and atWords with it.
 
 /** A step's duration: "12 s", "1 min 10 s"; empty for none. */
 export function tookWords(t: T, seconds: number | null | undefined): string {
@@ -10,6 +10,13 @@ export function tookWords(t: T, seconds: number | null | undefined): string {
   const whole = Math.max(1, Math.round(seconds));
   if (whole < 60) return t("pocs.story.took", { seconds: whole });
   return t("pocs.story.tookMinutes", { minutes: Math.floor(whole / 60), seconds: whole % 60 });
+}
+
+/** A moment in the UI language: "1 Dec 2026, 14:02". */
+export function atWords(iso: string | null | undefined, locale: string): string {
+  if (!iso) return "";
+  const at = new Date(iso);
+  return Number.isNaN(at.getTime()) ? iso : at.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" });
 }
 
 export type GistTone = "ok" | "run" | "bad" | "idle";

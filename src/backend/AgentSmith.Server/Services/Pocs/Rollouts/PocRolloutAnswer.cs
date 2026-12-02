@@ -10,4 +10,8 @@ internal sealed record PocRolloutAnswer(
 {
     /// <summary>2026-12-01-b518d: what people call the PoC (Name is its technical key).</summary>
     public string? Title { get; init; }
+
+    /// <summary>2026-12-02-d593: the run's pipeline (poc-deploy, poc-stop, …), so the page draws a revision's way or the
+    /// act's own steps; null when the run has no row.</summary>
+    public string? Pipeline { get; init; }
 }

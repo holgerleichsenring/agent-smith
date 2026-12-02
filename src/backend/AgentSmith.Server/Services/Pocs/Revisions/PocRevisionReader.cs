@@ -1,7 +1,9 @@
 using System.Security.Claims;
 using AgentSmith.Contracts.Pocs;
 using AgentSmith.Infrastructure.Persistence.Repositories;
+using AgentSmith.Infrastructure.Persistence.Entities;
 using AgentSmith.Server.Security;
+using AgentSmith.Server.Services.Tickets;
 
 namespace AgentSmith.Server.Services.Pocs.Revisions;
 
@@ -12,7 +14,7 @@ namespace AgentSmith.Server.Services.Pocs.Revisions;
 /// </summary>
 internal sealed class PocRevisionReader(
     PocRepository pocs, PocScanRepository revisions, PocOverruleRule rule, ProjectAccess access, PocRunGate gate,
-    PocScanFactsReader scans, PocAuditRepository audit)
+    PocScanFactsReader scans, PocAuditRepository audit, TicketProjects projects)
 {
     public const string NeedsOverrule = "a holder of pocs.overrule who can read this PoC's runs can lift this block";
     private static readonly string[] Overrule = [Permissions.PocsOverrule];
@@ -33,6 +35,15 @@ internal sealed class PocRevisionReader(
             Title = poc.Title, // 2026-12-01-b518d
             Scans = (await scans.OfAsync([row], ct))[row.Number], // 2026-12-02-765fe
             Audit = [.. (await audit.ListAsync(poc.Id, ct)).Where(e => e.Revision == row.Number).Select(Detail.PocAuditView.Of)], // 29a3b
+            // 2026-12-02-d593: the stepper links the address on the revision the PoC runs only.
+            Current = row.Number == poc.Revision, LiveUrl = row.LiveUrl, Url = row.Number == poc.Revision ? await UrlAsync(poc, ct) : null,
         };
+    }
+
+    private async Task<string?> UrlAsync(Poc poc, CancellationToken ct)
+    {
+        if (poc.State != PocStates.Ready) return null;
+        var running = (await pocs.RunningRolloutsAsync([poc.Id], ct)).GetValueOrDefault(poc.Id);
+        return PocAddress.UrlOf(poc, PocAddress.HostOf(projects.Config().Pocs, poc), running);
     }
 }

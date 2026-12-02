@@ -49,6 +49,24 @@ public sealed class PocRevisionEndpointTests(PocImportFixture fixture) : IClassF
         rows.Should().HaveCount(2).And.OnlyContain(r => r.Scans != null && r.Scans.Code.Status == "passed" && r.Scans.Image.Status == "blocked");
     }
 
+    // 2026-12-02-d593: the revision page's stepper links the address on Live for the revision the PoC runs, as History did.
+    [Fact]
+    public async Task Read_TellsWhichRevisionThePocRuns_TheAddressThatAnswered_AndThePocsAddress()
+    {
+        var poc = await SeedAsync(new PocScanVerdict([], []), revisions: 2);
+        await fixture.SeedAsync(async db =>
+        {
+            db.Set<PocRevision>().Single(r => r.PocId == poc.Id && r.Number == 2).LiveUrl = "http://answered.example.internal";
+            await db.SaveChangesAsync();
+        });
+
+        var running = await ReadAsync(Ann, poc.Id, 1);
+        var newer = await ReadAsync(Ann, poc.Id, 2);
+
+        (running.Current, running.Url).Should().Be((true, $"https://{poc.Address}.poc.example.internal"));
+        (newer.Current, newer.LiveUrl, newer.Url).Should().Be((false, "http://answered.example.internal", (string?)null));
+    }
+
     [Theory]
     [InlineData(Bob)]
     [InlineData(Overrulers)]
@@ -224,7 +242,8 @@ public sealed class PocRevisionEndpointTests(PocImportFixture fixture) : IClassF
     }
 
     private sealed record Answer(long PocId, int Revision, string State, PocScanVerdict? Verdict, string? Explanation, bool MayOverrule, string? WhyNot,
-        string? BlockedStage = null, PocScanVerdict? ImageVerdict = null, Scans? Scans = null, IReadOnlyList<AuditRow>? Audit = null);
+        string? BlockedStage = null, PocScanVerdict? ImageVerdict = null, Scans? Scans = null, IReadOnlyList<AuditRow>? Audit = null,
+        bool Current = false, string? LiveUrl = null, string? Url = null);
 
     private sealed record AuditRow(string Act, string? RunId, int? Revision);
 

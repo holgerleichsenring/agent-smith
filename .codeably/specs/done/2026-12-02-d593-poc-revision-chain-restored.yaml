@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-d593
+goal: "A PoC revision's page and its run's Rollout page show the revision's way again as the vertical stepper, one stage per row, live while it runs."
+
+applies_to: "dashboard (pocs/story: RevisionStory, ChainStages, StageList, ActStages, chainWords.atWords; pocs/blocked/PocRevisionPage, ScanSection, StepStrip removed; pocs/rollout/PocRolloutPage; pocs.css; i18n) and server (Pocs/Revisions/PocRevisionAnswer, PocRevisionReader: Current, LiveUrl, Url; Pocs/Rollouts/PocRolloutAnswer, PocRolloutReader: Pipeline; one PocAddress helper for the list, detail and revision readers)"
+
+requires: [2026-12-02-29a3b, 2026-12-02-7754]
+
+upgrade_impact: "Additive fields current, liveUrl and url on GET /api/pocs/{id}/revisions/{n} and pipeline on GET /api/pocs/{id}/rollouts/{runId}; nothing to migrate."
+
+facts:
+  - claim: "29a3b (commit 9da00138c) deleted RevisionStory, ChainStages, ActStoryRow, PocStory and storyFold, the poc-chain/poc-stage CSS, chainWords.atWords and the chain tests in PocDetailPage.test.tsx (PocStory_NewestAndCurrentOpen_…, PocDetailPage_RunEnded_StoryReadsTheStepsAgain); pocChain, gistOf, tookWords and the pocs.story.* stage sentences stayed."
+    evidence: "git show 9da00138c -- src/dashboard/src/components/pocs/story src/dashboard/src/components/pocs/detail/__tests__/PocDetailPage.test.tsx src/dashboard/src/styles/pocs.css"
+  - claim: "The PoC's address is computed as host-from-target plus PocRunningRollout.UrlOf for a ready PoC in two readers."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Detail/PocDetailReader.cs:26-38; src/backend/AgentSmith.Server/Services/Pocs/PocListReader.cs:57-67"
+  - claim: "The revision page draws the chain as chips (StepStrip) and re-reads the revision and its run's steps every ROLLOUT_POLL_INTERVAL_MS while liveRunId is set."
+    evidence: "src/dashboard/src/components/pocs/blocked/PocRevisionPage.tsx:40-75,131; src/dashboard/src/components/pocs/blocked/StepStrip.tsx"
+  - claim: "The Rollout page draws one bordered box per step of the run (poc-rollout-step) with the pipeline's three jobs as chips, each step's live lines, the source sha, the pipeline and the GitOps commit link."
+    evidence: "src/dashboard/src/components/pocs/rollout/PocRolloutPage.tsx:150-226"
+  - claim: "An act run (poc-stop/start/rollback/apply/delete/remove) has no PocIntake step; its Rollout answer falls back to the PoC's current revision, whose rollout state is usually settled, so rolloutEnded is true at once and the page never re-reads while the act runs."
+    evidence: "src/backend/AgentSmith.Contracts/Commands/PipelinePresets.Poc.cs; src/backend/AgentSmith.Infrastructure.Persistence/Repositories/PocRolloutRepository.cs:20-26; PocRolloutPage.tsx rolloutEnded"
+  - claim: "pocChain marks the live stage with the address only for the current revision with a url; the revision answer carries neither current nor the PoC's address, so StepStrip passes current: true and url null."
+    evidence: "src/dashboard/src/lib/pocChain.ts liveStage; src/backend/AgentSmith.Server/Services/Pocs/Revisions/PocRevisionAnswer.cs; StepStrip.tsx:18"
+  - claim: "The act card draws an act's own steps from actSteps (label, look, seconds, a running sentence or a failed message)."
+    evidence: "src/dashboard/src/components/pocs/detail/actRunWords.ts actSteps; src/dashboard/src/components/pocs/detail/PocActLive.tsx"
+
+scope:
+  in: >
+    STEPPER: ChainStages comes back from 9da00138c^ as the one stepper of a revision's ten stages: a circle per stage
+    (done ✓ green, running ● amber pulsing, waiting ○ grey, failed ✕ red, note –, warning !), the stage name, its time
+    on the right, its sentence under it ("Waits for …"), a failed stage's own message inline, the live address on Live.
+    The row drawing is StageList, which the act stepper (ActStages, from actSteps) draws with too — one visual path for
+    the pages. The act card under the PoC header (PocActLive, 8d8d/29a3c) keeps its compact list: the operator keeps it.
+    RevisionStory comes back as the stepper's head: "Revision N", the gist badge, uploaded …, the bar of the ten
+    stages, current, the rollout state, the scan marks, Details (revision page) and Rollout → (its run), and "Updates
+    every few seconds while it is on its way." while live. Its toggle (open/onToggle, poc-rev-toggle), Roll back and
+    Retry do not come back: those stay on the Deployments table. On the revision page the head leaves out what the page
+    head and the scan sections already say (Revision N, the scan marks, Details).
+    REVISION PAGE: RevisionStory replaces StepStrip at the top, above the scans and the audit, live while the revision's
+    run is the PoC's live run. A blocked stage's See why links the scan section on the page (ScanSection gets
+    id="poc-scan-{stage}"); on the Rollout page it opens the revision page. StepStrip goes; its blocks count and overruled
+    mark are said by the scan sections, its sha and digest by the stage sentences. SERVER: the revision answer carries
+    Current (the PoC runs this revision), LiveUrl (the address that answered without Argo CD) and Url (the PoC's
+    address for a ready PoC), so Live links the address as on History before; the address comes from one PocAddress
+    helper that the list and detail readers use too.
+    ROLLOUT PAGE: the Rollout answer names the run's pipeline (Pipeline, from the run's row); a run of another pipeline
+    than poc-deploy is an act run. A revision's run shows RevisionStory of its revision (Rollout → left out) instead of the
+    step boxes; an act run shows ActStages of its own steps in the same style, and "The run hasn't started yet." while it
+    is queued without steps. Kept under their stages in both: the Argo CD readings under the rollout follow, the
+    pipeline link under Build, the GitOps commit under Deployment commit (links only for the full shell). A failed steps
+    read is null, not an empty list, and the revision decides its stages. The header and its links stay. rolloutEnded
+    reads a settled rollout state only for a revision's run, so an act run's page re-reads until its steps end; while an
+    act run is under way or after it failed its badge does not show the current revision's settled state. Each stage's
+    mark tells its state to a screen reader.
+    CLEANUP: StepStrip, PipelineJobs and the step boxes go with their CSS (poc-strip, poc-chip, poc-rollout-step*) and
+    their keys (pocs.rollout.step.*, pocs.rollout.look.*, pocs.rollout.noLines, pocs.revision.step.*); the keys the
+    restored components read come back (pocs.story.revision, uploaded, live, details, seeWhy, pocs.detail.revisions.current).
+    TESTS: the chain tests from 9da00138c^ (PocDetailPage.test.tsx: the stages, the live url, a past revision's live
+    sentence, the steps read again when the run ended) come back against the revision page; the poc-step-* tests in
+    PocRevisionPage.test.tsx, the step-box tests in PocRolloutPage.test.tsx and PocOnlyLinks.test.tsx move to the stepper.
+  out: "The Deployments table, the section nav, the act card and the delete flow (29a3, 7754) unchanged. The words of an ended act run's header (they read the rollout answer). PocStory's fold and ActStoryRow (the Deployments table replaced the feed)."
+
+steps:
+  - id: tests
+    action: "Failing vitest first: revision page renders the stepper with sentences, times, failed message inline and live url; rollout page renders the stepper for poc-deploy and the act stepper for an act run; xunit: revision answer carries Current, LiveUrl, Url."
+  - id: server
+    action: "PocAddress helper; Current, LiveUrl, Url on PocRevisionAnswer from PocRevisionReader; list and detail readers use the helper; Pipeline on PocRolloutAnswer."
+  - id: stepper
+    action: "Restore atWords, ChainStages and RevisionStory (adapted), add StageList and ActStages, restore the CSS and the i18n keys they read."
+  - id: pages
+    action: "Revision page and Rollout page use them; StepStrip, PipelineJobs, the step boxes and their dead CSS and keys go."
+
+tests:
+  - "PocRevisionPage vitest: ten stages with their sentences, a failed build's message inline, the current revision's Live links its url, a past one says it was live, live note while the run is live, steps read again when the run ended"
+  - "PocRolloutPage vitest: poc-deploy run shows the revision's stepper with the Argo CD readings under Rollout and the commit and pipeline links; an act run shows its own steps as a stepper and keeps re-reading while they run"
+  - "PocOnlyLinks vitest: a PoC-only caller sees no pipeline or commit link in the stepper"
+  - "PocRevisionEndpointTests xunit: Current, LiveUrl and Url on the revision answer"
+  - "PocRolloutReaderTests xunit: the answer names the run's pipeline, null for a run without a row"
+
+done:
+  - "Affected vitest and xunit classes green, pnpm build and backend build green; full gate green at the spec commit."
