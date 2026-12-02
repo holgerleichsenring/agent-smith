@@ -1,7 +1,7 @@
 # Run Log 002: First Full Docker Run with Azure DevOps
 
 **Date:** 2026-02-19
-**Goal:** Run Agent Smith as a Docker container against Azure DevOps (AzureRepos + AzureDevOps tickets) for the first time - full 9/9 pipeline, headless mode, PR creation.
+**Goal:** Run codeably as a Docker container against Azure DevOps (AzureRepos + AzureDevOps tickets) for the first time - full 9/9 pipeline, headless mode, PR creation.
 **Result:** ✅ Complete success. 9/9 pipeline steps passed. PR created on Azure Repos.
 
 ---
