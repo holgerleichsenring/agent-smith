@@ -7,7 +7,7 @@ internal static class PocUploadExtensions
 {
     internal static IServiceCollection AddPocImports(this IServiceCollection services) =>
         services.AddSingleton<PocUploadBody>().AddScoped<PocUploadStore>().AddScoped<PocIdentity>().AddScoped<PocUploadAdmission>()
-            .AddScoped<PocProjectProvisioner>().AddScoped<PocRunGate>().AddScoped<PocImportChoice>().AddScoped<PocImportLauncher>().AddScoped<PocAddressCheck>().AddScoped<Naming.PocAddressChange>()
+            .AddScoped<PocProjectProvisioner>().AddScoped<PocRunGate>().AddScoped<Makers.PocOwnerProject>().AddScoped<Makers.PocMakerChanges>() /* 2026-12-02-d5fb */.AddScoped<PocImportChoice>().AddScoped<PocImportLauncher>().AddScoped<PocAddressCheck>().AddScoped<Naming.PocAddressChange>()
             .AddSingleton<PocPrefixFindings>().AddSingleton<PocSandboxFinding>()
             .AddSingleton<Revisions.PocOverruleRule>().AddScoped<Revisions.PocRevisionReader>().AddScoped<Rollouts.PocRolloutReader>().AddScoped<Revisions.PocOverruleLauncher>().AddScoped<Revisions.PocRetryRule>().AddScoped<Revisions.PocRetryLauncher>() /* 2026-12-01-7adeb */
             .AddScoped<Targets.PocTargetInstallLauncher>() // 2026-11-23-933dd

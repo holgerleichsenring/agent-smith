@@ -118,6 +118,7 @@ function PeoplePicker({ picking, chosen, busy, onChoose, onConfirm, onCancel }: 
         onChange={(e) => onChoose(e.target.value)}>
         {picking.people.map((p) => <option key={p.subject} value={p.subject}>{p.name}</option>)}
       </select>
+      {picking.mode === "owner" && <p className="poc-meta" data-testid="poc-people-owner-moves">{t("pocs.people.ownerMoves")}</p>}
       <button type="button" className="btn primary" disabled={busy || !chosen} data-testid="poc-people-confirm" onClick={onConfirm}>
         {picking.mode === "add" ? t("pocs.people.confirmAdd") : t("pocs.people.confirmOwner")}
       </button>

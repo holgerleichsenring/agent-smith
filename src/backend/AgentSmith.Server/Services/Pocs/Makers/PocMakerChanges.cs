@@ -13,9 +13,12 @@ namespace AgentSmith.Server.Services.Pocs.Makers;
 /// is the owner's or pocs.admin's (anyone else: the empty 404); handing the PoC to a new owner is pocs.admin's. Only a person
 /// from <see cref="PocMakerCandidates"/> can be added or made owner (a current co-maker can be made owner too). A deleted
 /// PoC changes nothing. The per-person limit is an import check and does not apply to an admin's change of owner.
+/// 2026-12-02-d5fb: a change of owner moves the PoC into the new owner's poc- project (<see cref="PocOwnerProject"/>), so its
+/// next runs land there; it waits for a run under way to end, so a run and its PoC never sit in two projects.
 /// </summary>
 internal sealed class PocMakerChanges(
-    PocRepository pocs, PocMakerRepository makers, PocMakerCandidates candidates, PocActAccess access, TimeProvider clock)
+    PocRepository pocs, PocMakerRepository makers, PocMakerCandidates candidates, PocActAccess access, TimeProvider clock,
+    PocOwnerProject homes, PocRunGate gate)
 {
     public async Task<IReadOnlyList<PocCandidateView>?> CandidatesAsync(ClaimsPrincipal user, long pocId, CancellationToken ct)
     {
@@ -49,10 +52,18 @@ internal sealed class PocMakerChanges(
             ? new PocPerson(maker.Principal, maker.Name) : await PersonAsync(subject, ct);
         if (person is null) return (null, NotAMaker(subject));
         if (poc.State == PocStates.Deleted) return (null, Deleted(poc));
-        if (!await makers.ChangeOwnerAsync(poc.Id, person, By(user), Now, ct))
-            return (null, PocRefusal.Conflict($"{person.Name} already owns '{poc.Title}'."));
+        if (poc.Owner == person.Principal) return (null, AlreadyOwns(person, poc));
+        if (await gate.LiveRunAsync(poc, ct) is { } live)
+            return (null, PocRefusal.Conflict($"A run of '{poc.Title}' is under way ({live}); change its owner once it ends, so the run "
+                + "and the PoC stay in one project."));
+        var by = By(user);
+        var home = await homes.EnsureAsync(poc, person, by.Name, ct);
+        if (home.Project is not { } project) return (null, PocRefusal.Conflict(home.Refusal!));
+        if (!await makers.ChangeOwnerAsync(poc.Id, person, project, by, Now, ct)) return (null, AlreadyOwns(person, poc));
         return (await ViewAsync(user, pocId, ct), null);
     }
+
+    private static PocRefusal AlreadyOwns(PocPerson person, Poc poc) => PocRefusal.Conflict($"{person.Name} already owns '{poc.Title}'.");
 
     private async Task<Poc?> ManagedAsync(ClaimsPrincipal user, long pocId, CancellationToken ct) =>
         await pocs.FindAsync(pocId, ct) is { } poc && access.MayManage(user, poc) ? poc : null;

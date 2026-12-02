@@ -155,6 +155,31 @@ public sealed class PocProjectProvisionerTests : IDisposable
         _h.Store.GetProjects().Single(p => p.Id == "poc-ann").Repos.Should().Equal("poc-src", "poc-two");
     }
 
+    // 2026-12-02-d5fb: an owner change makes the project from an observation — 'sub' and the name claim, no preferred_username —
+    // so its key differs from the one ann's own import would mint; once a PoC of hers lives there, her import finds it.
+    [Fact]
+    public async Task AProjectMadeFromAnObservation_IsFoundByTheirOwnImport_NoSecondProject()
+    {
+        var made = await Provisioner().EnsureAsync(Observed, _pocs, _main, "Root via PoC owner change", CancellationToken.None);
+        made.Project.Should().NotBeNull().And.NotBe("poc-ann");
+        var poc = PocRows.Poc("moved", made.Project!);
+        poc.Owner = "ann-sub";
+        await PocRows.AddAsync(_db, poc);
+
+        (await Provisioner().EnsureAsync(Ann, _pocs, _main, CancellationToken.None)).Project.Should().Be(made.Project);
+
+        _h.Store.GetProjects().Select(p => p.Id).Should().Equal(made.Project);
+        _h.Store.GetChanges().Should().Contain(c => c.Actor == "Root via PoC owner change");
+    }
+
+    [Fact]
+    public async Task ABoundProjectHoldingNoPocOfTheirs_IsNotTaken()
+    {
+        var made = await Provisioner().EnsureAsync(Observed, _pocs, _main, "Root via PoC owner change", CancellationToken.None);
+
+        (await Provisioner().EnsureAsync(Ann, _pocs, _main, CancellationToken.None)).Project.Should().Be("poc-ann").And.NotBe(made.Project);
+    }
+
     [Theory]
     [InlineData(1, true)]
     [InlineData(2, false)]
@@ -178,6 +203,10 @@ public sealed class PocProjectProvisionerTests : IDisposable
     }
 
     private static ClaimsPrincipal Ann => User("ann-sub", "ann");
+
+    // As PocOwnerProject makes a person known only as an observation: 'sub' and the name claim (the default, 'sub').
+    private ClaimsPrincipal Observed => new(new ClaimsIdentity(
+        [new Claim("sub", "ann-sub"), new Claim(_h.Auth.NameClaim, "ann-sub")], "observed", _h.Auth.NameClaim, null));
 
     private static ClaimsPrincipal Bob => User("bob-sub", "bob");
 

@@ -45,8 +45,9 @@ public sealed class PocMakerRepository(IUnitOfWork unitOfWork, IUniqueViolationT
         return maker.Name;
     }
 
-    /// <summary>Makes <paramref name="owner"/> the owner; false when the PoC is gone or they already own it.</summary>
-    public async Task<bool> ChangeOwnerAsync(long pocId, PocPerson owner, PocPerson by, long atTicks, CancellationToken ct)
+    /// <summary>Makes <paramref name="owner"/> the owner; false when the PoC is gone or they already own it. 2026-12-02-d5fb: the
+    /// PoC moves into <paramref name="project"/>, the new owner's poc- project, in the same save; its folder and branch stay.</summary>
+    public async Task<bool> ChangeOwnerAsync(long pocId, PocPerson owner, string project, PocPerson by, long atTicks, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(owner);
         ArgumentNullException.ThrowIfNull(by);
@@ -56,7 +57,9 @@ public sealed class PocMakerRepository(IUnitOfWork unitOfWork, IUniqueViolationT
         poc.Makers.RemoveAll(m => m.Principal == owner.Principal);
         poc.Makers.Add(Maker(pocId, former, by, atTicks));
         (poc.Owner, poc.OwnerName) = (owner.Principal, owner.Name);
-        unitOfWork.Set<PocAuditEntry>().Add(Entry(pocId, PocActs.OwnerChanged, $"{former.Name} → {owner.Name}", by, atTicks));
+        var moved = string.Equals(poc.Project, project, StringComparison.OrdinalIgnoreCase) ? string.Empty : $"; moved from {poc.Project} to {project}";
+        poc.Project = project;
+        unitOfWork.Set<PocAuditEntry>().Add(Entry(pocId, PocActs.OwnerChanged, $"{former.Name} → {owner.Name}{moved}", by, atTicks));
         await unitOfWork.SaveChangesAsync(ct);
         return true;
     }
