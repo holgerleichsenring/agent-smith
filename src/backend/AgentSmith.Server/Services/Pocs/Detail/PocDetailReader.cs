@@ -18,7 +18,7 @@ namespace AgentSmith.Server.Services.Pocs.Detail;
 internal sealed class PocDetailReader(
     PocRepository pocs, PocAuditRepository audit, PocActAccess access, PocActPlan plan, TicketProjects projects,
     Lifetime.PocExpiry expiry, Lifetime.PocLifetimeViews lifetimes, PocRunGate gate, PocLifetimeRunRepository runs,
-    Revisions.PocRetryRule retry)
+    Revisions.PocRetryRule retry, PocActHistory history)
 {
     public async Task<PocDetailAnswer?> ReadAsync(ClaimsPrincipal user, long pocId, CancellationToken ct)
     {
@@ -33,6 +33,8 @@ internal sealed class PocDetailReader(
         var last = poc.LastRunId is { } runId && (await runs.RunsAsync([runId], ct)).TryGetValue(runId, out var run) ? run : null;
         var running = (await pocs.RunningRolloutsAsync([poc.Id], ct)).GetValueOrDefault(poc.Id); // 2026-12-02-d5ff
         var expired = entries.Where(e => e.Act == PocActs.Expired).Select(e => (long?)e.AtTicks).Max(); // 2026-11-23-c81ee
+        var liveRunId = await gate.LiveRunAsync(poc, ct);
+        var caller = SpecDialog.SpecDialogOwnership.PrincipalOf(user);
         return new PocDetailAnswer(poc.Id, poc.Name, poc.Project, poc.Target, host,
             poc.State == PocStates.Ready ? PocRunningRollout.UrlOf(host, running) : null, PocStates.Shown(poc.State, last, running),
             poc.OwnerName, poc.LastRunId,
@@ -40,14 +42,15 @@ internal sealed class PocDetailReader(
             Acts(subject, mayAct, mayManage), config.ReadinessPathMaxChars,
             [.. entries.Select(e => new PocAuditView(new DateTimeOffset(e.AtTicks, TimeSpan.Zero), e.Actor, e.Act, e.Reason, e.RunId))])
         {
-            Lifetime = lifetimes.Of(user, poc, config, expired), LiveRunId = await gate.LiveRunAsync(poc, ct), // 2026-12-01-7cfbc
+            Lifetime = lifetimes.Of(user, poc, config, expired), LiveRunId = liveRunId, // 2026-12-01-7cfbc
             LastFailure = Models.PocLastFailureView.Map(last), // 2026-12-01-b518b
             ImageVersion = poc.ImageSetId, // 2026-12-01-b518c
             Title = poc.Title, Address = poc.Address, // 2026-12-01-b518d
-            Makers = Makers.PocMakersView.Of(poc, mayManage, access.IsAdmin(user), SpecDialog.SpecDialogOwnership.PrincipalOf(user)), // 9351b
+            Makers = Makers.PocMakersView.Of(poc, mayManage, access.IsAdmin(user), caller), // 9351b
             RetryRevision = mayAct && PocStates.IsLive(poc.State) && !subject.IsDeletePending ? await RetryAsync(poc, last, ct) : null,
             MayTransfer = access.IsAdmin(user) && poc.State != PocStates.Deleted, // 2026-12-01-bfd2a
-            Transfers = PocTransferView.Of(entries, SpecDialog.SpecDialogOwnership.PrincipalOf(user)),
+            Transfers = PocTransferView.Of(entries, caller),
+            ActRuns = await history.OfAsync(poc, entries, liveRunId, caller, ct), // 2026-12-02-8d8d
         };
     }
 

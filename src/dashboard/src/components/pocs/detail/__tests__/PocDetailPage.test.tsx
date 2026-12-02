@@ -339,12 +339,18 @@ describe("PocDetailPage", () => {
     expect(screen.getByTestId("poc-detail-readiness-save")).toBeDisabled();
   });
 
+  // 2026-12-02-8d8d: the cluster card follows the run and links its Rollout page; the started notice is a delete's only.
   it("PocDetailPage_Stop_PostsTheAct_LinksTheRolloutAndReadsAgain", async () => {
     postAct.mockResolvedValue({ pocId: 4, act: "stop", runId: "r-20" });
+    getDetail.mockResolvedValueOnce(detail()).mockResolvedValue(detail({
+      liveRunId: "r-20", lastRunId: "r-20",
+      actRuns: [{ runId: "r-20", act: "stop", actor: null, byYou: false, startedAt: new Date().toISOString(), finishedAt: null, outcome: "running", reason: null, expiry: false }],
+    }));
     await shown();
     fireEvent.click(screen.getByTestId("poc-detail-act-stop"));
 
-    expect(await screen.findByTestId("poc-detail-acted-run")).toHaveAttribute("href", "/pocs/4/rollouts/r-20");
+    expect(await screen.findByTestId("poc-act-live-run")).toHaveAttribute("href", "/pocs/4/rollouts/r-20");
+    expect(screen.queryByTestId("poc-detail-acted")).not.toBeInTheDocument();
     expect(postAct).toHaveBeenCalledWith(4, "stop", {});
     await waitFor(() => expect(getDetail).toHaveBeenCalledTimes(2));
     expect(getRevisions).toHaveBeenCalledTimes(2);

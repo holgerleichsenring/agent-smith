@@ -33,6 +33,9 @@ internal sealed record PocDetailAnswer(
     /// <summary>2026-12-01-bfd2a: its hand-overs, newest first (PocTransferView).</summary>
     public IReadOnlyList<PocTransferView> Transfers { get; init; } = [];
 
+    /// <summary>2026-12-02-8d8d: its cluster-act runs, newest first (PocActHistory) — the live card and the story's act rows.</summary>
+    public IReadOnlyList<PocActRunView> ActRuns { get; init; } = [];
+
     /// <summary>2026-12-01-9351b: who makes it — the People panel.</summary>
     public Makers.PocMakersView? Makers { get; init; }
 }

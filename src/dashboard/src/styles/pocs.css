@@ -305,3 +305,34 @@
 .mock-pocs .poc-naming { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .mock-pocs .poc-naming-open { flex-direction: column; align-items: stretch; max-width: 420px; }
 .mock-pocs .poc-bad { color: var(--bad); }
+/* 2026-12-02-8d8d: an act's run live at the top of the cluster card, its row in the story, and the story's fold line. */
+.mock-pocs .poc-act-live { margin: 4px 0 10px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--run) 45%, var(--line-2)); border-radius: var(--r); background: color-mix(in srgb, var(--run) 7%, var(--panel)); }
+.mock-pocs .poc-act-live.done { border-color: color-mix(in srgb, var(--ok) 45%, var(--line-2)); background: color-mix(in srgb, var(--ok) 7%, var(--panel)); }
+.mock-pocs .poc-act-live.failed { border-color: color-mix(in srgb, var(--bad) 55%, var(--line-2)); background: color-mix(in srgb, var(--bad) 7%, var(--panel)); }
+.mock-pocs .poc-act-live-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; font-size: 14px; }
+.mock-pocs .poc-act-live.failed .poc-act-live-head b { color: var(--bad); }
+.mock-pocs .poc-act-bar { display: flex; gap: 4px; margin: 10px 0 8px; }
+.mock-pocs .poc-act-bar i { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+.mock-pocs .poc-act-bar i.done { background: var(--ok); }
+.mock-pocs .poc-act-bar i.bad { background: var(--bad); }
+.mock-pocs .poc-act-bar i.running { background: var(--run); animation: poc-pulse 1.4s ease-in-out infinite; }
+.mock-pocs .poc-act-steps { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.mock-pocs .poc-act-steps li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; padding: 3px 0; }
+.mock-pocs .poc-act-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--line); }
+.mock-pocs .poc-act-steps li.done .poc-act-dot { background: var(--ok); border-color: var(--ok); }
+.mock-pocs .poc-act-steps li.bad .poc-act-dot { background: var(--bad); border-color: var(--bad); }
+.mock-pocs .poc-act-steps li.running .poc-act-dot { border-color: var(--run); background: color-mix(in srgb, var(--run) 35%, transparent); }
+.mock-pocs .poc-act-steps li.pending .poc-act-step-label { color: var(--ink-3); }
+.mock-pocs .poc-act-step-label { overflow-wrap: anywhere; }
+.mock-pocs .poc-act-step-time { color: var(--ink-3); font-size: 12px; text-align: right; }
+.mock-pocs .poc-act-step-line { grid-column: 2 / 4; color: var(--bad); overflow-wrap: anywhere; }
+.mock-pocs .poc-act-reason { margin: 8px 0 0; color: var(--bad); font-size: 13px; overflow-wrap: anywhere; }
+.mock-pocs .poc-act-live-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 8px; font-size: 13px; }
+.mock-pocs .poc-act-live-foot:empty { display: none; }
+.mock-pocs .poc-act-live a, .mock-pocs .poc-act-line a, .mock-pocs .poc-act-entry a { color: var(--ink); }
+.mock-pocs .poc-act-line { margin: 0 0 8px; }
+.mock-pocs .poc-act-entry { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 6px 10px; align-items: center; padding: 10px 14px; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--panel); font-size: 13.5px; }
+.mock-pocs .poc-act-entry-what { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .mock-pocs .poc-act-entry { grid-template-columns: auto minmax(0, 1fr); } }
+.mock-pocs .poc-story-fold { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 14px; border: 1px dashed var(--line-2); border-radius: var(--r); }
+@media (prefers-reduced-motion: reduce) { .mock-pocs .poc-act-bar i.running { animation: none; } }

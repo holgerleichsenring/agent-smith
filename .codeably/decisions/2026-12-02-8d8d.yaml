@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-8d8d
+
+decisions:
+  - category: Implementation
+    chose: "Stop, Start, Apply and Roll back show their run live at the top of the 'In the cluster' card (headline, started N s ago, segmented bar, the run's steps with times and the running sentence), then 'Applied · took 48 s · 10:53', then one line"
+    over: "The started notice above the page with a link to the Rollout page, and buttons that come back as soon as the POST answers"
+    reason: "decider: operator (approved mock; 'the button is back so fast that the user thinks nothing happened'). The card replaces the poc-acted notice for these four acts; a delete keeps it (out of scope, danger zone)."
+  - category: Implementation
+    chose: "No duration estimate: no median, no server field, no 'usually about' text"
+    over: "The median of the PoC's last finished runs of the same act, target-wide as fallback, computed by the server"
+    reason: "decider: operator, after the first brief ('estimates are usually wrong anyway'). Elapsed time and each finished step's time stay."
+  - category: Implementation
+    chose: "The card's steps are the act run's own steps from the PoC run-steps route (all but the internal ones, in the server's order, planned ones included); only the words are the dashboard's: PocAct, SealPocVariables, GitOpsCommit, PocRolloutFollow have story words, any other step its server display name"
+    over: "A fixed Deployment commit → Rollout → Live: address check list as in the mock"
+    reason: "The brief asks to derive the steps from the run. So the bar shows four segments (desired state, seal, deployment commit, rollout) where the mock drew three, and there is no separate Live step: the act run ends with the rollout follow, which already checks the address without Argo CD (d5ff)."
+  - category: Implementation
+    chose: "PocActHistory: a PoC's act runs are read from the runs its audit entries and LastRunId name, filtered by preset (stop, start, rollback, apply), with outcome running / done / failed (an unfinished run that is not the live one failed; cancelled is failed)"
+    over: "A new PoC-run link table written at claim time, or matching runs by the poc- project"
+    reason: "Runs carry no PoC id and the poc- project is per person; the audit and LastRunId are what the PoC run-steps route already admits, so every listed run's steps are readable. Gap, stated in the spec: an act that failed before its commit has no audit entry and drops out once the next run claims the PoC. Recording an act run at claim time needs a schema change and is its own spec."
+  - category: Implementation
+    chose: "Concurrent acts: the UI waits ('Waits until Apply is done.', or 'Waits until the PoC's current run is done.' for any other live run); the server already refuses a second run with 409 through PocRunGate"
+    over: "A new server check"
+    reason: "The run gate's claim is the one serialisation of a PoC's runs; the UI only makes it visible."
+  - category: Implementation
+    chose: "Optimistic pending: the click shows its act running until a page read lists the run id the POST returned; a refused POST drops it and shows the refusal; gating reads pending or the newest running act or liveRunId, never busy alone"
+    over: "Showing progress only once the server's read names the run"
+    reason: "busy clears when the POST answers, before the next read lists the run; the buttons came back in that gap."
+  - category: Implementation
+    chose: "A finished act stays open for ACT_DONE_SHOWN_MS (30 s) when this page watched it run, then folds to one line 'Applied 2m ago'; on a page load it is that line at once. A failed act stays open while it is the PoC's last run"
+    over: "Folding on the next page load only, or a configurable delay"
+    reason: "A presentation delay, long enough to read the outcome; a UI constant, not a server limit."
+  - category: Implementation
+    chose: "Retry on a failed Stop, Start or Apply posts the same act again; a failed Roll back says to roll back again from its revision"
+    over: "The 7adeb retry route"
+    reason: "That route re-runs a revision's poc-deploy (PocRetryRule); an act's retry is the act itself. A rollback's revision is not on the act run, so its retry stays on the revision row."
+  - category: Implementation
+    chose: "The card owns a failed act's alert: PocFailureLine is hidden while the PoC's last run is a failed cluster act and stays for every other failed last run"
+    over: "Both the failure line and the red card"
+    reason: "Adversarial review: the same failure would show twice."
+  - category: Implementation
+    chose: "Act runs are rows of the PoC's story, interleaved with the revisions by time (act, outcome, by whom and when, duration, Rollout page); the audit list stays the full trail"
+    over: "Act rows in the audit list, or dropping the audit list"
+    reason: "The mock's History card is the story feed. The audit list holds every act (import, makers, transfers, expiry) without outcome or duration; the story rows show what the audit cannot."
+  - category: Implementation
+    chose: "A revision in the story is live only while its own run is the PoC's live run, and its steps are re-read on that condition"
+    over: "The newest revision live for any live run"
+    reason: "Adversarial review: during a Stop the newest revision read 'on its way' beside the running act."
+  - category: Implementation
+    chose: "Story fold: always the current revision (none: the newest), the newest revision and a running act; then STORY_RECENT_SHOWN (3) most recent other entries; the rest folds into one line '45 older revisions · 4 went live · 1 older action · last 30 Sept' with Show all, which shows everything in place"
+    over: "Pinning every revision newer than the current one; client paging of 20 at a time; server paging"
+    reason: "decider: operator ('what does the UI look like with 50?'). Pinning every newer revision lets 40 failed uploads defeat the fold (review). The revisions route answers every row and the summary needs counts over all of them; 50 rows are a few KB, so Show all shows them all, and Roll back on an older revision is reachable there. 3 is a presentation constant: enough to see what happened lately."
+  - category: Implementation
+    chose: "No grouping of consecutive failed attempts between two live revisions"
+    over: "'4 attempts before r5 didn't go live' as one expandable row"
+    reason: "The fold already bounds the visible rows; a second fold inside the feed adds its own expand state for little gain. Asked for only if it stayed simple."

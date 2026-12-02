@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/hooks/useT";
-import type { TextKey } from "@/lib/i18n/translate";
 import { pocRolloutPagePath } from "@/lib/pocRevisionPath";
 import {
   getPocDetail, getPocRevisions, postPocAct, postPocExtend, postPocReminderSeen, retryPocRevision, type PocActed, type PocActBody,
   type PocAct, type PocDetail, type PocExtended, type PocOverruled, type PocRevisionRow,
 } from "@/lib/pocsApi";
 import { ActButtons } from "./ActButtons";
+import { useActProgress } from "./useActProgress";
+import { isClusterAct } from "@/lib/pocClusterActs";
 import { actRefusal } from "./actRefusal";
 import { AuditList } from "./AuditList";
 import { DeleteDialog } from "./DeleteDialog";
@@ -37,6 +38,8 @@ import "@/styles/pocs.css";
 // 2026-12-01-9351b: a People panel in the side rail names the owner and the co-makers and changes who works on it.
 // 2026-12-01-7cfbc: the revisions are the PoC's story (PocStory), and the page re-reads itself while the server names a
 // run of the PoC under way (liveRunId), so the story advances without a reload; it stops once none is.
+// 2026-12-02-8d8d: a cluster act shows its run live in the cluster card (useActProgress, PocActLive) and as a row of the
+// story; a delete keeps the started notice.
 
 const POCS_LIST_PATH = "/pocs";
 
@@ -95,19 +98,14 @@ export function PocDetailPage({ pocId }: { pocId: number }) {
   );
 }
 
-const ACT_STARTED: Record<PocAct, TextKey> = {
-  stop: "pocs.detail.started.stop",
-  start: "pocs.detail.started.start",
-  rollback: "pocs.detail.started.rollback",
-  apply: "pocs.detail.started.apply",
-  delete: "pocs.detail.started.delete",
-};
 
 export function PocDetailView({ poc, revisions, reread }: { poc: PocDetail; revisions: PocRevisionRow[]; reread: () => void }) {
   const t = useT();
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
-  const [acted, setActed] = useState<{ act: PocAct; run: PocActed } | null>(null);
+  // 2026-12-02-8d8d: the cluster card follows stop, start, rollback and apply; only a delete keeps the started notice.
+  const [deleting, setDeleting] = useState<PocActed | null>(null);
+  const progress = useActProgress(poc);
   const [extended, setExtended] = useState<PocExtended | null>(null);
   const [retried, setRetried] = useState<PocOverruled | null>(null);
   // The delete dialog opens where it was asked for: the danger zone or the expiry banner.
@@ -125,12 +123,15 @@ export function PocDetailView({ poc, revisions, reread }: { poc: PocDetail; revi
   const onAct = async (act: PocAct, body: PocActBody = {}): Promise<boolean> => {
     setBusy(true);
     setRefusal(null);
+    if (isClusterAct(act)) progress.begin(act);
     try {
       const run = await postPocAct(poc.id, act, body);
-      setActed({ act, run });
+      if (isClusterAct(act)) progress.queued(run.runId);
+      else setDeleting(run);
       reread();
       return true;
     } catch (err) {
+      progress.drop();
       setRefusal(actRefusal(t, err));
       return false;
     } finally {
@@ -165,6 +166,8 @@ export function PocDetailView({ poc, revisions, reread }: { poc: PocDetail; revi
     }
   };
   const retry = poc.retryRevision ?? null;
+  // 2026-12-02-8d8d: a failed act's alert is the cluster card's; the failure line stays for every other failed last run.
+  const actOwnsFailure = progress.card?.kind === "run" && progress.card.last && progress.card.run.outcome === "failed";
 
   const deleteDialog = poc.acts.delete
     ? <DeleteDialog name={poc.title || poc.name} busy={busy} onAct={onAct} onClose={() => setDeleteFrom(null)} />
@@ -180,10 +183,10 @@ export function PocDetailView({ poc, revisions, reread }: { poc: PocDetail; revi
           {deleteFrom === "banner" && deleteDialog}
         </LifetimeBanner>
       )}
-      {acted && (
-        <div className="poc-acted" role="status" data-testid="poc-detail-acted" data-act={acted.act}>
-          {t(ACT_STARTED[acted.act])}{" "}
-          <Link href={pocRolloutPagePath(poc.id, acted.run.runId)} data-testid="poc-detail-acted-run">{t("pocs.rollout.title")} →</Link>
+      {deleting && (
+        <div className="poc-acted" role="status" data-testid="poc-detail-acted" data-act="delete">
+          {t("pocs.detail.started.delete")}{" "}
+          <Link href={pocRolloutPagePath(poc.id, deleting.runId)} data-testid="poc-detail-acted-run">{t("pocs.rollout.title")} →</Link>
         </div>
       )}
       {retried && (
@@ -192,7 +195,7 @@ export function PocDetailView({ poc, revisions, reread }: { poc: PocDetail; revi
           <Link href={pocRolloutPagePath(poc.id, retried.runId)} data-testid="poc-detail-retried-run">{t("pocs.rollout.title")} →</Link>
         </div>
       )}
-      {poc.lastFailure && (
+      {poc.lastFailure && !actOwnsFailure && (
         <PocFailureLine pocId={poc.id} failure={poc.lastFailure} testId="poc-detail-failure" alert busy={busy}
           onRetry={retry !== null ? () => void onRetry(retry) : undefined} />
       )}
@@ -200,7 +203,7 @@ export function PocDetailView({ poc, revisions, reread }: { poc: PocDetail; revi
       {!poc.lastFailure && <ArgoRefusedNote pocId={poc.id} revisions={revisions} />}
       <div className="poc-cols poc-detail-cols">
         <div className="poc-col-main">
-          <PocStory poc={poc} revisions={revisions} mayRollBack={poc.acts.rollback} busy={busy} onAct={onAct}
+          <PocStory poc={poc} revisions={revisions} mayRollBack={poc.acts.rollback} busy={busy || !!progress.busyAct} onAct={onAct}
             onRetry={(revision) => void onRetry(revision)} />
           <PocDetailVariables pocId={poc.id} mayAct={poc.mayAct} onSaved={reread} />
           <AuditList pocId={poc.id} audit={poc.audit} />
@@ -210,7 +213,7 @@ export function PocDetailView({ poc, revisions, reread }: { poc: PocDetail; revi
           {/* 2026-12-01-9351b: who works on it. */}
           {poc.makers && <PeoplePanel key={JSON.stringify(poc.makers)} pocId={poc.id} makers={poc.makers} onChanged={reread} />}
           <DesiredState desired={poc.desired} />
-          <ActButtons poc={poc} busy={busy} onAct={onAct} />
+          <ActButtons poc={poc} busy={busy} onAct={onAct} progress={progress} />
           <ReadinessSetting key={poc.desired.readinessPath ?? "tcp"} current={poc.desired.readinessPath}
             maxChars={poc.readinessPathMaxChars} enabled={poc.acts.apply} busy={busy} onAct={onAct} />
           {/* 2026-12-01-bfd2b: an admin hands the PoC over to a project; not a danger, so above the zone. */}

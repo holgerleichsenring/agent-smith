@@ -464,6 +464,26 @@ export interface PocDetail {
   transfers?: PocTransfer[];
   /** 2026-12-01-9351b: who makes it — the People panel. */
   makers?: PocMakers | null;
+  /** 2026-12-02-8d8d: its cluster-act runs, newest first — the live card in "In the cluster" and the story's act rows. */
+  actRuns?: PocActRun[];
+}
+
+/** 2026-12-02-8d8d: the acts whose run the cluster card follows live. */
+export type PocClusterAct = Extract<PocAct, "stop" | "start" | "rollback" | "apply">;
+
+/** 2026-12-02-8d8d: one cluster-act run. actor is null until the act's commit landed; a failed run carries its sentence;
+ *  expiry marks the lifetime pass's stop. */
+export interface PocActRun {
+  runId: string;
+  act: PocClusterAct;
+  actor: string | null;
+  byYou: boolean;
+  /** ISO timestamps. */
+  startedAt: string;
+  finishedAt: string | null;
+  outcome: "running" | "done" | "failed";
+  reason: string | null;
+  expiry: boolean;
 }
 
 // 2026-12-01-bfd2b: an admin hands a PoC over to a project — GET /api/pocs/{id}/transfer lists the projects it may go to,
