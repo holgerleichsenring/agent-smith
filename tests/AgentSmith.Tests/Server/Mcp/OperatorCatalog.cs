@@ -11,7 +11,7 @@ namespace AgentSmith.Tests.Server.Mcp;
 /// </summary>
 internal static class OperatorCatalog
 {
-    private const string GateEnvVar = "AGENTSMITH_UI_API_ENABLED";
+    private const string GateEnvVar = "CODEABLY_UI_API_ENABLED";
 
     public static McpToolCatalog Composed()
     {

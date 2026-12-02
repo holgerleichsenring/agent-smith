@@ -1,7 +1,7 @@
 namespace AgentSmith.Contracts.Models.Configuration;
 
 /// <summary>
-/// p0151d: per-pipeline cost cap. Bound from the agentsmith.yml
+/// p0151d: per-pipeline cost cap. Bound from the codeably.yml
 /// <c>pipeline_cost_cap:</c> section. The runtime checks the active
 /// PipelineCostTracker against the resolved cap on every Track callback;
 /// when the cap is hit, the pipeline step runner skips remaining LLM-driven

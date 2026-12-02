@@ -12,7 +12,7 @@ namespace AgentSmith.PipelineHarness.Presets;
 /// </summary>
 internal static class DockerAvailability
 {
-    public const string OptInEnv = "AGENTSMITH_HARNESS_DOCKER";
+    public const string OptInEnv = "CODEABLY_HARNESS_DOCKER";
 
     public static bool IsAvailable(out string detail)
     {
@@ -50,7 +50,7 @@ internal static class DockerAvailability
     }
 
     public const string CoverageNotExercised =
-        "DOCKER TIER NOT EXERCISED — set AGENTSMITH_HARNESS_DOCKER=1 to enable. " +
+        "DOCKER TIER NOT EXERCISED — set CODEABLY_HARNESS_DOCKER=1 to enable. " +
         "The docker-tier tier reproduces the p0198 NU1301 falsifiability anchor " +
         "(clean container, missing registries block → dotnet restore fails) and the " +
         "full p97b689d PersistWorkBranch wiring against a real bare git remote. " +

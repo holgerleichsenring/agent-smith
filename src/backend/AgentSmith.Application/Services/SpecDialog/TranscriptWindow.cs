@@ -9,7 +9,7 @@ namespace AgentSmith.Application.Services.SpecDialog;
 /// is rendered whole, as it always was; past that, the latest digest stands in for the turns it folded, the pinned
 /// ones among them stay verbatim, and every later turn follows. A fold is due only once the verbatim tail outgrows the
 /// bound, and it folds down to the window's keep-recent bound, so a fold follows at least that much new conversation.
-/// 2026-11-12-cd4cl: the bounds are <see cref="TranscriptWindowConfig"/>, read from agentsmith.yml.
+/// 2026-11-12-cd4cl: the bounds are <see cref="TranscriptWindowConfig"/>, read from codeably.yml.
 /// </summary>
 public static class TranscriptWindow
 {

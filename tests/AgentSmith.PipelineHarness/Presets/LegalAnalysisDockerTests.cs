@@ -14,7 +14,7 @@ namespace AgentSmith.PipelineHarness.Presets;
 ///   C: no prerequisites -> EnsurePrerequisites skip, BootstrapDocument
 ///      fails when markitdown is absent (install step is the gate)
 ///
-/// Each test runs only when AGENTSMITH_HARNESS_DOCKER=1 AND the docker
+/// Each test runs only when CODEABLY_HARNESS_DOCKER=1 AND the docker
 /// daemon is reachable; either gate failing produces a loud Skip log per
 /// the harness convention. CI sets neither, so CI never picks the heavy
 /// tier up.

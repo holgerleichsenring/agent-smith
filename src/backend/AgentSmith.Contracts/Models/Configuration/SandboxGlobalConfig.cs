@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace AgentSmith.Contracts.Models.Configuration;
 
 /// <summary>
-/// Process-wide sandbox defaults, loaded from agentsmith.yml's top-level
+/// Process-wide sandbox defaults, loaded from codeably.yml's top-level
 /// <c>sandbox:</c> block. Per-project <see cref="SandboxConfig"/> blocks
 /// override these field-by-field.
 /// </summary>

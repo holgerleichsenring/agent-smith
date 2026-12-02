@@ -8,7 +8,7 @@ Configuration for a server lives in the database and you edit it in the dashboar
 
 For a single repo it is five entries: one secret, one agent, one repository, one tracker, and one project that ticks that repo.
 
-The full tour is on [The Config studio](../configure-it/config-studio.md); what follows is the same wiring written as YAML, which is what the CLI reads directly and what `agent-smith config import` takes.
+The full tour is on [The Config studio](../configure-it/config-studio.md); what follows is the same wiring written as YAML, which is what the CLI reads directly and what `codeably config import` takes.
 
 ## The same thing as YAML
 

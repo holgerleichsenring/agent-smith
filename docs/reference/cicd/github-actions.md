@@ -1,6 +1,6 @@
 # GitHub Actions
 
-The examples assume the repository carries `ci/agentsmith.yml` with an agent named `ci-scan`, as described on the [CI/CD overview](index.md#what-a-ci-run-needs).
+The examples assume the repository carries `ci/codeably.yml` with an agent named `ci-scan`, as described on the [CI/CD overview](index.md#what-a-ci-run-needs).
 
 ## Security scan with SARIF upload
 
@@ -31,15 +31,15 @@ jobs:
       - name: Download codeably
         run: |
           curl -fsSL -o agent-smith \
-            https://github.com/codeably-ai/codeably/releases/latest/download/agent-smith-linux-x64
+            https://github.com/codeably-ai/codeably/releases/latest/download/codeably-linux-x64
           chmod +x agent-smith
 
       - name: Run security scan
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          ./agent-smith security-scan \
-            --config ci/agentsmith.yml \
+          ./codeably security-scan \
+            --config ci/codeably.yml \
             --agent ci-scan \
             --source-path . \
             --output console,sarif,markdown \
@@ -79,15 +79,15 @@ jobs:
       - name: Download codeably
         run: |
           curl -fsSL -o agent-smith \
-            https://github.com/codeably-ai/codeably/releases/latest/download/agent-smith-linux-x64
+            https://github.com/codeably-ai/codeably/releases/latest/download/codeably-linux-x64
           chmod +x agent-smith
 
       - name: Run API security scan
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          ./agent-smith api-scan \
-            --config ci/agentsmith.yml \
+          ./codeably api-scan \
+            --config ci/codeably.yml \
             --agent ci-scan \
             --swagger https://api.staging.example.com/swagger/v1/swagger.json \
             --target https://api.staging.example.com \
@@ -117,13 +117,13 @@ Post the Markdown report as a sticky PR comment:
 
 ## Other runners
 
-For ARM64 runners, download `agent-smith-linux-arm64`. On macOS runners, use `agent-smith-osx-arm64` (Apple silicon) or `agent-smith-osx-x64`:
+For ARM64 runners, download `codeably-linux-arm64`. On macOS runners, use `codeably-osx-arm64` (Apple silicon) or `codeably-osx-x64`:
 
 ```yaml
       - name: Download codeably (ARM64)
         run: |
           curl -fsSL -o agent-smith \
-            https://github.com/codeably-ai/codeably/releases/latest/download/agent-smith-linux-arm64
+            https://github.com/codeably-ai/codeably/releases/latest/download/codeably-linux-arm64
           chmod +x agent-smith
 ```
 

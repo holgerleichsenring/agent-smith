@@ -61,7 +61,7 @@ public sealed class FileConfigStoreTests : IDisposable
             pipeline: code
         secrets:
           token: x
-          github_token: ${AGENTSMITH_TEST_GH_TOKEN}
+          github_token: ${CODEABLY_TEST_GH_TOKEN}
         """;
 
     [Fact]
@@ -96,7 +96,7 @@ public sealed class FileConfigStoreTests : IDisposable
     [Fact]
     public void ExportYaml_BundledExample_RoundTripsThroughRealLoader()
     {
-        var examplePath = Path.Combine(AppContext.BaseDirectory, "Configuration", "TestData", "agentsmith.example.yml");
+        var examplePath = Path.Combine(AppContext.BaseDirectory, "Configuration", "TestData", "codeably.example.yml");
         var (store, _) = NewStore(File.ReadAllText(examplePath));
         var loader = RealLoader();
         var original = loader.LoadConfig(examplePath);
@@ -110,7 +110,7 @@ public sealed class FileConfigStoreTests : IDisposable
     [Fact]
     public void AgentEntity_FullSurface_ProjectsFromBundledExample()
     {
-        var examplePath = Path.Combine(AppContext.BaseDirectory, "Configuration", "TestData", "agentsmith.example.yml");
+        var examplePath = Path.Combine(AppContext.BaseDirectory, "Configuration", "TestData", "codeably.example.yml");
         var (store, _) = NewStore(File.ReadAllText(examplePath));
 
         var agent = store.GetAgents().Single(a => a.Id == "claude-default");

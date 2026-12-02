@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-ab71a
+goal: "Every hidden marker codeably writes into tickets, pull requests, repository files and Kubernetes manifests carries the codeably name; both the old and the new form are read."
+
+applies_to: "default (FramedTicketRegion, JiraAdfRegion, TicketLabelNote/Stripper, OpenQuestionsCommentMarkers, OwnTicketComment, OwnPrNoteMarker, PR and comment markers, principles marker, PoC pipeline/sealed-secret comments, PocManifestNames/ArgoDeploymentRead, AzureDevOpsPrReviewVoteWebhookHandler)"
+
+requires: [2026-11-30-de1ed, 2026-11-30-de1ee]
+
+upgrade_impact: "Nothing to do. Markers written before the upgrade keep working; new ones say codeably. A PoC's pod template changes its checksum annotation key once at its next deploy, which restarts its pods once. An Azure DevOps vote subscription may keep sending X-AgentSmith-Change."
+
+facts:
+  - claim: "The spec region and the label note are marker pairs 'agentsmith:spec:begin/end' and 'agentsmith:note:begin/end'; a rewrite and the stripper match only those spellings."
+    evidence: "src/backend/AgentSmith.Contracts/Tickets/FramedTicketRegion.cs:30; src/backend/AgentSmith.Application/Services/SpecDialog/TicketLabelNote.cs:28"
+  - claim: "Hidden PR/comment markers are spelled '<!-- agentsmith:…' (sibling-prs, pr-review, rework, handback, derived-spec, command) and '<!-- agent-smith:base-refresh -->', '<!--agent-smith:open-questions-->'; OwnPrNoteMarker decides 'ours' by the '<!-- agentsmith:' prefix."
+    evidence: "src/backend/AgentSmith.Contracts/Reviews/OwnPrNoteMarker.cs:7; src/backend/AgentSmith.Application/Services/Handlers/RefreshBranchBaseHandler.cs:32"
+  - claim: "The PoC checksum annotation is 'agent-smith.io/variables-checksum', set by the render and read back from Argo CD's live manifest."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocManifestNames.cs:15; src/backend/AgentSmith.Infrastructure/Services/Providers/Argo/ArgoDeploymentRead.cs:14"
+  - claim: "The pod label 'agent-smith.io/poc' sits in the Deployment's spec.selector.matchLabels, which Kubernetes does not let an update change."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocDeploymentFields.cs:22"
+  - claim: "Operator 2026-12-02: write the new form, read both everywhere codeably parses them; Redis keys and token claims stay."
+    evidence: "observed: 2026-12-02, operator brief of series 2026-12-02-ab71"
+
+scope:
+  in: >
+    ONE TYPE: Contracts/Naming/RenamedMarker(Current, Retired) — Current is written; In(text), IndexIn(text), StartsIn(text)
+    and Forms read both. Every marker below is a RenamedMarker; regexes match '(?:codeably|agentsmith)'.
+    TICKETS: spec region and label note pairs -> codeably:spec:*/codeably:note:* (a pair may mix forms); Jira ADF
+    region finds either; open-questions HTML marker -> <!--codeably:open-questions-->; OwnTicketComment lists both.
+    PULL REQUESTS: sibling-prs (SpecPrBody and InitCommitHandler's copy; PrCrossLinkHandler replaces either), pr-review
+    (old comments deleted by both prefixes), base-refresh (threads resolved by both), rework (FullSetPrNotice and
+    ReworkTexts' copy), handback, derived-spec, command -> '<!-- codeably:…'. OwnPrNoteMarker.IsOurs and a new
+    StartsWithOurs accept '<!-- codeably:' and '<!-- agentsmith:'; PrStandingAct, PrCommentCommandAdmission (the webhook
+    loop guard) and ConversationPrEntries read through them. A new base-refresh note now counts as ours (the old
+    '<!-- agent-smith:' one never did): a refusal note was being read as reviewer feedback.
+    FILES: principles marker 'codeably:principles composed=…' written, both read; PoC pipeline '# codeably: poc-build'
+    written, IsOurs reads both; sealed-secret and app-template comments say codeably (comments only, never read).
+    KUBERNETES: render sets codeably.ai/variables-checksum and removes agent-smith.io/variables-checksum; Argo read takes
+    the new key, else the old; the starter template and docs use the new key.
+    AZURE DEVOPS: the vote delivery is recognised by X-Codeably-Change, or X-AgentSmith-Change until ab71g; docs name
+    the new one.
+  out: >
+    agent-smith.io/poc (immutable selector: renaming it fails every existing PoC's sync). Docker container labels
+    agent-smith.* and sandbox pod metadata (app=agentsmith-sandbox, agentsmith.io/job-ids): a sandbox lives one run and
+    the reaper finds it by them, so a rename orphans in-flight ones. Persisted actor names, '@agent-smith', metric names,
+    Redis keys, token claims (operator). This repository's own issue workflow label (a second trigger is not a marker).
+    Rolling upgrade window: an old replica reads a new '<!-- codeably:' note as foreign and at most re-reads a record. Old forms are read for good, as de1ee decided for comments:
+    tickets and pull requests are never migrated.
+
+steps:
+  - id: type
+    action: "RenamedMarker in Contracts with In/IndexIn/StartsIn/Forms."
+  - id: tickets
+    action: "Spec region, label note, Jira ADF, open questions, OwnTicketComment."
+  - id: prs
+    action: "PR markers, OwnPrNoteMarker, delete/resolve by both forms, cross-link replace."
+  - id: files
+    action: "Principles marker, PoC pipeline marker, comments."
+  - id: k8s
+    action: "Checksum annotation write/remove/read; starter template; docs."
+  - id: azdo
+    action: "Vote header pair; docs; workflow label."
+
+tests:
+  - "RenamedMarkerTests: In_EitherForm_True; IndexIn_EarliestOfBoth; Forms_CurrentFirst"
+  - "RenamedMarkerReadTests: SpecRegion_RetiredPair_Replaced; LabelNote_RetiredPair_Stripped; OpenQuestions_RetiredHtml_Recognised; OwnPrNote_BothPrefixes_Ours; Principles_RetiredMarker_Read; PocPipeline_RetiredMarker_Ours; Argo_RetiredAnnotation_Read; Argo_NewWins; VoteHeader_Both"
+  - "TicketRegionRewriteTests and the PocRenderRig tests updated to the codeably forms"
+
+done:
+  - given: "a ticket whose spec region was written before the upgrade"
+    when: "the spec is amended"
+    then: "the old region is replaced by one marked codeably:spec:begin/end"
+  - given: "a PoC whose live Deployment carries only agent-smith.io/variables-checksum"
+    when: "a rollout follow compares the checksum"
+    then: "it reads the old key"
+  - "grep -rnE '<!-- ?agent-?smith:|agentsmith:(spec|note|principles)|agent-smith: poc|agent-smith\\.io/variables' over src/backend non-test code hits only the retired forms of RenamedMarker values."
+  - "dotnet build, the full suite and the spec gate are green."

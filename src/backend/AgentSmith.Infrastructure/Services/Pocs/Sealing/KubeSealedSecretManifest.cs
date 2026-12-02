@@ -18,7 +18,7 @@ public sealed class KubeSealedSecretManifest
     {
         ArgumentNullException.ThrowIfNull(encrypted);
         var yaml = new StringBuilder()
-            .Append("# agent-smith: sealed for ").Append(ns).Append('/').Append(name).Append('\n')
+            .Append("# codeably: sealed for ").Append(ns).Append('/').Append(name).Append('\n')
             .Append("apiVersion: bitnami.com/v1alpha1\nkind: SealedSecret\nmetadata:\n").Append(Annotations(scope, "  "))
             .Append("  name: ").Append(name).Append("\n  namespace: ").Append(ns).Append('\n')
             .Append("spec:\n  encryptedData:\n");

@@ -34,7 +34,7 @@ projects:
         token: harness-feed-token
 
 secrets:
-  gh_token: ${AGENTSMITH_TEST_AZDO_TOKEN}
+  gh_token: ${CODEABLY_TEST_AZDO_TOKEN}
 
 skills:
   source: default

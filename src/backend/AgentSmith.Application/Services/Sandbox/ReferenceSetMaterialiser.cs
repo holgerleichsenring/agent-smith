@@ -21,7 +21,11 @@ namespace AgentSmith.Application.Services.Sandbox;
 public sealed class ReferenceSetMaterialiser(
     IReferenceSetReader sets, ISandboxFileReaderFactory files, ISandboxBinaryFileWriter bytes)
 {
-    internal const string Marker = ".agentsmith-reference";
+    internal const string Marker = ".codeably-reference";
+
+    /// <summary>2026-12-02-ab71b: the marker a sandbox held before the rename; never read (the set is copied once
+    /// more), only removed with the new one.</summary>
+    internal const string RetiredMarker = ".agentsmith-reference";
     private static readonly UTF8Encoding StrictUtf8 = new(false, throwOnInvalidBytes: true);
 
     /// <summary>The set in the sandbox, and its content hash.</summary>

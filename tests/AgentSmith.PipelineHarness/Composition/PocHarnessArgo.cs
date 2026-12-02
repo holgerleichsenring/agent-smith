@@ -38,7 +38,7 @@ internal sealed class PocHarnessArgo(Func<string[], Task<string>> origin) : IArg
             .First(c => ((YamlScalarNode)c["name"]).Value == "app");
         var replicas = int.Parse(((YamlScalarNode)spec["replicas"]).Value!, System.Globalization.CultureInfo.InvariantCulture);
         return [new ArgoLiveDeployment("app", [((YamlScalarNode)container["image"]).Value!],
-            ((YamlScalarNode)annotations["agent-smith.io/variables-checksum"]).Value, replicas, 1, 1, replicas, replicas)];
+            ((YamlScalarNode)annotations["codeably.ai/variables-checksum"]).Value, replicas, 1, 1, replicas, replicas)];
     }
 
     private async Task<YamlMappingNode?> DeploymentAsync(string application)

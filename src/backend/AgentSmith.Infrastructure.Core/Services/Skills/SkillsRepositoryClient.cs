@@ -1,13 +1,14 @@
 using System.Security.Cryptography;
 using AgentSmith.Contracts.Services;
 using Microsoft.Extensions.Logging;
+using AgentSmith.Contracts.Naming;
 
 namespace AgentSmith.Infrastructure.Core.Services.Skills;
 
 /// <summary>
 /// Downloads, verifies (SHA256), and atomically extracts the skill catalog
 /// tarball. Default release URL is the <c>codeably-ai/codeably-skills</c>
-/// GitHub release; overridable via the <c>AGENTSMITH_SKILLS_REPOSITORY_URL</c>
+/// GitHub release; overridable via the <c>CODEABLY_SKILLS_REPOSITORY_URL</c>
 /// environment variable for air-gap mirrors.
 /// </summary>
 public sealed class SkillsRepositoryClient(
@@ -16,11 +17,11 @@ public sealed class SkillsRepositoryClient(
     ILogger<SkillsRepositoryClient> logger) : ISkillsRepositoryClient
 {
     private const string DefaultRepoUrl = "https://github.com/codeably-ai/codeably-skills";
-    private const string EnvOverride = "AGENTSMITH_SKILLS_REPOSITORY_URL";
+    private const string EnvOverride = "CODEABLY_SKILLS_REPOSITORY_URL";
 
     public Uri ResolveReleaseUrl(string version)
     {
-        var baseUrl = Environment.GetEnvironmentVariable(EnvOverride);
+        var baseUrl = ProductVariables.Get(EnvOverride);
         if (string.IsNullOrWhiteSpace(baseUrl))
             baseUrl = DefaultRepoUrl;
 
@@ -52,7 +53,7 @@ public sealed class SkillsRepositoryClient(
         {
             throw new InvalidOperationException(
                 $"Cannot write to skill catalog cache directory '{outputDir}'. " +
-                "Set 'skills.cache_dir' in agentsmith.yml to a writable path " +
+                "Set 'skills.cache_dir' in codeably.yml to a writable path " +
                 "(default per-user is $HOME/.cache/agentsmith/skills); the " +
                 "configured directory needs write permission for the running user.",
                 ex);

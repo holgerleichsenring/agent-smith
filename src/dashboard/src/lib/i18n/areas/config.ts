@@ -524,8 +524,8 @@ export const configMessages = {
     de: "Datenfluss-Prüfung — nur warnen oder durchsetzen",
   },
   "config.setting.trace.sub": {
-    en: "record each run's conversation, not only its numbers — AGENTSMITH_TRACE overrides it",
-    de: "die Unterhaltung jedes Runs aufzeichnen, nicht nur seine Zahlen — AGENTSMITH_TRACE überschreibt das",
+    en: "record each run's conversation, not only its numbers — CODEABLY_TRACE overrides it",
+    de: "die Unterhaltung jedes Runs aufzeichnen, nicht nur seine Zahlen — CODEABLY_TRACE überschreibt das",
   },
   "config.required": { en: "required", de: "Pflicht" },
   // 2026-11-30-4b84c: the (i) button beside a field label.
@@ -1107,10 +1107,10 @@ export const configMessages = {
   "config.import.keep": { en: "Keep current", de: "Aktuelle behalten" },
   "config.import.failed": { en: "import failed: {message}", de: "Import fehlgeschlagen: {message}" },
   "config.import.running": { en: "Importing…", de: "Wird importiert…" },
-  "config.import.button": { en: "Import agentsmith.yml ↥", de: "agentsmith.yml importieren ↥" },
+  "config.import.button": { en: "Import codeably.yml ↥", de: "codeably.yml importieren ↥" },
   "config.export.failed": { en: "export failed: {message}", de: "Export fehlgeschlagen: {message}" },
   "config.export.running": { en: "Exporting…", de: "Wird exportiert…" },
-  "config.export.button": { en: "Export agentsmith.yml ↧", de: "agentsmith.yml exportieren ↧" },
+  "config.export.button": { en: "Export codeably.yml ↧", de: "codeably.yml exportieren ↧" },
   "config.repos.discovered.title": { en: "Discovered per connection", de: "Pro Verbindung gefunden" },
   "config.repos.discovered.sub": {
     en: "what the discovery cache actually found — wire these as conn/Name",
@@ -1537,8 +1537,8 @@ export const configMessages = {
   // --- settings: data flow, trace, registries ---
   "config.dataFlow.enforce": { en: "Enforce data-flow gating", de: "Datenfluss-Prüfung durchsetzen" },
   "config.trace.enabled": {
-    en: "Record each run's conversation (AGENTSMITH_TRACE, when set, wins)",
-    de: "Die Unterhaltung jedes Runs aufzeichnen (AGENTSMITH_TRACE hat Vorrang, wenn gesetzt)",
+    en: "Record each run's conversation (CODEABLY_TRACE, when set, wins)",
+    de: "Die Unterhaltung jedes Runs aufzeichnen (CODEABLY_TRACE hat Vorrang, wenn gesetzt)",
   },
   "config.registries.label": { en: "private package feeds", de: "private Paket-Feeds" },
   "config.registries.help": {

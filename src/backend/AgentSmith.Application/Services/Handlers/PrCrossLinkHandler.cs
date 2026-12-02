@@ -61,7 +61,8 @@ public sealed class PrCrossLinkHandler(
                 logger.LogWarning("{Repo}: no body recorded; skip", entry.RepoName);
                 continue;
             }
-            var updated = body.Replace(Specs.SpecPrBody.SiblingMarker, siblings, StringComparison.Ordinal);
+            var updated = Specs.SpecPrBody.SiblingMarkers.Forms
+                .Aggregate(body, (text, marker) => text.Replace(marker, siblings, StringComparison.Ordinal));
             var provider = sourceFactory.Create(repo);
             if (await provider.UpdatePullRequestBodyAsync(entry.Url!, updated, ct))
                 patched++;

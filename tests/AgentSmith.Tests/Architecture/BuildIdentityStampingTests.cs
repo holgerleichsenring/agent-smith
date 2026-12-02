@@ -114,6 +114,30 @@ public sealed class BuildIdentityStampingTests
     private static int CountOf(string text, string needle) =>
         text.Split('\n').Count(l => l.Trim().StartsWith(needle, StringComparison.Ordinal));
 
+    /// <summary>2026-12-02-ab71d: every published image goes out under its codeably name and its old one, from one build.</summary>
+    [Fact]
+    public void EveryLeg_PublishesBothNames()
+    {
+        var text = Read(Workflow);
+        foreach (var (old, current) in new[]
+        {
+            ("agent-smith-cli", "codeably-cli"), ("agent-smith-server", "codeably-server"),
+            ("agent-smith-sandbox-agent", "codeably-sandbox-agent"), ("agentsmith-dashboard", "codeably-dashboard"),
+        })
+            text.Should().Contain($"- image: {old}\n            new_image: {current}\n");
+        text.Should().Contain("${{ env.DOCKER_NAMESPACE }}/${{ matrix.new_image }}")
+            .And.Contain("${{ env.DOCKER_NAMESPACE }}/codeably-sandbox-browser");
+    }
+
+    /// <summary>2026-12-02-ab71d: the release carries each CLI binary as codeably-&lt;rid&gt; and as agent-smith-&lt;rid&gt;.</summary>
+    [Fact]
+    public void Release_UploadsBothBinaryNames()
+    {
+        var text = Read(".github/workflows/release-please.yml");
+        text.Should().Contain("name: codeably-linux-x64").And.Contain("binary: agent-smith-linux-x64")
+            .And.Contain("./publish/${{ matrix.name }} ./publish/${{ matrix.binary }}");
+    }
+
     private static string Read(string relative)
     {
         var path = Path.Combine(RepoRoot(), relative);

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using AgentSmith.Contracts.Naming;
 using AgentSmith.Contracts.Tickets;
 
 namespace AgentSmith.Infrastructure.Services.Providers.Tickets;
@@ -26,8 +27,8 @@ internal static class JiraAdfRegion
         if (doc["content"] is not JsonArray content) doc["content"] = content = [];
         var (begin, end) = Markers(content);
         // A marker moved into a panel or list, or left without its partner, is the framework's text somewhere.
-        if (begin < 0 && (!append || content.Any(n => TextOf(n).Contains(FramedTicketRegion.BeginIdentifier, StringComparison.Ordinal)
-            || TextOf(n).Contains(FramedTicketRegion.EndIdentifier, StringComparison.Ordinal)))) return null;
+        if (begin < 0 && (!append || content.Any(n => FramedTicketRegion.BeginMarker.In(TextOf(n))
+            || FramedTicketRegion.EndMarker.In(TextOf(n))))) return null;
         var at = begin < 0 ? content.Count : begin;
         for (var i = end; i >= begin && begin >= 0; i--) content.RemoveAt(i);
         foreach (var node in Rendered(region)) content.Insert(at++, node);
@@ -37,17 +38,17 @@ internal static class JiraAdfRegion
     // The first begin paragraph and the first end paragraph after it; (-1, -1) when the pair is not whole.
     private static (int Begin, int End) Markers(JsonArray content)
     {
-        var begin = IndexOf(content, FramedTicketRegion.BeginIdentifier, 0);
-        var end = begin < 0 ? -1 : IndexOf(content, FramedTicketRegion.EndIdentifier, begin + 1);
+        var begin = IndexOf(content, FramedTicketRegion.BeginMarker, 0);
+        var end = begin < 0 ? -1 : IndexOf(content, FramedTicketRegion.EndMarker, begin + 1);
         return end < 0 ? (-1, -1) : (begin, end);
     }
 
-    private static int IndexOf(JsonArray content, string identifier, int from)
+    private static int IndexOf(JsonArray content, RenamedMarker identifier, int from)
     {
         for (var i = from; i < content.Count; i++)
             if (content[i]?["type"]?.GetValue<string>() == "paragraph"
                 && TextOf(content[i]).TrimStart().StartsWith("<!--", StringComparison.Ordinal)
-                && TextOf(content[i]).Contains(identifier, StringComparison.Ordinal))
+                && identifier.In(TextOf(content[i])))
                 return i;
         return -1;
     }

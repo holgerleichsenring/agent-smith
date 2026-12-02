@@ -21,9 +21,9 @@ jobs:
 
       - name: Scan added content in the pushed range
         env:
-          AGENTSMITH_CUSTOMER_FINGERPRINTS: ${{ secrets.AGENTSMITH_CUSTOMER_FINGERPRINTS }}
+          CODEABLY_CUSTOMER_FINGERPRINTS: ${{ secrets.AGENTSMITH_CUSTOMER_FINGERPRINTS }}
         run: |
-          if [ -z "${AGENTSMITH_CUSTOMER_FINGERPRINTS}" ]; then
+          if [ -z "${CODEABLY_CUSTOMER_FINGERPRINTS}" ]; then
             echo "::warning::No fingerprint list configured - gate inert." \
                  "Add the AGENTSMITH_CUSTOMER_FINGERPRINTS secret to arm it."
             exit 0

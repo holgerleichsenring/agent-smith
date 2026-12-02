@@ -57,7 +57,7 @@ describe("language", () => {
 
   it("CurrentLanguage_AStoredChoice_WinsOverTheBrowser", () => {
     browserSays("de-DE");
-    window.localStorage.setItem("agentsmith.language", "en");
+    window.localStorage.setItem("codeably.language", "en");
     resetLanguage();
     expect(currentLanguage()).toBe("en");
   });
@@ -74,7 +74,7 @@ describe("language", () => {
     const stop = subscribeLanguage(heard);
     chooseLanguage("de");
     stop();
-    expect(window.localStorage.getItem("agentsmith.language")).toBe("de");
+    expect(window.localStorage.getItem("codeably.language")).toBe("de");
     expect(currentLanguage()).toBe("de");
     expect(heard).toHaveBeenCalledTimes(1);
   });

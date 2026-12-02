@@ -16,12 +16,12 @@ cd "$run_dir"
 status=${PIPESTATUS[0]}
 
 if [ "$status" -ne 0 ]; then
-  echo "::error::agent-smith demo exited $status (log: $log)"
+  echo "::error::codeably demo exited $status (log: $log)"
   exit 1
 fi
 commits=$(git -C "$workspace" rev-list --count HEAD 2>/dev/null || echo 0)
 if [ "$commits" -lt 2 ]; then
-  echo "::error::agent-smith demo exited 0 but left no commit beyond the baseline in $workspace"
+  echo "::error::codeably demo exited 0 but left no commit beyond the baseline in $workspace"
   exit 1
 fi
 echo "demo smoke passed: $commits commits in $workspace"

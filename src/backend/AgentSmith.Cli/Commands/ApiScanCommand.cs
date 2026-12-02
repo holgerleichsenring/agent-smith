@@ -56,7 +56,7 @@ internal static class ApiScanCommand
 
             // Set config directory so tool spawners find their config files
             if (!string.IsNullOrWhiteSpace(configPath))
-                Environment.SetEnvironmentVariable("AGENTSMITH_CONFIG_DIR",
+                Environment.SetEnvironmentVariable("CODEABLY_CONFIG_DIR",
                     Path.GetDirectoryName(Path.GetFullPath(configPath)));
 
             // p79: Build personas from CLI credentials

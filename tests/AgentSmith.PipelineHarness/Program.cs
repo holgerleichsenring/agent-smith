@@ -47,7 +47,7 @@ static async Task<int> RunPresetAsync(string preset)
     Console.WriteLine($"Running preset '{preset}' via RealCompositionHarness (stub sandbox)...");
     var configPath = Path.Combine(AppContext.BaseDirectory, "Fixtures", "agentsmith.yml");
     // p0199f: scanner stubs are now in RealCompositionHarness defaults
-    // (env-gated by AGENTSMITH_HARNESS_REAL_SCANNERS=1) so no per-preset
+    // (env-gated by CODEABLY_HARNESS_REAL_SCANNERS=1) so no per-preset
     // overrides are needed at this seam.
     await using var harness = RealCompositionHarness.Build(configPath);
     PresetDeferrals.SeedDefaultScript(preset, harness.ChatClient);
@@ -71,5 +71,5 @@ static void PrintUsage()
     Console.WriteLine("             Supports every preset except init-project (deferred, see");
     Console.WriteLine("             InitProjectDockerTests for the gap detail).");
     Console.WriteLine("             Requires docker daemon + sandbox-agent image; uses REDIS_URL (default");
-    Console.WriteLine("             localhost:6379). Sets AGENTSMITH_HARNESS_DOCKER=1 implicitly when invoked.");
+    Console.WriteLine("             localhost:6379). Sets CODEABLY_HARNESS_DOCKER=1 implicitly when invoked.");
 }

@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-5d63b
+
+decisions:
+  - category: Scope
+    chose: "One 'Renamed from Agent Smith' box on the docs home; the copy on the install page goes"
+    over: "The same box on the home and the install page"
+    reason: "decider: operator (brief: the note in one place). The home page is where a search for the old name lands; the box says that commands, file names and images still reading agent-smith or agentsmith belong to codeably, without naming which ones, so it stays true while series 2026-12-02-ab71 renames them."
+  - category: Scope
+    chose: "The run logs read codeably in prose; the quoted gh issue body and the logged request keep 'Agent Smith'"
+    over: "Keeping the old name throughout the run logs as a dated record (2026-11-16-658cb)"
+    reason: "The brief is that nobody outside sees the old name; the logs describe the same product. A quoted command or request is what was sent and stays verbatim."
+  - category: Scope
+    chose: "docs/agent-smith-logo-*.png and agent-smith-title-green.png stay"
+    over: "Renaming or deleting them"
+    reason: "No page or the theme references them and the repository has no codeably logo PNG to rename them to; the wordmark is text and the favicon an SVG. Operator follow-up: delete them or replace them with a codeably PNG if one is made."

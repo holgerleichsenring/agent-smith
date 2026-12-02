@@ -15,13 +15,13 @@ namespace AgentSmith.PipelineHarness.Presets;
 ///   D: registries-empty + private feed in nuget.config → NU1301
 ///   E: registries-configured + same host → restore green
 ///
-/// Each test runs only when AGENTSMITH_HARNESS_DOCKER=1 AND the docker
+/// Each test runs only when CODEABLY_HARNESS_DOCKER=1 AND the docker
 /// daemon is reachable; either gate failing produces a loud Skip log
 /// per spec. CI sets neither, so CI never picks the heavy tier up.
 /// </summary>
 [Trait("Category", "PipelineHarness")]
 [Trait("Tier", "Docker")]
-// p0363: reads AGENTSMITH_TEST_AZDO_TOKEN — serialized with its writers.
+// p0363: reads CODEABLY_TEST_AZDO_TOKEN — serialized with its writers.
 [Collection("agentsmith-test-env-token")]
 public sealed class FixBugDockerTests(ITestOutputHelper output)
 {
@@ -106,11 +106,11 @@ public sealed class FixBugDockerTests(ITestOutputHelper output)
     public async Task Docker_FixBug_RegistriesConfigured_DotnetRestoreGreen()
     {
         if (SkipIfUnavailable()) return;
-        var token = Environment.GetEnvironmentVariable("AGENTSMITH_TEST_AZDO_TOKEN");
+        var token = Environment.GetEnvironmentVariable("CODEABLY_TEST_AZDO_TOKEN");
         if (string.IsNullOrEmpty(token))
         {
             output.WriteLine(
-                "Skipping registries-configured assertion — AGENTSMITH_TEST_AZDO_TOKEN not set; " +
+                "Skipping registries-configured assertion — CODEABLY_TEST_AZDO_TOKEN not set; " +
                 "without a valid Azure DevOps token the private feed query still fails and the " +
                 "assertion would be indistinguishable from the registries-empty case.");
             return;

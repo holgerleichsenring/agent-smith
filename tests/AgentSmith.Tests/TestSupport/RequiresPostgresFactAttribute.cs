@@ -8,7 +8,7 @@ namespace AgentSmith.Tests.TestSupport;
 public sealed class RequiresPostgresFactAttribute : FactAttribute
 {
     /// <summary>A PostgreSQL connection string with permission to create a database.</summary>
-    public const string ConnectionStringVariable = "AGENTSMITH_TEST_PG_CONNSTR";
+    public const string ConnectionStringVariable = "CODEABLY_TEST_PG_CONNSTR";
 
     public RequiresPostgresFactAttribute()
     {

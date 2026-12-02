@@ -7,7 +7,7 @@ import type { SubsystemActivity } from "@/hooks/useSubsystemActivity";
 
 // p0345c: the config-reads page answers "is what RUNS what you CONFIGURED" —
 // wiring chips + provenance summary + read freshness lead the page, a DRIFT
-// banner fires when agentsmith.yml changed after the runtime's last read, and
+// banner fires when codeably.yml changed after the runtime's last read, and
 // the raw read-events stream is collapsed at the bottom.
 
 vi.mock("@/lib/configApi", async (importOriginal) => ({
@@ -63,7 +63,7 @@ function snapshot(over: Partial<ConfigSnapshot> = {}): ConfigSnapshot {
       costCap: { usd: 5, tokens: 1 },
       persistenceProvider: "postgres",
     },
-    configPath: "/etc/agentsmith/agentsmith.yml",
+    configPath: "/etc/agentsmith/codeably.yml",
     fileModifiedAt: null,
     lastReadAt: null,
     ...over,
@@ -95,9 +95,9 @@ describe("ConfigView drift story (p0345c)", () => {
     expect(banner.className).toContain("banner");
     expect(banner.className).toContain("wait");
     expect(banner).toHaveTextContent(
-      "agentsmith.yml changed after the last read — the runtime may be stale",
+      "codeably.yml changed after the last read — the runtime may be stale",
     );
-    expect(banner).toHaveTextContent("/etc/agentsmith/agentsmith.yml");
+    expect(banner).toHaveTextContent("/etc/agentsmith/codeably.yml");
   });
 
   it("ConfigReads_NoDrift_NoBanner_FreshnessShown", async () => {

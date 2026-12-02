@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using AgentSmith.Contracts.Naming;
 
 namespace AgentSmith.Server.Extensions;
 
@@ -11,7 +12,7 @@ namespace AgentSmith.Server.Extensions;
 /// </summary>
 internal static class DashboardCorsExtensions
 {
-    private const string OriginEnvVar = "AGENTSMITH_DASHBOARD_ORIGIN";
+    private const string OriginEnvVar = "CODEABLY_DASHBOARD_ORIGIN";
     private const string DefaultOrigin = "http://localhost:3000";
 
     internal static IServiceCollection AddDashboardCors(this IServiceCollection services)
@@ -23,7 +24,7 @@ internal static class DashboardCorsExtensions
     }
 
     private static string[] ConfiguredOrigins() =>
-        (Environment.GetEnvironmentVariable(OriginEnvVar) ?? DefaultOrigin)
+        (ProductVariables.Get(OriginEnvVar) ?? DefaultOrigin)
         .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
     private static bool IsAllowed(string origin, string[] configured) =>

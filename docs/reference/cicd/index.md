@@ -4,7 +4,7 @@ codeably can run inside your CI/CD pipeline to scan the code of every build (`se
 
 ## What a CI run needs
 
-A configuration file with one agent in it. Commit it to the repository, for example as `ci/agentsmith.yml`:
+A configuration file with one agent in it. Commit it to the repository, for example as `ci/codeably.yml`:
 
 ```yaml
 agents:
@@ -15,7 +15,7 @@ agents:
 
 The `claude` agent reads `ANTHROPIC_API_KEY` from the environment, so set that as a masked CI secret. Any other agent type works the same way with its own key (`OPENAI_API_KEY`, `AZURE_OPENAI_API_KEY`, `GEMINI_API_KEY`); see [AI providers](../../connect-your-stuff/ai-providers.md).
 
-Without `--config`, the CLI looks for `./.codeably/agentsmith.yml`, then `./config/agentsmith.yml`, then `~/.agentsmith/agentsmith.yml`. The examples on these pages pass `--config` explicitly.
+Without `--config`, the CLI looks for `./.codeably/codeably.yml`, then `./config/codeably.yml`, then `~/.codeably/codeably.yml`. The examples on these pages pass `--config` explicitly.
 
 `security-scan`, and `api-scan` when you give it source, also need the scanned repository to carry its `.codeably/` context files (a `context.yaml` and a `principles.md`). Without them the scan stops at its bootstrap gate. See [Context file](../concepts/context-file.md).
 
@@ -25,12 +25,12 @@ Download the self-contained binary for your runner's platform. No Docker and no 
 
 ```bash
 curl -fsSL -o agent-smith \
-  https://github.com/codeably-ai/codeably/releases/latest/download/agent-smith-linux-x64
+  https://github.com/codeably-ai/codeably/releases/latest/download/codeably-linux-x64
 chmod +x agent-smith
 
 # Scan the checked-out repository
-./agent-smith security-scan \
-  --config ci/agentsmith.yml \
+./codeably security-scan \
+  --config ci/codeably.yml \
   --agent ci-scan \
   --source-path . \
   --output console,sarif,markdown \
@@ -41,11 +41,11 @@ Available platforms:
 
 | Platform         | Binary name                   |
 |------------------|-------------------------------|
-| Linux x64        | `agent-smith-linux-x64`       |
-| Linux ARM64      | `agent-smith-linux-arm64`     |
-| macOS x64        | `agent-smith-osx-x64`         |
-| macOS ARM64      | `agent-smith-osx-arm64`       |
-| Windows x64      | `agent-smith-win-x64.exe`     |
+| Linux x64        | `codeably-linux-x64`       |
+| Linux ARM64      | `codeably-linux-arm64`     |
+| macOS x64        | `codeably-osx-x64`         |
+| macOS ARM64      | `codeably-osx-arm64`       |
+| Windows x64      | `codeably-win-x64.exe`     |
 
 `latest` follows every release. Pin a version in a pipeline you depend on by replacing `latest/download` with `download/v<version>`.
 
@@ -54,7 +54,7 @@ Available platforms:
 
 ## Docker approach
 
-The CLI is also published as the `holgerleichsenring/agent-smith-cli` image. Its entrypoint is the CLI, so the container arguments are the command line.
+The CLI is also published as the `holgerleichsenring/codeably-cli` image. Its entrypoint is the CLI, so the container arguments are the command line.
 
 ```bash
 docker run --rm \
@@ -62,8 +62,8 @@ docker run --rm \
   -v "$PWD":/repo \
   -v "$PWD/results":/output \
   -v /var/run/docker.sock:/var/run/docker.sock \
-  holgerleichsenring/agent-smith-cli:latest \
-  security-scan --config /repo/ci/agentsmith.yml --agent ci-scan \
+  holgerleichsenring/codeably-cli:latest \
+  security-scan --config /repo/ci/codeably.yml --agent ci-scan \
     --source-path /repo --output console,sarif,markdown --output-dir /output
 ```
 

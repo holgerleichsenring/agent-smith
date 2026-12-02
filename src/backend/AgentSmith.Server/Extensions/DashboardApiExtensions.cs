@@ -7,19 +7,20 @@ using AgentSmith.Server.Services.Events.Projection;
 using AgentSmith.Server.Services.Tickets;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.DependencyInjection;
+using AgentSmith.Contracts.Naming;
 
 namespace AgentSmith.Server.Extensions;
 
 /// <summary>
-/// p0169a: the dashboard API. Gated by AGENTSMITH_UI_API_ENABLED (default on); operators
+/// p0169a: the dashboard API. Gated by CODEABLY_UI_API_ENABLED (default on); operators
 /// that ship without the dashboard can flip it off via env-var.
 /// </summary>
 internal static class DashboardApiExtensions
 {
-    private const string EnabledEnvVar = "AGENTSMITH_UI_API_ENABLED";
+    private const string EnabledEnvVar = "CODEABLY_UI_API_ENABLED";
 
     internal static bool IsEnabled => !string.Equals(
-        Environment.GetEnvironmentVariable(EnabledEnvVar), "false",
+        ProductVariables.Get(EnabledEnvVar), "false",
         StringComparison.OrdinalIgnoreCase);
 
     internal static IServiceCollection AddDashboardApi(this IServiceCollection services)

@@ -39,7 +39,7 @@ public sealed class VerificationOnboardingCheck(
     {
         var config = configSource.Resolve().Config;
         if (config is null)
-            return PreflightCheckResult.Skip("agentsmith.yml failed to load — see config-schema");
+            return PreflightCheckResult.Skip("codeably.yml failed to load — see config-schema");
         if (PreflightRepos.Acting(config).Count == 0)
             return PreflightCheckResult.Skip($"no repository configured ({Cost})");
 

@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-ab71e
+goal: "The dashboard keeps its browser settings under codeably.* keys; a value still under its agentsmith.* key is copied over once on first read, so nobody loses a setting."
+
+applies_to: "dashboard (lib/browserStorage.ts and the ten modules that read or write localStorage/sessionStorage keys)"
+
+requires: [2026-11-30-de1ee]
+
+upgrade_impact: "Nothing to do: language, sidebar, recent places and the other per-browser settings carry over on first load."
+
+facts:
+  - claim: "Ten modules keep per-browser state under agentsmith.* keys, each with its own window.localStorage or sessionStorage call."
+    evidence: "src/dashboard/src/lib/i18n/language.ts:7; src/dashboard/src/hooks/useSidebarCollapsed.ts:8; src/dashboard/src/lib/auth/signInSentinel.ts:19"
+  - claim: "Operator 2026-12-02: rename to codeably.* with a one-time copy-on-read in the browser."
+    evidence: "observed: 2026-12-02, operator brief of series 2026-12-02-ab71"
+
+scope:
+  in: >
+    ONE MODULE: lib/browserStorage.ts — renamedKey('x') gives 'codeably.x'; readRenamed(storage, key) returns the
+    codeably value, else copies the agentsmith value to the codeably key, removes the old one and returns it; every
+    access guarded by try/catch. Nine localStorage modules read through it and write the codeably key; the sign-in
+    sentinel (sessionStorage, one tab's attempt) only changes its key, no copy.
+  out: "Server-side state; the OIDC client's own sessionStorage keys (owned by oidc-client-ts)."
+
+steps:
+  - id: module
+    action: "browserStorage.ts with tests."
+  - id: callers
+    action: "The ten modules read through it and write codeably.* keys."
+
+tests:
+  - "browserStorage.test: NewKey_Read; OldKey_CopiedOnceAndRemoved; StorageThrows_Null"
+
+done:
+  - given: "a browser holding agentsmith.language = de"
+    when: "the dashboard loads"
+    then: "it speaks German and the browser holds codeably.language = de and no agentsmith.language"
+  - "pnpm test, pnpm build and the spec gate are green."

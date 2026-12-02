@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/codeably-ai/codeably/blob/main/config/agentsmith.schema.json",
   "title": "codeably Configuration",
-  "description": "Schema for agentsmith.yml (and agentsmith.example.yml): top-level named catalogs for agents, connections, repos and trackers; projects reference catalog entries by name. Every object closes its properties, so a misspelt key is reported here — the loader itself ignores keys it does not know.",
+  "description": "Schema for codeably.yml (and codeably.example.yml; agentsmith.yml is the old name): top-level named catalogs for agents, connections, repos and trackers; projects reference catalog entries by name. Every object closes its properties, so a misspelt key is reported here — the loader itself ignores keys it does not know.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -531,13 +531,13 @@
         "provider": { "type": "string", "enum": ["sqlite", "postgresql", "mysql", "sqlserver"] },
         "connection_string": {
           "type": "string",
-          "description": "The credential is part of it; a ${name} placeholder inside it is expanded by nothing. AGENTSMITH_PERSISTENCE_PROVIDER + AGENTSMITH_PERSISTENCE_CONNECTION replace the whole block."
+          "description": "The credential is part of it; a ${name} placeholder inside it is expanded by nothing. CODEABLY_PERSISTENCE_PROVIDER + CODEABLY_PERSISTENCE_CONNECTION replace the whole block."
         }
       }
     },
     "auth": {
       "type": "object",
-      "description": "p0503b: the single OIDC authority a bearer token is validated against, and the switch that lets the permission a route declares refuse a caller. Bootstrap-only — read from this file and from AGENTSMITH_AUTH_* before the config store exists, and never stored in it, so an export can never emit a block the installation does not have. p0503d: it also says how the directory's claims become roles — the identity provider decides WHO holds a role, this block decides what a role MEANS.",
+      "description": "p0503b: the single OIDC authority a bearer token is validated against, and the switch that lets the permission a route declares refuse a caller. Bootstrap-only — read from this file and from CODEABLY_AUTH_* before the config store exists, and never stored in it, so an export can never emit a block the installation does not have. p0503d: it also says how the directory's claims become roles — the identity provider decides WHO holds a role, this block decides what a role MEANS.",
       "additionalProperties": false,
       "properties": {
         "authority": { "type": "string", "description": "The OIDC issuer. Absent means nothing authenticates." },
@@ -649,7 +649,7 @@
       "properties": {
         "enabled": {
           "type": "boolean",
-          "description": "Record each run's conversation (every prompt, answer and tool result), not only its numbers. Default false. The AGENTSMITH_TRACE environment variable, when set, wins."
+          "description": "Record each run's conversation (every prompt, answer and tool result), not only its numbers. Default false. The CODEABLY_TRACE environment variable, when set, wins."
         }
       }
     },

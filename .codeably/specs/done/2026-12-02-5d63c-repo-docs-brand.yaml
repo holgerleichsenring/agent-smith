@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-5d63c
+goal: "README, DESIGN.md and WORKER-MODE.md name the product codeably in prose; the README's formerly line goes, the docs home keeps the one note."
+
+applies_to: "default (README.md, DESIGN.md, WORKER-MODE.md)"
+
+requires: [2026-11-16-658cc, 2026-12-02-5d63b]
+
+facts:
+  - claim: "The README repeats the docs' formerly line under the tagline."
+    evidence: "README.md:7"
+  - claim: "DESIGN.md calls the primary green 'Smith green', the terminal panel 'Smith-specific' and itself the 'Agent-Smith design contract'; its frontmatter name is AgentSmith-design-system, which the token build does not read."
+    evidence: "DESIGN.md:3, DESIGN.md:405, DESIGN.md:417-419, DESIGN.md:679, tools/build-tokens.mjs:1-45"
+  - claim: "WORKER-MODE.md calls the product agent-smith twice in prose."
+    evidence: "WORKER-MODE.md:17, WORKER-MODE.md:22"
+  - claim: "CONTRIBUTING.md and GOVERNANCE.md carry no old name; DOCKERHUB_DESCRIPTION.md carries only image names and paths."
+    evidence: "deploy/DOCKERHUB_DESCRIPTION.md:10-12"
+
+scope:
+  in: "README line 7, DESIGN.md brand prose and frontmatter name, WORKER-MODE.md prose."
+  out: "Commands, image names, env vars, paths (series 2026-12-02-ab71); token names in DESIGN.md."
+
+steps:
+  - id: readme
+    action: "Drop the formerly line."
+  - id: design
+    action: "Smith green to Primary green, Smith-specific to codeably-specific, the contract line and the frontmatter name to codeably."
+  - id: worker
+    action: "agent-smith to codeably in the two prose lines."
+
+tests:
+  - "node tools/build-tokens.mjs exits 0"
+
+done:
+  - "grep -i 'smith' over the three files finds identifiers only."

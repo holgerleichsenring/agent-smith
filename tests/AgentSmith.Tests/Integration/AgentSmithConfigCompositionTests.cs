@@ -59,7 +59,7 @@ public sealed class AgentSmithConfigCompositionTests : IDisposable
         _fixturePath = Path.Combine(Path.GetTempPath(),
             $"agentsmith-composition-{Guid.NewGuid():N}.yml");
         File.WriteAllText(_fixturePath, FixtureYaml);
-        Environment.SetEnvironmentVariable("AGENTSMITH_TEST_COMPOSITION_TOKEN", "test-token-xyz");
+        Environment.SetEnvironmentVariable("CODEABLY_TEST_COMPOSITION_TOKEN", "test-token-xyz");
     }
 
     private string? _dbPath;
@@ -69,7 +69,7 @@ public sealed class AgentSmithConfigCompositionTests : IDisposable
         try { File.Delete(_fixturePath); } catch { /* best-effort */ }
         if (_dbPath is not null) try { File.Delete(_dbPath); } catch { /* best-effort */ }
         if (_fixtureExtra is not null) try { File.Delete(_fixtureExtra); } catch { /* best-effort */ }
-        Environment.SetEnvironmentVariable("AGENTSMITH_TEST_COMPOSITION_TOKEN", null);
+        Environment.SetEnvironmentVariable("CODEABLY_TEST_COMPOSITION_TOKEN", null);
         Environment.SetEnvironmentVariable("CONFIG_PATH", null);
     }
 
@@ -179,7 +179,7 @@ public sealed class AgentSmithConfigCompositionTests : IDisposable
         var path = Path.Combine(Path.GetTempPath(), $"agentsmith-bootstrap-{Guid.NewGuid():N}.yml");
         File.WriteAllText(path,
             $"persistence:\n  provider: sqlite\n  connection_string: 'Data Source={dbPath}'\n" +
-            "secrets:\n  azure_devops_token: ${AGENTSMITH_TEST_COMPOSITION_TOKEN}\n  gh_token: ${AGENTSMITH_TEST_COMPOSITION_TOKEN}\n");
+            "secrets:\n  azure_devops_token: ${CODEABLY_TEST_COMPOSITION_TOKEN}\n  gh_token: ${CODEABLY_TEST_COMPOSITION_TOKEN}\n");
         _fixtureExtra = path;
         return path;
     }
@@ -233,8 +233,8 @@ public sealed class AgentSmithConfigCompositionTests : IDisposable
                 token: ${azure_devops_token}
 
         secrets:
-          azure_devops_token: ${AGENTSMITH_TEST_COMPOSITION_TOKEN}
-          gh_token: ${AGENTSMITH_TEST_COMPOSITION_TOKEN}
+          azure_devops_token: ${CODEABLY_TEST_COMPOSITION_TOKEN}
+          gh_token: ${CODEABLY_TEST_COMPOSITION_TOKEN}
 
         limits:
           max_seconds_per_skill_call: 77

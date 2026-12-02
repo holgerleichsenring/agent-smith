@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-ab71f
+
+decisions:
+  - category: Scope
+    chose: "One page, Upgrading from Agent Smith names, under Host it; the Upgrading page's Unreleased note links it instead of listing names that stay"
+    over: "Spreading the old and new names over each topic page"
+    reason: "decider: operator (2026-12-02 brief: one migration page listing every old -> new identifier, what still works and when the fallbacks end)."
+  - category: Scope
+    chose: "The fallbacks end with the first release on or after 2027-03-01, carried out by the planned 2026-12-02-ab71g"
+    over: "Ending them 'after three releases'"
+    reason: "decider: claude. The project cuts several releases a day, so a release count would end the transition within a day; a date is the only deadline an operator can plan for. Markers stay read for good (ab71a)."

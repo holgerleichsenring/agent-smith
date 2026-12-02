@@ -68,7 +68,7 @@ RUN if getent passwd 1000 >/dev/null; then userdel -r "$(getent passwd 1000 | cu
 COPY --from=build /app/publish .
 
 # Config is NOT baked into the image (p0107a). Either pass --config <path>
-# explicitly, or mount your agentsmith.yml at /app/config/agentsmith.yml
+# explicitly, or mount your codeably.yml at /app/config/codeably.yml (agentsmith.yml there is still read)
 # (matches ConfigDiscovery's fallback search path). Without one of those
 # the CLI fails fast at command time with a clear error.
 RUN mkdir -p /app/config && chown agentsmith:agentsmith /app/config
@@ -94,9 +94,9 @@ HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
 
 # 2026-09-25-9c4d: the identity this image reports. The local compose build has been PASSING
 # these to an image that declared neither, so a CLI built beside a stamped server carried nothing.
-ARG AGENTSMITH_BUILD_REVISION
-ARG AGENTSMITH_RELEASE_VERSION
-ENV AGENTSMITH_BUILD_REVISION=$AGENTSMITH_BUILD_REVISION
-ENV AGENTSMITH_RELEASE_VERSION=$AGENTSMITH_RELEASE_VERSION
+ARG CODEABLY_BUILD_REVISION
+ARG CODEABLY_RELEASE_VERSION
+ENV CODEABLY_BUILD_REVISION=$CODEABLY_BUILD_REVISION
+ENV CODEABLY_RELEASE_VERSION=$CODEABLY_RELEASE_VERSION
 
 ENTRYPOINT ["/app/docker-entrypoint.sh"]

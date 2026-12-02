@@ -1,5 +1,6 @@
 using AgentSmith.Contracts.Models.Configuration;
 using AgentSmith.Server.Contracts;
+using AgentSmith.Contracts.Naming;
 
 namespace AgentSmith.Server.Services.Startup;
 
@@ -22,6 +23,6 @@ public sealed class ConfigFileProbe(ServerContext context) : IStartupProbe
         StartupFindingSeverity.Advisory,
         $"No bootstrap config at '{configPath}', so the built-in defaults are in use — the "
         + "database connection and the secret env-var names come from that file. Mount it at "
-        + "/app/config/agentsmith.yml (k8s: the ConfigMap volume; docker: -v) or set CONFIG_PATH.",
+        + ProductConfigFile.ServerDefault + " (k8s: the ConfigMap volume; docker: -v) or set CONFIG_PATH.",
         Field: "CONFIG_PATH");
 }

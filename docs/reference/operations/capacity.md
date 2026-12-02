@@ -81,7 +81,7 @@ One field, four spellings, all of them the same field:
 
 | Where | Spelling |
 |---|---|
-| `agentsmith.yml` (the bootstrap/export file) | `max_concurrent_sandboxes` |
+| `codeably.yml` (the bootstrap/export file) | `max_concurrent_sandboxes` |
 | the stored configuration document | `MaxConcurrentSandboxes` |
 | the HTTP API and the dashboard | `maxConcurrentSandboxes` |
 | the C# model | `MaxConcurrentSandboxes` |

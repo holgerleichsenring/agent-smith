@@ -24,7 +24,7 @@ public sealed class DesignSourceStoreTests : IDisposable
         trackers:
           test-ado: { type: azure_devops, organization: testorg, project: TestProject, auth: token }
         secrets:
-          figma_token: ${AGENTSMITH_TEST_FIGMA_TOKEN}
+          figma_token: ${CODEABLY_TEST_FIGMA_TOKEN}
         design_sources:
           brand: { vendor: figma, auth: figma_token, display_name: Brand library }
         projects:

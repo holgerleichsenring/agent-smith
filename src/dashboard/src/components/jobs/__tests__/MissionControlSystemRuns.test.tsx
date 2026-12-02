@@ -119,7 +119,7 @@ describe("the system-runs toggle", () => {
     fireEvent.click(screen.getByTestId("system-runs-checkbox"));
     expect(screen.getByTestId("run-pills-all-count")).toHaveTextContent("4");
     expect(screen.getByTestId("system-runs-toggle")).not.toHaveAttribute("data-failed");
-    expect(backing.get("agentsmith.show-system-runs")).toBe("1");
+    expect(backing.get("codeably.show-system-runs")).toBe("1");
     view.unmount();
 
     act(() => resetShowSystemRuns());

@@ -1,6 +1,6 @@
 # Coding Principles
 
-<!-- agentsmith:principles composed=core+csharp status=proposed -->
+<!-- codeably:principles composed=core+csharp status=proposed -->
 
 Transferred by init-project from the authored universal core plus the
 'csharp' language delta. RATIFY by reviewing this file in the init pull

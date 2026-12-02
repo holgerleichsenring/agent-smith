@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-ab71d
+goal: "Every image is published as codeably-* beside its old name with the same tags from one build, the CLI ships as codeably with agent-smith kept as alias, and the examples use the new names."
+
+applies_to: "default (.github/workflows/docker-publish.yml, release-please.yml, CLI Dockerfile, deploy/, docs, README, website install snippets)"
+
+requires: [2026-12-02-ab71c]
+
+upgrade_impact: "Nothing breaks: the old image names and agent-smith-* binaries keep being published until 2026-12-02-ab71g. Switch image references to holgerleichsenring/codeably-* (same tags)."
+
+facts:
+  - claim: "The publish matrix builds agent-smith-cli, agent-smith-server, agent-smith-sandbox-agent and agentsmith-dashboard; the browser image agent-smith-sandbox-browser is built per architecture and joined by imagetools; namespace holgerleichsenring."
+    evidence: "observed: 2026-12-02, .github/workflows/docker-publish.yml lines 84-117 and 283"
+  - claim: "docker/metadata-action takes several image names and emits every tag for each, so one build pushes both names."
+    evidence: "observed: 2026-12-02, docker/metadata-action v5 'images' input accepts a list"
+  - claim: "Release CLI binaries are uploaded as agent-smith-<rid>; the CLI image runs dotnet AgentSmith.Cli.dll from its entrypoint."
+    evidence: "observed: 2026-12-02, .github/workflows/release-please.yml lines 32-76; src/backend/AgentSmith.Cli/docker-entrypoint.sh:12"
+  - claim: "The server pulls <registry>/agent-smith-sandbox-agent and agent-smith-sandbox-browser at the version it was built with, or a pinned agent_version, possibly from an operator's mirror."
+    evidence: "src/backend/AgentSmith.Contracts/Constants/AgentImageDefaults.cs:13; src/backend/AgentSmith.Contracts/Constants/BrowserImageDefaults.cs:11"
+
+scope:
+  in: >
+    IMAGES: each matrix leg gets new_image; metadata-action lists both names; one build pushes both. New names:
+    codeably-cli, codeably-server, codeably-sandbox-agent, codeably-dashboard, codeably-sandbox-browser (manifest created
+    under both names from the same digests). Namespace stays holgerleichsenring (a new Docker Hub organisation needs
+    an account and secrets this repository does not hold). Docker Hub description pushed to the new repositories too.
+    CLI: release binaries uploaded as codeably-<rid> and, as the transition alias, agent-smith-<rid> (same file); the
+    release smoke downloads codeably-linux-x64. The CLI image keeps its entrypoint (it never had a named command).
+    Browser image: pushed by digest to the old repository; imagetools create tags both names from those digests (a
+    cross-repository copy within Docker Hub). Image lines keep their x-release-please-version comments.
+    EXAMPLES AND DOCS: deploy/ compose and k8s manifests, README, docs, CI snippets and the release smoke name
+    codeably-* images and the codeably command.
+  out: >
+    The image names the server PULLS for sandboxes stay agent-smith-sandbox-agent/-browser until ab71g: a pinned older
+    agent_version and an operator's registry mirror only hold the old names, and both names carry the same bits.
+    Kubernetes resource names, namespaces, Services, PVCs (agentsmith-persistence) in deploy/: none renamed — apply
+    would create new resources beside the old ones, and the PVC holds data. .NET project names.
+
+steps:
+  - id: publish
+    action: "Matrix new_image, metadata images list, browser manifest under both, descriptions."
+  - id: cli
+    action: "Release upload under both names; release smoke."
+  - id: examples
+    action: "deploy/, README, docs, website snippets name the new images and command."
+
+tests:
+  - "BuildIdentityStampingTests: EveryLeg_PublishesBothNames; Release_UploadsBothBinaryNames"
+
+done:
+  - "A main push publishes holgerleichsenring/codeably-server:latest and agent-smith-server:latest with one digest."
+  - "A release lists codeably-linux-x64 and agent-smith-linux-x64."
+  - "dotnet build, the full suite and the spec gate are green."

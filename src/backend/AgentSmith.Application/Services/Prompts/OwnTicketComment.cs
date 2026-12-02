@@ -33,6 +33,7 @@ public static class OwnTicketComment
     // and a reopened ticket carries them (the TicketLabelVocabulary rule).
     private static readonly string[] Ours =
     [
+        "codeably:open-questions", // 2026-12-02-ab71a
         "agent-smith:open-questions",
         OpenQuestionsCommentMarkers.PlainTextLeadingMarker,
         OpenQuestionsCommentMarkers.RetiredPlainTextLeadingMarker,
@@ -45,6 +46,7 @@ public static class OwnTicketComment
 
     private static readonly string[] AwaitingAnswer =
     [
+        "codeably:open-questions", // 2026-12-02-ab71a
         "agent-smith:open-questions",
         "open questions",
         "expectation to ratify",

@@ -45,7 +45,7 @@ Add new concepts to your project's `concept-vocabulary.yaml` — they pick up si
 
 ## Validation (build-time / CI)
 
-`agent-smith validate-concepts --skills-path <skills-dir>` exercises three cross-cuts at build-time without running a pipeline:
+`codeably validate-concepts --skills-path <skills-dir>` exercises three cross-cuts at build-time without running a pipeline:
 
 - **`activates_when` references the vocabulary.** Every concept name appearing in a `SKILL.md` `activates_when` boolean expression must exist in `concept-vocabulary.yaml`. References to undeclared concepts are caught here, not in production triage.
 - **Handlers vs vocabulary writers (forward).** Every concept declared by an `IConceptWriter` (handlers like `CheckoutSourceHandler`, `BootstrapCheckHandler`, `PipelineNameInitializerHandler`) must be in the vocabulary, must have the matching `type`, and must list the handler in its `writers:` array.
@@ -56,7 +56,7 @@ Output is one error per line in the form `<subject>: <concept>: <message>`, sort
 Run it locally before committing vocabulary or handler changes, or in CI. For an unparseable expression the verb prints the offending offset and token from the activation expression parser, so you can fix the SKILL.md frontmatter directly.
 
 ```bash
-$ agent-smith validate-concepts --skills-path codeably-skills/skills
+$ codeably validate-concepts --skills-path codeably-skills/skills
 api-vuln-analyst: pipeline_namee: activates_when references concept not declared in vocabulary
 CheckoutSourceHandler: source_available: handler declares type Int but vocabulary declares Bool
 ```

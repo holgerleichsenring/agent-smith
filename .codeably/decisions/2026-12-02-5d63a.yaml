@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-5d63a
+
+decisions:
+  - category: Scope
+    chose: "The old name stays only where machines read it: the JSON-LD alternateName and the 'codeably (formerly Agent Smith)' sentence in llms.txt; the landing eyebrow drops its visible 'formerly Agent Smith'"
+    over: "Keeping the eyebrow line as the site's one human-visible mention"
+    reason: "decider: operator (brief: keep alternateName, drop the visible mentions). llms.txt is read by assistants, not by visitors, and does the same job as alternateName: it lets a search for the old name land on the new one. The docs home carries the one human-readable note (5d63b)."
+  - category: Scope
+    chose: "The footer's Sentinel link keeps https://sentinel.agent-smith.org; its label already reads 'Sentinel'"
+    over: "Repointing it to a codeably subdomain"
+    reason: "No sentinel.codeably.ai exists; a link to a host that does not answer is worse than an old domain behind a neutral label."
+  - category: Scope
+    chose: "The dashboard gets no spec in this series"
+    over: "A dashboard slice"
+    reason: "A sweep of src/dashboard/src outside tests found no visible brand string: the page title is codeably.ai, the installation label shows as codeably, and what remains (agentsmith.yml, AGENTSMITH_TRACE, 'agentsmith database migrate', storage keys, the archive file name) are identifiers that series 2026-12-02-ab71 renames. An empty slice would ship nothing."
+  - category: Scope
+    chose: "External follow-ups left to the operator, not acted on"
+    reason: "Outside this repository: (1) keep agent-smith.org and www.agent-smith.org attached to the Vercel project so the redirects in vercel.json keep answering, and redirect docs.agent-smith.org to docs.codeably.ai; (2) give Sentinel a codeably host (sentinel.codeably.ai) and repoint site.json sentinelUrl and the two mkdocs.yml links; (3) rename the agent-smith-skills repository on GitHub, GitHub keeps a redirect; (4) update the Docker Hub descriptions of the three images from deploy/DOCKERHUB_DESCRIPTION.md once 2026-12-02-ab71 settles the image names."

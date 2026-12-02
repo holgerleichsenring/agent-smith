@@ -20,13 +20,13 @@ internal static class ConfigTransferEndpoints
 {
     internal static WebApplication MapConfigTransferEndpoints(this WebApplication app)
     {
-        // p0343b: the studio's "Export agentsmith.yml" — the canonical catalog as
+        // p0343b: the studio's "Export codeably.yml" — the canonical catalog as
         // loader-round-trippable YAML, served as a download.
         app.MapGet("/api/config/export.yml", (IConfigStore store) =>
             Results.Text(store.ExportYaml(), "text/yaml"))
            .Needs(Permissions.ConfigExport, Permissions.SecretsRead);
 
-        // p0352: the studio's "Import agentsmith.yml" — the DR/cutover counterpart of
+        // p0352: the studio's "Import codeably.yml" — the DR/cutover counterpart of
         // export, over the DB entity-document store. Guarded like the CLI: an empty
         // store imports freely, a non-empty one needs ?force=true (409 otherwise, so
         // the UI can confirm-overwrite and retry). persistence is bootstrap-only

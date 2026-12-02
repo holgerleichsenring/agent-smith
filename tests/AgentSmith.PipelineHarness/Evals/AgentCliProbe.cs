@@ -15,7 +15,7 @@ namespace AgentSmith.PipelineHarness.Evals;
 /// </summary>
 internal static class AgentCliProbe
 {
-    internal const string ModelEnv = "AGENTSMITH_WORKER_MODEL";
+    internal const string ModelEnv = "CODEABLY_WORKER_MODEL";
     internal const string DefaultModel = "sonnet";
 
     /// <summary>The binary the run would invoke — the operator's override, then the

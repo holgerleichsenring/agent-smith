@@ -17,7 +17,7 @@ namespace AgentSmith.PipelineHarness.Evals;
 public static class ApiScanStepAccount
 {
     internal const string StubbedNote =
-        "stubbed in this tier — set AGENTSMITH_HARNESS_REAL_SCANNERS=1 with a docker daemon "
+        "stubbed in this tier — set CODEABLY_HARNESS_REAL_SCANNERS=1 with a docker daemon "
         + "for dynamic evidence";
 
     public static IReadOnlyList<string> SilentSteps(PipelineContext pipeline, bool realScanners)

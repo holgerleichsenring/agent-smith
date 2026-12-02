@@ -36,7 +36,7 @@ public sealed class DatabaseMigrateModeTests
             Environment.SetEnvironmentVariable("CONFIG_PATH", "/env.yml");
             new DatabaseMigrateMode().ConfigPath(["database", "migrate"]).Should().Be("/env.yml");
             Environment.SetEnvironmentVariable("CONFIG_PATH", null);
-            new DatabaseMigrateMode().ConfigPath(["database", "migrate"]).Should().Be("/app/config/agentsmith.yml");
+            new DatabaseMigrateMode().ConfigPath(["database", "migrate"]).Should().Be("/app/config/codeably.yml");
         }
         finally
         {

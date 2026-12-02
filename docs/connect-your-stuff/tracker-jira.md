@@ -8,7 +8,7 @@ Configuration for a server lives in the database and you edit it in the dashboar
 
 Jira specifics: pick type `jira` on the tracker and the form asks for the site URL, the project key and the auth secret, then the workflow. Open states, done status, failed status, needs-clarification status, and the close transition name Jira needs to move an issue rather than just set a field. Further down are the label map ("Pipeline by label"), the "Default pipeline" a ticket runs when no label matched, and the three maps described below: lifecycle status names, label names, and work item kind by filing role.
 
-The full tour is on [The Config studio](../configure-it/config-studio.md); what follows is the same wiring written as YAML, which is what the CLI reads directly and what `agent-smith config import` takes.
+The full tour is on [The Config studio](../configure-it/config-studio.md); what follows is the same wiring written as YAML, which is what the CLI reads directly and what `codeably config import` takes.
 
 ## The same thing as YAML
 
@@ -115,7 +115,7 @@ The email is the account the agent acts as, and you'll see it in the issue histo
 
 - **Webhook** (preferred). Jira Cloud posts to codeably on issue updates (`issue_updated`). An issue assigned to `assignee_name` starts work, and so does a finished issue a person moves back into one of the tracker's `trigger_statuses`: when its last code attempt has ended, the move came after it and the mover isn't the token's own account, a run starts and reads that move as the act asking for a rework, with the comments and ticket edits since then as what to change. That needs `trigger_statuses` set, since an empty list matches no move. The server listens on port 8081; point the webhook at `POST /webhook/jira` (or the generic `POST /webhook` — the platform is auto-detected). The shared secret is checked against the tracker's `webhook_secret`. Set up in [Webhooks: Jira](../trigger-it/webhooks.md#jira).
 - **Polling**. For Jira Server / Data Center behind a firewall. Set `polling.enabled: true` and `interval_seconds: 60` (or more — Jira's API rate limits get strict).
-- **Manual CLI**. `agent-smith code --ticket TL-54 --project jira-todolist` — note the project-prefixed issue key, that's Jira's native shape.
+- **Manual CLI**. `codeably code --ticket TL-54 --project jira-todolist` — note the project-prefixed issue key, that's Jira's native shape.
 
 ## What gets written back to the ticket
 

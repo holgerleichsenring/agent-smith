@@ -164,7 +164,7 @@
 # shared/HA deployment point it at Postgres/MySQL/SQL Server. The credential is part
 # of the connection string — a ${name} placeholder inside it is expanded by NOTHING,
 # because this block is read before the secrets map exists. To keep the credential out
-# of this file, set AGENTSMITH_PERSISTENCE_PROVIDER + AGENTSMITH_PERSISTENCE_CONNECTION:
+# of this file, set CODEABLY_PERSISTENCE_PROVIDER + CODEABLY_PERSISTENCE_CONNECTION:
 # set together they replace this whole block, and one without the other is refused.
 persistence:
   provider: sqlite                                  # sqlite | postgresql | mysql | sqlserver
@@ -181,8 +181,8 @@ persistence:
 # every installation did before this existed.
 #
 # The environment wins over this file, per field:
-#   AGENTSMITH_AUTH_AUTHORITY / AGENTSMITH_AUTH_AUDIENCE / AGENTSMITH_AUTH_ENFORCE
-#   AGENTSMITH_AUTH_ROLE_CLAIM / AGENTSMITH_AUTH_GROUP_CLAIM / AGENTSMITH_AUTH_NAME_CLAIM
+#   CODEABLY_AUTH_AUTHORITY / CODEABLY_AUTH_AUDIENCE / CODEABLY_AUTH_ENFORCE
+#   CODEABLY_AUTH_ROLE_CLAIM / CODEABLY_AUTH_GROUP_CLAIM / CODEABLY_AUTH_NAME_CLAIM
 #
 # Set an authority with enforce false first: tokens are validated, nothing is refused,
 # and you find out whether your issuer works before anyone can be locked out.
@@ -193,7 +193,7 @@ persistence:
 # WHAT a role means is decided in the role mapping.
 #
 # A directory that nests its roles (realm roles under realm_access.roles) cannot be read
-# by a flat claim name at all; map its groups instead. AGENTSMITH_ADMIN_GRANT is the way
+# by a flat claim name at all; map its groups instead. CODEABLY_ADMIN_GRANT is the way
 # back in while none of this is configured yet — see .env.example.
 # auth:
 #   authority: https://login.example.com/realms/agentsmith

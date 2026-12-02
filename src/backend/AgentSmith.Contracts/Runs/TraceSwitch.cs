@@ -1,4 +1,5 @@
 using AgentSmith.Contracts.Models.Configuration;
+using AgentSmith.Contracts.Naming;
 
 namespace AgentSmith.Contracts.Runs;
 
@@ -13,9 +14,9 @@ namespace AgentSmith.Contracts.Runs;
 /// </summary>
 public sealed class TraceSwitch(AgentSmithConfig config)
 {
-    public const string EnvironmentVariable = "AGENTSMITH_TRACE";
+    public const string EnvironmentVariable = "CODEABLY_TRACE";
 
-    public bool IsOn => Environment.GetEnvironmentVariable(EnvironmentVariable) is { } value
+    public bool IsOn => ProductVariables.Get(EnvironmentVariable) is { } value
         ? IsTruthy(value)
         : config.Trace.Enabled;
 

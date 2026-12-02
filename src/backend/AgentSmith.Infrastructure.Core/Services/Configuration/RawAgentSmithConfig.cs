@@ -3,7 +3,7 @@ using AgentSmith.Contracts.Models.Configuration;
 namespace AgentSmith.Infrastructure.Core.Services.Configuration;
 
 /// <summary>
-/// Raw YAML shape for the entire agentsmith.yml file. Loader binds YamlDotNet
+/// Raw YAML shape for the entire codeably.yml file. Loader binds YamlDotNet
 /// to this, then builds the public <see cref="AgentSmithConfig"/> via the
 /// catalog resolver.
 /// </summary>

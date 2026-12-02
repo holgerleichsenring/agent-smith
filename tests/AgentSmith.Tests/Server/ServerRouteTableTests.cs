@@ -12,7 +12,7 @@ namespace AgentSmith.Tests.Server;
 /// <summary>
 /// p0506: run control — cancel, answer and retry — was mapped unconditionally, next to
 /// the health and webhook routes a degraded server reports itself through. With
-/// AGENTSMITH_UI_API_ENABLED=false cancel already 500s (its JobsBroadcaster is registered
+/// CODEABLY_UI_API_ENABLED=false cancel already 500s (its JobsBroadcaster is registered
 /// only inside AddDashboardApi), but answer and retry resolved fine from the
 /// unconditional chain: an unauthenticated caller could publish an answer to a master
 /// blocked on a question, and move a parked ticket back into a trigger status. They now

@@ -15,16 +15,16 @@ public static class RetiredConfigKeys
 
     private const string SkillCallRuntimeGone =
         "It was read only by the skill-call runtime, which nothing had used since p0312, so it bounded "
-        + "nothing; the run's cost cap is the budget (2026-11-17-274cb). Remove the key from agentsmith.yml.";
+        + "nothing; the run's cost cap is the budget (2026-11-17-274cb). Remove the key from codeably.yml.";
 
     private const string SpecReviewGone =
         "No step of a run reviews a spec any more: the master builds the spec it has and briefs a reviewer itself when it "
-        + "wants one (2026-11-18-9c1cb, 2026-11-19-3e10). Remove the key from agentsmith.yml.";
+        + "wants one (2026-11-18-9c1cb, 2026-11-19-3e10). Remove the key from codeably.yml.";
 
     private const string ReviewReplaces =
         "One project setting, review: end | each | none (projects.<name>.review, default end), says when a person looks "
         + "(2026-11-25-9992i). A stored configuration was moved by the data migration of `database migrate`; in "
-        + "agentsmith.yml, set review: and remove the key.";
+        + "codeably.yml, set review: and remove the key.";
 
     public static IReadOnlyList<RetiredConfigKey> All { get; } =
     [
@@ -33,7 +33,7 @@ public static class RetiredConfigKeys
             + "ticket, so there is no child to link."),
         new("projects.*.pipelines.*.confidence_threshold", "2026-09-28",
             "Nothing downgrades a blocking observation any more, so the threshold that tuned it is "
-            + "not read. Remove the key from agentsmith.yml; in a stored configuration, export, "
+            + "not read. Remove the key from codeably.yml; in a stored configuration, export, "
             + "edit and import it again."),
         new("agents.*.compaction.summary_model", "2026-09-28",
             "Compaction summarizes with the agent's summarization role; this model was never "
@@ -88,7 +88,7 @@ public static class RetiredConfigKeys
         new("registries", "2026-11-25",
             "Private package feeds are configured per project now, under projects.<name>.registries (2026-11-25-9992d). "
             + "A stored configuration was moved by the data migration of `database migrate`, which copied the list into "
-            + "every project that had none of its own; in agentsmith.yml, move the entries under each project."),
+            + "every project that had none of its own; in codeably.yml, move the entries under each project."),
         new("projects.*.merge.when", "2026-11-25", ReviewReplaces),
         new("projects.*.merge.series_when", "2026-11-25", ReviewReplaces),
         new("projects.*.merge.respect_branch_protection", "2026-11-25",

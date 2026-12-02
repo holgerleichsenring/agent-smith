@@ -60,13 +60,13 @@ jobs:
 
       - name: Test
         env:
-          AGENTSMITH_TEST_SKILLS_DIR: ${{ github.workspace }}/test-skills
+          CODEABLY_TEST_SKILLS_DIR: ${{ github.workspace }}/test-skills
         # p0239b tier model — three tiers, one metered step:
         #   1. FAST (this step, every PR/CI): unit tests + the in-process
         #      PipelineHarness (Category=PipelineHarness, scripted LLM, fake
         #      clock, StubSandbox). Deterministic, no docker, no paid API.
         #   2. DOCKER (opt-in): the Tier=Docker harness classes self-gate on
-        #      AGENTSMITH_HARNESS_DOCKER=1 + a reachable daemon; without it they
+        #      CODEABLY_HARNESS_DOCKER=1 + a reachable daemon; without it they
         #      emit a LOUD skip (DockerAvailability.CoverageNotExercised) — not
         #      filtered out, so the coverage gap stays visible in the CI log.
         #   3. REAL-MODEL (Category=LiveLLM, the ONLY metered step): a single
@@ -82,10 +82,12 @@ jobs:
       matrix:
         include:
           - image: agent-smith-cli
+            new_image: codeably-cli
             dockerfile: src/backend/AgentSmith.Cli/Dockerfile
             publish: always
             platforms: linux/amd64,linux/arm64
           - image: agent-smith-server
+            new_image: codeably-server
             dockerfile: src/backend/AgentSmith.Server/Dockerfile
             publish: always
             platforms: linux/amd64,linux/arm64
@@ -98,6 +100,7 @@ jobs:
           # rhythm as cli + server, so every release-please squash-merge pushes
           # the matching sandbox-agent build to Docker Hub.
           - image: agent-smith-sandbox-agent
+            new_image: codeably-sandbox-agent
             dockerfile: src/backend/AgentSmith.Sandbox.Agent/Dockerfile
             publish: always
             platforms: linux/amd64,linux/arm64
@@ -115,6 +118,7 @@ jobs:
           # buys nothing here — unlike the .NET legs, which build multi-arch
           # cleanly. Build this leg for linux/amd64 only.
           - image: agentsmith-dashboard
+            new_image: codeably-dashboard
             dockerfile: src/dashboard/Dockerfile
             publish: always
             platforms: linux/amd64
@@ -169,7 +173,10 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.DOCKER_NAMESPACE }}/${{ matrix.image }}
+          # 2026-12-02-ab71d: one build, every tag under the codeably name and, until 2026-12-02-ab71g, the old one.
+          images: |
+            ${{ env.DOCKER_NAMESPACE }}/${{ matrix.new_image }}
+            ${{ env.DOCKER_NAMESPACE }}/${{ matrix.image }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=raw,value=${{ steps.release_tags.outputs.version }},enable=${{ steps.release_tags.outputs.is_release == 'true' }}
@@ -190,8 +197,8 @@ jobs:
           # so ~93% of published images carry their predecessor's version string and two
           # genuinely different builds compare equal. The version rides along to be read.
           build-args: |
-            AGENTSMITH_BUILD_REVISION=${{ github.sha }}
-            AGENTSMITH_RELEASE_VERSION=${{ steps.release_tags.outputs.version }}
+            CODEABLY_BUILD_REVISION=${{ github.sha }}
+            CODEABLY_RELEASE_VERSION=${{ steps.release_tags.outputs.version }}
           # Scope the cache per image so the matrix legs (server / dashboard /
           # cli) don't read+write one shared gha cache key within a run — that
           # cross-image contention is the same race the concurrency group guards
@@ -247,8 +254,8 @@ jobs:
           load: true
           tags: agentsmith-browser:fixture
           build-args: |
-            AGENTSMITH_BUILD_REVISION=${{ github.sha }}
-            AGENTSMITH_RELEASE_VERSION=${{ steps.release_tags.outputs.version }}
+            CODEABLY_BUILD_REVISION=${{ github.sha }}
+            CODEABLY_RELEASE_VERSION=${{ steps.release_tags.outputs.version }}
           cache-from: |
             type=gha,scope=agent-smith-sandbox-browser-${{ matrix.arch }}
             type=gha,scope=agent-smith-sandbox-browser-${{ matrix.arch }}-release
@@ -282,8 +289,8 @@ jobs:
           platforms: linux/${{ matrix.arch }}
           outputs: type=image,name=${{ env.DOCKER_NAMESPACE }}/agent-smith-sandbox-browser,push-by-digest=true,name-canonical=true,push=true
           build-args: |
-            AGENTSMITH_BUILD_REVISION=${{ github.sha }}
-            AGENTSMITH_RELEASE_VERSION=${{ steps.release_tags.outputs.version }}
+            CODEABLY_BUILD_REVISION=${{ github.sha }}
+            CODEABLY_RELEASE_VERSION=${{ steps.release_tags.outputs.version }}
           cache-from: |
             type=gha,scope=agent-smith-sandbox-browser-${{ matrix.arch }}
             type=gha,scope=agent-smith-sandbox-browser-${{ matrix.arch }}-release
@@ -354,7 +361,10 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.DOCKER_NAMESPACE }}/agent-smith-sandbox-browser
+          # 2026-12-02-ab71d: both names, made from the same digests below.
+          images: |
+            ${{ env.DOCKER_NAMESPACE }}/codeably-sandbox-browser
+            ${{ env.DOCKER_NAMESPACE }}/agent-smith-sandbox-browser
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=raw,value=${{ steps.release_tags.outputs.version }},enable=${{ steps.release_tags.outputs.is_release == 'true' }}
@@ -389,4 +399,21 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: ${{ env.DOCKER_NAMESPACE }}/agent-smith-server
+          readme-filepath: deploy/DOCKERHUB_DESCRIPTION.md
+
+      # 2026-12-02-ab71d: the codeably-* repositories get the same text.
+      - name: Update codeably-cli description
+        uses: peter-evans/dockerhub-description@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: ${{ env.DOCKER_NAMESPACE }}/codeably-cli
+          readme-filepath: deploy/DOCKERHUB_DESCRIPTION.md
+
+      - name: Update codeably-server description
+        uses: peter-evans/dockerhub-description@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: ${{ env.DOCKER_NAMESPACE }}/codeably-server
           readme-filepath: deploy/DOCKERHUB_DESCRIPTION.md

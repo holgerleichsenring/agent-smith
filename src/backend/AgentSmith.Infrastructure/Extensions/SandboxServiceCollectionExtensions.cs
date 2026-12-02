@@ -17,7 +17,7 @@ public static class SandboxServiceCollectionExtensions
     /// <see cref="SandboxGlobalConfig"/> so the AgentImageResolver does not
     /// fail-loud in InProcess mode where the spawned agent image is unused.
     /// Server (K8s/Docker) overrides this registration with one loaded from
-    /// agentsmith.yml via AddSandboxGlobalConfig — last-registered wins.
+    /// codeably.yml via AddSandboxGlobalConfig — last-registered wins.
     /// </summary>
     public static IServiceCollection AddInProcessSandbox(this IServiceCollection services)
     {

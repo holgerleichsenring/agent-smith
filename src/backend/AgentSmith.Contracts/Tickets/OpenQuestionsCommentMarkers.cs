@@ -9,7 +9,10 @@ namespace AgentSmith.Contracts.Tickets;
 public static class OpenQuestionsCommentMarkers
 {
     /// <summary>HTML-comment leading marker for markdown bodies (GitHub/GitLab/AzDO).</summary>
-    public const string MarkdownLeadingMarker = "<!--agent-smith:open-questions-->";
+    public const string MarkdownLeadingMarker = "<!--codeably:open-questions-->";
+
+    /// <summary>2026-12-02-ab71a: the HTML-comment marker written before the rename; read for good.</summary>
+    public const string RetiredMarkdownLeadingMarker = "<!--agent-smith:open-questions-->";
 
     /// <summary>Visible leading marker for plain-text bodies (Jira).</summary>
     public const string PlainTextLeadingMarker = "[codeably open questions]";
@@ -27,6 +30,7 @@ public static class OpenQuestionsCommentMarkers
     /// <summary>Detects whether a comment body identifies as the framework's open-questions comment.</summary>
     public static bool IsOpenQuestionsComment(string commentBody)
         => commentBody.Contains(MarkdownLeadingMarker, StringComparison.Ordinal)
+        || commentBody.Contains(RetiredMarkdownLeadingMarker, StringComparison.Ordinal)
         || commentBody.Contains(PlainTextLeadingMarker, StringComparison.Ordinal)
         || commentBody.Contains(RetiredPlainTextLeadingMarker, StringComparison.Ordinal);
 }

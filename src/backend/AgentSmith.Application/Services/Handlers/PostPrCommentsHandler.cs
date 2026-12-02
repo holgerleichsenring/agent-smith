@@ -3,6 +3,7 @@ using AgentSmith.Contracts.Commands;
 using AgentSmith.Contracts.Providers;
 using AgentSmith.Domain.Models;
 using Microsoft.Extensions.Logging;
+using AgentSmith.Contracts.Naming;
 
 namespace AgentSmith.Application.Services.Handlers;
 
@@ -18,7 +19,10 @@ public sealed class PostPrCommentsHandler(
     ISourceProviderFactory sourceFactory,
     ILogger<PostPrCommentsHandler> logger) : ICommandHandler<PostPrCommentsContext>
 {
-    internal const string MarkerPrefix = "<!-- agentsmith:pr-review:";
+    internal const string MarkerPrefix = "<!-- codeably:pr-review:";
+
+    /// <summary>2026-12-02-ab71a: a review posted before the rename is replaced too.</summary>
+    internal static RenamedMarker MarkerPrefixes { get; } = new(MarkerPrefix, "<!-- agentsmith:pr-review:");
 
     public async Task<CommandResult> ExecuteAsync(
         PostPrCommentsContext context, CancellationToken cancellationToken)
@@ -28,8 +32,9 @@ public sealed class PostPrCommentsHandler(
                 $"Repo '{context.Repo.Name}' ({context.Repo.Type}) has no PR-comment support — "
                 + "pr-review requires a GitHub / GitLab / Azure DevOps repo.");
 
-        var deleted = await provider.DeleteCommentsByMarkerAsync(
-            context.PrNumber, MarkerPrefix, cancellationToken);
+        var deleted = 0;
+        foreach (var prefix in MarkerPrefixes.Forms)
+            deleted += await provider.DeleteCommentsByMarkerAsync(context.PrNumber, prefix, cancellationToken);
         await provider.PostReviewBatchAsync(
             context.PrNumber, Stamp(context.Review), cancellationToken);
 

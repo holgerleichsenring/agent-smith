@@ -1,5 +1,6 @@
 using System.Text;
 using AgentSmith.Contracts.Specs;
+using AgentSmith.Contracts.Naming;
 
 namespace AgentSmith.Application.Services.Specs;
 
@@ -16,7 +17,10 @@ namespace AgentSmith.Application.Services.Specs;
 public static class SpecPrBody
 {
     /// <summary>2026-10-12-f5f7e: where the cross-link puts the sibling pull requests — on a spec PR from the first write.</summary>
-    public const string SiblingMarker = "<!-- agentsmith:sibling-prs -->";
+    public const string SiblingMarker = "<!-- codeably:sibling-prs -->";
+
+    /// <summary>2026-12-02-ab71a: the placeholder under either name; a body written before the rename carries the old one.</summary>
+    public static RenamedMarker SiblingMarkers { get; } = new(SiblingMarker, "<!-- agentsmith:sibling-prs -->");
 
     public static string BuildInitial(SpecSet set)
     {

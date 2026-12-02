@@ -4,7 +4,7 @@ using AgentSmith.Infrastructure.Core.Services.Configuration.Retired;
 namespace AgentSmith.Infrastructure.Core.Services.Configuration.Studio;
 
 /// <summary>
-/// Turns an agentsmith.yml into the documents an import stores, and names every key of the
+/// Turns an codeably.yml into the documents an import stores, and names every key of the
 /// file the store will not keep — a retired key, a bootstrap key the server reads from its
 /// own file, or a key no setting has. An import used to drop them without a word, so a
 /// misspelt key looked imported and did nothing.

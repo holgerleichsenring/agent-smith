@@ -6,7 +6,7 @@ using YamlDotNet.Serialization.NamingConventions;
 namespace AgentSmith.Infrastructure.Core.Services.Configuration.Studio;
 
 /// <summary>
-/// Serializes a <see cref="RawAgentSmithConfig"/> back to agentsmith.yml using the
+/// Serializes a <see cref="RawAgentSmithConfig"/> back to codeably.yml using the
 /// exact naming + enum conventions and repo-ref converter the loader deserializes
 /// with, so the output round-trips through <c>YamlConfigurationLoader</c>. This is
 /// the "config as an OUTPUT" half of the storage-agnostic model: the canonical

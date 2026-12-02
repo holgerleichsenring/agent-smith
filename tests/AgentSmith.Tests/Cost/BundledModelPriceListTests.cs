@@ -27,7 +27,7 @@ public sealed class BundledModelPriceListTests
     public void ExampleConfig_EveryModelId_IsFound()
     {
         var example = File.ReadAllText(Path.Combine(
-            AppContext.BaseDirectory, "Configuration", "TestData", "agentsmith.example.yml"));
+            AppContext.BaseDirectory, "Configuration", "TestData", "codeably.example.yml"));
         var ids = Regex.Matches(example, @"^\s*model:\s*(\S+)\s*$", RegexOptions.Multiline)
             .Select(m => m.Groups[1].Value).Distinct().ToList();
 

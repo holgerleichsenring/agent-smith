@@ -76,13 +76,13 @@ COPY version.txt /app/version.txt
 # only on a release commit while this image publishes on every push to the trunk, so the
 # revision is the only value that actually tells two builds apart. Unset when the image is
 # built by hand, and an image that does not know its build claims no identity at all.
-ARG AGENTSMITH_BUILD_REVISION
-ARG AGENTSMITH_RELEASE_VERSION
-ENV AGENTSMITH_BUILD_REVISION=$AGENTSMITH_BUILD_REVISION
-ENV AGENTSMITH_RELEASE_VERSION=$AGENTSMITH_RELEASE_VERSION
+ARG CODEABLY_BUILD_REVISION
+ARG CODEABLY_RELEASE_VERSION
+ENV CODEABLY_BUILD_REVISION=$CODEABLY_BUILD_REVISION
+ENV CODEABLY_RELEASE_VERSION=$CODEABLY_RELEASE_VERSION
 
-# Config is NOT baked into the image (p0107a). Mount agentsmith.yml at
-# /app/config/agentsmith.yml via a K8s ConfigMap volume or a Docker bind-mount.
+# Config is NOT baked into the image (p0107a). Mount codeably.yml at
+# /app/config/codeably.yml (agentsmith.yml there is still read) via a K8s ConfigMap volume or a Docker bind-mount.
 # If the file is missing, Server fails fast at startup with a clear error.
 # 2026-11-22-747db: /var/lib/agentsmith too — this image also runs `database migrate`, and a fresh named
 # volume mounted there takes the directory's owner.

@@ -31,7 +31,7 @@ public sealed class UnconfiguredBootTests : IDisposable
             repos: [c1/App]
             pipeline: code
         secrets:
-          gh: ${AGENTSMITH_TEST_GH}
+          gh: ${CODEABLY_TEST_GH}
         """;
 
     [Fact]

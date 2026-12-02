@@ -136,7 +136,7 @@ Once every ticket has landed, a `series-verify` run checks out the series branch
 | `dialogue.series_master_thread_max_chars` | 60000 | Past this size the master's older beats become its notes; 0 turns it off |
 | `dialogue.series_master_thread_keep_turns` | 4 | The latest beats a compaction keeps word for word |
 
-They are under Workflow > **Dialogue** in [Settings](../configure-it/settings.md#dialogue). The full list is in the [agentsmith.yml reference](../reference/configuration/agentsmith-yml.md).
+They are under Workflow > **Dialogue** in [Settings](../configure-it/settings.md#dialogue). The full list is in the [codeably.yml reference](../reference/configuration/agentsmith-yml.md).
 
 ## Next
 

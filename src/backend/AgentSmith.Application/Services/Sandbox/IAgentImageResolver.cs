@@ -5,7 +5,7 @@ namespace AgentSmith.Application.Services.Sandbox;
 /// <summary>
 /// Resolves the fully-qualified sandbox agent carrier-image reference for
 /// a specific project by walking projects.&lt;name&gt;.sandbox per-project
-/// overrides on top of the top-level agentsmith.yml <c>sandbox:</c> block.
+/// overrides on top of the top-level codeably.yml <c>sandbox:</c> block.
 /// </summary>
 public interface IAgentImageResolver
 {

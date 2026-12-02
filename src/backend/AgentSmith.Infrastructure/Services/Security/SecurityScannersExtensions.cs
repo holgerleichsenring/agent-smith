@@ -7,6 +7,7 @@ using AgentSmith.Infrastructure.Services.Zap;
 using Microsoft.Extensions.DependencyInjection;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
+using AgentSmith.Contracts.Naming;
 
 namespace AgentSmith.Infrastructure.Services.Security;
 
@@ -14,7 +15,7 @@ namespace AgentSmith.Infrastructure.Services.Security;
 /// Security scanner + API-security wiring. Tool runner (Nuclei, Spectral) selected by
 /// config or auto-detected; static pattern + git-history + dependency-audit scanners
 /// (p54); Swagger + API-session provider (p79). YAML config search order:
-/// AGENTSMITH_CONFIG_DIR &gt; ./config/&lt;file&gt; &gt; ./&lt;file&gt; &gt;
+/// CODEABLY_CONFIG_DIR &gt; ./config/&lt;file&gt; &gt; ./&lt;file&gt; &gt;
 /// AppContext.BaseDirectory/config/&lt;file&gt;. Missing file → default-constructed T.
 /// </summary>
 public static class SecurityScannersExtensions
@@ -71,7 +72,7 @@ public static class SecurityScannersExtensions
             fileName,
             Path.Combine(AppContext.BaseDirectory, "config", fileName),
         };
-        var configDir = Environment.GetEnvironmentVariable("AGENTSMITH_CONFIG_DIR");
+        var configDir = ProductVariables.Get("CODEABLY_CONFIG_DIR");
         if (!string.IsNullOrEmpty(configDir))
         {
             candidates.Insert(0, Path.Combine(configDir, fileName));

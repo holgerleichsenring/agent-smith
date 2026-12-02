@@ -8,11 +8,11 @@
 # skills, settings — lives in the DATABASE. Configure it in the Config Studio
 # (the dashboard UI) or seed it once from a YAML file:
 #
-#   agentsmith config import <yaml>      # guarded: empty store, or --force
+#   codeably config import <yaml>      # guarded: empty store, or --force
 #
 # There is NO auto-seed: a fresh (empty) DB boots UNCONFIGURED — pipelines and
 # pollers stay idle while the Config Studio is reachable to enter configuration.
-# Edit this ConfigMap by hand; it is small on purpose. A full agentsmith.yml
+# Edit this ConfigMap by hand; it is small on purpose. A full codeably.yml
 # pasted in here would be silently ignored beyond the two sections above.
 apiVersion: v1
 kind: ConfigMap
@@ -23,7 +23,7 @@ metadata:
     app.kubernetes.io/name: agentsmith
     app.kubernetes.io/component: config
 data:
-  agentsmith.yml: |
+  codeably.yml: |
     # Bootstrap slice — the server reads ONLY persistence: + secrets: from this
     # file. All other configuration lives in the DB (Config Studio / config import).
 
@@ -34,7 +34,7 @@ data:
       # placeholder inside connection_string is expanded by NOTHING — persistence is
       # read before the secrets map exists — and this ConfigMap is shared and not
       # secret, so an external DB's credential does not belong here at all. Set
-      # AGENTSMITH_PERSISTENCE_PROVIDER + AGENTSMITH_PERSISTENCE_CONNECTION instead
+      # CODEABLY_PERSISTENCE_PROVIDER + CODEABLY_PERSISTENCE_CONNECTION instead
       # (8-deployment-server.yaml, both containers): set together they replace this
       # whole block, and this stays the default for a deployment that sets neither.
       # provider: postgresql

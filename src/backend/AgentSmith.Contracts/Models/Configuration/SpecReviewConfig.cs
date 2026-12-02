@@ -1,7 +1,7 @@
 namespace AgentSmith.Contracts.Models.Configuration;
 
 /// <summary>
-/// 2026-10-13-8762g: agentsmith.yml's top-level <c>spec_review:</c> block. 2026-11-19-4176: no step of a run reviews a
+/// 2026-10-13-8762g: codeably.yml's top-level <c>spec_review:</c> block. 2026-11-19-4176: no step of a run reviews a
 /// spec any more (9c1cb, 3e10), so the fields that sized that review are retired; what is left sizes the entry
 /// re-ground of a spec's citations. Global by design: the machinery has no project dimension.
 /// </summary>

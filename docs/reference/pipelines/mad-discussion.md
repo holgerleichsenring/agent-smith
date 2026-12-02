@@ -50,10 +50,10 @@ The synthesis is written to `discussion.md`, which `WriteRunResult` and `CommitA
 
 ```bash
 # Start a design discussion from a ticket
-agent-smith mad --ticket 87 --project todolist
+codeably mad --ticket 87 --project todolist
 
 # Headless mode (no interactive prompts)
-agent-smith mad --ticket 87 --project todolist --headless
+codeably mad --ticket 87 --project todolist --headless
 ```
 
 A ticket label that your label map routes to `mad-discussion` starts it too; see [Labels](../../trigger-it/labels.md).

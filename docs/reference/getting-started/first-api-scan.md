@@ -1,7 +1,7 @@
 # First API Scan
 
 !!! note "Which surface reads this"
-    The YAML on this page is the file format. On a server the same values live in the database and are edited in the [Config studio](../../configure-it/config-studio.md); the CLI reads them from `agentsmith.yml`. `agent-smith config import` moves one into the other. See [Where configuration lives](../../configure-it/index.md).
+    The YAML on this page is the file format. On a server the same values live in the database and are edited in the [Config studio](../../configure-it/config-studio.md); the CLI reads them from `codeably.yml`. `codeably config import` moves one into the other. See [Where configuration lives](../../configure-it/index.md).
 
 Scan a running API for security vulnerabilities.
 
@@ -17,7 +17,7 @@ Scan a running API for security vulnerabilities.
 ```bash
 export ANTHROPIC_API_KEY=sk-ant-...
 
-agent-smith api-scan \
+codeably api-scan \
   --swagger https://your-api.com/swagger/v1/swagger.json \
   --target https://your-api.com \
   --output console
@@ -33,16 +33,16 @@ The scan runs the **api-security-scan** pipeline. Before any scanner runs, it st
 
 ```bash
 # Console output (default)
-agent-smith api-scan --swagger ./spec.json --target https://api --output console
+codeably api-scan --swagger ./spec.json --target https://api --output console
 
 # Markdown report (findings.md)
-agent-smith api-scan --swagger ./spec.json --target https://api --output markdown --output-dir ./reports
+codeably api-scan --swagger ./spec.json --target https://api --output markdown --output-dir ./reports
 
 # SARIF for GitHub Security tab (findings.sarif)
-agent-smith api-scan --swagger ./spec.json --target https://api --output sarif --output-dir ./reports
+codeably api-scan --swagger ./spec.json --target https://api --output sarif --output-dir ./reports
 
 # Multiple formats at once
-agent-smith api-scan --swagger ./spec.json --target https://api --output console,markdown,sarif --output-dir ./reports
+codeably api-scan --swagger ./spec.json --target https://api --output console,markdown,sarif --output-dir ./reports
 ```
 
 ## Code-aware scans (optional)
@@ -50,7 +50,7 @@ agent-smith api-scan --swagger ./spec.json --target https://api --output console
 For findings with file:line evidence, point the scan at the source:
 
 ```bash
-agent-smith api-scan \
+codeably api-scan \
   --swagger https://your-api.com/swagger.json \
   --target https://your-api.com \
   --source-path .
@@ -60,22 +60,22 @@ Run with `--project` instead and the scan uses the project's first repository, a
 
 ## With a config file
 
-For recurring scans, keep an `agentsmith.yml` and the scanner settings side by side:
+For recurring scans, keep an `codeably.yml` and the scanner settings side by side:
 
 ```
 .codeably/
-├── agentsmith.yml
+├── codeably.yml
 ├── nuclei.yaml          # Nuclei tags, rate limit, time limit
 ├── spectral.yaml        # Spectral ruleset
 └── zap.yaml             # ZAP time limit
 ```
 
 ```bash
-agent-smith api-scan \
+codeably api-scan \
   --agent claude-scan \
   --swagger https://your-api.com/swagger.json \
   --target https://your-api.com \
-  --config .codeably/agentsmith.yml \
+  --config .codeably/codeably.yml \
   --output console,markdown
 ```
 

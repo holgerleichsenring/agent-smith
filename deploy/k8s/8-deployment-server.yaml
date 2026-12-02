@@ -35,9 +35,9 @@ spec:
           # (StoreMigrateRun) — the kubelet pulls one image for both containers instead of the
           # ~1 GB SDK-based CLI image. Migrate applies the schema and every data migration the
           # store has not had, each once and recorded, then exits; the server itself never migrates.
-          image: holgerleichsenring/agent-smith-server:0.248.0  # x-release-please-version
+          image: holgerleichsenring/codeably-server:0.248.0  # x-release-please-version
           imagePullPolicy: IfNotPresent
-          command: ["dotnet", "AgentSmith.Server.dll", "database", "migrate", "--config", "/app/config/agentsmith.yml"]
+          command: ["dotnet", "AgentSmith.Server.dll", "database", "migrate"]
           # 2026-09-04-102b: the database, for an installation that keeps it out of the
           # shared ConfigMap. THE SAME PAIR MUST BE ON THE SERVER BELOW — this container
           # migrates whatever it is pointed at, and a pair set here alone would migrate a
@@ -45,13 +45,13 @@ spec:
           # the Secret does not carry gives CreateContainerConfigError and the pod never
           # starts; empty or unset means the ConfigMap's persistence block is used.
           env:
-            - name: AGENTSMITH_PERSISTENCE_PROVIDER
+            - name: CODEABLY_PERSISTENCE_PROVIDER
               valueFrom:
                 secretKeyRef:
                   name: agentsmith-secrets
                   key: db-provider
                   optional: true
-            - name: AGENTSMITH_PERSISTENCE_CONNECTION
+            - name: CODEABLY_PERSISTENCE_CONNECTION
               valueFrom:
                 secretKeyRef:
                   name: agentsmith-secrets
@@ -65,7 +65,7 @@ spec:
               mountPath: /var/lib/agentsmith
       containers:
         - name: server
-          image: holgerleichsenring/agent-smith-server:0.248.0  # x-release-please-version
+          image: holgerleichsenring/codeably-server:0.248.0  # x-release-please-version
           imagePullPolicy: IfNotPresent  # prod: Always
           ports:
             - name: http
@@ -128,19 +128,19 @@ spec:
             # have gives CreateContainerConfigError and the pod never starts, so an
             # operator upgrading with an older Secret must not be stopped by these.
             # No authority means nothing authenticates, as before p0503b.
-            - name: AGENTSMITH_AUTH_AUTHORITY
+            - name: CODEABLY_AUTH_AUTHORITY
               valueFrom:
                 secretKeyRef:
                   name: agentsmith-secrets
                   key: auth-authority
                   optional: true
-            - name: AGENTSMITH_AUTH_AUDIENCE
+            - name: CODEABLY_AUTH_AUDIENCE
               valueFrom:
                 secretKeyRef:
                   name: agentsmith-secrets
                   key: auth-audience
                   optional: true
-            - name: AGENTSMITH_AUTH_ENFORCE
+            - name: CODEABLY_AUTH_ENFORCE
               valueFrom:
                 secretKeyRef:
                   name: agentsmith-secrets
@@ -149,25 +149,25 @@ spec:
             # p0503d: the claim names role resolution reads, and the admin grant
             # that keeps a wrong mapping from locking every human out. optional:true
             # for the same reason as above — an older Secret must not stop the pod.
-            - name: AGENTSMITH_AUTH_ROLE_CLAIM
+            - name: CODEABLY_AUTH_ROLE_CLAIM
               valueFrom:
                 secretKeyRef:
                   name: agentsmith-secrets
                   key: auth-role-claim
                   optional: true
-            - name: AGENTSMITH_AUTH_GROUP_CLAIM
+            - name: CODEABLY_AUTH_GROUP_CLAIM
               valueFrom:
                 secretKeyRef:
                   name: agentsmith-secrets
                   key: auth-group-claim
                   optional: true
-            - name: AGENTSMITH_AUTH_NAME_CLAIM
+            - name: CODEABLY_AUTH_NAME_CLAIM
               valueFrom:
                 secretKeyRef:
                   name: agentsmith-secrets
                   key: auth-name-claim
                   optional: true
-            - name: AGENTSMITH_ADMIN_GRANT
+            - name: CODEABLY_ADMIN_GRANT
               valueFrom:
                 secretKeyRef:
                   name: agentsmith-secrets
@@ -177,19 +177,19 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: metadata.namespace
-            - name: AGENTSMITH_SKILLS_DIR
+            - name: CODEABLY_SKILLS_DIR
               value: "/var/lib/agentsmith/skills"
             # 2026-09-04-102b: the database, mirroring the migrate init container above.
             # Both variables or neither: the provider decides how the connection string
             # is parsed, so exactly one set changes nothing and reports a blocking
             # startup finding instead of connecting to something half-described.
-            - name: AGENTSMITH_PERSISTENCE_PROVIDER
+            - name: CODEABLY_PERSISTENCE_PROVIDER
               valueFrom:
                 secretKeyRef:
                   name: agentsmith-secrets
                   key: db-provider
                   optional: true
-            - name: AGENTSMITH_PERSISTENCE_CONNECTION
+            - name: CODEABLY_PERSISTENCE_CONNECTION
               valueFrom:
                 secretKeyRef:
                   name: agentsmith-secrets
@@ -253,7 +253,7 @@ spec:
         # p0246g/p0349: holds the SQLite system-of-record (the init container
         # migrates it, the server reads it). Since p0349 this DB is ALSO where
         # the operator's CONFIGURATION lives (everything entered in the Config
-        # Studio or seeded via `agentsmith config import`) — an emptyDir here
+        # Studio or seeded via `codeably config import`) — an emptyDir here
         # would wipe that configuration and all run history on EVERY pod
         # restart. Do not downgrade this to emptyDir. Alternative: point
         # persistence.connection_string at an external Postgres/SQLServer.

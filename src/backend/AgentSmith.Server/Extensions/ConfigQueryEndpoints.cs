@@ -14,7 +14,7 @@ namespace AgentSmith.Server.Extensions;
 /// global defaults), the config-time complement to the per-run topology. Maps
 /// the configuration as loaded per request through
 /// <see cref="ConfigSnapshotMapper"/>, which redacts every secret-bearing field.
-/// Mapped only inside Program.cs's <c>AGENTSMITH_UI_API_ENABLED</c> block (like
+/// Mapped only inside Program.cs's <c>CODEABLY_UI_API_ENABLED</c> block (like
 /// the run + catalog endpoints), so a dashboard-less deployment never exposes it.
 /// </summary>
 internal static class ConfigQueryEndpoints

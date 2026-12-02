@@ -1,7 +1,7 @@
 # Run Log 001: First End-to-End Test
 
 **Date:** 2026-02-16  
-**Goal:** Run Agent Smith against itself - have it read a GitHub Issue from its own repo and generate code changes.  
+**Goal:** Run codeably against itself - have it read a GitHub Issue from its own repo and generate code changes.  
 **Result:** Pipeline reached Agentic Execution (step 7/9), successfully called Claude with tools before hitting API rate limit.
 
 ---
@@ -23,7 +23,7 @@ To https://github.com/holgerleichsenring/agent-smith.git
 
 ### 1.2 Create Test Issue
 
-Created GitHub Issue #1 as a test ticket for Agent Smith to work on:
+Created GitHub Issue #1 as a test ticket for codeably to work on:
 
 ```bash
 $ gh issue create \
@@ -245,7 +245,7 @@ Each iteration of the agentic loop sends the full conversation history + tool re
 
 ## 6. The Recursive Beauty
 
-Agent Smith was working on **itself**:
+codeably was working on **itself**:
 
 1. Read a GitHub Issue from **its own repo**
 2. Cloned **its own source code** into a temp directory

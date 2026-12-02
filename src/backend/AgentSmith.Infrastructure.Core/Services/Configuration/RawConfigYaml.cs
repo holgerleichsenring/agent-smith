@@ -5,7 +5,7 @@ using YamlDotNet.Serialization.NamingConventions;
 namespace AgentSmith.Infrastructure.Core.Services.Configuration;
 
 /// <summary>
-/// p0349: raw agentsmith.yml (de)serialization WITHOUT secret resolution — the
+/// p0349: raw codeably.yml (de)serialization WITHOUT secret resolution — the
 /// shape every config store and the import/export CLI share. Deserialize mirrors
 /// the loader's converters but keeps env-NAME references intact; Serialize is the
 /// GitOps/DR export that round-trips through the real loader.

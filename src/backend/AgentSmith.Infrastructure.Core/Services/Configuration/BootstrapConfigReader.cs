@@ -5,7 +5,7 @@ namespace AgentSmith.Infrastructure.Core.Services.Configuration;
 
 /// <summary>
 /// p0349: reads ONLY the bootstrap slice (persistence + secret names, p0503b: + the auth
-/// block) from the agentsmith.yml at <see cref="IConfigStoreLocation.ConfigPath"/>. This is
+/// block) from the codeably.yml at <see cref="IConfigStoreLocation.ConfigPath"/>. This is
 /// what wires the DB connection before the rest of the config is loaded from that DB.
 /// A missing/unparseable file yields defaults so the server can still boot
 /// unconfigured (sqlite default) and the DI graph validates without a file present.

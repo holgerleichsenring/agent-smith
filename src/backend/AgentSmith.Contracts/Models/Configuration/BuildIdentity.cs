@@ -1,3 +1,5 @@
+using AgentSmith.Contracts.Naming;
+
 namespace AgentSmith.Contracts.Models.Configuration;
 
 /// <summary>
@@ -15,10 +17,10 @@ namespace AgentSmith.Contracts.Models.Configuration;
 public sealed record BuildIdentity(string? Revision, string? Version)
 {
     /// <summary>The build argument and environment variable carrying <see cref="Revision"/>.</summary>
-    public const string RevisionVariable = "AGENTSMITH_BUILD_REVISION";
+    public const string RevisionVariable = "CODEABLY_BUILD_REVISION";
 
     /// <summary>The build argument and environment variable carrying <see cref="Version"/>.</summary>
-    public const string VersionVariable = "AGENTSMITH_RELEASE_VERSION";
+    public const string VersionVariable = "CODEABLY_RELEASE_VERSION";
 
     private const int ShortRevisionLength = 12;
 
@@ -29,8 +31,8 @@ public sealed record BuildIdentity(string? Revision, string? Version)
     /// readable wherever an image reference is resolved, not only where findings are served.
     /// </summary>
     public static BuildIdentity FromEnvironment() => new(
-        Environment.GetEnvironmentVariable(RevisionVariable),
-        Environment.GetEnvironmentVariable(VersionVariable));
+        ProductVariables.Get(RevisionVariable),
+        ProductVariables.Get(VersionVariable));
 
     /// <summary>A half that was not stamped says nothing, and silence is not a mismatch.</summary>
     public bool IsKnown => !string.IsNullOrWhiteSpace(Revision);

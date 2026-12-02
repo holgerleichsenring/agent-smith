@@ -49,20 +49,20 @@ public class YamlConfigurationLoaderTests
     [Fact]
     public void LoadConfig_WithEnvVars_ResolvesPlaceholders()
     {
-        Environment.SetEnvironmentVariable("AGENTSMITH_TEST_GH_TOKEN", "test-token-123");
+        Environment.SetEnvironmentVariable("CODEABLY_TEST_GH_TOKEN", "test-token-123");
 
         var config = _loader.LoadConfig(TestDataPath("valid-config.yml"));
 
         config.Secrets["github_token"].Should().Be("test-token-123");
 
-        Environment.SetEnvironmentVariable("AGENTSMITH_TEST_GH_TOKEN", null);
+        Environment.SetEnvironmentVariable("CODEABLY_TEST_GH_TOKEN", null);
     }
 
     [Fact]
     public void LoadConfig_RegistriesBlock_RoundTripsWithSecretSubstitution()
     {
-        Environment.SetEnvironmentVariable("AGENTSMITH_TEST_AZURE_ARTIFACTS_TOKEN", "azure-token-xyz");
-        Environment.SetEnvironmentVariable("AGENTSMITH_TEST_JFROG_TOKEN", "jfrog-token-abc");
+        Environment.SetEnvironmentVariable("CODEABLY_TEST_AZURE_ARTIFACTS_TOKEN", "azure-token-xyz");
+        Environment.SetEnvironmentVariable("CODEABLY_TEST_JFROG_TOKEN", "jfrog-token-abc");
         try
         {
             var config = _loader.LoadConfig(TestDataPath("registries-config.yml"));
@@ -78,8 +78,8 @@ public class YamlConfigurationLoaderTests
         }
         finally
         {
-            Environment.SetEnvironmentVariable("AGENTSMITH_TEST_AZURE_ARTIFACTS_TOKEN", null);
-            Environment.SetEnvironmentVariable("AGENTSMITH_TEST_JFROG_TOKEN", null);
+            Environment.SetEnvironmentVariable("CODEABLY_TEST_AZURE_ARTIFACTS_TOKEN", null);
+            Environment.SetEnvironmentVariable("CODEABLY_TEST_JFROG_TOKEN", null);
         }
     }
 
@@ -108,7 +108,7 @@ public class YamlConfigurationLoaderTests
     [Fact]
     public void LoadConfig_BundledExample_LoadsAndBindsEnumsAcrossAllCanonicalForms()
     {
-        var config = _loader.LoadConfig(TestDataPath("agentsmith.example.yml"));
+        var config = _loader.LoadConfig(TestDataPath("codeably.example.yml"));
 
         config.Should().NotBeNull();
         config.Repos.Values.Select(r => r.Type).Should().Contain(

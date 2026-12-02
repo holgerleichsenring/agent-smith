@@ -76,7 +76,7 @@ Infrastructure that needs no external service.
 
 | Service | Purpose |
 |---------|---------|
-| `YamlConfigurationLoader` | Loads and validates `agentsmith.yml` |
+| `YamlConfigurationLoader` | Loads and validates `codeably.yml` |
 | `DbConfigStore` | Serves the configuration from the database on a server |
 | `SecretsProvider` | Resolves secrets from environment variables |
 | `YamlSkillLoader` | Loads skill definitions from the catalog |
@@ -108,7 +108,7 @@ Implements the Contracts interfaces against external libraries and services.
 
 **Projects:** `AgentSmith.Infrastructure.Persistence`, `AgentSmith.Infrastructure.Persistence.SqlServer`, `AgentSmith.Infrastructure.Persistence.Postgresql` | **References:** Contracts, Domain
 
-The relational store behind run records, projections, the configuration and the data archive. `AgentSmithDbContext` is an EF Core context that runs on SQLite, PostgreSQL, MySQL or SQL Server, chosen by the `persistence:` block. SQL Server and PostgreSQL keep their migrations in the separate `.SqlServer` and `.Postgresql` assemblies. Migrations are applied by `agent-smith database migrate`, never by the server on startup.
+The relational store behind run records, projections, the configuration and the data archive. `AgentSmithDbContext` is an EF Core context that runs on SQLite, PostgreSQL, MySQL or SQL Server, chosen by the `persistence:` block. SQL Server and PostgreSQL keep their migrations in the separate `.SqlServer` and `.Postgresql` assemblies. Migrations are applied by `codeably database migrate`, never by the server on startup.
 
 ---
 
@@ -124,7 +124,7 @@ The relational store behind run records, projections, the configuration and the 
 
 **Project:** `AgentSmith.Cli` | **References:** Application, Infrastructure, Infrastructure.Persistence(.SqlServer, .Postgresql), Infrastructure.Migration
 
-The console tool: one run, then exit. It reads its whole configuration from `agentsmith.yml` and runs its sandbox in-process.
+The console tool: one run, then exit. It reads its whole configuration from `codeably.yml` and runs its sandbox in-process.
 
 | Verb | Purpose |
 |------|---------|

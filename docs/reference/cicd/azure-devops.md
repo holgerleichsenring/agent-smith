@@ -1,6 +1,6 @@
 # Azure DevOps Pipelines
 
-The examples assume the repository carries `ci/agentsmith.yml` with an agent named `ci-scan`, as described on the [CI/CD overview](index.md#what-a-ci-run-needs).
+The examples assume the repository carries `ci/codeably.yml` with an agent named `ci-scan`, as described on the [CI/CD overview](index.md#what-a-ci-run-needs).
 
 ## Security scan (code analysis)
 
@@ -25,7 +25,7 @@ steps:
       targetType: inline
       script: |
         curl -fsSL -o $(Agent.TempDirectory)/agent-smith \
-          https://github.com/codeably-ai/codeably/releases/latest/download/agent-smith-linux-x64
+          https://github.com/codeably-ai/codeably/releases/latest/download/codeably-linux-x64
         chmod +x $(Agent.TempDirectory)/agent-smith
 
   - task: Bash@3
@@ -35,8 +35,8 @@ steps:
     inputs:
       targetType: inline
       script: |
-        $(Agent.TempDirectory)/agent-smith security-scan \
-          --config ci/agentsmith.yml \
+        $(Agent.TempDirectory)/codeably security-scan \
+          --config ci/codeably.yml \
           --agent ci-scan \
           --source-path $(Build.SourcesDirectory) \
           --output console,sarif,markdown \
@@ -79,8 +79,8 @@ steps:
     inputs:
       targetType: inline
       script: |
-        $(Agent.TempDirectory)/agent-smith api-scan \
-          --config ci/agentsmith.yml \
+        $(Agent.TempDirectory)/codeably api-scan \
+          --config ci/codeably.yml \
           --agent ci-scan \
           --swagger https://api.staging.example.com/swagger/v1/swagger.json \
           --target https://api.staging.example.com \
@@ -106,8 +106,8 @@ For agents where you would rather run the CLI image than download the binary:
           -e ANTHROPIC_API_KEY \
           -v $(Build.SourcesDirectory):/repo \
           -v $(Build.ArtifactStagingDirectory)/security:/output \
-          holgerleichsenring/agent-smith-cli:latest \
-          security-scan --config /repo/ci/agentsmith.yml --agent ci-scan \
+          holgerleichsenring/codeably-cli:latest \
+          security-scan --config /repo/ci/codeably.yml --agent ci-scan \
             --source-path /repo --output console,sarif,markdown --output-dir /output
 ```
 

@@ -7,7 +7,7 @@ namespace AgentSmith.Contracts.Events;
 /// </summary>
 public enum ConfigFileKind
 {
-    /// <summary>The top-level agentsmith.yml at process startup.</summary>
+    /// <summary>The top-level codeably.yml at process startup.</summary>
     AgentSmithYml = 0,
     /// <summary>Per-target .codeably/context.yaml read inside a run scope.</summary>
     ContextYaml = 1,

@@ -32,7 +32,7 @@ public sealed class RepoAccessCheck(
     {
         var config = configSource.Resolve().Config;
         if (config is null)
-            return PreflightCheckResult.Skip("agentsmith.yml failed to load — see config-schema");
+            return PreflightCheckResult.Skip("codeably.yml failed to load — see config-schema");
 
         var remotes = Remotes(config);
         if (remotes.Count == 0)

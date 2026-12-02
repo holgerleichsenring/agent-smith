@@ -64,7 +64,7 @@ public sealed class InstallationIdentityTests : IDisposable
     [Fact]
     public async Task Report_AServerWithNoReleaseVariable_SaysSoInsteadOfGuessing()
     {
-        // The locally built server that failed late and obscurely: no AGENTSMITH_RELEASE_VERSION,
+        // The locally built server that failed late and obscurely: no CODEABLY_RELEASE_VERSION,
         // so the agent tag has nothing to derive from and the resolver throws.
         var report = await Reporter(serverRelease: null, pinned: "").ReadAsync(default);
 

@@ -14,13 +14,13 @@ namespace AgentSmith.Tests.Persistence.ReferenceFiles;
 /// <summary>
 /// 2026-10-01-283da: a migrated store the reference-file tests can open several contexts on —
 /// a SQLite FILE always (two copiers need two connections), and a scratch SQL Server database
-/// whenever AGENTSMITH_TEST_DB_CONNSTR names a server.
+/// whenever CODEABLY_TEST_DB_CONNSTR names a server.
 /// </summary>
 internal sealed class ReferenceFileStore : IAsyncDisposable
 {
     internal const string Sqlite = "sqlite";
     internal const string SqlServer = "sqlserver";
-    private const string SqlServerVariable = "AGENTSMITH_TEST_DB_CONNSTR";
+    private const string SqlServerVariable = "CODEABLY_TEST_DB_CONNSTR";
 
     private readonly string? _sqlitePath;
     private readonly string? _sqlServer;

@@ -42,7 +42,7 @@ public static class ServerCompositionBuilder
             .AddCoreDispatcherServices()
             .AddServerCompositionOverrides()
             // p0246b: opt-in relational lease (swaps the NoOp lease for the
-            // DB-backed guard when AGENTSMITH_PERSISTENCE_PROVIDER is set). Must
+            // DB-backed guard when CODEABLY_PERSISTENCE_PROVIDER is set). Must
             // run AFTER the overrides registered the NoOp default so RemoveAll wins.
             .AddRelationalPersistence()
             // 2026-10-02-5ab2a: state that must survive a Redis flush, in the database.

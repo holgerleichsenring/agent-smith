@@ -1,7 +1,7 @@
 # Air-gap Skill Catalog
 
 !!! note "Which surface reads this"
-    The YAML on this page is the file format. On a server the same values live in the database and are edited under **Configuration → Skills** in the [Config studio](../../configure-it/config-studio.md); the CLI reads them from `agentsmith.yml`. See [Where configuration lives](../../configure-it/index.md).
+    The YAML on this page is the file format. On a server the same values live in the database and are edited under **Configuration → Skills** in the [Config studio](../../configure-it/config-studio.md); the CLI reads them from `codeably.yml`. See [Where configuration lives](../../configure-it/index.md).
 
 Two patterns work in disconnected environments. Pick the one that matches how
 your platform team distributes artefacts.
@@ -12,7 +12,7 @@ Mirror the GitHub release layout on an internal host, then point the server at
 it via env var:
 
 ```yaml
-# agentsmith.yml — production config
+# codeably.yml — production config
 skills:
   source: default
   version: v5.41.0
@@ -22,7 +22,7 @@ skills:
 
 ```bash
 # Server env (Helm value, K8s env, docker-compose env_file)
-AGENTSMITH_SKILLS_REPOSITORY_URL=https://internal-mirror.example.com/agentsmith-skills
+CODEABLY_SKILLS_REPOSITORY_URL=https://internal-mirror.example.com/agentsmith-skills
 ```
 
 The server constructs the URL as:
@@ -60,7 +60,7 @@ copy.
 
 ## Verifying integrity
 
-Both patterns support `sha256:` in `agentsmith.yml`. In an air-gap context this
+Both patterns support `sha256:` in `codeably.yml`. In an air-gap context this
 is the recommended way to detect:
 
 - Tampered mirror artefacts (Pattern 1)

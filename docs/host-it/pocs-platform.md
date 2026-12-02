@@ -165,7 +165,7 @@ spec:
         replicas: {replicas}
         port: {port}
         podAnnotations:
-          agent-smith.io/variables-checksum: "{variables_checksum}"
+          codeably.ai/variables-checksum: "{variables_checksum}"
         configMap: {variables}
         sealedSecret: {sealed_variables}
         route:

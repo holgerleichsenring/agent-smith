@@ -1,8 +1,5 @@
 # Install
 
-!!! info "Formerly Agent Smith"
-    codeably was called Agent Smith until November 2026. The CLI, the config file `agentsmith.yml` and the images still carry that name; their rename follows.
-
 <p class="cb-lead">Three ways to get codeably on a machine. Pick the one that matches how you plan to run it. The current release is <strong>0.248.0</strong><!-- x-release-please-version -->.</p>
 
 - **CLI single-binary** — fastest path. Good for trying things out on your laptop, good for cron jobs and short-lived runs. Single download, no daemon.
@@ -19,16 +16,16 @@ The release page on GitHub publishes a single-file executable for macOS, Linux, 
 ```bash
 # Linux / macOS — adjust the version + arch for your machine
 VERSION=0.248.0
-curl -L -o agent-smith \
-  https://github.com/codeably-ai/codeably/releases/download/v${VERSION}/agent-smith-linux-x64
-chmod +x agent-smith
-sudo mv agent-smith /usr/local/bin/
+curl -L -o codeably \
+  https://github.com/codeably-ai/codeably/releases/download/v${VERSION}/codeably-linux-x64
+chmod +x codeably
+sudo mv codeably /usr/local/bin/
 
-agent-smith --help
+codeably --help
 ```
 <!-- x-release-please-end -->
 
-The CLI reads its whole configuration from `agentsmith.yml`. It looks for `./.codeably/agentsmith.yml`, then `./config/agentsmith.yml`, then `~/.agentsmith/agentsmith.yml`, and `--config /path/to/agentsmith.yml` overrides all of it. (A *server* is different. It keeps its configuration in the database and reads only two blocks from this file, as [Where configuration lives](../configure-it/index.md) explains. For the CLI, the file is everything.) Minimal shape, and the [first run](first-run.md) page walks you through it:
+The CLI reads its whole configuration from `codeably.yml`. It looks for `./.codeably/codeably.yml`, then `./config/codeably.yml`, then `~/.codeably/codeably.yml`, and `--config /path/to/codeably.yml` overrides all of it. (A *server* is different. It keeps its configuration in the database and reads only two blocks from this file, as [Where configuration lives](../configure-it/index.md) explains. For the CLI, the file is everything.) Minimal shape, and the [first run](first-run.md) page walks you through it:
 
 ```yaml
 # yaml-language-server: $schema=https://raw.githubusercontent.com/codeably-ai/codeably/main/config/agentsmith.schema.json
@@ -66,8 +63,8 @@ The OpenAI agent reads `OPENAI_API_KEY` from the environment on its own. Set the
 export OPENAI_API_KEY=sk-...
 export GITHUB_TOKEN=ghp_...
 
-agent-smith doctor          # active preflight: config, LLM, tracker, repo, skills, sandbox, infra
-agent-smith code --ticket 54 --project todolist
+codeably doctor          # active preflight: config, LLM, tracker, repo, skills, sandbox, infra
+codeably code --ticket 54 --project todolist
 ```
 
 `doctor` probes every configured dependency for real (it calls the LLM, authenticates against the tracker, spawns a throwaway sandbox) and prints one named check per known silent-failure class, each with a fix hint. Exit 0 means green; `--json` gives you a CI-gateable report. Run it after every config change — it's much cheaper than finding out twenty minutes into a run.
@@ -82,17 +79,17 @@ Pull the images and check they're there:
 
 <!-- x-release-please-start-version -->
 ```bash
-docker pull holgerleichsenring/agent-smith-server:0.248.0
-docker pull holgerleichsenring/agent-smith-cli:0.248.0
+docker pull holgerleichsenring/codeably-server:0.248.0
+docker pull holgerleichsenring/codeably-cli:0.248.0
 docker pull holgerleichsenring/agent-smith-sandbox-agent:0.248.0
 docker pull redis:7-alpine
 ```
 <!-- x-release-please-end -->
 
-The full compose walkthrough is on the [docker-compose host page](../host-it/docker-compose.md). The `agentsmith.yml` you put next to the compose file is the bootstrap slice, so `persistence:` and `secrets:` and nothing else. Set the secret env vars, `docker compose up -d`, then open the dashboard on port 3000 and build the catalog in the [Config studio](../configure-it/config-studio.md).
+The full compose walkthrough is on the [docker-compose host page](../host-it/docker-compose.md). The `codeably.yml` you put next to the compose file is the bootstrap slice, so `persistence:` and `secrets:` and nothing else. Set the secret env vars, `docker compose up -d`, then open the dashboard on port 3000 and build the catalog in the [Config studio](../configure-it/config-studio.md).
 
 !!! tip "Set a master key now"
-    To store tokens in the studio instead of the environment, the server needs a master key: `openssl rand -base64 32`, set as `AGENTSMITH_SECRET_MASTER_KEY` in the `.env` file. Keep a copy; without it stored values can't be opened. See [Secrets](../configure-it/secrets.md). If you already have a full config file from a CLI setup, `agent-smith config import ./agentsmith.yml` seeds the database from it in one go.
+    To store tokens in the studio instead of the environment, the server needs a master key: `openssl rand -base64 32`, set as `CODEABLY_SECRET_MASTER_KEY` in the `.env` file. Keep a copy; without it stored values can't be opened. See [Secrets](../configure-it/secrets.md). If you already have a full config file from a CLI setup, `codeably config import ./codeably.yml` seeds the database from it in one go.
 
 ## Kubernetes
 
@@ -101,8 +98,8 @@ For shared use and production. The server runs as a Deployment, gets its config 
 The server needs:
 - A `ServiceAccount` with permission to create / delete pods in the same namespace (the sandbox pods).
 - A `Service` of type `ClusterIP` (you'll front it with whatever ingress your cluster uses).
-- A `Secret` with your AI provider key and your tracker token, and `AGENTSMITH_SECRET_MASTER_KEY` if admins should store tokens in the studio ([Secrets](../configure-it/secrets.md)).
-- A `ConfigMap` mounted at `/app/config/agentsmith.yml`, carrying the bootstrap slice (`persistence:` and `secrets:`). The catalog lives in the database.
+- A `Secret` with your AI provider key and your tracker token, and `CODEABLY_SECRET_MASTER_KEY` if admins should store tokens in the studio ([Secrets](../configure-it/secrets.md)).
+- A `ConfigMap` mounted at `/app/config/codeably.yml`, carrying the bootstrap slice (`persistence:` and `secrets:`). The catalog lives in the database.
 - An init-container (the server image) running `database migrate` — the server never migrates its own database on startup, by design.
 
 ## Pinning versions
@@ -119,4 +116,4 @@ deployment:
 
 ## Next
 
-Once codeably is installed, read [where configuration lives](../configure-it/index.md) if you're running a server. It's the one thing to read before you start wiring. Then [do your first run](first-run.md), and read [How it works](../how-it-works/end-to-end.md) for what happens once the dashboard is up — `agent-smith demo` proves the whole loop with nothing but an LLM key. Then [connect a tracker](../connect-your-stuff/tracker-azure-devops.md).
+Once codeably is installed, read [where configuration lives](../configure-it/index.md) if you're running a server. It's the one thing to read before you start wiring. Then [do your first run](first-run.md), and read [How it works](../how-it-works/end-to-end.md) for what happens once the dashboard is up — `codeably demo` proves the whole loop with nothing but an LLM key. Then [connect a tracker](../connect-your-stuff/tracker-azure-devops.md).

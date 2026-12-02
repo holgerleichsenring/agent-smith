@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-ab71c
+
+decisions:
+  - category: Scope
+    chose: "Every AGENTSMITH_ name codeably reads becomes CODEABLY_; the old name is read while the new one is unset or empty, until the first release on or after 2027-03-01"
+    over: "Reading only the new names, or exporting the new names at startup"
+    reason: >
+      decider: operator (2026-12-02 brief: read new first, old as fallback with a startup log warning listing the old
+      names in use; one central helper; startup changes nothing beyond a log line; a transition fallback is named and
+      time-boxed). Removal: 2026-12-02-ab71g.
+  - category: Architecture
+    chose: "The rule lives in Sandbox.Wire (ProductEnvironment, taking the environment as a function); Contracts' ProductVariables applies it to the process"
+    over: "One class in Contracts that reads Environment itself"
+    reason: "decider: claude. The sandbox agent references nothing above Wire, and WireProtocolWindowTests forbids Wire from reading the environment itself; a function parameter keeps one rule for both."
+  - category: Implementation
+    chose: "The startup warning checks a named catalog of operator-facing names, never an AGENTSMITH_ prefix scan"
+    over: "Warning on every AGENTSMITH_ variable present"
+    reason: "decider: claude (from the adversarial review). The carrier's own AGENTSMITH_SECRET_<HEX>__<NAME> and AGENTSMITH_MUSL_LIB are product-internal and keep their spelling: a version-pinned older carrier reads them, and nobody sets them by hand."
+  - category: Security
+    chose: "ServerSecretEnvNames denies both CODEABLY_ and AGENTSMITH_PERSISTENCE_CONNECTION until ab71g"
+    over: "Denying only the new name"
+    reason: "decider: claude. An installation that still sets the old name would otherwise leak its connection string into in-process steps."
+  - category: Implementation
+    chose: "Empty counts as unset, for the C# helper and the dashboard entrypoint alike"
+    over: "A set-but-empty new variable shadowing the old one"
+    reason: "decider: claude. The shell's ':-' already behaves this way; one answer for both readers."
+  - category: Scope
+    chose: "Test-only variables (CODEABLY_TEST_*, _HARNESS_*, _WRITE_*) are renamed without a fallback; the fingerprints workflow keeps its GitHub secret name and passes it as CODEABLY_CUSTOMER_FINGERPRINTS; the pre-commit hook reads both"
+    over: "Routing every test read through the helper"
+    reason: "decider: claude. They live in a developer's own shell and this repository's CI; a repository secret cannot be renamed from code."

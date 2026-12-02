@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 namespace AgentSmith.Tests.Providers.Source;
 
 /// <summary>
-/// p0500: config/agentsmith.example.yml states "default_branch comes from each
+/// p0500: config/codeably.example.yml states "default_branch comes from each
 /// discovered repo; the connection value is only a fallback", and all three remote
 /// providers had it exactly inverted — the configured value won unconditionally and
 /// the platform was asked only when nothing was configured.

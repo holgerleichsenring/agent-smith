@@ -1,7 +1,7 @@
 <!-- Auto-generated from AgentSmith.Contracts.Commands.PipelinePresets by
      tests/AgentSmith.Tests/ControlFlow/ControlFlowDiagram.cs.
      Do not hand-edit. Change the presets, then regenerate by running the
-     ControlFlowDiagram test with AGENTSMITH_WRITE_DIAGRAM=1. -->
+     ControlFlowDiagram test with CODEABLY_WRITE_DIAGRAM=1. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 3159" role="img" aria-labelledby="cf-title cf-desc">
   <title id="cf-title">What runs during a codeably run, in order</title>
   <desc id="cf-desc">Generated from the pipeline presets. The code pipeline runs 30 steps in a fixed order; 4 of them call a model and the rest are deterministic machinery. A block of steps repeats once per derived spec. Every other preset is listed with its master, its step count and one tick per step.</desc>

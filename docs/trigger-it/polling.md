@@ -12,7 +12,7 @@ Don't use polling when webhooks work — they're faster, cheaper on tracker rate
 
 ## Config
 
-Polling is a property of the tracker, so on a server you set it in **Configuration → Trackers**, in the tracker's polling section: enable it and set the interval. The running server picks the change up on its next cycle, with no restart. The CLI form, and what `agent-smith config import` takes, is the same thing as YAML:
+Polling is a property of the tracker, so on a server you set it in **Configuration → Trackers**, in the tracker's polling section: enable it and set the interval. The running server picks the change up on its next cycle, with no restart. The CLI form, and what `codeably config import` takes, is the same thing as YAML:
 
 ```yaml
 trackers:

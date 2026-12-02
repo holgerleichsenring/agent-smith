@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-ab71b
+
+decisions:
+  - category: Scope
+    chose: "agentsmith.yml and ~/.agentsmith/ are read when codeably.yml / ~/.codeably/ is missing, with a one-line warning, until the first release on or after 2027-03-01"
+    over: "Reading only the new names, or moving the files at startup"
+    reason: >
+      decider: operator (2026-12-02 brief: new name first, old as fallback with a warning naming the new; both present,
+      new wins and the warning says the old is ignored; no startup rewriting; a transition alias only as a named,
+      time-boxed fallback). The date and its removal are 2026-12-02-ab71g. A mounted ConfigMap cannot be renamed by the
+      product anyway; the warning tells the operator what to rename.
+  - category: Architecture
+    chose: "One RenamedPath.Resolve(current, retired[], exists) and ProductConfigFile on top of it"
+    over: "Each reader probing both names itself"
+    reason: "decider: claude. Seven readers (server, migrate, file store, dispatcher, tool runner, intent parser, CLI) and two home paths share one rule and one warning text."
+  - category: Scope
+    chose: ".agentsmith/ stays refused as methodology directory; no fallback for it or for .agentsmith/agentsmith.yml in the CLI's working directory"
+    over: "Reading .agentsmith/ as a fallback like the config file"
+    reason: "decider: operator (2026-11-30, de1eb: init moves it, no compatibility read, both never coexist). A fallback here would be the second path that decision refused; the brief's 'check and unify' is satisfied by .codeably/ being the only methodology root already."
+  - category: Implementation
+    chose: "The deploy examples' migrate commands drop --config and rely on the default resolution"
+    over: "--config /app/config/codeably.yml in every example"
+    reason: "decider: claude. An explicit new path fails an operator who applies the new manifest over an old ConfigMap key; the default finds either name."
+  - category: Scope
+    chose: "config/agentsmith.schema.json keeps its name; the example file becomes config/codeably.example.yml"
+    over: "Renaming the schema too"
+    reason: "decider: claude. Every operator's yaml-language-server header and docs link the schema's raw URL; a rename turns their editor validation into a 404. The example is copied, not linked."
+  - category: Scope
+    chose: "Caches (~/.codeably/copilot, ~/.codeably/pkgcache, .codeably-reference) take the new name with no fallback"
+    over: "Reading the old cache locations"
+    reason: "decider: claude. They hold nothing worth keeping: a cold package cache or one more copy of a reference set is the whole cost. The CLI's run store holds records, so it gets the fallback."
+  - category: Scope
+    chose: "/var/lib/agentsmith, /tmp/agentsmith and the agentsmith OS user inside the images stay"
+    over: "Renaming them with the files"
+    reason: "decider: claude. They are volume mount points and file owners of existing installations; a rename would leave a mounted volume owned by a user the image no longer has."

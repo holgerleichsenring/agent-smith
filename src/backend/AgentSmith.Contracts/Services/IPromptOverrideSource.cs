@@ -2,7 +2,7 @@ namespace AgentSmith.Contracts.Services;
 
 /// <summary>
 /// Optional shadowing source for embedded prompts. When configured (e.g. via
-/// AGENTSMITH_PROMPT_OVERRIDES), it lets a developer iterate on prompt content
+/// CODEABLY_PROMPT_OVERRIDES), it lets a developer iterate on prompt content
 /// without rebuilding. Production deployments leave this disabled.
 /// </summary>
 public interface IPromptOverrideSource

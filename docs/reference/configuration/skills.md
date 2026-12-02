@@ -86,7 +86,7 @@ A skill directory may carry two more files next to `SKILL.md`:
 
 ## Per-provider overrides
 
-A `SKILL.<provider>.md` file in a skill directory replaces the base `SKILL.md` when `primary_provider` at the root of `agentsmith.yml` names that provider. With `primary_provider` unset, the base file is always used.
+A `SKILL.<provider>.md` file in a skill directory replaces the base `SKILL.md` when `primary_provider` at the root of `codeably.yml` names that provider. With `primary_provider` unset, the base file is always used.
 
 ```
 <catalog-root>/skills/_masters/coding-agent-master/

@@ -11,6 +11,7 @@ using AgentSmith.Domain.Exceptions;
 using AgentSmith.Domain.Models;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
+using AgentSmith.Contracts.Naming;
 
 namespace AgentSmith.Application.Services;
 
@@ -78,7 +79,7 @@ public sealed class LlmIntentParser(
     public async Task<ParsedIntent> ParseAsync(
         string userInput, CancellationToken cancellationToken)
     {
-        var request = await ParseToPipelineRequestAsync(userInput, "config/agentsmith.yml", cancellationToken);
+        var request = await ParseToPipelineRequestAsync(userInput, ProductConfigFile.Relative().Path, cancellationToken);
 
         var ticketId = request.TicketId ?? throw new ConfigurationException(
             $"Could not extract ticket ID from input: '{userInput}'");

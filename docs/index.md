@@ -5,8 +5,8 @@ description: codeably is the open source agentic software factory. A ticket goes
 
 # codeably
 
-!!! info "Formerly Agent Smith"
-    codeably was called Agent Smith until November 2026. The CLI, the config file `agentsmith.yml` and the images still carry that name; their rename follows.
+!!! info "Renamed from Agent Smith"
+    codeably was called Agent Smith until November 2026. It is the same project, so a search for the old name lands here. Commands, file names, variables and images now read codeably; the old `agent-smith` and `agentsmith` names keep working until 2027-03-01, see [Upgrading from Agent Smith names](host-it/upgrading-from-agent-smith.md).
 
 From ticket to PR: codeably is an open source agentic software factory, a project led by its creator, Holger Leichsenring. You drop a ticket into your tracker; it becomes a spec, the spec gets built and verified, and a PR shows up on your repo, with the ticket already updated to point at it. Every run writes down what it cost in tokens and dollars, and every change it made comes with the reasoning the agent followed. That's the whole loop.
 
@@ -81,18 +81,18 @@ In the repository, the specs are the written record of that set: planned ones un
 
 See [Connect your AI provider](connect-your-stuff/ai-providers.md) for the config blocks.
 
-**Skills** — the masters that drive each pipeline and the rules they follow are developed in a separate repo, `github.com/codeably-ai/codeably-skills`, and every release ships with its catalog embedded: the binary you download already carries the exact skills it was tested with. Nothing to pin, nothing to fetch on first run. A `skills:` block in `agentsmith.yml` is only for overriding that — skills development, air-gap mirrors. See [Skills catalog](how-it-works/skills-catalog.md).
+**Skills** — the masters that drive each pipeline and the rules they follow are developed in a separate repo, `github.com/codeably-ai/codeably-skills`, and every release ships with its catalog embedded: the binary you download already carries the exact skills it was tested with. Nothing to pin, nothing to fetch on first run. A `skills:` block in `codeably.yml` is only for overriding that — skills development, air-gap mirrors. See [Skills catalog](how-it-works/skills-catalog.md).
 
 ## Get running today
 
 The pages below are the fast-path. The only thing step 2 needs is an API key for an AI provider — everything else comes later.
 
 1. [Install](get-it-running/install.md) — CLI binary, Docker image, or k8s.
-2. [First run](get-it-running/first-run.md) — `agent-smith demo` proves the whole loop on a bundled sample project. One LLM key, no tracker, no Docker, minutes.
+2. [First run](get-it-running/first-run.md) — `codeably demo` proves the whole loop on a bundled sample project. One LLM key, no tracker, no Docker, minutes.
 3. [Connect your tracker](connect-your-stuff/tracker-azure-devops.md) — pick the page for your tracker.
 4. [Connect your repos](connect-your-stuff/repos-mono.md) — single repo, or [multi-repo](connect-your-stuff/repos-multi.md) if your project spans more than one.
 5. [Connect your AI provider](connect-your-stuff/ai-providers.md) — the config block for the provider you have.
-6. Point the loop at a real ticket: `agent-smith code --ticket 54 --project todolist` — the [first-run page](get-it-running/first-run.md) walks it end to end. `agent-smith doctor` before that tells you whether the wiring holds.
+6. Point the loop at a real ticket: `codeably code --ticket 54 --project todolist` — the [first-run page](get-it-running/first-run.md) walks it end to end. `codeably doctor` before that tells you whether the wiring holds.
 
 Then [pick a trigger mode](trigger-it/webhooks.md) (webhook is what you want for production) and [pick a host setup](host-it/docker-compose.md) (docker-compose is the easiest, k8s is what you want for shared use). Once it runs server-side, the [dashboard](reference/operations/dashboard.md) is where you start work and watch it.
 
@@ -105,7 +105,7 @@ Then [pick a trigger mode](trigger-it/webhooks.md) (webhook is what you want for
 - [CI loop and merge policy](how-it-works/ci-loop.md), [Stacked start](how-it-works/stacked-start.md) and [Series run](how-it-works/series-run.md): what happens after the pull request.
 - [Methodology](how-it-works/methodology.md): spec first, then code, then an account of what got delivered, and why.
 
-Everything else lives in Reference: the per-pipeline pages, the full [agentsmith.yml schema](reference/configuration/agentsmith-yml-schema.md), the [architecture deep-dives](reference/architecture/index.md) and the historical run logs.
+Everything else lives in Reference: the per-pipeline pages, the full [codeably.yml schema](reference/configuration/agentsmith-yml-schema.md), the [architecture deep-dives](reference/architecture/index.md) and the historical run logs.
 
 ## Who is behind it
 

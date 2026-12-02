@@ -13,7 +13,7 @@ namespace AgentSmith.PipelineHarness.Composition;
 /// content at /openapi.json and the endpoints that document describes
 /// (2026-09-01-6686 — see <see cref="StubApiTargetEndpoints"/>), bound to an
 /// ephemeral loopback port so two parallel test runs never collide. The
-/// scanner containers (when env-gated AGENTSMITH_HARNESS_REAL_SCANNERS=1)
+/// scanner containers (when env-gated CODEABLY_HARNESS_REAL_SCANNERS=1)
 /// reach this server via host.docker.internal:{Port}; the default test
 /// path stubs the scanners and never needs the URL to be reachable from
 /// inside the sandbox, but ApiTarget + SwaggerPath still point at it so

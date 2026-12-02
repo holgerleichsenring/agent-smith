@@ -97,7 +97,7 @@ public sealed class PocAppRenderTests
 
     [Fact]
     public void Render_ChecksumAnnotation_IsTheSealsVariablesChecksum() =>
-        Deployment(PocRenderRig.Input()).Should().Contain("agent-smith.io/variables-checksum: checksum-1");
+        Deployment(PocRenderRig.Input()).Should().Contain("codeably.ai/variables-checksum: checksum-1");
 
     // 2026-12-01-ebf3c: codeably sets no proxy variables; a template's own env stays.
     [Fact]
@@ -235,7 +235,7 @@ public sealed class PocAppRenderTests
         PocRenderRig.File(files, "httproute.yaml").Should().Contain("shop.poc.example.internal").And.Contain("name: \"poc-gateway\"")
             .And.Contain("namespace: \"gateway-system\"");
         PocRenderRig.File(files, "deployment.yaml").Should().Contain($"@{PocRenderRig.Digest}").And.Contain("replicas: 1")
-            .And.Contain("agent-smith.io/variables-checksum: checksum-1");
+            .And.Contain("codeably.ai/variables-checksum: checksum-1");
     }
 
     // 2026-12-01-f674: codeably generates the ConfigMap poc-config, and the sealed documents follow it in the file.

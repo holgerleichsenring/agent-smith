@@ -36,7 +36,7 @@ spec:
         app.kubernetes.io/name: app
         agent-smith.io/poc: "{app}"
       annotations:
-        agent-smith.io/variables-checksum: "{variables_checksum}"
+        codeably.ai/variables-checksum: "{variables_checksum}"
     spec:
       automountServiceAccountToken: false
       securityContext:

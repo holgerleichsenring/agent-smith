@@ -34,7 +34,7 @@ How you upgrade depends on where the server runs: see Updating on [Docker Compos
 - Demo repositories seeded before this release need init too.
 - GitHub code scanning closes the open alerts and opens them again, once, because the SARIF tool name is now `codeably Security`.
 
-These names stay as they are: the CLI command and its release files (`agent-smith`, `agentsmith`), the `AGENTSMITH_*` variables, `agentsmith.yml`, `~/.agentsmith`, the image names, and the Kubernetes namespaces and resource names. Ticket comments with the old `Agent Smith —` heading still count as codeably's own. `/agent-smith`, `/agentsmith` and `/as` keep working beside the new `/codeably`. codeably still recognises and cleans up branches named `agent-smith/`, and commits under the old git email still count as its own.
+The CLI, the `AGENTSMITH_*` variables, `agentsmith.yml`, `~/.agentsmith`, the image names and the hidden markers in tickets and pull requests now carry the codeably name too, and the old names keep working until the first release on or after 2027-03-01: see [Upgrading from Agent Smith names](upgrading-from-agent-smith.md) for every old and new name and what to change. The Kubernetes namespaces and resource names stay as they are. Ticket comments with the old `Agent Smith —` heading still count as codeably's own. `/agent-smith`, `/agentsmith` and `/as` keep working beside the new `/codeably`. codeably still recognises and cleans up branches named `agent-smith/`, and commits under the old git email still count as its own.
 
 **Migrations.** One, applied by `database migrate` like any other:
 

@@ -67,7 +67,7 @@ taken from the connection handshake.
 Authentication is two halves, and they are configured in two places.
 
 **The server** validates tokens. Its `auth:` block is bootstrap configuration, read from
-`agentsmith.yml` and the environment before the config store exists:
+`codeably.yml` and the environment before the config store exists:
 
 ```yaml
 auth:
@@ -82,17 +82,17 @@ by field, and an environment variable alone is enough to create the block:
 
 | Field | Variable | Default |
 | --- | --- | --- |
-| `authority` | `AGENTSMITH_AUTH_AUTHORITY` | none |
-| `audience` | `AGENTSMITH_AUTH_AUDIENCE` | none |
-| `enforce` | `AGENTSMITH_AUTH_ENFORCE` | `false` |
-| `role_claim` | `AGENTSMITH_AUTH_ROLE_CLAIM` | `roles` |
-| `group_claim` | `AGENTSMITH_AUTH_GROUP_CLAIM` | `groups` |
-| `name_claim` | `AGENTSMITH_AUTH_NAME_CLAIM` | `sub` |
+| `authority` | `CODEABLY_AUTH_AUTHORITY` | none |
+| `audience` | `CODEABLY_AUTH_AUDIENCE` | none |
+| `enforce` | `CODEABLY_AUTH_ENFORCE` | `false` |
+| `role_claim` | `CODEABLY_AUTH_ROLE_CLAIM` | `roles` |
+| `group_claim` | `CODEABLY_AUTH_GROUP_CLAIM` | `groups` |
+| `name_claim` | `CODEABLY_AUTH_NAME_CLAIM` | `sub` |
 
 **The dashboard** signs people in, as a public OIDC client with the code flow and PKCE.
-It reads `AGENTSMITH_AUTH_AUTHORITY` and `AGENTSMITH_AUTH_AUDIENCE` too, so one value in a
-compose `.env` serves both halves, plus `AGENTSMITH_AUTH_CLIENT_ID`,
-`AGENTSMITH_AUTH_SCOPES` and `AGENTSMITH_AUTH_REDIRECT_PATH`. The reply URL has to be
+It reads `CODEABLY_AUTH_AUTHORITY` and `CODEABLY_AUTH_AUDIENCE` too, so one value in a
+compose `.env` serves both halves, plus `CODEABLY_AUTH_CLIENT_ID`,
+`CODEABLY_AUTH_SCOPES` and `CODEABLY_AUTH_REDIRECT_PATH`. The reply URL has to be
 registered as a single-page application, and the scopes need `offline_access` for a
 session to outlive its first token. The details are on the
 [dashboard page](../operations/dashboard.md#sign-in).
@@ -102,12 +102,12 @@ session to outlive its first token. The details are on the
 A fresh installation has an authority and no mapping, so the first caller resolves to
 **zero roles**. That is expected, and it is why the walkthrough starts with a way in.
 
-**1. Give yourself a way back in.** `AGENTSMITH_ADMIN_GRANT` names callers who hold
+**1. Give yourself a way back in.** `CODEABLY_ADMIN_GRANT` names callers who hold
 `admin` whatever the directory says. It is read from the environment and reaches no
 editable surface — it is changed where the deployment is.
 
 ```bash
-AGENTSMITH_ADMIN_GRANT=sub:00000000-0000-0000-0000-000000000000
+CODEABLY_ADMIN_GRANT=sub:00000000-0000-0000-0000-000000000000
 ```
 
 Every entry is prefixed with the claim it is matched against, `group:` or `sub:`, and is
@@ -144,7 +144,7 @@ and audience this server expects, beside the audience, issuer and version the to
 just presented carried. The fix is written from the difference between them.
 
 Before any token has been refused, the page can still catch one mistake on its own: when
-the scopes the dashboard asks for (`AGENTSMITH_AUTH_SCOPES`) name a different resource
+the scopes the dashboard asks for (`CODEABLY_AUTH_SCOPES`) name a different resource
 than the audience this server validates, it says "These scopes name a different
 resource". Silence there is not a promise; a scope nobody consented to, or an API that
 mints a different token version, passes that comparison.
@@ -214,7 +214,7 @@ the secrets permissions the catalog keeps separable.
 A person grant stores `{claim, value}`, not a bare value, and resolves only while `claim`
 is the configured `name_claim`. Written under `preferred_username` and later read under
 `email`, one value can name a different person entirely — the same cross-claim collision
-`AGENTSMITH_ADMIN_GRANT`'s mandatory prefix refuses. A grant whose claim is no longer in
+`CODEABLY_ADMIN_GRANT`'s mandatory prefix refuses. A grant whose claim is no longer in
 force grants nothing and says so in `findings`.
 
 Values compare **ordinally**: `Ada@example.com` and `ada@example.com` are two identifiers,
@@ -231,7 +231,7 @@ whoever inherits the address. The surface warns whenever `name_claim` is not `su
 
 A role mapping that reaches the store must leave at least one way to reach `admin`: a
 person granted it, a group mapped onto it, a role claim this installation reads, or a
-non-empty `AGENTSMITH_ADMIN_GRANT`. The check sits on the document store rather than on a
+non-empty `CODEABLY_ADMIN_GRANT`. The check sits on the document store rather than on a
 route, because a save, an import, a revert and the bootstrap migration all write a mapping
 and three of them never pass a settings endpoint. A refusal names the four routes.
 
@@ -297,7 +297,7 @@ references shared agents, trackers and secrets, so a project member must not con
 the installation through one project. A role's global-only permissions are dropped from the
 binding; the pane lists them as "ignored here", and offers only roles that carry at least one
 of the eight. Effective rights in a project are the global ones plus the project's bindings.
-Token `permission` claims and `AGENTSMITH_ADMIN_GRANT` stay global, and a binding is never a
+Token `permission` claims and `CODEABLY_ADMIN_GRANT` stay global, and a binding is never a
 route to admin.
 
 Project names compare **case-insensitively**, as the configuration keys them: a binding for
@@ -412,7 +412,7 @@ act is told apart from the person's own click.
 A signed-in person creates a token for an agent or a script on **Your identity**: a label,
 a scope and a lifetime in days. The token, `codeably_pat_<id>_<secret>`, is shown once, at
 creation; the server keeps only an HMAC-SHA256 of the secret under a key derived from the
-secret store's master key (`AGENTSMITH_SECRET_MASTER_KEY`). Without a master key no token
+secret store's master key (`CODEABLY_SECRET_MASTER_KEY`). Without a master key no token
 can be created. It is sent like any bearer — `Authorization: Bearer codeably_pat_…`, or
 `access_token` on the hub — and works on every route through the one authentication pipeline.
 

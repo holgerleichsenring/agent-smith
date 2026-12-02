@@ -22,7 +22,7 @@ import { useT } from "@/hooks/useT";
 // drives the create/edit drawer. The section is supplied by the route.
 // p0343c (pixel identity): emits the config-studio.html DOM verbatim — the
 // .m-head title row with the green "New X" .btn, the dashed .yaml-note thesis
-// with the working agentsmith.yml export, the .list of .ecard cards, and the
+// with the working codeably.yml export, the .list of .ecard cards, and the
 // mock .empty state.
 
 export type StudioSection = ConfigEntityKind | "changes";
@@ -123,8 +123,8 @@ export function ConfigStudio({ section }: { section: StudioSection }) {
 }
 
 // p0343b: the mock's thesis note — the catalog IS the source of truth, and the
-// export renders it as a loader-round-trippable agentsmith.yml on demand.
-// p0352: the import is the inverse — upload an agentsmith.yml straight into the
+// export renders it as a loader-round-trippable codeably.yml on demand.
+// p0352: the import is the inverse — upload an codeably.yml straight into the
 // DB store (guarded: a non-empty store confirms an overwrite first).
 function ThesisNote({ reload }: { reload: () => void | Promise<void> }) {
   const t = useT();
@@ -145,7 +145,7 @@ function ThesisNote({ reload }: { reload: () => void | Promise<void> }) {
       const url = URL.createObjectURL(new Blob([yml], { type: "text/yaml" }));
       const a = document.createElement("a");
       a.href = url;
-      a.download = "agentsmith.yml";
+      a.download = "codeably.yml";
       a.click();
       URL.revokeObjectURL(url);
     } catch (err) {

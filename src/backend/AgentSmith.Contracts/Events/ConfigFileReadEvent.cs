@@ -4,7 +4,7 @@ namespace AgentSmith.Contracts.Events;
 /// p0173c: emitted when a config file is read by the agent. Carries the
 /// path + kind + size so the dashboard can render "what configs did this
 /// run actually read". <see cref="RunId"/> is null for startup reads
-/// (agentsmith.yml at server boot), populated for run-scoped reads
+/// (codeably.yml at server boot), populated for run-scoped reads
 /// (per-target context.yaml + principles.md inside an active
 /// IRunContextAccessor scope).
 /// </summary>

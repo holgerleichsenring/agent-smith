@@ -9,7 +9,7 @@ your `skills.source` resolved, instead of replacing it. Every master you did not
 write still comes from the pinned catalog, and the pin still governs that half.
 
 ```yaml
-# agentsmith.yml
+# codeably.yml
 skills:
   source: default          # or embedded, or url, or path — any of them
   version: v5.41.0

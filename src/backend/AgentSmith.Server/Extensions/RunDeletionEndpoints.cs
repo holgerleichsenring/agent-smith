@@ -9,7 +9,7 @@ namespace AgentSmith.Server.Extensions;
 
 /// <summary>
 /// p0337: destructive run cleanup — delete a single run in any state, or bulk
-/// "clear terminal runs". Gated behind the UI-API (AGENTSMITH_UI_API_ENABLED)
+/// "clear terminal runs". Gated behind the UI-API (CODEABLY_UI_API_ENABLED)
 /// like the query endpoints, since it is a dashboard affordance — unlike the
 /// always-on cancel/answer control surface in <see cref="RunControlEndpoints"/>.
 /// A successful delete fires a RunsChanged nudge so every dashboard drops the

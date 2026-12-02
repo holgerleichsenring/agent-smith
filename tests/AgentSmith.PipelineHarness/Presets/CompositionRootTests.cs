@@ -16,7 +16,7 @@ namespace AgentSmith.PipelineHarness.Presets;
 /// turn red BEFORE production.
 /// </summary>
 [Trait("Category", "PipelineHarness")]
-// p0363: AGENTSMITH_TEST_AZDO_TOKEN is PROCESS-WIDE state — every class that
+// p0363: CODEABLY_TEST_AZDO_TOKEN is PROCESS-WIDE state — every class that
 // sets or reads it must share this collection so xUnit serializes them.
 // FixBugTests setting "harness-pat" mid-flight was overwriting this class's
 // "fixture-pat-xyz" fixture under parallel class execution (flaky gate).
@@ -26,7 +26,7 @@ public sealed class CompositionRootTests
     [Fact]
     public async Task ServerComposition_LoadsRegistriesBlock_HandlerSeesOperatorConfig()
     {
-        Environment.SetEnvironmentVariable("AGENTSMITH_TEST_AZDO_TOKEN", "fixture-pat-xyz");
+        Environment.SetEnvironmentVariable("CODEABLY_TEST_AZDO_TOKEN", "fixture-pat-xyz");
         try
         {
             await using var harness = RealCompositionHarness.Build(FixturePath("agentsmith.yml"));
@@ -45,7 +45,7 @@ public sealed class CompositionRootTests
         }
         finally
         {
-            Environment.SetEnvironmentVariable("AGENTSMITH_TEST_AZDO_TOKEN", null);
+            Environment.SetEnvironmentVariable("CODEABLY_TEST_AZDO_TOKEN", null);
         }
     }
 
@@ -63,7 +63,7 @@ public sealed class CompositionRootTests
     [Fact]
     public async Task ServerComposition_ResolvesSetupRegistryAuthHandler_FromDI()
     {
-        Environment.SetEnvironmentVariable("AGENTSMITH_TEST_AZDO_TOKEN", "fixture-pat");
+        Environment.SetEnvironmentVariable("CODEABLY_TEST_AZDO_TOKEN", "fixture-pat");
         try
         {
             await using var harness = RealCompositionHarness.Build(FixturePath("agentsmith.yml"));
@@ -76,7 +76,7 @@ public sealed class CompositionRootTests
         }
         finally
         {
-            Environment.SetEnvironmentVariable("AGENTSMITH_TEST_AZDO_TOKEN", null);
+            Environment.SetEnvironmentVariable("CODEABLY_TEST_AZDO_TOKEN", null);
         }
     }
 

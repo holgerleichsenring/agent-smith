@@ -18,7 +18,7 @@ namespace AgentSmith.Tests.Server;
 [Collection(EnvVarCollection.Name)]
 public sealed class IdentityRouteTests
 {
-    private const string GateEnvVar = "AGENTSMITH_UI_API_ENABLED";
+    private const string GateEnvVar = "CODEABLY_UI_API_ENABLED";
     private const string IdentityRoute = "/api/identity";
 
     [Fact]
@@ -30,7 +30,7 @@ public sealed class IdentityRouteTests
         WithGate("true", () => ServerRouteTable.Patterns(MapAsTheHostDoes)).Should().Contain(IdentityRoute);
     }
 
-    // The golden is regenerated deliberately (AGENTSMITH_WRITE_ROUTE_BASELINE=1) and the
+    // The golden is regenerated deliberately (CODEABLY_WRITE_ROUTE_BASELINE=1) and the
     // diff IS the review — so the review is written down: p0503a left 77 rows, and this
     // spec adds exactly one, stating identity.read like every other route.
     [Fact]

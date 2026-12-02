@@ -1,7 +1,7 @@
 ---
 version: alpha
-name: AgentSmith-design-system
-description: codeably's design language — workflow-automation aesthetics tuned for a self-hosted developer-infrastructure tool. Warm-cream canvas (`{colors.canvas}` `#fffefb`), deep coffee ink (`{colors.ink}` `#201515`), and a single saturated brand-green (`{colors.primary}` `#22c55e`) as the sole CTA accent. Typography ladders Inter exclusively — display weight 500 at hero scale, 400 / 500 / 600 / 700 for everything else. Mono surfaces use IBM Plex Mono. Buttons and cards share `{rounded.md}` (12 px) — neither pills nor squares. A polarity-flipped dark variant ships in-system: every hero, card, and pricing tier has a `*-dark` sibling so dark surfaces are content choices, not separate-stylesheet contortions. Plus one Smith-specific component the source pattern doesn't carry — `card-terminal-panel`, a dark-ink monospace panel for CLI output, YAML snippets, and code samples that the rest of the system passes over silently.
+name: codeably-design-system
+description: codeably's design language — workflow-automation aesthetics tuned for a self-hosted developer-infrastructure tool. Warm-cream canvas (`{colors.canvas}` `#fffefb`), deep coffee ink (`{colors.ink}` `#201515`), and a single saturated brand-green (`{colors.primary}` `#22c55e`) as the sole CTA accent. Typography ladders Inter exclusively — display weight 500 at hero scale, 400 / 500 / 600 / 700 for everything else. Mono surfaces use IBM Plex Mono. Buttons and cards share `{rounded.md}` (12 px) — neither pills nor squares. A polarity-flipped dark variant ships in-system: every hero, card, and pricing tier has a `*-dark` sibling so dark surfaces are content choices, not separate-stylesheet contortions. Plus one codeably-specific component the source pattern doesn't carry — `card-terminal-panel`, a dark-ink monospace panel for CLI output, YAML snippets, and code samples that the rest of the system passes over silently.
 
 colors:
   primary: "#22c55e"
@@ -370,7 +370,7 @@ components:
     cellPadding: "{spacing.md} {spacing.lg}"
     rowBorder: "{colors.mute}"
   ex-config-form-card:
-    description: "agentsmith.yml editor card. Re-uses feature-card chrome with text-input primitives inside."
+    description: "codeably.yml editor card. Re-uses feature-card chrome with text-input primitives inside."
     backgroundColor: "{colors.canvas-soft}"
     rounded: "{rounded.md}"
     padding: "{spacing.xl}"
@@ -402,21 +402,21 @@ Type carries the second voice. Inter at weight 500 carries hero displays; 400 / 
 Cards are universally `{rounded.md}` 12 px. Buttons share the same 12 px radius — not pills, not square. The brand sits between the friendly-rounded and the technical-square camps with a deliberate middle position.
 
 **Key Characteristics:**
-- A single primary CTA color `{colors.primary}` (`#22c55e`) — Smith green. The conversion signature.
+- A single primary CTA color `{colors.primary}` (`#22c55e`) — Primary green. The conversion signature.
 - Warm-cream canvas `{colors.canvas}` (`#fffefb`) — not pure white. The temperature IS the brand voice.
 - Deep coffee ink `{colors.ink}` (`#201515`) — not pure black. Warmth carries through to text.
 - Inter for everything; IBM Plex Mono for code / CLI / YAML.
 - `{rounded.md}` 12 px for buttons + cards — the brand's middle-radius signature.
 - A muted cream / coffee neutral ladder — `{colors.canvas-soft}`, `{colors.mute}`, `{colors.body-mid}`, `{colors.body}` — every neutral carries warmth, none are cool grey.
 - Polarity-flipped `*-dark` variants live in-system (`hero-band-dark`, `card-feature-dark`, `pricing-card-featured`) — dark surfaces are content choices, not separate themes.
-- `card-terminal-panel` is the only Smith-specific component the source pattern doesn't carry — dark-ink monospace panel for the code surfaces that are the brand's whole subject matter.
+- `card-terminal-panel` is the only codeably-specific component the source pattern doesn't carry — dark-ink monospace panel for the code surfaces that are the brand's whole subject matter.
 
 ## Colors
 
 ### Brand & Accent
-- **Smith Green** (`{colors.primary}` — `#22c55e`): The single brand accent. Every primary CTA button, every conversion target, the in-terminal-panel prompt glyph.
-- **Smith Green Pressed** (`{colors.primary-pressed}` — `#16a34a`): Active-state warmer green.
-- **Smith Green Deep** (`{colors.primary-deep}` — `#15803d`): Deepest green for the rare emphasis case (badges, hover-only treatments).
+- **Primary Green** (`{colors.primary}` — `#22c55e`): The single brand accent. Every primary CTA button, every conversion target, the in-terminal-panel prompt glyph.
+- **Primary Green Pressed** (`{colors.primary-pressed}` — `#16a34a`): Active-state warmer green.
+- **Primary Green Deep** (`{colors.primary-deep}` — `#15803d`): Deepest green for the rare emphasis case (badges, hover-only treatments).
 
 ### Surface
 - **Canvas** (`{colors.canvas}` — `#fffefb`): Warm off-white page background.
@@ -437,7 +437,7 @@ Cards are universally `{rounded.md}` 12 px. Buttons share the same 12 px radius 
 The brand doesn't surface a separate semantic palette on its marketing pages. Status / validation cues borrow from the ink + green hierarchy: green for success, ink for warning-by-emphasis, the rare `#dc2626` (not tokenised) reserved for hard validation errors inside `text-input` red borders.
 
 ### State palette
-The operator surfaces mark **state** — what a run, a ticket or a spec is doing and who acts next — with four status colours. They are separate from the single brand accent: they mark state only, never a CTA, a link or a conversion target; a button carries the surface's brand accent (Smith Green here, `{colors.stage-accent}` on the stage, `{colors.app-brand}` in the dashboard). Each has a light-surface variant and a `card-terminal-panel` variant, both derived from existing tokens rather than chosen as new hues.
+The operator surfaces mark **state** — what a run, a ticket or a spec is doing and who acts next — with four status colours. They are separate from the single brand accent: they mark state only, never a CTA, a link or a conversion target; a button carries the surface's brand accent (Primary Green here, `{colors.stage-accent}` on the stage, `{colors.app-brand}` in the dashboard). Each has a light-surface variant and a `card-terminal-panel` variant, both derived from existing tokens rather than chosen as new hues.
 - **Proven** (`{colors.state-proven}` — `#22c55e`, terminal `{colors.state-proven-terminal}` — `#22c55e`): verified, merged, done. The brand green itself on light surfaces, `{colors.terminal-accent}` on the panel.
 - **Working** (`{colors.state-working}` — `#a8741f`, terminal `{colors.state-working-terminal}` — `#e8c46d`): something runs or waits for capacity. The dashboard's run amber on light surfaces, `{colors.terminal-string}` on the panel.
 - **Stopped** (`{colors.state-stopped}` — `#c0392b`, terminal `{colors.state-stopped-terminal}` — `#c55b4e`): failed or cancelled. The dashboard's `--bad` on light surfaces; on the panel `--bad` mixed 78 % with `{colors.terminal-text}`.
@@ -557,7 +557,7 @@ The brand's geometry is sober-editorial — `{rounded.md}` 12 px buttons disting
 
 **`card-feature-dark`** — polarity-flipped dark coffee card. Background `{colors.ink}`, text `{colors.on-primary}`.
 
-**`card-terminal-panel`** — *codeably specific*. Dark-ink monospace surface for CLI output, YAML snippets, code samples. Background `{colors.terminal-bg}`, text `{colors.terminal-text}`, typography `{typography.mono-code}`, padding `{spacing.xl}`, shape `{rounded.md}`. Carries an accent (`{colors.terminal-accent}` Smith green) for prompt glyphs and an emphasis tone, and a mute (`{colors.terminal-mute}`) for comments. No syntax highlighting beyond these two accents — by design; the one exception is the state palette's terminal variants, which mark the state of a node or an edge drawn on the panel and never colour code.
+**`card-terminal-panel`** — *codeably specific*. Dark-ink monospace surface for CLI output, YAML snippets, code samples. Background `{colors.terminal-bg}`, text `{colors.terminal-text}`, typography `{typography.mono-code}`, padding `{spacing.xl}`, shape `{rounded.md}`. Carries an accent (`{colors.terminal-accent}` primary green) for prompt glyphs and an emphasis tone, and a mute (`{colors.terminal-mute}`) for comments. No syntax highlighting beyond these two accents — by design; the one exception is the state palette's terminal variants, which mark the state of a node or an edge drawn on the panel and never colour code.
 
 **`pricing-card`** — the default pricing tier card. Background `{colors.canvas}`, 1 px solid `{colors.ink}` border, padding `{spacing.xl}`, shape `{rounded.md}`.
 
@@ -638,11 +638,11 @@ The operator dashboard is dark and text-first. People read it for hours, so it s
 ## Do's and Don'ts
 
 ### Do
-- Reserve `{colors.primary}` Smith green for every primary CTA in this light system. The website stage and the docs use `{colors.stage-accent}` orange, and the dashboard's one primary button is `{colors.app-brand}`, the same orange (see Website stage and Dashboard).
+- Reserve `{colors.primary}` primary green for every primary CTA in this light system. The website stage and the docs use `{colors.stage-accent}` orange, and the dashboard's one primary button is `{colors.app-brand}`, the same orange (see Website stage and Dashboard).
 - Keep canvas WARM — `{colors.canvas}` `#fffefb` cream, not pure white. The temperature is the brand voice.
 - Set hero headlines in `{typography.display-xl}` Inter weight 500. Sentence-case, no uppercase.
 - Use `{rounded.md}` 12 px for buttons + cards. The middle radius is the brand's signature.
-- Pair Smith green CTA with ink-dark text on cream backgrounds — the three-token rhythm is the brand's whole conversion story.
+- Pair the primary green CTA with ink-dark text on cream backgrounds — the three-token rhythm is the brand's whole conversion story.
 - Wrap every code / CLI / YAML surface in `card-terminal-panel`. Use `mono-code` typography exclusively inside.
 - Use the deterministic pipeline-card tint mapping. Same chrome means same pipeline across every surface.
 - Apply the polarity flip (`*-dark` variants) for the severity pipelines (security, api-security).
@@ -651,10 +651,10 @@ The operator dashboard is dark and text-first. People read it for hours, so it s
 - Don't replace cream canvas with pure white. The warmth IS the brand.
 - Don't use pure black ink. The coffee-warmth in `#201515` carries through every text color.
 - Don't render CTAs as pills. The brand's button is 12 px rounded rectangle.
-- Don't introduce a further chromatic accent. The brand accent is one colour per surface: Smith green in this light system, `{colors.stage-accent}` orange on the website stage and in the docs, and the same orange (`{colors.app-brand}`) in the dashboard, where it is limited to the wordmark, the primary button, the active nav edge and focus. The four state-palette colours mark state only and never serve as a CTA or brand accent, and the brand orange never marks state.
+- Don't introduce a further chromatic accent. The brand accent is one colour per surface: primary green in this light system, `{colors.stage-accent}` orange on the website stage and in the docs, and the same orange (`{colors.app-brand}`) in the dashboard, where it is limited to the wordmark, the primary button, the active nav edge and focus. The four state-palette colours mark state only and never serve as a CTA or brand accent, and the brand orange never marks state.
 - Don't substitute Inter with Helvetica or generic system-ui for displays. Inter weight 500 has the editorial proportions the brand expects.
 - Don't mix `card-terminal-panel` typography with Inter inside the same panel. Monospace stays mono, end to end.
-- Don't use the Smith-green as a body-text color — it's a CTA / accent only, never body type.
+- Don't use the primary green as a body-text color — it's a CTA / accent only, never body type.
 
 ## Responsive Behavior
 
@@ -676,4 +676,4 @@ If you need a NEW token (e.g. an accent color the previous system didn't have), 
 
 The Components section above documents the *role* of each component using token references. A swap that changes only colors / typography stays compatible with this whole document; a swap that changes *components* (new component family, renamed roles) requires updating the prose too.
 
-This file is the only Agent-Smith design contract. `website/` and `docs/` consume it via `tokens.css`. The CI test for the design system is: `node tools/build-tokens.mjs` exits 0, both sites build green.
+This file is the only codeably design contract. `website/` and `docs/` consume it via `tokens.css`. The CI test for the design system is: `node tools/build-tokens.mjs` exits 0, both sites build green.

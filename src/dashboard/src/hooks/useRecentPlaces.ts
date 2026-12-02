@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { shortRunId } from "@/lib/runId";
+import { readRenamed } from "@/lib/browserStorage";
 
 // 2026-11-16-0440c: the sidebar's Recent group — the last ticket and run pages THIS browser
 // opened, newest first. It is a per-viewer convenience, so it lives in localStorage and every
@@ -13,7 +14,7 @@ export interface RecentPlace {
   kind: "ticket" | "run";
 }
 
-const KEY = "agentsmith.recent-places";
+const KEY = "codeably.recent-places";
 const LIMIT = 5;
 
 /** The recent entry a path is, or null for a page that is not a ticket or a run. */
@@ -36,7 +37,7 @@ export function remember(list: readonly RecentPlace[], place: RecentPlace): Rece
 
 function read(): RecentPlace[] {
   try {
-    const parsed: unknown = JSON.parse(window.localStorage.getItem(KEY) ?? "[]");
+    const parsed: unknown = JSON.parse(readRenamed(window.localStorage, KEY) ?? "[]");
     return Array.isArray(parsed)
       ? parsed.filter((p): p is RecentPlace => typeof p?.href === "string" && typeof p?.label === "string").slice(0, LIMIT)
       : [];

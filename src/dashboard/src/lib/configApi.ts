@@ -137,7 +137,7 @@ export interface ConfigSnapshot {
   projects: ConfigProject[];
   edges: ConfigEdge[];
   globals: ConfigGlobals;
-  /** p0345c drift facts: where the runtime's agentsmith.yml lives, when the
+  /** p0345c drift facts: where the runtime's codeably.yml lives, when the
    *  file last changed on disk, and when the runtime last actually READ it.
    *  fileModifiedAt > lastReadAt is the drift alarm. */
   configPath: string;
@@ -924,7 +924,7 @@ export const mcpServersApi = crudClient<StudioMcpServer>("mcp-servers");
 export const designSourcesApi = crudClient<StudioDesignSource>("design-sources");
 export const secretsApi = crudClient<StudioSecret>("secrets");
 
-/** p0343b: the catalog rendered as loader-round-trippable agentsmith.yml —
+/** p0343b: the catalog rendered as loader-round-trippable codeably.yml —
  *  GET /api/config/export.yml (text/yaml). */
 export async function fetchConfigExportYml(signal?: AbortSignal): Promise<string> {
   const path = `/api/config/export.yml`;
@@ -937,7 +937,7 @@ export async function fetchConfigExportYml(signal?: AbortSignal): Promise<string
  *  the caller confirms an overwrite and retries with force=true. */
 export class ConfigStoreNotEmptyError extends Error {}
 
-/** p0352: import a whole agentsmith.yml into the DB store — POST /api/config/import
+/** p0352: import a whole codeably.yml into the DB store — POST /api/config/import
  *  (text/yaml). 409 → ConfigStoreNotEmptyError so the UI can confirm-overwrite and
  *  retry with force=true. Returns the number of imported entities and every key of
  *  the file the store did not keep (retired, bootstrap-only, or no such setting). */
@@ -1137,20 +1137,20 @@ export interface PipelineDataFlowSetting {
   enforce: boolean;
 }
 
-/** Whether a run records its conversation. The AGENTSMITH_TRACE environment variable,
+/** Whether a run records its conversation. The CODEABLY_TRACE environment variable,
  *  when set, wins over the stored value. */
 export interface TraceSetting {
   enabled: boolean;
 }
 
-/** agentsmith.yml spec_review: — 2026-11-19-4176: no step reviews a spec, so only the entry re-ground is sized here.
+/** codeably.yml spec_review: — 2026-11-19-4176: no step reviews a spec, so only the entry re-ground is sized here.
  *  The server refuses a value the run would refuse. */
 export interface SpecReviewSetting {
   /** 2026-11-17-f9b0b: the file reads one entered spec's citations are re-grounded against. */
   regroundReadBudget: number;
 }
 
-/** A ticket's spec series and its automatic continuation (agentsmith.yml series:). */
+/** A ticket's spec series and its automatic continuation (codeably.yml series:). */
 export interface SeriesSetting {
   maxSpecs: number;
   specsPerAttempt: number;
@@ -1162,7 +1162,7 @@ export interface SeriesSetting {
   buildNoteMaxChars: number;
 }
 
-/** 2026-11-17-f9b0d: requires links, dependents wake and the pull-request re-read (agentsmith.yml tickets:). */
+/** 2026-11-17-f9b0d: requires links, dependents wake and the pull-request re-read (codeably.yml tickets:). */
 export interface TicketsSetting {
   requiresLinkDeadlineSeconds: number;
   dependentsWakeWindowHours: number;
@@ -1173,19 +1173,19 @@ export interface TicketsSetting {
   prRereadMergedCap: number;
 }
 
-/** 2026-11-16-f3fbc: how often stuck-on-precondition tickets are rechecked (agentsmith.yml preconditions:). */
+/** 2026-11-16-f3fbc: how often stuck-on-precondition tickets are rechecked (codeably.yml preconditions:). */
 export interface PreconditionsSetting {
   recheckIntervalSeconds: number;
   /** 2026-11-22-747dc: minutes before the server started an interrupted attempt may have ended and still be restarted; 0 = off. */
   interruptedRestartWindowMinutes: number;
 }
 
-/** 2026-11-23-31dci: how long a wait on nobody lasts before it is reported to the admin (agentsmith.yml holds:); 0 = never. */
+/** 2026-11-23-31dci: how long a wait on nobody lasts before it is reported to the admin (codeably.yml holds:); 0 = never. */
 export interface HoldsSetting {
   escalateAfterMinutes: number;
 }
 
-/** 2026-11-23-933da: one PoC target (agentsmith.yml pocs.targets[]). domainPattern has no default, only a placeholder. */
+/** 2026-11-23-933da: one PoC target (codeably.yml pocs.targets[]). domainPattern has no default, only a placeholder. */
 export interface PocTargetSetting {
   name: string;
   sourceRepo: string;
@@ -1214,7 +1214,7 @@ export interface PocTargetSetting {
   argo?: PocArgoSetting | null;
 }
 
-/** 2026-11-23-c81ec: agentsmith.yml pocs.targets[].argo — the Argo CD, its AppProject and the role token's secret id.
+/** 2026-11-23-c81ec: codeably.yml pocs.targets[].argo — the Argo CD, its AppProject and the role token's secret id.
  *  2026-12-01-f674: read-only status; the ApplicationSet keys are retired. */
 export interface PocArgoSetting {
   url: string;
@@ -1223,7 +1223,7 @@ export interface PocArgoSetting {
   tokenWarnDays: number;
 }
 
-/** 2026-11-23-c81ec: agentsmith.yml pocs.rollout — how PocRolloutFollow reads Argo CD and how long it waits. */
+/** 2026-11-23-c81ec: codeably.yml pocs.rollout — how PocRolloutFollow reads Argo CD and how long it waits. */
 export interface PocRolloutSetting {
   pollSeconds: number;
   deadlineSeconds: number;
@@ -1233,34 +1233,34 @@ export interface PocRolloutSetting {
   addressWaitSeconds: number;
 }
 
-/** 2026-12-01-b518c: agentsmith.yml pocs.display — the largest picture an owner may give a PoC, in KB. */
+/** 2026-12-01-b518c: codeably.yml pocs.display — the largest picture an owner may give a PoC, in KB. */
 export interface PocDisplaySetting {
   imageMaxKb: number;
   /** 2026-12-01-b518d: the longest title of a PoC. */
   titleMaxChars: number;
 }
 
-/** 2026-11-23-c81ee: agentsmith.yml pocs.lifetime — how often the poc-lifetime pass runs, how many days one Extend
- *  adds, how many extensions an owner may make before an admin must, 2026-12-02-765fc: the unseen delete is retired. */
+/** 2026-11-23-c81ee: codeably.yml pocs.lifetime — how often the poc-lifetime pass runs, how many days one Extend
+ *  adds, how many extensions an owner may make before an admin must. 2026-12-02-765fc: the unseen delete is retired. */
 export interface PocLifetimeSetting {
   intervalSeconds: number;
   extendDays: number;
   maxOwnerExtensions: number;
 }
 
-/** 2026-12-01-ebf3c: agentsmith.yml pocs.targets[].gateway — the Gateway API Gateway, a DNS subdomain in a namespace. */
+/** 2026-12-01-ebf3c: codeably.yml pocs.targets[].gateway — the Gateway API Gateway, a DNS subdomain in a namespace. */
 export interface PocGatewaySetting {
   name: string | null;
   namespace: string | null;
 }
 
-/** 2026-11-23-c81eb: agentsmith.yml pocs.gitops — how a PoC's manifests are committed. */
+/** 2026-11-23-c81eb: codeably.yml pocs.gitops — how a PoC's manifests are committed. */
 export interface PocGitOpsSetting {
   commitAttempts: number;
   maxFolderFiles: number;
 }
 
-/** 2026-11-23-933dg: agentsmith.yml pocs.targets[].secrets — the sealing provider (only sealed_secrets) and the Sealed
+/** 2026-11-23-933dg: codeably.yml pocs.targets[].secrets — the sealing provider (only sealed_secrets) and the Sealed
  *  Secrets controller's public certificate, pasted or fetched from a URL. The certificate is public, a plain field. */
 export interface PocSecretsSetting {
   provider: string;
@@ -1270,13 +1270,13 @@ export interface PocSecretsSetting {
   scope: string;
 }
 
-/** 2026-11-23-933dg: agentsmith.yml pocs.variables — how many variables one PoC holds and the largest value in KB. */
+/** 2026-11-23-933dg: codeably.yml pocs.variables — how many variables one PoC holds and the largest value in KB. */
 export interface PocVariablesSetting {
   maxNames: number;
   maxValueKb: number;
 }
 
-/** 2026-11-23-933de: agentsmith.yml pocs.targets[].registry — a container registry (not the package-feed registries).
+/** 2026-11-23-933de: codeably.yml pocs.targets[].registry — a container registry (not the package-feed registries).
  *  2026-12-01-3515a: where the images live, no credential. */
 export interface PocRegistrySetting {
   loginServer: string;
@@ -1286,7 +1286,7 @@ export interface PocRegistrySetting {
   pushPassword?: string | null;
 }
 
-/** 2026-11-23-933da: the PoCs feature (agentsmith.yml pocs:) — the switch, what every poc- project names, the targets. */
+/** 2026-11-23-933da: the PoCs feature (codeably.yml pocs:) — the switch, what every poc- project names, the targets. */
 export interface PocsSetting {
   enabled: boolean;
   projectAgent: string | null;
@@ -1316,7 +1316,7 @@ export interface PocsSetting {
   machine?: ProjectMachine | null;
 }
 
-/** 2026-11-23-933dc: agentsmith.yml pocs.scan — the OSV-Scanner image pinned by digest and what blocks. */
+/** 2026-11-23-933dc: codeably.yml pocs.scan — the OSV-Scanner image pinned by digest and what blocks. */
 export interface PocScanSetting {
   osvImage: string;
   timeoutSeconds: number;
@@ -1327,7 +1327,7 @@ export interface PocScanSetting {
   trivyImage?: string;
 }
 
-/** 2026-11-23-933db: agentsmith.yml pocs.archive — sizes in MB/KB as named, the ratio as n:1. */
+/** 2026-11-23-933db: codeably.yml pocs.archive — sizes in MB/KB as named, the ratio as n:1. */
 export interface PocArchiveSetting {
   maxZipMb: number;
   maxUnpackedMb: number;
@@ -1341,7 +1341,7 @@ export interface PocArchiveSetting {
   mismatchFileLimit: number;
 }
 
-/** 2026-11-17-713ec: the branch-cleanup sweep (agentsmith.yml branch_cleanup:). */
+/** 2026-11-17-713ec: the branch-cleanup sweep (codeably.yml branch_cleanup:). */
 export interface BranchCleanupSetting {
   enabled: boolean;
   intervalSeconds: number;

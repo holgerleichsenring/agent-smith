@@ -20,7 +20,7 @@ namespace AgentSmith.Tests.Server.Auth;
 /// </summary>
 public sealed class BootedServer : IAsyncDisposable
 {
-    private const string DashboardGateVar = "AGENTSMITH_UI_API_ENABLED";
+    private const string DashboardGateVar = "CODEABLY_UI_API_ENABLED";
 
     private readonly WebApplication _app;
     private readonly bool _started;

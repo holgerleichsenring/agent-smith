@@ -1,7 +1,7 @@
 namespace AgentSmith.Server.Security;
 
 /// <summary>
-/// p0503d: the way back in. A comma-separated list in <c>AGENTSMITH_ADMIN_GRANT</c> names
+/// p0503d: the way back in. A comma-separated list in <c>CODEABLY_ADMIN_GRANT</c> names
 /// the callers who hold <see cref="BuiltInRoles.Admin"/> whatever the directory says, so an
 /// installation cannot lock every human out of the surface that fixes the mapping. It
 /// reaches no editable surface — an environment variable is changed where the deployment
@@ -15,7 +15,7 @@ namespace AgentSmith.Server.Security;
 /// </summary>
 internal sealed class AdminGrant
 {
-    public const string EnvVar = "AGENTSMITH_ADMIN_GRANT";
+    public const string EnvVar = "CODEABLY_ADMIN_GRANT";
 
     private const string GroupPrefix = "group:";
     private const string SubjectPrefix = "sub:";

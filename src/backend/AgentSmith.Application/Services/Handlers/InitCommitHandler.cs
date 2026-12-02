@@ -31,7 +31,7 @@ public sealed class InitCommitHandler(
     ILogger<InitCommitHandler> logger)
     : ICommandHandler<InitCommitContext>
 {
-    private const string SiblingMarker = "<!-- agentsmith:sibling-prs -->";
+    private const string SiblingMarker = Specs.SpecPrBody.SiblingMarker;
 
     // 2026-11-30-de1eb: the move is its own commit, reviewable apart from what init regenerated.
     private const string MovedLine = "`" + ProjectMetaPaths.RetiredRoot + "/` moved to `" + ProjectMetaPaths.Root

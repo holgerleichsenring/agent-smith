@@ -25,10 +25,16 @@ namespace AgentSmith.Application.Services.SpecDialog;
 public static class TicketLabelNote
 {
     /// <summary>The stable identifier the stripper matches. Never reworded.</summary>
-    public const string BeginIdentifier = "agentsmith:note:begin";
+    public const string BeginIdentifier = "codeably:note:begin";
 
     /// <inheritdoc cref="BeginIdentifier"/>
-    public const string EndIdentifier = "agentsmith:note:end";
+    public const string EndIdentifier = "codeably:note:end";
+
+    /// <summary>2026-12-02-ab71a: the identifiers written before the rename; the stripper reads them for good.</summary>
+    public const string RetiredBeginIdentifier = "agentsmith:note:begin";
+
+    /// <inheritdoc cref="RetiredBeginIdentifier"/>
+    public const string RetiredEndIdentifier = "agentsmith:note:end";
 
     /// <summary>The begin marker EXPLAINS ITSELF, because on one tracker a person reads it.</summary>
     public const string Begin = "<!-- " + BeginIdentifier

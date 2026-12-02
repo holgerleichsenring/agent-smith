@@ -1,11 +1,15 @@
 using AgentSmith.Application.Models;
+using AgentSmith.Contracts.Naming;
 
 namespace AgentSmith.Server.Services.Webhooks;
 
 /// <summary>2026-10-08-e8b9e: what a PR comment command is answered with, in our marked voice.</summary>
 public static class PrCommandTexts
 {
-    public const string Marker = "<!-- agentsmith:command -->";
+    public const string Marker = "<!-- codeably:command -->";
+
+    /// <summary>2026-12-02-ab71a: the marker under either name — answers posted before the rename stay ours.</summary>
+    public static RenamedMarker Markers { get; } = new(Marker, "<!-- agentsmith:command -->");
 
     public static string Started(string pipeline, string runId) => $"{Marker}\ncodeably — {pipeline} started as run `{runId}`.";
 

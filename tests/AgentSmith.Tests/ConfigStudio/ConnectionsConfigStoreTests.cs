@@ -41,7 +41,7 @@ public sealed class ConnectionsConfigStoreTests : IDisposable
             repos: [sample-cloud/Sample.Api.Server, sample-cloud/Sample.Web.Client]
             pipeline: code
         secrets:
-          ado_token: ${AGENTSMITH_TEST_ADO_TOKEN}
+          ado_token: ${CODEABLY_TEST_ADO_TOKEN}
         """;
 
     [Fact]

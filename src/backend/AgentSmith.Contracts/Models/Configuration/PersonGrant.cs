@@ -7,7 +7,7 @@ namespace AgentSmith.Contracts.Models.Configuration;
 /// A bare string would be matched against whatever <c>Identity.Name</c> happens to be
 /// today. Written while callers were named by <c>preferred_username</c> and later read
 /// under <c>email</c>, <c>alice@example.com</c> can name a different person entirely —
-/// the cross-claim collision <c>AGENTSMITH_ADMIN_GRANT</c>'s mandatory prefix already
+/// the cross-claim collision <c>CODEABLY_ADMIN_GRANT</c>'s mandatory prefix already
 /// refuses. A grant resolves only while <see cref="Claim"/> is the configured name claim,
 /// and one that no longer matches is reported instead of silently granting nothing.
 /// </para>

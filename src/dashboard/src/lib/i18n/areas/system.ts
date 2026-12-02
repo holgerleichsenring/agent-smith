@@ -71,8 +71,8 @@ export const systemMessages = {
 
   // --- System → Config ---
   "system.config.driftTitle": {
-    en: "agentsmith.yml changed after the last read — the runtime may be stale",
-    de: "agentsmith.yml wurde nach dem letzten Lesen geändert – die Runtime ist womöglich veraltet",
+    en: "codeably.yml changed after the last read — the runtime may be stale",
+    de: "codeably.yml wurde nach dem letzten Lesen geändert – die Runtime ist womöglich veraltet",
   },
   "system.config.driftSub": {
     en: "{path} · modified {modified} · last read {read}",

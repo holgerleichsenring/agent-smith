@@ -9,7 +9,7 @@ Each box is one step. Green means a model runs there, and it names which one and
 ![The control flow of a codeably run, generated from the pipeline presets: the code pipeline's steps in order, the ones that call a model, a table of what each model call is asked for and what is expected back, one row per shipped pipeline with its master and step count, and a closing note on what the diagram cannot show.](../../assets/control-flow.svg)
 
 !!! note "Which surface reads this"
-    The YAML on this page is the file format. On a server the same values live in the database and are edited in the [Config studio](../../configure-it/config-studio.md); the CLI reads them from `agentsmith.yml`. `agent-smith config import` moves one into the other. See [Where configuration lives](../../configure-it/index.md).
+    The YAML on this page is the file format. On a server the same values live in the database and are edited in the [Config studio](../../configure-it/config-studio.md); the CLI reads them from `codeably.yml`. `codeably config import` moves one into the other. See [Where configuration lives](../../configure-it/index.md).
 
 codeably ships eight pipeline presets. Each one is a fixed list of steps defined in code, and each one that needs judgement hands it to a single master skill at its `AgenticMaster` step.
 
@@ -17,13 +17,13 @@ codeably ships eight pipeline presets. Each one is a fixed list of steps defined
 
 | Pipeline | Started by | What it does | Master |
 |----------|------------|--------------|--------|
-| **code** | `agent-smith code --ticket N --project P`, a ticket label, a PR comment | Ticket → specs → code → verified green → PR | `coding-agent-master` |
+| **code** | `codeably code --ticket N --project P`, a ticket label, a PR comment | Ticket → specs → code → verified green → PR | `coding-agent-master` |
 | **pr-review** | a PR comment | Reviews the PR diff and posts line-anchored comments | `pr-review-master` |
-| **security-scan** | `agent-smith security-scan --agent A`, a ticket label, the review label on a PR, a PR comment | Code security review with SARIF output | `security-master` |
-| **api-security-scan** | `agent-smith api-scan --swagger … --target …`, a ticket label | Nuclei, Spectral and ZAP against a running API, triaged by a master | `api-security-master` |
-| **legal-analysis** | `agent-smith legal --source F` | Reads a contract and writes a clause-level analysis | `legal-analyst-master` |
-| **mad-discussion** | `agent-smith mad --ticket N --project P`, a ticket label | Five-perspective design discussion, committed as a PR | `mad-discussion-master` |
-| **init-project** | `agent-smith init --project P`, a ticket label | Bootstraps `.codeably/` in every repo of a project | — |
+| **security-scan** | `codeably security-scan --agent A`, a ticket label, the review label on a PR, a PR comment | Code security review with SARIF output | `security-master` |
+| **api-security-scan** | `codeably api-scan --swagger … --target …`, a ticket label | Nuclei, Spectral and ZAP against a running API, triaged by a master | `api-security-master` |
+| **legal-analysis** | `codeably legal --source F` | Reads a contract and writes a clause-level analysis | `legal-analyst-master` |
+| **mad-discussion** | `codeably mad --ticket N --project P`, a ticket label | Five-perspective design discussion, committed as a PR | `mad-discussion-master` |
+| **init-project** | `codeably init --project P`, a ticket label | Bootstraps `.codeably/` in every repo of a project | — |
 | **spec-dialog** | a design conversation in the dashboard or a chat thread | The conversational design partner, see [Spec dialogue](../../how-it-works/spec-dialogue.md) | `design-partner-master` |
 
 A PR comment can start `code`, `security-scan` and `pr-review`, and nothing else.
@@ -88,7 +88,7 @@ projects:
         coding_principles_path: .codeably/security-principles.md
 ```
 
-The step lists themselves are not configurable. There is no way to define a custom pipeline in `agentsmith.yml`; the presets are defined in code.
+The step lists themselves are not configurable. There is no way to define a custom pipeline in `codeably.yml`; the presets are defined in code.
 
 ## Pipeline types
 

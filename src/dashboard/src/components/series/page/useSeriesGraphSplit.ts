@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
+import { readRenamed } from "@/lib/browserStorage";
 
 // 2026-11-26-f511b: the divider between the series graph and the chat. The viewer sets the graph's share of the pane (by
 // default 40%), remembered per browser like the fold (useSeriesGraphCollapsed): read after mount, every access in try/catch.
 // The drawn height is that share, never more than the graph's own height, and never so much that the chat loses its question
 // block, its composer and a few lines of conversation; the graph's head (and its Hide button) always stays.
 
-const KEY = "agentsmith.series-graph-split";
+const KEY = "codeably.series-graph-split";
 export const GRAPH_SHARE_DEFAULT = 0.4;
 /** The graph's head: never drawn smaller, so its Hide button stays reachable — this floor wins over the chat's room. */
 export const GRAPH_MIN_PX = 48;
@@ -38,7 +39,7 @@ export function seriesGraphHeight(share: number, sizes: SeriesGraphSizes): numbe
 
 function readShare(): number {
   try {
-    const stored = Number(window.localStorage.getItem(KEY));
+    const stored = Number(readRenamed(window.localStorage, KEY));
     return stored > 0 && stored < 1 ? stored : GRAPH_SHARE_DEFAULT;
   } catch {
     return GRAPH_SHARE_DEFAULT;

@@ -98,7 +98,7 @@ Commands run in the repo they're addressed to, in the container whose image the 
 To scope a CLI run to one repo of a multi-repo project:
 
 ```bash
-agent-smith code --ticket 54 --project azuredevops-todolist --repo todolist-api
+codeably code --ticket 54 --project azuredevops-todolist --repo todolist-api
 ```
 
 Useful for testing the per-repo bootstrap before turning on the full multi-repo flow, or when you know a ticket only needs changes in one repo.
