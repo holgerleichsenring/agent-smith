@@ -32,8 +32,11 @@ public static class AdminPipelineExtensions
         // 2026-11-23-933dg: the poc-variables run writes its secrets through the same SecretWrite, in the PoC's scope.
         services.AddScoped<Pocs.Variables.PocVariableWriter>()
             .AddTransient<ICommandHandler<WritePocVariablesContext>, WritePocVariablesHandler>();
-        // 2026-11-23-c81ee: the poc-upload-purge run deletes a deleted PoC's secrets through the same SecretWrite.
+        // 2026-11-23-c81ee: the poc-upload-purge run deletes old uploads.
         services.AddTransient<ICommandHandler<PurgePocUploadsContext>, PurgePocUploadsHandler>();
+        // 2026-12-02-765fb: the poc-remove run deletes the PoC's secrets through the same SecretWrite, then its rows.
+        services.TryAddSingleton<Contracts.Pocs.IPocRemovalStore, Pocs.Removal.NoPocRemovalStore>();
+        services.AddTransient<Pocs.Removal.PocSecretRemoval>().AddTransient<ICommandHandler<PocRemoveContext>, PocRemoveHandler>();
         // 2026-11-29-c7c2f: the repair run — one handler over the repair kinds, previewed by the same planner the route uses.
         services.AddScoped<Repairs.IRepairKind, Repairs.QueueDropRepair>().AddScoped<Repairs.IRepairKind, Repairs.QueueRequeueRepair>()
             .AddScoped<Repairs.IRepairKind, Repairs.SeriesStopRepair>().AddScoped<Repairs.IRepairKind, Repairs.SeriesDeleteRepair>()

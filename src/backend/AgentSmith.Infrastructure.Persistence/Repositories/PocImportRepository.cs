@@ -29,14 +29,14 @@ public sealed class PocImportRepository(IUnitOfWork unitOfWork, IUniqueViolation
 
     public Task<int> LiveCountAsync(string owner, string target, CancellationToken ct) =>
         unitOfWork.Set<Poc>().CountAsync(
-            p => p.Owner == owner && p.Target == target && p.State != PocStates.Refused && p.State != PocStates.Deleted, ct);
+            p => p.Owner == owner && p.Target == target && p.State != PocStates.Refused, ct); // 2026-12-02-765fb: undeployed counts
 
     /// <summary>Whether <paramref name="owner"/> owns a PoC in <paramref name="project"/>.</summary>
     public Task<bool> OwnsInProjectAsync(string owner, string project, CancellationToken ct) =>
         unitOfWork.Set<Poc>().AnyAsync(p => p.Owner == owner && p.Project == project, ct);
 
     /// <summary>Inserts <paramref name="poc"/>, then — its id known, in the same transaction — <paramref name="mint"/> sets its
-    /// key and folder (2026-12-01-b518d), refused as KeyTaken when an older non-deleted PoC on the target carries that key;
+    /// key and folder (2026-12-01-b518d), refused as KeyTaken when an older PoC on the target carries that key;
     /// with a <paramref name="limit"/>, rolls back when the owner's live PoCs on the target then exceed it.</summary>
     public async Task<PocInsertOutcome> InsertAsync(Poc poc, int? limit, Action<Poc> mint, CancellationToken ct)
     {
@@ -67,8 +67,7 @@ public sealed class PocImportRepository(IUnitOfWork unitOfWork, IUniqueViolation
     private async Task<PocInsertOutcome?> MintAsync(Poc poc, Action<Poc> mint, int? limit, CancellationToken ct)
     {
         mint(poc);
-        if (await unitOfWork.Set<Poc>().AnyAsync(p => p.Target == poc.Target && p.Name == poc.Name && p.Id != poc.Id
-                && p.State != PocStates.Deleted, ct))
+        if (await unitOfWork.Set<Poc>().AnyAsync(p => p.Target == poc.Target && p.Name == poc.Name && p.Id != poc.Id, ct))
             return PocInsertOutcome.KeyTaken;
         await unitOfWork.SaveChangesAsync(ct);
         return limit is { } most && await LiveCountAsync(poc.Owner, poc.Target, ct) > most ? PocInsertOutcome.OverLimit : null;

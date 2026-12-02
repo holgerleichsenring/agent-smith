@@ -1241,12 +1241,11 @@ export interface PocDisplaySetting {
 }
 
 /** 2026-11-23-c81ee: codeably.yml pocs.lifetime — how often the poc-lifetime pass runs, how many days one Extend
- *  adds, how many extensions an owner may make before an admin must, and when an expired PoC stopped unseen is deleted. */
+ *  adds, how many extensions an owner may make before an admin must. 2026-12-02-765fc: the unseen delete is retired. */
 export interface PocLifetimeSetting {
   intervalSeconds: number;
   extendDays: number;
   maxOwnerExtensions: number;
-  unseenDeleteAfterDays: number;
 }
 
 /** 2026-12-01-ebf3c: codeably.yml pocs.targets[].gateway — the Gateway API Gateway, a DNS subdomain in a namespace. */
@@ -1309,7 +1308,7 @@ export interface PocsSetting {
   runWallTimeSeconds: number;
   /** 2026-11-23-c81ed: the longest readiness path an owner may set on a PoC's detail page. */
   readinessPathMaxChars: number;
-  /** 2026-11-23-c81ee: the PoC lifetime pass, Extend and the unseen delete. */
+  /** 2026-11-23-c81ee: the PoC lifetime pass and Extend. */
   lifetime: PocLifetimeSetting;
   /** 2026-12-01-b518c: how a PoC is shown — its picture's bound. */
   display?: PocDisplaySetting;

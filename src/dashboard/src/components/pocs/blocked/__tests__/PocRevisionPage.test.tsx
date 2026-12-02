@@ -55,13 +55,14 @@ describe("PocRevisionDetail", () => {
     render(<PocRevisionDetail view={view({ verdict: { blocks: [SECRET, finding()], notes: [NOTE], isBlocked: true, overrulable: false } })} />);
 
     expect(screen.getByTestId("poc-revision-state")).toHaveTextContent("Blocked by the scan");
+    expect(screen.queryByTestId("poc-tabs")).not.toBeInTheDocument(); // 2026-12-02-765fd: outside the PoC page's tab group
     expect(screen.getByTestId("poc-revision-sub")).toHaveTextContent("2 findings stop this revision.");
     expect(screen.getByTestId("poc-finding-sec:abc")).toHaveTextContent("src/config.py:14");
     expect(screen.getByTestId("poc-finding-sec:abc")).toHaveTextContent("Secret");
     expect(screen.getByTestId("poc-finding-sec:abc-snippet")).toHaveTextContent('KEY = "AKIA••••••••••••WXYZ"');
     expect(screen.getByTestId("poc-finding-sec:abc-fix")).toHaveTextContent("rotate it");
     expect(screen.getByTestId("poc-finding-osv:GHSA-1|pillow|9.5.0-aliases")).toHaveTextContent("CVE-2023-50447");
-    expect(screen.getByTestId("poc-revision-notes")).toHaveTextContent("1 note that doesn't block");
+    expect(screen.getByTestId("poc-scan-code-notes")).toHaveTextContent("1 note that doesn't block");
     expect(screen.getByTestId("poc-note-note:1")).toHaveTextContent("Uploads have no size limit");
     expect(screen.getByTestId("poc-revision-agent")).toHaveTextContent("What the agent read");
     const text = screen.getByTestId("poc-revision-agent-text");
@@ -127,7 +128,38 @@ describe("PocRevisionDetail", () => {
     expect(screen.getByTestId("poc-revision-state")).toHaveTextContent("Image built");
     expect(screen.getByTestId("poc-revision-sub")).toHaveTextContent(`Built, scanned and pushed as ${digest.slice(0, 19)}.`);
     expect(["build", "imageScan", "push"].map((id) => screen.getByTestId(`poc-step-${id}`).getAttribute("data-look"))).toEqual(["done", "done", "done"]);
-    expect(screen.getByTestId("poc-revision-notes")).toHaveTextContent("1 note");
+    expect(screen.getByTestId("poc-scan-image-notes")).toHaveTextContent("1 note");
+  });
+
+  // 2026-12-02-765fe: the code scan and the image scan are two sections, each with its own status, time and notes.
+  it("PocRevisionDetail_TwoScans_EachWithItsStatusTimeAndNotes", () => {
+    const fact = (status: string, over = {}) => ({ status, at: "2026-12-02T10:00:00Z", seconds: 12, blocks: 0, notes: 0, lifted: 0, ...over });
+    render(<PocRevisionDetail view={view({
+      state: "built", commitSha: "a".repeat(40), digest: "sha256:" + "1".repeat(64),
+      verdict: { blocks: [], notes: [], isBlocked: false, overrulable: false },
+      imageVerdict: { blocks: [], notes: [NOTE], isBlocked: false, overrulable: false },
+      scans: { code: fact("passed"), image: fact("passed", { seconds: null, notes: 1 }) },
+    })} />);
+
+    expect(screen.getByTestId("poc-scan-code-status")).toHaveTextContent("Passed");
+    expect(screen.getByTestId("poc-scan-code-when")).toHaveTextContent("took 12 s");
+    expect(screen.getByTestId("poc-scan-code-nothing")).toHaveTextContent("Nothing found.");
+    expect(screen.getByTestId("poc-scan-image-when")).toHaveTextContent("It runs inside the build pipeline.");
+    expect(screen.getByTestId("poc-scan-image")).toContainElement(screen.getByTestId("poc-note-note:1"));
+    expect(screen.getByTestId("poc-scan-code")).not.toContainElement(screen.getByTestId("poc-note-note:1"));
+  });
+
+  it("PocRevisionDetail_ChainStoppedBeforeTheImageScan_SaysNotRun", () => {
+    const fact = (status: string, blocks = 0) => ({ status, at: null, seconds: null, blocks, notes: 0, lifted: 0 });
+    render(<PocRevisionDetail view={view({
+      verdict: { blocks: [SECRET], notes: [], isBlocked: true, overrulable: false },
+      scans: { code: fact("blocked", 1), image: fact("not-run") },
+    })} />);
+
+    expect(screen.getByTestId("poc-scan-code-status")).toHaveTextContent("Blocked");
+    expect(screen.getByTestId("poc-scan-image-status")).toHaveTextContent("Not run");
+    expect(screen.getByTestId("poc-scan-image-when")).toHaveTextContent("The chain stopped before this scan.");
+    expect(screen.getByTestId("poc-step-imageScan")).toHaveAttribute("data-look", "pending");
   });
 
   it("PocRevisionDetail_OlderRevision_LinksTheLatest", () => {

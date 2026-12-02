@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-765fc
+goal: "On expiry the lifetime pass deletes only the deployment, seen or not; the PoC stays expired and not deployed, and nothing deletes a whole PoC automatically."
+
+applies_to: "default (Contracts: PocLifetimeCases, PocLifetimeConfig, PocLifetimeSubject, PocActOrder; Application: PocLifetimePlan, PocLifetime, PocLifetimeRecheck, PocLifetimeReasons, PocActPlan, PocActHandler; Persistence: PocLifetimeRepository; Infrastructure.Core: RetiredPocConfigKeys; Server: PocLifetimePass, PocLifetimeViews, PocLifetimeView, PocListReader, PocDetailReader, import admission; config schema/example; docs); dashboard (config/PocsSettingsForm, configApi, pocs LifetimeBanner/LifetimePanel, pocsApi, i18n)"
+
+requires: [2026-12-02-765fb]
+
+upgrade_impact: "Config: pocs.lifetime.unseen_delete_after_days is retired; a value still set is ignored with an advisory. Expiry never stops first and never removes a never-deployed PoC. A new version of an expired PoC is refused until it is extended."
+
+facts:
+  - claim: "Today an expired PoC whose owner saw a reminder is deleted; one unseen is stopped, then deleted unseen_delete_after_days after that stop; a never-deployed blocked or importing PoC with a purged upload is removed."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Lifetime/PocLifetimePlan.cs:23-34, src/backend/AgentSmith.Contracts/Pocs/PocLifetimeCases.cs:10-22"
+  - claim: "The pass launches through PocActLauncher with the case as a seed; Skips backs off a failed poc-stop or poc-delete for 24 h; the step re-checks the case and records an 'expired' audit entry with a reason."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Lifetime/PocLifetimePass.cs:40-54, src/backend/AgentSmith.Application/Services/Pocs/Lifetime/PocLifetimePlan.cs:39-45, src/backend/AgentSmith.Application/Services/Pocs/Lifetime/PocLifetimeReasons.cs:10-22"
+  - claim: "UnseenDeleteAfterDays also feeds DeletesAt: PocLifetime.DeletesAt, PocLifetimeViews, PocLifetimeView.DeletesAt, pocsApi deletesAt and LifetimeBanner's expired-unseen line; the 'expired' audit reads in PocListReader and PocDetailReader and the store's expired/uploads-gone queries feed it and the cases."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Lifetime/PocLifetime.cs:41-49, src/backend/AgentSmith.Server/Services/Pocs/Lifetime/PocLifetimeViews.cs:19,28, src/backend/AgentSmith.Server/Services/Pocs/PocListReader.cs:33, src/backend/AgentSmith.Server/Services/Pocs/Detail/PocDetailReader.cs:35, src/backend/AgentSmith.Infrastructure.Persistence/Repositories/PocLifetimeRepository.cs:35-44, src/dashboard/src/components/pocs/detail/LifetimeBanner.tsx:28-30"
+  - claim: "The YAML loader ignores unmatched properties and the config import drops unknown keys; a removed key's one path is a row in RetiredPocConfigKeys, which reports an advisory for the file and stored documents."
+    evidence: "src/backend/AgentSmith.Infrastructure.Core/Services/Configuration/Retired/RetiredPocConfigKeys.cs, config/agentsmith.schema.json:393-397"
+  - claim: "PocActPlan lets an expiry stop run from stopped (the stop that started the unseen clock); WhyNot and PocActOrder carry the lifetime case only for that."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Acts/PocActPlan.cs:23,33,57"
+
+scope:
+  in: >
+    PLAN: one case, PocLifetimeCases.Expiry ('expiry'), carried out by the delete act (Delete deployment): an expired PoC
+    with a deployment (Revision set) — seen or not. Nothing else is due: not deployed, blocked or importing PoCs stay until
+    someone uses Delete PoC. The cases expiry-stop, seen-delete, unseen-delete and removal go; so do the expiry-stop row of
+    PocActPlan, the lifetimeCase parameter of WhyNot and PocActOrder.LifetimeCase, LatestExpiredAtTicks, UploadGone and
+    their queries, and DeletesAt end to end. Delete deployment is admitted only with a deployment (Revision set or delete
+    pending). Skips backs off a failed poc-delete only. PocLifetimeRecheck says "'<name>' is not deployed" when the
+    deployment is gone. Queued runs carrying an old case fail cleanly (upgrading note).
+    REASON: the 'expired' entry says 'deployment deleted on expiry, reminder seen|not seen; the PoC stays' (IsSeen keeps a reader).
+    KEEP: the banner, 'seen', the 24 h back-off, the daily upload purge, extend; after extending, Deploy revision N again.
+    NEW VERSION: an import bound to an expired PoC is refused until it is extended (as start and redeploy), so nothing
+    deploys what the next pass deletes.
+    CONFIG: UnseenDeleteAfterDays, its key, Problems rule, schema entry (lifetime description rewritten), example, docs
+    and settings field go; RetiredPocConfigKeys gains the key. Upgrading note.
+    WORDS: banner and lifetime panel say the deployment is deleted on expiry and the PoC stays; an expired, not-deployed
+    PoC says it expired and asks to extend before deploying again.
+  out: "Deleting a whole PoC on expiry (operator: nothing does that automatically)."
+
+steps:
+  - id: plan
+    action: "Cases, plan, recheck, reasons, PocActPlan, handler, pass, store, DeletesAt chain, import refusal."
+  - id: config
+    action: "Retire the key end to end; docs; upgrading note."
+  - id: ui
+    action: "Settings form field gone; banner/panel words; pocsApi deletesAt gone; i18n en+de."
+  - id: tests
+    action: "Below; rewrite the existing lifetime tests the review listed (PocRemovalCompositionTests, PocLifetimeStoreTests, PocLifetimeTests, PocLifetimePlanTests, PocActLifetimeTests, PocLifetimePassTests, PocLifetimeConfigTests, SettingsRoundTripTests, PocDetailPage/PocList vitest)."
+
+tests:
+  - "PocLifetimePlanTests: expired with a revision -> expiry, seen or not; expired and undeployed -> nothing; blocked with a purged upload -> nothing"
+  - "PocLifetimePassTests: an expired PoC gets a poc-delete with case expiry; a not-deployed expired PoC gets nothing; a failed poc-stop does not back off the expiry"
+  - "PocActLifetimeTests: the expiry run records 'expired' with the new reason and leaves the PoC undeployed"
+  - "Retired key test: the key in YAML and in a stored pocs document gives one advisory and the load succeeds"
+  - "Import test: a new version of an expired PoC is refused naming extend"
+  - "Dashboard vitest: no unseen-delete field; banner for expired-deployed and expired-not-deployed"
+
+done:
+  - "Affected dotnet and vitest classes green, pnpm build green; full gate green at the spec commit."

@@ -67,7 +67,7 @@ internal sealed class PocScanRig : IAsyncDisposable
             new PocSecretRule(new PocFindingIds()), new PocVulnerabilityRule(new PocFindingIds())));
         var explanation = new PocScanExplanation(Chats, new PocScanPrompt(), new SecretMasker(new LoadedSecretValues(new AgentSmithConfig())),
             Mock.Of<IRunContextAccessor>(), NullLogger<PocScanExplanation>.Instance);
-        return new PocScanGate(scanner, explanation, Store, new PocOverruledPublisher(events.Object, TimeProvider.System), Pinned());
+        return new PocScanGate(scanner, explanation, Store, new PocOverruledPublisher(events.Object, TimeProvider.System), Pinned(), TimeProvider.System);
     }
 
     private PocDependencyScan Dependencies()

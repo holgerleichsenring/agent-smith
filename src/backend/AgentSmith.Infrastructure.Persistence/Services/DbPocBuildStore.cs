@@ -14,7 +14,7 @@ public sealed class DbPocBuildStore(IServiceScopeFactory scopeFactory) : IPocBui
     public Task RecordImageBlockAsync(long pocId, int revision, string verdictJson, CancellationToken ct) =>
         InScope(r => r.RecordImageBlockAsync(pocId, revision, verdictJson, ct));
 
-    public Task RecordBuiltAsync(long pocId, int revision, string digest, string verdictJson, CancellationToken ct) =>
+    public Task RecordBuiltAsync(long pocId, int revision, string digest, string? verdictJson, CancellationToken ct) =>
         InScope(r => r.RecordBuiltAsync(pocId, revision, digest, verdictJson, ct));
 
     private async Task InScope(Func<PocBuildRepository, Task> op)

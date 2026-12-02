@@ -36,7 +36,8 @@ internal static class PocActEndpoints
         PocActLauncher launcher, CancellationToken cancellationToken)
     {
         if (await pocs.FindAsync(pocId, cancellationToken) is not { } poc || !access.MayAct(user, poc)) return Results.NotFound();
-        if (act == AgentSmith.Contracts.Pocs.PocActKinds.Delete && !access.MayManage(user, poc)) return Results.NotFound(); // 9351b
+        if (act is AgentSmith.Contracts.Pocs.PocActKinds.Delete or AgentSmith.Contracts.Pocs.PocActKinds.Remove && !access.MayManage(user, poc))
+            return Results.NotFound(); // 9351b; 2026-12-02-765fb: both deletes
         var (answer, refusal) = await launcher.LaunchAsync(poc, act, request ?? new PocActRequest(), SpecDialogOwnership.PrincipalOf(user),
             cancellationToken);
         return answer is not null ? Results.Json(answer, statusCode: StatusCodes.Status201Created) : refusal!.Answer();

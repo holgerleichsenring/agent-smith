@@ -1200,6 +1200,12 @@ namespace AgentSmith.Infrastructure.Persistence.SqlServer.Migrations
                         .HasMaxLength(16)
                         .HasColumnType("nvarchar(16)");
 
+                    b.Property<int?>("CodeScanMs")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("CodeScannedAtTicks")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("CommitSha")
                         .HasMaxLength(191)
                         .HasColumnType("nvarchar(191)");
@@ -1216,6 +1222,9 @@ namespace AgentSmith.Infrastructure.Persistence.SqlServer.Migrations
 
                     b.Property<string>("Explanation")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("ImageScannedAtTicks")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("ImageVerdictJson")
                         .HasColumnType("nvarchar(max)");

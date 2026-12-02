@@ -53,7 +53,7 @@ public sealed class PocIndexTests
         await using (var db = context())
         {
             db.AddRange(PocRows.Poc("todo", "poc-ann"), PocRows.Poc("todo", "poc-ann", target: "second"),
-                PocRows.Poc("gone", "poc-ann", deleted: true), PocRows.Poc("gone", "poc-ann", deleted: true));
+                PocRows.Poc("gone", "poc-ann", withoutAddress: true), PocRows.Poc("gone", "poc-ann", withoutAddress: true));
             db.AddRange(PocRows.Entry(1, PocActs.Imported, "r-1"), PocRows.Entry(1, PocActs.Deployed, "r-1"),
                 PocRows.Entry(1, PocActs.Extended, null), PocRows.Entry(1, PocActs.Extended, null));
             await db.SaveChangesAsync();

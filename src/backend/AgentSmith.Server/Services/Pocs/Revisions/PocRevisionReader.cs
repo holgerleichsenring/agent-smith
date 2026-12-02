@@ -11,7 +11,8 @@ namespace AgentSmith.Server.Services.Pocs.Revisions;
 /// the latest, blocked, and every block is a vulnerability — why_not names the first that fails.
 /// </summary>
 internal sealed class PocRevisionReader(
-    PocRepository pocs, PocScanRepository revisions, PocOverruleRule rule, ProjectAccess access, PocRunGate gate)
+    PocRepository pocs, PocScanRepository revisions, PocOverruleRule rule, ProjectAccess access, PocRunGate gate,
+    PocScanFactsReader scans)
 {
     public const string NeedsOverrule = "a holder of pocs.overrule who can read this PoC's runs can lift this block";
     private static readonly string[] Overrule = [Permissions.PocsOverrule];
@@ -30,6 +31,7 @@ internal sealed class PocRevisionReader(
             PipelineUrl = row.PipelineUrl, UploadedAt = row.CreatedAt, RolloutState = row.RolloutState, // 2026-12-01-7cfbc
             RolloutAt = row.RolloutAtTicks is { } at ? new DateTimeOffset(at, TimeSpan.Zero) : null, LiveRunId = await gate.LiveRunAsync(poc, ct),
             Title = poc.Title, // 2026-12-01-b518d
+            Scans = (await scans.OfAsync([row], ct))[row.Number], // 2026-12-02-765fe
         };
     }
 }

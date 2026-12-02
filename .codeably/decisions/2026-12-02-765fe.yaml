@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-765fe
+
+decisions:
+  - category: Implementation
+    chose: "Every revision shows its code scan and image scan apart: two sections on its page (status, when, how long, findings, notes by severity), two marks per History row, one 'Last scan' line on Running"
+    over: "One merged notes list and one 'not scanned' line from the code verdict alone"
+    reason: "decider: operator (brief, slice e)."
+  - category: Implementation
+    chose: "The server tells each stage's status from what is recorded — verdict columns, the block stage, the lifted ids in OverruledIdsJson and the scan steps of the revision's run (a step still running in a finished run is failed) — as passed, blocked, overruled, running, failed, no-report or not-run"
+    over: "Deriving it in the dashboard from a null verdict, or from the revision state (built overwrites overruled)"
+    reason: "decider: agent (spec review; brief: truth from the run steps/DB, not guessed)."
+  - category: Implementation
+    chose: "Three nullable PocRevision columns: when the code verdict was recorded and how long the scan took (measured by PocScanGate), and when the image result was recorded; a schema change with an Upgrading note"
+    over: "Timing from the run's step rows"
+    reason: "decider: agent (spec review). A retry or overrule moves RunId to a run whose code step only settles (about 0 s), and step rows have no start column; only the scan itself knows its time."
+  - category: Implementation
+    chose: "The image scan shows when its result was recorded and links the build pipeline; it has no duration of its own"
+    over: "The PocPipelineBuild step's duration as the scan's"
+    reason: "decider: agent (spec review). Trivy runs inside the host pipeline with the build and the push; calling the whole pipeline's time the scan's would be wrong."
+  - category: Implementation
+    chose: "A green build that left no Trivy report records no image verdict and reads 'No scan report'"
+    over: "Recording an empty verdict, which read as 'passed, nothing found'"
+    reason: "decider: agent (spec review). That empty verdict was exactly the lie the brief asks to remove."
+  - category: Implementation
+    chose: "One path: lib/pocChain takes the server's scan facts for its code and image scan stages whenever they are sent"
+    over: "A second scan model in the dashboard beside the chain's step-derived looks"
+    reason: "decider: agent (spec review). The story, the strip and the revision page must not disagree."
+  - category: Implementation
+    chose: "The revisions route reads the facts with one step query over all its runs and one run-end read (PocScanStepRepository, PocLifetimeRunRepository.RunsAsync)"
+    over: "RunStepsReader per revision"
+    reason: "decider: agent. The route answers every revision unpaged; a query per row would grow with the PoC's history."

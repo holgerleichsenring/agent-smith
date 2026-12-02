@@ -59,19 +59,15 @@ public sealed class PocTransferEndpointTests(PocTransferFixture fixture) : IClas
     }
 
     [Fact]
-    public async Task Transfer_ByAMaker_IsForbidden_ADeletedOrUncommittedPoc_IsAConflict()
+    public async Task Transfer_ByAMaker_IsForbidden_AnUncommittedPoc_IsAConflict()
     {
         var mine = await SeedAsync("maker-app");
-        var deleted = await SeedAsync("deleted-app", state: PocStates.Deleted);
         var raw = await SeedAsync("raw-app", commit: null);
 
         var maker = await _client.CallAsync(Ann, HttpMethod.Post, $"/api/pocs/{mine.Id}/transfer", new { project = "shop" });
-        var gone = await _client.CallAsync(GrantedAdmin, HttpMethod.Post, $"/api/pocs/{deleted.Id}/transfer", new { project = "shop" });
         var uncommitted = await _client.CallAsync(GrantedAdmin, HttpMethod.Post, $"/api/pocs/{raw.Id}/transfer", new { project = "shop" });
 
         maker.StatusCode.Should().Be(HttpStatusCode.Forbidden);
-        gone.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await gone.Content.ReadAsStringAsync()).Should().Contain("is deleted");
         uncommitted.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await uncommitted.Content.ReadAsStringAsync()).Should().Contain("no revision committed");
     }

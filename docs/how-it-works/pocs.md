@@ -2,7 +2,7 @@
 
 A PoC is a small app a person uploads as a ZIP to have it hosted for a while. codeably checks the archive, scans the code, commits it to the PoC's own branch of a source repository, has that repository's host pipeline build and scan the image there, and rolls it out to a Kubernetes cluster through GitOps and Argo CD. The PoC then answers at its own address, behind your auth proxy when the target sets one, until it expires.
 
-Use it for a demo or a prototype that someone built outside a project and wants to show. A PoC is not a product: it has no tickets, no specs and no review, and it is stopped or deleted when its lifetime ends.
+Use it for a demo or a prototype that someone built outside a project and wants to show. A PoC is not a product: it has no tickets, no specs and no review, and its deployment is deleted when its lifetime ends.
 
 ## Before anyone can upload
 
@@ -81,7 +81,7 @@ The history on the PoC's page records every change of who works on it: who was a
 
 ## Lifetime
 
-A PoC expires its target's lifetime (90 days by default) after it was created. From the first reminder day (14 days before), its page shows a banner; there is no mail. The owner or a co-maker can **Extend** it twice by default, `pocs.admin` beyond that. An expired PoC whose owner or a co-maker saw the banner is deleted; one nobody saw it on is stopped first and deleted 30 days later unless extended. A delete also deletes the PoC's branch in the source repository. The exact keys are under `pocs.lifetime` in [Settings: PoCs](../configure-it/settings.md#pocs).
+A PoC expires its target's lifetime (90 days by default) after it was created. From the first reminder day (14 days before), its page shows a banner; there is no mail. The owner or a co-maker can **Extend** it twice by default, `pocs.admin` beyond that. When a PoC expires, its deployment is deleted, whether anyone saw the banner or not. The PoC stays, not deployed, with its revisions, variables, name and address: extend it, then deploy a revision again, or remove it for good with Delete PoC. Nothing deletes a whole PoC automatically. The exact keys are under `pocs.lifetime` in [Settings: PoCs](../configure-it/settings.md#pocs).
 
 ## Next
 

@@ -26,7 +26,7 @@ function detail(over: Partial<PocDetail> = {}): PocDetail {
   return {
     id: 4, name: "todo", title: "Todo", address: "todo", project: "poc-ann", target: "main", host: null, url: null, state: "ready",
     ownerName: "Ann", lastRunId: null, desired: { replicas: 1, revision: 2, imageDigest: null, readinessPath: null },
-    deletePending: false, mayAct: false, acts: { stop: false, start: false, rollback: false, apply: false, delete: false },
+    deletePending: false, mayAct: false, acts: { stop: false, start: false, rollback: false, apply: false, delete: false, remove: false },
     readinessPathMaxChars: 200, audit: [], mayTransfer: true, transfers: [], ...over,
   };
 }

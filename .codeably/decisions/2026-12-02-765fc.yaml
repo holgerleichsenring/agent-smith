@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-765fc
+
+decisions:
+  - category: Implementation
+    chose: "On expiry the lifetime pass always runs Delete deployment (one case, PocLifetimeCases.Expiry), seen or not; the stop-first stage and pocs.lifetime.unseen_delete_after_days go"
+    over: "Seen -> delete, unseen -> stop then delete after unseen_delete_after_days"
+    reason: "decider: operator (brief, slice c)."
+  - category: Implementation
+    chose: "Nothing deletes a whole PoC automatically: the Removal case for a never-deployed blocked or importing PoC with a purged upload goes; it stays until someone uses Delete PoC. Banner, seen, the 24 h back-off and the daily upload purge stay"
+    over: "Removing a never-deployed PoC once its upload is purged"
+    reason: "decider: operator (brief, slice c)."
+  - category: Implementation
+    chose: "Delete deployment is admitted only with a deployment (Revision set or a delete pending); a blocked or importing PoC that never deployed offers Delete PoC only"
+    over: "Delete from every state (765fb's interim rule, kept there so the Removal case still ran)"
+    reason: "decider: agent. With Removal gone a deployment delete of a PoC without one would only relabel it undeployed."
+  - category: Implementation
+    chose: "The retired key gets a RetiredPocConfigKeys row: the loader and the stored documents report an advisory and a save drops it"
+    over: "Silently ignoring it, or refusing a config that still sets it"
+    reason: "decider: agent (spec review). RetiredPocConfigKeys is the repository's one path for a removed key; the YAML loader already ignores unmatched properties."
+  - category: Implementation
+    chose: "A new version of an expired PoC is refused until it is extended, as start and redeploy are"
+    over: "Deploying it stopped, as before"
+    reason: "decider: agent (spec review). The next pass would delete the deployment the upload just made; refusing names the one fix."
+  - category: Implementation
+    chose: "Skips backs off a failed poc-delete only; the expiry audit reason says whether the reminder was seen"
+    over: "Backing off a failed owner's stop too; dropping the seen fact"
+    reason: "decider: agent (spec review). The pass launches no stop any more, so an owner's failed stop must not hold the expiry back; the reason keeps 'seen' a recorded fact, as the operator keeps it."
+  - category: Implementation
+    chose: "PocLifetime.DeletesAt, PocLifetimeView.deletesAt, LatestExpiredAtTicks, UploadGone and their queries go; the banner says the deployment is deleted at the next check (deployed) or was deleted and asks to extend before deploying again (not deployed)"
+    over: "Keeping the fields with no reader"
+    reason: "decider: agent. They served only the unseen-delete clock and the Removal case."

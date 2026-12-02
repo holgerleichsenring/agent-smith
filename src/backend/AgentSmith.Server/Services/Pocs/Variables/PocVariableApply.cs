@@ -9,14 +9,16 @@ namespace AgentSmith.Server.Services.Pocs.Variables;
 /// 2026-11-23-c81ed: a variable change reaches the pod at once — after the poc-variables run succeeded, a PoC whose state
 /// apply admits (ready, stopped or failed, with a Revision) gets a poc-apply run, claimed through the run gate's HANDOVER
 /// from the variables run the route just awaited (not a fresh claim beside it). A PoC apply does not admit queues nothing
-/// and says when the change applies; a deleted one says nothing.
+/// and says when the change applies; 2026-12-02-765fb: an undeployed one applies it at its redeploy.
 /// </summary>
 internal sealed class PocVariableApply(PocRepository pocs, PocActPlan plan, PocActLauncher acts)
 {
     public async Task<PocVariablesAnswer> AfterAsync(long pocId, PocVariablesAnswer written, string person, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(written);
-        if (await pocs.FindAsync(pocId, ct) is not { } poc || poc.State == PocStates.Deleted) return written;
+        if (await pocs.FindAsync(pocId, ct) is not { } poc) return written;
+        if (poc.State == PocStates.Undeployed)
+            return written with { ApplyNote = $"'{poc.Name}' is not deployed; the change applies when a revision is deployed again." };
         if (plan.WhyNot(PocActKinds.Apply, PocActSubjects.Map(poc)) is not null)
             return written with { ApplyNote = $"'{poc.Name}' is {poc.State} and not deployed; the change applies at its next deploy." };
         var (answer, refusal) = await acts.LaunchAsync(poc, PocActKinds.Apply, new PocActRequest(), person, ct, handover: written.RunId);

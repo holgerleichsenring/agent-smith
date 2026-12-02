@@ -18,7 +18,7 @@ namespace AgentSmith.Server.Services.Pocs.Detail;
 internal sealed class PocDetailReader(
     PocRepository pocs, PocAuditRepository audit, PocActAccess access, PocActPlan plan, TicketProjects projects,
     Lifetime.PocExpiry expiry, Lifetime.PocLifetimeViews lifetimes, PocRunGate gate, PocLifetimeRunRepository runs,
-    Revisions.PocRetryRule retry, PocActHistory history)
+    Revisions.PocRetryRule retry, PocActHistory history, Revisions.PocScanFactsReader scans)
 {
     public async Task<PocDetailAnswer?> ReadAsync(ClaimsPrincipal user, long pocId, CancellationToken ct)
     {
@@ -32,7 +32,6 @@ internal sealed class PocDetailReader(
         var entries = await audit.ListAsync(poc.Id, ct);
         var last = poc.LastRunId is { } runId && (await runs.RunsAsync([runId], ct)).TryGetValue(runId, out var run) ? run : null;
         var running = (await pocs.RunningRolloutsAsync([poc.Id], ct)).GetValueOrDefault(poc.Id); // 2026-12-02-d5ff
-        var expired = entries.Where(e => e.Act == PocActs.Expired).Select(e => (long?)e.AtTicks).Max(); // 2026-11-23-c81ee
         var liveRunId = await gate.LiveRunAsync(poc, ct);
         var caller = SpecDialog.SpecDialogOwnership.PrincipalOf(user);
         return new PocDetailAnswer(poc.Id, poc.Name, poc.Project, poc.Target, host,
@@ -42,13 +41,13 @@ internal sealed class PocDetailReader(
             Acts(subject, mayAct, mayManage), config.ReadinessPathMaxChars,
             [.. entries.Select(e => new PocAuditView(new DateTimeOffset(e.AtTicks, TimeSpan.Zero), e.Actor, e.Act, e.Reason, e.RunId))])
         {
-            Lifetime = lifetimes.Of(user, poc, config, expired), LiveRunId = liveRunId, // 2026-12-01-7cfbc
+            Lifetime = lifetimes.Of(user, poc, config), LiveRunId = liveRunId, // 2026-12-01-7cfbc
             LastFailure = Models.PocLastFailureView.Map(last), // 2026-12-01-b518b
             ImageVersion = poc.ImageSetId, // 2026-12-01-b518c
             Title = poc.Title, Address = poc.Address, // 2026-12-01-b518d
             Makers = Makers.PocMakersView.Of(poc, mayManage, access.IsAdmin(user), caller), // 9351b
             RetryRevision = mayAct && PocStates.IsLive(poc.State) && !subject.IsDeletePending ? await RetryAsync(poc, last, ct) : null,
-            MayTransfer = access.IsAdmin(user) && poc.State != PocStates.Deleted, // 2026-12-01-bfd2a
+            MayTransfer = access.IsAdmin(user), // 2026-12-01-bfd2a
             Transfers = PocTransferView.Of(entries, caller),
             ActRuns = await history.OfAsync(poc, entries, liveRunId, caller, ct), // 2026-12-02-8d8d
         };
@@ -67,18 +66,21 @@ internal sealed class PocDetailReader(
         var subject = expiry.Subject(poc);
         var mayAct = access.MayAct(user, poc);
         var max = projects.Config().Pocs.ReadinessPathMaxChars;
-        return new PocRevisionsAnswer([.. (await pocs.RevisionsAsync(poc.Id, ct)).Select(r => new PocRevisionRow(
+        var rows = await pocs.RevisionsAsync(poc.Id, ct);
+        var facts = await scans.OfAsync(rows, ct); // 2026-12-02-765fe
+        return new PocRevisionsAnswer([.. rows.Select(r => new PocRevisionRow(
             r.Number, r.State, r.Digest, r.RolloutState, r.RolloutAtTicks is { } at ? new DateTimeOffset(at, TimeSpan.Zero) : null,
-            r.RunId, r.CommitSha, mayAct && MayRollBack(subject, r, max), r.Number == poc.Revision, r.CreatedAt, r.BlockedStage) { LiveUrl = r.LiveUrl })]);
+            r.RunId, r.CommitSha, mayAct && MayRollBack(subject, r, max), r.Number == poc.Revision, r.CreatedAt, r.BlockedStage)
+            { LiveUrl = r.LiveUrl, Scans = facts[r.Number] })]);
     }
 
     private bool MayRollBack(PocActSubject poc, PocRevision revision, int max) =>
         plan.Decide(new PocActOrder(PocActKinds.Rollback, revision.Number), poc,
             new PocActRevision(revision.Number, revision.Digest, revision.CommitSha, revision.RolloutState), max).Refusal is null;
 
-    // 2026-12-01-9351b: a co-maker does everything the owner does but delete.
+    // 2026-12-01-9351b: a co-maker does everything the owner does but delete (2026-12-02-765fb: either delete).
     private PocActsView Acts(PocActSubject poc, bool mayAct, bool mayManage) => new(
         mayAct && plan.WhyNot(PocActKinds.Stop, poc) is null, mayAct && plan.WhyNot(PocActKinds.Start, poc) is null,
         mayAct && plan.WhyNot(PocActKinds.Rollback, poc) is null, mayAct && plan.WhyNot(PocActKinds.Apply, poc) is null,
-        mayManage && plan.WhyNot(PocActKinds.Delete, poc) is null);
+        mayManage && plan.WhyNot(PocActKinds.Delete, poc) is null, mayManage && plan.WhyNot(PocActKinds.Remove, poc) is null);
 }

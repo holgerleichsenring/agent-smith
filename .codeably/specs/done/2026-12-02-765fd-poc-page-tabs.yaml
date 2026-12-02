@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-765fd
+goal: "A PoC's page is a header, the act under way and four tabs with their own URLs: Running, History, Settings with a danger zone at its end, and People; it works at phone width."
+
+applies_to: "dashboard (app/pocs/[pocId]/(tabs)/{layout,page,history/page,settings/page,people/page}.tsx; pocs/detail: PocDetailPage split into a frame with a context and tab panels, PocHeader, ActButtons, PocActLive placement, DesiredState -> running facts, DeleteZone, LifetimeBanner/Panel, PeoplePanel, TransferCard, TransferredMark, PocNamingSetting, PocImageSetting, ReadinessSetting, PocDetailVariables; pocs/story; lib/pocRevisionPath; pocs.css; i18n)"
+
+requires: [2026-12-02-765fc]
+
+upgrade_impact: "None. Dashboard only; new client routes /pocs/{id}/history, /settings, /people."
+
+facts:
+  - claim: "Today one page stacks everything: header with edit pencils, picture setting, project, key, last-run link and delete-pending badge; lifetime banner; notices (delete started, retried, refusal, failure line, Argo refused); a main column (story, variables, audit) and a side rail (lifetime panel, people, desired state, cluster acts with the act card inside, readiness, hand-over, danger zone)."
+    evidence: "src/dashboard/src/components/pocs/detail/PocDetailPage.tsx:262-315, src/dashboard/src/components/pocs/detail/PocHeader.tsx:37-100"
+  - claim: "The act card (PocActLive) is rendered inside the cluster box (ActButtons); folded, it is the one-line 'Stopped 2m ago'."
+    evidence: "src/dashboard/src/components/pocs/detail/ActButtons.tsx:39-42, src/dashboard/src/components/pocs/detail/PocActLive.tsx:50-56"
+  - claim: "The detail route renders PocDetailPage keyed by the id; revisions/[n] and rollouts/[runId] are sibling routes under [pocId]; pocs.css's phone rules use max-width 600px."
+    evidence: "src/dashboard/src/app/pocs/[pocId]/page.tsx, src/dashboard/src/styles/pocs.css:180"
+  - claim: "ReadinessSetting and the variables save are not gated by an act or run under way."
+    evidence: "src/dashboard/src/components/pocs/detail/PocDetailPage.tsx:296-297,306-307"
+  - claim: "Mock (approved): PocRunning, PocSettings, PocUndeployed, PocPhone artboards."
+    evidence: "observed: 2026-12-02 the approved mock https://claude.ai/artifact/3jwswi58C6AFZSLZ3dXqsw, third row"
+
+scope:
+  in: >
+    STRUCTURE: a route group app/pocs/[pocId]/(tabs)/ whose layout.tsx owns the frame — keyed by id, it holds the read,
+    the polling, useActProgress, onAct, busy, refusal, the delete dialog origin and the reminder-seen post — and hands it
+    to the tab pages through a PocFrame context; the four pages are thin. revisions/ and rollouts/ stay outside the
+    group (no tab bar there). The tab bar is links with aria-current from usePathname (as TicketSectionBar), a
+    deliberate deviation from the mock's role=tab. One helper pocTabPath(pocId, tab).
+    FRAME (every tab): header — picture (display only), title, state with '· revision N', address, owner, days left (when
+    it has a lifetime), the delete-pending badge; Open ↗ (live URL) and Import new version as the one primary. Under it:
+    the act under way — PocActLive only while pending, running or just ended and watched (the folded line moves to
+    Running) — the not-deployed banner, the lifetime banner (its delete opens on any tab), TransferredMark, the delete and
+    retried notices, the refusal, PocFailureLine, ArgoRefusedNote. Then the tab bar and the panel.
+    RUNNING (/pocs/{id}): a revision head ('Revision 2 · Live · uploaded … · Its story →' to History) and the live
+    facts — address, image, replicas, readiness, source commit, last act (the folded act line, with the last-run link for
+    the full shell) — DesiredState grown into this list; the cluster box (Stop/Start/Apply with wait lines).
+    HISTORY (/pocs/{id}/history): PocStory, then AuditList.
+    SETTINGS (/pocs/{id}/settings): a left sub-nav of plain anchors — Variables (Save and apply), Readiness, Name and
+    address (PocNamingSetting behind a pencil per field; the technical key with its info shown here), Image (PocImageSetting),
+    Lifetime (LifetimePanel, extend), Danger zone last (red border; Delete deployment row with its own confirmation, Delete
+    PoC row confirmed by typing the title inline). Readiness and the variables save wait while an act or run is under way.
+    PEOPLE (/pocs/{id}/people): PeoplePanel, the project name, TransferCard.
+    MOVE, NOT COPY: each component appears once.
+    PHONE (<= 600 px): one column; the tab bar scrolls horizontally; tabs, buttons and sub-nav entries are at least
+    44 px high; header shows Open ↗ and the primary side by side; the act card shows its title, elapsed time and the
+    running step only; Stop/Start/Apply in one row with one shared wait line.
+  out: "Scan marks and the last-scan line (2026-12-02-765fe). Any server change. Scroll-spy or sticky sub-nav."
+
+steps:
+  - id: routes
+    action: "Route group with layout and four pages; pocTabPath; PocFrame context."
+  - id: frame
+    action: "PocDetailPage -> frame (read, polling, progress, header, act slot, banners, notices, tab bar) + four tab panels."
+  - id: move
+    action: "Header pencils/picture setting into Settings; act card out of ActButtons; folded line into Running facts; LifetimePanel into Settings; gate readiness and variables save."
+  - id: css
+    action: "Tab bar, settings sub-nav, phone rules in pocs.css; i18n en+de for tab and section names."
+  - id: tests
+    action: "A shownOn(tab) helper renders the layout with a mocked usePathname; existing detail tests move into a describe per tab with their names and assertions."
+
+tests:
+  - "Frame vitest: each URL opens its tab (aria-current) and shows only that tab's sections; the running act card sits under the header on every tab"
+  - "Frame vitest: switching from Running to Settings keeps a pending act card and posts reminders/seen once"
+  - "Settings vitest: the danger zone is last, with two rows and their confirmations; readiness save waits while an act runs"
+  - "Header vitest: no edit pencils; Open ↗ only with a live URL; Import new version only for who may act"
+  - "Revision page vitest: no tab bar"
+  - "Existing PocDetailPage, PocActProgress, PeoplePanel, TransferDialog tests pass on their tab"
+
+done:
+  - "Affected vitest classes green, pnpm build green; full gate green at the spec commit."

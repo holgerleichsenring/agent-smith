@@ -46,8 +46,7 @@ internal static class PocNamingEndpoints
         var title = request?.Title?.Trim() ?? string.Empty;
         var max = projects.Config().Pocs.Display.TitleMaxChars;
         if (title.Length == 0 || title.Length > max) return PocImportRefusals.BadTitle(max).Answer();
-        if (poc.State == PocStates.Deleted || await naming.SetTitleAsync(poc.Id, title, cancellationToken) == 0)
-            return PocRefusal.Conflict($"'{poc.Name}' is deleted; its title cannot change.").Answer();
+        if (await naming.SetTitleAsync(poc.Id, title, cancellationToken) == 0) return Results.NotFound(); // 2026-12-02-765fb: deleted meanwhile
         return Results.Ok(new PocNamingRequest(title, poc.Address));
     }
 

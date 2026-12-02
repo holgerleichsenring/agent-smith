@@ -13,6 +13,7 @@ public sealed class PocActRepository(IUnitOfWork unitOfWork)
             .Select(p => new PocActSubject(p.Id, p.Name, p.Target, p.State, p.Replicas, p.Revision, p.ImageDigest, p.ReadinessPath)
             {
                 Lifetime = new PocLifetimeFacts(p.CreatedAt, p.ExpiresAtTicks, p.ReminderSeenAtTicks, p.Extensions), // 2026-11-23-c81ee
+                HoldsAddress = p.LiveName != null, // 2026-12-02-765fb
             })
             .FirstOrDefaultAsync(ct);
 

@@ -14,5 +14,6 @@ public static class PocStoreExtensions
             .AddSingleton<IPocVariableStore, DbPocVariableStore>() // 933dg
             .AddSingleton<IPocGitOpsStore, DbPocGitOpsStore>().AddSingleton<IPocRolloutStore, DbPocRolloutStore>() // c81eb, c81ec
             .AddSingleton<IPocActStore, DbPocActStore>() // c81ed
-            .AddSingleton<IPocLifetimeStore, DbPocLifetimeStore>().AddSingleton<IPocUploadPurgeStore, DbPocUploadPurgeStore>(); // c81ee
+            .AddSingleton<IPocLifetimeStore, DbPocLifetimeStore>().AddSingleton<IPocUploadPurgeStore, DbPocUploadPurgeStore>() // c81ee
+            .AddSingleton<IPocRemovalStore, DbPocRemovalStore>(); // 2026-12-02-765fb
 }

@@ -70,16 +70,6 @@ public sealed class PocLifetimeTests
     }
 
     [Fact]
-    public void DeletesAt_CountsFromAnExpiryStopAtOrAfterTheExpiry_NotFromAnEarlierOne()
-    {
-        var state = _lifetime.Of(Facts(), Target, Created.AddDays(100));
-
-        _lifetime.DeletesAt(state, Created.AddDays(91).UtcTicks, 30).Should().Be(Created.AddDays(121));
-        _lifetime.DeletesAt(state, Created.AddDays(50).UtcTicks, 30).Should().BeNull("an 'expired' entry of an earlier expiry");
-        _lifetime.DeletesAt(state, null, 30).Should().BeNull();
-    }
-
-    [Fact]
     public void TargetOf_FindsTheTargetIgnoringCase_NullWhenGone()
     {
         var pocs = new PocsConfig { Targets = [Target] };

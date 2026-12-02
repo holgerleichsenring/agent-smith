@@ -71,7 +71,8 @@ public sealed class PocAdminViewTests(PocVariablesFixture fixture) : IClassFixtu
             answer.GetProperty("lastFailure").GetProperty("pipeline").GetString().Should().Be(PipelinePresets.PocDeployName);
         }
         detail.GetProperty("deletePending").GetBoolean().Should().BeFalse("the row stays importing");
-        detail.GetProperty("acts").GetProperty("delete").GetBoolean().Should().BeTrue();
+        (detail.GetProperty("acts").GetProperty("delete").GetBoolean(), detail.GetProperty("acts").GetProperty("remove").GetBoolean())
+            .Should().Be((false, true), "2026-12-02-765fc: nothing was deployed; Delete PoC removes it");
     }
 
     [Fact]

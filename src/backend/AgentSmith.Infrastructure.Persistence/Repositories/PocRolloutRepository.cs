@@ -50,9 +50,8 @@ public sealed class PocRolloutRepository(IUnitOfWork unitOfWork)
         await transaction.CommitAsync(ct);
     }
 
-    /// <summary>2026-11-23-c81ed: a settled delete — the PoC deleted and its LiveName null in one update, so 933da's unique
-    /// (Target, LiveName) frees the name and the host made from it.</summary>
-    public Task RecordDeletedAsync(long pocId, CancellationToken ct) =>
-        unitOfWork.Set<Poc>().Where(p => p.Id == pocId).ExecuteUpdateAsync(set => set
-            .SetProperty(p => p.State, PocStates.Deleted).SetProperty(p => p.LiveName, (string?)null), ct);
+    /// <summary>2026-12-02-765fb: a settled delete — the PoC undeployed. Its LiveName stays, so 933da's unique (Target,
+    /// LiveName) keeps its address for it; only deleting the PoC itself frees it.</summary>
+    public Task RecordUndeployedAsync(long pocId, CancellationToken ct) =>
+        unitOfWork.Set<Poc>().Where(p => p.Id == pocId).ExecuteUpdateAsync(set => set.SetProperty(p => p.State, PocStates.Undeployed), ct);
 }

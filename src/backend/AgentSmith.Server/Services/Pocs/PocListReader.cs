@@ -18,7 +18,7 @@ namespace AgentSmith.Server.Services.Pocs;
 /// person is shown and its last run's failure.
 /// </summary>
 internal sealed class PocListReader(
-    CallerProjectScope scopes, ProjectAccess access, PocRepository pocs, TicketProjects projects, PocAuditRepository audit,
+    CallerProjectScope scopes, ProjectAccess access, PocRepository pocs, TicketProjects projects,
     Lifetime.PocLifetimeViews lifetimes, PocLifetimeRunRepository runs, PocActAccess acts)
 {
     private static readonly string[] Write = [Permissions.PocsWrite];
@@ -30,7 +30,6 @@ internal sealed class PocListReader(
         var me = SpecDialogOwnership.PrincipalOf(user);
         var rows = await RowsAsync(user, me, config, ct);
         var latest = await pocs.LatestRevisionsAsync([.. rows.Select(p => p.Id)], ct);
-        var expired = await audit.LatestAsync([.. rows.Select(p => p.Id)], AgentSmith.Contracts.Pocs.PocActs.Expired, ct); // 2026-11-23-c81ee
         var last = await runs.RunsAsync([.. rows.Select(p => p.LastRunId).OfType<string>()], ct); // 2026-12-01-b518b
         var running = await pocs.RunningRolloutsAsync([.. rows.Select(p => p.Id)], ct); // 2026-12-02-d5ff
         var mayImport = !access.Enforcing || access.HoldsEverywhere(user, Write);
@@ -39,7 +38,7 @@ internal sealed class PocListReader(
             {
                 SharedWithYou = poc.IsCoMaker(me), // 2026-12-01-9351b
                 LatestRevision = latest.TryGetValue(poc.Id, out var n) ? n : null,
-                Lifetime = lifetimes.Of(user, poc, config.Pocs, expired.TryGetValue(poc.Id, out var at) ? at : null),
+                Lifetime = lifetimes.Of(user, poc, config.Pocs),
             })], mayImport,
             [.. config.Pocs.Targets.Select(t => new PocTargetView(t.Name, t.SourceRepo, t.Root))]);
     }

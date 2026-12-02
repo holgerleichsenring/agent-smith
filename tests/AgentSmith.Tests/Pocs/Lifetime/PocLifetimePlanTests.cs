@@ -7,89 +7,65 @@ using FluentAssertions;
 
 namespace AgentSmith.Tests.Pocs.Lifetime;
 
-/// <summary>2026-11-23-c81ee: what the lifetime pass does for one PoC, decided in memory.</summary>
+/// <summary>2026-11-23-c81ee: what the lifetime pass does for one PoC, decided in memory. 2026-12-02-765fc: an expired PoC
+/// with a deployment gets its deployment deleted, seen or not; nothing else is ever due.</summary>
 public sealed class PocLifetimePlanTests
 {
     private static readonly DateTimeOffset Created = PocLifetimeTests.Created;
     private static readonly DateTimeOffset Expiry = Created.AddDays(90);
     private static readonly PocTargetConfig Target = new() { Name = "main", LifetimeDays = 90, ReminderDays = [14, 7, 1] };
-    private static readonly PocLifetimeConfig Config = new();
     private readonly PocLifetimePlan _plan = new();
 
     internal static PocLifetimeSubject Subject(
-        string state = PocStates.Ready, int replicas = 1, int? revision = 1, DateTimeOffset? seen = null, long? expiredAt = null,
-        bool uploadGone = false, long? expiresAt = null) =>
-        new(7, "shop", "main", state, replicas, revision, new PocLifetimeFacts(Created, expiresAt, seen?.UtcTicks, 0), expiredAt, uploadGone, "run-1");
+        string state = PocStates.Ready, int replicas = 1, int? revision = 1, DateTimeOffset? seen = null, long? expiresAt = null) =>
+        new(7, "shop", "main", state, replicas, revision, new PocLifetimeFacts(Created, expiresAt, seen?.UtcTicks, 0), "run-1");
 
-    private string? Case(PocLifetimeSubject poc, DateTimeOffset now) =>
-        _plan.CaseOf(poc, new PocLifetime().Of(poc.Lifetime, Target, now), Config, now);
+    private string? Case(PocLifetimeSubject poc, DateTimeOffset now) => _plan.CaseOf(poc, new PocLifetime().Of(poc.Lifetime, Target, now));
 
     [Fact]
-    public void CaseOf_ExpiredAndSeen_Deletes()
+    public void CaseOf_ExpiredWithADeployment_DeletesTheDeployment_SeenOrNot()
     {
-        Case(Subject(seen: Expiry.AddDays(-1)), Expiry.AddHours(1)).Should().Be(PocLifetimeCases.SeenDelete);
+        Case(Subject(seen: Expiry.AddDays(-1)), Expiry.AddHours(1)).Should().Be(PocLifetimeCases.Expiry);
+        Case(Subject(), Expiry.AddHours(1)).Should().Be(PocLifetimeCases.Expiry);
+        Case(Subject(PocStates.Stopped, 0), Expiry.AddHours(1)).Should().Be(PocLifetimeCases.Expiry);
     }
 
     [Fact]
-    public void CaseOf_ExpiredUnseen_Stops_AlsoAtZeroReplicas_WhenNoExpiryStopSinceTheExpiry()
+    public void CaseOf_NotExpired_Nothing()
     {
-        Case(Subject(), Expiry.AddHours(1)).Should().Be(PocLifetimeCases.ExpiryStop);
-        Case(Subject(PocStates.Stopped, 0), Expiry.AddHours(1)).Should().Be(PocLifetimeCases.ExpiryStop);
+        Case(Subject(), Expiry.AddDays(-1)).Should().BeNull();
+        Case(Subject(expiresAt: Expiry.AddDays(90).UtcTicks), Expiry.AddDays(40)).Should().BeNull("extended");
     }
 
     [Fact]
-    public void CaseOf_AnExpiryStop29DaysOld_Waits_31DaysOld_Deletes()
+    public void CaseOf_WithoutADeployment_Nothing_EvenExpired()
     {
-        var stop = Expiry.AddHours(1).UtcTicks;
-
-        Case(Subject(PocStates.Stopped, 0, expiredAt: stop), Expiry.AddDays(29)).Should().BeNull();
-        Case(Subject(PocStates.Stopped, 0, expiredAt: stop), Expiry.AddDays(31)).Should().Be(PocLifetimeCases.UnseenDelete);
+        Case(Subject(PocStates.Undeployed, revision: null), Expiry.AddDays(10)).Should().BeNull();
+        Case(Subject(PocStates.Blocked, revision: null), Expiry.AddDays(10)).Should().BeNull("only Delete PoC removes it");
+        Case(Subject(PocStates.Importing, revision: null), Expiry.AddDays(200)).Should().BeNull();
     }
 
     [Fact]
-    public void CaseOf_AnExpiryStopFromBeforeAnExtension_DoesNotCount()
-    {
-        var extended = Expiry.AddDays(90);
-        var poc = Subject(PocStates.Stopped, 0, expiredAt: Expiry.AddHours(1).UtcTicks, expiresAt: extended.UtcTicks);
-
-        Case(poc, extended.AddDays(40)).Should().Be(PocLifetimeCases.ExpiryStop, "the 30 days count from a stop of THIS expiry");
-        Case(poc, extended.AddDays(-1)).Should().BeNull("not expired");
-    }
-
-    [Fact]
-    public void CaseOf_BlockedOrImportingNeverDeployed_RemovedOnlyOnceItsUploadIsGone()
-    {
-        Case(Subject(PocStates.Blocked, revision: null, uploadGone: true), Created.AddDays(8)).Should().Be(PocLifetimeCases.Removal);
-        Case(Subject(PocStates.Blocked, revision: null), Created.AddDays(8)).Should().BeNull("the upload is kept");
-        // 2026-12-01-b518b: an import that failed before deploying no longer holds its slot forever.
-        Case(Subject(PocStates.Importing, revision: null, uploadGone: true), Created.AddDays(200)).Should().Be(PocLifetimeCases.Removal);
-        Case(Subject(PocStates.Importing, revision: null), Created.AddDays(200)).Should().BeNull("the upload is kept");
-        Case(Subject(PocStates.Ready, revision: null), Created.AddDays(200)).Should().BeNull("a pending delete");
-    }
-
-    [Fact]
-    public void Skips_ALiveRun_AFailedStopOfTwoHours_NotOneOf25Hours_NorAFailedDeploy()
+    public void Skips_ALiveRun_AFailedDeleteOfTwoHours_NotOneOf25Hours_NorAFailedStopOrDeploy()
     {
         var now = Expiry.AddDays(1);
         PocLastRun Failed(string pipeline, double hours) => new("run-1", pipeline, RunStatuses.Failed, now.AddHours(-hours));
 
         _plan.Skips(null, true, now).Should().BeTrue();
-        _plan.Skips(Failed(PipelinePresets.PocStopName, 2), false, now).Should().BeTrue();
         _plan.Skips(Failed(PipelinePresets.PocDeleteName, 2), false, now).Should().BeTrue();
-        _plan.Skips(Failed(PipelinePresets.PocStopName, 25), false, now).Should().BeFalse();
+        _plan.Skips(Failed(PipelinePresets.PocDeleteName, 25), false, now).Should().BeFalse();
+        _plan.Skips(Failed(PipelinePresets.PocStopName, 2), false, now).Should().BeFalse("an owner's failed stop never holds back the expiry");
         _plan.Skips(Failed(PipelinePresets.PocDeployName, 2), false, now).Should().BeFalse();
         _plan.Skips(null, false, now).Should().BeFalse();
     }
 
     [Fact]
-    public void Reasons_NameTheValueAndTheKey()
+    public void Reasons_SayTheDeploymentGoes_AndWhetherTheReminderWasSeen()
     {
-        var pocs = new PocsConfig();
         var reasons = new PocLifetimeReasons();
 
-        reasons.Of(PocLifetimeCases.ExpiryStop, pocs).Should().Be(new PocAuditAct(PocActs.Expired, "stopped, not deleted: no reminder was seen before expiry"));
-        reasons.Of(PocLifetimeCases.UnseenDelete, pocs).Reason.Should().Contain("30 days").And.Contain(PocLifetimeConfig.UnseenDeleteAfterDaysKey);
-        reasons.Of(PocLifetimeCases.Removal, pocs).Should().Match<PocAuditAct>(a => a.Act == PocActs.Deleted
-            && a.Reason.Contains("7 days") && a.Reason.Contains(PocsConfig.BlockedRetentionDaysKey));
+        reasons.Of(PocLifetimeCases.Expiry, true).Should().Be(
+            new PocAuditAct(PocActs.Expired, "deployment deleted on expiry, reminder seen; the PoC stays"));
+        reasons.Of(PocLifetimeCases.Expiry, false).Reason.Should().Contain("reminder not seen");
     }
 }

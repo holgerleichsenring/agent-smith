@@ -1,9 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiResponseError } from "@/lib/apiResponse";
 import { chooseLanguage } from "@/lib/i18n/language";
 import type { PocDetail, PocLifetime, PocRevisionRow, PocVariableView } from "@/lib/pocsApi";
 import { PocDetailPage } from "../PocDetailPage";
+import type { PocTab } from "@/lib/pocRevisionPath";
 import { variablesChange } from "../PocDetailVariables";
 import { shortDigest } from "../DesiredState";
 import { readinessHints } from "../ReadinessSetting";
@@ -56,7 +57,7 @@ function detail(over: Partial<PocDetail> = {}): PocDetail {
     url: "https://todo.poc.example.internal", state: "ready", ownerName: "Ann", lastRunId: "r-9",
     desired: { replicas: 1, revision: 3, imageDigest: DIGEST, readinessPath: "/health" },
     deletePending: false, mayAct: true,
-    acts: { stop: true, start: false, rollback: true, apply: true, delete: true },
+    acts: { stop: true, start: false, rollback: true, apply: true, delete: true, remove: true },
     readinessPathMaxChars: 200,
     audit: [
       { at: "2026-11-23T10:00:00Z", actor: "Ann", act: "imported", reason: null, runId: "r-1" },
@@ -88,9 +89,17 @@ beforeEach(() => {
   getVariables.mockResolvedValue({ variables: [] });
 });
 
-async function shown() {
-  render(<PocDetailPage pocId={4} />);
+// 2026-12-02-765fd: the page renders the tab its address names; a test names the tab it looks at, and switchTo moves to
+// another one on the same mounted page, as a click on the tab bar does.
+let view: ReturnType<typeof render> | null = null;
+
+async function shown(tab: PocTab = "running") {
+  view = render(<PocDetailPage pocId={4} tab={tab} />);
   return screen.findByTestId("poc-detail");
+}
+
+function switchTo(tab: PocTab) {
+  view!.rerender(<PocDetailPage pocId={4} tab={tab} />);
 }
 
 describe("PocDetailPage", () => {
@@ -116,7 +125,7 @@ describe("PocDetailPage", () => {
 
   it("PocDetailPage_HandOver_AnAdminSeesTheCard", async () => {
     getDetail.mockResolvedValue(detail({ mayTransfer: true }));
-    await shown();
+    await shown("people");
     expect(screen.getByTestId("poc-transfer-card")).toBeInTheDocument();
     expect(screen.queryByTestId("poc-transferred")).not.toBeInTheDocument();
   });
@@ -173,7 +182,7 @@ describe("PocDetailPage", () => {
       lastFailure: { runId: "r-3", pipeline: "poc-deploy", sentence: "Build failed", at: "2026-12-01T10:00:00Z" },
     }));
     retry.mockResolvedValue({ pocId: 4, revision: 3, runId: "r-30" });
-    await shown();
+    await shown("history");
     expect(screen.getByTestId("poc-detail-revision-3-retry")).toBeInTheDocument();
     expect(screen.queryByTestId("poc-detail-revision-2-retry")).not.toBeInTheDocument();
 
@@ -188,8 +197,8 @@ describe("PocDetailPage", () => {
   // 2026-12-01-e317: small icon buttons on the picture — without one a "+" opens the file chooser.
   it("PocDetailPage_Picture_IconWithoutOne_AndAnOwnerAddsOne", async () => {
     putImage.mockResolvedValue({ imageVersion: "v1" });
-    await shown();
-    expect(screen.getByTestId("poc-picture-4")).toHaveAttribute("data-picture", "icon");
+    await shown("settings");
+    expect(within(screen.getByTestId("poc-settings-image-box")).getByTestId("poc-picture-4")).toHaveAttribute("data-picture", "icon");
     expect(screen.queryByTestId("poc-image-remove")).not.toBeInTheDocument();
     expect(screen.queryByTestId("poc-image-choose")).not.toBeInTheDocument();
     const fileInput = screen.getByTestId("poc-image-file") as HTMLInputElement;
@@ -210,7 +219,7 @@ describe("PocDetailPage", () => {
     getDetail.mockResolvedValue(detail({ imageVersion: "v1" }));
     getImage.mockResolvedValue(new Blob([new Uint8Array([1])], { type: "image/png" }));
     deleteImage.mockResolvedValue(undefined);
-    await shown();
+    await shown("settings");
     expect(screen.queryByTestId("poc-image-add")).not.toBeInTheDocument();
     const click = vi.spyOn(screen.getByTestId("poc-image-file") as HTMLInputElement, "click");
     fireEvent.click(screen.getByRole("button", { name: "Replace picture" }));
@@ -231,7 +240,7 @@ describe("PocDetailPage", () => {
   it("PocDetailPage_MayNotAct_OffersNoPictureSetting_NoPencils", async () => {
     getDetail.mockResolvedValue(detail({ mayAct: false, imageVersion: "v1" }));
     getImage.mockResolvedValue(new Blob([new Uint8Array([1])], { type: "image/png" }));
-    await shown();
+    await shown("settings");
     expect(screen.queryByTestId("poc-image-setting")).not.toBeInTheDocument();
     expect(screen.queryByTestId("poc-naming-edit-title")).not.toBeInTheDocument();
     expect(screen.queryByTestId("poc-naming-edit-address")).not.toBeInTheDocument();
@@ -241,7 +250,7 @@ describe("PocDetailPage", () => {
   // 2026-12-01-e317: nothing to edit and nothing to delete while a delete is pending.
   it("PocDetailPage_DeletePending_NoEditsNoDangerZone", async () => {
     getDetail.mockResolvedValue(detail({ deletePending: true }));
-    await shown();
+    await shown("settings");
     expect(screen.queryByTestId("poc-image-setting")).not.toBeInTheDocument();
     expect(screen.queryByTestId("poc-naming-edit-title")).not.toBeInTheDocument();
     expect(screen.queryByTestId("poc-naming-edit-address")).not.toBeInTheDocument();
@@ -275,15 +284,16 @@ describe("PocDetailPage", () => {
     putTitle.mockResolvedValue(undefined);
     putAddress.mockResolvedValue({ address: "todo-2", host: "todo-2.poc.example.internal", applyRunId: "r-10" });
     checkAddress.mockResolvedValue({ available: true, reason: null, host: "todo-2.poc.example.internal" });
-    await shown();
+    await shown("settings");
     expect(screen.getByTestId("poc-detail-title")).toHaveTextContent("To-do");
-    expect(screen.getByTestId("poc-detail-key")).toHaveTextContent("technical name 4-todo");
+    expect(screen.getByTestId("poc-detail-key")).toHaveTextContent("4-todo");
     expect(screen.queryByTestId("poc-naming")).not.toBeInTheDocument();
 
-    // 2026-12-01-e317: small pencils beside the title and the address open the editors.
+    // 2026-12-01-e317: small pencils beside the title and the address open the editors (2026-12-02-765fd: on Settings).
     const rename = screen.getByRole("button", { name: "Rename" });
     expect(rename).toHaveAttribute("title", "Rename");
-    expect(screen.getByTestId("poc-detail-host")).toContainElement(screen.getByRole("button", { name: "Change address" }));
+    expect(screen.getByTestId("poc-settings-naming-box")).toContainElement(screen.getByRole("button", { name: "Change address" }));
+    expect(screen.getByTestId("poc-detail-header")).not.toContainElement(rename);
     fireEvent.click(rename);
     fireEvent.change(screen.getByTestId("poc-naming-title"), { target: { value: "Rota" } });
     fireEvent.click(screen.getByTestId("poc-naming-save"));
@@ -308,10 +318,11 @@ describe("PocDetailPage", () => {
     expect(screen.getByTestId("poc-detail-act-stop")).toBeEnabled();
     expect(screen.getByTestId("poc-detail-act-start")).toBeDisabled();
     expect(screen.getByTestId("poc-detail-act-apply")).toBeEnabled();
+    switchTo("settings");
     expect(screen.getByTestId("poc-detail-act-delete")).toBeEnabled();
   });
 
-  // 2026-12-01-e317: the cluster acts say what they do; Delete lives only in the danger zone.
+  // 2026-12-01-e317: the cluster acts say what they do; Delete lives only in the danger zone. 2026-12-02-765fb: two rows.
   it("PocDetailPage_ClusterActsExplained_DeleteOnlyInTheDangerZone", async () => {
     await shown();
     const acts = screen.getByTestId("poc-detail-acts");
@@ -319,23 +330,30 @@ describe("PocDetailPage", () => {
     expect(screen.getByTestId("poc-detail-act-stop-help")).toHaveTextContent("0 replicas");
     expect(screen.getByTestId("poc-detail-act-start-help")).toHaveTextContent("Brings a stopped PoC back.");
     expect(screen.getByTestId("poc-detail-act-apply-help")).toHaveTextContent("Commits the current settings again.");
-    expect(acts).not.toContainElement(screen.getByTestId("poc-detail-act-delete"));
+    expect(screen.queryByTestId("poc-detail-act-delete")).not.toBeInTheDocument();
+    switchTo("settings");
     const zone = screen.getByTestId("poc-detail-danger");
-    expect(zone).toHaveTextContent("Delete this PoC");
-    expect(zone).toHaveTextContent("This can't be undone.");
+    expect(screen.getByTestId("poc-detail-danger-delete")).toHaveTextContent("Delete the deployment");
+    expect(screen.getByTestId("poc-detail-danger-delete")).toHaveTextContent("keeps its revisions, variables, history, name and address");
+    expect(screen.getByTestId("poc-detail-danger-remove")).toHaveTextContent("Delete this PoC");
+    expect(screen.getByTestId("poc-detail-danger-remove")).toHaveTextContent("This can't be undone.");
     expect(zone).toContainElement(screen.getByTestId("poc-detail-act-delete"));
+    expect(zone).toContainElement(screen.getByTestId("poc-detail-act-remove"));
     expect(screen.getByTestId("poc-detail-act-delete")).toHaveClass("btn", "danger");
-    expect(screen.getByTestId("poc-detail-act-delete")).toHaveTextContent("Delete PoC…");
+    expect(screen.getByTestId("poc-detail-act-delete")).toHaveTextContent("Delete deployment…");
+    expect(screen.getByTestId("poc-detail-act-remove")).toHaveTextContent("Delete PoC…");
   });
 
   it("PocDetailPage_MayNotAct_EverythingDisabled", async () => {
     getDetail.mockResolvedValue(detail({
-      mayAct: false, acts: { stop: false, start: false, rollback: false, apply: false, delete: false },
+      mayAct: false, acts: { stop: false, start: false, rollback: false, apply: false, delete: false, remove: false },
     }));
     await shown();
     for (const act of ["stop", "start", "apply"]) expect(screen.getByTestId(`poc-detail-act-${act}`)).toBeDisabled();
-    expect(screen.queryByTestId("poc-detail-danger")).not.toBeInTheDocument();
+    switchTo("history");
     expect(screen.queryByTestId("poc-detail-revision-2-rollback")).not.toBeInTheDocument();
+    switchTo("settings");
+    expect(screen.queryByTestId("poc-detail-danger")).not.toBeInTheDocument();
     expect(screen.getByTestId("poc-detail-readiness-save")).toBeDisabled();
   });
 
@@ -363,9 +381,14 @@ describe("PocDetailPage", () => {
     expect(await screen.findByTestId("poc-detail-refusal")).toHaveTextContent("run r-3 of todo is still running");
   });
 
+  // 2026-12-02-765fb: a deployment's delete is followed in the cluster card, not by a started notice.
   it("PocDetailPage_Delete_RequiresTypingTheName_AndPostsIt", async () => {
     postAct.mockResolvedValue({ pocId: 4, act: "delete", runId: "r-21" });
-    await shown();
+    getDetail.mockResolvedValueOnce(detail()).mockResolvedValue(detail({
+      liveRunId: "r-21", lastRunId: "r-21",
+      actRuns: [{ runId: "r-21", act: "delete", actor: null, byYou: false, startedAt: new Date().toISOString(), finishedAt: null, outcome: "running", reason: null, expiry: false }],
+    }));
+    await shown("settings");
     fireEvent.click(screen.getByTestId("poc-detail-act-delete"));
     const confirm = screen.getByTestId("poc-detail-delete-confirm");
     expect(confirm).toBeDisabled();
@@ -378,7 +401,9 @@ describe("PocDetailPage", () => {
     fireEvent.click(confirm);
 
     await waitFor(() => expect(postAct).toHaveBeenCalledWith(4, "delete", { confirmName: "todo" }));
-    expect(await screen.findByTestId("poc-detail-acted-run")).toHaveAttribute("href", "/pocs/4/rollouts/r-21");
+    expect(await screen.findByTestId("poc-act-live-run")).toHaveAttribute("href", "/pocs/4/rollouts/r-21");
+    expect(screen.getByTestId("poc-act-live-head")).toHaveTextContent("Deleting the deployment");
+    expect(screen.queryByTestId("poc-detail-acted")).not.toBeInTheDocument();
     await waitFor(() => expect(screen.queryByTestId("poc-detail-delete-dialog")).not.toBeInTheDocument());
   });
 
@@ -386,7 +411,7 @@ describe("PocDetailPage", () => {
   it("PocDetailPage_Delete_AsksForTheTitle_NotTheKey", async () => {
     getDetail.mockResolvedValue(detail({ name: "2-weather-app", title: "Weather App" }));
     postAct.mockResolvedValue({ pocId: 4, act: "delete", runId: "r-22" });
-    await shown();
+    await shown("settings");
     fireEvent.click(screen.getByTestId("poc-detail-act-delete"));
     const confirm = screen.getByTestId("poc-detail-delete-confirm");
     expect(screen.getByTestId("poc-detail-delete-dialog")).toHaveTextContent("Type the title Weather App to confirm");
@@ -402,7 +427,7 @@ describe("PocDetailPage", () => {
 
   it("PocDetailPage_Revisions_LinkTheRolloutPages_RollBackOnlyWhereAllowed", async () => {
     postAct.mockResolvedValue({ pocId: 4, act: "rollback", runId: "r-22" });
-    await shown();
+    await shown("history");
     expect(screen.getByTestId("poc-detail-revision-3-rollout-link")).toHaveAttribute("href", "/pocs/4/rollouts/r-3");
     expect(screen.getByTestId("poc-detail-revision-2-rollout-link")).toHaveAttribute("href", "/pocs/4/rollouts/r-2");
     expect(screen.queryByTestId("poc-detail-revision-1-rollout-link")).not.toBeInTheDocument();
@@ -416,14 +441,14 @@ describe("PocDetailPage", () => {
   });
 
   it("PocDetailPage_RollbackNotAdmitted_HidesRollBack", async () => {
-    getDetail.mockResolvedValue(detail({ acts: { stop: true, start: false, rollback: false, apply: true, delete: true } }));
-    await shown();
+    getDetail.mockResolvedValue(detail({ acts: { stop: true, start: false, rollback: false, apply: true, delete: true, remove: true } }));
+    await shown("history");
     expect(screen.queryByTestId("poc-detail-revision-2-rollback")).not.toBeInTheDocument();
   });
 
   it("PocDetailPage_Readiness_PostsApplyWithTcpOrThePath", async () => {
     postAct.mockResolvedValue({ pocId: 4, act: "apply", runId: "r-23" });
-    await shown();
+    await shown("settings");
     const save = screen.getByTestId("poc-detail-readiness-save");
     expect(save).toBeDisabled(); // unchanged
 
@@ -446,7 +471,7 @@ describe("PocDetailPage", () => {
       { name: "MODE", kind: "plain", setBy: "Ann", setAt: "2026-11-23T10:00:00Z", value: "demo" },
     ] });
     putVariables.mockResolvedValue({ runId: "r-30", line: "1 set", applyRunId: "r-31", applyNote: null });
-    await shown();
+    await shown("settings");
     expect(await screen.findByTestId("poc-detail-variables-table")).toBeInTheDocument();
     expect(screen.getByTestId("poc-detail-variables-table-row-1-value")).toHaveValue("demo");
     expect(screen.getByTestId("poc-detail-variables-save")).toBeDisabled();
@@ -465,15 +490,72 @@ describe("PocDetailPage", () => {
       { name: "MODE", kind: "plain", setBy: "Ann", setAt: "2026-11-23T10:00:00Z", value: "demo" },
     ] });
     putVariables.mockResolvedValue({ runId: "r-30", line: "1 deleted", applyRunId: null, applyNote: "a run of todo is live" });
-    await shown();
+    await shown("settings");
     fireEvent.click(await screen.findByTestId("poc-detail-variables-table-row-0-remove"));
     fireEvent.click(screen.getByTestId("poc-detail-variables-save"));
     expect(await screen.findByTestId("poc-detail-variables-apply-note")).toHaveTextContent("a run of todo is live");
     expect(putVariables).toHaveBeenCalledWith(4, { set: [], delete: ["MODE"] });
   });
 
+  // 2026-12-02-765fa: a save shows its apply in the cluster card at the click, before the PUT awaits the variables run.
+  it("PocDetailPage_Variables_SaveShowsTheApplyPendingAtOnce_AnApplyNoteDropsIt", async () => {
+    getVariables.mockResolvedValue({ variables: [
+      { name: "MODE", kind: "plain", setBy: "Ann", setAt: "2026-11-23T10:00:00Z", value: "demo" },
+    ] });
+    let answer: (value: unknown) => void = () => undefined;
+    putVariables.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    await shown("settings");
+    fireEvent.change(await screen.findByTestId("poc-detail-variables-table-row-0-value"), { target: { value: "live" } });
+    fireEvent.click(screen.getByTestId("poc-detail-variables-save"));
+
+    expect(screen.getByTestId("poc-act-live")).toHaveAttribute("data-outcome", "pending");
+    expect(screen.getByTestId("poc-act-live-head")).toHaveTextContent("Applying the current settings");
+    expect(screen.getByTestId("poc-detail-readiness-save")).toBeDisabled(); // 765fd: the other settings wait too
+
+    answer({ runId: "r-30", line: "1 set", applyRunId: null, applyNote: "a run of todo is live" });
+    expect(await screen.findByTestId("poc-detail-variables-apply-note")).toHaveTextContent("a run of todo is live");
+    expect(screen.queryByTestId("poc-act-live")).not.toBeInTheDocument();
+  });
+
+  // 2026-12-02-765fd: the save's pending apply holds the cluster buttons on the Running tab too.
+  it("PocDetailPage_Variables_SaveFromSettings_HoldsTheClusterActsOnRunning", async () => {
+    getVariables.mockResolvedValue({ variables: [
+      { name: "MODE", kind: "plain", setBy: "Ann", setAt: "2026-11-23T10:00:00Z", value: "demo" },
+    ] });
+    putVariables.mockReturnValue(new Promise(() => undefined));
+    await shown("settings");
+    fireEvent.change(await screen.findByTestId("poc-detail-variables-table-row-0-value"), { target: { value: "live" } });
+    fireEvent.click(screen.getByTestId("poc-detail-variables-save"));
+
+    switchTo("running");
+
+    expect(screen.getByTestId("poc-act-live")).toHaveAttribute("data-outcome", "pending");
+    expect(screen.getByTestId("poc-detail-act-stop")).toBeDisabled();
+    expect(screen.getByTestId("poc-running-last-act-above")).toHaveTextContent("Under way, see above");
+  });
+
+  it("PocDetailPage_Variables_SaveWithAnApplyRun_StaysPendingUntilAReadListsIt", async () => {
+    getVariables.mockResolvedValue({ variables: [
+      { name: "MODE", kind: "plain", setBy: "Ann", setAt: "2026-11-23T10:00:00Z", value: "demo" },
+    ] });
+    putVariables.mockResolvedValue({ runId: "r-30", line: "1 set", applyRunId: "r-31", applyNote: null });
+    let listRun: (value: PocDetail) => void = () => undefined;
+    getDetail.mockResolvedValueOnce(detail()).mockReturnValueOnce(new Promise<PocDetail>((resolve) => { listRun = resolve; }));
+    await shown("settings");
+    fireEvent.change(await screen.findByTestId("poc-detail-variables-table-row-0-value"), { target: { value: "live" } });
+    fireEvent.click(screen.getByTestId("poc-detail-variables-save"));
+
+    await waitFor(() => expect(getDetail).toHaveBeenCalledTimes(2));
+    expect(screen.getByTestId("poc-act-live")).toHaveAttribute("data-outcome", "pending");
+    listRun(detail({ liveRunId: "r-31", lastRunId: "r-31", actRuns: [{
+      runId: "r-31", act: "apply", actor: null, byYou: true, startedAt: new Date().toISOString(), finishedAt: null,
+      outcome: "running", reason: null, expiry: false,
+    }] }));
+    await waitFor(() => expect(screen.getByTestId("poc-act-live")).toHaveAttribute("data-outcome", "running"));
+  });
+
   it("PocDetailPage_Audit_ListsEntriesWithTheirRolloutLinks", async () => {
-    await shown();
+    await shown("history");
     expect(screen.getByTestId("poc-detail-audit-0")).toHaveTextContent("Imported");
     expect(screen.getByTestId("poc-detail-audit-0-run")).toHaveAttribute("href", "/pocs/4/rollouts/r-1");
     expect(screen.getByTestId("poc-detail-audit-1")).toHaveTextContent("Stopped");
@@ -484,20 +566,20 @@ describe("PocDetailPage", () => {
 // 2026-11-23-c81ee: the lifetime panel, the reminder banner with its seen post, Extend, and the expired PoC.
 function lifetime(over: Partial<PocLifetime> = {}): PocLifetime {
   return {
-    expiresAt: "2026-12-07T12:00:00Z", daysLeft: 13, windowOpen: true, expired: false, deletesAt: null,
+    expiresAt: "2026-12-07T12:00:00Z", daysLeft: 13, windowOpen: true, expired: false,
     extensions: 1, ownerAllowance: 2, mayExtend: true, ...over,
   };
 }
 
 const EXPIRED = lifetime({
-  expiresAt: "2026-11-20T12:00:00Z", daysLeft: 0, windowOpen: false, expired: true, deletesAt: "2026-12-20T12:00:00Z",
+  expiresAt: "2026-11-20T12:00:00Z", daysLeft: 0, windowOpen: false, expired: true,
 });
 
 describe("PocDetailPage lifetime", () => {
   it("PocDetailPage_ReminderWindow_BannerShowsDaysLeft_AndPostsSeenOnce", async () => {
     getDetail.mockResolvedValue(detail({ lifetime: lifetime() }));
     postAct.mockResolvedValue({ pocId: 4, act: "stop", runId: "r-20" });
-    await shown();
+    await shown("settings");
 
     expect(screen.getByTestId("poc-detail-banner")).toHaveTextContent("todo expires on 7 December 2026 — 13 days left");
     expect(screen.getByTestId("poc-detail-lifetime-expires")).toHaveTextContent("Expires on 7 December 2026");
@@ -505,7 +587,8 @@ describe("PocDetailPage lifetime", () => {
     expect(screen.getByTestId("poc-detail-lifetime-extensions")).toHaveTextContent("1 of 2 extensions used");
     await waitFor(() => expect(postSeen).toHaveBeenCalledWith(4));
 
-    // A reread of the same page view does not post again.
+    // A reread of the same page view does not post again — nor does a switch to another tab (2026-12-02-765fd).
+    switchTo("running");
     fireEvent.click(screen.getByTestId("poc-detail-act-stop"));
     await waitFor(() => expect(getDetail).toHaveBeenCalledTimes(2));
     expect(postSeen).toHaveBeenCalledTimes(1);
@@ -513,7 +596,7 @@ describe("PocDetailPage lifetime", () => {
 
   it("PocDetailPage_NoWindow_NoBanner_NoSeenPost", async () => {
     getDetail.mockResolvedValue(detail({ lifetime: lifetime({ windowOpen: false, daysLeft: 60 }) }));
-    await shown();
+    await shown("settings");
     expect(screen.queryByTestId("poc-detail-banner")).not.toBeInTheDocument();
     expect(screen.getByTestId("poc-detail-lifetime")).toBeInTheDocument();
     expect(postSeen).not.toHaveBeenCalled();
@@ -529,7 +612,7 @@ describe("PocDetailPage lifetime", () => {
   it("PocDetailPage_Extend_CallsTheAct_ShowsTheNewDate_AndReadsAgain", async () => {
     getDetail.mockResolvedValue(detail({ lifetime: lifetime() }));
     postExtend.mockResolvedValue({ pocId: 4, runId: "r-40", expiresAt: "2027-03-07T12:00:00Z", extensions: 2 });
-    await shown();
+    await shown("settings");
 
     fireEvent.click(screen.getByTestId("poc-detail-lifetime-extend"));
 
@@ -550,14 +633,14 @@ describe("PocDetailPage lifetime", () => {
 
   it("PocDetailPage_MayNotExtend_HidesExtend", async () => {
     getDetail.mockResolvedValue(detail({ lifetime: lifetime({ extensions: 2, mayExtend: false }) }));
-    await shown();
+    await shown("settings");
     expect(screen.queryByTestId("poc-detail-lifetime-extend")).not.toBeInTheDocument();
     expect(screen.queryByTestId("poc-detail-banner-extend")).not.toBeInTheDocument();
     expect(screen.getByTestId("poc-detail-lifetime-extensions")).toHaveTextContent("2 of 2 extensions used");
   });
 
-  it("PocDetailPage_Expired_StartDisabledUntilExtend_BannerNamesDeletesAt", async () => {
-    const stopped = { stop: false, start: false, rollback: false, apply: false, delete: true };
+  it("PocDetailPage_Expired_StartDisabledUntilExtend_BannerSaysTheDeploymentGoes", async () => {
+    const stopped = { stop: false, start: false, rollback: false, apply: false, delete: true, remove: true };
     getDetail
       .mockResolvedValueOnce(detail({ state: "stopped", acts: stopped, lifetime: EXPIRED }))
       .mockResolvedValue(detail({
@@ -570,8 +653,7 @@ describe("PocDetailPage lifetime", () => {
     const banner = screen.getByTestId("poc-detail-banner");
     expect(banner).toHaveAttribute("data-lifetime", "expired");
     expect(banner).toHaveTextContent("todo expired on 20 November 2026");
-    expect(screen.getByTestId("poc-detail-banner-why")).toHaveTextContent("no reminder was seen in time");
-    expect(screen.getByTestId("poc-detail-banner-why")).toHaveTextContent("It will be deleted on 20 December 2026 unless it is extended");
+    expect(screen.getByTestId("poc-detail-banner-why")).toHaveTextContent("Its deployment is deleted at the next lifetime check unless it is extended. The PoC stays.");
     expect(screen.getByTestId("poc-detail-act-start")).toBeDisabled();
     expect(postSeen).not.toHaveBeenCalled();
 
@@ -579,17 +661,18 @@ describe("PocDetailPage lifetime", () => {
 
     await waitFor(() => expect(screen.getByTestId("poc-detail-act-start")).toBeEnabled());
     expect(screen.queryByTestId("poc-detail-banner")).not.toBeInTheDocument();
+    switchTo("settings");
     expect(screen.getByTestId("poc-detail-extended")).toHaveTextContent("18 February 2027");
   });
 
   it("PocDetailPage_Expired_BannerDeleteOpensTheDeleteDialog", async () => {
     postAct.mockResolvedValue({ pocId: 4, act: "delete", runId: "r-42" });
     getDetail.mockResolvedValue(detail({
-      state: "stopped", acts: { stop: false, start: false, rollback: false, apply: false, delete: true },
-      lifetime: { ...EXPIRED, deletesAt: null },
+      state: "stopped", acts: { stop: false, start: false, rollback: false, apply: false, delete: true, remove: true },
+      lifetime: { ...EXPIRED },
     }));
     await shown();
-    expect(screen.getByTestId("poc-detail-banner-why")).toHaveTextContent("due for deletion unless it is extended");
+    expect(screen.getByTestId("poc-detail-banner-why")).toHaveTextContent("deleted at the next lifetime check");
 
     fireEvent.click(screen.getByTestId("poc-detail-banner-delete"));
     expect(screen.getByTestId("poc-detail-banner")).toContainElement(screen.getByTestId("poc-detail-delete-dialog"));
@@ -598,9 +681,19 @@ describe("PocDetailPage lifetime", () => {
     await waitFor(() => expect(postAct).toHaveBeenCalledWith(4, "delete", { confirmName: "todo" }));
   });
 
+  // 2026-12-02-765fc: an expired PoC whose deployment is gone asks for an extension before it is deployed again.
+  it("PocDetailPage_ExpiredAndNotDeployed_BannerSaysExtendThenDeploy", async () => {
+    getDetail.mockResolvedValue(detail({
+      state: "undeployed", acts: { stop: false, start: false, rollback: false, apply: false, delete: false, remove: true }, lifetime: EXPIRED,
+    }));
+    await shown();
+    expect(screen.getByTestId("poc-detail-banner-why")).toHaveTextContent("Its deployment was deleted. Extend it, then deploy it again.");
+    expect(screen.getByTestId("poc-detail-banner-why")).not.toHaveTextContent("Start is available");
+  });
+
   it("PocDetailPage_Expired_DeleteNotAdmitted_NoBannerDelete", async () => {
     getDetail.mockResolvedValue(detail({
-      state: "stopped", acts: { stop: false, start: false, rollback: false, apply: false, delete: false }, lifetime: EXPIRED,
+      state: "stopped", acts: { stop: false, start: false, rollback: false, apply: false, delete: false, remove: false }, lifetime: EXPIRED,
     }));
     await shown();
     expect(screen.queryByTestId("poc-detail-banner-delete")).not.toBeInTheDocument();
@@ -656,7 +749,7 @@ describe("pocDate", () => {
 
   // 2026-12-01-7cfbc: the revisions are the PoC's story — the newest and the current one open with their ten stages.
   it("PocStory_NewestAndCurrentOpen_OlderOpensOnClickAndReadsItsSteps", async () => {
-    await shown();
+    await shown("history");
     expect(screen.getByTestId("poc-detail-revision-3-chain")).toBeInTheDocument();
     expect(screen.queryByTestId("poc-detail-revision-2-chain")).not.toBeInTheDocument();
     expect(screen.getByTestId("poc-detail-revision-3-chain-live-url")).toHaveAttribute("href", "https://todo.poc.example.internal");
@@ -685,7 +778,7 @@ describe("pocDate", () => {
         liveRunId: null, state: "failed",
         lastFailure: { runId: "r-3", pipeline: "poc-deploy", sentence: "Build failed", at: "2026-12-01T10:00:00Z" },
       }));
-      await shown();
+      await shown("history");
       await waitFor(() => expect(screen.getByTestId("poc-detail-revision-3-chain-build")).toHaveAttribute("data-look", "running"));
 
       await vi.advanceTimersByTimeAsync(3100);
@@ -705,7 +798,7 @@ describe("pocDate", () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       getDetail.mockResolvedValueOnce(detail({ liveRunId: "r-3" })).mockResolvedValue(detail({ liveRunId: null }));
-      await shown();
+      await shown("history");
       expect(screen.getByTestId("poc-story-live")).toBeInTheDocument();
       await vi.advanceTimersByTimeAsync(3100);
       await waitFor(() => expect(getDetail).toHaveBeenCalledTimes(2));

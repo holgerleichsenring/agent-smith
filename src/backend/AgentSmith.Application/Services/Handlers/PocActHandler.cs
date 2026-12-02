@@ -57,7 +57,7 @@ public sealed class PocActHandler(
 
     private async Task<CommandResult> PlanAsync(PocActContext context, string act, PocActSubject poc, PocsConfig pocs, CancellationToken ct)
     {
-        var order = new PocActOrder(act, context.Seeds.Revision, context.Seeds.Readiness) { LifetimeCase = context.Seeds.LifetimeCase };
+        var order = new PocActOrder(act, context.Seeds.Revision, context.Seeds.Readiness);
         var target = act == PocActKinds.Rollback && order.Revision is { } n ? await store.RevisionAsync(poc.PocId, n, ct) : null;
         var decision = plan.Decide(order, poc, target, pocs.ReadinessPathMaxChars);
         if (decision.Refusal is { } refusal) return CommandResult.Fail($"{refusal}.");
@@ -65,8 +65,10 @@ public sealed class PocActHandler(
         if (decision.Absent) context.Pipeline.Set(ContextKeys.PocRolloutAbsent, true);
         else context.Pipeline.Set(ContextKeys.PocDesiredState, decision.Desired!);
         logger.LogInformation("PoC {PocId}: {Act} planned", poc.PocId, act);
-        return CommandResult.Ok(decision.Absent
-            ? $"'{poc.Name}' is to be deleted: its deployment file is removed, Argo CD prunes it and its source branch is deleted."
-            : $"'{poc.Name}' ({poc.State}) is to run revision {decision.Desired!.Revision} with {decision.Desired.Replicas} replica(s).");
+        return CommandResult.Ok(!decision.Absent
+            ? $"'{poc.Name}' ({poc.State}) is to run revision {decision.Desired!.Revision} with {decision.Desired.Replicas} replica(s)."
+            : act == PocActKinds.Remove // 2026-12-02-765fb
+                ? $"'{poc.Name}' is to be deleted: its deployment file is removed and Argo CD prunes it, then the PoC and its data go."
+                : $"The deployment of '{poc.Name}' is to be deleted: its deployment file is removed and Argo CD prunes it; the PoC stays.");
     }
 }

@@ -227,15 +227,15 @@ public sealed class PocRolloutFollowHandlerTests
     }
 
     [Fact]
-    public async Task Execute_NoArgo_ADelete_RecordsThePocDeleted()
+    public async Task Execute_NoArgo_ADelete_RecordsThePocUndeployed()
     {
         var context = Context();
         context.Pipeline.Set(ContextKeys.PocRolloutAbsent, true);
 
         var result = await Handler(argo: false).ExecuteAsync(context, default);
 
-        result.Message.Should().Contain("not followed").And.Contain("is deleted");
-        _store.Deleted.Should().Equal(7L);
+        result.Message.Should().Contain("not followed").And.Contain("is not deployed");
+        _store.Undeployed.Should().Equal(7L);
     }
 
     // 2026-12-01-7adec: a delete that committed nothing (the file was already gone) deletes the PoC without asking Argo CD —
@@ -251,8 +251,8 @@ public sealed class PocRolloutFollowHandlerTests
         var result = await Handler().ExecuteAsync(context, default);
 
         result.IsSuccess.Should().BeTrue(result.Message);
-        result.Message.Should().Contain("already gone").And.Contain("is deleted");
-        _store.Deleted.Should().Equal(7L);
+        result.Message.Should().Contain("already gone").And.Contain("is not deployed");
+        _store.Undeployed.Should().Equal(7L);
         (_argo.Polls, _argo.Refreshed.Count).Should().Be((0, 0));
     }
 
@@ -266,7 +266,7 @@ public sealed class PocRolloutFollowHandlerTests
 
         result.IsSuccess.Should().BeTrue(result.Message);
         result.Message.Should().Contain("is gone");
-        _store.Deleted.Should().Equal(7L);
+        _store.Undeployed.Should().Equal(7L);
     }
 
     [Fact]
@@ -280,7 +280,7 @@ public sealed class PocRolloutFollowHandlerTests
 
         result.IsSuccess.Should().BeFalse();
         result.Message.Should().Contain("403");
-        _store.Deleted.Should().BeEmpty();
+        _store.Undeployed.Should().BeEmpty();
     }
 
     [Fact]
@@ -315,6 +315,7 @@ public sealed class PocRolloutFollowHandlerTests
         var lines = new PocRolloutLines(events.Object, Mock.Of<IRunContextAccessor>(), NullLogger<PocRolloutLines>.Instance);
         return new PocRolloutFollowHandler(_pocs, _store, source, _argo, new PocRolloutExpectation(), new PocRolloutDeadline(_store, _clock, slots),
             new PocRolloutWatch(new PocRolloutVerdict(), lines, _clock, NullLogger<PocRolloutWatch>.Instance), new PocRolloutRecord(_store, _clock),
-            new PocNotFollowedRecord(_store, new PocAddressWatch(_probe, lines, _clock), _clock), NullLogger<PocRolloutFollowHandler>.Instance);
+            new PocNotFollowedRecord(_store, new PocAddressWatch(_probe, lines, _clock), new PocRolloutRecord(_store, _clock), _clock),
+            NullLogger<PocRolloutFollowHandler>.Instance);
     }
 }

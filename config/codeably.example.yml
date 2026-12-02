@@ -849,12 +849,11 @@ pocs:
   #   address_wait_seconds: 180   # 2026-12-02-d5ff: without Argo CD, how long the PoC's address may take to answer
   # 2026-11-23-c81ee: a PoC's lifetime (defaults shown). A PoC expires lifetime_days after its creation;
   # its owner sees reminders on its page, may extend it max_owner_extensions times (an admin further);
-  # an expired PoC whose owner saw no reminder is stopped, then deleted unseen_delete_after_days later.
+  # 2026-12-02-765fc: on expiry its deployment is deleted, reminder seen or not; the PoC stays until someone deletes it.
   # lifetime:
   #   interval_seconds: 3600
   #   extend_days: 90
   #   max_owner_extensions: 2
-  #   unseen_delete_after_days: 30
   # 2026-12-01-b518c: how a PoC is shown. Its owner may give it a picture (PNG, JPEG or WebP) on its page;
   # without one its card shows an app icon.
   # display:

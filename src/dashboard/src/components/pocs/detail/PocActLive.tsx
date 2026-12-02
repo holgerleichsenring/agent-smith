@@ -22,8 +22,11 @@ export const ACT_DONE_SHOWN_MS = 30_000;
 
 const TICK_MS = 1_000;
 
-export function PocActLive({ pocId, card, version, blocked, acts, onRetry }: {
+export function PocActLive({ pocId, card, version, blocked, acts, onRetry, show }: {
   pocId: number; card: ActCard;
+  /** 2026-12-02-765fd: only the open card (under the header) or only the folded line (the Running tab's last act); both
+   *  when unset. */
+  show?: "open" | "folded";
   /** What the server admits from the PoC's state; Retry follows it. */
   acts: Record<PocAct, boolean>;
   /** Changes with every page read; while the run is under way each one reads its steps again. */
@@ -38,15 +41,18 @@ export function PocActLive({ pocId, card, version, blocked, acts, onRetry }: {
   const outcome = run?.outcome ?? "running";
   const finishedMs = run?.finishedAt ? new Date(run.finishedAt).getTime() : null;
   const watched = card.kind === "run" && card.watched && finishedMs !== null;
-  const now = useNow(outcome === "running" || (watched && Date.now() - finishedMs! < ACT_DONE_SHOWN_MS));
+  // The folded line ticks only to appear when a watched act's moment is over; while the act runs it is hidden.
+  const doneWindow = watched && Date.now() - finishedMs! < ACT_DONE_SHOWN_MS;
+  const now = useNow(show === "folded" ? doneWindow : outcome === "running" || doneWindow);
   const open = !run || outcome === "running" || (outcome === "failed" && card.kind === "run" && card.last)
     || (outcome === "done" && watched && now - finishedMs! < ACT_DONE_SHOWN_MS);
-  const rows = useActSteps(pocId, open ? run?.runId ?? null : null, outcome, version);
+  const rows = useActSteps(pocId, open && show !== "folded" ? run?.runId ?? null : null, outcome, version);
   const act = card.kind === "run" ? card.run.act : card.act;
   const head = actHead(t, act, outcome, run?.expiry);
   const runLink = run && (
     <Link href={pocRolloutPagePath(pocId, run.runId)} data-testid="poc-act-live-run">{t("pocs.rollout.title")} →</Link>
   );
+  if (show === (open ? "folded" : "open")) return null;
   if (!open && run) {
     return (
       <p className="poc-meta poc-act-line" data-testid="poc-act-line" data-outcome={outcome}>
@@ -89,8 +95,9 @@ export function PocActLive({ pocId, card, version, blocked, acts, onRetry }: {
       )}
       <div className="poc-act-live-foot">
         {runLink}
-        {run && outcome === "failed" && (run.act === "rollback"
-          ? <span className="poc-meta">{t("pocs.act.retryRollback")}</span>
+        {/* A rollback names its revision, a deployment's delete its title: neither is posted again from here. */}
+        {run && outcome === "failed" && (run.act === "rollback" || run.act === "delete"
+          ? <span className="poc-meta">{t(run.act === "rollback" ? "pocs.act.retryRollback" : "pocs.act.retryDelete")}</span>
           : (
             <button type="button" className="btn" disabled={blocked || !acts[run.act]} data-testid="poc-act-live-retry" onClick={() => onRetry(run.act)}>
               {t("pocs.retry")}

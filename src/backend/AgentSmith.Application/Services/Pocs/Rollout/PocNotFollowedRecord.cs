@@ -10,9 +10,10 @@ namespace AgentSmith.Application.Services.Pocs.Rollout;
 /// the state it asked for (ready, or stopped for 0 replicas); poc-deploy and rollback write the revision's rollout state
 /// unfollowed (Argo CD not connected) or refused (Argo CD refused, a warning); stop, start and apply leave it, as a settled
 /// act does. A ready PoC's address is checked first (<see cref="PocAddressWatch"/>), and the outcome is written once,
-/// with the address that answered (a stop clears it). A delete without Argo CD deletes the PoC (2026-11-30-c7d6).
+/// with the address that answered (a stop clears it). A delete without Argo CD ends the deployment (2026-11-30-c7d6;
+/// 2026-12-02-765fb: undeployed, and nothing for a remove, through <see cref="PocRolloutRecord"/>).
 /// </summary>
-public sealed class PocNotFollowedRecord(IPocRolloutStore store, PocAddressWatch address, TimeProvider clock)
+public sealed class PocNotFollowedRecord(IPocRolloutStore store, PocAddressWatch address, PocRolloutRecord record, TimeProvider clock)
 {
     public async Task<CommandResult> EndAsync(
         PipelineContext pipeline, PocNotFollowed end, PocRolloutConfig rollout, PocRolloutBudget budget, CancellationToken ct)
@@ -32,9 +33,8 @@ public sealed class PocNotFollowedRecord(IPocRolloutStore store, PocAddressWatch
 
     private async Task<CommandResult> DeletedAsync(PocNotFollowed end, CancellationToken ct)
     {
-        await store.RecordDeletedAsync(end.PocId, ct);
-        return CommandResult.Ok($"The deployment file of '{end.Name}' is removed; the rollout is not followed: {end.Why}. The PoC is "
-            + "deleted and its name is free.");
+        var said = await record.UndeployAsync(end.PocId, end.Act, ct);
+        return CommandResult.Ok($"The deployment file of '{end.Name}' is removed; the rollout is not followed: {end.Why}. {said}");
     }
 
     private static string Sentence(PocNotFollowed end, string state, PocAddressCheck? check)

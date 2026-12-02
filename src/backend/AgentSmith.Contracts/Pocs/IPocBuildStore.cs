@@ -15,5 +15,5 @@ public interface IPocBuildStore
     Task RecordImageBlockAsync(long pocId, int revision, string verdictJson, CancellationToken ct);
 
     /// <summary>Records the revision built with its confirmed <paramref name="digest"/> and the image scan's notes.</summary>
-    Task RecordBuiltAsync(long pocId, int revision, string digest, string verdictJson, CancellationToken ct);
+    Task RecordBuiltAsync(long pocId, int revision, string digest, string? verdictJson, CancellationToken ct);
 }

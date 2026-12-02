@@ -11,8 +11,8 @@ namespace AgentSmith.Server.Services.Pocs.Lifetime;
 
 /// <summary>
 /// 2026-11-23-c81ee: one lifetime pass. It reads the live PoCs, decides per PoC in memory (<see cref="PocLifetimePlan"/>)
-/// and starts c81ed's poc-stop or poc-delete through <see cref="PocActLauncher"/> with the lifetime case as a seed and the
-/// actor 'poc-lifetime' — skipping a PoC whose last run is live or a failed stop or delete of the last day. Then, when the
+/// and starts c81ed's poc-delete (2026-12-02-765fc: Delete deployment only) through <see cref="PocActLauncher"/> with the lifetime case as a seed and the
+/// actor 'poc-lifetime' — skipping a PoC whose last run is live or a failed delete of the last day. Then, when the
 /// latest poc-upload-purge run on '@agent-smith' did not finish within the last day, it runs one through IActRun. It writes
 /// nothing itself: the runs do.
 /// </summary>
@@ -42,7 +42,7 @@ internal sealed class PocLifetimePass(
     {
         var now = clock.GetUtcNow();
         var state = lifetime.TargetOf(config, poc.Target) is { } target ? lifetime.Of(poc.Lifetime, target, now) : null;
-        if (plan.CaseOf(poc, state, config.Lifetime, now) is not { } lifetimeCase) return false;
+        if (plan.CaseOf(poc, state) is not { } lifetimeCase) return false;
         var last = poc.LastRunId is { } id && lastRuns.TryGetValue(id, out var run) ? run : null;
         var live = last is { FinishedAt: null } && await gate.IsLiveAsync(last.Id, RunLivenessReaper.StaleAfter, ct);
         if (plan.Skips(last, live, now) || await pocs.FindAsync(poc.PocId, ct) is not { } row) return false;

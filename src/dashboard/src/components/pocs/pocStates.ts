@@ -19,7 +19,8 @@ export const POC_STATES: Readonly<Record<string, StateLook>> = {
   failed: { label: "pocs.state.failed", dot: "bad" },
   refused: { label: "pocs.state.refused", dot: "bad" },
   stopped: { label: "pocs.state.stopped", dot: "idle" },
-  deleted: { label: "pocs.state.deleted", dot: "idle" },
+  // 2026-12-02-765fb: its deployment was deleted; the PoC stays.
+  undeployed: { label: "pocs.state.undeployed", dot: "idle" },
 };
 
 export function pocDot(state: string): PocDot {

@@ -1,6 +1,7 @@
 import { commandKey } from "@/components/jobs/runlog/runSections";
 import type { TextKey } from "@/lib/i18n/translate";
 import type { RunStepRow } from "@/lib/runStepsApi";
+import { scanLook, type PocScanFacts } from "@/lib/pocScans";
 
 // 2026-12-01-7cfbc: one revision's way from upload to its live address, as ten stages. The poc-deploy run's steps decide
 // each stage when they were read; without them (no run yet, or the read failed) the revision itself decides as far as it
@@ -30,6 +31,8 @@ export interface ChainRevision {
   uploadedAt?: string | null;
   /** This revision is the one the PoC runs. */
   current?: boolean;
+  /** 2026-12-02-765fe: the server's scan facts; when present they decide the two scan stages. */
+  scans?: PocScanFacts | null;
 }
 
 export interface ChainStage {
@@ -104,7 +107,7 @@ function looksFromRevision(revision: ChainRevision): Looks {
 /** The ten stages of one revision. */
 export function pocChain(revision: ChainRevision, steps: RunStepRow[] | null, url: string | null): ChainStage[] {
   const read = steps !== null && steps.length > 0;
-  const looks = read ? looksFromSteps(revision, steps) : looksFromRevision(revision);
+  const looks = withScans(read ? looksFromSteps(revision, steps) : looksFromRevision(revision), revision.scans);
   const row = (id: ChainStageId) => (read ? steps.find((s) => commandKey(s) === COMMAND[id]) : undefined);
   const stages: ChainStage[] = CHAIN_STAGES.filter((id) => id !== "live").map((id) => {
     const look = looks[id as keyof Looks];
@@ -118,6 +121,11 @@ export function pocChain(revision: ChainRevision, steps: RunStepRow[] | null, ur
   });
   stages.push(liveStage(revision, looks.rollout, url));
   return notReachedAfterTheFirstBad(stages);
+}
+
+/** 2026-12-02-765fe: one path — the server's scan facts decide the code and image scan stages wherever they are sent. */
+function withScans(looks: Looks, scans: PocScanFacts | null | undefined): Looks {
+  return scans ? { ...looks, codeScan: scanLook(scans.code), imageScan: scanLook(scans.image) } : looks;
 }
 
 function blockedHere(id: ChainStageId, revision: ChainRevision): boolean {

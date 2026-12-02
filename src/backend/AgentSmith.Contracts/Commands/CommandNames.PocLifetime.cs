@@ -7,7 +7,6 @@ public static partial class CommandNames
     /// pocs.admin holder past them — and records the extension.</summary>
     public const string PocExtend = "PocExtendCommand";
 
-    /// <summary>Deletes the stored PoC uploads older than pocs.blocked_retention_days and what deleted PoCs still hold of
-    /// their variables.</summary>
+    /// <summary>Deletes the stored PoC uploads older than pocs.blocked_retention_days.</summary>
     public const string PurgePocUploads = "PurgePocUploadsCommand";
 }

@@ -35,7 +35,7 @@ public sealed class PocExtendHandlerTests
 
     private void Poc(int extensions, string state = PocStates.Ready, int createdDaysAgo = 80) =>
         _store.Subjects.Add(new PocLifetimeSubject(7, "shop", "main", state, 1, 2,
-            new PocLifetimeFacts(_clock.Now.AddDays(-createdDaysAgo), null, null, extensions), null, false, null));
+            new PocLifetimeFacts(_clock.Now.AddDays(-createdDaysAgo), null, null, extensions), null));
 
     private Task<AgentSmith.Domain.Models.CommandResult> ExtendAsync(bool mayExceed = false)
     {
@@ -85,14 +85,14 @@ public sealed class PocExtendHandlerTests
     }
 
     [Fact]
-    public async Task Extend_ADeletedPoc_IsRefused()
+    public async Task Extend_ARefusedPoc_IsRefused()
     {
-        Poc(0, PocStates.Deleted);
+        Poc(0, PocStates.Refused);
 
         var result = await ExtendAsync(mayExceed: true);
 
         result.IsSuccess.Should().BeFalse();
-        result.Message.Should().Contain("'shop' is deleted");
+        result.Message.Should().Contain("'shop' is refused");
         _store.Extended.Should().BeEmpty();
     }
 }

@@ -41,9 +41,9 @@ public sealed class PocTransferHandlerTests
     }
 
     [Theory]
-    [InlineData(PocStates.Deleted, "sha1", "is deleted")]
     [InlineData(PocStates.Ready, null, "was never committed")]
-    public async Task Execute_ADeletedPocOrAnUncommittedRevision_Fails(string state, string? sha, string said)
+    [InlineData(PocStates.Undeployed, null, "was never committed")]
+    public async Task Execute_AnUncommittedRevision_Fails(string state, string? sha, string said)
     {
         Subject(state, sha);
 

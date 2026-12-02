@@ -34,6 +34,8 @@ public sealed class PocBuildOutcome(PocBuildReport reports, IPocBuildStore store
         var verdict = report.Verdict ?? new PocScanVerdict([], []);
         var notes = new PocScanVerdict([], [.. verdict.Notes, .. verdict.Blocks.Select(b => b with { Kind = PocScanFindingKinds.Note })]);
         await overrule.RecordAsync(job, ct);
+        // 2026-12-02-765fe: no Trivy report records no image verdict, so the page says 'no scan report', not 'passed'.
+        if (report.Verdict is null) return await BuiltAsync(job, digest, null, "was built and pushed, but left no image scan report", ct);
         return await BuiltAsync(job, digest, notes.ToJson(), $"was built, scanned and pushed ({notes.Notes.Count} note(s))", ct);
     }
 
@@ -41,7 +43,7 @@ public sealed class PocBuildOutcome(PocBuildReport reports, IPocBuildStore store
         Fail(job, $"the build ended red without a blocking scan report ({state.Url}): "
             + string.Join("; ", state.Failures.Select(f => $"{f.Name}{(f.Url is null ? string.Empty : $" ({f.Url})")}: {f.Excerpt}")));
 
-    private async Task<CommandResult> BuiltAsync(PocBuildJob job, string digest, string verdictJson, string how, CancellationToken ct)
+    private async Task<CommandResult> BuiltAsync(PocBuildJob job, string digest, string? verdictJson, string how, CancellationToken ct)
     {
         await store.RecordBuiltAsync(job.Subject.PocId, job.Subject.Revision, digest, verdictJson, ct);
         job.Context.Pipeline.Set(ContextKeys.PocImageDigest, digest);

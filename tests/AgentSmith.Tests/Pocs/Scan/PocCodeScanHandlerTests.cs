@@ -57,6 +57,9 @@ public sealed class PocCodeScanHandlerTests : IAsyncDisposable
         PocScanVerdict.FromJson(_rig.Store.Rows[2].VerdictJson)!.Notes.Should().NotBeEmpty();
         _rig.Store.PocState.Should().Be(PocStates.Importing);
         _rig.Chats.Prompts.Should().BeEmpty();
+        var recorded = _rig.Store.Verdicts.Last(); // 2026-12-02-765fe: when the scan ended and how long it took
+        recorded.ScannedAt.Should().NotBeNull();
+        recorded.ScanMs.Should().BeGreaterThanOrEqualTo(0);
     }
 
     [Fact]

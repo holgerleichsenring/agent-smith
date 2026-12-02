@@ -72,7 +72,7 @@ public sealed class PocLifetimeEndpointTests(PocVariablesFixture fixture) : ICla
             lifetime.GetProperty("expiresAt").GetDateTimeOffset().UtcTicks.Should().Be(new DateTimeOffset(expires.UtcTicks, TimeSpan.Zero).UtcTicks);
             (lifetime.GetProperty("daysLeft").GetInt32(), lifetime.GetProperty("windowOpen").GetBoolean(), lifetime.GetProperty("expired").GetBoolean())
                 .Should().Be((5, true, false));
-            lifetime.GetProperty("deletesAt").ValueKind.Should().Be(JsonValueKind.Null);
+            lifetime.TryGetProperty("deletesAt", out _).Should().BeFalse("2026-12-02-765fc: expiry deletes only the deployment");
             (lifetime.GetProperty("extensions").GetInt32(), lifetime.GetProperty("ownerAllowance").GetInt32(), lifetime.GetProperty("mayExtend").GetBoolean())
                 .Should().Be((2, 2, false));
         }
@@ -80,7 +80,7 @@ public sealed class PocLifetimeEndpointTests(PocVariablesFixture fixture) : ICla
     }
 
     [Fact]
-    public async Task Detail_OfAnExpiredStoppedPoc_RefusesStart_AndNamesWhenItIsDeleted()
+    public async Task Detail_OfAnExpiredStoppedPoc_RefusesStart_UntilExtended()
     {
         var poc = await SeedAsync("expired-app", DateTimeOffset.UtcNow.AddDays(-3), state: PocStates.Stopped);
         var stop = DateTimeOffset.UtcNow.AddDays(-2);
@@ -90,7 +90,7 @@ public sealed class PocLifetimeEndpointTests(PocVariablesFixture fixture) : ICla
         var start = await _client.CallAsync(Ann, HttpMethod.Post, $"/api/pocs/{poc.Id}/acts/start", new { });
 
         detail.GetProperty("acts").GetProperty("start").GetBoolean().Should().BeFalse();
-        detail.GetProperty("lifetime").GetProperty("deletesAt").GetDateTimeOffset().UtcTicks.Should().Be(stop.AddDays(30).UtcTicks);
+        detail.GetProperty("lifetime").GetProperty("expired").GetBoolean().Should().BeTrue();
         start.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await start.Content.ReadAsStringAsync()).Should().Contain("expired on").And.Contain("extend it first");
     }

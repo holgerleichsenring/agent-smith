@@ -1322,7 +1322,72 @@ export const coreMessages = {
     en: "Drop the new ZIP. It becomes the next revision of this PoC; its title, address and variables stay.",
     de: "Leg das neue ZIP ab. Es wird die nächste Revision dieses PoCs; Titel, Adresse und Variablen bleiben.",
   },
-  "pocs.detail.newVersion": { en: "Upload new version", de: "Neue Version hochladen" },
+  "pocs.detail.newVersion": { en: "Import new version", de: "Neue Version importieren" },
+  // 2026-12-02-765fd: the PoC page's tabs, its header and the Running, Settings and People tabs.
+  // 2026-12-02-765fe: a revision's code scan and image scan, told apart.
+  "pocs.scan.code": { en: "Code scan", de: "Code-Scan" },
+  "pocs.scan.image": { en: "Image scan", de: "Image-Scan" },
+  "pocs.scan.mark.code": { en: "Code", de: "Code" },
+  "pocs.scan.mark.image": { en: "Image", de: "Image" },
+  "pocs.scan.status.passed": { en: "Passed", de: "Bestanden" },
+  "pocs.scan.status.blocked": { en: "Blocked", de: "Blockiert" },
+  "pocs.scan.status.overruled": {
+    en: { one: "Overruled: 1 finding lifted", other: "Overruled: {count} findings lifted" },
+    de: { one: "Übergangen: 1 Fund freigegeben", other: "Übergangen: {count} Funde freigegeben" },
+  },
+  "pocs.scan.status.running": { en: "Running", de: "Läuft" },
+  "pocs.scan.status.failed": { en: "Failed, no result", de: "Fehlgeschlagen, kein Ergebnis" },
+  "pocs.scan.status.noReport": { en: "No scan report", de: "Kein Scan-Bericht" },
+  "pocs.scan.status.notRun": { en: "Not run", de: "Nicht gelaufen" },
+  "pocs.scan.notRun.why": {
+    en: "The chain stopped before this scan.",
+    de: "Die Kette hat vor diesem Scan angehalten.",
+  },
+  "pocs.scan.noReport.why": {
+    en: "The image was built and pushed, but the pipeline left no scan report.",
+    de: "Das Image wurde gebaut und gepusht, aber die Pipeline hat keinen Scan-Bericht hinterlassen.",
+  },
+  "pocs.scan.ranAt": { en: "Ran {at}", de: "Gelaufen {at}" },
+  "pocs.scan.took": { en: "took {took}", de: "dauerte {took}" },
+  "pocs.scan.inPipeline": { en: "It runs inside the build pipeline.", de: "Er läuft in der Build-Pipeline." },
+  "pocs.scan.pipelineLink": { en: "Build pipeline", de: "Build-Pipeline" },
+  "pocs.scan.notes": {
+    en: { one: "1 note", other: "{count} notes" },
+    de: { one: "1 Hinweis", other: "{count} Hinweise" },
+  },
+  "pocs.scan.blocks": {
+    en: { one: "1 finding blocks", other: "{count} findings block" },
+    de: { one: "1 Fund blockiert", other: "{count} Funde blockieren" },
+  },
+  "pocs.scan.nothing": { en: "Nothing found.", de: "Nichts gefunden." },
+  "pocs.scan.last.label": { en: "Last scan:", de: "Letzter Scan:" },
+  "pocs.scan.last.clean": { en: "nothing blocks", de: "nichts blockiert" },
+  "pocs.scan.last.overruled": {
+    en: { one: "overruled · 1 lifted", other: "overruled · {count} lifted" },
+    de: { one: "übergangen · 1 freigegeben", other: "übergangen · {count} freigegeben" },
+  },
+  "pocs.tabs.label": { en: "PoC sections", de: "Bereiche des PoC" },
+  "pocs.tabs.running": { en: "Running", de: "Läuft" },
+  "pocs.tabs.history": { en: "History", de: "Verlauf" },
+  "pocs.tabs.settings": { en: "Settings", de: "Einstellungen" },
+  "pocs.tabs.people": { en: "People", de: "Personen" },
+  "pocs.header.open": { en: "Open", de: "Öffnen" },
+  "pocs.running.address": { en: "Address", de: "Adresse" },
+  "pocs.running.source": { en: "Source", de: "Quelle" },
+  "pocs.running.lastAct": { en: "Last act", de: "Letzte Aktion" },
+  "pocs.running.lastActAbove": { en: "Under way, see above", de: "Läuft gerade, siehe oben" },
+  "pocs.running.story": { en: "Its story", de: "Sein Verlauf" },
+  "pocs.running.noRevision": { en: "No revision runs", de: "Keine Revision läuft" },
+  "pocs.running.uploaded": { en: "uploaded {at}", de: "hochgeladen {at}" },
+  "pocs.settings.variables": { en: "Variables", de: "Variablen" },
+  "pocs.settings.readiness": { en: "Readiness", de: "Bereitschaft" },
+  "pocs.settings.naming": { en: "Name and address", de: "Name und Adresse" },
+  "pocs.settings.naming.title": { en: "Title", de: "Titel" },
+  "pocs.settings.naming.address": { en: "Address", de: "Adresse" },
+  "pocs.settings.image": { en: "Image", de: "Bild" },
+  "pocs.settings.lifetime": { en: "Lifetime", de: "Laufzeit" },
+  "pocs.settings.danger": { en: "Danger zone", de: "Gefahrenzone" },
+  "pocs.people.project": { en: "Project:", de: "Projekt:" },
   "pocs.import.mayNot": { en: "You can't import PoCs.", de: "Du darfst keine PoCs importieren." },
   "pocs.import.noTarget": {
     en: "No target is set up yet, so nothing can be imported.",
@@ -1450,7 +1515,7 @@ export const coreMessages = {
   },
   "pocs.state.failed": { en: "Failed", de: "Fehlgeschlagen" },
   "pocs.state.stopped": { en: "Stopped", de: "Gestoppt" },
-  "pocs.state.deleted": { en: "Deleted", de: "Gelöscht" },
+  "pocs.state.undeployed": { en: "Not deployed", de: "Nicht bereitgestellt" }, // 2026-12-02-765fb
   "pocs.empty.title": { en: "No PoCs yet", de: "Noch keine PoCs" },
   "pocs.empty.body": { en: "Your PoCs show up here once you import one.", de: "Deine PoCs erscheinen hier, sobald du eines importierst." },
   "pocs.filtered.empty": { en: "No PoCs in this state.", de: "Keine PoCs in diesem Zustand." },
@@ -1476,7 +1541,6 @@ export const coreMessages = {
   "pocs.naming.address.help": { en: "Lower-case letters, digits and '-'.", de: "Kleinbuchstaben, Ziffern und '-'." },
   "pocs.naming.address.free": { en: "Free — reached at {host}", de: "Frei — erreichbar unter {host}" },
   // 2026-12-01-e317: the technical key in the header's meta line.
-  "pocs.naming.key.inline": { en: "technical name", de: "technischer Name" },
   "pocs.naming.key.label": { en: "Technical name", de: "Technischer Name" },
   "pocs.naming.key.info": {
     en: "Fixed when the PoC was created. It names its branch, its namespace poc-<name>, its GitOps file and its image, so it never changes; the title and the address can.",
@@ -1688,8 +1752,6 @@ export const coreMessages = {
   "pocs.revision.blocks": { en: "blocks", de: "blockiert" },
   "pocs.revision.fix": { en: "How to fix:", de: "So behebst du es:" },
   "pocs.revision.aliases": { en: "Also known as", de: "Auch bekannt als" },
-  "pocs.revision.noBlocks": { en: "Nothing blocks this revision.", de: "Nichts blockiert diese Revision." },
-  "pocs.revision.notScanned": { en: "This revision has not been scanned yet.", de: "Diese Revision wurde noch nicht gescannt." },
   "pocs.revision.notes.title": {
     en: { one: "1 note that doesn't block", other: "{count} notes that don't block" },
     de: { one: "1 Hinweis, der nicht blockiert", other: "{count} Hinweise, die nicht blockieren" },
@@ -2066,16 +2128,16 @@ export const coreMessages = {
     en: "the longest readiness path an owner may set on a PoC's detail page — a probe path, not a payload",
     de: "der längste Readiness-Pfad, den jemand auf der Detailseite eines PoC setzen darf — ein Prüfpfad, keine Nutzlast",
   },
-  // 2026-11-23-c81ee: pocs.lifetime — the poc-lifetime pass, Extend and the unseen delete.
+  // 2026-11-23-c81ee: pocs.lifetime — the poc-lifetime pass and Extend (2026-12-02-765fc: the unseen delete is retired).
   "config.pocs.lifetime.title": { en: "Lifetime", de: "Laufzeit" },
   "config.pocs.lifetime.help": {
-    en: "how often expiring PoCs are checked, how far Extend moves the expiry, and when an expired PoC nobody looked at is deleted; a target's lifetime and reminder days are set on the target",
-    de: "wie oft ablaufende PoCs geprüft werden, wie weit Verlängern das Ablaufdatum verschiebt und wann ein abgelaufener PoC, den niemand angesehen hat, gelöscht wird; Laufzeit und Erinnerungstage stehen am Ziel",
+    en: "how often expiring PoCs are checked and how far Extend moves the expiry; on expiry a PoC's deployment is deleted and the PoC stays. A target's lifetime and reminder days are set on the target",
+    de: "wie oft ablaufende PoCs geprüft werden und wie weit Verlängern das Ablaufdatum verschiebt; beim Ablauf wird das Deployment eines PoC gelöscht, der PoC bleibt. Laufzeit und Erinnerungstage stehen am Ziel",
   },
   "config.pocs.lifetime.intervalSeconds": { en: "Check every (seconds)", de: "Prüfen alle (Sekunden)" },
   "config.pocs.lifetime.intervalSeconds.help": {
-    en: "how often the poc-lifetime pass looks for expired PoCs and starts their stop or delete runs",
-    de: "wie oft der poc-lifetime-Durchlauf nach abgelaufenen PoCs sucht und deren Stopp- oder Lösch-Runs startet",
+    en: "how often the poc-lifetime pass looks for expired PoCs and deletes their deployment",
+    de: "wie oft der poc-lifetime-Durchlauf nach abgelaufenen PoCs sucht und deren Deployment löscht",
   },
   "config.pocs.lifetime.extendDays": { en: "Days one extension adds", de: "Tage pro Verlängerung" },
   "config.pocs.lifetime.extendDays.help": {
@@ -2086,11 +2148,6 @@ export const coreMessages = {
   "config.pocs.lifetime.maxOwnerExtensions.help": {
     en: "how many times an owner may extend a PoC; after that only an admin can",
     de: "wie oft jemand den eigenen PoC verlängern darf; danach nur noch ein Admin",
-  },
-  "config.pocs.lifetime.unseenDeleteAfterDays": { en: "Delete unseen after (days)", de: "Ungesehen löschen nach (Tagen)" },
-  "config.pocs.lifetime.unseenDeleteAfterDays.help": {
-    en: "days after an expiry stop that an expired PoC whose owner saw no reminder is deleted, unless it is extended",
-    de: "Tage nach einem Ablauf-Stopp, nach denen ein abgelaufener PoC, dessen Besitzer keine Erinnerung gesehen hat, gelöscht wird, wenn er nicht verlängert wird",
   },
   "config.pocs.runWallTimeSeconds": { en: "PoC run wall time (seconds)", de: "Wall-Time eines PoC-Runs (Sekunden)" },
   "config.pocs.runWallTimeSeconds.help": {
@@ -2210,11 +2267,19 @@ export const coreMessages = {
   "pocs.rollout.noLines": { en: "Nothing recorded yet.", de: "Noch nichts aufgezeichnet." },
   // --- PoC detail page (2026-11-23-c81ed) ---
   "pocs.detail.loading": { en: "Reading the PoC…", de: "Der PoC wird gelesen…" },
+  // 2026-12-02-765fb: the page after Delete PoC ran.
+  "pocs.detail.removed": { en: "This PoC was deleted.", de: "Dieser PoC wurde gelöscht." },
+  "pocs.detail.removed.back": { en: "Back to all PoCs", de: "Zurück zu allen PoCs" },
   "pocs.detail.notFound": {
     en: "This PoC does not exist, or you may not see it.",
     de: "Diesen PoC gibt es nicht, oder du darfst ihn nicht sehen.",
   },
   "pocs.detail.failed": { en: "The PoC could not be read: {message}", de: "Der PoC ließ sich nicht lesen: {message}" },
+  // 2026-12-02-765fa: a later read failed; the page keeps what it showed and reads again.
+  "pocs.detail.stale": {
+    en: "Could not refresh: {message}. Trying again.",
+    de: "Neu lesen ging nicht: {message}. Es wird gleich wieder versucht.",
+  },
   "pocs.detail.none": { en: "none", de: "keine" },
   "pocs.detail.deletePending": { en: "Delete pending", de: "Löschen ausstehend" },
   "pocs.detail.refusal.forbidden": {
@@ -2226,9 +2291,7 @@ export const coreMessages = {
     de: "Der Server hat das abgelehnt (HTTP {status}), ohne einen Grund zu nennen.",
   },
   "pocs.detail.refusal.failed": { en: "This did not go through: {message}", de: "Das ging nicht durch: {message}" },
-  "pocs.detail.desired.title": { en: "Desired state", de: "Soll-Zustand" },
   "pocs.detail.desired.replicas": { en: "Replicas", de: "Replicas" },
-  "pocs.detail.desired.revision": { en: "Revision", de: "Revision" },
   "pocs.detail.desired.digest": { en: "Image digest", de: "Image-Digest" },
   "pocs.detail.desired.readiness": { en: "Readiness probe", de: "Readiness-Probe" },
   "pocs.detail.revisions.current": { en: "current", de: "aktuell" },
@@ -2261,6 +2324,15 @@ export const coreMessages = {
   "pocs.act.done.rollback": { en: "Rolled back", de: "Zurückgerollt" },
   "pocs.act.done.apply": { en: "Applied", de: "Angewendet" },
   "pocs.act.done.expiry": { en: "Stopped at expiry", de: "Beim Ablauf gestoppt" },
+  // 2026-12-02-765fb: deleting the deployment is followed like the other cluster acts.
+  "pocs.act.running.delete": { en: "Deleting the deployment", de: "Die Bereitstellung wird gelöscht" },
+  "pocs.act.done.delete": { en: "Deployment deleted", de: "Bereitstellung gelöscht" },
+  "pocs.act.done.expiryDelete": { en: "Deployment deleted at expiry", de: "Bereitstellung beim Ablauf gelöscht" },
+  "pocs.act.failed.delete": { en: "Deleting the deployment didn't go through", de: "Löschen der Bereitstellung hat nicht geklappt" },
+  "pocs.act.retryDelete": {
+    en: "To try again, delete the deployment again in the danger zone.",
+    de: "Für einen neuen Versuch lösche die Bereitstellung in der Gefahrenzone noch einmal.",
+  },
   "pocs.act.failed.stop": { en: "Stop didn't go through", de: "Stoppen hat nicht geklappt" },
   "pocs.act.failed.start": { en: "Start didn't go through", de: "Starten hat nicht geklappt" },
   "pocs.act.failed.rollback": { en: "Roll back didn't go through", de: "Zurückrollen hat nicht geklappt" },
@@ -2297,22 +2369,51 @@ export const coreMessages = {
   "pocs.story.fold.last": { en: "last {at}", de: "zuletzt {at}" },
   "pocs.story.fold.showAll": { en: "Show all", de: "Alle zeigen" },
   // 2026-12-01-e317: the danger zone at the end of the rail.
-  "pocs.detail.danger.title": { en: "Delete this PoC", de: "Diesen PoC löschen" },
-  "pocs.detail.danger.help": {
-    en: "Removes it from the cluster, deletes its code branch and this page, and frees the address. This can't be undone.",
-    de: "Entfernt ihn aus dem Cluster, löscht seinen Code-Branch und diese Seite und gibt die Adresse frei. Das lässt sich nicht rückgängig machen.",
+  // 2026-12-02-765fb: two rows — the deployment, and the PoC itself.
+  "pocs.detail.danger.title": { en: "Danger zone", de: "Gefahrenzone" },
+  "pocs.detail.danger.delete.title": { en: "Delete the deployment", de: "Bereitstellung löschen" },
+  "pocs.detail.danger.delete.help": {
+    en: "Takes the app off the cluster and removes its files from the GitOps repository. The PoC keeps its revisions, variables, history, name and address. You can deploy it again later. Stop only sets it to 0 replicas.",
+    de: "Nimmt die App aus dem Cluster und entfernt ihre Dateien aus dem GitOps-Repository. Der PoC behält Revisionen, Variablen, Verlauf, Namen und Adresse. Du kannst ihn später wieder bereitstellen. Stoppen setzt nur auf 0 Replicas.",
   },
-  "pocs.detail.danger.open": { en: "Delete PoC…", de: "PoC löschen…" },
-  "pocs.detail.act.delete": { en: "Delete", de: "Löschen" },
+  "pocs.detail.danger.delete.open": { en: "Delete deployment…", de: "Bereitstellung löschen…" },
+  "pocs.detail.danger.remove.title": { en: "Delete this PoC", de: "Diesen PoC löschen" },
+  "pocs.detail.danger.remove.help": {
+    en: "Deletes the deployment if there is one, then the PoC itself: revisions, variables, uploads and history. Its name and address become free. This can't be undone.",
+    de: "Löscht die Bereitstellung, falls es eine gibt, dann den PoC selbst: Revisionen, Variablen, Uploads und Verlauf. Name und Adresse werden frei. Das lässt sich nicht rückgängig machen.",
+  },
+  "pocs.detail.danger.remove.open": { en: "Delete PoC…", de: "PoC löschen…" },
+  "pocs.detail.act.delete": { en: "Delete deployment", de: "Bereitstellung löschen" },
   "pocs.detail.act.rollback": { en: "Roll back", de: "Zurückrollen" },
-  "pocs.detail.started.delete": { en: "The PoC is being deleted.", de: "Der PoC wird gelöscht." },
-  "pocs.detail.delete.title": { en: "Delete {name}", de: "{name} löschen" },
+  "pocs.detail.started.remove": { en: "The PoC is being deleted.", de: "Der PoC wird gelöscht." },
+  "pocs.detail.delete.title": { en: "Delete the deployment of {name}", de: "Bereitstellung von {name} löschen" },
   "pocs.detail.delete.help": {
-    en: "This removes the PoC from the cluster and deletes its source branch; its address can be taken again afterwards.",
-    de: "Das entfernt den PoC aus dem Cluster und löscht seinen Source-Branch; seine Adresse ist danach wieder frei.",
+    en: "This takes the app off the cluster. The PoC stays, with its revisions, name and address.",
+    de: "Das nimmt die App aus dem Cluster. Der PoC bleibt, mit Revisionen, Namen und Adresse.",
+  },
+  "pocs.detail.remove.title": { en: "Delete {name} for good", de: "{name} endgültig löschen" },
+  "pocs.detail.remove.help": {
+    en: "This deletes the deployment, then the PoC with its revisions, variables, uploads and history. Its address becomes free.",
+    de: "Das löscht die Bereitstellung, dann den PoC mit Revisionen, Variablen, Uploads und Verlauf. Seine Adresse wird frei.",
   },
   "pocs.detail.delete.label": { en: "Type the title {name} to confirm", de: "Zum Bestätigen den Titel {name} eingeben" },
-  "pocs.detail.delete.confirm": { en: "Delete the PoC", de: "PoC löschen" },
+  "pocs.detail.delete.confirm": { en: "Delete the deployment", de: "Bereitstellung löschen" },
+  "pocs.detail.remove.confirm": { en: "Delete the PoC", de: "PoC löschen" },
+  // 2026-12-02-765fb: the page of a PoC without a deployment.
+  "pocs.undeployed.when": {
+    en: "The deployment was deleted on {when}, by {who}.",
+    de: "Die Bereitstellung wurde am {when} von {who} gelöscht.",
+  },
+  "pocs.undeployed.unknown": { en: "The deployment was deleted.", de: "Die Bereitstellung wurde gelöscht." },
+  "pocs.undeployed.help": {
+    en: "Nothing of it runs on the cluster any more. Revisions, variables and history are kept.",
+    de: "Davon läuft nichts mehr im Cluster. Revisionen, Variablen und Verlauf bleiben erhalten.",
+  },
+  "pocs.undeployed.noRevision": {
+    en: "No revision of it was ever deployed. Delete the PoC in the danger zone if nobody needs it.",
+    de: "Keine Revision davon war je bereitgestellt. Lösche den PoC in der Gefahrenzone, wenn ihn niemand braucht.",
+  },
+  "pocs.undeployed.redeploy": { en: "Deploy revision {revision} again", de: "Revision {revision} erneut bereitstellen" },
   "pocs.detail.delete.cancel": { en: "Cancel", de: "Abbrechen" },
   "pocs.detail.readiness.title": { en: "Readiness", de: "Readiness" },
   "pocs.detail.readiness.help": {
@@ -2346,7 +2447,7 @@ export const coreMessages = {
   "pocs.detail.audit.stopped": { en: "Stopped", de: "Gestoppt" },
   "pocs.detail.audit.started": { en: "Started", de: "Gestartet" },
   "pocs.detail.audit.rolledBack": { en: "Rolled back", de: "Zurückgerollt" },
-  "pocs.detail.audit.deleted": { en: "Deleted", de: "Gelöscht" },
+  "pocs.detail.audit.deleted": { en: "Deployment deleted", de: "Bereitstellung gelöscht" },
   "pocs.detail.audit.extended": { en: "Extended", de: "Verlängert" },
   "pocs.detail.audit.expired": { en: "Expired", de: "Abgelaufen" },
   "pocs.detail.audit.transferred": { en: "Handed over", de: "Übergeben" },
@@ -2440,17 +2541,21 @@ export const coreMessages = {
     de: { one: "{name} läuft am {date} ab — noch 1 Tag", other: "{name} läuft am {date} ab — noch {count} Tage" },
   },
   "pocs.detail.banner.expiringHelp": {
-    en: "Extend it if it is still needed; once it expires it is stopped or deleted.",
-    de: "Verlängere ihn, wenn er noch gebraucht wird; sobald er abläuft, wird er gestoppt oder gelöscht.",
+    en: "Extend it if it is still needed. Once it expires, its deployment is deleted. The PoC stays.",
+    de: "Verlängere ihn, wenn er noch gebraucht wird. Sobald er abläuft, wird sein Deployment gelöscht. Der PoC bleibt.",
   },
   "pocs.detail.banner.expired": { en: "{name} expired on {date}", de: "{name} ist am {date} abgelaufen" },
-  "pocs.detail.banner.expiredUnseen": {
-    en: "It was stopped because it expired and no reminder was seen in time. It will be deleted on {date} unless it is extended.",
-    de: "Er wurde gestoppt, weil er abgelaufen ist und keine Erinnerung rechtzeitig gesehen wurde. Er wird am {date} gelöscht, wenn er nicht verlängert wird.",
+  "pocs.detail.banner.expiredDeployed": {
+    en: "Its deployment is deleted at the next lifetime check unless it is extended. The PoC stays.",
+    de: "Sein Deployment wird bei der nächsten Laufzeitprüfung gelöscht, wenn er nicht verlängert wird. Der PoC bleibt.",
   },
-  "pocs.detail.banner.expiredDue": {
-    en: "It is stopped because it expired, and it is due for deletion unless it is extended.",
-    de: "Er ist gestoppt, weil er abgelaufen ist, und wird gelöscht, wenn er nicht verlängert wird.",
+  "pocs.detail.banner.expiredNeverRan": {
+    en: "It never ran on the cluster, so there is nothing to delete. Extend it to keep working on it.",
+    de: "Er lief nie im Cluster, also gibt es nichts zu löschen. Verlängere ihn, um weiter daran zu arbeiten.",
+  },
+  "pocs.detail.banner.expiredUndeployed": {
+    en: "Its deployment was deleted. Extend it, then deploy it again.",
+    de: "Sein Deployment wurde gelöscht. Verlängere ihn, dann kannst du ihn wieder deployen.",
   },
   "pocs.detail.banner.startAfterExtend": {
     en: "Start is available again once it is extended.",

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useDateLocale, useT } from "@/hooks/useT";
 import type { TextKey } from "@/lib/i18n/translate";
 import { pocChain } from "@/lib/pocChain";
+import { scanMark } from "@/lib/pocScans";
 import { pocRevisionPagePath, pocRolloutPagePath } from "@/lib/pocRevisionPath";
 import type { PocRevisionRow } from "@/lib/pocsApi";
 import type { RunStepRow } from "@/lib/runStepsApi";
@@ -57,6 +58,12 @@ export function RevisionStory({ pocId, row, steps, url, live, open, onToggle, ma
         </button>
         {row.current && <span className="poc-current" data-testid={`${id}-current`}>{t("pocs.detail.revisions.current")}</span>}
         {rollout && <span className="poc-meta" data-testid={`${id}-rollout`}>{t(rollout)}</span>}
+        {/* 2026-12-02-765fe: the two scans as small marks. */}
+        {row.scans && (
+          <span className="poc-meta poc-scan-marks" data-testid={`${id}-scans`}>
+            {scanMark(t, "code", row.scans.code)} · {scanMark(t, "image", row.scans.image)}
+          </span>
+        )}
         <span className="poc-row-acts">
           <Link href={pocRevisionPagePath(pocId, row.number)} data-testid={`${id}-page`}>{t("pocs.story.details")}</Link>
           {row.runId && (

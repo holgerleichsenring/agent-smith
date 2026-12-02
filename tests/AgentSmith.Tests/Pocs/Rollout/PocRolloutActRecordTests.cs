@@ -6,7 +6,8 @@ using FluentAssertions;
 namespace AgentSmith.Tests.Pocs.Rollout;
 
 /// <summary>2026-11-23-c81ed: how a lifecycle act's follow ends — state from the desired replicas, the rollout state only
-/// for a digest-changing act, nothing on a failed act but a rollback, and a settled delete frees the name.</summary>
+/// for a digest-changing act, nothing on a failed act but a rollback; 2026-12-02-765fb: a settled delete leaves the PoC
+/// undeployed, a settled remove writes nothing.</summary>
 public sealed class PocRolloutActRecordTests
 {
     private readonly FakeRolloutStore _store = new();
@@ -20,13 +21,35 @@ public sealed class PocRolloutActRecordTests
             new PocRolloutReading(kind, "a reading", kind == PocRolloutReadingKind.Failed ? "Degraded" : null), Budget, act), default);
 
     [Fact]
-    public async Task End_ASettledDelete_DeletesThePocAndFreesItsName()
+    public async Task End_ASettledDelete_RecordsThePocUndeployed()
     {
         var result = await EndAsync(PocActKinds.Delete, PocRolloutReadingKind.Settled, absent: true);
 
         result.IsSuccess.Should().BeTrue(result.Message);
-        _store.Deleted.Should().Equal(7);
+        result.Message.Should().Contain("not deployed");
+        _store.Undeployed.Should().Equal(7);
         _store.Outcomes.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task End_ASettledRemove_WritesNothing()
+    {
+        var result = await EndAsync(PocActKinds.Remove, PocRolloutReadingKind.Settled, absent: true);
+
+        result.IsSuccess.Should().BeTrue(result.Message);
+        result.Message.Should().Contain("deleted next");
+        (_store.Undeployed.Count, _store.Outcomes.Count).Should().Be((0, 0));
+    }
+
+    [Fact]
+    public async Task NothingToPrune_ARemove_WritesNothing_ADelete_RecordsUndeployed()
+    {
+        var record = new PocRolloutRecord(_store, TimeProvider.System);
+
+        await record.NothingToPruneAsync(7, "todo", PocActKinds.Remove, default);
+        _store.Undeployed.Should().BeEmpty();
+        await record.NothingToPruneAsync(7, "todo", PocActKinds.Delete, default);
+        _store.Undeployed.Should().Equal(7);
     }
 
     [Fact]
@@ -36,7 +59,7 @@ public sealed class PocRolloutActRecordTests
 
         result.IsSuccess.Should().BeFalse();
         result.Message.Should().Contain("stays pending");
-        (_store.Deleted.Count, _store.Outcomes.Count).Should().Be((0, 0));
+        (_store.Undeployed.Count, _store.Outcomes.Count).Should().Be((0, 0));
     }
 
     [Theory]

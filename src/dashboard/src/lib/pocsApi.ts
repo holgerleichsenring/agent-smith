@@ -2,12 +2,14 @@
 // IS the feature switch: 200 = on and readable, 404 = pocs.enabled is off, 403 = the caller lacks pocs.read. It is
 // asked with or without a token, so an installation without sign-in learns the switch too.
 
+import type { PocScanFacts } from "@/lib/pocScans";
 import { ApiResponseError, apiFetch, readJson, refused } from "@/lib/apiResponse";
 
 export const POCS_PATH = "/api/pocs";
 
-/** The states a PoC row carries; later specs write them, this one only reads them. */
-export type PocState = "importing" | "refused" | "blocked" | "ready" | "failed" | "stopped" | "deleted";
+/** The states a PoC row carries; later specs write them, this one only reads them. 2026-12-02-765fb: undeployed replaces
+ *  deleted — a deleted PoC has no row. */
+export type PocState = "importing" | "refused" | "blocked" | "ready" | "failed" | "stopped" | "undeployed";
 
 export interface PocRow {
   id: number;
@@ -57,8 +59,6 @@ export interface PocLifetime {
   /** The reminder window is open and the PoC has not expired yet. */
   windowOpen: boolean;
   expired: boolean;
-  /** ISO date an expired PoC that was stopped unseen is deleted unless extended; null otherwise. */
-  deletesAt: string | null;
   extensions: number;
   /** pocs.lifetime.max_owner_extensions. */
   ownerAllowance: number;
@@ -243,6 +243,8 @@ export interface PocRevisionView {
   rolloutState?: PocRolloutState | null;
   rolloutAt?: string | null;
   liveRunId?: string | null;
+  /** 2026-12-02-765fe: its code scan and its image scan, told apart. */
+  scans?: PocScanFacts | null;
 }
 
 
@@ -408,7 +410,8 @@ export async function getPocRollout(pocId: number, runId: string, signal?: Abort
 // changes the desired state and commits it; a refusal is one plain sentence (400, 409 while a run is live or when the
 // state does not admit the act), a foreign PoC an empty 404.
 
-export type PocAct = "stop" | "start" | "rollback" | "apply" | "delete";
+// 2026-12-02-765fb: delete deletes the deployment (the PoC stays, not deployed); remove deletes the PoC with its data.
+export type PocAct = "stop" | "start" | "rollback" | "apply" | "delete" | "remove";
 
 export interface PocDesired {
   replicas: number;
@@ -421,7 +424,7 @@ export interface PocAuditEntry {
   /** ISO timestamp. */
   at: string;
   actor: string;
-  /** imported, overruled, deployed, stopped, started, rolled-back, deleted, extended, expired. */
+  /** imported, overruled, deployed, stopped, started, rolled-back, deleted (the deployment), extended, expired. */
   act: string;
   reason: string | null;
   runId: string | null;
@@ -468,8 +471,8 @@ export interface PocDetail {
   actRuns?: PocActRun[];
 }
 
-/** 2026-12-02-8d8d: the acts whose run the cluster card follows live. */
-export type PocClusterAct = Extract<PocAct, "stop" | "start" | "rollback" | "apply">;
+/** 2026-12-02-8d8d: the acts whose run the cluster card follows live; 2026-12-02-765fb: a deployment's delete too. */
+export type PocClusterAct = Extract<PocAct, "stop" | "start" | "rollback" | "apply" | "delete">;
 
 /** 2026-12-02-8d8d: one cluster-act run. actor is null until the act's commit landed; a failed run carries its sentence;
  *  expiry marks the lifetime pass's stop. */
@@ -570,6 +573,8 @@ export interface PocRevisionRow {
   blockedStage?: string | null;
   /** 2026-12-02-d5ff: after a follow without Argo CD, the address that answered (scheme://host); null when none did. */
   liveUrl?: string | null;
+  /** 2026-12-02-765fe: its code scan and image scan, for the History marks and the Running line. */
+  scans?: PocScanFacts | null;
 }
 
 export interface PocRevisionList {

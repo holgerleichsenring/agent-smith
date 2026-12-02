@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-765fb
+goal: "Delete becomes Delete deployment, which leaves a PoC 'Not deployed' and redeployable; a new Delete PoC run removes the PoC with its data and frees its name and address."
+
+applies_to: "default (Contracts/Pocs: PocStates, PocActKinds, PipelinePresets.Poc; Application: PocActPlan, PocActHandler, GitOpsCommitHandler, PocGitOpsDelete, PocRolloutRecord, PocNotFollowedRecord, PocRolloutFollowHandler, PocLifetimeRecheck, new PocRemove step; Persistence: PocRolloutRepository, PocUploadPurgeRepository, new removal store, migrations x3; Server: PocActLauncher, PocActEndpoints, PocDetailReader, PocActHistory, PocAddressChange and every PocStates.Deleted reader); dashboard (pocs/detail, pocs/story, pocStates, pocsApi, pocClusterActs, i18n)"
+
+requires: [2026-12-02-765fa]
+
+upgrade_impact: "Migration: PoCs in state 'deleted' become 'undeployed' — they count against the per-person limit again and hold their address where it is still free; Delete PoC cleans them up. New act 'remove' (POST /api/pocs/{id}/acts/remove), new preset poc-remove. A deployment delete no longer deletes the source branch."
+
+facts:
+  - claim: "Today's delete (poc-delete: LoadCatalog, PocAct, GitOpsCommit, PocRolloutFollow) removes the GitOps file, nulls Revision, ImageDigest and seal fingerprint (delete pending), deletes the source branch; the settled follow writes state deleted and nulls LiveName, freeing the address only after Argo CD pruned."
+    evidence: "src/backend/AgentSmith.Contracts/Commands/PipelinePresets.Poc.cs:43-44, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocGitOpsDelete.cs:19-35, src/backend/AgentSmith.Application/Services/Handlers/GitOpsCommitHandler.cs:55-66, src/backend/AgentSmith.Infrastructure.Persistence/Repositories/PocRolloutRepository.cs:55-57, src/backend/AgentSmith.Application/Services/Pocs/Rollout/PocRolloutRecord.cs:29-33,55-63"
+  - claim: "Rollback from a row with Revision null, ImageDigest null and a state outside ready/stopped/failed passes IsGone and IsDeletePending, compares against revision 0, commits the revision and digest back, and the settled follow writes ready; replicas come from the row."
+    evidence: "src/backend/AgentSmith.Contracts/Pocs/PocGitOpsSubject.cs:27-28, src/backend/AgentSmith.Contracts/Pocs/PocActSubject.cs:10, src/backend/AgentSmith.Application/Services/Pocs/Acts/PocActPlan.cs:20-66"
+  - claim: "Upload ReferenceFiles are keyed by a session per OWNER ('poc-upload:' + owner hash) and a set id per revision (PocRevision.UploadSession/UploadId); the picture by PocImageRepository.SessionOf(id); secrets are StoredSecret rows of scope 'poc:<id>' deleted through SecretWrite (ISecretVault), which the purge skips when the vault is unavailable."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Import/PocUploadKey.cs:10-26, src/backend/AgentSmith.Infrastructure.Persistence/Entities/PocRevision.cs:19-23, src/backend/AgentSmith.Infrastructure.Persistence/Repositories/PocUploadPurgeRepository.cs:15-50"
+  - claim: "PocGitOpsDelete always publishes PocActKinds.Delete; the acted projection runs asynchronously and AuditActOf throws for an act it does not know; PocAuditEntries have no foreign key to Pocs."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocGitOpsDelete.cs:29, src/backend/AgentSmith.Contracts/Pocs/PocActKinds.cs:36-44, src/backend/AgentSmith.Infrastructure.Persistence/Services/PocActedProjection.cs"
+  - claim: "Delete needs MayManage (owner or admin, not a co-maker) on the route and in the detail answer."
+    evidence: "src/backend/AgentSmith.Server/Extensions/PocActEndpoints.cs:38-39, src/backend/AgentSmith.Server/Services/Pocs/Detail/PocDetailReader.cs:80-83"
+  - claim: "PocAddressChange returns early when the wanted address equals the stored one, so a row whose LiveName is null cannot take its own address back."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Naming/PocAddressChange.cs:30"
+  - claim: "(Target, LiveName) is unique; the per-provider migrationBuilder.Sql pattern exists."
+    evidence: "src/backend/AgentSmith.Infrastructure.Persistence/Configurations/PocConfiguration.cs:42, src/backend/AgentSmith.Infrastructure.Persistence.SqlServer/Migrations/20261201162458_AddPocTitleAddress.cs"
+
+scope:
+  in: >
+    DELETE DEPLOYMENT (act 'delete', preset poc-delete, names unchanged): the same run, admitted from every state but
+    undeployed (765fc narrows it to a PoC with a deployment). Its settled follow and its nothing-to-prune path write the
+    stored state 'undeployed' and KEEP LiveName (RecordUndeployedAsync replaces RecordDeletedAsync), so the PoC keeps
+    address, revisions, variables, history, title; it no longer deletes the source branch; it stays live (name, slot,
+    expiry). It becomes a followed act: PocActHistory and the dashboard's cluster acts include it, and the cluster card
+    replaces the delete's started notice (one path). Words: 'Deleting the deployment', 'Deployment deleted'.
+    REDEPLOY: 'Deploy revision N again' is the rollback act (one deploy path). PocActPlan admits rollback from undeployed
+    to a deployed revision with 1 replica; refused while expired ('extend it first', as start), and while LiveName is null
+    ('change the address first'). From undeployed no stop, start or apply; delete only when a failed redeploy left a revision. An undeployed PoC with no deployed
+    revision offers only Delete PoC.
+    DELETE POC (act 'remove', preset poc-remove: LoadCatalog, PocAct, GitOpsCommit, PocRolloutFollow, PocRemove): the
+    title confirmation and MayManage of delete; from any state. PocAct plans the absence; GitOpsCommit removes the file
+    (nothing left commits nothing) and PocGitOpsDelete publishes no acted event for remove (AuditActOf(Remove) is an
+    explicit 'no audit act'); the follow waits for the prune like a delete but writes no state for remove, so the
+    address frees only after Argo CD pruned. PocRemove: first deletes the secrets through SecretWrite and fails the run
+    (row intact) when the vault is unavailable or a delete fails; deletes the source branch through
+    PocSourceBranchDelete (never failing); then in one DB transaction the PoC's own upload files (by each revision's
+    UploadSession and UploadId) and picture files, audit entries, revisions, makers and the Poc row.
+    STATE: 'deleted' leaves PocStates and every reader (full list from the review: PocGitOpsSubject, GitOpsCommitHandler,
+    PocActPlan, PocLifetimeRecheck, PocNamingRepository, PocUploadPurgeRepository and its store/handler, PocImportRepository,
+    PocLifetimeRepository, PocRolloutRepository, PocNamingEndpoints, PocMakerChanges, PocDetailReader, PocVariableApply,
+    PocTransferLauncher, PocTransferHandler, PocAddressChange, PocNotFollowedRecord; dashboard pocsApi, pocStates,
+    PocHeader, DeleteZone). PocActs.Deleted stays: old audit rows hold it. The purge's deleted-PoC parts go.
+    PocAddressChange skips its early return when LiveName differs from Address.
+    MIGRATION (database migrate, SQLite, SqlServer, Postgresql): State 'deleted' -> 'undeployed'; LiveName = Address for
+    the highest Id per (Target, Address) where no PoC of the target holds it; a migrated PoC whose key a newer PoC took
+    gets the key, branch and folder '<key>-old-<id>'. A PoC without LiveName takes no new version and no retry until its
+    address changes; an expired undeployed PoC's new version deploys stopped.
+    UI: Danger zone with two rows, Delete deployment (when one exists) and Delete PoC, each confirmed by typing the title
+    (DeleteDialog per act). A not-deployed page shows a banner 'The deployment was deleted on <when>, by <who>.' (the
+    newest 'deleted' or 'expired' audit entry) with 'Deploy revision N again' (N the newest deployed revision), and no
+    stop/start/apply. After Delete PoC the run card cannot be read (the run-steps route 404s once the row is gone); a
+    404 on the page read shows 'This PoC was deleted.' with the list link.
+  out: "Deleting registry images (left to the registry's retention). The page as tabs (2026-12-02-765fd). The lifetime pass (2026-12-02-765fc)."
+
+steps:
+  - id: contracts
+    action: "PocStates.Undeployed (Deleted removed), PocActKinds.Remove + preset poc-remove, AuditActOf(Remove) explicit."
+  - id: server
+    action: "PocActPlan rows; PocActHandler remove; GitOpsCommit stops deleting the branch on a delete; PocRemove handler + IPocRemovalStore (+ No- fallback); RecordUndeployedAsync; follow for remove; launcher/route/detail; every Deleted reader; PocAddressChange."
+  - id: migration
+    action: "Data migration in three providers; upgrading note."
+  - id: ui
+    action: "DeleteZone two rows, DeleteDialog per act, not-deployed banner with redeploy, deleted note on 404, delete as followed act, pocStates, i18n en+de."
+  - id: tests
+    action: "Below."
+
+tests:
+  - "PocActPlanTests: rollback from undeployed admitted with 1 replica; refused while expired and without LiveName; stop/start/apply/delete refused from undeployed; remove from every state"
+  - "PocRolloutRecord tests: a settled delete writes undeployed and keeps LiveName; a settled remove writes nothing"
+  - "PocRemove handler tests: secrets, branch, the PoC's own uploads (another PoC of the same owner keeps its uploads), picture, audit, revisions, row; an unavailable vault fails it with the row intact; a missing branch does not fail it"
+  - "PocActEndpointTests (HTTP): remove needs the title and MayManage; after the run GET detail is 404, the list omits it and no audit row is left"
+  - "Migration test: a deleted row becomes undeployed; LiveName restored only when free, highest Id wins"
+  - "PocAddressChange test: a migrated row with LiveName null takes back its own free address"
+  - "Dashboard vitest: two danger rows with their own confirmations; undeployed page shows the banner and redeploy only; a delete shows in the cluster card; Delete PoC then a 404 read shows the deleted note"
+
+done:
+  - "Affected dotnet and vitest classes green, pnpm build green; full gate green at the spec commit."

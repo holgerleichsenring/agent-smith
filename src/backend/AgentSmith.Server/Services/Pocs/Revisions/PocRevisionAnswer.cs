@@ -31,4 +31,7 @@ internal sealed record PocRevisionAnswer(
 
     /// <summary>2026-12-01-b518d: what people call the PoC (Name is its technical key).</summary>
     public string? Title { get; init; }
+
+    /// <summary>2026-12-02-765fe: its code scan and its image scan, told apart.</summary>
+    public PocScanFacts? Scans { get; init; }
 }

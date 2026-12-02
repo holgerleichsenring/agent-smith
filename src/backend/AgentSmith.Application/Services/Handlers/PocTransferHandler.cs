@@ -60,7 +60,6 @@ public sealed class PocTransferHandler(
         if (subject is null) return $"PoC {order.PocId} has no revision {order.Revision}; nothing was copied.";
         if (!string.Equals(subject.Project, runProject, StringComparison.OrdinalIgnoreCase))
             return $"PoC {order.PocId} is no PoC of project '{runProject}'; nothing was copied.";
-        if (subject.PocState == PocStates.Deleted) return $"'{subject.PocName}' is deleted; there is nothing to hand over.";
         return subject.CommitSha is null ? $"Revision {order.Revision} of '{subject.PocName}' was never committed; nothing was copied." : null;
     }
 }

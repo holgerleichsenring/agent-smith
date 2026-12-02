@@ -91,6 +91,23 @@ public sealed class PocActCommitTests
         _rig.Commit.Branch.Writes.Should().HaveCount(2);
     }
 
+    // 2026-12-02-765fb: Delete PoC removes the file as a delete does, keeps the source branch for its PocRemove step and
+    // records no audit act: the run deletes the PoC's audit with its row.
+    [Fact]
+    public async Task Remove_RemovesTheFile_AndPublishesNoActedEvent()
+    {
+        await _rig.DeployAsync();
+
+        var (act, commit, pipeline) = await _rig.RunAsync(PipelinePresets.PocRemoveName);
+
+        act.IsSuccess.Should().BeTrue(act.Message);
+        act.Message.Should().Contain("the PoC and its data go");
+        commit!.IsSuccess.Should().BeTrue(commit.Message);
+        _rig.Commit.Branch.Files.Keys.Should().NotContain("deploy/shop.yaml");
+        pipeline.Get<string>(ContextKeys.PocAct).Should().Be(PocActKinds.Remove);
+        _rig.Commit.Acted.Should().BeEmpty();
+    }
+
     [Fact]
     public async Task Delete_ATruncatedListing_FailsNamingMaxFolderFiles()
     {
@@ -105,31 +122,34 @@ public sealed class PocActCommitTests
     }
 
     [Fact]
-    public async Task DeletedThenReusedName_ARollbackOfTheOldPoc_IsRefused_AndTheNewFolderIsUntouched()
+    // 2026-12-02-765fb: an undeployed PoC applies nothing; a rollback deploys the revision again with one replica.
+    public async Task Undeployed_ApplyIsRefused_ARollbackDeploysTheRevisionAgainWithOneReplica()
     {
         await _rig.DeployAsync();
         await _rig.RunAsync(PipelinePresets.PocDeleteName);
-        _rig.Acts.State = PocStates.Deleted;
-        _rig.Commit.Branch.Files["deploy/shop.yaml"] = "kind: Deployment # the new PoC B\n";
+        _rig.Acts.State = PocStates.Undeployed;
+        _rig.Commit.Store.Poc = _rig.Commit.Store.Poc with { State = PocStates.Undeployed, Replicas = 0 };
         var writes = _rig.Commit.Branch.Writes.Count;
 
-        var (rollback, commit, _) = await _rig.RunAsync(PipelinePresets.PocRollbackName, revision: 1, runId: "act-3");
-        var (apply, _, _) = await _rig.RunAsync(PipelinePresets.PocApplyName, runId: "act-4");
-
-        rollback.IsSuccess.Should().BeFalse();
-        rollback.Message.Should().Contain("is deleted");
+        var (apply, applied, _) = await _rig.RunAsync(PipelinePresets.PocApplyName, runId: "act-3");
         apply.IsSuccess.Should().BeFalse();
-        commit.Should().BeNull();
+        apply.Message.Should().Contain("not deployed");
+        applied.Should().BeNull();
         _rig.Commit.Branch.Writes.Should().HaveCount(writes);
-        Deployment.Should().Be("kind: Deployment # the new PoC B\n");
+
+        var (rollback, commit, _) = await _rig.RunAsync(PipelinePresets.PocRollbackName, revision: 1, runId: "act-4");
+
+        rollback.IsSuccess.Should().BeTrue(rollback.Message);
+        commit!.IsSuccess.Should().BeTrue(commit.Message);
+        (_rig.Commit.Store.Poc.Revision, _rig.Commit.Store.Poc.Replicas, _rig.Commit.Store.Poc.ImageDigest).Should().Be((1, 1, PocActRig.OlderDigest));
+        Deployment.Should().Contain("  replicas: 1\n");
     }
 
-    // Review finding: a poc-deploy (an overrule's, a replace's) must not render a deleted PoC into a folder whose name a
-    // new PoC may own, nor re-render a folder a pending delete removed.
+    // Review finding: a poc-deploy (an overrule's, a replace's) must not re-render a folder a pending delete removed.
     [Theory]
-    [InlineData(PocStates.Deleted, 2)]
     [InlineData(PocStates.Ready, null)]
-    public async Task Deploy_OfADeletedOrDeletePendingPoc_RendersNothing(string state, int? revision)
+    [InlineData(PocStates.Stopped, null)]
+    public async Task Deploy_OfADeletePendingPoc_RendersNothing(string state, int? revision)
     {
         _rig.Commit.Store.Poc = _rig.Commit.Store.Poc with { State = state, Revision = revision };
 

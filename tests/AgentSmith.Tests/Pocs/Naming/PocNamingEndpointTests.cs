@@ -95,6 +95,21 @@ public sealed class PocNamingEndpointTests(PocVariablesFixture fixture) : IClass
         (await RowAsync(busy.Id)).Address.Should().Be("addr-busy");
     }
 
+    // 2026-12-02-765fb: a PoC migrated from the old deleted state without its live address takes its own address back.
+    [Fact]
+    public async Task Address_AnUndeployedPocWithoutItsLiveAddress_TakesItsOwnAddressBack()
+    {
+        var poc = await SeedAsync("addr-back", deployed: false);
+        await _client.ReadAsync(db => db.Set<Poc>().Where(p => p.Id == poc.Id)
+            .ExecuteUpdateAsync(set => set.SetProperty(p => p.State, PocStates.Undeployed).SetProperty(p => p.LiveName, (string?)null)));
+
+        var back = await PutAsync(Ann, poc.Id, "address", new { address = "addr-back" });
+
+        back.StatusCode.Should().Be(HttpStatusCode.OK, await back.Content.ReadAsStringAsync());
+        JsonDocument.Parse(await back.Content.ReadAsStringAsync()).RootElement.GetProperty("applyRunId").ValueKind.Should().Be(JsonValueKind.Null);
+        (await RowAsync(poc.Id)).LiveName.Should().Be("addr-back");
+    }
+
     private async Task<JsonElement> CheckAsync(string address, long? pocId = null)
     {
         var response = await _client.CallAsync(Ann, HttpMethod.Get, $"/api/pocs/address-check?address={address}{(pocId is { } id ? $"&pocId={id}" : "")}");

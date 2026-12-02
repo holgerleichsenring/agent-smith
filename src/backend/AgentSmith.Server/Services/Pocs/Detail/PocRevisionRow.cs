@@ -9,4 +9,7 @@ internal sealed record PocRevisionRow(
 {
     /// <summary>2026-12-02-d5ff: the address that answered after a follow without Argo CD, null when none did.</summary>
     public string? LiveUrl { get; init; }
+
+    /// <summary>2026-12-02-765fe: its code scan and image scan, for the History marks and the Running line.</summary>
+    public Revisions.PocScanFacts? Scans { get; init; }
 }

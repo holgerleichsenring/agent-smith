@@ -13,6 +13,7 @@ internal static class PocActSubjects
         return new(poc.Id, poc.Name, poc.Target, poc.State, poc.Replicas, poc.Revision, poc.ImageDigest, poc.ReadinessPath)
         {
             Lifetime = Facts(poc),
+            HoldsAddress = poc.LiveName is not null, // 2026-12-02-765fb
         };
     }
 

@@ -1161,6 +1161,12 @@ namespace AgentSmith.Infrastructure.Persistence.Migrations
                         .HasMaxLength(16)
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("CodeScanMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("CodeScannedAtTicks")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("CommitSha")
                         .HasMaxLength(191)
                         .HasColumnType("TEXT");
@@ -1177,6 +1183,9 @@ namespace AgentSmith.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Explanation")
                         .HasColumnType("TEXT");
+
+                    b.Property<long?>("ImageScannedAtTicks")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("ImageVerdictJson")
                         .HasColumnType("TEXT");
