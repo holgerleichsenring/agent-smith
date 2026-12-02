@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.250.0](https://github.com/codeably-ai/codeably/compare/v0.249.0...v0.250.0) (2026-12-02)
+
+
+### Features
+
+* **pocs:** an import on its way shows under the header on every section, and Watch it go live opens its revision (2026-12-02-29a3c) ([d3ffe44](https://github.com/codeably-ai/codeably/commit/d3ffe44f381d6dad4c1d26ab4b8837b782bf5f63))
+* **pocs:** Deployments is one table of the revisions, a row opens its page with its audit (2026-12-02-29a3b) ([9da0013](https://github.com/codeably-ai/codeably/commit/9da00138cbe2457a10ebd29095a49eba5b42aa08))
+* **pocs:** PoC page with the section nav, a Deployments table and the import under way (2026-12-02-29a3) ([c7a51ea](https://github.com/codeably-ai/codeably/commit/c7a51ea9183e283583b071e455036a4af5798a02))
+* **pocs:** the PoC page with the shared section nav - Overview, Deployments, General, Variables, Readiness, People, Danger zone (2026-12-02-29a3a) ([826d0ef](https://github.com/codeably-ai/codeably/commit/826d0ef9501fa573636d5480bf2cb1e2b5c3cd06))
+
+
+### Bug Fixes
+
+* **pocs:** Delete PoC is followed like every act - its run card, every act and both danger rows waiting, the list with a notice once it deleted the PoC, a failed remove offered again; a refused Argo CD follow no longer stops it (2026-12-02-7754) ([6bda20a](https://github.com/codeably-ai/codeably/commit/6bda20ae92498ef51e1f78039b42a086eb1b1994))
+* **pocs:** Delete PoC is followed like every act (2026-12-02-7754) ([db69b4c](https://github.com/codeably-ai/codeably/commit/db69b4c551debac07b9da34bcc55334e3c13c2bb))
+
 ## [0.249.0](https://github.com/codeably-ai/codeably/compare/v0.248.0...v0.249.0) (2026-12-02)
 
 
