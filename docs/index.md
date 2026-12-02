@@ -5,8 +5,8 @@ description: codeably is the open source agentic software factory. A ticket goes
 
 # codeably
 
-!!! info "Formerly Agent Smith"
-    codeably was called Agent Smith until November 2026. The CLI, the config file `agentsmith.yml` and the images still carry that name; their rename follows.
+!!! info "Renamed from Agent Smith"
+    codeably was called Agent Smith until November 2026. It is the same project, so a search for the old name lands here. Commands, file names and images that still read `agent-smith` or `agentsmith` belong to codeably and are being renamed.
 
 From ticket to PR: codeably is an open source agentic software factory, a project led by its creator, Holger Leichsenring. You drop a ticket into your tracker; it becomes a spec, the spec gets built and verified, and a PR shows up on your repo, with the ticket already updated to point at it. Every run writes down what it cost in tokens and dollars, and every change it made comes with the reasoning the agent followed. That's the whole loop.
 

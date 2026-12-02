@@ -4,8 +4,6 @@
 
 ### Make work programmable. Open source, on your infrastructure.
 
-codeably was called Agent Smith until November 2026. The CLI, the config file `agentsmith.yml` and the images still carry that name; their rename follows.
-
 [![License: MIT](https://img.shields.io/badge/license-MIT-dfb317.svg)](LICENSE)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512bd4.svg)](https://dotnet.microsoft.com)
 [![Release](https://img.shields.io/github/v/release/codeably-ai/codeably?color=2ea44f)](https://github.com/codeably-ai/codeably/releases)

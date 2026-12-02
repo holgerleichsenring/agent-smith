@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-5d63c
+
+decisions:
+  - category: Scope
+    chose: "The README drops its formerly line; the docs home holds the one renamed-from note"
+    over: "Keeping the README line that explained the agent-smith commands below it (2026-11-16-658cc)"
+    reason: "decider: operator (brief: the note in one place, in the docs). The commands themselves are renamed by series 2026-12-02-ab71, which makes an explanation in the README stale."
+  - category: Implementation
+    chose: "'Smith green' becomes 'primary green', after the token it names ({colors.primary})"
+    over: "'codeably green'"
+    reason: "The brand accent on the stage, in the docs and in the dashboard is orange (stage-accent, app-brand); naming the green after the brand would say the opposite. The token names do not change."
