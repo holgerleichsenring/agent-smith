@@ -79,3 +79,9 @@ export function useConfigCatalogContext(): ConfigCatalogContextValue {
   }
   return ctx;
 }
+
+/** 2026-12-02-cd21: the inherited-sandbox projection where a form only HINTS with it (a
+ *  placeholder) — null outside the provider or when its fetch failed, so the form still renders. */
+export function useInheritedSandbox(): UseConfigCatalog["inheritedSandbox"] {
+  return useContext(ConfigCatalogContext)?.inheritedSandbox ?? null;
+}

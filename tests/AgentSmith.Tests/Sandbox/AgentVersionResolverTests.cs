@@ -66,6 +66,18 @@ public sealed class AgentVersionResolverTests
             .WithMessage("*sandbox.agent_version*");
     }
 
+    // 2026-12-02-cd21: a blank is "not set" — a whitespace tag would be pulled as "  ".
+    [Fact]
+    public void AgentVersion_WhitespaceDeclared_IsDerivedFromTheServer()
+    {
+        var project = new ResolvedProject { Sandbox = new SandboxConfig { AgentVersion = " " } };
+
+        var choice = Sut(declared: "  ", serverVersion: "0.135.0").Resolve(project);
+
+        choice.Version.Should().Be("0.135.0");
+        choice.IsPinned.Should().BeFalse();
+    }
+
     private static AgentVersionResolver Sut(string declared, string? serverVersion)
     {
         var global = Options.Create(new SandboxGlobalConfig { AgentVersion = declared });

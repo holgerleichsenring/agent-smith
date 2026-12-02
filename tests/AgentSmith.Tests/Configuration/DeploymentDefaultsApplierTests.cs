@@ -56,4 +56,30 @@ public class DeploymentDefaultsApplierTests
         raw.Sandbox.AgentVersion.Should().BeEmpty();
         raw.Sandbox.AgentRegistry.Should().Be(AgentImageDefaults.DefaultRegistry);
     }
+
+    // 2026-12-02-cd21: a blank is "not set" on both sides of the pin.
+    [Fact]
+    public void Apply_WhitespaceSandboxRegistry_DeploymentTakesAuthority()
+    {
+        var raw = new RawAgentSmithConfig
+        {
+            Deployment = new DeploymentConfig { Registry = "reg" },
+            Sandbox = new SandboxGlobalConfig { AgentRegistry = "  ", AgentVersion = " " },
+        };
+
+        _applier.Apply(raw);
+
+        raw.Sandbox.AgentRegistry.Should().Be("reg");
+    }
+
+    [Fact]
+    public void Apply_WhitespaceDeploymentRegistry_FillsNothing()
+    {
+        var raw = new RawAgentSmithConfig { Deployment = new DeploymentConfig { Registry = "  ", Version = " " } };
+
+        _applier.Apply(raw);
+
+        raw.Sandbox.AgentRegistry.Should().Be(AgentImageDefaults.DefaultRegistry);
+        raw.Sandbox.AgentVersion.Should().BeEmpty();
+    }
 }

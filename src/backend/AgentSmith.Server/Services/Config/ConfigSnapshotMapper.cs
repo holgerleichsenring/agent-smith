@@ -1,4 +1,5 @@
 using AgentSmith.Application.Services.Configuration;
+using AgentSmith.Contracts.Constants;
 using AgentSmith.Contracts.Models.Configuration;
 using AgentSmith.Contracts.Models.Configuration.Resolved;
 using AgentSmith.Contracts.Sandbox;
@@ -106,7 +107,7 @@ public static class ConfigSnapshotMapper
 
     private static ConfigGlobals MapGlobals(AgentSmithConfig config) => new(
         Sandbox: new ConfigSandbox(
-            config.Sandbox.AgentRegistry, config.Sandbox.AgentVersion,
+            AgentImageDefaults.Registry(config.Sandbox.AgentRegistry), config.Sandbox.AgentVersion,
             config.Sandbox.StepTimeoutSeconds, config.Sandbox.RunCommandTimeoutSeconds),
         Orchestrator: new ConfigOrchestrator(config.Orchestrator.MaxRunWallTimeSeconds),
         Limits: new ConfigLimits(

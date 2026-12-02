@@ -15,13 +15,10 @@ public sealed class BrowserImageResolver(
 {
     public string Resolve(ResolvedProject projectConfig)
     {
-        var registry = !string.IsNullOrEmpty(projectConfig.Sandbox?.AgentRegistry)
-            ? projectConfig.Sandbox.AgentRegistry
-            : globalConfig.Value.AgentRegistry;
+        var registry = AgentImageDefaults.Registry(
+            projectConfig.Sandbox?.AgentRegistry, globalConfig.Value.AgentRegistry);
         var version = versions.Resolve(projectConfig).Version;
 
-        return string.IsNullOrEmpty(registry)
-            ? $"{BrowserImageDefaults.SandboxBrowserImageName}:{version}"
-            : $"{registry}/{BrowserImageDefaults.SandboxBrowserImageName}:{version}";
+        return $"{registry}/{BrowserImageDefaults.SandboxBrowserImageName}:{version}";
     }
 }

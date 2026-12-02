@@ -1,8 +1,12 @@
 using System.Text.Json;
+using AgentSmith.Application.Services.Sandbox;
 using AgentSmith.Contracts.Models.ConfigStudio;
 using AgentSmith.Contracts.Models.Configuration;
 using AgentSmith.Domain.Exceptions;
+using AgentSmith.Infrastructure.Core.Services;
+using AgentSmith.Infrastructure.Core.Services.Configuration;
 using FluentAssertions;
+using Microsoft.Extensions.Options;
 using Xunit;
 
 namespace AgentSmith.Tests.ConfigStudio;
@@ -270,6 +274,32 @@ public sealed class SettingsRoundTripTests
         sandbox.MaxConcurrentSandboxes.Should().BeNull("an omitted bound is nobody's choice, not a stored 2");
         Wire(h.Store.GetSetting("sandbox")).GetProperty("maxConcurrentSandboxes")
             .ValueKind.Should().Be(JsonValueKind.Null);
+    }
+
+    // 2026-12-02-cd21: the prod path — an operator clears the Agent registry field, the studio
+    // stores "", the stored docs are assembled and materialized by the loaders' own pipeline
+    // (deployment pin included), and the carrier is still pulled from a registry instead of
+    // docker.io/library.
+    [Theory]
+    [InlineData(null, "ghcr.io/codeably-ai/codeably-sandbox-agent:0.252.0")]
+    [InlineData("mirror.example", "mirror.example/codeably-sandbox-agent:0.252.0")]
+    public void ClearedRegistry_ResolvesTheDefaultOrTheDeploymentRegistry(string? deploymentRegistry, string expected)
+    {
+        using var h = new DbConfigTestHarness();
+        h.Store.SaveSetting("sandbox",
+            Doc("""{"agentRegistry":"","agentVersion":"","stepTimeoutSeconds":900,"runCommandTimeoutSeconds":300}"""),
+            new ChangeAttribution("op"));
+        if (deploymentRegistry is not null)
+            h.Store.SaveSetting("deployment", Doc($$"""{"registry":"{{deploymentRegistry}}"}"""), new ChangeAttribution("op"));
+
+        var config = new RawConfigMaterializer(new ProjectConfigNormalizer(), new EffectiveTriggerBuilder(),
+                new DeploymentDefaultsApplier(), new ConfigCatalogResolver(), new AgentSmithPaths())
+            .Materialize(h.Assembler.Assemble(h.DocStore.LoadAll()));
+        var global = Options.Create(config.Sandbox);
+        var resolver = new AgentImageResolver(
+            global, new AgentVersionResolver(global, new BuildIdentity("abc", "0.252.0")));
+
+        resolver.Resolve(new ResolvedProject()).Should().Be(expected);
     }
 
     [Fact]

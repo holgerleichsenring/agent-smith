@@ -34,9 +34,12 @@ public sealed class InheritedSandboxProjectionTests
     };
 
     private static (ConfigResolutionPass Pass, InheritedSandboxProjection Projection) Build(
-        params (string Name, SandboxConfig? Sandbox)[] projects)
+        params (string Name, SandboxConfig? Sandbox)[] projects) => BuildOver(Global, projects);
+
+    private static (ConfigResolutionPass Pass, InheritedSandboxProjection Projection) BuildOver(
+        SandboxGlobalConfig global, params (string Name, SandboxConfig? Sandbox)[] projects)
     {
-        var options = Options.Create(Global);
+        var options = Options.Create(global);
         var config = new AgentSmithConfig
         {
             Projects = projects.ToDictionary(
@@ -74,6 +77,21 @@ public sealed class InheritedSandboxProjectionTests
         inherited.AgentRegistry.Value.Should().Be("ghcr.io/example");
         inherited.AgentRegistry.Source.Should().Be(ResolutionSource.GlobalDefault);
         inherited.AgentVersion.Value.Should().Be("0.50.0");
+    }
+
+    // 2026-12-02-cd21: a cleared Settings field stores "" — what a project inherits is then the
+    // built-in registry, said as such, never a blank the dashboard would show as "nothing".
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    [InlineData("ghcr.io/codeably-ai")] // never stored: the property's own default
+    public void InheritedProjection_ABlankGlobalRegistry_IsTheBuiltInDefault(string blank)
+    {
+        var (_, projection) = BuildOver(new SandboxGlobalConfig { AgentRegistry = blank }, ("plain", null));
+
+        foreach (var inherited in new[] { projection.ProcessWide(), projection.ByProject()["plain"] })
+            inherited.AgentRegistry.Should().Be(
+                new ResolvedValue<string>("ghcr.io/codeably-ai", ResolutionSource.CodeDefault));
     }
 
     [Fact]
