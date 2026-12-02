@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.251.0](https://github.com/codeably-ai/codeably/compare/v0.250.0...v0.251.0) (2026-12-02)
+
+
+### Features
+
+* hard cut of the Agent Smith names, images to ghcr.io/codeably-ai (2026-12-02-01f0) ([86216b2](https://github.com/codeably-ai/codeably/commit/86216b22469d337d357d629181f3bfea940d4ee7))
+* **images:** publish only to ghcr.io/codeably-ai, pull sandbox images from there, carrier variables CODEABLY_ at wire protocol 4 (2026-12-02-01f0a) ([00fb6ad](https://github.com/codeably-ai/codeably/commit/00fb6ad880f7b54c38d18a8edabce4ef53c074eb))
+* **rename:** hard cut — old config, env, header and browser-key names are no longer read; upgrade page is a one-time checklist (2026-12-02-01f0b) ([8ac05fc](https://github.com/codeably-ai/codeably/commit/8ac05fcf9c677707f6ff50983f55f91f8e48f14f))
+
 ## [0.250.0](https://github.com/codeably-ai/codeably/compare/v0.249.0...v0.250.0) (2026-12-02)
 
 
