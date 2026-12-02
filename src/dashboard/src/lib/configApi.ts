@@ -1229,6 +1229,8 @@ export interface PocRolloutSetting {
   deadlineSeconds: number;
   endMarginSeconds: number;
   commitAllowanceSeconds: number;
+  /** 2026-12-02-d5ff: without Argo CD, how long a run waits for the PoC's address to answer; 0 checks nothing. */
+  addressWaitSeconds: number;
 }
 
 /** 2026-12-01-b518c: agentsmith.yml pocs.display — the largest picture an owner may give a PoC, in KB. */

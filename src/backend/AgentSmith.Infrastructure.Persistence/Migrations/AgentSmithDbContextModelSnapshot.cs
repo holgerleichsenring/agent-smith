@@ -1181,6 +1181,10 @@ namespace AgentSmith.Infrastructure.Persistence.Migrations
                     b.Property<string>("ImageVerdictJson")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("LiveUrl")
+                        .HasMaxLength(512)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("ManifestJson")
                         .HasColumnType("TEXT");
 

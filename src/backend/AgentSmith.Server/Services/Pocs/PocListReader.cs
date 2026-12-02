@@ -32,9 +32,10 @@ internal sealed class PocListReader(
         var latest = await pocs.LatestRevisionsAsync([.. rows.Select(p => p.Id)], ct);
         var expired = await audit.LatestAsync([.. rows.Select(p => p.Id)], AgentSmith.Contracts.Pocs.PocActs.Expired, ct); // 2026-11-23-c81ee
         var last = await runs.RunsAsync([.. rows.Select(p => p.LastRunId).OfType<string>()], ct); // 2026-12-01-b518b
+        var running = await pocs.RunningRolloutsAsync([.. rows.Select(p => p.Id)], ct); // 2026-12-02-d5ff
         var mayImport = !access.Enforcing || access.HoldsEverywhere(user, Write);
         return new PocListAnswer(
-            [.. rows.Select(poc => Item(poc, config.Pocs, LastOf(poc, last)) with
+            [.. rows.Select(poc => Item(poc, config.Pocs, LastOf(poc, last), running.GetValueOrDefault(poc.Id)) with
             {
                 SharedWithYou = poc.IsCoMaker(me), // 2026-12-01-9351b
                 LatestRevision = latest.TryGetValue(poc.Id, out var n) ? n : null,
@@ -54,17 +55,17 @@ internal sealed class PocListReader(
         poc.LastRunId is { } id && last.TryGetValue(id, out var run) ? run : null;
 
     // 2026-12-01-b518b: the state shown (PocStates.Shown) and the last run's failure.
-    private static PocListItem Item(Poc poc, PocsConfig pocs, PocLastRun? last)
+    private static PocListItem Item(Poc poc, PocsConfig pocs, PocLastRun? last, PocRunningRollout? running)
     {
         var host = pocs.Targets.FirstOrDefault(t => string.Equals(t.Name, poc.Target, StringComparison.OrdinalIgnoreCase))
             ?.HostOf(poc.Address); // 2026-12-01-b518d
-        return new PocListItem(poc.Id, poc.Name, poc.Project, poc.Target, host, PocStates.Shown(poc.State, poc.Revision, last), poc.OwnerName,
+        return new PocListItem(poc.Id, poc.Name, poc.Project, poc.Target, host, PocStates.Shown(poc.State, last, running), poc.OwnerName,
             poc.LastRunId)
         {
             LastFailure = PocLastFailureView.Map(last),
             ImageVersion = poc.ImageSetId, // 2026-12-01-b518c
             Title = poc.Title, Address = poc.Address, // 2026-12-01-b518d
-            Url = poc.State == PocStates.Ready && host is not null ? $"https://{host}" : null, // 2026-12-01-7cfbc, as the detail
+            Url = poc.State == PocStates.Ready ? PocRunningRollout.UrlOf(host, running) : null, // 2026-12-01-7cfbc, as the detail
         };
     }
 }

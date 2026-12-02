@@ -19,6 +19,8 @@ import { atWords, gistOf } from "./chainWords";
 const ROLLOUT_STATES: Record<string, TextKey> = {
   healthy: "pocs.rollout.state.healthy",
   failed: "pocs.rollout.state.failed",
+  unfollowed: "pocs.rollout.state.unfollowed", // 2026-12-02-d5ff
+  refused: "pocs.rollout.state.refused",
 };
 
 export interface RevisionStoryProps {

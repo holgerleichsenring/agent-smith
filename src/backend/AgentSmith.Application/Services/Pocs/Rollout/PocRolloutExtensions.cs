@@ -17,6 +17,7 @@ public static class PocRolloutExtensions
         services.TryAddSingleton(TimeProvider.System);
         return services.AddSingleton<PocRolloutVerdict>().AddSingleton<PocRolloutExpectation>().AddTransient<PocRolloutLines>()
             .AddTransient<PocRolloutDeadline>().AddTransient<PocRolloutWatch>().AddTransient<PocRolloutRecord>()
+            .AddTransient<PocAddressWatch>().AddTransient<PocNotFollowedRecord>() // 2026-12-02-d5ff
             .AddTransient<ICommandHandler<PocRolloutFollowContext>, PocRolloutFollowHandler>();
     }
 }

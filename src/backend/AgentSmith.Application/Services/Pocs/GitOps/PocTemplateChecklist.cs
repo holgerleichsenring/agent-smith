@@ -52,7 +52,7 @@ public sealed class PocTemplateChecklist(PocVariablesReach reach, PocSealedScope
 
     private static IEnumerable<Item> Argo(PocTargetConfig target, List<YamlMappingNode> docs, string name)
     {
-        if (target.Argo is not { } argo) yield break;
+        if (target.Argo is not { IsConnected: true } argo) yield break; // 2026-12-02-d5ff: only a connected Argo CD reads it
         var app = docs.FirstOrDefault(d => Is(d, "Application", name));
         var project = app is null ? null : PocYamlTree.MapOf(app, "spec") is { } spec ? PocYamlTree.Text(spec, "project") : null;
         var ok = app is not null && (string.IsNullOrWhiteSpace(argo.Project) || project == argo.Project.Trim());

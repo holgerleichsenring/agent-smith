@@ -10,6 +10,7 @@ import { DrawerSection, NumberField, SelectField, TextField, keep } from "./form
 // PocArgoConfig.Problems() names. 2026-11-30-c7d6: the block is optional — untouched it is sent as null.
 // 2026-12-01-f674: read-only status — the operator's app-of-apps deploys each PoC's file, so the ApplicationSet fields
 // are gone; http to any host is accepted, and the URL's (i) and Test connection say what it costs.
+// 2026-12-02-d5ff: the section says it is optional; a url without a token is saved and counts as not connected.
 
 export const ARGO_URL_PLACEHOLDER = "https://argocd.example.internal";
 

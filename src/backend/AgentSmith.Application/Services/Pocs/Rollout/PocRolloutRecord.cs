@@ -12,8 +12,8 @@ namespace AgentSmith.Application.Services.Pocs.Rollout;
 /// rolled to); a stop, start or apply leaves it untouched, and any failed act leaves the PoC's state exactly as it was —
 /// a transient Argo issue must not mark a healthy revision failed. A settled delete (the Application answers 404) deletes
 /// the PoC and frees its name; a failed delete writes nothing.</para>
-/// <para>2026-11-30-c7d6: a target without argo follows nothing — the PoC takes the state the commit asked for (deleted
-/// for a delete), no revision's rollout state is written, and the sentence says the rollout is not followed.</para>
+/// <para>2026-11-30-c7d6: a target without argo follows nothing; 2026-12-02-d5ff: <see cref="PocNotFollowedRecord"/>
+/// ends such a follow, and a refused one.</para>
 /// </summary>
 public sealed class PocRolloutRecord(IPocRolloutStore store, TimeProvider clock)
 {
@@ -22,20 +22,6 @@ public sealed class PocRolloutRecord(IPocRolloutStore store, TimeProvider clock)
         ArgumentNullException.ThrowIfNull(end);
         if (end.Expected.Absent) return await GoneAsync(end, ct);
         return end.Reading.Kind == PocRolloutReadingKind.Settled ? await SettledAsync(end, ct) : await FailedAsync(end, ct);
-    }
-
-    public async Task<CommandResult> UnfollowedAsync(long pocId, string name, int revision, PocRolloutExpected expected, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(expected);
-        const string notFollowed = "the rollout is not followed: pocs.targets[].argo is not set";
-        if (expected.Absent)
-        {
-            await store.RecordDeletedAsync(pocId, ct);
-            return CommandResult.Ok($"The deployment file of '{name}' is removed; {notFollowed}. The PoC is deleted and its name is free.");
-        }
-        var state = expected.Replicas > 0 ? PocStates.Ready : PocStates.Stopped;
-        await store.RecordOutcomeAsync(new PocRolloutOutcome(pocId, revision, null, clock.GetUtcNow(), state), ct);
-        return CommandResult.Ok($"Revision {revision} of '{name}' is committed; {notFollowed}. The PoC is {state} as committed.");
     }
 
     /// <summary>2026-12-01-7adec: a delete that removed nothing from GitOps — the file was already gone, so there is nothing

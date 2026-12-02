@@ -7,7 +7,9 @@ import type { RunStepRow } from "@/lib/runStepsApi";
 // can. A stage after one that failed was not reached. Pure: the story, the revision strip and the Rollout page's pipeline
 // jobs all read this one model.
 
-export type ChainLook = "done" | "running" | "pending" | "bad";
+// 2026-12-02-d5ff: "note" — committed, Argo CD not connected, so nobody followed it; "warn" — Argo CD refused to be read.
+// Neither is a failure: nothing after them is "not reached".
+export type ChainLook = "done" | "running" | "pending" | "bad" | "note" | "warn";
 
 export const CHAIN_STAGES = [
   "upload", "codeScan", "sourceCommit", "build", "imageScan", "push", "seal", "gitops", "rollout", "live",
@@ -23,6 +25,8 @@ export interface ChainRevision {
   digest?: string | null;
   rolloutState?: string | null;
   rolloutAt?: string | null;
+  /** 2026-12-02-d5ff: the address that answered after a follow without Argo CD. */
+  liveUrl?: string | null;
   uploadedAt?: string | null;
   /** This revision is the one the PoC runs. */
   current?: boolean;
@@ -65,13 +69,19 @@ function pipelineLooks(build: ChainLook, imageBlocked: boolean): [ChainLook, Cha
   return [build, "pending", "pending"];
 }
 
+/** 2026-12-02-d5ff: a rollout Argo CD did not follow reads as a note or a warning, whatever its step's end. */
+function notFollowedLook(revision: ChainRevision): ChainLook | null {
+  return revision.rolloutState === "unfollowed" ? "note" : revision.rolloutState === "refused" ? "warn" : null;
+}
+
 function looksFromSteps(revision: ChainRevision, steps: RunStepRow[]): Looks {
   const look = (id: ChainStageId) => stepLook(steps.find((row) => commandKey(row) === COMMAND[id]));
   const imageBlocked = revision.state === "blocked" && revision.blockedStage === "image";
   const [build, imageScan, push] = pipelineLooks(look("build"), imageBlocked);
+  const rollout = look("rollout");
   return {
     upload: look("upload"), codeScan: look("codeScan"), sourceCommit: look("sourceCommit"), build, imageScan, push,
-    seal: look("seal"), gitops: look("gitops"), rollout: look("rollout"),
+    seal: look("seal"), gitops: look("gitops"), rollout: rollout === "done" ? notFollowedLook(revision) ?? rollout : rollout,
   };
 }
 
@@ -87,7 +97,7 @@ function looksFromRevision(revision: ChainRevision): Looks {
     codeScan: codeBlocked ? "bad" : scanned ? "done" : "pending",
     sourceCommit: commitSha ? "done" : "pending",
     build, imageScan, push, seal: rolledOut, gitops: rolledOut,
-    rollout: rolloutState === "healthy" ? "done" : rolloutState === "failed" ? "bad" : "pending",
+    rollout: rolloutState === "healthy" ? "done" : rolloutState === "failed" ? "bad" : notFollowedLook(revision) ?? "pending",
   };
 }
 
@@ -125,11 +135,19 @@ function sentenceOf(id: ChainStageId, look: ChainLook, revision: ChainRevision):
 }
 
 function liveStage(revision: ChainRevision, rollout: ChainLook, url: string | null): ChainStage {
+  if (rollout === "note" || rollout === "warn") return answeredStage(revision, url);
   if (rollout !== "done") return { id: "live", look: "pending", sentence: "pocs.story.live.pending" };
   if (!revision.current) return { id: "live", look: "done", sentence: "pocs.story.live.past" };
   return url
     ? { id: "live", look: "done", sentence: "pocs.story.live.done", url }
     : { id: "live", look: "done", sentence: "pocs.story.live.notServing" };
+}
+
+// 2026-12-02-d5ff: without Argo CD the address check decides Live — done once it answered, else waiting with a sentence.
+function answeredStage(revision: ChainRevision, url: string | null): ChainStage {
+  if (!revision.liveUrl) return { id: "live", look: "pending", sentence: "pocs.story.live.unconfirmed" };
+  if (!revision.current) return { id: "live", look: "done", sentence: "pocs.story.live.past" };
+  return { id: "live", look: "done", sentence: "pocs.story.live.answered", url: url ?? revision.liveUrl };
 }
 
 function notReachedAfterTheFirstBad(stages: ChainStage[]): ChainStage[] {

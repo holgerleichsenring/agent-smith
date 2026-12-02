@@ -12,6 +12,8 @@ interface StateLook {
 
 export const POC_STATES: Readonly<Record<string, StateLook>> = {
   ready: { label: "pocs.state.ready", dot: "ok" },
+  // 2026-12-02-d5ff: shown only — ready, but Argo CD did not follow its rollout and its address did not answer.
+  deployed: { label: "pocs.state.deployed", dot: "idle" },
   importing: { label: "pocs.state.importing", dot: "run" },
   blocked: { label: "pocs.state.blocked", dot: "bad" },
   failed: { label: "pocs.state.failed", dot: "bad" },

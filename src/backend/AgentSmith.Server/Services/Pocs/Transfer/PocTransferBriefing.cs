@@ -22,7 +22,7 @@ internal sealed class PocTransferBriefing(TicketProjects projects, PocTransferBr
         ArgumentNullException.ThrowIfNull(report);
         var host = projects.Config().Pocs.Targets
             .FirstOrDefault(t => string.Equals(t.Name, poc.Target, StringComparison.OrdinalIgnoreCase))?.HostOf(poc.Address);
-        var url = poc.State == PocStates.Ready && host is not null ? $"https://{host}" : null;
+        var url = poc.State == PocStates.Ready ? revision.LiveUrl ?? PocRunningRollout.UrlOf(host, null) : null; // 2026-12-02-d5ff
         return brief.Compose(new PocTransferFacts(string.IsNullOrWhiteSpace(poc.Title) ? poc.Name : poc.Title, poc.Name, url,
             poc.OwnerName, report.Mark, PocScanVerdict.FromJson(revision.VerdictJson), PocScanVerdict.FromJson(revision.ImageVerdictJson),
             SetLine(report.Read, notAttached), note));

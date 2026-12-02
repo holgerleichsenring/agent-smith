@@ -68,7 +68,7 @@ export const POC_GITOPS_DEFAULTS: PocGitOpsSetting = { commitAttempts: 3, maxFol
 /** 2026-11-23-c81ec: the server's rollout defaults (PocRolloutConfig) and the PoC run wall-time budget; like archive,
  *  always sent back. */
 export const POC_ROLLOUT_DEFAULTS: PocRolloutSetting = {
-  pollSeconds: 10, deadlineSeconds: 600, endMarginSeconds: 60, commitAllowanceSeconds: 120,
+  pollSeconds: 10, deadlineSeconds: 600, endMarginSeconds: 60, commitAllowanceSeconds: 120, addressWaitSeconds: 180,
 };
 
 export const POC_RUN_WALL_TIME_SECONDS_DEFAULT = 2700;
@@ -237,6 +237,7 @@ const ROLLOUT_FIELDS: { key: keyof PocRolloutSetting; label: TextKey; help: Text
   { key: "deadlineSeconds", label: "config.pocs.rollout.deadlineSeconds", help: "config.pocs.rollout.deadlineSeconds.help" },
   { key: "endMarginSeconds", label: "config.pocs.rollout.endMarginSeconds", help: "config.pocs.rollout.endMarginSeconds.help" },
   { key: "commitAllowanceSeconds", label: "config.pocs.rollout.commitAllowanceSeconds", help: "config.pocs.rollout.commitAllowanceSeconds.help" },
+  { key: "addressWaitSeconds", label: "config.pocs.rollout.addressWaitSeconds", help: "config.pocs.rollout.addressWaitSeconds.help" }, // 2026-12-02-d5ff
 ];
 
 const LIFETIME_FIELDS: { key: keyof PocLifetimeSetting; label: TextKey; help: TextKey }[] = [

@@ -31,9 +31,10 @@ internal sealed class PocDetailReader(
         var mayManage = access.MayManage(user, poc); // 2026-12-01-9351b
         var entries = await audit.ListAsync(poc.Id, ct);
         var last = poc.LastRunId is { } runId && (await runs.RunsAsync([runId], ct)).TryGetValue(runId, out var run) ? run : null;
+        var running = (await pocs.RunningRolloutsAsync([poc.Id], ct)).GetValueOrDefault(poc.Id); // 2026-12-02-d5ff
         var expired = entries.Where(e => e.Act == PocActs.Expired).Select(e => (long?)e.AtTicks).Max(); // 2026-11-23-c81ee
         return new PocDetailAnswer(poc.Id, poc.Name, poc.Project, poc.Target, host,
-            poc.State == PocStates.Ready && host is not null ? $"https://{host}" : null, PocStates.Shown(poc.State, poc.Revision, last),
+            poc.State == PocStates.Ready ? PocRunningRollout.UrlOf(host, running) : null, PocStates.Shown(poc.State, last, running),
             poc.OwnerName, poc.LastRunId,
             new PocDesiredView(poc.Replicas, poc.Revision, poc.ImageDigest, poc.ReadinessPath), subject.IsDeletePending, mayAct,
             Acts(subject, mayAct, mayManage), config.ReadinessPathMaxChars,
@@ -65,7 +66,7 @@ internal sealed class PocDetailReader(
         var max = projects.Config().Pocs.ReadinessPathMaxChars;
         return new PocRevisionsAnswer([.. (await pocs.RevisionsAsync(poc.Id, ct)).Select(r => new PocRevisionRow(
             r.Number, r.State, r.Digest, r.RolloutState, r.RolloutAtTicks is { } at ? new DateTimeOffset(at, TimeSpan.Zero) : null,
-            r.RunId, r.CommitSha, mayAct && MayRollBack(subject, r, max), r.Number == poc.Revision, r.CreatedAt, r.BlockedStage))]);
+            r.RunId, r.CommitSha, mayAct && MayRollBack(subject, r, max), r.Number == poc.Revision, r.CreatedAt, r.BlockedStage) { LiveUrl = r.LiveUrl })]);
     }
 
     private bool MayRollBack(PocActSubject poc, PocRevision revision, int max) =>

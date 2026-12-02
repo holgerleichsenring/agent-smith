@@ -25,13 +25,15 @@ internal sealed class PocRolloutReader(PocRepository pocs, PocRolloutRepository 
         var last = poc.LastRunId is { } lastId && (await runs.RunsAsync([lastId], ct)).TryGetValue(lastId, out var run) ? run : null;
         var config = projects.Config();
         var target = config.Pocs.Targets.FirstOrDefault(t => string.Equals(t.Name, poc.Target, StringComparison.OrdinalIgnoreCase));
-        var healthy = revision?.RolloutState == PocRolloutStates.Healthy && poc.State == PocStates.Ready;
+        // 2026-12-02-d5ff: a revision committed without Argo CD gives its address once it answered the check.
+        var healthy = (revision?.RolloutState == PocRolloutStates.Healthy || revision?.LiveUrl is not null) && poc.State == PocStates.Ready;
+        var running = (await pocs.RunningRolloutsAsync([poc.Id], ct)).GetValueOrDefault(poc.Id);
         var host = target?.HostOf(poc.Address); // 2026-12-01-b518d
         var repoUrl = target is null ? null : repos.GitOps(config, target).Repo?.Url;
-        return new PocRolloutAnswer(poc.Id, poc.Name, runId, revision?.Number, PocStates.Shown(poc.State, poc.Revision, last),
+        return new PocRolloutAnswer(poc.Id, poc.Name, runId, revision?.Number, PocStates.Shown(poc.State, last, running),
             revision?.RolloutState,
             revision?.RolloutAtTicks is { } ticks ? new DateTimeOffset(ticks, TimeSpan.Zero) : null,
-            healthy && !string.IsNullOrWhiteSpace(host) ? $"https://{host}" : null, revision?.PipelineUrl, revision?.CommitSha,
+            healthy ? revision?.LiveUrl ?? PocRunningRollout.UrlOf(host, null) : null, revision?.PipelineUrl, revision?.CommitSha,
             revision?.RolloutCommitSha, CommitUrl(repoUrl, revision?.RolloutCommitSha)) { Title = poc.Title };
     }
 

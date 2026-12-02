@@ -25,8 +25,10 @@ public sealed class PocRolloutRepository(IUnitOfWork unitOfWork)
             ?? await revisions.Where(r => r.Number == poc.Revision).FirstOrDefaultAsync(ct);
     }
 
+    // 2026-12-02-d5ff: a revision committed without Argo CD following it counts too (PocRolloutStates.IsDeployed).
     public Task<bool> HasHealthyRolloutAsync(long pocId, CancellationToken ct) =>
-        unitOfWork.Set<PocRevision>().AsNoTracking().AnyAsync(r => r.PocId == pocId && r.RolloutState == PocRolloutStates.Healthy, ct);
+        unitOfWork.Set<PocRevision>().AsNoTracking().AnyAsync(r => r.PocId == pocId && (r.RolloutState == PocRolloutStates.Healthy
+            || r.RolloutState == PocRolloutStates.Unfollowed || r.RolloutState == PocRolloutStates.Refused), ct);
 
     public Task RecordCommitAsync(long pocId, int revision, string commitSha, CancellationToken ct) =>
         unitOfWork.Set<PocRevision>().Where(r => r.PocId == pocId && r.Number == revision)
@@ -40,6 +42,9 @@ public sealed class PocRolloutRepository(IUnitOfWork unitOfWork)
             await unitOfWork.Set<PocRevision>().Where(r => r.PocId == outcome.PocId && r.Number == outcome.Revision)
                 .ExecuteUpdateAsync(set => set.SetProperty(r => r.RolloutState, rollout)
                     .SetProperty(r => r.RolloutAtTicks, outcome.At.UtcTicks), ct);
+        if (outcome.WritesLiveUrl) // 2026-12-02-d5ff
+            await unitOfWork.Set<PocRevision>().Where(r => r.PocId == outcome.PocId && r.Number == outcome.Revision)
+                .ExecuteUpdateAsync(set => set.SetProperty(r => r.LiveUrl, outcome.LiveUrl), ct);
         if (outcome.PocState is { } state)
             await unitOfWork.Set<Poc>().Where(p => p.Id == outcome.PocId).ExecuteUpdateAsync(set => set.SetProperty(p => p.State, state), ct);
         await transaction.CommitAsync(ct);

@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-d5ff
+goal: "Argo CD is optional per PoC target: without it, or when it refuses, the Rollout step ends deployed (neutral or a warning), Live checks the PoC's address, and the PoC is not red."
+
+applies_to: "default (PocArgoConfig, ArgoCdException, PocRolloutFollowHandler, PocRolloutRecord, PocAddressWatch, IPocAddressProbe, PocRolloutStates, PocStates.Shown, readers, PocRevisions.LiveUrl + 3 migrations, pocs.rollout.address_wait_seconds) + dashboard (pocChain, story, Rollout page, detail warning, PoC state words, Argo form)"
+
+requires: [2026-11-23-c81ec, 2026-11-30-c7d6, 2026-12-01-b518b, 2026-12-01-2e9e, 2026-12-01-7adeb, 2026-12-01-7cfbc]
+
+upgrade_impact: "Behind pocs.enabled. New nullable column PocRevisions.LiveUrl (three providers). New config key pocs.rollout.address_wait_seconds (default 180). PocRevisions.RolloutState gains 'unfollowed' and 'refused'. An argo block without token_secret is accepted and counts as not connected. A shown PoC state 'deployed' (row stays ready)."
+
+facts:
+  - claim: "A target without an argo block already follows nothing: UnfollowedAsync writes the PoC ready/stopped and NO rollout state, so the story's rollout and Live read only the run steps."
+    evidence: "src/backend/AgentSmith.Application/Services/Handlers/PocRolloutFollowHandler.cs:43, src/backend/AgentSmith.Application/Services/Pocs/Rollout/PocRolloutRecord.cs:27-39"
+  - claim: "Any non-transient ArgoCdException (401/403 refusal, a token secret without value) fails the run and records nothing, so the row keeps 'importing'."
+    evidence: "src/backend/AgentSmith.Application/Services/Handlers/PocRolloutFollowHandler.cs:61-65, src/backend/AgentSmith.Infrastructure/Services/Factories/ArgoCdClientFactory.cs:26-33"
+  - claim: "Header vs story: the header shows PocStates.Shown, which derives 'failed' only for an importing row WITHOUT a revision; the GitOps commit already put a revision on the row, so a run failed at Rollout still reads 'importing' while the story (run steps) shows Rollout failed."
+    evidence: "src/backend/AgentSmith.Contracts/Pocs/PocStates.cs:28-33, src/backend/AgentSmith.Server/Services/Pocs/Detail/PocDetailReader.cs:36"
+  - claim: "An argo block with an empty token_secret is a blocking problem today, so a url cannot be saved before a token exists."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocArgoConfig.cs:37-39"
+  - claim: "The PoC URL is always https://<host> (domain_pattern carries no scheme)."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Detail/PocDetailReader.cs:36, src/backend/AgentSmith.Contracts/Models/Configuration/PocTargetHosts.cs"
+
+scope:
+  in: >
+    CONNECTED: PocArgoConfig.IsConnected = url and token_secret both set. Problems: an empty token_secret is no longer a
+    problem (not connected yet); url is checked once url or token_secret is set. The follow handler treats a target whose
+    argo is null or not connected as NOT CONNECTED.
+    REFUSAL: ArgoCdException.IsRefusal — 401/403 (ArgoCdHttp) and a token secret without a readable value (factory). A
+    refusal during a deploy/act follow ends the step OK as REFUSED (a warning), keeping 2e9e's sentence; other
+    non-transient errors (no JSON, bad url) still fail. A real Degraded/sync error still fails (unchanged). A delete keeps
+    7adec: refused fails, not connected deletes.
+    NOT FOLLOWED (not connected or refused, not a delete): the GitOps commit sha is recorded in both branches (the
+    Rollout page's link); the follow budget (PocRolloutDeadline) is computed in both. For a ready PoC with a host,
+    PocAddressWatch checks the address FIRST; then ONE RecordOutcomeAsync writes the PoC ready (replicas > 0) or stopped,
+    as committed, the revision's RolloutState 'unfollowed' or 'refused' for poc-deploy and rollback (stop/start/apply
+    leave it, as a settled act does), and the revision's LiveUrl (scheme://host that answered, null when none or no
+    check — a stop clears it, a start re-checks). The step sentence says: committed to the GitOps repo; Argo CD is not
+    connected (which key) / refused (2e9e's sentence naming BOTH causes, so a refused PoC whose address did not answer is
+    said to maybe not run), so codeably does not follow the rollout; and the address answered (url, status) or did not
+    within the wait (a note, never a failure).
+    ADDRESS CHECK: GET https://<host><readiness path or '/'>, then http://… when https gets no answer (the test cluster
+    serves http); redirects not followed; any status below 500 = answered; connection error, TLS error, timeout or 5xx =
+    no answer. Polled every pocs.rollout.poll_seconds, which is also each request's timeout (one request never delays the
+    next reading), until answered or pocs.rollout.address_wait_seconds (default 180, 0-1800, 0 = no check; reason: the
+    app-of-apps reads the GitOps repo every 3 minutes by default, so a new file reaches the cluster within that, and a
+    longer wait holds the PoC's run slot for a check that decides nothing) or the follow budget ends. Probe in
+    Infrastructure (IPocAddressProbe, own named HttpClient, no redirects) refuses a host resolving to loopback or
+    link-local (metadata) addresses: the host is the operator's pattern plus a person's label.
+    URL: detail, list, transfer briefing and Rollout answer show the running revision's LiveUrl when set, else
+    https://<host> as today — so an http-only cluster links http once it answered.
+    STATES: PocRolloutStates gains Unfollowed and Refused; IsDeployed(healthy|unfollowed|refused) lets rollback target such
+    a revision and counts for HasHealthyRolloutAsync (old pods still serve). PocTemplateChecklist reads IsConnected. PocStates.Shown(state, lastRun, running): importing + last run failed = failed (revision no longer
+    required — header and story both read the last run); ready + running revision unfollowed/refused without a LiveUrl = 'deployed' (shown only, never stored). Detail, list and Rollout readers pass the running revision's
+    rollout (PocRepository.RunningRolloutsAsync). Revision rows carry liveUrl.
+    DASHBOARD: state word 'deployed' = 'Deployed, not followed' / 'Bereitgestellt, nicht verfolgt' (neutral dot);
+    pocChain looks 'note' (unfollowed) and 'warn' (refused) for the rollout stage, overriding the step's done; Live: done
+    with the url when the address answered, else pending with 'not confirmed' sentence; gist not red; notReachedAfterTheFirstBad
+    ignores warn; RevisionStory ROLLOUT_STATES and PocRolloutPage (rolloutEnded, badge, sub) know both values; Rollout page badge
+    and sub-sentence for both; detail page shows an amber warning (not role=alert) for a refused current revision with
+    the fix (token / root application) and the Rollout page link; Argo form title says optional, help says what happens
+    without it.
+    RETRY: unchanged — a retry re-runs the follow, which now ends deployed under the same rules.
+  out: "A scheme setting for the PoC's public URL. Re-checking the address outside a run. Changing delete semantics."
+
+steps:
+  - id: contracts
+    action: "PocArgoConfig.IsConnected + Problems; ArgoCdException.IsRefusal (+ ArgoCdHttp, factory); PocRolloutStates; PocStates.Deployed + Shown; PocRolloutOutcome.LiveUrl; PocRolloutConfig.AddressWaitSeconds + Problems; IPocAddressProbe + answer; schema, example, docs."
+  - id: storage
+    action: "PocRevision.LiveUrl, repository write (outcome), HasHealthyRolloutAsync via IsDeployed, RunningRolloutsAsync, three migrations."
+  - id: application
+    action: "PocAddressWatch, PocRolloutRecord.NotFollowedAsync, handler branches; HttpPocAddressProbe + DI."
+  - id: server
+    action: "Readers pass the running rollout; revision row addressAnsweredAt; rollout answer url."
+  - id: dashboard
+    action: "pocsApi types, pocStates, pocChain + ChainStages + gist, RevisionStory, PocRolloutPage, detail warning, Argo form words, i18n en/de, CSS."
+  - id: tests
+    action: "Below."
+
+tests:
+  - "PocArgoConfigTests: empty block and url-without-token have no problems; IsConnected only with both"
+  - "PocRolloutFollowHandlerTests: not connected -> ok, unfollowed, ready, LiveUrl recorded, commit sha recorded; Argo 403 -> ok, refused, sentence keeps 2e9e's causes; healthy -> healthy; Degraded -> fail; delete + 403 still fails; stop clears LiveUrl"
+  - "PocAddressWatchTests (fake probe): https answers; https no answer then http answers; 5xx/no answer until the wait ends -> null with a note; wait 0 -> no request"
+  - "HttpPocAddressProbeTests: status < 500 answered, 5xx not, redirect not followed, loopback refused"
+  - "PocStatesTests: importing + revision + failed last run -> failed; ready + unfollowed/refused without LiveUrl -> deployed; with -> ready"
+  - "pocChain tests: unfollowed -> rollout note, live pending/done by answer; refused -> warn, nothing after it not reached; gist not bad"
+  - "PocDetailPage/RevisionStory/PocRolloutPage tests: warning banner for refused with the fix, neutral state word, no failure alert"
+
+done:
+  - "A PoC on a target without Argo CD, or with Argo CD refusing, deploys green/neutral; affected tests and the full gate green."

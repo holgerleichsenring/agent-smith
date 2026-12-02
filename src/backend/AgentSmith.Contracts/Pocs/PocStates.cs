@@ -22,13 +22,22 @@ public static class PocStates
     /// PoC that never deployed stays live until c81ee removes it with its purged upload.</summary>
     public static bool IsLive(string state) => state is not (Refused or Deleted);
 
-    /// <summary>2026-12-01-b518b: an import that failed before anything was deployed — the row is importing, holds no
-    /// revision, and its last run finished without success. The row keeps 'importing': a stored 'failed' without a revision
-    /// would read as a pending delete (PocActSubject.IsDeletePending, PocGitOpsSubject.IsGone).</summary>
-    public static bool ImportFailed(string state, int? revision, PocLastRun? lastRun) =>
-        state == Importing && revision is null && lastRun is { HasFailed: true };
+    /// <summary>2026-12-02-d5ff: a SHOWN state, never stored — the row is ready, but its running revision was committed
+    /// without Argo CD following it and its address did not answer: 'Deployed, not followed'.</summary>
+    public const string Deployed = "deployed";
 
-    /// <summary>2026-12-01-b518b: the state a person is shown — failed for an <see cref="ImportFailed"/> PoC, else the row's.</summary>
-    public static string Shown(string state, int? revision, PocLastRun? lastRun) =>
-        ImportFailed(state, revision, lastRun) ? Failed : state;
+    /// <summary>2026-12-01-b518b: an import that failed before it ever ran — the row is importing and its last run finished
+    /// without success. The row keeps 'importing': a stored 'failed' without a revision would read as a pending delete
+    /// (PocActSubject.IsDeletePending, PocGitOpsSubject.IsGone). 2026-12-02-d5ff: whether the GitOps commit already put a
+    /// revision on the row no longer matters — the story reads the same last run, so header and story agree.</summary>
+    public static bool ImportFailed(string state, PocLastRun? lastRun) => state == Importing && lastRun is { HasFailed: true };
+
+    /// <summary>2026-12-01-b518b: the state a person is shown — failed for an <see cref="ImportFailed"/> PoC; 2026-12-02-d5ff:
+    /// <see cref="Deployed"/> for a ready PoC whose running revision was not followed and whose address did not answer;
+    /// else the row's.</summary>
+    public static string Shown(string state, PocLastRun? lastRun, PocRunningRollout? running = null)
+    {
+        if (ImportFailed(state, lastRun)) return Failed;
+        return state == Ready && running is { LiveUrl: null } && PocRolloutStates.IsNotFollowed(running.RolloutState) ? Deployed : state;
+    }
 }

@@ -370,7 +370,8 @@
             "poll_seconds": { "type": "integer", "minimum": 1, "maximum": 60, "description": "How often the Application and the live Deployment are read. Default 10." },
             "deadline_seconds": { "type": "integer", "minimum": 60, "description": "The longest one follow waits; past it the run fails and the previous version keeps serving. Default 600." },
             "end_margin_seconds": { "type": "integer", "minimum": 30, "description": "How long before the run's wall-time cancel the follow gives up: the step must write its failure and the PoC state before the cancel and its 30 s kill grace land. Default 60." },
-            "commit_allowance_seconds": { "type": "integer", "minimum": 0, "description": "What sealing and the GitOps commit with its re-plans may take between the build and the follow; part of the wall-time check. Default 120." }
+            "commit_allowance_seconds": { "type": "integer", "minimum": 0, "description": "What sealing and the GitOps commit with its re-plans may take between the build and the follow; part of the wall-time check. Default 120." },
+            "address_wait_seconds": { "type": "integer", "minimum": 0, "maximum": 1800, "description": "When Argo CD is not connected or refuses the follow: how long the run waits for the PoC's address (https, then http) to answer below 500, polled every poll_seconds. The app-of-apps reads the GitOps repo every 3 minutes by default, so a new file reaches the cluster within that; a longer wait holds the PoC's run slot for a check that decides nothing. 0 checks nothing. Default 180." }
           }
         },
         "machine": {
@@ -460,10 +461,10 @@
               "argo": {
                 "type": "object",
                 "additionalProperties": false,
-                "description": "The Argo CD a PoC run follows its rollout on, read through its API with an AppProject role token. Optional: without it no rollout is followed. Read-only: your own app-of-apps Application over deploy_root deploys each PoC's file, and the follow reads the Application poc-<name> that file holds.",
+                "description": "The Argo CD a PoC run follows its rollout on, read through its API with an AppProject role token. Optional: without it, or while url or token_secret is empty, no rollout is followed — the run ends deployed, not failed, and checks the PoC's address instead (rollout.address_wait_seconds); a 401/403 from Argo CD is a warning, not a failure. Read-only: your own app-of-apps Application over deploy_root deploys each PoC's file, and the follow reads the Application poc-<name> that file holds.",
                 "properties": {
                   "url": { "type": "string", "description": "The Argo CD server's http or https URL. Over http to a host outside the cluster the role token travels unencrypted; Test connection says so." },
-                  "token_secret": { "type": "string", "description": "The catalog secret holding the AppProject role JWT (argocd proj role create-token)." },
+                  "token_secret": { "type": "string", "description": "The catalog secret holding the AppProject role JWT (argocd proj role create-token). Empty: Argo CD is not connected yet." },
                   "project": { "type": "string", "description": "The AppProject the PoC Applications belong to; set it when the role token is scoped to one, so a delete's follow sees the Application gone. Optional." },
                   "token_warn_days": { "type": "integer", "minimum": 0, "description": "How many days before the token expires the probe and the studio warn: a role token expires silently and every PoC run then fails; two weeks leaves time to mint and store a new one. Default 14." }
                 }

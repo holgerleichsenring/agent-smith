@@ -27,9 +27,9 @@ public sealed class ArgoCdClientFactory(
         return lookup.State switch
         {
             CredentialLookupState.Value => Create(argo, lookup.Value!),
-            CredentialLookupState.Unreadable => throw new ArgoCdException($"{PocArgoConfig.Key}.token_secret of Argo CD {argo.Url}: {lookup}"),
+            CredentialLookupState.Unreadable => throw new ArgoCdException($"{PocArgoConfig.Key}.token_secret of Argo CD {argo.Url}: {lookup}", isRefusal: true),
             _ => throw new ArgoCdException($"{PocArgoConfig.Key}.token_secret names '{argo.TokenSecret}', which holds no value; "
-                + $"set the AppProject role token of Argo CD {argo.Url} there"),
+                + $"set the AppProject role token of Argo CD {argo.Url} there", isRefusal: true), // 2026-12-02-d5ff
         };
     }
 

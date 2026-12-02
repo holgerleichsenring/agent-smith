@@ -1434,6 +1434,20 @@ export const coreMessages = {
   "pocs.state.refused": { en: "Refused", de: "Abgelehnt" },
   "pocs.state.blocked": { en: "Blocked", de: "Blockiert" },
   "pocs.state.ready": { en: "Ready", de: "Bereit" },
+  "pocs.state.deployed": { en: "Deployed, not followed", de: "Bereitgestellt, nicht verfolgt" },
+  "pocs.detail.argoRefused.title": { en: "Argo CD refused to show the rollout.", de: "Argo CD hat den Rollout nicht gezeigt." },
+  "pocs.detail.argoRefused.answered": {
+    en: "The deployment commit is done and the address answers, so the app runs; codeably just cannot follow its rollouts.",
+    de: "Der Deployment-Commit ist erledigt und die Adresse antwortet, die App läuft also; codeably kann ihren Rollouts nur nicht folgen.",
+  },
+  "pocs.detail.argoRefused.unanswered": {
+    en: "The deployment commit is done, but the address did not answer while the run waited, so the app may not be running.",
+    de: "Der Deployment-Commit ist erledigt, aber die Adresse hat nicht geantwortet, solange der Run gewartet hat; die App läuft vielleicht nicht.",
+  },
+  "pocs.detail.argoRefused.fix": {
+    en: "Argo CD answered 401 or 403: either the role token is refused or lacks 'applications, get' (the target's Argo CD token), or the Application does not exist because the root application does not pick up the PoC's file. Fix one of them, then retry; or clear the target's Argo CD settings to stop following.",
+    de: "Argo CD hat mit 401 oder 403 geantwortet: Entweder wird das Rollen-Token abgelehnt oder ihm fehlt 'applications, get' (das Argo-CD-Token des Targets), oder die Application existiert nicht, weil die Root-Application die Datei des PoC nicht aufnimmt. Behebe eins davon und versuche es erneut; oder leere die Argo-CD-Einstellungen des Targets, um nicht mehr zu folgen.",
+  },
   "pocs.state.failed": { en: "Failed", de: "Fehlgeschlagen" },
   "pocs.state.stopped": { en: "Stopped", de: "Gestoppt" },
   "pocs.state.deleted": { en: "Deleted", de: "Gelöscht" },
@@ -1977,10 +1991,10 @@ export const coreMessages = {
   "config.pocs.pairs.remove": { en: "Remove", de: "Entfernen" },
   "config.pocs.pairs.none": { en: "None yet.", de: "Noch keine." },
   // --- PoC Argo CD and rollout (2026-11-23-c81ec) ---
-  "config.pocs.argo.title": { en: "Argo CD", de: "Argo CD" },
+  "config.pocs.argo.title": { en: "Argo CD (optional)", de: "Argo CD (optional)" },
   "config.pocs.argo.help": {
-    en: "Optional. Your own app-of-apps Application deploys each PoC's file; codeably only reads Argo CD to follow each rollout, through the Application poc-<PoC> the file holds, and never syncs, rolls back or deletes. Left empty, no rollout is followed.",
-    de: "Optional. Deine eigene App-of-Apps-Application deployt die Datei jedes PoC; codeably liest Argo CD nur, um jedem Rollout über die Application poc-<PoC> in der Datei zu folgen, und synchronisiert, rollt nie zurück und löscht nie. Leer, wird keinem Rollout gefolgt.",
+    en: "Optional. Your own app-of-apps Application deploys each PoC's file; codeably only reads Argo CD to follow each rollout, through the Application poc-<PoC> the file holds, and never syncs, rolls back or deletes. Without a URL and a token, PoCs still deploy: each run ends 'Deployed, not followed' and checks the PoC's address instead. You can fill in the URL now and the token once you have one.",
+    de: "Optional. Deine eigene App-of-Apps-Application deployt die Datei jedes PoC; codeably liest Argo CD nur, um jedem Rollout über die Application poc-<PoC> in der Datei zu folgen, und synchronisiert, rollt nie zurück und löscht nie. Ohne URL und Token werden PoCs trotzdem deployt: Jeder Run endet mit 'Bereitgestellt, nicht verfolgt' und prüft stattdessen die Adresse des PoC. Die URL kannst du jetzt eintragen, das Token, sobald du eins hast.",
   },
   "config.pocs.argo.url": { en: "Argo CD URL", de: "Argo-CD-URL" },
   "config.pocs.argo.url.help": {
@@ -2028,6 +2042,11 @@ export const coreMessages = {
     de: "30 oder mehr; der Schritt muss sein Scheitern und den PoC-Zustand schreiben, bevor der Wall-Time-Abbruch und seine 30 s Kill-Frist greifen",
   },
   "config.pocs.rollout.commitAllowanceSeconds": { en: "Commit allowance (seconds)", de: "Zeit für den Commit (Sekunden)" },
+  "config.pocs.rollout.addressWaitSeconds": { en: "Address wait without Argo CD (seconds)", de: "Warten auf die Adresse ohne Argo CD (Sekunden)" },
+  "config.pocs.rollout.addressWaitSeconds.help": {
+    en: "Without Argo CD, how long a run waits for the PoC's address to answer (https, then http). 0 to 1800; 0 checks nothing.",
+    de: "Ohne Argo CD: wie lange ein Run auf eine Antwort der PoC-Adresse wartet (https, dann http). 0 bis 1800; 0 prüft nichts.",
+  },
   "config.pocs.rollout.commitAllowanceSeconds.help": {
     en: "0 or more; sealing and the GitOps commit run between the build and the follow",
     de: "0 oder mehr; Versiegeln und der GitOps-Commit laufen zwischen dem Build und dem Verfolgen",
@@ -2088,6 +2107,16 @@ export const coreMessages = {
   "pocs.rollout.state.following": { en: "Following", de: "Wird verfolgt" },
   "pocs.rollout.state.healthy": { en: "Healthy", de: "Healthy" },
   "pocs.rollout.state.failed": { en: "Failed", de: "Gescheitert" },
+  "pocs.rollout.state.unfollowed": { en: "Not followed", de: "Nicht verfolgt" },
+  "pocs.rollout.state.refused": { en: "Argo CD refused", de: "Argo CD hat abgelehnt" },
+  "pocs.rollout.sub.unfollowed": {
+    en: "Committed to the GitOps repo. Argo CD is not connected, so codeably does not follow the rollout.",
+    de: "Ins GitOps-Repo committet. Argo CD ist nicht verbunden, daher verfolgt codeably den Rollout nicht.",
+  },
+  "pocs.rollout.sub.refused": {
+    en: "Committed to the GitOps repo, but Argo CD refused to show the rollout. The Rollout step says why.",
+    de: "Ins GitOps-Repo committet, aber Argo CD hat den Rollout nicht gezeigt. Der Rollout-Schritt sagt, warum.",
+  },
   "pocs.rollout.sub.following": { en: "The run follows Argo CD until the PoC runs.", de: "Der Run folgt Argo CD, bis der PoC läuft." },
   "pocs.rollout.sub.healthy": { en: "The PoC runs at", de: "Der PoC läuft unter" },
   "pocs.rollout.sub.failed": { en: "The rollout did not settle.", de: "Der Rollout ist nicht zur Ruhe gekommen." },
@@ -2105,6 +2134,7 @@ export const coreMessages = {
   "pocs.story.gist.stopped": { en: "Stopped at: {stage}", de: "Angehalten bei: {stage}" },
   "pocs.story.gist.done": { en: "Went through", de: "Durchgelaufen" },
   "pocs.story.gist.waiting": { en: "Waiting", de: "Wartet" },
+  "pocs.story.gist.notFollowed": { en: "Deployed, not followed", de: "Bereitgestellt, nicht verfolgt" },
   "pocs.story.stage.upload": { en: "Upload", de: "Upload" },
   "pocs.story.stage.codeScan": { en: "Code scan", de: "Code-Scan" },
   "pocs.story.stage.sourceCommit": { en: "Source commit", de: "Source-Commit" },
@@ -2144,6 +2174,19 @@ export const coreMessages = {
   "pocs.story.rollout.done": { en: "The new version runs and is healthy.", de: "Die neue Version läuft und ist gesund." },
   "pocs.story.rollout.running": { en: "The cluster is starting the new version.", de: "Der Cluster startet die neue Version." },
   "pocs.story.rollout.pending": { en: "The cluster starts the new version.", de: "Der Cluster startet die neue Version." },
+  "pocs.story.rollout.note": {
+    en: "Committed to the GitOps repo. Argo CD is not connected, so codeably does not follow the rollout.",
+    de: "Ins GitOps-Repo committet. Argo CD ist nicht verbunden, daher verfolgt codeably den Rollout nicht.",
+  },
+  "pocs.story.rollout.warn": {
+    en: "Committed, but Argo CD refused to show the rollout: the token is refused, or the root application does not pick up the PoC's file.",
+    de: "Committet, aber Argo CD hat den Rollout nicht gezeigt: Das Token wird abgelehnt, oder die Root-Application nimmt die Datei des PoC nicht auf.",
+  },
+  "pocs.story.live.answered": { en: "The address answers. Open it, share it.", de: "Die Adresse antwortet. Öffnen und teilen." },
+  "pocs.story.live.unconfirmed": {
+    en: "Not confirmed: the address did not answer while the run waited. It may still come up; a retry checks again.",
+    de: "Nicht bestätigt: Die Adresse hat nicht geantwortet, solange der Run gewartet hat. Sie kann noch kommen; ein erneuter Versuch prüft wieder.",
+  },
   "pocs.story.live.done": { en: "Open it, share it.", de: "Öffnen und teilen." },
   "pocs.story.live.pending": { en: "The address opens once the rollout is healthy.", de: "Die Adresse geht auf, sobald der Rollout gesund ist." },
   "pocs.story.live.past": { en: "Was live until a newer revision took over.", de: "War live, bis eine neuere Revision übernommen hat." },

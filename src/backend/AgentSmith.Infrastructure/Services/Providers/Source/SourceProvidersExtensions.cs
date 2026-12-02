@@ -30,6 +30,12 @@ public static class SourceProvidersExtensions
         services.AddSingleton<IArgoCdClientFactory, ArgoCdClientFactory>(); // 2026-11-23-c81ec
         services.AddHttpClient(ArgoCdClientFactory.ClientName)
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
+        // 2026-12-02-d5ff: the PoC address check — straight out, no redirects, no loopback or link-local host.
+        services.AddSingleton<AgentSmith.Contracts.Pocs.IPocAddressProbe, AgentSmith.Infrastructure.Services.Pocs.HttpPocAddressProbe>();
+        services.AddHttpClient(AgentSmith.Infrastructure.Services.Pocs.HttpPocAddressProbe.ClientName).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+        {
+            AllowAutoRedirect = false, UseProxy = false, ConnectCallback = AgentSmith.Infrastructure.Services.Pocs.PocAddressDial.ConnectAsync,
+        });
         return services;
     }
 }

@@ -25,6 +25,7 @@ import { TransferCard } from "./TransferCard";
 import { TransferredMark } from "./TransferredMark";
 import { PocStory } from "../story/PocStory";
 import { PocFailureLine } from "../PocFailureLine";
+import { ArgoRefusedNote } from "./ArgoRefusedNote";
 import { ROLLOUT_POLL_INTERVAL_MS } from "../rollout/PocRolloutPage";
 import "@/styles/pocs.css";
 
@@ -196,6 +197,7 @@ export function PocDetailView({ poc, revisions, reread }: { poc: PocDetail; revi
           onRetry={retry !== null ? () => void onRetry(retry) : undefined} />
       )}
       {refusal && <div className="poc-refusal" role="alert" data-testid="poc-detail-refusal">{refusal}</div>}
+      {!poc.lastFailure && <ArgoRefusedNote pocId={poc.id} revisions={revisions} />}
       <div className="poc-cols poc-detail-cols">
         <div className="poc-col-main">
           <PocStory poc={poc} revisions={revisions} mayRollBack={poc.acts.rollback} busy={busy} onAct={onAct}
