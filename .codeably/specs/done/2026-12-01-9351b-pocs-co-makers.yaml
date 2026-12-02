@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-01-9351b
+goal: "A PoC has an owner and co-makers; co-makers do everything the owner does but delete and manage people, and each maker sees only PoCs they own or co-make."
+
+applies_to: "default (PocMaker entity + migration x3, PocMembership, PocRouteAccess in ProjectScopeMiddleware, PocActAccess, PoC list, people routes, PoC run steps route, reminders, audit) + dashboard (People panel, list hint, story steps route, i18n) + docs"
+
+requires: [2026-12-01-9351a, 2026-11-23-933da, 2026-12-01-7adea, 2026-12-01-e317]
+
+upgrade_impact: "Migration AddPocMakers adds table PocMakers. PoC-keyed routes need pocs.read / pocs.write (and pocs.overrule) without runs.read: which PoC a caller reaches is decided on the PoC (owner, co-maker, pocs.admin, or runs.read held globally), no longer by a binding of the owner's poc- project. A person reading runs in someone's poc- project through a binding alone no longer reaches that project's PoCs; the overrule route likewise admits pocs.overrule with global runs.read, an owner or a co-maker, not a binding. A reader holding runs.read globally still sees every PoC, as before. After an owner change the PoC's runs keep landing in its original poc- project, so the former owner keeps run-level read through their binding there."
+
+facts:
+  - claim: "PoC routes are scoped by the owner's poc- project: InProject(ProjectFrom.Poc) resolves the row's Project and ProjectScopeMiddleware asks HoldsIn(required, project); a maker gets runs.read there only by the Reader binding provisioned at first import."
+    evidence: "src/backend/AgentSmith.Server/Security/ProjectSourceResolver.cs:29-30, src/backend/AgentSmith.Server/Security/ProjectScopeMiddleware.cs:23-31, src/backend/AgentSmith.Server/Services/Pocs/Import/PocProjectBinding.cs:21-28"
+  - claim: "Acting is MayAct = unenforced, pocs.admin, or pocs.write + runs.read by binding of the PoC's project."
+    evidence: "src/backend/AgentSmith.Server/Security/PocActAccess.cs:21-26"
+  - claim: "The list filters rows by the projects the caller reads runs in."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/PocListReader.cs:25-27"
+  - claim: "The poc role is pocs.read, pocs.write, identity.read, all global-only permissions; runs.read is project-scopable and authorization admits a route naming a project when it is held in any project."
+    evidence: "src/backend/AgentSmith.Server/Security/BuiltInRoles.cs:46, src/backend/AgentSmith.Server/Security/Permissions.cs:79-100, src/backend/AgentSmith.Server/Security/ProjectAccess.cs:36-38"
+  - claim: "The story reads run steps from /api/runs/{runId}/steps, scoped by the run's project (the PoC's Project)."
+    evidence: "src/dashboard/src/components/pocs/story/PocStory.tsx:61, src/backend/AgentSmith.Server/Extensions/RunStepQueryEndpoints.cs:22"
+  - claim: "The people the installation knows are the observed callers (sub, name claim value, role and group values) the access page picks grants from; roles resolve through the role mapping and the catalog."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Access/ObservedCaller.cs, src/backend/AgentSmith.Server/Services/Access/AccessSurfaceReader.cs:16-28, src/backend/AgentSmith.Server/Security/CallerIdentityResolver.cs:58-65"
+  - claim: "The per-person limit counts live PoCs by Owner; the reminder-seen record is the owner's only."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Import/PocImportChoice.cs:47-49, src/backend/AgentSmith.Server/Services/Pocs/Lifetime/PocReminderSeen.cs:23"
+
+scope:
+  in: >
+    MODEL: PocMaker (PocId, Principal = sub as Poc.Owner, Name, AddedAtTicks, AddedBy), unique (PocId, Principal), loaded with
+    the Poc by PocRepository (Include). ACCESS: PocMembership.IsMaker(principal, poc) = owner or co-maker. PocRouteAccess
+    alone decides ProjectFrom.Poc routes in ProjectScopeMiddleware, BEFORE its global-holder early return: the PoC exists and the caller holds the route's permissions
+    globally and (pocs.admin, or runs.read globally, or is a maker); project bindings no longer admit. PoC-keyed routes drop
+    runs.read. PocActAccess.MayAct = unenforced, pocs.admin, or pocs.write + maker; MayManage = unenforced, pocs.admin, or
+    pocs.write + owner. Delete (act 'delete') needs MayManage. LIST: global runs.read / admin / unenforced keep the project
+    scope; everyone else gets the PoCs they own or co-make; each row says sharedWithYou when the caller is a co-maker.
+    PEOPLE ROUTES on the PoC: GET /pocs/{id}/makers/candidates (MayManage; observed callers whose resolved permissions hold
+    pocs.write, minus current makers), POST /pocs/{id}/makers {subject} (MayManage; candidate only), DELETE
+    /pocs/{id}/makers/{makerId} (MayManage), PUT /pocs/{id}/owner {subject} (pocs.admin; candidate or co-maker; the old
+    owner stays as co-maker, the new one leaves the co-maker list; OwnerName becomes the candidate's name; the per-person limit is
+    an import check and is not applied to an admin's owner change). Each writes a PoC audit entry (maker-added,
+    maker-removed, owner-changed) naming the person. DETAIL: owner, makers, mayManageMakers, mayChangeOwner. RUN STEPS:
+    GET /pocs/{id}/runs/{runId}/steps answers the run's steps when a revision, audit entry or LastRunId of that PoC names the
+    run, else empty 404, and GET /pocs/{id}/runs/{runId}/steps/{n}/events the same (same cursors as the run route); the story,
+    the rollout page and the revision page read these; GET /pocs/{id}/rollouts/{runId} answers 404 for a run not of that PoC.
+    CANDIDATES are rebuilt from the observed caller (sub, name claim, role and group values) through the role mapping, person
+    grants, the admin grant and the catalog; a person holding pocs.write only as a direct permission claim, or pruned from the
+    observations, is not listed. PocAddressCheck says 'yours' (and revives) for any maker of the holder. REMINDERS: reminders/seen records for owner or co-maker. Limit stays by owner.
+    DASHBOARD: detail 'People' panel in the side rail (owner, co-makers, add from a picker, remove, change owner for admins),
+    list card hint 'Shared with you', en+de. Docs.
+  out: "Moving Poc.Project on an owner change (runs stay in the project they ran in). Hand-named people who never signed in as candidates. Notifications by mail."
+
+steps:
+  - id: model
+    action: "PocMaker entity, configuration, migrations x3; PocRepository includes makers; maker repository writes."
+  - id: access
+    action: "PocMembership, PocRouteAccess + middleware branch, PocActAccess, route permissions, golden."
+  - id: routes
+    action: "Candidates (PocMakerCandidates over IObservedCallerStore + role mapping), add/remove/owner, audit, detail fields, list filter, run steps route, delete gate, reminder seen."
+  - id: dashboard
+    action: "pocsApi people calls, PeoplePanel, list hint, story steps route, i18n en/de."
+  - id: tests
+    action: "Below; docs."
+
+tests:
+  - "PocAccessTests: owner and co-maker act, a removed co-maker does not, MayManage owner/admin only, binding alone no longer acts"
+  - "PocMakersEndpointTests (enforcing host): co-maker of A reads A's detail, variables and run steps and gets 404 on B of the same owner; after removal the next read of A is 404; co-maker delete is 404 while stop is 201; candidates list only pocs.write holders; add of a non-maker is refused; owner change by admin keeps old owner as co-maker, owner change by the owner is 404; audit rows written"
+  - "PocListEndpointTests: a co-maker's list holds the shared PoC with sharedWithYou and none of the owner's others; an old binding-only reader sees none"
+  - "PocMakerCandidatesTests: an observed caller with the poc role by group, app role or person grant is a candidate, one without is not"
+  - "PocReminderSeen: a co-maker's view records"
+  - "ProjectScope: a caller holding pocs.read and admin.assistant who is not a maker gets 404 on a PoC route"
+  - "Overrule: a pocs.overrule holder with global runs.read overrules a PoC they do not make"
+  - "Rollouts: a run id not of the PoC answers 404"
+  - "dashboard vitest: PeoplePanel shows owner and co-makers, add/remove for who may manage, change owner only for admins; list card shows the shared hint; PocStory, the rollout page and the revision page read the PoC-scoped steps/events routes"
+
+done:
+  - "Two people work on one PoC, each sees only PoCs they own or co-make; leak tests, affected tests and the full gate green."

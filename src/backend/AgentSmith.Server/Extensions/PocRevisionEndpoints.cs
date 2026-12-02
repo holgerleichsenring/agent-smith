@@ -6,7 +6,7 @@ namespace AgentSmith.Server.Extensions;
 
 /// <summary>
 /// 2026-11-23-933dc: a PoC revision's page and the overrule of its block, on the PoCs group (so pocs.enabled off answers
-/// 404). Both need runs.read in the PoC's project, so an overruler holds pocs.overrule AND runs.read there (globally, e.g.
+/// 404). Both need admission to the PoC (2026-12-01-9351b: a maker, pocs.admin or runs.read globally), so an overruler who makes no PoC holds pocs.overrule AND runs.read globally (e.g.
 /// the reader role, or as admin); without it the PoC answers an empty 404 like any foreign one.
 /// </summary>
 internal static class PocRevisionEndpoints
@@ -14,16 +14,16 @@ internal static class PocRevisionEndpoints
     internal static RouteGroupBuilder MapPocRevisionEndpoints(this RouteGroupBuilder pocs)
     {
         pocs.MapGet("/pocs/{pocId:long}/revisions/{n:int}", ReadAsync)
-            .Needs(Permissions.PocsRead, Permissions.RunsRead).InProject(ProjectFrom.Poc);
+            .Needs(Permissions.PocsRead).InProject(ProjectFrom.Poc);
         pocs.MapPost("/pocs/{pocId:long}/revisions/{n:int}/overrule", OverruleAsync)
-            .Needs(Permissions.PocsOverrule, Permissions.RunsRead).InProject(ProjectFrom.Poc);
+            .Needs(Permissions.PocsOverrule).InProject(ProjectFrom.Poc);
         // 2026-12-01-7adeb: a new poc-deploy run of a failed revision — the upload's permission (pocs.write) in the PoC's
         // project, then PocActAccess.MayAct in the launcher.
         pocs.MapPost("/pocs/{pocId:long}/revisions/{n:int}/retry", RetryAsync)
-            .Needs(Permissions.PocsWrite, Permissions.RunsRead).InProject(ProjectFrom.Poc);
+            .Needs(Permissions.PocsWrite).InProject(ProjectFrom.Poc);
         // 2026-11-23-c81ec: a run's Rollout page — the PoC facts beside the run's steps.
         pocs.MapGet("/pocs/{pocId:long}/rollouts/{runId}", RolloutAsync)
-            .Needs(Permissions.PocsRead, Permissions.RunsRead).InProject(ProjectFrom.Poc);
+            .Needs(Permissions.PocsRead).InProject(ProjectFrom.Poc);
         return pocs;
     }
 

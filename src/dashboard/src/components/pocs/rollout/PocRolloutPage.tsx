@@ -70,7 +70,7 @@ export function PocRolloutPage({ pocId, runId }: { pocId: number; runId: string 
           return;
         }
         const [steps, revision] = await Promise.all([
-          fetchRunSteps(runId, abort.signal).catch(() => [] as RunStepRow[]),
+          fetchRunSteps(runId, abort.signal, pocId).catch(() => [] as RunStepRow[]), // 2026-12-01-9351b: through the PoC
           view.revision !== null ? getPocRevision(pocId, view.revision, abort.signal).catch(() => null) : Promise.resolve(null),
         ]);
         if (abort.signal.aborted) return;
@@ -168,7 +168,7 @@ function RolloutStep({ row, view, revision, steps, live }: {
   const key = commandKey(row);
   const state = row.planned ? "pending" : stepState(row);
   const reached = !row.planned && !!row.status;
-  const { events } = useRunStepEvents(view.runId, reached ? row.stepIndex : null, live && row.status === "running");
+  const { events } = useRunStepEvents(view.runId, reached ? row.stepIndex : null, live && row.status === "running", view.pocId);
   // stepDetailLines sorts newest first; a rollout reads top to bottom, oldest first.
   const lines = stepDetailLines(t, locale, events, !live).lines.slice().reverse();
   const testId = `poc-rollout-step-${key}`;

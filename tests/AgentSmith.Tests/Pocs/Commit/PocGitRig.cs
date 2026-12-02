@@ -24,9 +24,10 @@ namespace AgentSmith.Tests.Pocs.Commit;
 /// </summary>
 internal sealed class PocGitRig : IAsyncDisposable
 {
-    internal const string Folder = "pocs/poc-ann/todo";
+    // 2026-12-01-9351a: this PoC has the new shape (no person); the other one the shape PoCs created before keep.
+    internal const string Folder = "pocs/7-todo";
     internal const string OtherFolder = "pocs/poc-bob/shop";
-    internal const string Branch = "poc/main/poc-ann/todo";
+    internal const string Branch = "poc/main/7-todo";
     internal const string Pipeline = ".github/workflows/poc-build.yml";
     private readonly string _root = Path.Combine(Path.GetTempPath(), "as-933dc-git-" + Guid.NewGuid().ToString("N"));
 

@@ -24,7 +24,7 @@ flowchart LR
 
 1. **Checks.** The archive is checked in the browser and again on the server: safe paths, plain files, size limits, no secrets or compose files, and a `Dockerfile` at the top level with one TCP `EXPOSE`.
 2. **Code scan.** Secret patterns and dependency vulnerabilities (OSV-Scanner). A blocked upload is never committed.
-3. **Source commit.** The folder is committed to the PoC's own branch in the source repo, `poc/<target>/<project>/<key>`, cut from the default branch and never merged.
+3. **Source commit.** The folder `<root>/<key>/` is committed to the PoC's own branch in the source repo, `poc/<target>/<key>`, cut from the default branch and never merged. Neither names a person. Older PoCs keep `<root>/<project>/<key>/` on `poc/<target>/<project>/<key>`, so nothing that is already running moves.
 4. **Build.** The source repo's host pipeline builds the image on that branch, at that commit, without any registry credential.
 5. **Image scan.** Trivy scans the built image in the same pipeline. A vulnerability with a CVSS score of 9.0 or more blocks; so does a critical one with no fixed version while `pocs.scan.unfixed_critical_block` is on (the default).
 6. **Push.** The push job signs in to the registry, pushes the image and reports its digest, which codeably records.
@@ -33,7 +33,7 @@ flowchart LR
 9. **Argo CD rollout.** Your app-of-apps applies the file; codeably reads Argo CD until the PoC is Synced and Healthy.
 10. **Live.** The PoC answers at its address.
 
-Who sees what: nobody can upload until an admin grants them the `poc` role, through an Entra app role, a directory group or a person grant (see [Letting PoC makers in](../how-it-works/pocs.md#letting-poc-makers-in)). Each maker gets their own `poc-<person>` project at their first import and sees only their own PoCs. Admins see and act on every PoC.
+Who sees what: nobody can upload until an admin grants them the `poc` role, through an Entra app role, a directory group or a person grant (see [Letting PoC makers in](../how-it-works/pocs.md#letting-poc-makers-in)). Each maker gets their own `poc-<person>` project at their first import and sees only the PoCs they own or co-make; an owner adds co-makers on the PoC's page (see [Working on a PoC together](../how-it-works/pocs.md#working-on-a-poc-together)). Admins see and act on every PoC and can hand one to a new owner.
 
 ## Two repos per target
 
@@ -41,7 +41,7 @@ A target names two repositories. They can be on different hosts.
 
 | Repo | What it holds | Who writes it |
 |---|---|---|
-| **Source repo** | One branch per PoC (`poc/<target>/<project>/<key>`, the code under `<root>/<project>/<key>/`) and the build pipeline file on the default branch | codeably commits the PoC branches; Install writes the pipeline file and, on Azure DevOps, creates the pipeline |
+| **Source repo** | One branch per PoC (`poc/<target>/<key>`, the code under `<root>/<key>/`; older PoCs keep `poc/<target>/<project>/<key>` and `<root>/<project>/<key>/`) and the build pipeline file on the default branch | codeably commits the PoC branches; Install writes the pipeline file and, on Azure DevOps, creates the pipeline |
 | **GitOps repo** | The app template folder (`poc-template/app/` by default) and one `<key>.yaml` per PoC at the deploy root | codeably only, over git (a sparse clone and a push); your Argo CD reads it |
 
 Leave the GitOps repo empty and the source repo serves as both. A separate GitOps repo is simpler to reason about, because then the deploy root holds nothing but PoC files.

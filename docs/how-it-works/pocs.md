@@ -17,11 +17,11 @@ The target install, the source and GitOps commits and the builds run under the m
 | Permission | Lets you |
 |---|---|
 | `pocs.read` | open the PoCs area |
-| `pocs.write` | import PoCs and act on your own |
+| `pocs.write` | import PoCs and act on the ones you own or work on |
 | `pocs.overrule` | lift a scan block, with a reason |
 | `pocs.admin` | act on every PoC, extend past the owner's limit, install a target |
 
-The built-in `poc` role holds `pocs.read` and `pocs.write`, so a person who only hosts PoCs gets that role. Operators hold `pocs.read`; admins hold all four. Each person's PoCs live in their own `poc-<person>` project, created at their first import, and which PoCs you see follows the projects you read runs in. See [Access control](../reference/security/access-control.md).
+The built-in `poc` role holds `pocs.read` and `pocs.write`, so a person who only hosts PoCs gets that role. Operators hold `pocs.read`; admins hold all four. Each person's PoCs run in their own `poc-<person>` project, created at their first import. Which PoCs you see is decided on each PoC: the ones you own or work on as a co-maker. Someone who reads runs across the installation (the `reader` role) sees every PoC and acts on none; `pocs.admin` sees and acts on every one. See [Access control](../reference/security/access-control.md).
 
 ## Letting PoC makers in
 
@@ -31,7 +31,7 @@ Signing in grants nothing. A person who signs in before an admin gave them a rol
 2. **A group.** Map the directory group's value onto `poc` on the Access page's **Groups** pane (`role_mapping.group_roles`). On Entra ID the value is the group's object id. A token carries at most about 200 groups; past that Entra leaves the groups out and the identity page reports it (see [A directory that hides its groups](../reference/security/access-control.md#a-directory-that-hides-its-groups)), so prefer the app role for large tenants.
 3. **A person grant.** On the Access page's **People** pane, add the person by the value of the name claim before they ever sign in and grant `poc`.
 
-After their first import each person also holds their own `poc-<person>` project, and they see only their own PoCs.
+After their first import each person also holds their own `poc-<person>` project. They see only the PoCs they own or were added to, never another person's other PoCs.
 
 ## Upload a PoC
 
@@ -53,7 +53,7 @@ The run is a `poc-deploy` run in your `poc-` project. Its steps:
 
 1. **Validate**: the archive is checked again on the server.
 2. **Code scan**: secret patterns and dependency vulnerabilities (OSV-Scanner). A blocked upload is never committed.
-3. **Source commit**: the folder is committed to the PoC's branch `poc/<target>/<project>/<poc>` of the source repository, cut from its default branch and never merged.
+3. **Source commit**: the folder `<root>/<key>/` is committed to the PoC's branch `poc/<target>/<key>` of the source repository, cut from its default branch and never merged. Neither names a person, so whoever works on the PoC commits to the same place. A PoC created before this layout keeps its `<root>/<project>/<key>/` folder on `poc/<target>/<project>/<key>`.
 4. **Pipeline build**: the host pipeline builds the image, scans it with Trivy and pushes it. codeably records the digest the push job reports.
 5. **Seal variables**: secret variables are sealed to the cluster's Sealed Secrets certificate, in the target's seal scope (strict by default). The template decides how they reach the container: as the ConfigMap `poc-config` and the SealedSecret `poc-secrets` codeably writes into the PoC's file, or as maps the template places with `{variables}` and `{sealed_variables}` for a chart that creates its own objects.
 6. **GitOps commit**: the app template is filled into the PoC's one file, `<deploy_root>/<poc>.yaml`, and committed to the GitOps repository by codeably; your Argo CD app-of-apps deploys it, and the build pipeline never touches it. That app-of-apps must not recurse into the template folder, or its sync fails on the unfilled template and the PoC's Application is never created; **Check template** warns when the template lies below the deploy root ([The app-of-apps](../host-it/pocs-platform.md#the-app-of-apps)).
@@ -67,11 +67,21 @@ A blocked revision's page lists each block (a secret, a vulnerability or a note)
 
 A rollout's page shows one line per reading of Argo CD (sync, health, image, replicas) and, once healthy, the address the PoC runs at.
 
-The PoC's detail page tells its story: every revision with its ten stages (upload, code scan, source commit, build, image scan, push, seal, deployment commit, rollout, live), each with its state, its time and one sentence, the newest and the running revision open, older ones a click away. While a run of the PoC is under way the page updates itself every few seconds. Beside the story it shows its desired state (replicas, revision, image digest, readiness probe), its variables, its history and its lifetime. Its actions are **Stop**, **Start**, **Roll back** to an earlier healthy revision, **Apply** (for example a new readiness path) and **Delete**, which you confirm by typing its title. Each is a run that commits the PoC's desired state to the GitOps repository; Argo CD carries it out. Only the PoC's owner or someone holding `pocs.admin` acts on it.
+The PoC's detail page tells its story: every revision with its ten stages (upload, code scan, source commit, build, image scan, push, seal, deployment commit, rollout, live), each with its state, its time and one sentence, the newest and the running revision open, older ones a click away. While a run of the PoC is under way the page updates itself every few seconds. Beside the story it shows its desired state (replicas, revision, image digest, readiness probe), its variables, its history and its lifetime. Its actions are **Stop**, **Start**, **Roll back** to an earlier healthy revision, **Apply** (for example a new readiness path) and **Delete**, which you confirm by typing its title. Each is a run that commits the PoC's desired state to the GitOps repository; Argo CD carries it out. The PoC's owner, its co-makers and anyone holding `pocs.admin` act on it; **Delete** is the owner's or an admin's.
+
+## Working on a PoC together
+
+A PoC has one owner, the person who uploaded it, and can have co-makers. The **People** panel on its page lists them. The owner, or someone holding `pocs.admin`, adds a co-maker with **Add someone** and removes one with **Remove**. The list offers people who may make PoCs (the `poc` role, or any role holding `pocs.write`) and have signed in at least once; someone who has never signed in isn't offered yet.
+
+A co-maker does what the owner does: uploads a new version, retries, changes variables, the readiness probe, the title, the address and the picture, stops, starts, applies and extends. Two things stay with the owner and `pocs.admin`: deleting the PoC and changing who works on it. The PoC shows up on the co-maker's list marked **Shared with you**. A removed co-maker loses access at their next request.
+
+Someone holding `pocs.admin` can hand the PoC to someone else with **Change owner**. The former owner stays on as a co-maker until someone removes them. The per-person limit counts the PoCs a person owns; handing a PoC over is not checked against it. The PoC keeps its folder, branch and project. Its runs keep running in the original owner's `poc-<person>` project, so a former owner who reads runs there through that project can still read the PoC's runs, even after being removed from it.
+
+The history on the PoC's page records every change of who works on it: who was added or removed, whose PoC it became, and who did it.
 
 ## Lifetime
 
-A PoC expires its target's lifetime (90 days by default) after it was created. From the first reminder day (14 days before), its page shows a banner; there is no mail. The owner can **Extend** it twice by default, `pocs.admin` beyond that. An expired PoC whose owner saw the banner is deleted; one whose owner never saw it is stopped first and deleted 30 days later unless extended. A delete also deletes the PoC's branch in the source repository. The exact keys are under `pocs.lifetime` in [Settings: PoCs](../configure-it/settings.md#pocs).
+A PoC expires its target's lifetime (90 days by default) after it was created. From the first reminder day (14 days before), its page shows a banner; there is no mail. The owner or a co-maker can **Extend** it twice by default, `pocs.admin` beyond that. An expired PoC whose owner or a co-maker saw the banner is deleted; one nobody saw it on is stopped first and deleted 30 days later unless extended. A delete also deletes the PoC's branch in the source repository. The exact keys are under `pocs.lifetime` in [Settings: PoCs](../configure-it/settings.md#pocs).
 
 ## Next
 

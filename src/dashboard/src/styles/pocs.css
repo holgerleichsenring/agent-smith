@@ -244,6 +244,13 @@
 .mock-pocs .poc-lifetime { display: flex; flex-direction: column; gap: 8px; }
 .mock-pocs .poc-lifetime p { margin: 0; }
 .mock-pocs .poc-lifetime-extended { color: var(--ok); }
+/* 2026-12-01-9351b: the People panel - owner first, each co-maker with Remove for who may manage. */
+.mock-pocs .poc-people { display: flex; flex-direction: column; gap: 8px; }
+.mock-pocs .poc-people p { margin: 0; }
+.mock-pocs .poc-people-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.mock-pocs .poc-people-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mock-pocs .poc-people-list li .poc-meta { display: inline; margin-left: 6px; }
+.mock-pocs .poc-people select { min-width: 0; flex: 1 1 160px; }
 
 /* 2026-12-01-7cfbc: a PoC's story — each revision a block, its ten stages a line down the side. */
 .mock-pocs .poc-chip.bad { border-color: color-mix(in srgb, var(--bad) 45%, var(--bg)); background: var(--bad-wash); color: var(--bad); }

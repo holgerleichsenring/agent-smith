@@ -12,7 +12,7 @@ namespace AgentSmith.Tests.Pocs.Commit;
 /// branch, a refusal, an error or a host without branch deletes is said and never fails.</summary>
 public sealed class PocSourceBranchDeleteTests
 {
-    private const string Branch = "poc/main/poc-ann/todo";
+    private const string Branch = "poc/main/7-todo";
     private static readonly RepoConnection Repo = new() { Name = "poc-src", Type = RepoType.GitHub, Url = "https://github.com/example/poc-src" };
     private readonly Mock<ISourceProvider> _provider = new();
     private readonly Mock<IWorkBranchCleanup> _host;

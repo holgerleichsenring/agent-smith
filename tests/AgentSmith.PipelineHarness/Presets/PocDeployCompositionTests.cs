@@ -64,9 +64,9 @@ public sealed class PocDeployCompositionTests
         (revision.State, revision.Port).Should().Be((PocRevisionStates.Built, 8000), "933dd: the run ends after the image is pushed");
         revision.ManifestJson.Should().Contain("app.py");
         var pocKey = $"{started!.PocId}-todo"; // 2026-12-01-b518d: the technical key minted from the id and the title
-        revision.CommitSha.Should().Be(await repo.OriginAsync("rev-parse", $"poc/main/poc-lee/{pocKey}"),
+        revision.CommitSha.Should().Be(await repo.OriginAsync("rev-parse", $"poc/main/{pocKey}"),
             "933dc: a clean revision is committed; 2026-12-01-ebf3a: on the PoC's own branch");
-        repo.Build.Starts.Single().Ref.Should().Be($"poc/main/poc-lee/{pocKey}", "2026-12-01-ebf3a: the pipeline runs on the PoC's branch");
+        repo.Build.Starts.Single().Ref.Should().Be($"poc/main/{pocKey}", "2026-12-01-ebf3a: the pipeline runs on the PoC's branch");
         revision.Digest.Should().Be(PocHarnessBuildHost.Digest, "933dd: the pushed digest the push job reported");
         repo.Build.Starts.Single().Inputs["sha"].Should().Be(revision.CommitSha);
         // 2026-12-01-3515a: a PoC without secret variables seals nothing — codeably delivers no pull secret.

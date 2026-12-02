@@ -63,7 +63,7 @@ public sealed class PocImportStoreTests : IDisposable
         (first.Number, second.Number).Should().Be((1, 2));
         (await Imports().RevisionOfUploadAsync("u2", _ct)).Should().BeNull();
         (await Imports().ImportedUploadIdsAsync("s", _ct)).Should().Equal("u1");
-        (await Imports().OwnsInProjectAsync("poc-ann-sub", "poc-ann", _ct)).Should().BeTrue();
+        (await Imports().OwnsInProjectAsync("ann-person", "poc-ann", _ct)).Should().BeTrue();
     }
 
     [Fact]
@@ -145,7 +145,7 @@ public sealed class PocImportStoreTests : IDisposable
     private static Poc New(string name, string owner) => new()
     {
         Name = name, Title = name, Address = name, LiveName = name, Project = "poc-ann", Target = "main",
-        Folder = $"pocs/poc-ann/{name}", Owner = owner, OwnerName = owner, State = PocStates.Importing,
+        Folder = $"pocs/{name}", Branch = $"poc/main/{name}", Owner = owner, OwnerName = owner, State = PocStates.Importing,
     };
 
     // 2026-12-01-b518d: a new row's key is minted from its id and title in the insert's transaction; a key an older
@@ -155,11 +155,11 @@ public sealed class PocImportStoreTests : IDisposable
     {
         var poc = New("shop", "ann-sub");
         poc.Title = "My Shop";
-        var mint = (Action<Poc>)(p => { p.Name = AgentSmith.Application.Services.Pocs.PocNameProposal.Key(p.Id, p.Title); p.Folder = $"pocs/poc-ann/{p.Name}"; });
+        var mint = (Action<Poc>)(p => { p.Name = AgentSmith.Application.Services.Pocs.PocNameProposal.Key(p.Id, p.Title); p.Folder = $"pocs/{p.Name}"; });
 
         (await Imports().InsertAsync(poc, null, mint, _ct)).Should().Be(PocInsertOutcome.Inserted);
         var stored = await _db.Set<Poc>().AsNoTracking().SingleAsync();
-        (stored.Name, stored.Folder).Should().Be(($"{stored.Id}-my-shop", $"pocs/poc-ann/{stored.Id}-my-shop"));
+        (stored.Name, stored.Folder).Should().Be(($"{stored.Id}-my-shop", $"pocs/{stored.Id}-my-shop"));
 
         var clash = New("other", "ann-sub");
         clash.Title = "Shop";

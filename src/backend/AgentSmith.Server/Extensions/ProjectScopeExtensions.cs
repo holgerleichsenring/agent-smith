@@ -20,11 +20,12 @@ internal static class ProjectScopeExtensions
         services.AddSingleton<ProjectAccess>();
         services.AddSingleton<CallerProjectScope>().AddSingleton<ProjectScopedCatalog>(); // 2026-10-15-4a4dd
         services.AddScoped<ResourceProjectReader>();
-        services.AddScoped<ProjectSourceResolver>();
+        services.AddScoped<ProjectSourceResolver>().AddScoped<PocRouteAccess>(); // 2026-12-01-9351b
         services.AddScoped<DialogMessageScope>();
         // 2026-11-23-933da: the pocs switch, the act rule and the list.
         services.AddTransient<PocsGate>().AddSingleton<PocActAccess>().AddScoped<PocListReader>().AddSingleton<Services.Pocs.Images.PocImageRules>()
-            .AddScoped<Services.Pocs.Lifetime.PocLifetimeViews>(); // 2026-11-23-c81ee: the list's lifetime fields
+            .AddScoped<Services.Pocs.Lifetime.PocLifetimeViews>() // 2026-11-23-c81ee: the list's lifetime fields
+            .AddScoped<Services.Pocs.Makers.PocMakerCandidates>().AddScoped<Services.Pocs.Makers.PocMakerChanges>(); // 2026-12-01-9351b
         return services;
     }
 }

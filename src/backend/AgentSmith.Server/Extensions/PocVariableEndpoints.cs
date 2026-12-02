@@ -18,9 +18,9 @@ internal static class PocVariableEndpoints
     internal static RouteGroupBuilder MapPocVariableEndpoints(this RouteGroupBuilder pocs)
     {
         pocs.MapGet("/pocs/{pocId:long}/variables", ReadAsync)
-            .Needs(Permissions.PocsRead, Permissions.RunsRead).InProject(ProjectFrom.Poc);
+            .Needs(Permissions.PocsRead).InProject(ProjectFrom.Poc);
         pocs.MapPut("/pocs/{pocId:long}/variables", WriteAsync)
-            .Needs(Permissions.PocsWrite, Permissions.RunsRead).InProject(ProjectFrom.Poc);
+            .Needs(Permissions.PocsWrite).InProject(ProjectFrom.Poc);
         return pocs;
     }
 

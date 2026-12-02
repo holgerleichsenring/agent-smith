@@ -50,7 +50,7 @@ public sealed class PocPipelineTemplateTests
         foreach (var host in new[] { RepoType.GitHub, RepoType.AzureDevOps, RepoType.GitLab })
         {
             var yaml = Render(host);
-            yaml.Should().Contain("poc_check folder \"$POC_FOLDER\" 'apps\\.v2/pocs/[a-z0-9-]+/[a-z0-9-]+'", host.ToString())
+            yaml.Should().Contain("poc_check folder \"$POC_FOLDER\" 'apps\\.v2/pocs(/[a-z0-9-]+)?/[a-z0-9-]+'", host.ToString())
                 .And.Contain("poc_check sha \"$POC_SHA\" '[0-9a-f]{40}'")
                 .And.Contain("[A-Z][A-Z0-9]*-[A-Za-z0-9._:-]{1,80}").And.Contain("'[a-z0-9-]{1,80}(,[a-z0-9-]{1,80})*'")
                 .And.Contain("poc_check ignore_unfixed \"$POC_IGNORE_UNFIXED\" 'true|false'")

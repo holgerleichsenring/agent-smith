@@ -32,7 +32,7 @@ public sealed class PocPipelineBuildHandlerTests
         PocScanVerdict.FromJson(row.ImageVerdictJson)!.Notes.Should().ContainSingle(n => n.Id == "trivy:CVE-2024-7|openssl|1.0");
         var inputs = _rig.Starts.Single().Inputs;
         inputs["sha"].Should().Be(PocBuildRig.Sha);
-        inputs["folder"].Should().Be("pocs/poc-ann/todo");
+        inputs["folder"].Should().Be(PocGitRigShape.Folder);
         inputs["ignore_unfixed"].Should().Be("false");
         inputs["secret_rules"].Split(',').Should().Contain(["aws-access-key-id", "private-key", "stripe-secret-token"])
             .And.NotContain("stripe-publishable-token");

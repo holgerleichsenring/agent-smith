@@ -39,6 +39,23 @@ public sealed class PocLifetimeEndpointTests(PocVariablesFixture fixture) : ICla
         (await RowAsync(expired.Id)).ReminderSeenAtTicks.Should().BeNull("a view after the expiry never counts");
     }
 
+    // 2026-12-01-9351b: a reminder reaches the owner and the co-makers alike.
+    [Fact]
+    public async Task Seen_ACoMakerInsideTheWindow_Records()
+    {
+        var poc = await SeedAsync("seen-shared", DateTimeOffset.UtcNow.AddDays(5));
+        await _client.ReadAsync(async db =>
+        {
+            db.Add(new PocMaker { PocId = poc.Id, Principal = "bob-person", Name = "bob", AddedBy = "ann" });
+            return await db.SaveChangesAsync();
+        });
+
+        var seen = await _client.CallAsync(Bob, HttpMethod.Post, $"/api/pocs/{poc.Id}/reminders/seen");
+
+        seen.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await RowAsync(poc.Id)).ReminderSeenAtTicks.Should().NotBeNull();
+    }
+
     [Fact]
     public async Task LifetimeFields_OnTheListAndTheDetail_MayExtendFalseForTheOwnerAtTwo_TrueForAnAdmin()
     {

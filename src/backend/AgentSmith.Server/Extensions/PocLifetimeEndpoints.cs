@@ -7,8 +7,8 @@ namespace AgentSmith.Server.Extensions;
 
 /// <summary>
 /// 2026-11-23-c81ee: a PoC's lifetime on the PoCs group (pocs.enabled off answers 404). The owner's seen reminder needs
-/// pocs.read and runs.read in the PoC's project and always answers 204 — it records only the owner inside the window. An
-/// extension needs pocs.write and runs.read there, then PocActAccess.MayAct (another person's PoC answers the empty 404);
+/// pocs.read and admission to the PoC (2026-12-01-9351b: PocRouteAccess) and always answers 204 — it records only the owner inside the window. An
+/// extension needs pocs.write there, then PocActAccess.MayAct (another person's PoC answers the empty 404);
 /// its literal path wins over the act route's {act}.
 /// </summary>
 internal static class PocLifetimeEndpoints
@@ -16,9 +16,9 @@ internal static class PocLifetimeEndpoints
     internal static RouteGroupBuilder MapPocLifetimeEndpoints(this RouteGroupBuilder pocs)
     {
         pocs.MapPost("/pocs/{pocId:long}/reminders/seen", SeenAsync)
-            .Needs(Permissions.PocsRead, Permissions.RunsRead).InProject(ProjectFrom.Poc);
+            .Needs(Permissions.PocsRead).InProject(ProjectFrom.Poc);
         pocs.MapPost("/pocs/{pocId:long}/acts/extend", ExtendAsync)
-            .Needs(Permissions.PocsWrite, Permissions.RunsRead).InProject(ProjectFrom.Poc);
+            .Needs(Permissions.PocsWrite).InProject(ProjectFrom.Poc);
         return pocs;
     }
 

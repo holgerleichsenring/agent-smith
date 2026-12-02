@@ -80,6 +80,7 @@ describe("PocRolloutPage", () => {
 
     expect(await screen.findByTestId("poc-rollout")).toBeInTheDocument();
     expect(getRollout).toHaveBeenCalledWith(4, "r-7", expect.anything());
+    expect(fetchSteps).toHaveBeenCalledWith("r-7", expect.anything(), 4); // 2026-12-01-9351b: through the PoC
     const steps = screen.getByTestId("poc-rollout-steps").querySelectorAll(":scope > li");
     expect([...steps].map((li) => li.getAttribute("data-testid"))).toEqual([
       "poc-rollout-step-PocIntake", "poc-rollout-step-PocCodeScan", "poc-rollout-step-PocSourceCommit",

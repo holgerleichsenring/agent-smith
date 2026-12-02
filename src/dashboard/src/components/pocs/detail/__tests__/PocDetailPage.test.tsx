@@ -627,13 +627,13 @@ describe("pocDate", () => {
     expect(screen.getByTestId("poc-detail-revision-3-chain")).toBeInTheDocument();
     expect(screen.queryByTestId("poc-detail-revision-2-chain")).not.toBeInTheDocument();
     expect(screen.getByTestId("poc-detail-revision-3-chain-live-url")).toHaveAttribute("href", "https://todo.poc.example.internal");
-    await waitFor(() => expect(fetchSteps).toHaveBeenCalledWith("r-3", expect.anything()));
-    expect(fetchSteps).not.toHaveBeenCalledWith("r-2", expect.anything());
+    await waitFor(() => expect(fetchSteps).toHaveBeenCalledWith("r-3", expect.anything(), 4));
+    expect(fetchSteps).not.toHaveBeenCalledWith("r-2", expect.anything(), 4);
 
     fireEvent.click(screen.getByTestId("poc-detail-revision-2-toggle"));
 
     expect(screen.getByTestId("poc-detail-revision-2-chain-live")).toHaveTextContent("Was live until a newer revision took over.");
-    await waitFor(() => expect(fetchSteps).toHaveBeenCalledWith("r-2", expect.anything()));
+    await waitFor(() => expect(fetchSteps).toHaveBeenCalledWith("r-2", expect.anything(), 4));
   });
 
   // 2026-12-01-e317: the read that finds the run ended settles the story too, not only the header and the banner.

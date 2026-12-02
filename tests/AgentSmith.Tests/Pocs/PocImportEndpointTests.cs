@@ -67,8 +67,10 @@ public sealed class PocImportEndpointTests(PocImportFixture fixture) : IClassFix
         (poc.State, poc.LastRunId, poc.Owner).Should().Be((PocStates.Importing, started.RunId, "ann-person"));
         // 2026-12-01-b518d: the key is minted from the id and the title; the folder follows it.
         (poc.Name, poc.Title, poc.Address, poc.LiveName).Should().Be(($"{poc.Id}-first-app", "first-app", "first-app", "first-app"));
-        poc.Folder.Should().EndWith($"/{poc.Id}-first-app");
         poc.Project.Should().StartWith("poc-u");
+        // 2026-12-01-9351a: folder and branch name the key alone, no person — and the branch is stored.
+        poc.Folder.Should().EndWith($"/{poc.Id}-first-app").And.NotContain(poc.Project);
+        poc.Branch.Should().Be($"poc/main/{poc.Id}-first-app");
         fixture.Projects.Should().Contain(p => p.Id == poc.Project && p.Repos.Contains("gh/poc-src"));
         var revision = await _client.ReadAsync(db => db.Set<PocRevision>().AsNoTracking().SingleAsync(r => r.UploadId == upload));
         (revision.PocId, revision.Number, revision.RunId).Should().Be((poc.Id, 1, started.RunId));
@@ -155,6 +157,9 @@ public sealed class PocImportEndpointTests(PocImportFixture fixture) : IClassFix
         var replaced = await _client.StartAsync(Admins, adminUpload.UploadId, new { choice = "replace", pocId = bobs.Id, confirmed = true });
         replaced.StatusCode.Should().Be(HttpStatusCode.Created);
         (await replaced.Content.ReadFromJsonAsync<PocImportClient.StartAnswer>())!.Revision.Should().Be(2);
+        // 2026-12-01-9351a: the admin's version lands in the PoC's own folder and branch, never the admin's.
+        var after = await _client.ReadAsync(db => db.Set<Poc>().AsNoTracking().SingleAsync(p => p.Id == bobs.Id));
+        (after.Folder, after.Branch, after.Project, after.Owner).Should().Be((bobs.Folder, bobs.Branch, "poc-bob", "bob-person"));
     }
 
     [Fact]

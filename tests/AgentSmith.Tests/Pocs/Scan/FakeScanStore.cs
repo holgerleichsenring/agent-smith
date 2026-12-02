@@ -33,10 +33,10 @@ internal sealed class FakeScanStore : IPocScanStore, IPocIntakeStore, IPocBuildS
 
     public Task<PocScanSubject?> ReadAsync(long pocId, int revision, CancellationToken ct) =>
         Task.FromResult(Rows.TryGetValue(revision, out var r)
-            ? new PocScanSubject(pocId, "todo", PocState, "pocs/poc-ann/todo", revision, r.State, Rows.Keys.Max(), "s", revision.ToString(),
+            ? new PocScanSubject(pocId, "todo", PocState, PocGitRigShape.Folder, revision, r.State, Rows.Keys.Max(), "s", revision.ToString(),
                 r.ManifestJson, r.VerdictJson, r.OverruledIdsJson, r.CommitSha)
             {
-                Target = "main", Project = "poc-ann", BlockedStage = r.BlockedStage, ImageVerdictJson = r.ImageVerdictJson, Digest = r.Digest,
+                Target = "main", Project = "poc-ann", Branch = PocGitRigShape.Branch, BlockedStage = r.BlockedStage, ImageVerdictJson = r.ImageVerdictJson, Digest = r.Digest,
                 PipelineRunId = r.PipelineRunId, PipelineUrl = r.PipelineUrl,
             }
             : null);

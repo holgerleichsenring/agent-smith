@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-9351b
+
+decisions:
+  - category: Security
+    chose: "Access to a PoC is decided on the PoC itself: PocRouteAccess alone decides every {pocId} route inside ProjectScopeMiddleware, before its global-holder early return — admitted are its owner and co-makers, pocs.admin, and runs.read held globally; a binding of the PoC's poc- project admits nothing"
+    over: "Making co-makers members of the owner's personal poc- project, or moving PoCs to one shared PoC project with per-PoC membership"
+    reason: "decider: operator set the goal (a maker sees only PoCs they own or co-make), agent chose the mechanism. Membership in the owner's project would expose the owner's other PoCs; a shared project would need a second membership model anyway. Deciding on the row is one check, keeps the poc- projects as run containers only, and a removed co-maker is refused at the next request because nothing is cached."
+  - category: Security
+    chose: "PoC-keyed routes need only their pocs.* permission (runs.read dropped); the route baseline records it"
+    over: "Keeping runs.read on the routes"
+    reason: "decider: agent. A co-maker who never imported holds runs.read nowhere, so authorization would refuse them 403 before the PoC check. Since every pocs.* permission is global-only, the middleware branches on ProjectFrom.Poc before its early return; a test proves a holder of pocs.read and admin.assistant who makes no PoC gets the empty 404."
+  - category: Security
+    chose: "An installation-wide reader (runs.read globally) keeps seeing every PoC and acting on none; an overruler who makes no PoC needs global runs.read; a binding-only reader of a poc- project no longer sees its PoCs"
+    over: "Restricting global readers to their own PoCs too"
+    reason: "decider: agent, following 933da's existing rule ('a person holding global reader reads every PoC but acts only on their own'). The operator's 'nothing else' rule is about makers; operators and readers are not makers. Recorded in upgrade_impact."
+  - category: Architecture
+    chose: "A PoC's run steps and step events are read through the PoC (GET /api/pocs/{id}/runs/{runId}/steps[/{n}/events]) when a revision, an audit entry or its last run names the run; the story, rollout and revision pages use them; the rollout route answers 404 for a run not of the PoC"
+    over: "Granting co-makers runs.read in the run's project"
+    reason: "decider: agent. The run routes are scoped by the run's project, which a co-maker has no grant in. A failed act run that left no audit entry is reachable only while it is the PoC's last run — accepted, those pages are reached from the last run anyway."
+  - category: Architecture
+    chose: "Co-makers in table PocMakers (PocId, Principal = the sub as Poc.Owner holds it, Name, AddedAtTicks, AddedBy), read with the Poc by PocRepository; owner and co-maker changes are database writes with an audit entry (maker-added, maker-removed, owner-changed), no run"
+    over: "A JSON column on Poc, or a run per change"
+    reason: "decider: agent. A table makes 'PoCs I co-make' one indexed query for the list; who makes a PoC writes nothing to a tracker or a repository, so it is not pipeline work, like a title edit (b518d)."
+  - category: Product
+    chose: "Candidates are the observed callers whose roles (role claim, mapped groups, person grant on the name claim, environment admin grant, through the catalog) hold pocs.write; unenforced, everyone seen"
+    over: "Typing a person's identifier, or listing the person grants only"
+    reason: "decider: operator asked to pick from the people the installation knows who hold the maker grant; agent chose the observed-caller source the access page already picks from. Not listed: a person holding pocs.write only as a token permission claim, one who never signed in, one dropped by observation retention. The owner sees every maker's name in the picker — needed to pick."
+  - category: Product
+    chose: "Changing the owner is pocs.admin's; the former owner stays on as a co-maker, the new owner leaves the co-maker list, OwnerName becomes the candidate's name; the per-person limit is not applied to an admin's change (it is an import check, admins are exempt there too)"
+    over: "Dropping the former owner, or refusing a change over the limit"
+    reason: "decider: agent. Keeping the former owner loses nobody's access by surprise; one Remove ends it. The admin is the one deciding, as at import."
+  - category: Scope
+    chose: "An owner change keeps Poc.Project; the PoC's runs keep running in the original poc- project, so a former owner reading runs there by their binding still reads the PoC's runs through the run routes"
+    over: "Re-homing the PoC into the new owner's poc- project at the change"
+    reason: "decider: agent, for the operator to revisit. Re-homing needs the new owner's project, which is provisioned from their sign-in claims at their own first import; a server-side provision from an observation could mint a second project for them. Stated in upgrade_impact and the docs; reported as the one leftover."
+  - category: Scope
+    chose: "Spec 2026-12-01-bfd2 (hand a PoC over to a project) landed on main during this work; its transfer reads the PoC's stored folder at a revision's commit, never the branch, and its two routes now need pocs.read alone and are admitted by PocRouteAccess like every PoC route (the handler still answers 403 to a non-admin)"
+    over: "Leaving its routes on runs.read in the PoC's project"
+    reason: "decider: agent. With runs.read kept, a maker without a global runs.read would get the empty 404 from the new check instead of the transfer's own 403 sentence, and the routes would be the only PoC routes still decided two ways."

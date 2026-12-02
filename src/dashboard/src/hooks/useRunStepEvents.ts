@@ -35,10 +35,12 @@ export interface RunStepEvents {
 
 const EMPTY: RunEvent[] = [];
 
+// 2026-12-01-9351b: pocId reads a PoC's run through its PoC (runStepsBase), so its owner and co-makers follow it.
 export function useRunStepEvents(
   runId: string | null,
   stepIndex: number | null,
   live: boolean,
+  pocId?: number,
 ): RunStepEvents {
   const [events, setEvents] = useState<RunEvent[]>(EMPTY);
   const [hasOlder, setHasOlder] = useState(false);
@@ -52,14 +54,14 @@ export function useRunStepEvents(
   const readNewestPage = useCallback(
     async (signal?: AbortSignal) => {
       if (!runId || stepIndex === null) return;
-      const page = await fetchRunStepEventPage(runId, stepIndex, null, signal);
+      const page = await fetchRunStepEventPage(runId, stepIndex, null, signal, pocId);
       if (signal?.aborted) return;
       newest.current = page.newestSeq;
       oldest.current = page.oldestSeq;
       setEvents(page.events);
       setHasOlder(page.hasOlder);
     },
-    [runId, stepIndex],
+    [runId, stepIndex, pocId],
   );
 
   useEffect(() => {
@@ -103,7 +105,7 @@ export function useRunStepEvents(
           let more = true;
           while (more && !ctrl.signal.aborted) {
             const delta = await fetchRunStepEventDelta(
-              runId, stepIndex, newest.current, ctrl.signal);
+              runId, stepIndex, newest.current, ctrl.signal, pocId);
             if (ctrl.signal.aborted) return;
             if (delta.events.length > 0) setEvents((prev) => [...prev, ...delta.events]);
             // The CURSOR decides whether to read on, not the event count. The
@@ -126,7 +128,7 @@ export function useRunStepEvents(
       ctrl.abort();
       if (timer) clearTimeout(timer);
     };
-  }, [live, runId, stepIndex, readNewestPage]);
+  }, [live, runId, stepIndex, readNewestPage, pocId]);
 
   // History, walked explicitly: one page below the oldest row on screen, and
   // contiguous with it, so the walk back has no gaps.
@@ -135,7 +137,7 @@ export function useRunStepEvents(
     void (async () => {
       setLoading(true);
       try {
-        const page = await fetchRunStepEventPage(runId, stepIndex, oldest.current);
+        const page = await fetchRunStepEventPage(runId, stepIndex, oldest.current, undefined, pocId);
         oldest.current = page.oldestSeq;
         setEvents((prev) => [...page.events, ...prev]);
         setHasOlder(page.hasOlder);
@@ -145,7 +147,7 @@ export function useRunStepEvents(
         setLoading(false);
       }
     })();
-  }, [runId, stepIndex, hasOlder]);
+  }, [runId, stepIndex, hasOlder, pocId]);
 
   return { events, hasOlder, loading, loadOlder };
 }

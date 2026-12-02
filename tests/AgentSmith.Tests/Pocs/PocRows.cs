@@ -16,10 +16,15 @@ internal static class PocRows
         return new Poc
         {
             Name = name, Title = name, Address = name, LiveName = deleted ? null : name, Project = project, Target = target, // b518d
-            Folder = $"pocs/{project}/{name}", Owner = $"{project}-sub", OwnerName = project, State = deleted ? PocStates.Deleted : PocStates.Ready,
+            Folder = $"pocs/{name}", Branch = PocBranch.Of(target, name), Owner = OwnerOf(project), OwnerName = project, State = deleted ? PocStates.Deleted : PocStates.Ready,
             Revision = deleted ? null : 1, ImageDigest = deleted ? null : Digest,
         };
     }
+
+    /// <summary>2026-12-01-9351b: who is let in is decided on the row, so a poc-&lt;group&gt; row is owned by the fixtures' caller of
+    /// that group, '&lt;group&gt;-person' (PocsAuthorityFixture); any other project by '&lt;project&gt;-sub'.</summary>
+    public static string OwnerOf(string project) =>
+        project.StartsWith("poc-", StringComparison.Ordinal) ? $"{project[4..]}-person" : $"{project}-sub";
 
     public static PocAuditEntry Entry(long pocId, string act, string? runId, long at = 1) =>
         new() { PocId = pocId, AtTicks = at, Actor = "ann", Act = act, RunId = runId };

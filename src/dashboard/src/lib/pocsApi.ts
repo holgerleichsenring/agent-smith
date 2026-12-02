@@ -35,6 +35,8 @@ export interface PocRow {
   lastFailure?: PocLastFailure | null;
   /** 2026-12-01-b518c: the version of its picture; null shows the built-in app icon. */
   imageVersion?: string | null;
+  /** 2026-12-01-9351b: the caller works on it as a co-maker. */
+  sharedWithYou?: boolean;
 }
 
 /** 2026-12-01-b518b: a PoC's last run that failed — its sentence is null when the run left none. */
@@ -459,6 +461,8 @@ export interface PocDetail {
   mayTransfer?: boolean;
   /** 2026-12-01-bfd2b: its hand-overs, newest first. */
   transfers?: PocTransfer[];
+  /** 2026-12-01-9351b: who makes it — the People panel. */
+  makers?: PocMakers | null;
 }
 
 // 2026-12-01-bfd2b: an admin hands a PoC over to a project — GET /api/pocs/{id}/transfer lists the projects it may go to,
@@ -690,4 +694,57 @@ export async function putPocAddress(pocId: number, address: string, signal?: Abo
   const res = await apiFetch(path, { method: "PUT", body: JSON.stringify({ address }), headers: { "Content-Type": "application/json" }, signal });
   if (!res.ok) throw await refused(res, path);
   return readJson<PocAddressChanged>(res, path);
+}
+
+// 2026-12-01-9351b: who makes a PoC — its owner and co-makers. The owner or pocs.admin adds and removes co-makers from the
+// people the installation knows who hold the PoC maker grant; pocs.admin hands the PoC to a new owner (the former owner
+// stays as co-maker). Each change answers the People panel as it now stands; a refusal throws with the server's sentence.
+export interface PocCoMaker {
+  id: number;
+  name: string;
+  isYou: boolean;
+}
+
+export interface PocMakers {
+  ownerName: string;
+  coMakers: PocCoMaker[];
+  /** The owner or pocs.admin: adds and removes co-makers. */
+  mayManage: boolean;
+  /** pocs.admin: hands the PoC to someone else. */
+  mayChangeOwner: boolean;
+  youOwn: boolean;
+}
+
+export interface PocCandidate {
+  subject: string;
+  name: string;
+  /** Already a co-maker: only an owner change applies. */
+  isCoMaker: boolean;
+}
+
+export async function getPocMakerCandidates(pocId: number, signal?: AbortSignal): Promise<PocCandidate[]> {
+  const path = `${pocDetailPath(pocId)}/makers/candidates`;
+  const res = await apiFetch(path, { signal });
+  if (!res.ok) throw await refusedAsSaid(res, path);
+  return (await readJson<{ candidates: PocCandidate[] }>(res, path)).candidates;
+}
+
+export async function addPocMaker(pocId: number, subject: string, signal?: AbortSignal): Promise<PocMakers> {
+  return sendMakers(`${pocDetailPath(pocId)}/makers`, "POST", { subject }, signal);
+}
+
+export async function removePocMaker(pocId: number, makerId: number, signal?: AbortSignal): Promise<PocMakers> {
+  return sendMakers(`${pocDetailPath(pocId)}/makers/${encodeURIComponent(String(makerId))}`, "DELETE", undefined, signal);
+}
+
+export async function changePocOwner(pocId: number, subject: string, signal?: AbortSignal): Promise<PocMakers> {
+  return sendMakers(`${pocDetailPath(pocId)}/owner`, "PUT", { subject }, signal);
+}
+
+async function sendMakers(path: string, method: string, body: object | undefined, signal?: AbortSignal): Promise<PocMakers> {
+  const res = await apiFetch(path, {
+    method, signal, ...(body ? { body: JSON.stringify(body), headers: { "Content-Type": "application/json" } } : {}),
+  });
+  if (!res.ok) throw await refusedAsSaid(res, path);
+  return readJson<PocMakers>(res, path);
 }

@@ -34,7 +34,7 @@ type Load =
 async function readRevision(pocId: number, revision: number, signal: AbortSignal): Promise<Load> {
   const view = await getPocRevision(pocId, revision, signal);
   if (!view) return { status: "missing" };
-  const steps = view.runId ? await fetchRunSteps(view.runId, signal).catch(() => null) : null;
+  const steps = view.runId ? await fetchRunSteps(view.runId, signal, pocId).catch(() => null) : null; // 9351b: through the PoC
   return { status: "ok", view, steps };
 }
 

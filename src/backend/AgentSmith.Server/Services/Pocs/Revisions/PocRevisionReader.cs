@@ -6,7 +6,7 @@ using AgentSmith.Server.Security;
 namespace AgentSmith.Server.Services.Pocs.Revisions;
 
 /// <summary>
-/// 2026-11-23-933dc: one revision of a PoC for its page. The route already required runs.read in the PoC's project, so
+/// 2026-11-23-933dc: one revision of a PoC for its page. The route already admitted the caller to the PoC (2026-12-01-9351b: PocRouteAccess), so
 /// a caller who reaches this may read it; may_overrule is true only for a holder of pocs.overrule when the revision is
 /// the latest, blocked, and every block is a vulnerability — why_not names the first that fails.
 /// </summary>

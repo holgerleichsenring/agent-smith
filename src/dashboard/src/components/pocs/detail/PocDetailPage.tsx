@@ -18,6 +18,7 @@ import { DesiredState } from "./DesiredState";
 import { LifetimeBanner } from "./LifetimeBanner";
 import { LifetimePanel } from "./LifetimePanel";
 import { PocDetailVariables } from "./PocDetailVariables";
+import { PeoplePanel } from "./PeoplePanel";
 import { PocHeader } from "./PocHeader";
 import { ReadinessSetting } from "./ReadinessSetting";
 import { TransferCard } from "./TransferCard";
@@ -32,6 +33,7 @@ import "@/styles/pocs.css";
 // run; once one is queued the page links its Rollout page and reads the PoC again.
 // 2026-11-23-c81ee: its lifetime panel, and a banner while the reminder window is open or once it expired. A page view
 // inside the window posts reminders/seen once; the server records it only for the owner. Extend is a run too.
+// 2026-12-01-9351b: a People panel in the side rail names the owner and the co-makers and changes who works on it.
 // 2026-12-01-7cfbc: the revisions are the PoC's story (PocStory), and the page re-reads itself while the server names a
 // run of the PoC under way (liveRunId), so the story advances without a reload; it stops once none is.
 
@@ -203,6 +205,8 @@ export function PocDetailView({ poc, revisions, reread }: { poc: PocDetail; revi
         </div>
         <div className="poc-col-side">
           {lifetime && <LifetimePanel lifetime={lifetime} busy={busy} extended={extended} onExtend={() => void onExtend()} />}
+          {/* 2026-12-01-9351b: who works on it. */}
+          {poc.makers && <PeoplePanel key={JSON.stringify(poc.makers)} pocId={poc.id} makers={poc.makers} onChanged={reread} />}
           <DesiredState desired={poc.desired} />
           <ActButtons poc={poc} busy={busy} onAct={onAct} />
           <ReadinessSetting key={poc.desired.readinessPath ?? "tcp"} current={poc.desired.readinessPath}

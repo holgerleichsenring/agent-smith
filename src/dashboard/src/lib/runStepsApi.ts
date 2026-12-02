@@ -69,9 +69,15 @@ export interface RunDecisionRow {
   recordedAt: string;
 }
 
-export async function fetchRunSteps(runId: string, signal?: AbortSignal): Promise<RunStepRow[]> {
-  const body = await getJson<{ steps?: RunStepRow[] }>(
-    `/api/runs/${encodeURIComponent(runId)}/steps`, signal);
+/** 2026-12-01-9351b: where a run's steps are read — through its PoC when one is named, so a PoC's owner and co-makers
+ *  read its runs without any grant in the project the run ran in; else the run route. */
+export function runStepsBase(runId: string, pocId?: number): string {
+  const run = encodeURIComponent(runId);
+  return pocId === undefined ? `/api/runs/${run}` : `/api/pocs/${encodeURIComponent(String(pocId))}/runs/${run}`;
+}
+
+export async function fetchRunSteps(runId: string, signal?: AbortSignal, pocId?: number): Promise<RunStepRow[]> {
+  const body = await getJson<{ steps?: RunStepRow[] }>(`${runStepsBase(runId, pocId)}/steps`, signal);
   return body.steps ?? [];
 }
 
@@ -85,9 +91,10 @@ export async function fetchRunStepEventPage(
   stepIndex: number,
   beforeSeq: number | null,
   signal?: AbortSignal,
+  pocId?: number,
 ): Promise<RunStepEventPage> {
   const body = await getStepEvents(
-    runId, stepIndex, beforeSeq === null ? undefined : { beforeSeq: String(beforeSeq) }, signal);
+    runId, stepIndex, beforeSeq === null ? undefined : { beforeSeq: String(beforeSeq) }, signal, pocId);
   return {
     events: body.events ?? [],
     oldestSeq: body.oldestSeq ?? beforeSeq ?? 0,
@@ -102,8 +109,9 @@ export async function fetchRunStepEventDelta(
   stepIndex: number,
   sinceSeq: number,
   signal?: AbortSignal,
+  pocId?: number,
 ): Promise<RunStepEventDelta> {
-  const body = await getStepEvents(runId, stepIndex, { sinceSeq: String(sinceSeq) }, signal);
+  const body = await getStepEvents(runId, stepIndex, { sinceSeq: String(sinceSeq) }, signal, pocId);
   return {
     events: body.events ?? [],
     newestSeq: body.newestSeq ?? sinceSeq,
@@ -118,10 +126,11 @@ async function getStepEvents(
   stepIndex: number,
   query: Record<string, string> | undefined,
   signal?: AbortSignal,
+  pocId?: number,
 ): Promise<StepEventsBody> {
   const params = new URLSearchParams(query ?? {}).toString();
   return getJson<StepEventsBody>(
-    `/api/runs/${encodeURIComponent(runId)}/steps/${stepIndex}/events${params ? `?${params}` : ""}`,
+    `${runStepsBase(runId, pocId)}/steps/${stepIndex}/events${params ? `?${params}` : ""}`,
     signal,
   );
 }

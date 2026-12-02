@@ -34,13 +34,23 @@ public sealed class RouteProjectScopeGuardTests
             + string.Join("\n  ", unscoped));
     }
 
+    // 2026-12-01-9351b: a PoC route is the one exception — its pocs.* permissions are global-only and the PoC itself decides
+    // who reaches it (PocRouteAccess), so it declares ProjectFrom.Poc for that check, not for a project.
     [Fact]
     public void RouteProjectScopeGuard_ARouteWithOnlyGlobalPermissions_DeclaresNoProject() =>
         Table(MapAsTheHostDoes)
             .Where(fact => !fact.Permissions.Any(Permissions.ProjectScopable.Contains))
-            .Where(fact => fact.Scope is not null)
+            .Where(fact => fact.Scope is not null && fact.Scope.Kind != ProjectSourceKind.Poc)
             .Select(fact => $"{fact.Method} {fact.Pattern}")
             .Should().BeEmpty("config, secrets and the rest of the catalog are global-only");
+
+    [Fact]
+    public void RouteProjectScopeGuard_EveryPocKeyedRoute_IsDecidedOnThePoc() =>
+        Table(MapAsTheHostDoes)
+            .Where(fact => fact.Pattern.Contains("/pocs/{pocId", StringComparison.Ordinal))
+            .Where(fact => fact.Scope?.Kind != ProjectSourceKind.Poc)
+            .Select(fact => $"{fact.Method} {fact.Pattern}")
+            .Should().BeEmpty("2026-12-01-9351b: a route keyed by a PoC is admitted by PocRouteAccess alone");
 
     [Fact]
     public void RouteProjectScopeGuard_ARouteValueSource_NamesAParameterInItsPattern() =>

@@ -20,6 +20,9 @@ const ACTS: Record<string, TextKey> = {
   extended: "pocs.detail.audit.extended",
   expired: "pocs.detail.audit.expired",
   transferred: "pocs.detail.audit.transferred", // 2026-12-01-bfd2b
+  "maker-added": "pocs.detail.audit.makerAdded", // 2026-12-01-9351b
+  "maker-removed": "pocs.detail.audit.makerRemoved",
+  "owner-changed": "pocs.detail.audit.ownerChanged",
 };
 
 function when(iso: string): string {

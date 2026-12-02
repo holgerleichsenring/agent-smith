@@ -45,10 +45,10 @@ public sealed class PocScanCompositionTests
         clean.IsSuccess.Should().BeTrue(clean.Message);
         var (cleanKey, leakyKey) = ($"{cleanRevision.PocId}-clean", $"{blockedRevision.PocId}-leaky"); // 2026-12-01-b518d
         // 2026-12-01-ebf3a: the clean revision is committed on its PoC's branch; the blocked one never reaches git.
-        (await repo.OriginAsync("rev-parse", $"poc/main/poc-lee/{cleanKey}")).Should().Be(cleanRevision.CommitSha);
-        (await repo.OriginAsync("ls-tree", "-r", "--name-only", $"poc/main/poc-lee/{cleanKey}")).Split('\n')
-            .Should().Contain($"pocs/poc-lee/{cleanKey}/src/config.py").And.NotContain(p => p.Contains("leaky"));
-        (await repo.OriginAsync("branch", "--list", $"poc/main/poc-lee/{leakyKey}")).Should().BeEmpty();
+        (await repo.OriginAsync("rev-parse", $"poc/main/{cleanKey}")).Should().Be(cleanRevision.CommitSha);
+        (await repo.OriginAsync("ls-tree", "-r", "--name-only", $"poc/main/{cleanKey}")).Split('\n')
+            .Should().Contain($"pocs/{cleanKey}/src/config.py").And.NotContain(p => p.Contains("leaky"));
+        (await repo.OriginAsync("branch", "--list", $"poc/main/{leakyKey}")).Should().BeEmpty();
     }
 
     private static async Task<(CommandResult Result, PocRevision Revision)> ImportAndRunAsync(

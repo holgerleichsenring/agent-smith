@@ -16,8 +16,8 @@ public sealed record PocScanSubject(
     /// <summary>2026-12-01-ebf3a: the PoC's poc- project, which names its source branch.</summary>
     public string Project { get; init; } = string.Empty;
 
-    /// <summary>2026-12-01-ebf3a: the source repo branch the PoC's code lives on.</summary>
-    public string Branch => PocBranch.Of(Target, Project, PocName);
+    /// <summary>2026-12-01-ebf3a: the source repo branch the PoC's code lives on — 2026-12-01-9351a: as the row stored it.</summary>
+    public string Branch { get; init; } = string.Empty;
 
     /// <summary>2026-11-23-933dd: the stage a blocked revision is blocked at (PocScanStages), null when not blocked.</summary>
     public string? BlockedStage { get; init; }

@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-01-9351a
+
+decisions:
+  - category: Architecture
+    chose: "New PoCs: folder <root>/<key>/ and branch poc/<target>/<key>; the key <id>-<slug> is unique per installation"
+    over: "Keeping the person's poc- project as a path segment"
+    reason: "decider: operator asked for paths without a person so several people can work on one PoC; agent chose the shape. The person segment separated nothing the key does not already separate, and it would name the wrong person once a PoC has co-makers or a new owner."
+  - category: Architecture
+    chose: "The branch is stored on the Poc row (Pocs.Branch) beside Folder; the subjects carry it as data and the computed PocBranch.Of(target, project, poc) is gone"
+    over: "Computing the branch from the row's Project on every read"
+    reason: "decider: operator. A stored value never moves when the owner or project changes, and nothing can recompute an old PoC's branch into the new shape by accident."
+  - category: Data
+    chose: "Existing PoCs keep their folder and branch; migration AddPocBranch backfills poc/<target>/<project>/<key> by plain SQL on each provider"
+    over: "Moving existing PoCs' code to the new shape"
+    reason: "decider: operator (no moving of live code); agent chose the backfill. A move would rewrite branches a running PoC builds from and leave the old branch behind; a normal EF migration keeps startup free of repairs."
+  - category: Implementation
+    chose: "The build pipeline guard accepts <root>/<key> and <root>/<project>/<key>, still checking the last segment is the PoC's name"
+    over: "Accepting only the new shape"
+    reason: "decider: agent. Older PoCs keep building on their old folder. Each PoC commit carries the default branch's pipeline file, so an operator re-runs Install before the first new import; Check build setup flags a stale file."
+  - category: Scope
+    chose: "Spec 2026-12-01-bfd2 (PoC transfer to a project) is not on main yet; nothing of it is wired here"
+    over: "Guessing at its code"
+    reason: "decider: agent. A transfer that lands later reads Poc.Branch like every other step, because the computed branch no longer exists to read."

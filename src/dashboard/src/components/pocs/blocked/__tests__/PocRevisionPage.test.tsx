@@ -224,7 +224,7 @@ describe("StepStrip from the chain", () => {
       await waitFor(() => expect(getRevision).toHaveBeenCalledTimes(2));
       await vi.advanceTimersByTimeAsync(9000);
       expect(getRevision).toHaveBeenCalledTimes(2);
-      expect(fetchSteps).toHaveBeenCalledWith("r-9", expect.anything());
+      expect(fetchSteps).toHaveBeenCalledWith("r-9", expect.anything(), 4); // 9351b: through the PoC
     } finally {
       vi.useRealTimers();
     }

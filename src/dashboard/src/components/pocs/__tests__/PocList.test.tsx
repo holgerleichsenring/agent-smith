@@ -128,6 +128,14 @@ describe("PocList", () => {
     expect(container.querySelector(".poc-shot")).toBeNull();
   });
 
+  // 2026-12-01-9351b: a PoC the caller co-makes says so; one they own does not.
+  it("PocCard_SharedWithYou_ShowsTheHint_OnlyThen", () => {
+    const { rerender } = render(<PocCard poc={{ ...poc(9, "9-shared", "ready"), sharedWithYou: true }} />);
+    expect(screen.getByTestId("poc-card-9-shared")).toHaveTextContent("Shared with you");
+    rerender(<PocCard poc={poc(9, "9-shared", "ready")} />);
+    expect(screen.queryByTestId("poc-card-9-shared")).toBeNull();
+  });
+
   // 2026-12-01-b518d: the card names the PoC by its title, the technical key in small type beneath.
   it("PocCard_ShowsTheTitle_AndTheKeyBeneath", () => {
     render(<PocCard poc={{ ...poc(8, "8-shop", "ready"), title: "Shop", address: "shop" }} />);
