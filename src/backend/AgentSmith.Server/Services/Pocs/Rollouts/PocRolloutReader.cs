@@ -22,7 +22,8 @@ internal sealed class PocRolloutReader(PocRepository pocs, PocRolloutRepository 
         if (await pocs.FindAsync(pocId, ct) is not { } poc) return null;
         if (!await pocs.NamesRunAsync(pocId, runId, ct)) return null; // 2026-12-01-9351b: only a run of this PoC
         var revision = await rollouts.RevisionOfRunAsync(poc, runId, ct);
-        var last = poc.LastRunId is { } lastId && (await runs.RunsAsync([lastId], ct)).TryGetValue(lastId, out var run) ? run : null;
+        var known = await runs.RunsAsync(poc.LastRunId is { } lastId ? [lastId, runId] : [runId], ct); // d593: this run's too
+        var last = poc.LastRunId is { } id && known.TryGetValue(id, out var run) ? run : null;
         var config = projects.Config();
         var target = config.Pocs.Targets.FirstOrDefault(t => string.Equals(t.Name, poc.Target, StringComparison.OrdinalIgnoreCase));
         // 2026-12-02-d5ff: a revision committed without Argo CD gives its address once it answered the check.
@@ -34,7 +35,10 @@ internal sealed class PocRolloutReader(PocRepository pocs, PocRolloutRepository 
             revision?.RolloutState,
             revision?.RolloutAtTicks is { } ticks ? new DateTimeOffset(ticks, TimeSpan.Zero) : null,
             healthy ? revision?.LiveUrl ?? PocRunningRollout.UrlOf(host, null) : null, revision?.PipelineUrl, revision?.CommitSha,
-            revision?.RolloutCommitSha, CommitUrl(repoUrl, revision?.RolloutCommitSha)) { Title = poc.Title };
+            revision?.RolloutCommitSha, CommitUrl(repoUrl, revision?.RolloutCommitSha))
+        {
+            Title = poc.Title, Pipeline = known.TryGetValue(runId, out var self) ? self.Pipeline : null, // 2026-12-02-d593
+        };
     }
 
     private static string? CommitUrl(string? repoUrl, string? sha)

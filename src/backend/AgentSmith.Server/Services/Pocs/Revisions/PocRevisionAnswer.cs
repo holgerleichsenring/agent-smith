@@ -37,4 +37,14 @@ internal sealed record PocRevisionAnswer(
 
     /// <summary>2026-12-02-29a3b: the PoC's audit entries recorded with this revision, oldest first.</summary>
     public IReadOnlyList<Detail.PocAuditView> Audit { get; init; } = [];
+
+    /// <summary>2026-12-02-d593: the PoC runs this revision.</summary>
+    public bool Current { get; init; }
+
+    /// <summary>2026-12-02-d593: the address that answered the check after a follow without Argo CD (2026-12-02-d5ff).</summary>
+    public string? LiveUrl { get; init; }
+
+    /// <summary>2026-12-02-d593: the PoC's link while it is ready (PocAddress), on the revision it runs only, so the
+    /// stepper's Live stage links it.</summary>
+    public string? Url { get; init; }
 }
