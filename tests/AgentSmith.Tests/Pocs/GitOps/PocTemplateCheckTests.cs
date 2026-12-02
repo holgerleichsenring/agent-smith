@@ -25,7 +25,7 @@ public sealed class PocTemplateCheckTests
 
         var report = await Sut().RunAsync(new PocTemplateCheckRequest(target), default);
 
-        report.Files.Should().ContainSingle().Which.Name.Should().Be("deploy/1-example.yaml");
+        report.Files.Select(f => f.Name).Should().Equal("deploy/1-example.yaml", "deploy/1-example.yaml (without variables)");
         report.Items.Where(i => !i.Ok).Should().BeEmpty();
         report.Files[0].Text.Should().Contain("1-example.poc.example.internal").And.Contain("kind: HTTPRoute")
             .And.Contain("kind: ConfigMap").And.Contain("kind: SealedSecret");
@@ -82,8 +82,9 @@ public sealed class PocTemplateCheckTests
         target.Secrets.Scope = AgentSmith.Contracts.Pocs.PocSecretScopes.NamespaceWide;
         var wide = await Sut().RunAsync(new PocTemplateCheckRequest(target), default);
 
-        strict.Files.Single().Text.Should().Contain("sealedSecret: {\"EXAMPLE_SECRET\": \"example-ciphertext\"}")
+        strict.Files[0].Text.Should().Contain("sealedSecret: {\"EXAMPLE_SECRET\": \"example-ciphertext\"}")
             .And.Contain("configMap: {\"EXAMPLE_PLAIN\": \"example\"}").And.NotContain("kind: SealedSecret").And.NotContain("kind: ConfigMap");
+        strict.Files[1].Text.Should().NotContain("configMap").And.NotContain("sealedSecret").And.NotContain("kind: ConfigMap");
         strict.Items.Single(i => i.Key == "variables").Ok.Should().BeTrue();
         strict.Items.Single(i => i.Key == "secrets_scope").Should().Match<PocTemplateCheckItem>(i => !i.Ok && i.Sentence.Contains("secrets.scope"));
         wide.Items.Single(i => i.Key == "secrets_scope").Should().Match<PocTemplateCheckItem>(i => i.Ok && i.Sentence.Contains("namespace-wide"));
@@ -171,6 +172,15 @@ public sealed class PocTemplateCheckTests
 
         report.Files.Should().BeEmpty();
         report.Items.Should().ContainSingle().Which.Should().Match<PocTemplateCheckItem>(i => !i.Ok && i.Sentence.Contains(sentence));
+    }
+
+    // 2026-12-02-a44d: the second example has no variable at all, so nothing is sealed and nothing placed.
+    [Fact]
+    public void WithoutVariables_HasNoPlainOrSecretVariable()
+    {
+        var bare = new PocTemplateExample([]).WithoutVariables(Target());
+
+        (bare.Name, bare.Plain.Count, bare.Seal.HasSecrets, bare.Seal.Files.Count).Should().Be((PocTemplateExample.Name, 0, false, 0));
     }
 
     private void Seed(IEnumerable<PocTemplateFile> files)

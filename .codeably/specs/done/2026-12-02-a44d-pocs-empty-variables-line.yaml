@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-a44d
+goal: "A template key whose whole value is {variables} or {sealed_variables} is left out when the PoC has none, so a chart whose schema rejects empty maps deploys."
+
+applies_to: "default (PocVariablePlacer, PocAppRender, PocTemplateCheck, PocTemplateExample, docs)"
+
+requires: [2026-12-01-6f93, 2026-12-01-ebf3c]
+
+upgrade_impact: "Behind pocs.enabled. A PoC without plain (secret) variables no longer renders 'configMap: {}' ('sealedSecret: {}') for a block-mapping key; its file changes once at the next deploy. Check template answers a second file, the example without variables."
+
+facts:
+  - claim: "{variables} and {sealed_variables} become sentinels in the text and the placer turns every whole-value sentinel into a flow map, empty when there is nothing to place."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocPlaceholders.cs, src/backend/AgentSmith.Application/Services/Pocs/GitOps/PocVariablePlacer.cs:18-31"
+  - claim: "Whether the PoC has a secret variable is PocSealResult.HasSecrets, set on changed and unchanged seals."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Sealing/PocSealer.cs:41-45"
+  - claim: "{variables_checksum} is always a SHA-256 hex string, never empty, so no other placeholder renders an empty value."
+    evidence: "src/backend/AgentSmith.Application/Services/Pocs/Sealing/PocVariablesChecksum.cs:12-19"
+
+scope:
+  in: >
+    PLACER: Place takes whether the PoC has secret variables. A sentinel that is the whole value of a key in a BLOCK
+    mapping (a line '<key>: {variables}', quoted or not, with or without a trailing comment) is removed with its key when
+    there is nothing to place: {variables} with no plain variable, {sealed_variables} with no secret variable. A removed
+    {variables} still counts as placed (no ConfigMap poc-config, no envFrom ref to it); a removed {sealed_variables} adds
+    no placement. A sequence item or a flow mapping value keeps today's '{}'; inside a longer value, a block scalar or as
+    a key stays refused. A parent mapping whose only key was removed renders as '{}' — documented, not removed.
+    CHECK TEMPLATE: renders the example a second time without variables (no plain, no secret) and answers its file too,
+    named '<deploy file> (without variables)'; a refusal of that render is a warning item 'without_variables'.
+    DOCS: placeholder tables in docs/host-it/pocs-platform.md and docs/configure-it/settings.md, one sentence in
+    docs/how-it-works/pocs.md.
+  out: "Removing a parent mapping left empty. Line-level text edits of the template (the render parses and re-serialises every file, so the key is removed from the parsed mapping)."
+
+steps:
+  - id: placer
+    action: "PocVariablePlacer.Place(files, plain, hasSecrets) drops block-mapping keys with nothing to place; PocAppRender passes input.Seal.HasSecrets."
+  - id: check
+    action: "PocTemplateExample.WithoutVariables; PocTemplateCheck answers the second file."
+  - id: docs
+    action: "The three docs."
+  - id: tests
+    action: "Below."
+
+tests:
+  - "PocVariablePlacerTests: no variables drops both keys (trailing comment, quoted), siblings keep their place and indentation; with variables renders them; sequence item and flow mapping keep {}; CRLF template"
+  - "PocAppRenderTests: chart template without variables has no configMap/sealedSecret key and no ConfigMap poc-config"
+  - "PocTemplateCheckTests: the chart template answers a second file without the two keys"
+
+done:
+  - "A PoC without variables renders the chart template without the two keys; affected tests and the full gate green."

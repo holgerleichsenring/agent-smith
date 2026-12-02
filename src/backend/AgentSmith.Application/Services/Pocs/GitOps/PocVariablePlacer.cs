@@ -1,4 +1,5 @@
 using AgentSmith.Contracts.Pocs;
+using YamlDotNet.Core.Events;
 using YamlDotNet.RepresentationModel;
 
 namespace AgentSmith.Application.Services.Pocs.GitOps;
@@ -8,10 +9,15 @@ namespace AgentSmith.Application.Services.Pocs.GitOps;
 /// flow mappings — the plain variables at once, the sealed ones as empty maps the plan fills
 /// (<see cref="PocSealedValues"/>). Only a whole value places one: a mapping value or sequence item that is exactly the
 /// placeholder, quoted or not. Inside a longer value or as a key it is refused, because a map cannot stand in a string.
+/// <para>2026-12-02-a44d: with nothing to place — {variables} and no plain variable, {sealed_variables} and no secret
+/// variable — the value of a key in a block mapping (a line 'configMap: {variables}') is removed with its key, because a
+/// chart schema may refuse an empty map. A removed {variables} still counts as placed; a sequence item or a flow mapping
+/// value stays an empty map.</para>
 /// </summary>
 public sealed class PocVariablePlacer
 {
-    public (PocPlacements? Placements, string? Refusal) Place(IReadOnlyList<PocManifestFile> files, IReadOnlyList<PocPlainVariable> plain)
+    public (PocPlacements? Placements, string? Refusal) Place(
+        IReadOnlyList<PocManifestFile> files, IReadOnlyList<PocPlainVariable> plain, bool hasSecrets)
     {
         ArgumentNullException.ThrowIfNull(files);
         ArgumentNullException.ThrowIfNull(plain);
@@ -23,13 +29,26 @@ public sealed class PocVariablePlacer
                 if (Find(document, [], spots) is { } misused) return (null, Refused(file.Name, misused));
                 foreach (var spot in spots)
                 {
+                    var variablesSpot = spot.Sentinel == PocPlaceholders.VariablesSentinel;
+                    if (Dropped(spot, variablesSpot ? plain.Count > 0 : hasSecrets))
+                    {
+                        variables |= variablesSpot;
+                        continue;
+                    }
                     var map = PocFlowMap.Empty();
                     Replace(spot, map);
-                    if (spot.Sentinel == PocPlaceholders.VariablesSentinel) variables = Fill(map, plain);
+                    if (variablesSpot) variables = Fill(map, plain);
                     else placed.Add(new PocSealedPlacement(map, Kind(document), Name(document), spot.Path));
                 }
             }
         return (new PocPlacements(variables, placed), null);
+    }
+
+    /// <summary>Removes a block-mapping key whose value has nothing to place; whether it did.</summary>
+    private static bool Dropped(PocPlaceholderSpot spot, bool anything)
+    {
+        if (anything || spot.Parent is not YamlMappingNode { Style: not MappingStyle.Flow } parent || spot.Key is null) return false;
+        return parent.Children.Remove(spot.Key);
     }
 
     private static bool Fill(YamlMappingNode map, IReadOnlyList<PocPlainVariable> plain)
