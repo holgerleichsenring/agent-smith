@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.249.0](https://github.com/codeably-ai/codeably/compare/v0.248.0...v0.249.0) (2026-12-02)
+
+
+### Features
+
+* codeably names for config, env, images, CLI and markers, old names still read (2026-12-02-ab71…) ([30de511](https://github.com/codeably-ai/codeably/commit/30de51107035cd8831a46489518b68b4ebde0113))
+* **pocs:** Delete deployment leaves a PoC not deployed and redeployable; Delete PoC removes it and frees its name (2026-12-02-765fb) ([4950eeb](https://github.com/codeably-ai/codeably/commit/4950eeb1c4938d8ec23de53e6fa24296d1b19b93))
+* **pocs:** every revision tells its code scan and image scan apart - on its page, in History and on Running (2026-12-02-765fe) ([e201c87](https://github.com/codeably-ai/codeably/commit/e201c8738c9deebda804ec967f28d9d6ab38ed2b))
+* **pocs:** expiry deletes only the deployment, seen or not; nothing removes a whole PoC automatically (2026-12-02-765fc) ([4980c3d](https://github.com/codeably-ai/codeably/commit/4980c3dff3db476abe00f73cafeb34f75dcf33ea))
+* **pocs:** tabs, two delete acts, expiry keeps the PoC, scans per revision (2026-12-02-765f) ([8e08c68](https://github.com/codeably-ai/codeably/commit/8e08c686eefbc615eb9928b755ec2c8cfa22eafa))
+* **pocs:** the PoC page as tabs - Running, History, Settings with the danger zone, People - with the act under way on every tab (2026-12-02-765fd) ([c4c6b4f](https://github.com/codeably-ai/codeably/commit/c4c6b4f3659e0d8143f85d0ac0b34a3ed6c8d7e8))
+* **rename:** CODEABLY_* environment variables, AGENTSMITH_* still read with a startup warning (2026-12-02-ab71c) ([1b089db](https://github.com/codeably-ai/codeably/commit/1b089dbdacf4f7a128301165b87f12829372a7b0))
+* **rename:** codeably.yml and ~/.codeably read first, agentsmith.yml as fallback (2026-12-02-ab71b) ([a8e0aad](https://github.com/codeably-ai/codeably/commit/a8e0aad05f5ff04215c34dad501e6110c8088bfc))
+* **rename:** dashboard browser settings under codeably.* keys, old values copied once (2026-12-02-ab71e) ([4d3a605](https://github.com/codeably-ai/codeably/commit/4d3a605e0238b3e20c25547c548ca373a27b32df))
+* **rename:** hidden markers written as codeably, old forms still read (2026-12-02-ab71a) ([f87ac5d](https://github.com/codeably-ai/codeably/commit/f87ac5d25aa1743f9f5dd8ccd9c29e5c59d67d64))
+* **rename:** images published as codeably-* beside the old names, CLI as codeably (2026-12-02-ab71d) ([ad75761](https://github.com/codeably-ai/codeably/commit/ad75761b2d2bf0f02a91146c01762918570f5e67))
+
+
+### Bug Fixes
+
+* **pocs:** a failed or late page read no longer stops following an act; a variables save shows its apply at once (2026-12-02-765fa) ([cb34a1e](https://github.com/codeably-ai/codeably/commit/cb34a1e83256f4f730ab7fa3305249cdb6a55ed3))
+
 ## [0.248.0](https://github.com/codeably-ai/codeably/compare/v0.247.0...v0.248.0) (2026-12-02)
 
 
