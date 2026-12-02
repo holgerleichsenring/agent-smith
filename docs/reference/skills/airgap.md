@@ -27,7 +27,7 @@ CODEABLY_SKILLS_REPOSITORY_URL=https://internal-mirror.example.com/codeably-skil
 
 The server constructs the URL as:
 ```
-https://internal-mirror.example.com/codeably-skills/releases/download/v5.41.0/agentsmith-skills-v5.41.0.tar.gz
+https://internal-mirror.example.com/codeably-skills/releases/download/v5.51.0/codeably-skills-v5.51.0.tar.gz
 ```
 
 Your mirror needs to expose that exact path layout. Copying the release
@@ -42,7 +42,7 @@ boundary, mount as `path`:
 
 ```bash
 # Connected side
-agentsmith skills pull --version v5.41.0 --output ./skills-bundle
+codeably skills pull --version v5.51.0 --output ./skills-bundle
 
 # Transfer (rsync, USB, S3 with offline upload, etc.)
 # Disconnected side
@@ -69,4 +69,4 @@ is the recommended way to detect:
   across the boundary)
 
 Get the hash from the official release sidecar
-(`agentsmith-skills-vX.Y.Z.tar.gz.sha256`) and pin it in your config.
+(`codeably-skills-vX.Y.Z.tar.gz.sha256`) and pin it in your config.

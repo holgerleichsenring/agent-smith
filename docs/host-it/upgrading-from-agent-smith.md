@@ -46,7 +46,9 @@ Nothing falls back to an old name and nothing warns about one: an old variable, 
 
 7. **CLI on your machine.** Move `~/.agentsmith/` to `~/.codeably/` if you keep a CLI config (`codeably.yml`) or the run store (`runs.db`) there. Rename a demo's `<workspace>.agentsmith.yml` to `<workspace>.codeably.yml`, or let the demo write a new one.
 
-8. **Dashboard browser settings.** Nothing to do. The dashboard keeps language, sidebar, recent places and the other per-browser settings under `codeably.*` keys; a setting saved only under an `agentsmith.*` key is not read, so that browser starts with its defaults once.
+8. **Skills catalog.** From codeably-skills v5.51.0 a release carries `codeably-skills-<version>.tar.gz` and its `.sha256`, and that is the only file name the server and `codeably skills pull` download. A `skills.version` you pin must be v5.51.0 or later; an older one is refused at startup. A skills mirror behind `CODEABLY_SKILLS_REPOSITORY_URL` must serve the new file name. The catalog's principles markers say `codeably:principles-…` from the same release; codeably does not read them.
+
+9. **Dashboard browser settings.** Nothing to do. The dashboard keeps language, sidebar, recent places and the other per-browser settings under `codeably.*` keys; a setting saved only under an `agentsmith.*` key is not read, so that browser starts with its defaults once.
 
 ## Markers in tickets, pull requests, files and manifests
 
@@ -72,5 +74,4 @@ Lifecycle labels, branch prefixes and comment headings in their `agent-smith:` a
 - The pod label `agent-smith.io/poc` (it sits in an immutable Deployment selector), Docker container labels `agent-smith.*` and the sandbox pod metadata `app=agentsmith-sandbox`, `agentsmith.io/job-ids`.
 - The `agentsmith` user and `/var/lib/agentsmith`, `/tmp/agentsmith` inside the images.
 - `config/agentsmith.schema.json`, so the `yaml-language-server` header in your file keeps working.
-- The skills catalog file `agentsmith-skills-<version>.tar.gz` that a release of `codeably-ai/codeably-skills` carries; a skills mirror keeps that file name.
-- The skills' own markers (`agentsmith:principles-core`, `-delta`, `-overlay`) and the .NET project names.
+- The .NET project names.

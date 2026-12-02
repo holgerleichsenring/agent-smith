@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-2558
+
+decisions:
+  - category: Scope
+    chose: "Download only codeably-skills-<version>.tar.gz; no fallback to agentsmith-skills-*"
+    over: "Trying the new name first and the old one on a 404"
+    reason: "decider: operator (2026-12-02-01f0b hard cut on old names, restated in this spec's brief). A fallback would be a second read of a name the product no longer has."
+  - category: Configuration
+    chose: "Raise SkillsConfigValidator.MinimumVersion from v5.50.0 to v5.51.0 and say why in the finding"
+    over: "Keeping v5.50.0 and letting an older pulled pin fail on a 404 at download time"
+    reason: "decider: claude. Releases before v5.51.0 carry only the old asset name, so a pin below it cannot be pulled; refusing at startup with the version, the reason and the field is the existing limit's job. It is the existing limit with a new reason, not a new one."
+  - category: Architecture
+    chose: "The repository evidence policy accepts codeably-skills beside agent-smith-skills"
+    over: "Replacing agent-smith-skills"
+    reason: "decider: operator (this spec's brief: add codeably-skills, keep agent-smith-skills). Done specs are immutable and cite agent-smith-skills:…; dropping it would turn their evidence into unknown-qualifier problems. evidence-cases.yaml mirrors the spec-first plugin's copy (its PR #32) verbatim."
+  - category: Tooling
+    chose: "Refresh the overlay test fixtures and the principles goldens from v5.51.0"
+    over: "Leaving the fixtures at the old markers"
+    reason: "decider: claude. FrameworkOverlayCompositionTests pins the fixtures byte-equal to the pinned catalog, so they follow the pin."
+  - category: Tooling
+    chose: "The fifteen pipeline-harness fixtures resolve the skills catalog as source embedded"
+    over: "Pinning them to v5.51.0, which still downloads from GitHub on every composition"
+    reason: "decider: claude. Their v3.5.0 pin was pulled over the network and has no codeably-skills asset, so the hard cut broke 28 harness tests; the embedded catalog is what the build ships and needs no network. The harness suite (Category!=LiveLLM) is green with it."

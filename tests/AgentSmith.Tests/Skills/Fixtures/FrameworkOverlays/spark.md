@@ -1,6 +1,6 @@
 # Apache Spark Overlay
 
-<!-- agentsmith:principles-overlay spark v1 -->
+<!-- codeably:principles-overlay spark v1 -->
 
 ## Detection
 

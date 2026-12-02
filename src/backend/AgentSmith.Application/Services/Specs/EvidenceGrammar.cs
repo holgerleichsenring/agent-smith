@@ -12,7 +12,7 @@ internal static partial class EvidenceGrammar
     [GeneratedRegex(@"^\d+(-\d+)?(,\d+(-\d+)?)*$")]
     internal static partial Regex LineList();
 
-    /// <summary>A repository qualifier in front of a path: 'agent-smith-skills:skills/…'.</summary>
+    /// <summary>A repository qualifier in front of a path: 'codeably-skills:skills/…'.</summary>
     [GeneratedRegex(@"^(?<qualifier>[a-z][a-z0-9-]*):(?<rest>.*/.*)$")]
     internal static partial Regex Qualified();
 

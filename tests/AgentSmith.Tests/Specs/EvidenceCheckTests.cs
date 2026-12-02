@@ -63,6 +63,8 @@ public sealed class EvidenceCheckTests
     public async Task EvidenceCheck_DeclaredQualifier_IsAcceptedUnchecked()
     {
         (await Check("spec-first:skills/x/SKILL.md:900")).Should().BeEmpty();
+        (await Check("codeably-skills:skills/x/SKILL.md:900")).Should().BeEmpty();
+        (await Check("agent-smith-skills:skills/x/SKILL.md:900")).Should().BeEmpty("specs written before the rename cite it");
         _probe.Probed.Should().BeEmpty("a declared qualifier is accepted without resolving");
         (await Check("elsewhere:skills/x/SKILL.md:1")).Should().ContainSingle().Which.Reason.Should().Contain("elsewhere");
     }

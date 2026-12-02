@@ -27,7 +27,7 @@ public sealed record EvidencePolicy(
         AllowMinted: false,
         NoReferenceIsProblem: true,
         UnknownQualifierIsProblem: true,
-        UncheckedQualifiers: ["agent-smith-skills", "spec-first"],
+        UncheckedQualifiers: ["codeably-skills", "agent-smith-skills", "spec-first"],
         RefusedPathPrefixes: [SeriesPaths.Planned + "/", SeriesPaths.Active + "/"],
         ObservedNeedsDate: true);
 

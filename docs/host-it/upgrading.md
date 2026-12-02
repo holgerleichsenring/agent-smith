@@ -30,7 +30,7 @@ How you upgrade depends on where the server runs: see Updating on [Docker Compos
 
 - Re-run init on every project and merge its pull request. Init moves `.agentsmith/` to `.codeably/` in a commit of its own inside that pull request. Until you merge it, codeably refuses every run on the project with "This repository still uses .agentsmith/ — re-run init to move it to .codeably/." The lines of `.gitattributes` and `.gitignore` that name the directory move with it.
 - codeably refuses a repository that carries both `.agentsmith/` and `.codeably/`: keep one, delete the other, then re-run init.
-- A `skills.version` override must be v5.50.0 or later, the first skills release that reads `.codeably/`. An older one is refused at startup.
+- A `skills.version` override must be v5.51.0 or later, the first skills release published as `codeably-skills-<version>.tar.gz` and the only file name the server and `codeably skills pull` download. An older one is refused at startup. A skills mirror (`CODEABLY_SKILLS_REPOSITORY_URL`) must serve the new file name.
 - Demo repositories seeded before this release need init too.
 - GitHub code scanning closes the open alerts and opens them again, once, because the SARIF tool name is now `codeably Security`.
 
