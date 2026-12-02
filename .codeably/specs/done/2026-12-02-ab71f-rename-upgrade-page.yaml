@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-ab71f
+goal: "One docs page 'Upgrading from Agent Smith names' lists every renamed identifier old to new, what still works, what an operator changes and when the fallbacks end."
+
+applies_to: "default (docs/host-it/upgrading-from-agent-smith.md, docs/mkdocs.yml nav, docs/host-it/upgrading.md Unreleased section)"
+
+requires: [2026-12-02-ab71a, 2026-12-02-ab71b, 2026-12-02-ab71c, 2026-12-02-ab71d, 2026-12-02-ab71e]
+
+upgrade_impact: "Documentation only."
+
+facts:
+  - claim: "The Upgrading page's Unreleased section says the CLI command, AGENTSMITH_* variables, agentsmith.yml, ~/.agentsmith and the image names stay."
+    evidence: "docs/host-it/upgrading.md:35"
+  - claim: "Operator 2026-12-02: one migration page listing every old -> new identifier, what still works and when the fallbacks end."
+    evidence: "observed: 2026-12-02, operator brief of series 2026-12-02-ab71"
+
+scope:
+  in: >
+    PAGE: tables for markers, configuration files and directories, environment variables (all CODEABLY_ names),
+    images, CLI, browser storage; per row whether the old name is read for good or until 2027-03-01 (ab71g); a
+    checklist of what an operator changes; what stays (Redis keys, token claims, k8s resource names, .NET names,
+    agent-smith.io/poc, Docker container labels, sandbox pod metadata, the agentsmith OS user and image paths,
+    the schema file name, AGENTSMITH_SECRET_<HEX>__ and AGENTSMITH_MUSL_LIB, the skills' principles markers). Nav entry under Host it. The Unreleased section's 'these names stay'
+    sentence is replaced by a link to the page.
+  out: "Brand prose (series 2026-12-02-5d63)."
+
+steps:
+  - id: page
+    action: "Write the page and its nav entry; link it from Upgrading."
+
+tests:
+  - "mkdocs nav test (existing docs link check) passes."
+
+done:
+  - "The page lists every identifier ab71a-e renamed and the date the fallbacks end."
+  - "The spec gate is green."

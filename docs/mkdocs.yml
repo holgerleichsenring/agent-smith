@@ -148,6 +148,7 @@ nav:
     - Kubernetes:        host-it/kubernetes.md
     - PoC platform:      host-it/pocs-platform.md
     - Upgrading:         host-it/upgrading.md
+    - Upgrading from Agent Smith names: host-it/upgrading-from-agent-smith.md
 
   - Reference:
     - Concepts:

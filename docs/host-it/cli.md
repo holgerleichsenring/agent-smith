@@ -17,7 +17,7 @@ The CLI looks for `codeably.yml`:
 3. `./config/codeably.yml`.
 4. `~/.codeably/codeably.yml` in your home directory.
 
-Each place also takes the old name `agentsmith.yml` (and `~/.agentsmith/agentsmith.yml`) when `codeably.yml` is not there, and says so on the output; the old names are read until the first release on or after 2027-03-01.
+Each place also takes the old name `agentsmith.yml` (and `~/.agentsmith/agentsmith.yml`) when `codeably.yml` is not there, and says so on the output; the old names are read until the first release on or after 2027-03-01. See [Upgrading from Agent Smith names](upgrading-from-agent-smith.md).
 
 For a one-machine setup, just keep `codeably.yml` in a project directory and `cd` there before invoking. For a shared CLI install (system-wide on a build agent), pass `--config /etc/codeably/codeably.yml` explicitly in the wrapper script / unit file.
 
