@@ -102,7 +102,8 @@ describe("PocImportFlow", () => {
     await screen.findByTestId("poc-import-started");
     expect(importUpload).toHaveBeenCalledWith("u-1", { choice: "new", target: "main", title: "Rota", address: "rota" });
     expect(screen.getByTestId("poc-import-run")).toHaveAttribute("href", "/jobs/r-42");
-    expect(screen.getByTestId("poc-import-follow")).toHaveAttribute("href", "/pocs/9"); // 2026-12-01-7cfbb
+    // 2026-12-01-7cfbb: it leads to the PoC. 2026-12-02-29a3c: straight to the revision on its way.
+    expect(screen.getByTestId("poc-import-follow")).toHaveAttribute("href", "/pocs/9/revisions/1");
     expect(screen.getByTestId("poc-import-list")).toHaveAttribute("href", "/pocs");
   });
 

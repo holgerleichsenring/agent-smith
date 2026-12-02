@@ -224,7 +224,7 @@ export function PocDetailView({ poc, revisions, reread, reads, issued, onRemoved
   const [refusal, setRefusal] = useState<string | null>(null);
   // 2026-12-02-8d8d: the cluster card follows stop, start, rollback, apply, (765fb) a deployment's delete and (7754)
   // Delete PoC.
-  const progress = useActProgress(poc, reads.request, issued);
+  const progress = useActProgress(poc, reads.request, issued, revisions);
   const stale = reads.stale;
   useFollowReads(!reads.refused && (progress.following || stale !== null), reads.settled, reread);
   const [extended, setExtended] = useState<PocExtended | null>(null);
@@ -353,6 +353,11 @@ export function PocDetailView({ poc, revisions, reread, reads, issued, onRemoved
         {card && (
           <PocActLive key={card.kind === "run" ? card.run.runId : "pending"} pocId={poc.id} card={card} version={poc}
             blocked={waits} acts={poc.acts} onRetry={(act) => (act === "remove" ? setZoneDelete("remove") : void onAct(act))} show="open" />
+        )}
+        {/* 2026-12-02-29a3c: a revision on its way, in the same card, on every section — unless an act holds the card. */}
+        {progress.revision && !progress.busyAct && (
+          <PocActLive key={`revision-${progress.revision.number}`} pocId={poc.id} card={{ kind: "revision", row: progress.revision }}
+            version={poc} url={poc.url} blocked acts={poc.acts} onRetry={() => undefined} show="open" />
         )}
         <TransferredMark poc={poc} />
         {lifetime && (

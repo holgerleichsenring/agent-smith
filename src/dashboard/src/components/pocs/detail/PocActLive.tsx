@@ -4,14 +4,17 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { relativeAgo } from "@/components/jobs/RunStats";
 import { useDateLocale, useT } from "@/hooks/useT";
-import { pocRolloutPagePath, pocSectionPath } from "@/lib/pocRevisionPath";
-import type { PocAct, PocClusterAct } from "@/lib/pocsApi";
+import { pocRevisionPagePath, pocRolloutPagePath, pocSectionPath } from "@/lib/pocRevisionPath";
+import { pocChain } from "@/lib/pocChain";
+import type { TextKey } from "@/lib/i18n/translate";
+import type { PocAct, PocClusterAct, PocRevisionRow } from "@/lib/pocsApi";
 import { fetchRunSteps, type RunStepRow } from "@/lib/runStepsApi";
 import { cn } from "@/lib/utils";
 import { tookWords } from "../story/chainWords";
 import { actHead, actSteps, secondsBetween } from "./actRunWords";
 import type { ActCard } from "./useActProgress";
 
+// 2026-12-02-29a3c: the card follows a revision on its way too (RevisionLive), so an import shows under the header like an act.
 // 2026-12-02-8d8d: the act's run at the top of the cluster card — while it runs a small live story (headline, how long
 // since it started, a bar of its steps, each finished step's time and the running step's sentence); once done and watched
 // here "Applied · took 48 s · 10:53" with every step green, then after ACT_DONE_SHOWN_MS one line "Applied 2m ago" (on a
@@ -22,8 +25,11 @@ export const ACT_DONE_SHOWN_MS = 30_000;
 
 const TICK_MS = 1_000;
 
-export function PocActLive({ pocId, card, version, blocked, acts, onRetry, show }: {
-  pocId: number; card: ActCard;
+/** 2026-12-02-29a3c: what the card follows — an act (pending or its run), or a revision on its way. */
+export type LiveCard = ActCard | { kind: "revision"; row: PocRevisionRow };
+
+type LiveProps = {
+  pocId: number;
   /** 2026-12-02-765fd: only the open card (under the header) or only the folded line (the Running tab's last act); both
    *  when unset. */
   show?: "open" | "folded";
@@ -34,7 +40,15 @@ export function PocActLive({ pocId, card, version, blocked, acts, onRetry, show 
   /** Retry waits while another run is live or a click is on its way. */
   blocked: boolean;
   onRetry: (act: PocClusterAct) => void;
-}) {
+};
+
+/** 2026-12-02-29a3c: one card for everything under way — an act's run, or a new revision's way to live. */
+export function PocActLive({ card, url = null, ...props }: LiveProps & { card: LiveCard; url?: string | null }) {
+  return card.kind === "revision" ? <RevisionLive pocId={props.pocId} row={card.row} url={url} version={props.version} />
+    : <ActLive card={card} {...props} />;
+}
+
+function ActLive({ pocId, card, version, blocked, acts, onRetry, show }: LiveProps & { card: ActCard }) {
   const t = useT();
   const locale = useDateLocale();
   const run = card.kind === "run" ? card.run : null;
@@ -111,6 +125,40 @@ export function PocActLive({ pocId, card, version, blocked, acts, onRetry, show 
               {t("pocs.retry")}
             </button>
           ))}
+      </div>
+    </div>
+  );
+}
+
+/** 2026-12-02-29a3c: a revision on its way — the import's poc-deploy run as the act card draws an act: its ten stages read
+ *  from the run's steps (again on every page read), the bar, each finished stage's time, the running stage's sentence, and
+ *  its story on the revision's page. No elapsed time (the row has no run start; the upload time is wrong after a retry) and
+ *  no Retry (the Deployments row offers it). It goes when its run is no longer the PoC's live run. */
+function RevisionLive({ pocId, row, url, version }: { pocId: number; row: PocRevisionRow; url: string | null; version: unknown }) {
+  const t = useT();
+  const rows = useActSteps(pocId, row.runId, "running", version);
+  const stages = pocChain(row, rows, url);
+  const id = "poc-revision-live";
+  return (
+    <div className="poc-act-live running" data-testid={id} data-revision={row.number} role="status">
+      <div className="poc-act-live-head">
+        <b data-testid={`${id}-head`}>{t("pocs.act.revision.running", { revision: row.number })}</b>
+      </div>
+      <div className="poc-act-bar" aria-hidden="true">{stages.map((stage) => <i key={stage.id} className={stage.look} />)}</div>
+      <ol className="poc-act-steps" data-testid={`${id}-steps`}>
+        {stages.map((stage) => (
+          <li key={stage.id} className={stage.look} data-look={stage.look} data-testid={`${id}-stage-${stage.id}`}>
+            <i className="poc-act-dot" aria-hidden="true" />
+            <span className="poc-act-step-label">{t(`pocs.story.stage.${stage.id}` as TextKey)}</span>
+            <span className="poc-act-step-time">
+              {stage.look === "running" ? t(stage.sentence, stage.values) : stage.look === "pending" ? "" : tookWords(t, stage.seconds)}
+            </span>
+            {stage.look === "bad" && <span className="poc-act-step-line">{stage.message ?? t(stage.sentence, stage.values)}</span>}
+          </li>
+        ))}
+      </ol>
+      <div className="poc-act-live-foot">
+        <Link href={pocRevisionPagePath(pocId, row.number)} data-testid={`${id}-story`}>{t("pocs.running.story")} →</Link>
       </div>
     </div>
   );

@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-29a3c
+goal: "A new revision on its way shows under the PoC's header on every section in the act-under-way card, and Watch it go live opens that revision's page."
+
+applies_to: "dashboard (pocs/detail: useActProgress, PocActLive, PocDetailPage; pocs/import/PocImport; i18n)"
+
+requires: [2026-12-02-29a3b]
+
+upgrade_impact: "None. Dashboard only."
+
+facts:
+  - claim: "useActProgress follows only cluster act runs (poc.actRuns) and a pending act; a live run that is no act run sets only otherRun."
+    evidence: "src/dashboard/src/components/pocs/detail/useActProgress.ts:44-74"
+  - claim: "PocActLive is the one under-way card: head, elapsed time, step bar and steps from the run's steps, Rollout link."
+    evidence: "src/dashboard/src/components/pocs/detail/PocActLive.tsx:24-105"
+  - claim: "Watch it go live links the PoC's page, not the revision."
+    evidence: "src/dashboard/src/components/pocs/import/PocImport.tsx:116-118"
+  - claim: "A revision's way is ten stages from pocChain(row, steps, url): Upload, Code scan, Source commit, Build, Image scan, Push, Seal, Deployment commit, Rollout, Live."
+    evidence: "src/dashboard/src/lib/pocChain.ts:15-17"
+
+scope:
+  in: >
+    useActProgress takes the revisions too and names a separate `revision`: the row whose run id is the PoC's live
+    run, else null (card, busyAct and otherRun keep their meaning, so the gating is unchanged). The frame renders it
+    under the header with PocActLive, on the same path: head 'Revision rN on its way', the bar and the list of the ten
+    chain stages (pocChain over the run's steps, read like an act's), the running stage's sentence, 'Its story →' to
+    /pocs/{id}/revisions/{n}; no elapsed time (the row has no run start; uploadedAt is wrong after a retry) and no
+    Retry (the Deployments row owns it). It shows under the header on every
+    section; when the run ends the card goes (the Deployments row says how it ended). Watch it go live links
+    /pocs/{id}/revisions/{n}. Tests that pin both are written first and fail before the change.
+  out: "A second progress component. Server changes."
+
+steps:
+  - id: tests-first
+    action: "Failing vitest: import card under the header on Overview and General; Watch it go live href."
+  - id: card
+    action: "Revision card in useActProgress and PocActLive; i18n."
+  - id: link
+    action: "PocImport follow link to the revision page."
+
+tests:
+  - "PocActProgress vitest: a live deploy run shows the revision card with stage list and Its story link on every section"
+  - "PocActProgress vitest: a pending cluster act still wins over the revision card"
+  - "PocImport vitest: Watch it go live opens /pocs/{id}/revisions/{n}"
+
+done:
+  - "Affected vitest classes green, pnpm build green; full gate green at the spec commit."

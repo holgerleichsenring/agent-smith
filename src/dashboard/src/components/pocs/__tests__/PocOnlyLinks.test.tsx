@@ -46,6 +46,7 @@ const STEPS = ["PocPipelineBuildCommand", "GitOpsCommitCommand"].map((commandNam
 
 const IDLE: ActProgress = {
   card: null, busyAct: null, otherRun: false, following: false, begin: () => undefined, queued: () => undefined, drop: () => undefined,
+  revision: null,
 };
 
 function pages() {

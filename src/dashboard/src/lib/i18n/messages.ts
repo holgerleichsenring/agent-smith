@@ -2329,6 +2329,7 @@ export const coreMessages = {
   "pocs.act.running.start": { en: "Starting the PoC", de: "Der PoC wird gestartet" },
   "pocs.act.running.rollback": { en: "Rolling back", de: "Wird zurückgerollt" },
   "pocs.act.running.apply": { en: "Applying the current settings", de: "Die aktuellen Einstellungen werden angewendet" },
+  "pocs.act.revision.running": { en: "Revision r{revision} is on its way", de: "Revision r{revision} ist unterwegs" }, // 2026-12-02-29a3c
   "pocs.act.done.stop": { en: "Stopped", de: "Gestoppt" },
   "pocs.act.done.start": { en: "Started", de: "Gestartet" },
   "pocs.act.done.rollback": { en: "Rolled back", de: "Zurückgerollt" },
