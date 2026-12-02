@@ -4,6 +4,7 @@ using AgentSmith.Server.Security;
 using AgentSmith.Server.Services.Hosting;
 using AgentSmith.Server.Services.Startup;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -46,18 +47,23 @@ internal static class ServerAuthenticationExtensions
         });
         services.AddSingleton<IAuthorizationHandler, PermissionRequirementHandler>();
         services.AddSingleton<IAuthorizationMiddlewareResultHandler, PermissionAuthorizationResultHandler>();
-        // p0503e: THIS auth block reaches the probe rather than a resolved one, because the
-        // registered TokenAuthorityConfig is read lazily from the environment — a probe built
-        // later can measure a different authority than the handler validates against, which is
-        // the one thing its finding must never be wrong about.
-        // 2026-09-23-e7f0: through a key rather than a constructor argument, so nothing is
-        // matched to a parameter by its runtime type. It is the same INSTANCE the JwtBearer
-        // setup above holds, which is what a factory would not have kept. No coalesce here,
-        // unlike the sign-in check: the usability guard at the top of this method already
-        // returned for every block that could be null, so there is no null left to coalesce.
+        return services.AddAuthorityProbe(auth);
+    }
+
+    // p0503e: THIS auth block reaches the probe rather than a resolved one, because the registered
+    // TokenAuthorityConfig is read lazily from the environment — a probe built later can measure a
+    // different authority than the handler validates against.
+    // 2026-09-23-e7f0: through a key, so nothing is matched to a parameter by its runtime type; it is the
+    // same INSTANCE the JwtBearer setup holds. The usability guard above left no null to coalesce.
+    // 2026-12-02-b4ac: the token handler's backchannel tells the probe when the authority answered it.
+    private static IServiceCollection AddAuthorityProbe(this IServiceCollection services, TokenAuthorityConfig auth)
+    {
         services.AddKeyedSingleton<TokenAuthorityConfig>(
             AuthorityReachabilityProbe.ComposedAuthorityKey, auth);
         services.AddSingleton<IAuthorityReachability, AuthorityReachabilityProbe>();
+        services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+            .Configure<IAuthorityReachability>((options, reachability) => options.BackchannelHttpHandler =
+                new AuthorityAnswerObserver(reachability, auth.Authority!) { InnerHandler = new HttpClientHandler() });
         services.AddSingleton<AuthorityAwareChallenge>();
         services.AddWorker<AuthorityProbeHostedService>();
         return services;

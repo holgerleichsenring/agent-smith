@@ -51,6 +51,7 @@ internal static class DashboardApiExtensions
         services.AddSingleton<SandboxExpansionRegistry>();
         services.AddSingleton<JobsBroadcaster>();
         services.AddWorker<JobsBroadcaster>();
+        services.AddWorker<FindingsChangedNudge>(); // 2026-12-02-b4ac: the degraded banner follows the findings
         services.AddRunEventPipeline();
         services.AddDashboardReaders();
         services.AddTicketReaders(); // 2026-10-13-9a59a: GET /api/tickets

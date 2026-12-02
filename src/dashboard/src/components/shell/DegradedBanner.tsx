@@ -10,10 +10,11 @@ import { useShellScope } from "@/hooks/useShellScope";
  * fine" — without this the degraded state is only visible in container logs.
  */
 export function DegradedBanner() {
-  const findings = useFindings();
-  const t = useT();
   // 2026-12-01-82f2: a PoC-only or not-yet-admitted caller has no use for, and no way to act on, the server's health.
   const scope = useShellScope();
+  // 2026-12-02-b4ac: only a full-scope caller listens on the hub, so a cleared finding disappears straight away.
+  const findings = useFindings(scope === "full");
+  const t = useT();
   if (scope !== "full" || findings === null || !findings.degraded) return null;
 
   const blocking = findings.findings.filter((f) => f.severity === "blocking");

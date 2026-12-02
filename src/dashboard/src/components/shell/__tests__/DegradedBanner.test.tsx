@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DegradedBanner } from "../DegradedBanner";
 import { ShellScopeContext } from "../ShellScopeProvider";
@@ -10,6 +10,20 @@ const findingsRequest = vi.fn();
 vi.mock("@/lib/findingsApi", () => ({
   fetchFindings: () => findingsRequest(),
 }));
+
+// 2026-12-02-b4ac: the hub the banner follows the server over.
+const { findingsChanged, subscribeOverview, hub } = vi.hoisted(() => {
+  const findingsChanged = new Set<() => void>();
+  const subscribeOverview = vi.fn(() => Promise.resolve(() => Promise.resolve()));
+  const hub = {
+    findingsChanged: { add: (l: () => void) => (findingsChanged.add(l), () => findingsChanged.delete(l)) },
+    connectionState: { add: () => () => {} },
+    state: () => "Connected",
+    subscribeOverview,
+  };
+  return { findingsChanged, subscribeOverview, hub };
+});
+vi.mock("@/lib/JobsHubClient", () => ({ getJobsHubClient: () => hub }));
 
 const findings = (over: Partial<StartupFindings> = {}): StartupFindings => ({
   degraded: true,
@@ -33,6 +47,7 @@ describe("DegradedBanner", () => {
   // the teardown hook, which then calls it after the test.
   beforeEach(() => {
     findingsRequest.mockReset();
+    subscribeOverview.mockClear();
   });
 
   it("names the unit and the reason of every blocking finding", async () => {
@@ -75,5 +90,21 @@ describe("DegradedBanner", () => {
 
     await waitFor(() => expect(findingsRequest).toHaveBeenCalled());
     expect(screen.queryByTestId("degraded-banner")).not.toBeInTheDocument();
+    expect(subscribeOverview).not.toHaveBeenCalled();
+  });
+
+  // 2026-12-02-b4ac: the operator's report — the authority answered again, the server lifted the finding,
+  // and the banner stayed until a reload. A lifted finding goes the moment the server says so.
+  it("a lifted finding goes as soon as the server says the findings changed", async () => {
+    findingsRequest.mockResolvedValueOnce(findings()).mockResolvedValue(
+      findings({ degraded: false, blocking: 0, findings: [] }),
+    );
+    render(<DegradedBanner />);
+    await screen.findByTestId("degraded-banner");
+
+    act(() => findingsChanged.forEach((listener) => listener()));
+
+    await waitFor(() => expect(screen.queryByTestId("degraded-banner")).toBeNull());
+    expect(findingsRequest).toHaveBeenCalledTimes(2);
   });
 });

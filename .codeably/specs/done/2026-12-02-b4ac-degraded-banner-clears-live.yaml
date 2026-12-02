@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-b4ac
+goal: "The auth finding is lifted the moment the token authority answers this server, and the degraded banner follows the findings over the hub without a reload."
+
+applies_to: "default (authority probe, JwtBearer backchannel, StartupFindings change signal, a findings hub nudge) and dashboard (useFindings, JobsHubClient, DegradedBanner)"
+
+requires: [2026-12-01-82f2]
+
+upgrade_impact: >
+  None. No migration, permission, config key or default changes. The hub gains one data-free message,
+  FindingsChanged, sent to the overview audience.
+
+facts:
+  - claim: "The probe's first pass runs right after the listener binds; a failed pass is tried again only on the next 30 s tick, and only a successful probe pass clears the auth finding."
+    evidence: "src/backend/AgentSmith.Server/Services/Hosting/AuthorityProbeHostedService.cs:19,25-32; src/backend/AgentSmith.Server/Services/Startup/AuthorityReachabilityProbe.cs:49,72"
+  - claim: "The token handler fetches the authority's discovery document and signing keys over its own backchannel, built from the JwtBearer options; nothing tells the probe when that fetch succeeds."
+    evidence: "src/backend/AgentSmith.Server/Extensions/ServerAuthenticationExtensions.cs:40; src/backend/AgentSmith.Server/Security/JwtBearerSetup.cs:22"
+  - claim: "After a restart the handler holds no keys, so a signed-in dashboard's first call makes it fetch them; sign-in working shortly after start means that fetch succeeded while the finding said the authority could not be reached."
+    evidence: "operator report 2026-12-02 (v0.252.0); src/backend/AgentSmith.Server/Contracts/IAuthorityReachability.cs:6-12"
+  - claim: "The dashboard reads findings on mount and then every 30 s; nothing on the hub tells it the findings changed, so a lifted finding can stay on screen for up to another 30 s."
+    evidence: "src/dashboard/src/lib/useFindings.ts:6,31; src/dashboard/src/lib/JobsHubClient.ts:342-371"
+  - claim: "Before this spec, a failure at boot that heals is lifted by the next probe pass (about 30 s later) and leaves the banner within one more timed read: about a minute after each restart. The 30 s read does remove a lifted finding (a fake-timer test confirmed it), so this spec assumes the failure at boot heals. A probe that failed on every pass would have kept the finding, and a reload would show it again. Production logs were not available to tell the two apart."
+    evidence: "src/backend/AgentSmith.Server/Services/Hosting/AuthorityProbeHostedService.cs:19; tests/AgentSmith.Tests/Server/Auth/AuthorityReachabilityProbeTests.cs:49-63; src/dashboard/src/lib/useFindings.ts:31"
+  - claim: "A data-free hub nudge to the overview audience is how the dashboard already learns to read again (FiledWorkChanged, TicketActivityChanged); OverviewAudience.Everyone names that audience for a nudge about no run, and a full-scope tab already joins the overview group outside /config."
+    evidence: "src/dashboard/src/lib/JobsHubClient.ts:150,153,365; src/backend/AgentSmith.Server/Services/Events/OverviewAudience.cs:30; src/dashboard/src/lib/tickets/TicketListProvider.tsx:56,83"
+  - claim: "The findings store is in memory per server and has no change signal; Record and Clear are its only writers. SignalR has no backplane, so a hub message reaches only the clients of the server that sent it."
+    evidence: "src/backend/AgentSmith.Infrastructure.Core/Services/Configuration/StartupFindings.cs:19,28; src/backend/AgentSmith.Server/Extensions/DashboardApiExtensions.cs:40-49"
+
+scope:
+  in: >
+    Server: the JwtBearer backchannel is wrapped in AuthorityAnswerObserver, a DelegatingHandler that tells
+    IAuthorityReachability.Answered() when a request to the configured authority comes back with a success status.
+    Answered() lifts the auth finding exactly as a successful probe pass does. The probe stays the only thing that
+    records the finding; the 30 s schedule and the 10 s budget are unchanged. StartupFindings raises Changed when its
+    contents actually change (a new or reworded finding, or a clear that removed one). FindingsChangedNudge, a worker
+    registered beside the hub, sends the data-free message FindingsChanged to OverviewAudience.Everyone(). Changes
+    that arrive during a send are collapsed by a one-slot channel, with no time window.
+    Dashboard: JobsHubClient carries findingsChanged. useFindings(live, client?) joins the overview group when live is
+    true and reads the findings again on FindingsChanged and when the hub connects again after a drop. DegradedBanner
+    passes live only for a full-scope caller. The 30 s read stays as the fallback: findings live per replica and a hub
+    message reaches one replica's clients, and a caller outside the overview audience still needs it.
+  out: >
+    A connect timeout on the probe's client (measured on .NET 10: an orphaned connect is cancelled 5 s after its
+    request, long before the next 30 s pass), re-probing on a back-off (a new hard-coded limit), clearing on a
+    validated token (cached keys prove nothing about now), a SignalR backplane, findings shared across replicas, and
+    hub wiring for the build-mismatch banner (it keeps reading on the timer).
+
+steps:
+  - id: tests-first
+    action: "Failing tests: observer lifts the finding on an authority success only; registration wires the observer into the JwtBearer options; StartupFindings.Changed; the nudge worker; useFindings reads again on FindingsChanged and on reconnect."
+  - id: server
+    action: "Answered() on IAuthorityReachability; AuthorityAnswerObserver; options wiring in an AddAuthorityProbe helper; Changed on IStartupFindings/StartupFindings; FindingsChangedNudge."
+  - id: dashboard
+    action: "findingsChanged subject and hub handler; useFindings(live, client); DegradedBanner wiring."
+
+tests:
+  - "AuthorityAnswerObserverTests: a 200 from the authority lifts the finding; a 5xx, or a 200 from another host, lifts nothing"
+  - "AuthorityProbeRegistrationTests: the JwtBearer options' BackchannelHttpHandler is an AuthorityAnswerObserver"
+  - "AuthorityProbeAnswerOrderingTests: an answer during a failing pass leaves no finding; an answer before the pass does not hide its failure"
+  - "StartupFindingsChangeTests: a new or reworded record raises once, an identical one nothing, a clear only when it removed something"
+  - "FindingsChangedNudgeTests: a change sends FindingsChanged to the overview audience"
+  - "useFindings.test: FindingsChanged reads again and the banner goes; a reconnect reads again; not live joins no group"
+
+done:
+  - given: "the probe recorded the auth finding and the token handler then fetches the authority's keys successfully"
+    when: "the backchannel response arrives"
+    then: "the auth finding is cleared and IsUnreachable is false, without waiting for the next probe pass"
+  - given: "a full-scope dashboard showing the degraded banner"
+    when: "the server clears the finding and sends FindingsChanged"
+    then: "the banner disappears without a reload and without waiting for the 30 s read"
+  - given: "the hub drops during a server restart"
+    when: "it connects again"
+    then: "the findings are read again at once, so a finding the new server recorded appears"
+  - "dotnet build, the full suite, the dashboard tests and the spec gate are green."

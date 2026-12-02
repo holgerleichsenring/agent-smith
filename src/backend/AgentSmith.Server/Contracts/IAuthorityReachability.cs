@@ -18,4 +18,11 @@ internal interface IAuthorityReachability
 
     /// <summary>One pass: fetch the discovery document and publish what happened.</summary>
     Task ProbeAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// 2026-12-02-b4ac: the authority just answered a request this server made (the token handler's own
+    /// fetch of its discovery document or signing keys). Lifts the finding as a successful pass does, and a
+    /// pass already waiting when the answer came records no failure.
+    /// </summary>
+    void Answered();
 }
