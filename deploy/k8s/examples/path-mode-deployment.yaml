@@ -71,7 +71,7 @@ spec:
       initContainers:
         - name: migrate
           # 2026-11-22-747db: the server image runs `database migrate` — one image for both containers.
-          image: ghcr.io/codeably-ai/codeably-server:0.252.0  # x-release-please-version
+          image: ghcr.io/codeably-ai/codeably-server:0.253.0  # x-release-please-version
           imagePullPolicy: IfNotPresent
           command: ["dotnet", "AgentSmith.Server.dll", "database", "migrate"]
           volumeMounts:
@@ -82,7 +82,7 @@ spec:
               mountPath: /var/lib/agentsmith
       containers:
         - name: server
-          image: ghcr.io/codeably-ai/codeably-server:0.252.0  # x-release-please-version
+          image: ghcr.io/codeably-ai/codeably-server:0.253.0  # x-release-please-version
           ports:
             - containerPort: 8081
           env:

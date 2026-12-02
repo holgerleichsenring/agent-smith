@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.253.0](https://github.com/codeably-ai/codeably/compare/v0.252.0...v0.253.0) (2026-12-02)
+
+
+### Features
+
+* **pocs:** a revision's way is the vertical stepper again (2026-12-02-d593) ([115e179](https://github.com/codeably-ai/codeably/commit/115e1793bcf96401839091acc420689d717d2311))
+* **pocs:** a revision's way is the vertical stepper again, on its page and its run's Rollout page; act runs as a stepper of their own steps (2026-12-02-d593) ([13c6510](https://github.com/codeably-ai/codeably/commit/13c6510d4085a1f9c4ff8adec2ae23ba9425f2f8))
+
+
+### Bug Fixes
+
+* **sandbox:** a blank agent registry resolves to ghcr.io/codeably-ai, never a bare image name (2026-12-02-cd21) ([87e79e4](https://github.com/codeably-ai/codeably/commit/87e79e4b9a144ebe328f79a1aa4a73ca63c065f1))
+* **sandbox:** a blank agent registry resolves to ghcr.io/codeably-ai, never a bare image name (2026-12-02-cd21) ([61e884d](https://github.com/codeably-ai/codeably/commit/61e884d3f98c6f6cb44517a57d583d08af04115b))
+
 ## [0.252.0](https://github.com/codeably-ai/codeably/compare/v0.251.0...v0.252.0) (2026-12-02)
 
 
