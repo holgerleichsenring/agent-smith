@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-b4ac
+
+decisions:
+  - category: Architecture
+    chose: "The token handler's backchannel reports a success from the authority's server to the probe, which lifts the auth finding at once"
+    over: "Clearing on a validated token; re-probing on a back-off after a failed pass; a connect timeout on the probe's client"
+    reason: "decider: claude. A successful fetch of the discovery document or keys is the same evidence a probe pass gathers, observed when it happens, so it is truth from the actual state rather than a guess. A validated token proves nothing about now once keys are cached. A back-off adds a new hard-coded limit. A connect timeout changes nothing at the 30 s cadence: .NET 10 cancels an orphaned connect 5 s after its request (measured by the spec reviewer)."
+  - category: Architecture
+    chose: "A pass that began before the authority last answered records no failure"
+    over: "Letting the last writer win"
+    reason: "decider: claude. After a restart the token handler's first key fetch can land while the probe's first pass is still waiting. Without the guard that pass would put back the finding the answer had just lifted, and nothing would lift it before the next pass. One lock orders the answer against the failing pass."
+  - category: Architecture
+    chose: "Match the authority on scheme, host and port"
+    over: "Matching on the authority's path prefix"
+    reason: "decider: claude. An Entra v1 authority names a tenant path, but its keys are served under /common/discovery/keys, outside it."
+  - category: Architecture
+    chose: "StartupFindings raises Changed on a real change; FindingsChangedNudge sends the data-free FindingsChanged to OverviewAudience.Everyone()"
+    over: "A system event on the Redis stream; sending the findings themselves"
+    reason: "decider: claude. A data-free hub nudge followed by the guarded HTTP read is how the dashboard already learns about filed work and ticket activity. The findings live per server, so a cross-replica stream would carry another server's state. A payload would bypass the read that decides what each caller may see. A one-slot channel collapses bursts without a time window, so no new limit is added."
+  - category: Scope
+    chose: "Keep the dashboard's 30 s read beside the nudge and the read on reconnect"
+    over: "Replacing the timer with the nudge"
+    reason: "decider: claude. The timer predates this spec and stays the same trigger for the same read; the nudge only makes it sooner. SignalR has no backplane and findings are per server, so a nudge reaches only the clients of the server that changed, and a caller outside the overview audience (and the build-mismatch banner) hears none. Dropping the timer would recreate a banner that never goes away. The operator can veto in review."
+  - category: Scope
+    chose: "Only a full-scope caller joins the overview group for the banner"
+    over: "Every caller of useFindings"
+    reason: "decider: claude. 2026-12-01-82f2 keeps the server's health from PoC-only and not-yet-admitted callers, and the overview group is not for them (2026-12-01-7cfbb). A full-scope tab already holds that group through the ticket list outside /config, so the join adds a reference, not a connection."

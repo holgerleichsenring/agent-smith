@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using AgentSmith.Contracts.Models.Configuration;
 using AgentSmith.Contracts.Services;
 using AgentSmith.Server.Contracts;
@@ -6,11 +7,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace AgentSmith.Server.Services.Startup;
 
 /// <summary>
-/// p0503e: asks the configured authority for its discovery document, and publishes the
-/// answer as a finding the server holds about ITSELF. It is not an <c>IStartupProbe</c>:
-/// those run before the listener binds and exactly once, and this one must do neither —
-/// it recurs, and it clears its own finding when the authority comes back, which is what
-/// <see cref="IStartupFindings.Clear"/> exists for.
+/// p0503e: asks the configured authority for its discovery document, and publishes the answer as a
+/// finding the server holds about ITSELF. Not an <c>IStartupProbe</c> (those run once, before the
+/// listener binds): it recurs, and clears its own finding when the authority comes back.
 /// </summary>
 internal sealed class AuthorityReachabilityProbe(
     [FromKeyedServices(AuthorityReachabilityProbe.ComposedAuthorityKey)] TokenAuthorityConfig auth,
@@ -19,35 +18,33 @@ internal sealed class AuthorityReachabilityProbe(
     ILogger<AuthorityReachabilityProbe> logger) : IAuthorityReachability
 {
     /// <summary>
-    /// 2026-09-23-e7f0: the composition root registers the block it COMPOSED under this key,
-    /// and this parameter asks for that one. The plain registration is read lazily on first
-    /// resolution, so a probe built later could measure a different authority than the handler
-    /// validates against — the one thing this finding must never be wrong about. The key is
-    /// declared beside the parameter that reads it, so the registration cannot drift from it.
+    /// 2026-09-23-e7f0: the block the composition root COMPOSED, not the lazily read registration, so
+    /// the probe measures the authority the handler validates against. Declared beside its reader.
     /// </summary>
     public const string ComposedAuthorityKey = "authority-reachability-probe.composed-authority";
 
     private const string DiscoveryPath = "/.well-known/openid-configuration";
 
-    // Bounded for the same reason the boot probes are: an authority that blackholes its
-    // packets must cost one pass, not the OS connect timeout on every pass after it.
+    // Bounded like the boot probes: a blackholing authority costs one pass, not the OS connect timeout.
     private static readonly TimeSpan Budget = TimeSpan.FromSeconds(10);
 
     private volatile bool _unreachable;
+
+    // 2026-12-02-b4ac: when the authority last answered the token handler (monotonic clock); the lock
+    // orders that answer against a failing pass, so neither undoes the other.
+    private readonly Lock _state = new();
+    private long _answeredAt = long.MinValue;
 
     public bool IsUnreachable => _unreachable;
 
     public async Task ProbeAsync(CancellationToken cancellationToken)
     {
-        using var budget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        budget.CancelAfter(Budget);
+        var started = Stopwatch.GetTimestamp();
         try
         {
-            using var response = await clients
-                .CreateClient(nameof(AuthorityReachabilityProbe))
-                .GetAsync(DiscoveryUrl, budget.Token);
-            if (response.IsSuccessStatusCode) Reachable();
-            else Unreachable($"its discovery document answered {(int)response.StatusCode}");
+            var status = await AskAsync(cancellationToken);
+            if (status is null) Reachable();
+            else Unreachable($"its discovery document answered {status}", started);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -55,34 +52,61 @@ internal sealed class AuthorityReachabilityProbe(
         }
         catch (OperationCanceledException)
         {
-            Unreachable($"it did not answer within {Budget.TotalSeconds:0} seconds");
+            Unreachable($"it did not answer within {Budget.TotalSeconds:0} seconds", started);
         }
         catch (HttpRequestException ex)
         {
-            Unreachable(ex.Message);
+            Unreachable(ex.Message, started);
         }
+    }
+
+    public void Answered()
+    {
+        lock (_state) _answeredAt = Stopwatch.GetTimestamp();
+        Reachable();
+    }
+
+    // Null when the discovery document came back; otherwise the status it came back with.
+    private async Task<int?> AskAsync(CancellationToken cancellationToken)
+    {
+        using var budget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        budget.CancelAfter(Budget);
+        using var response = await clients
+            .CreateClient(nameof(AuthorityReachabilityProbe))
+            .GetAsync(DiscoveryUrl, budget.Token);
+        return response.IsSuccessStatusCode ? null : (int)response.StatusCode;
     }
 
     private string DiscoveryUrl => auth.Authority!.TrimEnd('/') + DiscoveryPath;
 
     private void Reachable()
     {
-        if (!_unreachable) return;
-        _unreachable = false;
-        findings.Clear(StartupSubsystems.Auth);
+        lock (_state)
+        {
+            if (!_unreachable) return;
+            _unreachable = false;
+            findings.Clear(StartupSubsystems.Auth);
+        }
         logger.LogInformation("The token authority at {Authority} answers again", auth.Authority);
     }
 
-    // No project, deliberately: StartupFindingsQueries matches a blocking finding to a
-    // trigger BY PROJECT NAME, and an authority nobody can reach is not one project's
-    // fault. Severity follows enforcement, because that is what decides whether anybody
-    // is actually being refused over it.
-    private void Unreachable(string reason)
+    // 2026-12-02-b4ac: a pass that began before the authority last answered failed on an older picture.
+    private void Unreachable(string reason, long passStarted)
     {
-        _unreachable = true;
+        lock (_state)
+        {
+            if (_answeredAt > passStarted) return;
+            _unreachable = true;
+            findings.Record(Finding(reason));
+        }
         logger.LogError(
             "The token authority at {Authority} cannot be reached: {Reason}", auth.Authority, reason);
-        findings.Record(new StartupFinding(
+    }
+
+    // No project: StartupFindingsQueries matches a blocking finding to a trigger BY PROJECT NAME, and an
+    // unreachable authority is no one project's fault. Severity follows enforcement: who is refused over it.
+    private StartupFinding Finding(string reason) =>
+        new(
             StartupSubsystems.Auth,
             auth.Enforce ? StartupFindingSeverity.Blocking : StartupFindingSeverity.Advisory,
             $"This server cannot reach the token authority at {auth.Authority}: {reason}. Until it "
@@ -91,6 +115,5 @@ internal sealed class AuthorityReachabilityProbe(
             + (auth.Enforce
                 ? " and its caller is refused."
                 : ", though enforcement is off and no route is refused."),
-            Field: "authority"));
-    }
+            Field: "authority");
 }

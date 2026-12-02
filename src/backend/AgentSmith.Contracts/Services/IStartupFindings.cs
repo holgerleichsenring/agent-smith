@@ -15,4 +15,11 @@ public interface IStartupFindings
     void Clear(string subsystem);
 
     IReadOnlyList<StartupFinding> All { get; }
+
+    /// <summary>
+    /// 2026-12-02-b4ac: raised after a record or a clear changed what <see cref="All"/> answers — a new or
+    /// reworded finding, or a clear that removed one. A finding recorded again unchanged raises nothing.
+    /// A handler can run under the recorder's own lock, so it returns at once and records nothing itself.
+    /// </summary>
+    event Action? Changed;
 }

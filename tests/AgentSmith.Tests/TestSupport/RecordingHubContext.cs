@@ -10,6 +10,7 @@ namespace AgentSmith.Tests.TestSupport;
 /// </summary>
 internal sealed class RecordingHubContext
 {
+    private readonly Lock _gate = new();
     private readonly List<Sent> _sent = [];
 
     public RecordingHubContext()
@@ -24,13 +25,20 @@ internal sealed class RecordingHubContext
 
     public IHubContext<JobsHub> Hub { get; }
 
-    public IReadOnlyList<Sent> Messages => _sent;
+    // 2026-12-02-b4ac: a snapshot under the lock, because a worker can send while a case reads.
+    public IReadOnlyList<Sent> Messages
+    {
+        get { lock (_gate) return [.. _sent]; }
+    }
 
     private IClientProxy Proxy(IReadOnlyList<string> groups)
     {
         var proxy = new Mock<IClientProxy>();
         proxy.Setup(p => p.SendCoreAsync(It.IsAny<string>(), It.IsAny<object?[]>(), It.IsAny<CancellationToken>()))
-            .Callback<string, object?[], CancellationToken>((method, args, _) => _sent.Add(new([.. groups], method, args)))
+            .Callback<string, object?[], CancellationToken>((method, args, _) =>
+            {
+                lock (_gate) _sent.Add(new([.. groups], method, args));
+            })
             .Returns(Task.CompletedTask);
         return proxy.Object;
     }

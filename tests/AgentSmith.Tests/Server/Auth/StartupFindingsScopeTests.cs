@@ -107,6 +107,8 @@ public sealed class StartupFindingsScopeTests
         public void Record(StartupFinding finding) => throw new NotSupportedException();
 
         public void Clear(string subsystem) => throw new NotSupportedException();
+
+        public event Action? Changed { add { } remove { } }
     }
 
     private sealed class NoMismatch : IBuildMismatchDetector
