@@ -48,7 +48,7 @@ The CLI reads this shape directly, and a server takes it through `codeably confi
 
 deployment:
   registry: holgerleichsenring
-  version: 0.248.0
+  version: 0.249.0
 
 agents:
   azure-openai-default:
