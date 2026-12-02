@@ -3,6 +3,7 @@
 One line per finished spec, newest first: `- {id}: {what shipped, in what area} -> {pointer to the spec}`.
 Search it for the area you touch; never read it front to back. Merged with merge=union (.gitattributes):
 add or replace your own line, never reorder the others.
+- 2026-12-02-5d63c: README drops its formerly line; DESIGN.md says primary green and codeably-specific, frontmatter name codeably-design-system; WORKER-MODE.md prose says codeably; identifiers unchanged -> .codeably/specs/done/2026-12-02-5d63c-repo-docs-brand.yaml
 - 2026-12-02-5d63b: docs name Agent Smith once, a 'Renamed from Agent Smith' box on the home page (install-page copy removed); run-log prose reads codeably, quoted literals and pinned values unchanged; old logo PNGs left -> .codeably/specs/done/2026-12-02-5d63b-docs-brand-codeably.yaml
 - 2026-12-02-5d63a: website shows no Agent Smith: the landing eyebrow's 'formerly' span is gone, the Azure DevOps page says codeably; JSON-LD alternateName and llms.txt keep the old name for search; Sentinel link unchanged -> .codeably/specs/done/2026-12-02-5d63a-website-brand-codeably.yaml
 - 2026-12-02-8d8d: PoC Stop/Start/Apply/Roll back show their run live in the cluster card (pending at click, the run's steps, elapsed, took, one line after; failed red with Retry) and as story rows (actRuns, PocActHistory); the story folds older entries into one line with Show all -> .codeably/specs/done/2026-12-02-8d8d-pocs-act-progress.yaml
