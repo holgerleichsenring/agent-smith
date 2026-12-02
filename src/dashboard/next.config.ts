@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   reactStrictMode: true,
   async rewrites() {
-    const backendUrl = process.env.CODEABLY_BACKEND_URL || process.env.AGENTSMITH_BACKEND_URL || "http://localhost:8081";
+    const backendUrl = process.env.CODEABLY_BACKEND_URL || "http://localhost:8081";
     return [
       { source: "/hub/:path*", destination: `${backendUrl}/hub/:path*` },
       { source: "/api/:path*", destination: `${backendUrl}/api/:path*` },

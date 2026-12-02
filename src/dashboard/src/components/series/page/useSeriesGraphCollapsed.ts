@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { readRenamed } from "@/lib/browserStorage";
 
 // 2026-11-26-b186: whether the series graph is folded to one line, remembered per browser like the sidebar
 // (useSidebarCollapsed): read after mount, because the prerendered page has no storage; blocked storage leaves it open.
@@ -12,7 +11,7 @@ export function useSeriesGraphCollapsed(): [boolean, () => void] {
   const [collapsed, setCollapsed] = useState(false);
   useEffect(() => {
     try {
-      setCollapsed(readRenamed(window.localStorage, KEY) === "1");
+      setCollapsed(window.localStorage.getItem(KEY) === "1");
     } catch {
       /* stays open */
     }

@@ -31,7 +31,7 @@ public sealed class CliRunRecordingTests
         File.Delete(file);
 
         fellBackTo.Should().NotBeNull("a silent fallback is the same failure in a new place");
-        fellBackTo.Should().Contain(".agentsmith");
+        fellBackTo.Should().Contain(".codeably"); // 2026-12-02-01f0b: ~/.agentsmith/ is no longer read
         options.ConnectionString.Should().Contain(fellBackTo!);
         options.Provider.Should().Be(PersistenceProvider.Sqlite);
     }

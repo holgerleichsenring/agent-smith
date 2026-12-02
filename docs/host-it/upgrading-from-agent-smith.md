@@ -1,79 +1,56 @@
 ---
 title: Upgrading from Agent Smith names
-description: Every identifier that changed from agent smith to codeably, what still works under the old name, what you change in your installation and when the old names stop working.
+description: The one-time checklist for moving an installation from the Agent Smith names to codeably, done together with the upgrade, and the names that stay as they are.
 ---
 
 # Upgrading from Agent Smith names
 
-<p class="cb-lead">The product is codeably.ai. This page lists every name that changed in configuration files, environment variables, images, the CLI, markers and the browser, what still works under the old name and until when.</p>
+<p class="cb-lead">The product is codeably.ai. codeably reads only its new names, so an installation changes every old name in one go, together with the upgrade. This page is that checklist.</p>
 
-Nothing breaks when you upgrade: every old name below is still read or still published. Where an old name is only a transition fallback, it ends with **the first release on or after 2027-03-01**. Until then the server, `database migrate`, the CLI and the dashboard container say on startup which old names they read, so the log tells you what is left to change.
+Nothing falls back to an old name and nothing warns about one: an old variable, file or header is simply not read. Go through the whole list before you start the new release.
 
-## What you change
+## The checklist
 
-1. Rename the configuration file `agentsmith.yml` to `codeably.yml`. In Kubernetes that is the key of the ConfigMap mounted at `/app/config`; in Docker Compose the file in the directory you mount there. A migrate command with `--config /app/config/agentsmith.yml` keeps working while that file exists; the examples now leave `--config` out and find either name.
-2. Rename every `AGENTSMITH_*` environment variable to `CODEABLY_*` (table below): in your `.env`, compose files, Kubernetes manifests and secrets.
-3. Pull the images as `holgerleichsenring/codeably-*` (same tags) and download the CLI as `codeably-<platform>`.
-4. On Azure DevOps, change the vote subscription's header to `X-Codeably-Change: review-vote`.
-5. On your laptop, move `~/.agentsmith/` to `~/.codeably/` if you keep a CLI config or run store there.
+1. **Images.** Pull every image from the GitHub Container Registry. Docker Hub gets no new versions; the `holgerleichsenring/*` images stay at their last version.
 
-Do all five before the first release on or after 2027-03-01.
+    | Old | New |
+    |---|---|
+    | `holgerleichsenring/agent-smith-server`, `holgerleichsenring/codeably-server` | `ghcr.io/codeably-ai/codeably-server` |
+    | `holgerleichsenring/agentsmith-dashboard`, `holgerleichsenring/codeably-dashboard` | `ghcr.io/codeably-ai/codeably-dashboard` |
+    | `holgerleichsenring/agent-smith-cli`, `holgerleichsenring/codeably-cli` | `ghcr.io/codeably-ai/codeably-cli` |
+    | `holgerleichsenring/agent-smith-sandbox-agent` | `ghcr.io/codeably-ai/codeably-sandbox-agent` (the server pulls it) |
+    | `holgerleichsenring/agent-smith-sandbox-browser` | `ghcr.io/codeably-ai/codeably-sandbox-browser` (the server pulls it) |
+    | release file `agent-smith-<platform>` | `codeably-<platform>` |
 
-## Configuration files and directories
+    Change the image lines of your compose file or Kubernetes manifests. Upgrade to a release, not to a build of `main`: the server pulls the sandbox images at its own release's tag, and only a release publishes that tag.
 
-| Old | New | Old name read until |
-|---|---|---|
-| `/app/config/agentsmith.yml` | `/app/config/codeably.yml` | 2027-03-01 |
-| `config/agentsmith.yml` (CLI, working directory) | `config/codeably.yml` | 2027-03-01 |
-| `.codeably/agentsmith.yml` (CLI, working directory) | `.codeably/codeably.yml` | 2027-03-01 |
-| `~/.agentsmith/agentsmith.yml` | `~/.codeably/codeably.yml` | 2027-03-01 |
-| `~/.agentsmith/runs.db` (CLI run store) | `~/.codeably/runs.db` | 2027-03-01 |
-| `<workspace>.agentsmith.yml` (demo) | `<workspace>.codeably.yml` | 2027-03-01 |
-| `config/agentsmith.example.yml` (this repository) | `config/codeably.example.yml` | renamed |
-| `~/.agentsmith/copilot`, `~/.agentsmith/pkgcache` | `~/.codeably/copilot`, `~/.codeably/pkgcache` | caches, not read |
+2. **Sandbox registry setting.** Check the sandbox agent registry in the Settings studio, each project's sandbox section, and `deployment.registry` in a configuration file. Any `agent_registry` or `registry` that says `holgerleichsenring` becomes `ghcr.io/codeably-ai`, or is cleared so the default applies. The Settings studio may have stored `holgerleichsenring` even if nobody typed it. Left as it is, the server pulls `holgerleichsenring/codeably-sandbox-agent`, which does not exist.
 
-When both names exist, the new one is read and the startup line says the old one is ignored. `CONFIG_PATH`, when set, is used as given. The methodology directory `.agentsmith/` in a project repository is not read at all; init moves it to `.codeably/` (see [Upgrading](upgrading.md)).
+3. **Registry mirror and firewall.** Let the server host, the cluster nodes and any registry mirror reach `ghcr.io`. If you mirror images, mirror the five `ghcr.io/codeably-ai/codeably-*` images. `ghcr.io/` is part of the built-in `sandbox.allowed_registries`; if you set your own list, keep `ghcr.io/codeably-ai/` in it.
 
-## Environment variables
+4. **Configuration file.** Rename `agentsmith.yml` to `codeably.yml`. In Kubernetes that is the key of the ConfigMap mounted at `/app/config`; in Docker Compose it is the file in the directory you mount there. A migrate command with `--config /app/config/agentsmith.yml` must name the new file or leave `--config` out. `CONFIG_PATH`, when set, is used as given.
 
-Each `CODEABLY_<NAME>` is read first; while it is unset or empty, `AGENTSMITH_<NAME>` is read instead, until 2027-03-01.
+5. **Environment variables.** Rename every `AGENTSMITH_<NAME>` to `CODEABLY_<NAME>` in `.env`, compose files, Kubernetes manifests and secrets, and in `deploy/apply-k8s-secret.sh`'s input. An old name left behind is ignored. That matters most for these:
 
-| Old | New |
-|---|---|
-| `AGENTSMITH_ADMIN_GRANT` | `CODEABLY_ADMIN_GRANT` |
-| `AGENTSMITH_AUTH_AUTHORITY`, `_AUDIENCE`, `_ENFORCE`, `_ROLE_CLAIM`, `_GROUP_CLAIM`, `_NAME_CLAIM` | `CODEABLY_AUTH_AUTHORITY`, `_AUDIENCE`, `_ENFORCE`, `_ROLE_CLAIM`, `_GROUP_CLAIM`, `_NAME_CLAIM` |
-| `AGENTSMITH_AUTH_CLIENT_ID`, `_SCOPES`, `_REDIRECT_PATH` (dashboard) | `CODEABLY_AUTH_CLIENT_ID`, `_SCOPES`, `_REDIRECT_PATH` |
-| `AGENTSMITH_BACKEND_URL` (dashboard) | `CODEABLY_BACKEND_URL` |
-| `AGENTSMITH_RUNTIME_SETTINGS_FILE`, `AGENTSMITH_ROUTES_MANIFEST_FILE` (dashboard) | `CODEABLY_RUNTIME_SETTINGS_FILE`, `CODEABLY_ROUTES_MANIFEST_FILE` |
-| `AGENTSMITH_PERSISTENCE_PROVIDER`, `AGENTSMITH_PERSISTENCE_CONNECTION` | `CODEABLY_PERSISTENCE_PROVIDER`, `CODEABLY_PERSISTENCE_CONNECTION` |
-| `AGENTSMITH_SECRET_MASTER_KEY` and its `_FILE`, `_PREVIOUS`, `_PREVIOUS_FILE`, `_WRAPPED`, `_WRAPPED_FILE`, `_WRAPPED_PREVIOUS`, `_WRAPPED_PREVIOUS_FILE` forms | `CODEABLY_SECRET_MASTER_KEY` and the same forms |
-| `AGENTSMITH_SECRET_KEY_VAULT_KEY`, `_PREVIOUS` | `CODEABLY_SECRET_KEY_VAULT_KEY`, `_PREVIOUS` |
-| `AGENTSMITH_UI_API_ENABLED`, `AGENTSMITH_DASHBOARD_ORIGIN` | `CODEABLY_UI_API_ENABLED`, `CODEABLY_DASHBOARD_ORIGIN` |
-| `AGENTSMITH_TRACE`, `AGENTSMITH_VALIDATE_DI` | `CODEABLY_TRACE`, `CODEABLY_VALIDATE_DI` |
-| `AGENTSMITH_CONFIG_DIR`, `AGENTSMITH_PROMPT_OVERRIDES`, `AGENTSMITH_SKILLS_REPOSITORY_URL`, `AGENTSMITH_SKILLS_DIR` | `CODEABLY_CONFIG_DIR`, `CODEABLY_PROMPT_OVERRIDES`, `CODEABLY_SKILLS_REPOSITORY_URL`, `CODEABLY_SKILLS_DIR` |
-| `AGENTSMITH_WORKER_CLI`, `_CLI_ARGS`, `_CWD`, `_MODEL` | `CODEABLY_WORKER_CLI`, `_CLI_ARGS`, `_CWD`, `_MODEL` |
-| `AGENTSMITH_SANDBOX_MAX_IDLE_CYCLES`, `AGENTSMITH_RUN_ID` (sandbox agent) | `CODEABLY_SANDBOX_MAX_IDLE_CYCLES`, `CODEABLY_RUN_ID` |
-| `AGENTSMITH_BUILD_REVISION`, `AGENTSMITH_RELEASE_VERSION` (set by the images) | `CODEABLY_BUILD_REVISION`, `CODEABLY_RELEASE_VERSION` |
-| `AGENTSMITH_VERSION` (compose example's image tag) | `CODEABLY_VERSION` |
+    | Old | New | If left behind |
+    |---|---|---|
+    | `AGENTSMITH_PERSISTENCE_PROVIDER`, `_CONNECTION` | `CODEABLY_PERSISTENCE_PROVIDER`, `_CONNECTION` | the server starts on the file's or the default database |
+    | `AGENTSMITH_AUTH_ENFORCE`, `_AUTHORITY`, `_AUDIENCE` | `CODEABLY_AUTH_ENFORCE`, `_AUTHORITY`, `_AUDIENCE` | the API is not protected by sign-in |
+    | `AGENTSMITH_SECRET_MASTER_KEY` and its `_FILE`, `_PREVIOUS`, `_WRAPPED` forms | `CODEABLY_SECRET_MASTER_KEY` and the same forms | stored secrets cannot be decrypted |
+    | `AGENTSMITH_ADMIN_GRANT` | `CODEABLY_ADMIN_GRANT` | the grant does not apply |
+    | `AGENTSMITH_BACKEND_URL`, `AGENTSMITH_AUTH_CLIENT_ID`, `_SCOPES`, `_REDIRECT_PATH` (dashboard) | `CODEABLY_BACKEND_URL`, `CODEABLY_AUTH_CLIENT_ID`, `_SCOPES`, `_REDIRECT_PATH` | the dashboard uses its defaults |
 
-## Images and CLI
+    The same applies to every other name: `_ROLE_CLAIM`, `_GROUP_CLAIM`, `_NAME_CLAIM`, `_SECRET_KEY_VAULT_KEY`, `_UI_API_ENABLED`, `_DASHBOARD_ORIGIN`, `_TRACE`, `_VALIDATE_DI`, `_CONFIG_DIR`, `_PROMPT_OVERRIDES`, `_SKILLS_REPOSITORY_URL`, `_SKILLS_DIR`, `_WORKER_CLI`, `_WORKER_CLI_ARGS`, `_WORKER_CWD`, `_WORKER_MODEL`, and `AGENTSMITH_VERSION` in the compose example, which is now `CODEABLY_VERSION`.
 
-Every image is published under both names, from one build with the same tags, until 2027-03-01. The Docker Hub namespace stays `holgerleichsenring`.
+6. **Azure DevOps.** Change the reviewer-vote subscription's HTTP header to `X-Codeably-Change: review-vote`. A delivery that still sends `X-AgentSmith-Change` is ignored.
 
-| Old | New |
-|---|---|
-| `agent-smith-server` | `codeably-server` |
-| `agentsmith-dashboard` | `codeably-dashboard` |
-| `agent-smith-cli` | `codeably-cli` |
-| `agent-smith-sandbox-agent` | `codeably-sandbox-agent` |
-| `agent-smith-sandbox-browser` | `codeably-sandbox-browser` |
-| release file `agent-smith-<platform>` | `codeably-<platform>` |
+7. **CLI on your machine.** Move `~/.agentsmith/` to `~/.codeably/` if you keep a CLI config (`codeably.yml`) or the run store (`runs.db`) there. Rename a demo's `<workspace>.agentsmith.yml` to `<workspace>.codeably.yml`, or let the demo write a new one.
 
-The server still pulls the sandbox images under their old names until 2027-03-01: a pinned `agent_version` older than this release and a registry mirror hold only those. If you mirror images, mirror the `codeably-*` names before that date.
+8. **Dashboard browser settings.** Nothing to do. The dashboard keeps language, sidebar, recent places and the other per-browser settings under `codeably.*` keys; a setting saved only under an `agentsmith.*` key is not read, so that browser starts with its defaults once.
 
 ## Markers in tickets, pull requests, files and manifests
 
-codeably now writes these under the new name and reads both forms **for good**, because tickets, pull requests and repository files are never migrated. Nothing to do.
+codeably writes these under the new name and reads both forms for good, because they are data in tickets, pull requests, repositories and clusters that nobody migrates. Nothing to do.
 
 | Old | New |
 |---|---|
@@ -85,11 +62,8 @@ codeably now writes these under the new name and reads both forms **for good**, 
 | `<!-- agentsmith:principles composed=… -->` in `principles.md` | `<!-- codeably:principles composed=… -->` |
 | `# agent-smith: poc-build` (PoC build pipeline) | `# codeably: poc-build` |
 | pod annotation `agent-smith.io/variables-checksum` | `codeably.ai/variables-checksum` (a PoC's pods restart once at its next deploy) |
-| Azure DevOps header `X-AgentSmith-Change` | `X-Codeably-Change` (old one accepted until 2027-03-01) |
 
-## Browser settings
-
-The dashboard keeps language, sidebar, recent places and the other per-browser settings under `codeably.*` keys. A value still under its `agentsmith.*` key is copied over the first time it is read, until 2027-03-01.
+Lifecycle labels, branch prefixes and comment headings in their `agent-smith:` and `agent-smith/` forms stay recognised too; see [Upgrading](upgrading.md).
 
 ## What keeps its name
 
@@ -98,6 +72,5 @@ The dashboard keeps language, sidebar, recent places and the other per-browser s
 - The pod label `agent-smith.io/poc` (it sits in an immutable Deployment selector), Docker container labels `agent-smith.*` and the sandbox pod metadata `app=agentsmith-sandbox`, `agentsmith.io/job-ids`.
 - The `agentsmith` user and `/var/lib/agentsmith`, `/tmp/agentsmith` inside the images.
 - `config/agentsmith.schema.json`, so the `yaml-language-server` header in your file keeps working.
-- `AGENTSMITH_SECRET_<HEX>__<NAME>` and `AGENTSMITH_MUSL_LIB` inside sandboxes: codeably sets them itself.
+- The skills catalog file `agentsmith-skills-<version>.tar.gz` that a release of `codeably-ai/codeably-skills` carries; a skills mirror keeps that file name.
 - The skills' own markers (`agentsmith:principles-core`, `-delta`, `-overlay`) and the .NET project names.
-- Lifecycle labels, branch prefixes and comment headings: see [Upgrading](upgrading.md) for the `agent-smith:` and `agent-smith/` forms, which stay recognised.

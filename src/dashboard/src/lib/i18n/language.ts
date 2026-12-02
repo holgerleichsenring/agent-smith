@@ -1,5 +1,4 @@
 import type { Language } from "./translate";
-import { readRenamed } from "@/lib/browserStorage";
 
 // 2026-11-22-5485a: which language the dashboard speaks, per browser. The operator's choice is kept in localStorage;
 // with none, the browser's language decides — German for de*, English for everything else. Blocked storage leaves the
@@ -18,7 +17,7 @@ export function browserLanguage(): Language {
 
 function stored(): Language | null {
   try {
-    const value = readRenamed(window.localStorage, KEY);
+    const value = window.localStorage.getItem(KEY);
     return value === "de" || value === "en" ? value : null;
   } catch {
     return null;

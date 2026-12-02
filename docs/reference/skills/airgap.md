@@ -22,12 +22,12 @@ skills:
 
 ```bash
 # Server env (Helm value, K8s env, docker-compose env_file)
-CODEABLY_SKILLS_REPOSITORY_URL=https://internal-mirror.example.com/agentsmith-skills
+CODEABLY_SKILLS_REPOSITORY_URL=https://internal-mirror.example.com/codeably-skills
 ```
 
 The server constructs the URL as:
 ```
-https://internal-mirror.example.com/agentsmith-skills/releases/download/v5.41.0/agentsmith-skills-v5.41.0.tar.gz
+https://internal-mirror.example.com/codeably-skills/releases/download/v5.41.0/agentsmith-skills-v5.41.0.tar.gz
 ```
 
 Your mirror needs to expose that exact path layout. Copying the release

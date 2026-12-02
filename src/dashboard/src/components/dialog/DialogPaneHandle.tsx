@@ -2,7 +2,6 @@
 
 import { useT } from "@/hooks/useT";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
-import { readRenamed } from "@/lib/browserStorage";
 
 // 2026-11-19-7c42b: the proposal pane is as wide as the operator drags it. It starts at 40% of the page, stays
 // between 320px and 70% of what the conversations' bar leaves, and the width is remembered per browser, as the
@@ -28,7 +27,7 @@ export function usePaneWidth(): [number | null, (width: number | null, remember?
   const [width, setWidth] = useState<number | null>(null);
   useEffect(() => {
     try {
-      const stored = Number(readRenamed(window.localStorage, KEY));
+      const stored = Number(window.localStorage.getItem(KEY));
       if (stored > 0) setWidth(stored);
     } catch {
       /* starts at 40% */

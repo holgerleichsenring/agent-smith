@@ -26,17 +26,15 @@ public static class ServerHostFactory
         string[] args, Action<IServiceCollection>? substitutions = null)
     {
         var builder = WebApplication.CreateBuilder(args);
-        var config = ProductConfigFile.ForServer(); // 2026-12-02-ab71b: codeably.yml, else agentsmith.yml
+        var config = ProductConfigFile.ForServer();
         var auth = TokenAuthority();
         ConfigureHost(builder);
-        ConfigureServices(builder, auth, config.Path);
+        ConfigureServices(builder, auth, config);
         builder.Services.AddServerPreflight(auth).AddStartupProbes().AddBuildIdentity().AddFailureReasons();
         // A test substitutes an absent dependency here; production passes nothing.
         substitutions?.Invoke(builder.Services);
 
         var app = builder.Build();
-        if (config.Warning is { } renamed) app.Logger.LogWarning("Configuration file: {Warning}", renamed);
-        if (ProductVariables.Warning() is { } variables) app.Logger.LogWarning("{Warning}", variables); // 2026-12-02-ab71c
         app.UseFailureReasons().MapServerEndpoints();
         if (DashboardApiExtensions.IsEnabled) app.MapDashboardApi();
         // p0503b: after the map calls, because MapDashboardApi is where UseCors is

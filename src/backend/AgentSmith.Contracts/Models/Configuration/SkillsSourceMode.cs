@@ -5,7 +5,7 @@ namespace AgentSmith.Contracts.Models.Configuration;
 /// </summary>
 public enum SkillsSourceMode
 {
-    /// <summary>Pull the official release from the agentsmith-skills repo.</summary>
+    /// <summary>Pull the official release from the codeably-skills repo.</summary>
     Default,
 
     /// <summary>Use a pre-mounted directory (operator-managed, e.g. K8s volume).</summary>

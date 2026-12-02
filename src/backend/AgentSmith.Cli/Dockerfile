@@ -68,7 +68,7 @@ RUN if getent passwd 1000 >/dev/null; then userdel -r "$(getent passwd 1000 | cu
 COPY --from=build /app/publish .
 
 # Config is NOT baked into the image (p0107a). Either pass --config <path>
-# explicitly, or mount your codeably.yml at /app/config/codeably.yml (agentsmith.yml there is still read)
+# explicitly, or mount your codeably.yml at /app/config/codeably.yml
 # (matches ConfigDiscovery's fallback search path). Without one of those
 # the CLI fails fast at command time with a clear error.
 RUN mkdir -p /app/config && chown agentsmith:agentsmith /app/config

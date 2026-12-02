@@ -84,7 +84,7 @@ On GitLab (19.3 or later), **Request changes** on a codeably merge request start
 
 A comment counts as codeably's own only when it carries its marker **and** was written by the account behind the repository's token, on every host; a pasted marker is a stranger's comment, never collected as ours and never deleted when a review is re-posted.
 
-On Azure DevOps, add a **Pull request updated** subscription filtered to **Reviewer vote changed** (`ReviewerVoteNotification`) with the HTTP header `X-Codeably-Change: review-vote` and the same Basic credentials. A subscription that still sends `X-AgentSmith-Change` is accepted until the first release on or after 2027-03-01. A **Pull request created** or **Source branch updated** subscription is no longer needed: neither starts anything.
+On Azure DevOps, add a **Pull request updated** subscription filtered to **Reviewer vote changed** (`ReviewerVoteNotification`) with the HTTP header `X-Codeably-Change: review-vote` and the same Basic credentials. A subscription that still sends the old `X-AgentSmith-Change` header is ignored. A **Pull request created** or **Source branch updated** subscription is no longer needed: neither starts anything.
 
 ## The pull request's record
 

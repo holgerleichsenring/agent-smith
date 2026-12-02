@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
-import { readRenamed } from "@/lib/browserStorage";
 
 // 2026-11-26-f511b: the divider between the series graph and the chat. The viewer sets the graph's share of the pane (by
 // default 40%), remembered per browser like the fold (useSeriesGraphCollapsed): read after mount, every access in try/catch.
@@ -39,7 +38,7 @@ export function seriesGraphHeight(share: number, sizes: SeriesGraphSizes): numbe
 
 function readShare(): number {
   try {
-    const stored = Number(readRenamed(window.localStorage, KEY));
+    const stored = Number(window.localStorage.getItem(KEY));
     return stored > 0 && stored < 1 ? stored : GRAPH_SHARE_DEFAULT;
   } catch {
     return GRAPH_SHARE_DEFAULT;

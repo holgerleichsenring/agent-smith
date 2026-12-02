@@ -82,7 +82,7 @@ spec:
             - containerPort: 8081
           env:
             - name: CODEABLY_SKILLS_REPOSITORY_URL
-              value: "https://internal-mirror.example.com/agentsmith-skills"
+              value: "https://internal-mirror.example.com/codeably-skills"
             - name: CODEABLY_SKILLS_DIR
               value: "/var/lib/agentsmith/skills"
           volumeMounts:

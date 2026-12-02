@@ -90,12 +90,13 @@ public sealed class RenamedMarkerReadTests
         ArgoDeploymentRead.From(Answer(("agent-smith.io/variables-checksum", "old"), ("codeably.ai/variables-checksum", "new")))!
             .VariablesChecksum.Should().Be("new");
 
+    /// <summary>2026-12-02-01f0b: the old header is configuration an operator changes once, not data; it is refused.</summary>
     [Theory]
-    [InlineData("X-Codeably-Change")]
-    [InlineData("X-AgentSmith-Change")]
-    public void VoteHeader_Both(string header) =>
+    [InlineData("X-Codeably-Change", true)]
+    [InlineData("X-AgentSmith-Change", false)]
+    public void VoteHeader_OnlyNew(string header, bool vote) =>
         AzureDevOpsPrReviewVoteWebhookHandler.IsVoteDelivery(
-            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { [header] = "review-vote" }).Should().BeTrue();
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { [header] = "review-vote" }).Should().Be(vote);
 
     [Fact]
     public void SiblingMarker_EitherForm_Known() =>

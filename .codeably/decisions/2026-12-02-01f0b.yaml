@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-01f0b
+
+decisions:
+  - category: Scope
+    chose: "Every ab71 fallback goes now: agentsmith.yml, ~/.agentsmith/, AGENTSMITH_* variables and their startup warning, X-AgentSmith-Change and the agentsmith.* browser copy-on-read; 2026-12-02-ab71g is superseded and its planned file deleted"
+    over: "ab71g's removal on the first release on or after 2027-03-01"
+    reason: "decider: operator (2026-12-02 brief: hard cut, no deprecation window; two installations, both operated and changed by hand together with the upgrade)."
+  - category: Security
+    chose: "No startup refusal for an AGENTSMITH_ variable still set; it is simply not read"
+    over: "Keeping the catalog and failing startup on an old name (ab71g's design and the adversarial review's suggestion: an ignored AGENTSMITH_AUTH_ENFORCE leaves the API open, an ignored persistence pair starts on another database)"
+    reason: >
+      decider: operator (brief: remove the fallbacks and the startup warning). The checklist page names those three
+      consequences per variable instead. A refusal would keep an old-name catalog alive as a second reader of names the
+      product no longer has.
+  - category: Security
+    chose: "ServerSecretEnvNames keeps AGENTSMITH_PERSISTENCE_CONNECTION"
+    over: "Dropping it with the fallback"
+    reason: "decider: claude (from the adversarial review). It is a deny, not a read: an operator who forgets to rename it still holds the connection string in the server's environment, and in-process steps must not inherit it."
+  - category: Scope
+    chose: "Marker reading stays: RenamedMarker's retired forms, OwnPrNoteMarker, lifecycle labels, branch prefixes, comment headings and the Argo read of agent-smith.io/variables-checksum"
+    over: "Cutting them with the configuration fallbacks"
+    reason: "decider: operator. They are existing data in tickets, pull requests, repositories and clusters, not configuration an operator can change once; nobody migrates them."
+  - category: Architecture
+    chose: "ProductEnvironment.Get and ProductVariables.Get stay as the one reader, now a plain read of the CODEABLY_ name; RenamedPath goes and ProductConfigFile answers a plain path"
+    over: "Inlining Environment.GetEnvironmentVariable at the 25 call sites"
+    reason: "decider: claude. The reader is where a variable's name is resolved for both the server and the Wire-only sandbox agent; moving 25 call sites back is churn this spec does not need. RenamedPath had no caller left."
+  - category: Tooling
+    chose: "The customer-name gate, its pre-commit hook and the fingerprints workflow read CODEABLY_CUSTOMER_FINGERPRINTS only"
+    over: "Keeping the AGENTSMITH_ read in the developer hooks"
+    reason: "decider: claude. The workflow's secret did not exist under either name (the gate was inert), so switching costs nothing; the pre-commit default list path under ~/.config/agent-smith/ is a file location, not a fallback, and stays."

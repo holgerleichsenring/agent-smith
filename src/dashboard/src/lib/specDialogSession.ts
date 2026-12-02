@@ -1,4 +1,3 @@
-import { readRenamed } from "@/lib/browserStorage";
 
 // 2026-09-15-cb3e: the dialog id lives in the BROWSER, which is what 2026-09-15-9033
 // decided: a session is keyed on (platform, threadId) and the thread id is this. An id
@@ -63,7 +62,7 @@ export function mintDialogId(): string {
 function held(): string | null {
   if (inMemory) return inMemory;
   try {
-    inMemory = readRenamed(window.localStorage, STORAGE_KEY);
+    inMemory = window.localStorage.getItem(STORAGE_KEY);
   } catch (cause) {
     console.debug("the spec dialog id could not be read from storage", cause);
   }

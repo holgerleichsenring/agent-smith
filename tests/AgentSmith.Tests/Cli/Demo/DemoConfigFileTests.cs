@@ -74,12 +74,7 @@ public sealed class DemoConfigFileTests : IDisposable
 
     [Fact]
     public void New_WritesCodeably() =>
-        DemoConfigFile.PathFor(Workspace(), _ => false).Should().EndWith("ws.codeably.yml");
-
-    [Fact]
-    public void ExistingRetired_Reused() =>
-        DemoConfigFile.PathFor(Workspace(), p => p.EndsWith("ws.agentsmith.yml", StringComparison.Ordinal))
-            .Should().EndWith("ws.agentsmith.yml", "an earlier demo's file is reused (2026-12-02-ab71b)");
+        DemoConfigFile.PathFor(Workspace()).Should().EndWith("ws.codeably.yml");
 
     public void Dispose()
     {

@@ -82,7 +82,7 @@ ENV CODEABLY_BUILD_REVISION=$CODEABLY_BUILD_REVISION
 ENV CODEABLY_RELEASE_VERSION=$CODEABLY_RELEASE_VERSION
 
 # Config is NOT baked into the image (p0107a). Mount codeably.yml at
-# /app/config/codeably.yml (agentsmith.yml there is still read) via a K8s ConfigMap volume or a Docker bind-mount.
+# /app/config/codeably.yml via a K8s ConfigMap volume or a Docker bind-mount.
 # If the file is missing, Server fails fast at startup with a clear error.
 # 2026-11-22-747db: /var/lib/agentsmith too — this image also runs `database migrate`, and a fresh named
 # volume mounted there takes the directory's owner.

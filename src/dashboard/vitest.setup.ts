@@ -21,7 +21,7 @@ beforeEach(async () => {
 // stored; a test that wants German chooses it.
 beforeEach(async () => {
   try {
-    window.localStorage.removeItem("agentsmith.language");
+    window.localStorage.removeItem("codeably.language");
   } catch {
     /* no storage in this environment */
   }
