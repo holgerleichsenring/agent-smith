@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-29a3c
+
+decisions:
+  - category: Implementation
+    chose: "A new revision on its way shows under the header on every section in the act-under-way card (PocActLive), with its current stage, the stage bar and 'Its story →' to /pocs/{id}/revisions/{n}"
+    over: "Showing it only in the History story"
+    reason: "decider: operator. One path, no second progress UI; a user who lands on the PoC after 'Watch it go live' must see it."
+  - category: Implementation
+    chose: "'Watch it go live' opens /pocs/{id}/revisions/{n}; a Deployments row reads 'On its way' and opens that same page"
+    over: "Linking the PoC's page"
+    reason: "decider: operator. Both pinned with failing tests first."
+  - category: Implementation
+    chose: "useActProgress names the revision separately (`revision`: the row whose run id is the PoC's live run); card, busyAct and otherRun keep their meaning; PocActLive dispatches on the card's kind to the act's body or the revision's"
+    over: "Making the revision a kind of the act card"
+    reason: "decider: agent (spec review). The Overview's last-act line, the failure ownership and the card's key read the act card; the gating already holds through otherRun."
+  - category: Implementation
+    chose: "The card shows only for a row whose run is the live run; it shows no elapsed time and no Retry, and an act under way holds the card first"
+    over: "Falling back to the newest revision for any live run; an elapsed time from the upload"
+    reason: "decider: agent (spec review). The live run can be an extend, a hand-over or a Delete PoC; the row has no run start and its upload time is wrong after a retry; Retry is the Deployments row's."
+  - category: Implementation
+    chose: "The revision's stages are pocChain over its poc-deploy run's steps (the same ten stages as the chain strip), each finished one with its time and the running one with its sentence"
+    over: "The run's raw steps as an act card lists them"
+    reason: "decider: agent. The operator named the ten stages; pocChain is the one model of a revision's way."
+  - category: Implementation
+    chose: "A finished act that stays open for its moment (ACT_DONE_SHOWN_MS) and a revision on its way may show one above the other"
+    over: "Hiding the revision card while a finished act is still open"
+    reason: "decider: agent (diff review). Both are true at once; hiding the import for 30 s would repeat the gap the operator reported."

@@ -116,17 +116,20 @@ export function PocDetailVariables({ pocId, mayAct, onSaved, apply, waits }: Poc
     }
   };
 
+  // 2026-12-02-29a3a: Save and apply sits in the variables card's footer, beside Add variable.
+  const footer = (
+    <>
+      <span className="poc-bar-gap" aria-hidden="true" />
+      <span className="poc-meta" data-testid="poc-detail-variables-note">{t("pocs.detail.variables.note")}</span>
+      <button type="button" className="btn primary" disabled={!mayAct || busy || waits || !changed} data-testid="poc-detail-variables-save"
+        onClick={() => void save()}>
+        {busy ? t("pocs.detail.variables.saving") : t("pocs.detail.variables.save")}
+      </button>
+    </>
+  );
   return (
     <div className="poc-detail-variables" data-testid="poc-detail-variables">
-      <PocVariablesTable rows={rows} onChange={setRows} disabled={!mayAct || busy} testId="poc-detail-variables-table" />
-      <div className="poc-box poc-variables-save">
-        <p className="poc-meta">{t("pocs.detail.variables.note")}</p>
-        <div className="poc-bar">
-          <button type="button" className="btn primary" disabled={!mayAct || busy || waits || !changed} data-testid="poc-detail-variables-save"
-            onClick={() => void save()}>
-            {busy ? t("pocs.detail.variables.saving") : t("pocs.detail.variables.save")}
-          </button>
-        </div>
+      <PocVariablesTable rows={rows} onChange={setRows} disabled={!mayAct || busy} testId="poc-detail-variables-table" footer={footer}>
         {written && (
           <div className="poc-meta" data-testid="poc-detail-variables-written">
             <span>{written.line}</span>{" "}
@@ -142,7 +145,7 @@ export function PocDetailVariables({ pocId, mayAct, onSaved, apply, waits }: Poc
           </div>
         )}
         {refusal && <div className="poc-refusal" role="alert" data-testid="poc-detail-variables-refusal">{refusal}</div>}
-      </div>
+      </PocVariablesTable>
     </div>
   );
 }

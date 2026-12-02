@@ -20,7 +20,7 @@ public sealed class PocImportedProjection : IRunEventFamily
         if (await uow.Set<PocAuditEntry>().AnyAsync(a => a.RunId == e.RunId && a.Act == PocActs.Imported, ct)) return;
         uow.Add(new PocAuditEntry
         {
-            PocId = e.PocId, AtTicks = e.Timestamp.UtcTicks, Actor = e.Actor, Act = PocActs.Imported, RunId = e.RunId,
+            PocId = e.PocId, AtTicks = e.Timestamp.UtcTicks, Revision = e.Revision, Actor = e.Actor, Act = PocActs.Imported, RunId = e.RunId,
             Reason = $"revision {e.Revision}",
         });
         await uow.SaveChangesAsync(ct);

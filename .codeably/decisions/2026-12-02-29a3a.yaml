@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-29a3a
+
+decisions:
+  - category: Implementation
+    chose: "The PoC page uses the shared left section nav (SectionNav, SectionNavGroup, SectionNavItem, WithSectionNav) instead of tabs: 'All PoCs', the PoC's title over Overview and Deployments, then Settings with General, Variables, Readiness, People, Danger zone; one level, each with its own URL"
+    over: "The tab bar with a Settings sub-nav of anchors (765fd)"
+    reason: "decider: operator (approved mocks PocNavGeneral, PocNavVariables, PocNavDeployments). Every other page with sections uses the left section nav."
+  - category: Implementation
+    chose: "Running is renamed Overview; its URL stays /pocs/{id}"
+    over: "Keeping 'Running'"
+    reason: "decider: operator."
+  - category: Implementation
+    chose: "Save and apply is the primary button in the variables card's footer row beside Add variable; General is one card with the picture left of Name and address, and Lifetime as a compact row card under it"
+    over: "A separate save card; Image and Lifetime as sections of their own"
+    reason: "decider: operator (feedback items 2 and 3, approved mocks)."
+  - category: Implementation
+    chose: "/history redirects to /deployments, /settings to /general, with next/navigation redirect in the old pages"
+    over: "Dropping the old URLs"
+    reason: "decider: operator (every section keeps its own URL, the old ones redirect)."
+  - category: Implementation
+    chose: "SectionNav takes an optional back target and a strip layout; SectionNavItem takes plain (no icon slot) and a danger tone. At <= 760 px a strip is one sideways-scrolling row with 44 px targets and no group headings; /config and /system keep their column"
+    over: "A PoC-only nav component, or changing every section nav to a strip"
+    reason: "decider: agent. Extends the one shared nav rather than adding a second; the shell's existing phone behaviour (a full column above the page) would push a PoC's content below seven rows, and the operator asked for a strip."
+  - category: Implementation
+    chose: "PocDetailPage draws WithSectionNav and its own mock-shell main once the PoC is read; the layout only mounts it. While loading, missing or failed, the page shows its sentence without the nav"
+    over: "The layout drawing the nav around the page"
+    reason: "decider: agent. The nav names the PoC's title and hides the danger zone from who may not delete; both come from the page's read, and the nav sits outside the main padding as /config's does."
+  - category: Implementation
+    chose: "The Danger zone entry shows only when mayShowDeleteZone; its URL otherwise says 'There is nothing you can delete here.' People and General always show; no lifetime means no Lifetime row"
+    over: "Always listing every entry"
+    reason: "decider: agent (spec review)."
+  - category: Implementation
+    chose: "The title and address keep their pencils and PocNamingSetting's one-field editor; the picture keeps PocImageSetting's corner tools at 112 px"
+    over: "The mock's always-open inputs with one Save and a 'Change picture' button"
+    reason: "decider: agent. Move, not duplicate: the operator asked to reuse PocNamingSetting and PocImageSetting, and their editors carry the address check and the remove confirmation."
+  - category: Implementation
+    chose: "Deployments holds History's content unchanged in this slice; 29a3b replaces it with the table"
+    over: "Building the table in this slice"
+    reason: "decider: agent. One slice per concern; both land in one PR."

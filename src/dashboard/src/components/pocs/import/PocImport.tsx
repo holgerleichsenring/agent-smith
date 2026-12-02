@@ -11,7 +11,7 @@ import {
   type PocImportBody, type PocImportChoice, type PocImported, type PocTarget, type PocUpload, type PocVariableInput,
 } from "@/lib/pocsApi";
 import { runPath } from "@/lib/runPath";
-import { pocDetailPagePath } from "@/lib/pocRevisionPath";
+import { pocDetailPagePath, pocRevisionPagePath } from "@/lib/pocRevisionPath";
 import { useShellScope } from "@/hooks/useShellScope";
 import { pocsUnavailable } from "../PocsHome";
 import { AppChoice } from "./AppChoice";
@@ -113,7 +113,8 @@ export function PocImportFlow({ targets, pocId }: { targets: PocTarget[]; pocId?
         <h2>{t("pocs.import.started.title")}</h2>
         <p>{t("pocs.import.started.body", { name: started.name, revision: started.imported.revision })}</p>
         <div className="poc-bar">
-          <Link className="btn primary" href={pocDetailPagePath(started.imported.pocId)} data-testid="poc-import-follow">
+          {/* 2026-12-02-29a3c: straight to the revision on its way, where its chain and scans are. */}
+          <Link className="btn primary" href={pocRevisionPagePath(started.imported.pocId, started.imported.revision)} data-testid="poc-import-follow">
             {t("pocs.import.started.follow")} →
           </Link>
           {full && (

@@ -62,6 +62,38 @@ public sealed class PocRevisionEndpointTests(PocImportFixture fixture) : IClassF
         (await response.Content.ReadAsStringAsync()).Should().BeEmpty();
     }
 
+    // 2026-12-02-29a3b: the Deployments table reads who imported each revision and what it changed; a revision's page lists
+    // the audit entries recorded with it, and only those.
+    [Fact]
+    public async Task Read_TheListNamesByAndChangedFiles_ThePageListsItsOwnAuditEntries()
+    {
+        var poc = await SeedAsync(new PocScanVerdict([], []), revisions: 2);
+        await fixture.SeedAsync(async db =>
+        {
+            var rows = db.Set<PocRevision>().Where(r => r.PocId == poc.Id).ToList();
+            foreach (var row in rows)
+            {
+                row.Actor = row.Number == 1 ? poc.Owner : "gone-sub";
+                row.ManifestJson = new AgentSmith.Application.Services.Pocs.PocManifest(new Dictionary<string, AgentSmith.Application.Services.Pocs.PocManifestEntry>
+                {
+                    ["a.py"] = new(new string(row.Number == 1 ? 'a' : 'b', 64), 1u, 1),
+                }).ToJson();
+            }
+            db.AddRange(
+                new PocAuditEntry { PocId = poc.Id, AtTicks = 1, Actor = "ann", Act = PocActs.Imported, RunId = "run-r1", Revision = 1 },
+                new PocAuditEntry { PocId = poc.Id, AtTicks = 2, Actor = "ann", Act = PocActs.Imported, RunId = "run-r2", Revision = 2 },
+                new PocAuditEntry { PocId = poc.Id, AtTicks = 3, Actor = "ann", Act = PocActs.Transferred, RunId = "run-t" });
+            await db.SaveChangesAsync();
+        });
+
+        var list = await SendAsync(Ann, HttpMethod.Get, $"/api/pocs/{poc.Id}/revisions");
+        var rows = (await list.Content.ReadFromJsonAsync<Rows>())!.Revisions;
+        var page = await ReadAsync(Ann, poc.Id, 2);
+
+        rows.Select(r => (r.Number, r.By, r.ChangedFiles, r.FirstImport)).Should().Equal((2, "gone-sub", 1, false), (1, "poc-ann", null, true));
+        page.Audit.Should().ContainSingle().Which.RunId.Should().Be("run-r2");
+    }
+
     [Fact]
     public async Task Read_AnOverrulerWithGlobalReader_MayOverrule_ButNotASecret()
     {
@@ -192,13 +224,15 @@ public sealed class PocRevisionEndpointTests(PocImportFixture fixture) : IClassF
     }
 
     private sealed record Answer(long PocId, int Revision, string State, PocScanVerdict? Verdict, string? Explanation, bool MayOverrule, string? WhyNot,
-        string? BlockedStage = null, PocScanVerdict? ImageVerdict = null, Scans? Scans = null);
+        string? BlockedStage = null, PocScanVerdict? ImageVerdict = null, Scans? Scans = null, IReadOnlyList<AuditRow>? Audit = null);
+
+    private sealed record AuditRow(string Act, string? RunId, int? Revision);
 
     private sealed record Scan(string Status, int Blocks, int Notes, int Lifted);
 
     private sealed record Scans(Scan Code, Scan Image);
 
-    private sealed record Row(int Number, Scans? Scans);
+    private sealed record Row(int Number, Scans? Scans, string? By = null, int? ChangedFiles = null, bool FirstImport = false);
 
     private sealed record Rows(IReadOnlyList<Row> Revisions);
 

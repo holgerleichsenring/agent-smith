@@ -21,7 +21,7 @@ public sealed class PocDeployedProjection : IRunEventFamily
         if (await uow.Set<PocAuditEntry>().AnyAsync(a => a.RunId == e.RunId && a.Act == PocActs.Deployed, ct)) return;
         uow.Add(new PocAuditEntry
         {
-            PocId = e.PocId, AtTicks = e.Timestamp.UtcTicks, Actor = e.Actor, Act = PocActs.Deployed, RunId = e.RunId,
+            PocId = e.PocId, AtTicks = e.Timestamp.UtcTicks, Revision = e.Revision, Actor = e.Actor, Act = PocActs.Deployed, RunId = e.RunId,
             Reason = e.CommitSha is null ? $"revision {e.Revision}" : $"revision {e.Revision}, commit {e.CommitSha}",
         });
         await uow.SaveChangesAsync(ct);

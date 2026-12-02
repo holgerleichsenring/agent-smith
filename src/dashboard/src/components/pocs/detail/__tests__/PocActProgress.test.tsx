@@ -1,7 +1,7 @@
 import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiResponseError } from "@/lib/apiResponse";
-import type { PocActRun, PocDetail } from "@/lib/pocsApi";
+import type { PocActRun, PocDetail, PocRevisionRow } from "@/lib/pocsApi";
 import type { RunStepRow } from "@/lib/runStepsApi";
 import { PocDetailPage } from "../PocDetailPage";
 import { ACT_DONE_SHOWN_MS } from "../PocActLive";
@@ -63,6 +63,19 @@ const STEPS = [
   step(0, "LoadCatalog", "completed", 1, "internal"), step(1, "PocAct", "completed", 2), step(2, "SealPocVariables", "completed", 1),
   step(3, "GitOpsCommit", "completed", 9), step(4, "PocRolloutFollow", "running"),
 ];
+
+// 2026-12-02-29a3c: a revision's poc-deploy run, building.
+const DEPLOY_STEPS = [
+  step(0, "PocIntake", "completed", 2), step(1, "PocCodeScan", "completed", 12), step(2, "PocSourceCommit", "completed", 3),
+  step(3, "PocPipelineBuild", "running"),
+];
+
+function revisionRow(number: number, over: Partial<PocRevisionRow> = {}): PocRevisionRow {
+  return {
+    number, state: "built", digest: null, rolloutState: "healthy", rolloutAt: null, runId: `r-${number}`, commitSha: null,
+    mayRollBack: false, current: false, ...over,
+  };
+}
 
 beforeEach(() => {
   for (const mock of [getDetail, getRevisions, postAct, fetchSteps]) mock.mockReset();
@@ -275,6 +288,64 @@ describe("PocActProgress", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  // 2026-12-02-29a3c: a new revision on its way shows under the header on every section, in the same card as an act: its
+  // ten stages read from its run's steps, the running one's sentence, and its story on the revision's page.
+  it("ARevisionOnItsWay_ShowsUnderTheHeaderOnEverySection_WithItsStagesAndItsStory", async () => {
+    getDetail.mockResolvedValue(detail({ liveRunId: "r-4", lastRunId: "r-4" }));
+    getRevisions.mockResolvedValue({ revisions: [
+      revisionRow(4, { runId: "r-4", state: "validated", rolloutState: null }), revisionRow(3, { current: true }),
+    ] });
+    fetchSteps.mockResolvedValue(DEPLOY_STEPS);
+    const view = render(<PocDetailPage pocId={4} section="overview" />);
+    await screen.findByTestId("poc-detail");
+
+    const card = await screen.findByTestId("poc-revision-live");
+    expect(screen.getByTestId("poc-revision-live-head")).toHaveTextContent("Revision r4 is on its way");
+    expect(screen.getByTestId("poc-revision-live-story")).toHaveAttribute("href", "/pocs/4/revisions/4");
+    await waitFor(() => expect(screen.getByTestId("poc-revision-live-stage-build")).toHaveAttribute("data-look", "running"));
+    expect(card.querySelectorAll(".poc-act-bar i")).toHaveLength(10);
+    expect(screen.getByTestId("poc-revision-live-stage-codeScan")).toHaveAttribute("data-look", "done");
+    expect(screen.getByTestId("poc-revision-live-stage-codeScan")).toHaveTextContent("12 s");
+    expect(fetchSteps).toHaveBeenCalledWith("r-4", expect.anything(), 4);
+    expect(screen.getByTestId("poc-detail-act-stop")).toBeDisabled();
+
+    view.rerender(<PocDetailPage pocId={4} section="general" />);
+    expect(screen.getByTestId("poc-revision-live")).toBeInTheDocument();
+    expect(screen.getByTestId("poc-detail-header").compareDocumentPosition(screen.getByTestId("poc-revision-live")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("ARevisionOnItsWay_GoesOnceItsRunIsNoLongerLive", async () => {
+    getDetail.mockResolvedValue(detail({ liveRunId: null, lastRunId: "r-4" }));
+    getRevisions.mockResolvedValue({ revisions: [revisionRow(4, { runId: "r-4" })] });
+    await shown();
+    expect(screen.queryByTestId("poc-revision-live")).not.toBeInTheDocument();
+  });
+
+  it("AnActUnderWay_HoldsTheCard_BeforeARevisionOnItsWay", async () => {
+    getDetail.mockResolvedValue(detail({ liveRunId: "r-4", lastRunId: "r-20", actRuns: [actRun({ runId: "r-20", act: "stop" })] }));
+    getRevisions.mockResolvedValue({ revisions: [revisionRow(4, { runId: "r-4", state: "validated", rolloutState: null })] });
+    await shown();
+    expect(screen.getByTestId("poc-act-live")).toHaveAttribute("data-outcome", "running");
+    expect(screen.queryByTestId("poc-revision-live")).not.toBeInTheDocument();
+  });
+
+  it("ALiveRunOfNoRevision_ShowsNoRevisionCard", async () => {
+    getDetail.mockResolvedValue(detail({ liveRunId: "r-77", lastRunId: "r-77" }));
+    getRevisions.mockResolvedValue({ revisions: [revisionRow(4, { runId: "r-4" })] });
+    await shown();
+    expect(screen.queryByTestId("poc-revision-live")).not.toBeInTheDocument();
+  });
+
+  it("useActProgress_NamesTheRevisionWhoseRunIsLive_ActsKeepTheirCard", () => {
+    const rows = [revisionRow(4, { runId: "r-4" }), revisionRow(3, { runId: "r-3" })];
+    const { result } = renderHook(() => useActProgress(detail({ liveRunId: "r-4" }), 1, () => 1, rows));
+    expect(result.current.revision?.number).toBe(4);
+    expect(result.current.card).toBeNull();
+    expect(result.current.otherRun).toBe(true);
+    act(() => result.current.begin("apply"));
+    expect(result.current.card?.kind).toBe("pending");
   });
 
   it("AFailedAct_StaysOpenInRed_WithTheReason_AndRetryPostsItAgain", async () => {

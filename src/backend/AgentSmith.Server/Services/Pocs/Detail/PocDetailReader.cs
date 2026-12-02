@@ -39,7 +39,7 @@ internal sealed class PocDetailReader(
             poc.OwnerName, poc.LastRunId,
             new PocDesiredView(poc.Replicas, poc.Revision, poc.ImageDigest, poc.ReadinessPath), subject.IsDeletePending, mayAct,
             Acts(subject, mayAct, mayManage), config.ReadinessPathMaxChars,
-            [.. entries.Select(e => new PocAuditView(new DateTimeOffset(e.AtTicks, TimeSpan.Zero), e.Actor, e.Act, e.Reason, e.RunId))])
+            [.. entries.Select(PocAuditView.Of)])
         {
             Lifetime = lifetimes.Of(user, poc, config), LiveRunId = liveRunId, // 2026-12-01-7cfbc
             LastFailure = Models.PocLastFailureView.Map(last), // 2026-12-01-b518b
@@ -68,11 +68,20 @@ internal sealed class PocDetailReader(
         var max = projects.Config().Pocs.ReadinessPathMaxChars;
         var rows = await pocs.RevisionsAsync(poc.Id, ct);
         var facts = await scans.OfAsync(rows, ct); // 2026-12-02-765fe
+        var changes = PocRevisionChanges.Of(rows); // 2026-12-02-29a3b
         return new PocRevisionsAnswer([.. rows.Select(r => new PocRevisionRow(
             r.Number, r.State, r.Digest, r.RolloutState, r.RolloutAtTicks is { } at ? new DateTimeOffset(at, TimeSpan.Zero) : null,
             r.RunId, r.CommitSha, mayAct && MayRollBack(subject, r, max), r.Number == poc.Revision, r.CreatedAt, r.BlockedStage)
-            { LiveUrl = r.LiveUrl, Scans = facts[r.Number] })]);
+            {
+                LiveUrl = r.LiveUrl, Scans = facts[r.Number],
+                By = ByOf(poc, r.Actor), ChangedFiles = changes[r.Number].ChangedFiles, FirstImport = changes[r.Number].FirstImport,
+            })]);
     }
+
+    /// <summary>2026-12-02-29a3b: who imported a revision, by the name the PoC knows them by; a principal it no longer knows
+    /// (a former co-maker, the owner before a transfer) shows as stored.</summary>
+    internal static string ByOf(Poc poc, string actor) =>
+        actor == poc.Owner ? poc.OwnerName : poc.Makers.FirstOrDefault(m => m.Principal == actor)?.Name ?? actor;
 
     private bool MayRollBack(PocActSubject poc, PocRevision revision, int max) =>
         plan.Decide(new PocActOrder(PocActKinds.Rollback, revision.Number), poc,

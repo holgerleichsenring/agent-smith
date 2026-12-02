@@ -27,4 +27,8 @@ public sealed class PocAuditEntry : EntityBase
 
     /// <summary>2026-12-01-bfd2a: where a 'transferred' entry put the PoC (PocTransferMark JSON), null for every other act.</summary>
     public string? TransferJson { get; set; }
+
+    /// <summary>2026-12-02-29a3b: the revision the entry's event named — the imported, deployed or overruled revision, or the
+    /// one an act's commit named; null for an act without one and for entries recorded before the column.</summary>
+    public int? Revision { get; set; }
 }

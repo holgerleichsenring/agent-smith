@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-29a3a
+goal: "A PoC's page has the shared left section nav instead of tabs: Overview, Deployments, then Settings (General, Variables, Readiness, People, Danger zone), each with its own URL."
+
+applies_to: "dashboard (app/pocs/[pocId]/(sections)/**; components/shell/SectionNav, SectionNavItem; pocs/detail: PocDetailPage, PocSectionNav (was PocTabBar), OverviewSection (was RunningTab), GeneralSection (was SettingsTab's naming and image), LifetimePanel, PocDetailVariables; pocs/import/PocVariablesTable; lib/pocRevisionPath; app-shell.css, pocs.css; i18n)"
+
+requires: [2026-12-02-765fe]
+
+upgrade_impact: "None. Dashboard only. New client routes /pocs/{id}/deployments, /general, /variables, /readiness, /danger; /history redirects to /deployments, /settings to /general."
+
+facts:
+  - claim: "The PoC page renders a tab bar (PocTabBar) and four panels; Settings has its own anchor sub-nav (SettingsTab)."
+    evidence: "src/dashboard/src/components/pocs/detail/PocDetailPage.tsx:273-341, src/dashboard/src/components/pocs/detail/SettingsTab.tsx:25-44"
+  - claim: "/config and /system render the shared section nav beside their pages: WithSectionNav(nav, body), SectionNav with a back link to '/', SectionNavGroup, SectionNavItem; at <= 760 px the nav stacks above the body as a full-width column."
+    evidence: "src/dashboard/src/components/shell/SectionNav.tsx, src/dashboard/src/app/config/layout.tsx, src/dashboard/src/styles/app-shell.css:119-141"
+  - claim: "SectionNavItem always renders an icon slot; without an icon it draws a live/idle dot."
+    evidence: "src/dashboard/src/components/shell/SectionNavItem.tsx:46-62"
+  - claim: "The variables save sits in a second card under the variables table; the table's footer holds only Add variable."
+    evidence: "src/dashboard/src/components/pocs/detail/PocDetailVariables.tsx:119-145, src/dashboard/src/components/pocs/import/PocVariablesTable.tsx:81-86"
+  - claim: "Mock (approved by the operator): PocNavGeneral, PocNavVariables, PocNavDeployments."
+    evidence: "observed: 2026-12-02 the approved mock files PocNavGeneral.dc.html, PocNavVariables.dc.html, PocNavDeployments.dc.html"
+
+scope:
+  in: >
+    NAV: the route group (tabs) becomes (sections); its layout mounts PocDetailPage once, which renders
+    WithSectionNav(PocSectionNav, the page). PocSectionNav: back link 'All PoCs' to /pocs, a group with the PoC's title,
+    Overview (/pocs/{id}), Deployments (/deployments), a group 'Settings', General, Variables, Readiness, People, Danger
+    zone (red). One level only; the Settings anchor sub-nav goes. 'Running' is renamed 'Overview' (operator).
+    SHARED NAV: SectionNav takes an optional back target and label, and a strip layout that at <= 760 px becomes one
+    horizontally scrolling row (group headings hidden, 44 px targets); SectionNavItem takes plain (no icon slot) and a
+    danger tone. /config and /system render exactly as before.
+    SECTIONS: Overview keeps the Running tab's content. Deployments for now holds what History held (moved, replaced
+    in 29a3b). General: one card with the picture (PocImageSetting) left of Name and address (title, address with
+    their pencils and PocNamingSetting, the technical name), then Lifetime (LifetimePanel) as a compact row card.
+    Variables: Save and apply is the primary button in the variables card's footer row beside Add variable, with the
+    note before it; the written/refusal lines below in the same card. Readiness: ReadinessSetting. People: as the People
+    tab. Danger zone: DeleteZone. Each component lives once.
+    PocVariablesTable gets a footer slot beside Add variable and a slot below it; the import page passes neither and
+    renders as before.
+    EMPTY: the Danger zone item shows only when mayShowDeleteZone; at its URL otherwise a one-line note. People always
+    shows (project, hand-over). No lifetime: no Lifetime row.
+    URLS: pocSectionPath/pocSectionOf replace pocTabPath/pocTabOf (RunningTab's story link and the detail tests too);
+    /history and /settings redirect with next/navigation redirect, as app/system/cost does. The nav sits outside the
+    page's mock-shell main, as /config's does.
+    FRAME: header, the act under way, banners and notices stay above every section.
+  out: "The Deployments table (29a3b). The import under way card (29a3c). Server changes."
+
+steps:
+  - id: shell
+    action: "SectionNav back/strip, SectionNavItem plain/danger, app-shell.css strip rules."
+  - id: routes
+    action: "(tabs) -> (sections) with seven pages and two redirects; pocSectionPath/pocSectionOf."
+  - id: page
+    action: "PocSectionNav; PocDetailPage wraps in WithSectionNav; sections map; General and Variables layout; LifetimePanel row."
+  - id: tests
+    action: "PocTabs.test -> PocSections.test; detail tests name their section; SectionNav keeps its config/system tests."
+
+tests:
+  - "Sections vitest: each URL marks its item aria-current and shows only its section; header above every section"
+  - "Sections vitest: nav order Overview, Deployments, General, Variables, Readiness, People, Danger zone; back link to /pocs"
+  - "General vitest: picture box and naming in one card, lifetime row after it"
+  - "Variables vitest: Save and apply is inside the variables card next to Add variable"
+  - "pocSectionOf vitest: reads every section, unknown is overview"
+  - "SectionNav vitest: default back link unchanged; a given back target is used"
+
+done:
+  - "Affected vitest classes green, pnpm build green; full gate green at the spec commit."

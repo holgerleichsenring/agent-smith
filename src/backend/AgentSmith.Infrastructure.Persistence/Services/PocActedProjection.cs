@@ -23,7 +23,7 @@ public sealed class PocActedProjection : IRunEventFamily
         if (await uow.Set<PocAuditEntry>().AnyAsync(a => a.RunId == e.RunId && a.Act == act, ct)) return;
         uow.Add(new PocAuditEntry
         {
-            PocId = e.PocId, AtTicks = e.Timestamp.UtcTicks, Actor = e.Actor, Act = act, RunId = e.RunId, Reason = Reason(e),
+            PocId = e.PocId, AtTicks = e.Timestamp.UtcTicks, Revision = e.Revision, Actor = e.Actor, Act = act, RunId = e.RunId, Reason = Reason(e),
             TransferJson = e.Transfer?.ToJson(), // 2026-12-01-bfd2a
         });
         await uow.SaveChangesAsync(ct);

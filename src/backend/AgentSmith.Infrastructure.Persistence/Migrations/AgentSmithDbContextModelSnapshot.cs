@@ -1079,6 +1079,9 @@ namespace AgentSmith.Infrastructure.Persistence.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("Revision")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("RunId")
                         .HasMaxLength(191)
                         .HasColumnType("TEXT");

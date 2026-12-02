@@ -1112,6 +1112,9 @@ namespace AgentSmith.Infrastructure.Persistence.Postgresql.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
+                    b.Property<int?>("Revision")
+                        .HasColumnType("integer");
+
                     b.Property<string>("RunId")
                         .HasMaxLength(191)
                         .HasColumnType("character varying(191)");

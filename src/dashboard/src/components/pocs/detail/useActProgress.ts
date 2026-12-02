@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { PocActRun, PocClusterAct, PocDetail } from "@/lib/pocsApi";
+import type { PocActRun, PocClusterAct, PocDetail, PocRevisionRow } from "@/lib/pocsApi";
 
 // 2026-12-02-8d8d: which act the cluster card follows. A click shows its act running at once (pending) and keeps it until
 // a page read lists the run the POST named, so the buttons never come back between the answer and that read; a refused
@@ -10,6 +10,8 @@ import type { PocActRun, PocClusterAct, PocDetail } from "@/lib/pocsApi";
 // 2026-12-02-765fa: an answer to a read started after the run id arrived that neither lists the run nor names it live
 // drops the pending act (the server lists it from the moment it answers the POST); a read started before never does.
 // The page reads again while `following`.
+// 2026-12-02-29a3c: and which revision is on its way — the one whose own run the server names live — so the frame shows it
+// under the header in the same card; the act's card, busyAct and otherRun keep their meaning.
 
 export type ActCard =
   | { kind: "pending"; act: PocClusterAct; startedAt: string }
@@ -26,6 +28,8 @@ export interface ActProgress {
   begin: (act: PocClusterAct) => void;
   queued: (runId: string) => void;
   drop: () => void;
+  /** 2026-12-02-29a3c: the revision whose run is the PoC's live run, or null. */
+  revision: PocRevisionRow | null;
 }
 
 interface Pending {
@@ -41,7 +45,7 @@ function names(poc: PocDetail, runId: string): boolean {
 }
 
 /** `request` numbers the read `poc` came from (reads are numbered when they start); `issued` names the newest started. */
-export function useActProgress(poc: PocDetail, request: number, issued: () => number): ActProgress {
+export function useActProgress(poc: PocDetail, request: number, issued: () => number, revisions: PocRevisionRow[] = []): ActProgress {
   const [pending, setPending] = useState<Pending | null>(null);
   const [watched, setWatched] = useState<ReadonlySet<string>>(() => new Set());
   const runs = poc.actRuns ?? [];
@@ -71,5 +75,6 @@ export function useActProgress(poc: PocDetail, request: number, issued: () => nu
     : null;
   const busyAct = open ? open.act : latest?.outcome === "running" ? latest.act : null;
   const following = !!poc.liveRunId || !!open?.runId;
-  return { card, busyAct, otherRun: !busyAct && !!poc.liveRunId, following, begin, queued, drop };
+  const revision = poc.liveRunId ? revisions.find((row) => row.runId === poc.liveRunId) ?? null : null;
+  return { card, busyAct, otherRun: !busyAct && !!poc.liveRunId, following, begin, queued, drop, revision };
 }

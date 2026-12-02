@@ -30,11 +30,13 @@ function when(iso: string): string {
   return Number.isNaN(at.getTime()) ? iso : at.toLocaleString();
 }
 
-export function AuditList({ pocId, audit }: { pocId: number; audit: PocAuditEntry[] }) {
+// 2026-12-02-29a3b: the revision page lists the entries recorded with its revision; the Overview, under its facts, the ones
+// recorded with none, under a title of its own.
+export function AuditList({ pocId, audit, title }: { pocId: number; audit: PocAuditEntry[]; title?: string }) {
   const t = useT();
   return (
     <section className="poc-box" data-testid="poc-detail-audit">
-      <h2>{t("pocs.detail.audit.title")}</h2>
+      <h2>{title ?? t("pocs.detail.audit.title")}</h2>
       {audit.length === 0 ? <p className="poc-meta">{t("pocs.detail.audit.none")}</p> : (
         <ol className="poc-audit">
           {audit.map((entry, i) => {

@@ -77,6 +77,7 @@ public sealed class PocActStoreTests : IDisposable
             (PocActs.Stopped, "run-s"), (PocActs.Deployed, "run-a"), (PocActs.Deleted, "run-d"));
         entries[1].Reason.Should().StartWith("applied");
         entries[2].Reason.Should().Be("commit sha3");
+        entries.Select(a => a.Revision).Should().Equal(1, 1, null); // 2026-12-02-29a3b: the revision the commit named
     }
 
     private async Task<Poc> SeedAsync()

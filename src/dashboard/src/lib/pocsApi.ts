@@ -245,6 +245,8 @@ export interface PocRevisionView {
   liveRunId?: string | null;
   /** 2026-12-02-765fe: its code scan and its image scan, told apart. */
   scans?: PocScanFacts | null;
+  /** 2026-12-02-29a3b: the PoC's audit entries recorded with this revision, oldest first. */
+  audit?: PocAuditEntry[];
 }
 
 
@@ -428,6 +430,8 @@ export interface PocAuditEntry {
   act: string;
   reason: string | null;
   runId: string | null;
+  /** 2026-12-02-29a3b: the revision the entry's event named; null for an act without one and for older entries. */
+  revision?: number | null;
 }
 
 export interface PocDetail {
@@ -576,6 +580,11 @@ export interface PocRevisionRow {
   liveUrl?: string | null;
   /** 2026-12-02-765fe: its code scan and image scan, for the History marks and the Running line. */
   scans?: PocScanFacts | null;
+  /** 2026-12-02-29a3b: who imported it, the files it changed against the next older revision with a manifest, and whether
+   *  it is the first one with a manifest. */
+  by?: string | null;
+  changedFiles?: number | null;
+  firstImport?: boolean;
 }
 
 export interface PocRevisionList {

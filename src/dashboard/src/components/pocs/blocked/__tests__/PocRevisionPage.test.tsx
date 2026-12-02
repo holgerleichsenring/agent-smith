@@ -55,7 +55,7 @@ describe("PocRevisionDetail", () => {
     render(<PocRevisionDetail view={view({ verdict: { blocks: [SECRET, finding()], notes: [NOTE], isBlocked: true, overrulable: false } })} />);
 
     expect(screen.getByTestId("poc-revision-state")).toHaveTextContent("Blocked by the scan");
-    expect(screen.queryByTestId("poc-tabs")).not.toBeInTheDocument(); // 2026-12-02-765fd: outside the PoC page's tab group
+    expect(screen.queryByTestId("poc-nav")).not.toBeInTheDocument(); // 2026-12-02-765fd: outside the PoC page's group (29a3a: no section nav)
     expect(screen.getByTestId("poc-revision-sub")).toHaveTextContent("2 findings stop this revision.");
     expect(screen.getByTestId("poc-finding-sec:abc")).toHaveTextContent("src/config.py:14");
     expect(screen.getByTestId("poc-finding-sec:abc")).toHaveTextContent("Secret");
@@ -160,6 +160,18 @@ describe("PocRevisionDetail", () => {
     expect(screen.getByTestId("poc-scan-image-status")).toHaveTextContent("Not run");
     expect(screen.getByTestId("poc-scan-image-when")).toHaveTextContent("The chain stopped before this scan.");
     expect(screen.getByTestId("poc-step-imageScan")).toHaveAttribute("data-look", "pending");
+  });
+
+  // 2026-12-02-29a3b: the audit entries recorded with the revision are on its page.
+  it("PocRevisionDetail_ListsItsAuditEntries", () => {
+    render(<PocRevisionDetail view={view({ audit: [
+      { at: "2026-11-23T10:00:00Z", actor: "Ann", act: "imported", reason: null, runId: "r-9", revision: 3 },
+      { at: "2026-11-23T11:00:00Z", actor: "Ann", act: "deployed", reason: "revision 3", runId: "r-9", revision: 3 },
+    ] })} />);
+
+    expect(screen.getByTestId("poc-detail-audit-0")).toHaveTextContent("Imported");
+    expect(screen.getByTestId("poc-detail-audit-1")).toHaveTextContent("revision 3");
+    expect(screen.getByTestId("poc-detail-audit-1-run")).toHaveAttribute("href", "/pocs/4/rollouts/r-9");
   });
 
   it("PocRevisionDetail_OlderRevision_LinksTheLatest", () => {

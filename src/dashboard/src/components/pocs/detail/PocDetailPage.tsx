@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { usePathname, useRouter } from "next/navigation";
 import { useT } from "@/hooks/useT";
 import { ApiResponseError } from "@/lib/apiResponse";
-import { pocRolloutPagePath, pocTabOf, type PocTab } from "@/lib/pocRevisionPath";
+import { pocRolloutPagePath, pocSectionOf, type PocSection } from "@/lib/pocRevisionPath";
 import {
   getPocDetail, getPocRevisions, postPocAct, postPocExtend, postPocReminderSeen, retryPocRevision, type PocActBody,
   type PocAct, type PocDetail, type PocExtended, type PocOverruled, type PocRevisionRow,
@@ -13,13 +13,14 @@ import {
 import { useActProgress } from "./useActProgress";
 import { isClusterAct } from "@/lib/pocClusterActs";
 import { actRefusal } from "./actRefusal";
-import { AuditList } from "./AuditList";
+import { DeploymentsTable } from "./DeploymentsTable";
 import { DeleteDialog, type DeleteAct } from "./DeleteDialog";
 import { DeleteZone, mayShowDeleteZone } from "./DeleteZone";
 import { PocActLive } from "./PocActLive";
-import { PocTabBar } from "./PocTabBar";
-import { RunningTab } from "./RunningTab";
-import { ImageSection, NamingSection, SettingsTab } from "./SettingsTab";
+import { PocSectionNav } from "./PocSectionNav";
+import { OverviewSection } from "./OverviewSection";
+import { GeneralSection } from "./GeneralSection";
+import { WithSectionNav } from "@/components/shell/SectionNav";
 import { LifetimeBanner } from "./LifetimeBanner";
 import { LifetimePanel } from "./LifetimePanel";
 import { PocDetailVariables } from "./PocDetailVariables";
@@ -29,7 +30,6 @@ import { ReadinessSetting } from "./ReadinessSetting";
 import { TransferCard } from "./TransferCard";
 import { TransferredMark } from "./TransferredMark";
 import { UndeployedBanner } from "./UndeployedBanner";
-import { PocStory } from "../story/PocStory";
 import { PocFailureLine } from "../PocFailureLine";
 import { ArgoRefusedNote } from "./ArgoRefusedNote";
 import { ROLLOUT_POLL_INTERVAL_MS } from "../rollout/PocRolloutPage";
@@ -54,6 +54,10 @@ import "@/styles/pocs.css";
 // 2026-12-02-765fb: a deployment's delete is a cluster act like the others; Delete PoC keeps the started notice, and once
 // its run deleted the row the page's 404 says the PoC was deleted. A PoC that is not deployed shows when and by whom, and
 // offers its newest deployed revision again.
+// 2026-12-02-29a3a: the tabs became sections with the shared section nav beside the frame — Overview, Deployments, and
+// Settings as General, Variables, Readiness, People and the Danger zone, each with its own address.
+// 2026-12-02-29a3b: Deployments is one table of the revisions (DeploymentsTable); the audit moved onto each revision's
+// page, and what belongs to no revision onto the Overview.
 // 2026-12-02-7754: Delete PoC is followed like every act (its card, every act waiting); once a read finds the PoC it
 // started gone, the page goes to the list, which says it was deleted. A failed one is offered again in the danger zone.
 
@@ -124,9 +128,9 @@ function usePocRead(pocId: number) {
   return { load, read, forget, issued };
 }
 
-export function PocDetailPage({ pocId, tab }: { pocId: number; tab?: PocTab }) {
+export function PocDetailPage({ pocId, section }: { pocId: number; section?: PocSection }) {
   const pathname = usePathname();
-  const shownTab = tab ?? pocTabOf(pathname);
+  const shown = section ?? pocSectionOf(pathname);
   const t = useT();
   const { load, read, forget, issued } = usePocRead(pocId);
   // 2026-12-02-765fb: Delete PoC was started from this page, so a later 404 means it is gone, not that it never was.
@@ -149,29 +153,39 @@ export function PocDetailPage({ pocId, tab }: { pocId: number; tab?: PocTab }) {
   if (load.status === "ok") {
     return (
       <PocDetailView poc={load.poc} revisions={load.revisions} reread={reread} reads={load.reads} issued={issued} onRemoved={onRemoved}
-      tab={shownTab} />
+        section={shown} />
     );
   }
   if (removed !== null && load.status === "missing") {
     return (
-      <>
+      <PocFrame>
         <GoToList title={removed} />
         <div className="poc-crumb"><Link href={POCS_LIST_PATH}>{t("pocs.title")}</Link></div>
         <div className="msub note" data-testid="poc-detail-removed">
           {t("pocs.detail.removed")}{" "}<Link href={POCS_LIST_PATH} data-testid="poc-detail-removed-list">{t("pocs.detail.removed.back")}</Link>
         </div>
-      </>
+      </PocFrame>
     );
   }
   const sentence = !valid || load.status === "missing" ? t("pocs.detail.notFound")
     : load.status === "failed" ? t("pocs.detail.failed", { message: load.message })
     : t("pocs.detail.loading");
   return (
-    <>
+    <PocFrame>
       <div className="poc-crumb"><Link href={POCS_LIST_PATH}>{t("pocs.title")}</Link></div>
       <div className="msub note" data-testid={`poc-detail-${!valid ? "missing" : load.status}`}>{sentence}</div>
-    </>
+    </PocFrame>
   );
+}
+
+/** 2026-12-02-29a3a: the page's own frame in the PoCs list's look; the section nav, once the PoC is read, sits beside it. */
+function PocFrame({ nav, children }: { nav?: ReactNode; children: ReactNode }) {
+  const page = (
+    <div className="mock-shell mock-tickets mock-pocs">
+      <main className="main">{children}</main>
+    </div>
+  );
+  return nav ? <WithSectionNav nav={nav}>{page}</WithSectionNav> : page;
 }
 
 /** 2026-12-02-7754: replaces the address with the list's, which says the PoC was deleted. */
@@ -200,17 +214,17 @@ interface PocDetailViewProps {
   issued: () => number;
   /** 2026-12-02-765fb: Delete PoC was queued; 2026-12-02-7754: with the PoC's title. */
   onRemoved?: (title: string) => void;
-  /** 2026-12-02-765fd: the tab the address names. */
-  tab?: PocTab;
+  /** 2026-12-02-29a3a: the section the address names. */
+  section?: PocSection;
 }
 
-export function PocDetailView({ poc, revisions, reread, reads, issued, onRemoved, tab = "running" }: PocDetailViewProps) {
+export function PocDetailView({ poc, revisions, reread, reads, issued, onRemoved, section = "overview" }: PocDetailViewProps) {
   const t = useT();
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
   // 2026-12-02-8d8d: the cluster card follows stop, start, rollback, apply, (765fb) a deployment's delete and (7754)
   // Delete PoC.
-  const progress = useActProgress(poc, reads.request, issued);
+  const progress = useActProgress(poc, reads.request, issued, revisions);
   const stale = reads.stale;
   useFollowReads(!reads.refused && (progress.following || stale !== null), reads.settled, reread);
   const [extended, setExtended] = useState<PocExtended | null>(null);
@@ -282,34 +296,43 @@ export function PocDetailView({ poc, revisions, reread, reads, issued, onRemoved
     ? <DeleteDialog act="delete" name={poc.title || poc.name} busy={busy} waits={waits} onAct={onAct} onClose={() => setBannerDelete(false)} />
     : null;
 
-  const panels: Record<PocTab, ReactNode> = {
-    running: <RunningTab poc={poc} revisions={revisions} busy={busy} onAct={onAct} progress={progress} />,
-    history: (
-      <div className="poc-tab-panel" data-testid="poc-tab-panel-history">
-        <PocStory poc={poc} revisions={revisions} mayRollBack={poc.acts.rollback} busy={busy || !!progress.busyAct} onAct={onAct}
+  // 2026-12-02-29a3a: each section on its own; every component still lives once.
+  const panels: Record<PocSection, ReactNode> = {
+    overview: <OverviewSection poc={poc} revisions={revisions} busy={busy} onAct={onAct} progress={progress} />,
+    deployments: (
+      <div className="poc-tab-panel" data-testid="poc-section-deployments">
+        <DeploymentsTable poc={poc} revisions={revisions} busy={busy || !!progress.busyAct} onAct={onAct}
           onRetry={(revision) => void onRetry(revision)} />
-        <AuditList pocId={poc.id} audit={poc.audit} />
       </div>
     ),
-    settings: <SettingsTab sections={{
-      variables: <PocDetailVariables pocId={poc.id} mayAct={poc.mayAct} onSaved={reread} apply={progress} waits={waits} />,
-      readiness: <ReadinessSetting key={poc.desired.readinessPath ?? "tcp"} current={poc.desired.readinessPath}
-        maxChars={poc.readinessPathMaxChars} enabled={poc.acts.apply} busy={waits} onAct={onAct} />,
-      naming: <NamingSection poc={poc} onChanged={reread} />,
-      image: <ImageSection poc={poc} onChanged={reread} />,
-      lifetime: lifetime && <LifetimePanel lifetime={lifetime} busy={waits} extended={extended} onExtend={() => void onExtend()} />,
-      // 2026-12-01-e317: the rarest and only irreversible acts, apart at the end.
-      danger: mayShowDeleteZone(poc) && (
-        <DeleteZone poc={poc} busy={busy} progress={progress} onAct={onAct} deleting={zoneDelete} setDeleting={setZoneDelete} />
-      ),
-    }} />,
+    general: <GeneralSection poc={poc} onChanged={reread}
+      lifetime={lifetime && <LifetimePanel lifetime={lifetime} busy={waits} extended={extended} onExtend={() => void onExtend()} />} />,
+    variables: (
+      <div className="poc-tab-panel" data-testid="poc-section-variables">
+        <PocDetailVariables pocId={poc.id} mayAct={poc.mayAct} onSaved={reread} apply={progress} waits={waits} />
+      </div>
+    ),
+    readiness: (
+      <div className="poc-tab-panel" data-testid="poc-section-readiness">
+        <ReadinessSetting key={poc.desired.readinessPath ?? "tcp"} current={poc.desired.readinessPath}
+          maxChars={poc.readinessPathMaxChars} enabled={poc.acts.apply} busy={waits} onAct={onAct} />
+      </div>
+    ),
     people: (
-      <div className="poc-tab-panel" data-testid="poc-tab-panel-people">
+      <div className="poc-tab-panel" data-testid="poc-section-people">
         {/* 2026-12-01-9351b: who works on it. */}
         {poc.makers && <PeoplePanel key={JSON.stringify(poc.makers)} pocId={poc.id} makers={poc.makers} onChanged={reread} />}
         <p className="poc-meta" data-testid="poc-people-project">{t("pocs.people.project")} <span className="mono">{poc.project}</span></p>
         {/* 2026-12-01-bfd2b: an admin hands the PoC over to a project. */}
         <TransferCard poc={poc} onDone={reread} />
+      </div>
+    ),
+    // 2026-12-01-e317: the rarest and only irreversible acts, apart at the end.
+    danger: (
+      <div className="poc-tab-panel" data-testid="poc-section-danger">
+        {mayShowDeleteZone(poc)
+          ? <DeleteZone poc={poc} busy={busy} progress={progress} onAct={onAct} deleting={zoneDelete} setDeleting={setZoneDelete} />
+          : <p className="poc-meta" data-testid="poc-section-danger-none">{t("pocs.sections.danger.none")}</p>}
       </div>
     ),
   };
@@ -321,37 +344,44 @@ export function PocDetailView({ poc, revisions, reread, reads, issued, onRemoved
     if (removeRunning) onRemoved?.(title);
   }, [removeRunning, title, onRemoved]);
 
+  const nav = <PocSectionNav pocId={poc.id} title={poc.title || poc.name} section={section} danger={mayShowDeleteZone(poc)} />;
   return (
-    <div className="poc-detail" data-testid="poc-detail" data-state={poc.state} data-tab={tab}>
-      <PocHeader poc={poc} />
-      {/* 2026-12-02-765fd: the act under way sits under the header on every tab. */}
-      {card && (
-        <PocActLive key={card.kind === "run" ? card.run.runId : "pending"} pocId={poc.id} card={card} version={poc}
-          blocked={waits} acts={poc.acts} onRetry={(act) => (act === "remove" ? setZoneDelete("remove") : void onAct(act))} show="open" />
-      )}
-      <TransferredMark poc={poc} />
-      {lifetime && (
-        <LifetimeBanner poc={poc} lifetime={lifetime} busy={waits} onExtend={() => void onExtend()}
-          onDelete={() => setBannerDelete(true)}>
-          {bannerDelete && deleteDialog}
-        </LifetimeBanner>
-      )}
-      {poc.state === "undeployed" && <UndeployedBanner poc={poc} revisions={revisions} busy={waits} onAct={onAct} />}
-      {retried && (
-        <div className="poc-acted" role="status" data-testid="poc-detail-retried">
-          {t("pocs.retry.started", { revision: retried.revision })}{" "}
-          <Link href={pocRolloutPagePath(poc.id, retried.runId)} data-testid="poc-detail-retried-run">{t("pocs.rollout.title")} →</Link>
-        </div>
-      )}
-      {poc.lastFailure && !actOwnsFailure && (
-        <PocFailureLine pocId={poc.id} failure={poc.lastFailure} testId="poc-detail-failure" alert busy={busy}
-          onRetry={retry !== null ? () => void onRetry(retry) : undefined} />
-      )}
-      {refusal && <div className="poc-refusal" role="alert" data-testid="poc-detail-refusal">{refusal}</div>}
-      {stale !== null && <div className="poc-meta" role="status" data-testid="poc-detail-stale">{t("pocs.detail.stale", { message: stale })}</div>}
-      {!poc.lastFailure && <ArgoRefusedNote pocId={poc.id} revisions={revisions} />}
-      <PocTabBar pocId={poc.id} tab={tab} />
-      {panels[tab]}
-    </div>
+    <PocFrame nav={nav}>
+      <div className="poc-detail" data-testid="poc-detail" data-state={poc.state} data-section={section}>
+        <PocHeader poc={poc} />
+        {/* 2026-12-02-765fd: the act under way sits under the header on every section. */}
+        {card && (
+          <PocActLive key={card.kind === "run" ? card.run.runId : "pending"} pocId={poc.id} card={card} version={poc}
+            blocked={waits} acts={poc.acts} onRetry={(act) => (act === "remove" ? setZoneDelete("remove") : void onAct(act))} show="open" />
+        )}
+        {/* 2026-12-02-29a3c: a revision on its way, in the same card, on every section — unless an act holds the card. */}
+        {progress.revision && !progress.busyAct && (
+          <PocActLive key={`revision-${progress.revision.number}`} pocId={poc.id} card={{ kind: "revision", row: progress.revision }}
+            version={poc} url={poc.url} blocked acts={poc.acts} onRetry={() => undefined} show="open" />
+        )}
+        <TransferredMark poc={poc} />
+        {lifetime && (
+          <LifetimeBanner poc={poc} lifetime={lifetime} busy={waits} onExtend={() => void onExtend()}
+            onDelete={() => setBannerDelete(true)}>
+            {bannerDelete && deleteDialog}
+          </LifetimeBanner>
+        )}
+        {poc.state === "undeployed" && <UndeployedBanner poc={poc} revisions={revisions} busy={waits} onAct={onAct} />}
+        {retried && (
+          <div className="poc-acted" role="status" data-testid="poc-detail-retried">
+            {t("pocs.retry.started", { revision: retried.revision })}{" "}
+            <Link href={pocRolloutPagePath(poc.id, retried.runId)} data-testid="poc-detail-retried-run">{t("pocs.rollout.title")} →</Link>
+          </div>
+        )}
+        {poc.lastFailure && !actOwnsFailure && (
+          <PocFailureLine pocId={poc.id} failure={poc.lastFailure} testId="poc-detail-failure" alert busy={busy}
+            onRetry={retry !== null ? () => void onRetry(retry) : undefined} />
+        )}
+        {refusal && <div className="poc-refusal" role="alert" data-testid="poc-detail-refusal">{refusal}</div>}
+        {stale !== null && <div className="poc-meta" role="status" data-testid="poc-detail-stale">{t("pocs.detail.stale", { message: stale })}</div>}
+        {!poc.lastFailure && <ArgoRefusedNote pocId={poc.id} revisions={revisions} />}
+        {panels[section]}
+      </div>
+    </PocFrame>
   );
 }
