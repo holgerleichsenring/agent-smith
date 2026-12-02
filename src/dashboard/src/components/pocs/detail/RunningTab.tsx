@@ -61,7 +61,9 @@ function RevisionHead({ poc, current }: { poc: PocDetail; current: PocRevisionRo
   return (
     <div className="poc-running-head" data-testid="poc-running-head">
       <h2 data-testid="poc-detail-desired-revision">
-        {poc.desired.revision !== null ? t("pocs.rollout.revision", { revision: poc.desired.revision }) : t("pocs.running.noRevision")}
+        {/* 2026-12-02-7754: a pending delete cleared the desired revision; the revisions themselves are kept. */}
+        {poc.desired.revision !== null ? t("pocs.rollout.revision", { revision: poc.desired.revision })
+          : poc.deletePending ? t("pocs.running.deletePending") : t("pocs.running.noRevision")}
       </h2>
       <Link href={pocTabPath(poc.id, "history")} data-testid="poc-running-story">{t("pocs.running.story")} →</Link>
       {current?.uploadedAt && <span className="poc-meta">{t("pocs.running.uploaded", { at: new Date(current.uploadedAt).toLocaleString() })}</span>}

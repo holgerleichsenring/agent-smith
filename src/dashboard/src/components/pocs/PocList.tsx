@@ -14,12 +14,13 @@ import { pocDot, statesPresent } from "./pocStates";
 
 // 2026-11-23-933da: the PoCs a caller may see, as cards, with a pill per state present to narrow them, and the target
 // strip below. Import ZIP is shown to whoever may import and opens the import page (2026-11-23-933db).
+// 2026-12-02-7754: after Delete PoC the PoC page sends the reader here, and the list says which PoC was deleted.
 
 const ALL = "";
 
 export const POCS_IMPORT_PATH = "/pocs/import";
 
-export function PocList({ list, showSettings }: { list: PocListAnswer; showSettings: boolean }) {
+export function PocList({ list, showSettings, deleted }: { list: PocListAnswer; showSettings: boolean; deleted?: string | null }) {
   const t = useT();
   const scope = useShellScope();
   const [state, setState] = useState(ALL);
@@ -39,6 +40,7 @@ export function PocList({ list, showSettings }: { list: PocListAnswer; showSetti
           </Link>
         )}
       </div>
+      {deleted && <div className="poc-acted" role="status" data-testid="pocs-deleted">{t("pocs.deleted", { name: deleted })}</div>}
       {list.pocs.length > 0 && (
         <div className="poc-pills" role="group" aria-label={t("pocs.filter.label")} data-testid="pocs-pills">
           <Pill on={state === ALL} onClick={() => setState(ALL)} testId="pocs-pill-all">
