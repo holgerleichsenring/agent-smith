@@ -46,6 +46,7 @@ describe("PeoplePanel", () => {
     fireEvent.click(screen.getByTestId("poc-people-add"));
     const choice = await screen.findByTestId("poc-people-choice");
     expect([...choice.querySelectorAll("option")].map((o) => o.textContent)).toEqual(["Cid"]);
+    expect(screen.queryByTestId("poc-people-owner-moves")).toBeNull();
     fireEvent.click(screen.getByTestId("poc-people-confirm"));
 
     await waitFor(() => expect(add).toHaveBeenCalledWith(4, "cid-sub"));
@@ -70,6 +71,8 @@ describe("PeoplePanel", () => {
     fireEvent.click(screen.getByTestId("poc-people-change-owner"));
     const choice = await screen.findByTestId("poc-people-choice");
     expect([...choice.querySelectorAll("option")].map((o) => o.textContent)).toEqual(["Cid", "Bob"]);
+    expect(screen.getByTestId("poc-people-owner-moves")).toHaveTextContent("its next runs run there");
+    expect(screen.getByTestId("poc-people-owner-moves")).toHaveTextContent("Earlier runs stay where they ran");
     fireEvent.change(choice, { target: { value: "bob-sub" } });
     fireEvent.click(screen.getByTestId("poc-people-confirm"));
 

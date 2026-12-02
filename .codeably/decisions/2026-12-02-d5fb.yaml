@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-d5fb
+
+decisions:
+  - category: Security
+    chose: "An admin's owner change moves the PoC into the new owner's poc- project (Poc.Project written in the same save as the owner), so every later run is dispatched there and the former owner's project binding stops reaching them"
+    over: "Keeping Poc.Project at the former owner's project (2026-12-01-9351b)"
+    reason: "decider: operator approved the move on 2026-12-02. Every PoC run reads poc.Project from the row, so one column moves the future runs; folder, branch, key and address are stored on the row and stay, so no code moves."
+  - category: Product
+    chose: "Past runs stay in the project they ran in; the former owner keeps reading them through their own project, and the PoC page shows them to its makers; the owner dialog says so in one sentence"
+    over: "Rewriting Run.Project of the PoC's past runs to the new project"
+    reason: "decider: agent, the simple and honest option. A run belongs to the project it ran in (its sandbox, secrets mask and trail were that project's); the former owner already saw those runs, so taking them back hides nothing; the PoC page reads them through the PoC since 9351b."
+  - category: Architecture
+    chose: "The new owner's project comes from PocProjectProvisioner, the one an import uses, over a principal made from the observation (sub and the configured name claim), attributed '<admin> via PoC owner change'; the provisioner's key lookup first takes a poc- project a binding names the person for and that holds a PoC they own"
+    over: "A second provisioning path for owner changes, or refusing the change until the new owner has imported once"
+    reason: "decider: agent. No second path: one provisioner makes every poc- project. An observation keeps no preferred_username or e-mail, so its key can differ from the one the person's import would mint; the lookup makes their later import land in the project the moved PoC lives in, so a person never gets two (the 9351b worry). The binding AND an owned PoC are both required so a manual reader binding on someone else's poc- project never captures an import."
+  - category: Architecture
+    chose: "An owner change is refused (409) while a run of the PoC is under way, and when its target is no longer configured or the project cannot be made; nothing is written then"
+    over: "Moving a PoC under a running run"
+    reason: "decider: agent. A run in flight belongs to the old project and its write-backs check the PoC's project (WritePocVariablesHandler); waiting for it keeps a run and its PoC in one project. The project is made before the row is written, so a failed save leaves at most a bound, empty project the next attempt reuses."
+  - category: Scope
+    chose: "Not done: re-homing PoCs whose owner was changed before this spec, removing a former owner's now PoC-less project or binding, and a per-person limit check on the change"
+    over: "A migration of earlier owner changes; cleaning up the old project"
+    reason: "decider: agent. Owner changes shipped one day before this spec (9351b); an admin can move such a PoC by changing its owner again through someone else, or it moves at its owner's next change. A PoC-less poc- project stops counting as a PoC project for the preset guard (DbPocProjects reads Poc rows), which only lets holders of a run-starting grant there run other presets — its binding is reader only. The limit stays an import check (9351b)."

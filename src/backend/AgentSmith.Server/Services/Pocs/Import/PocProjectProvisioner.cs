@@ -24,17 +24,23 @@ internal sealed class PocProjectProvisioner(
 {
     private static readonly SemaphoreSlim Gate = new(1, 1);
 
-    public async Task<PocProvisioning> EnsureAsync(ClaimsPrincipal user, PocsConfig pocs, PocTargetConfig target, CancellationToken ct)
+    public Task<PocProvisioning> EnsureAsync(ClaimsPrincipal user, PocsConfig pocs, PocTargetConfig target, CancellationToken ct) =>
+        EnsureAsync(user, pocs, target, null, ct);
+
+    /// <summary>The person's poc- project, created with their reader binding when missing. 2026-12-02-d5fb:
+    /// <paramref name="via"/> names who made the change when it is not the person's own import (an admin's owner change).</summary>
+    public async Task<PocProvisioning> EnsureAsync(
+        ClaimsPrincipal user, PocsConfig pocs, PocTargetConfig target, string? via, CancellationToken ct)
     {
         await Gate.WaitAsync(ct);
         try
         {
-            try { return await AttemptAsync(user, pocs, target, ct); }
+            try { return await AttemptAsync(user, pocs, target, via, ct); }
             catch (StaleConfigVersionException first)
             {
                 logger.LogInformation(first, "The configuration moved while a PoC project was created; reloading and retrying once");
                 store.Load();
-                return await AttemptAsync(user, pocs, target, ct);
+                return await AttemptAsync(user, pocs, target, via, ct);
             }
         }
         catch (StaleConfigVersionException again)
@@ -50,10 +56,11 @@ internal sealed class PocProjectProvisioner(
         finally { Gate.Release(); }
     }
 
-    private async Task<PocProvisioning> AttemptAsync(ClaimsPrincipal user, PocsConfig pocs, PocTargetConfig target, CancellationToken ct)
+    private async Task<PocProvisioning> AttemptAsync(
+        ClaimsPrincipal user, PocsConfig pocs, PocTargetConfig target, string? via, CancellationToken ct)
     {
         var person = new PersonRef { Claim = auth.NameClaim, Value = PocProjectName.NameValue(user) };
-        var by = new ChangeAttribution($"{DisplayName.Of(user) ?? person.Value} via PoC import");
+        var by = new ChangeAttribution(via ?? $"{DisplayName.Of(user) ?? person.Value} via PoC import");
         var key = await KeyAsync(user, person, ct);
         Bind(key, person, by);
         var project = store.GetProjects().FirstOrDefault(p => string.Equals(p.Id, key, StringComparison.OrdinalIgnoreCase));
@@ -65,13 +72,18 @@ internal sealed class PocProjectProvisioner(
     }
 
     // The base key is this person's when a binding names them for it or a Poc row of theirs lives in it; a key that is
-    // a configured project or a binding target and not theirs takes the hash suffix.
+    // a configured project or a binding target and not theirs takes the hash suffix. 2026-12-02-d5fb: first, a poc- project
+    // a binding names them for AND holding a PoC they own is theirs whatever its key — a project minted at an owner change
+    // (from an observation, which keeps no preferred_username) and one their own import would mint never become two.
     private async Task<string> KeyAsync(ClaimsPrincipal user, PersonRef person, CancellationToken ct)
     {
-        var key = PocProjectName.Base(user, auth.NameClaim);
         var current = mapping.Current().Mapping;
+        var owner = SpecDialogOwnership.PrincipalOf(user);
+        foreach (var bound in PocProjectBinding.ProjectsOf(current, person))
+            if (await imports.OwnsInProjectAsync(owner, bound, ct)) return bound;
+        var key = PocProjectName.Base(user, auth.NameClaim);
         if (PocProjectBinding.Names(current, key, person)) return key;
-        if (await imports.OwnsInProjectAsync(SpecDialogOwnership.PrincipalOf(user), key, ct)) return key;
+        if (await imports.OwnsInProjectAsync(owner, key, ct)) return key;
         var taken = PocProjectBinding.Targets(current, key)
             || store.GetProjects().Any(p => string.Equals(p.Id, key, StringComparison.OrdinalIgnoreCase));
         return taken ? PocProjectName.Suffixed(key, user) : key;

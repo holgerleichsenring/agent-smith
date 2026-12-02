@@ -98,12 +98,76 @@ public sealed class PocMakersEndpointTests(PocVariablesFixture fixture) : IClass
         var handed = await _client.CallAsync(Admins, HttpMethod.Put, $"/api/pocs/{poc.Id}/owner", new { subject = "bob-person" });
 
         handed.StatusCode.Should().Be(HttpStatusCode.OK, await handed.Content.ReadAsStringAsync());
-        var row = await _client.ReadAsync(db => db.Set<Poc>().AsNoTracking().Include(p => p.Makers).SingleAsync(p => p.Id == poc.Id));
+        var row = await Row(poc.Id);
         (row.Owner, row.OwnerName, row.Folder, row.Branch).Should().Be(("bob-person", "bob-person", poc.Folder, poc.Branch));
         row.Makers.Select(m => m.Principal).Should().Equal("ann-person");
         (await Json(await GetAsync(Bob, $"/api/pocs/{poc.Id}"))).GetProperty("acts").GetProperty("delete").GetBoolean().Should().BeTrue();
         (await Trail(poc.Id)).Should().Equal(PocActs.OwnerChanged);
     }
+
+    // 2026-12-02-d5fb: the PoC moves into bob's poc- project, made with his reader binding as an import makes it; its folder
+    // and branch stay. Its next run lands there: ann, bound only to poc-ann and no longer a maker, reads it neither through
+    // the run routes nor through the PoC, while the run she saw before the change stays hers to read; bob reads the new one.
+    [Fact]
+    public async Task Owner_AChangeMovesThePoc_ItsNextRunsLeaveTheFormerOwnersProject_PastRunsStay()
+    {
+        await ObserveAsync();
+        var poc = await SeedAsync("mk-move", "run-mk-move-past");
+        await SeedRunAsync("run-mk-move-past", live: false);
+
+        var handed = await _client.CallAsync(Admins, HttpMethod.Put, $"/api/pocs/{poc.Id}/owner", new { subject = "bob-person" });
+
+        handed.StatusCode.Should().Be(HttpStatusCode.OK, await handed.Content.ReadAsStringAsync());
+        var row = await Row(poc.Id);
+        row.Project.Should().StartWith("poc-").And.NotBe("poc-ann");
+        (row.Folder, row.Branch).Should().Be((poc.Folder, poc.Branch));
+        fixture.Projects.Should().Contain(p => p.Id == row.Project);
+        (await Reasons(poc.Id)).Should().ContainSingle().Which.Should().EndWith($"moved from poc-ann to {row.Project}");
+        var annId = row.Makers.Single(m => m.Principal == "ann-person").Id;
+        (await _client.CallAsync(Admins, HttpMethod.Delete, $"/api/pocs/{poc.Id}/makers/{annId}")).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var stop = await _client.CallAsync(Bob, HttpMethod.Post, $"/api/pocs/{poc.Id}/acts/stop", new { });
+
+        stop.StatusCode.Should().Be(HttpStatusCode.Created, await stop.Content.ReadAsStringAsync());
+        var next = (await Row(poc.Id)).LastRunId!;
+        (await _client.ReadAsync(db => db.Set<Run>().AsNoTracking().SingleAsync(r => r.Id == next))).Project.Should().Be(row.Project);
+        (await GetAsync(Ann, $"/api/runs/{next}/steps")).StatusCode.Should().NotBe(HttpStatusCode.OK, "the former owner's binding is on poc-ann");
+        (await GetAsync(Ann, $"/api/pocs/{poc.Id}/runs/{next}/steps")).StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await GetAsync(Ann, "/api/runs/run-mk-move-past/steps")).StatusCode.Should().Be(HttpStatusCode.OK, "past runs stay where they ran");
+        (await GetAsync(Bob, $"/api/pocs/{poc.Id}/runs/{next}/steps")).StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Owner_AChangeWhileARunIsUnderWay_IsRefused_NothingChanges()
+    {
+        await ObserveAsync();
+        var poc = await SeedAsync("mk-busy", "run-mk-busy");
+        await SeedRunAsync("run-mk-busy", live: true);
+
+        var refused = await _client.CallAsync(Admins, HttpMethod.Put, $"/api/pocs/{poc.Id}/owner", new { subject = "bob-person" });
+
+        refused.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await refused.Content.ReadAsStringAsync()).Should().Contain("under way");
+        var row = await Row(poc.Id);
+        (row.Owner, row.Project).Should().Be(("ann-person", "poc-ann"));
+        (await Trail(poc.Id)).Should().BeEmpty();
+    }
+
+    private Task<Poc> Row(long id) =>
+        _client.ReadAsync(db => db.Set<Poc>().AsNoTracking().Include(p => p.Makers).SingleAsync(p => p.Id == id));
+
+    private Task<List<string>> Reasons(long pocId) => _client.ReadAsync(async db =>
+        await db.Set<PocAuditEntry>().AsNoTracking().Where(e => e.PocId == pocId).Select(e => e.Reason).ToListAsync());
+
+    private Task SeedRunAsync(string runId, bool live) => _client.ReadAsync(async db =>
+    {
+        db.Add(new Run
+        {
+            Id = runId, Project = "poc-ann", Pipeline = AgentSmith.Contracts.Commands.PipelinePresets.PocDeployName, TicketId = "",
+            Status = live ? "running" : "done", StartedAt = DateTimeOffset.UtcNow.AddMinutes(-1), FinishedAt = live ? null : DateTimeOffset.UtcNow,
+        });
+        return await db.SaveChangesAsync();
+    });
 
     private async Task ObserveAsync()
     {

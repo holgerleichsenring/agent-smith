@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-d5fb
+goal: "An admin's change of a PoC's owner moves the PoC into the new owner's poc- project, so its next runs land there and the former owner's project binding no longer reads them."
+
+applies_to: "default (PocMakerChanges, PocMakerRepository, PocOwnerProject, PocProjectProvisioner key lookup) + dashboard (People panel owner dialog text, i18n)"
+
+requires: [2026-12-01-9351b, 2026-12-01-9351a, 2026-11-23-933db]
+
+upgrade_impact: "An owner change now also writes Poc.Project (no migration) and may create the new owner's poc- project and reader binding, attributed '<admin> via PoC owner change'. PoCs whose owner was changed before this spec stay in the former owner's project. Past runs stay in the project they ran in."
+
+facts:
+  - claim: "The owner change writes Owner/OwnerName and the co-maker list and keeps Poc.Project; runs keep landing in the original poc- project (the 9351b decision 'An owner change keeps Poc.Project', operator asked to revisit)."
+    evidence: "src/backend/AgentSmith.Infrastructure.Persistence/Repositories/PocMakerRepository.cs:49-62, .codeably/decisions/2026-12-01-9351b.yaml"
+  - claim: "Every PoC run is dispatched on poc.Project read from the row: deploy, acts, retry, variables, extend, transfer."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/PocRunGate.cs:33-61, src/backend/AgentSmith.Server/Services/Pocs/Variables/PocVariableLauncher.cs:44, src/backend/AgentSmith.Server/Services/Pocs/Lifetime/PocExtendLauncher.cs:28, src/backend/AgentSmith.Server/Services/Pocs/Transfer/PocTransferRun.cs:32"
+  - claim: "A person's poc- project is created by PocProjectProvisioner from a ClaimsPrincipal: the key from a readable claim (name claim, else preferred_username, else e-mail), the reader binding on (name claim, value), then the project with the target's source repo."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Import/PocProjectProvisioner.cs:54-77, src/backend/AgentSmith.Server/Services/Pocs/Import/PocProjectName.cs:25-41"
+  - claim: "A candidate is a PocPerson(sub, name-claim value) from the observed callers; observations keep no preferred_username or e-mail, so a key minted from an observation can differ from the one the person's own import would mint."
+    evidence: "src/backend/AgentSmith.Server/Services/Pocs/Makers/PocMakerCandidates.cs:20-29, src/backend/AgentSmith.Contracts/Models/Access/ObservedCaller.cs:20-28"
+  - claim: "Folder and Branch are stored on the row and never recomputed; the per-person limit counts by Owner."
+    evidence: "src/backend/AgentSmith.Infrastructure.Persistence/Entities/Poc.cs:33-40, src/backend/AgentSmith.Infrastructure.Persistence/Repositories/PocImportRepository.cs:31-33"
+  - claim: "Poc secret masking and the run prologue's PoC-project guard read Poc rows by Project; a run writing variables refuses a PoC that is not of its project."
+    evidence: "src/backend/AgentSmith.Infrastructure.Persistence/Services/Secrets/PocSecretValues.cs:23-33, src/backend/AgentSmith.Infrastructure.Persistence/Services/DbPocProjects.cs:14-19, src/backend/AgentSmith.Application/Services/Handlers/WritePocVariablesHandler.cs:33"
+
+scope:
+  in: >
+    SERVER: PocMakerChanges.ChangeOwnerAsync, after its checks, refuses while a run of the PoC is under way (PocRunGate.LiveRunAsync,
+    409 naming the run) and when the PoC's target is no longer configured, then asks PocOwnerProject for the new owner's poc-
+    project — PocProjectProvisioner.EnsureAsync over a principal made from the PocPerson (sub, name claim = its name value),
+    attributed '<admin> via PoC owner change' — and refuses with the provisioner's sentence when none can be made; only then
+    PocMakerRepository.ChangeOwnerAsync writes Owner, OwnerName, the co-makers AND Project in one save, the audit reason naming
+    the project it moved to. KEY LOOKUP: PocProjectProvisioner's key first takes a poc- project a binding names this person for
+    AND that holds a PoC they own (PocProjectBinding.ProjectsOf + PocImportRepository.OwnsInProjectAsync) — so a project minted
+    at an owner change and one minted at the person's own import never become two. Folder, Branch, key, address, revisions and
+    the per-person limit untouched. DASHBOARD: the owner picker says in one line what moves: the PoC goes into the new owner's
+    PoC project, its next runs run there, past runs stay where they ran and stay readable on the PoC page; the former owner
+    stays a co-maker until removed (en + de).
+  out: "Moving past runs (Run.Project stays; the PoC page reads them through the PoC since 9351b). Re-homing PoCs whose owner was changed before this spec. Removing the former owner's now PoC-less project or binding. A per-person limit on an owner change."
+
+steps:
+  - id: lookup
+    action: "PocProjectBinding.ProjectsOf; provisioner key lookup of an existing bound project holding a PoC the person owns; EnsureAsync takes an optional attribution."
+  - id: move
+    action: "PocOwnerProject (principal from PocPerson, target from config, EnsureAsync); PocMakerChanges refusals (live run, missing target, no project); PocMakerRepository.ChangeOwnerAsync writes Project."
+  - id: dashboard
+    action: "Owner picker note pocs.people.ownerMoves en/de."
+  - id: tests
+    action: "Below."
+
+tests:
+  - "PocMakersEndpointTests: an admin's owner change moves Poc.Project to the new owner's poc- project (created with its reader binding when missing), Folder/Branch unchanged; the audit reason names the project"
+  - "PocMakersEndpointTests (leak): after the change and the former owner's removal as co-maker, a run of the PoC queued after the change is in the new project — the former owner, bound only to the old project, is refused its steps via /api/runs and via the PoC; the new owner reads them via the PoC"
+  - "PocMakersEndpointTests: an owner change while a run of the PoC is under way is refused 409 and changes nothing"
+  - "PocProjectProvisionerTests: a project minted for a person from an observation (sub as name claim) is found again by their own later import (no second project); a bound project without a PoC of theirs is not taken"
+  - "PeoplePanel.test: the owner picker shows the move sentence; the add picker does not"
+
+done:
+  - "An owner change moves the PoC's future runs to the new owner's project; leak tests, affected tests and the full gate green."

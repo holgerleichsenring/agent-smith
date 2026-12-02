@@ -66,19 +66,19 @@ public sealed class PocMakerStoreTests : IDisposable
     }
 
     [Fact]
-    public async Task ChangeOwnerAsync_TheNewOwnerLeavesTheCoMakers_TheFormerOneJoins_TheSameOwnerIsRefused()
+    public async Task ChangeOwnerAsync_TheNewOwnerLeavesTheCoMakers_TheFormerOneJoins_ThePocMoves_TheSameOwnerIsRefused()
     {
         var poc = await PocRows.AddAsync(_db, PocRows.Poc("todo", "poc-ann"));
         var makers = Makers();
         await makers.AddAsync(poc.Id, Bob, Ann, 10, _ct);
 
-        (await makers.ChangeOwnerAsync(poc.Id, Bob, Cid, 11, _ct)).Should().BeTrue();
-        (await makers.ChangeOwnerAsync(poc.Id, Bob, Cid, 12, _ct)).Should().BeFalse();
+        (await makers.ChangeOwnerAsync(poc.Id, Bob, "poc-bob", Cid, 11, _ct)).Should().BeTrue();
+        (await makers.ChangeOwnerAsync(poc.Id, Bob, "poc-bob", Cid, 12, _ct)).Should().BeFalse();
 
         var row = await Read(poc.Id);
-        (row.Owner, row.OwnerName, row.Project).Should().Be(("bob-person", "Bob", "poc-ann"));
+        (row.Owner, row.OwnerName, row.Project, row.Folder, row.Branch).Should().Be(("bob-person", "Bob", "poc-bob", poc.Folder, poc.Branch));
         row.Makers.Select(m => m.Principal).Should().Equal("ann-person");
-        (await Trail(poc.Id)).Last().Should().Be((PocActs.OwnerChanged, "Cid", "poc-ann → Bob"));
+        (await Trail(poc.Id)).Last().Should().Be((PocActs.OwnerChanged, "Cid", "poc-ann → Bob; moved from poc-ann to poc-bob"));
     }
 
     [Fact]

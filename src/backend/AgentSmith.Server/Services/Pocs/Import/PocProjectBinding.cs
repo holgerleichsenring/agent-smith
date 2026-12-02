@@ -1,5 +1,6 @@
 using System.Text.Json;
 using AgentSmith.Contracts.Models.Configuration;
+using AgentSmith.Contracts.Pocs;
 using AgentSmith.Server.Security;
 
 namespace AgentSmith.Server.Services.Pocs.Import;
@@ -14,6 +15,12 @@ internal static class PocProjectBinding
     public static bool Names(RoleMappingConfig mapping, string project, PersonRef person) =>
         mapping.ProjectBindings.Any(b => string.Equals(b.Project, project, StringComparison.OrdinalIgnoreCase)
             && b.People.Any(p => p.Claim == person.Claim && p.Value == person.Value));
+
+    /// <summary>2026-12-02-d5fb: the poc- projects a binding names this person for, in binding order.</summary>
+    public static IReadOnlyList<string> ProjectsOf(RoleMappingConfig mapping, PersonRef person) =>
+        [.. mapping.ProjectBindings.Where(b => b.Project.StartsWith(IPocProjects.Prefix, StringComparison.OrdinalIgnoreCase)
+                && b.People.Any(p => p.Claim == person.Claim && p.Value == person.Value))
+            .Select(b => b.Project).Distinct(StringComparer.OrdinalIgnoreCase)];
 
     public static bool Targets(RoleMappingConfig mapping, string project) =>
         mapping.ProjectBindings.Any(b => string.Equals(b.Project, project, StringComparison.OrdinalIgnoreCase));

@@ -2319,6 +2319,11 @@ export const coreMessages = {
   "pocs.people.pickOwner": { en: "Who should own it?", de: "Wem soll es gehören?" },
   "pocs.people.confirmAdd": { en: "Add", de: "Hinzufügen" },
   "pocs.people.confirmOwner": { en: "Make owner", de: "Zum Besitzer machen" },
+  // 2026-12-02-d5fb: what an owner change moves, said before it is confirmed.
+  "pocs.people.ownerMoves": {
+    en: "The PoC moves to the new owner's PoC project: its next runs run there. Earlier runs stay where they ran and stay on this page. The current owner stays on as a co-maker until you remove them.",
+    de: "Das PoC zieht in das PoC-Projekt des neuen Besitzers: Seine nächsten Läufe laufen dort. Frühere Läufe bleiben, wo sie liefen, und bleiben auf dieser Seite sichtbar. Der bisherige Besitzer bleibt Mitwirkender, bis du ihn entfernst.",
+  },
   "pocs.people.cancel": { en: "Cancel", de: "Abbrechen" },
   "pocs.people.nobody": {
     en: "Nobody else can be added yet. People show up here once they may make PoCs and have signed in once.",
