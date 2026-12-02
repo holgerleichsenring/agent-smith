@@ -20,15 +20,10 @@ public sealed class AgentImageResolver(
 {
     public string Resolve(ResolvedProject projectConfig)
     {
-        var registry = FirstNonEmpty(
+        var registry = AgentImageDefaults.Registry(
             projectConfig.Sandbox?.AgentRegistry, globalConfig.Value.AgentRegistry);
         var version = versions.Resolve(projectConfig).Version;
 
-        return string.IsNullOrEmpty(registry)
-            ? $"{AgentImageDefaults.SandboxAgentImageName}:{version}"
-            : $"{registry}/{AgentImageDefaults.SandboxAgentImageName}:{version}";
+        return $"{registry}/{AgentImageDefaults.SandboxAgentImageName}:{version}";
     }
-
-    private static string? FirstNonEmpty(string? a, string? b) =>
-        !string.IsNullOrEmpty(a) ? a : b;
 }

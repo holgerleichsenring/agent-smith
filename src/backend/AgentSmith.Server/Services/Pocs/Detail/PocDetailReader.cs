@@ -24,8 +24,7 @@ internal sealed class PocDetailReader(
     {
         if (await pocs.FindAsync(pocId, ct) is not { } poc) return null;
         var config = projects.Config().Pocs;
-        var host = config.Targets.FirstOrDefault(t => string.Equals(t.Name, poc.Target, StringComparison.OrdinalIgnoreCase))
-            ?.HostOf(poc.Address); // 2026-12-01-b518d
+        var host = PocAddress.HostOf(config, poc); // 2026-12-01-b518d
         var subject = expiry.Subject(poc);
         var mayAct = access.MayAct(user, poc);
         var mayManage = access.MayManage(user, poc); // 2026-12-01-9351b
@@ -35,7 +34,7 @@ internal sealed class PocDetailReader(
         var liveRunId = await gate.LiveRunAsync(poc, ct);
         var caller = SpecDialog.SpecDialogOwnership.PrincipalOf(user);
         return new PocDetailAnswer(poc.Id, poc.Name, poc.Project, poc.Target, host,
-            poc.State == PocStates.Ready ? PocRunningRollout.UrlOf(host, running) : null, PocStates.Shown(poc.State, last, running),
+            PocAddress.UrlOf(poc, host, running), PocStates.Shown(poc.State, last, running),
             poc.OwnerName, poc.LastRunId,
             new PocDesiredView(poc.Replicas, poc.Revision, poc.ImageDigest, poc.ReadinessPath), subject.IsDeletePending, mayAct,
             Acts(subject, mayAct, mayManage), config.ReadinessPathMaxChars,

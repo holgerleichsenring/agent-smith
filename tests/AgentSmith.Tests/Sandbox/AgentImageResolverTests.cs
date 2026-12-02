@@ -47,11 +47,33 @@ public sealed class AgentImageResolverTests
             .WithMessage("*sandbox.agent_version*");
     }
 
-    [Fact]
-    public void Resolve_EmptyRegistry_OmitsPrefix()
+    // 2026-12-02-cd21: a cleared Settings field stores "" — that is "not set", never a bare
+    // name Docker reads as docker.io/library/codeably-sandbox-agent.
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Resolve_BlankGlobalRegistry_UsesTheDefaultRegistry(string registry)
     {
-        Sut(registry: "", version: "1.0.0").Resolve(new ResolvedProject())
-            .Should().Be("codeably-sandbox-agent:1.0.0");
+        Sut(registry, version: "1.0.0").Resolve(new ResolvedProject())
+            .Should().Be("ghcr.io/codeably-ai/codeably-sandbox-agent:1.0.0");
+    }
+
+    [Fact]
+    public void Resolve_BlankProjectAndGlobalRegistry_UsesTheDefaultRegistry()
+    {
+        var project = new ResolvedProject { Sandbox = new SandboxConfig { AgentRegistry = " " } };
+
+        Sut("  ", "1.0.0").Resolve(project)
+            .Should().Be("ghcr.io/codeably-ai/codeably-sandbox-agent:1.0.0");
+    }
+
+    [Fact]
+    public void Resolve_BlankProjectRegistry_FallsThroughToTheGlobalOne()
+    {
+        var project = new ResolvedProject { Sandbox = new SandboxConfig { AgentRegistry = " " } };
+
+        Sut("corp-mirror", "1.0.0").Resolve(project)
+            .Should().Be("corp-mirror/codeably-sandbox-agent:1.0.0");
     }
 
     // 2026-08-25-0d01: nothing declares a version, so the tag follows the server. The

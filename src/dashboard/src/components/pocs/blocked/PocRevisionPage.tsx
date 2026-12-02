@@ -16,7 +16,7 @@ import { AgentExplanation } from "./AgentExplanation";
 import { OverruleBox } from "./OverruleBox";
 import { ScanSection } from "./ScanSection";
 import type { PocScanFacts } from "@/lib/pocScans";
-import { StepStrip } from "./StepStrip";
+import { RevisionStory } from "../story/RevisionStory";
 import "@/styles/pocs.css";
 
 // 2026-11-23-933dc: /pocs/{pocId}/revisions/{n} — why a revision is blocked, or what its scan noted and where it was
@@ -25,6 +25,7 @@ import "@/styles/pocs.css";
 // 2026-12-01-7cfbc: the strip reads the revision's run steps, and the page re-reads both while the server names a run of
 // the PoC under way (liveRunId); it stops once none is.
 // 2026-12-02-29a3b: a row of the PoC's Deployments opens this page; it lists the audit entries recorded with the revision.
+// 2026-12-02-d593: the revision's way is the vertical stepper again (RevisionStory), at the top, instead of the chips.
 
 const POCS_LIST_PATH = "/pocs";
 
@@ -128,7 +129,9 @@ export function PocRevisionDetail({ view, steps = null }: { view: PocRevisionVie
           <Link className="btn primary" href={pocNewVersionPath(view.pocId)} data-testid="poc-revision-import">{t("pocs.revision.importFixed")}</Link>
         )}
       </div>
-      <StepStrip view={view} steps={steps} />
+      <RevisionStory pocId={view.pocId} revision={{ ...view, number: view.revision }} steps={steps} url={view.url ?? null}
+        live={!!view.runId && view.liveRunId === view.runId} on="revision" whyHref={(stage) => `#poc-scan-${stage === "imageScan" ? "image" : "code"}`}
+        testId="poc-revision-story" chainTestId="poc-revision-chain" />
       <div className="poc-cols">
         <div className="poc-col-main">
           {/* 2026-12-02-765fe: the code scan and the image scan, each with its own status, time, findings and notes. */}

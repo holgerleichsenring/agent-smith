@@ -1,5 +1,6 @@
 using AgentSmith.Application.Services.Sandbox;
 using AgentSmith.Contracts.Commands;
+using AgentSmith.Contracts.Constants;
 using AgentSmith.Contracts.Models.Configuration;
 using AgentSmith.Contracts.Models.Configuration.Resolved;
 using AgentSmith.Contracts.Services;
@@ -59,15 +60,18 @@ public sealed class InheritedSandboxProjection(
             ToolchainImage: resolver.ResolveToolchainImage(counterfactual),
             StepTimeoutSeconds: resolver.ResolveStepTimeout(counterfactual),
             RunCommandTimeoutSeconds: resolver.ResolveRunCommandTimeout(counterfactual),
-            // The registry has no resolver of its own: AgentImageResolver composes it into a
-            // whole image reference, and with an empty project block its layered lookup IS
-            // the process-wide field. Reading the field is that answer, not a second one.
-            AgentRegistry: ResolvedValue<string>.Global(global.Value.AgentRegistry),
+            AgentRegistry: InheritedRegistry(),
             AgentVersion: InheritedVersion(counterfactual),
             HoldSeconds: hold,
             Resources: InheritedResources(counterfactual),
             Images: CodeDefaultImages);
     }
+
+    // AgentImageResolver's own rule over the process-wide field (an empty project block). 2026-12-02-cd21:
+    // the built-in registry — never stored, stored blank or as itself — is labelled code, never a blank.
+    private ResolvedValue<string> InheritedRegistry() =>
+        AgentImageDefaults.Registry(global.Value.AgentRegistry) is var r && r == AgentImageDefaults.DefaultRegistry
+            ? ResolvedValue<string>.CodeDefault(r) : ResolvedValue<string>.Global(r);
 
     /// <summary>
     /// The cpu/memory the project would be given with no resources of its own — asked of the

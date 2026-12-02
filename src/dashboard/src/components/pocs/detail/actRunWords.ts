@@ -10,6 +10,8 @@ import type { RunStepRow } from "@/lib/runStepsApi";
 
 export interface ActStep {
   key: string;
+  /** 2026-12-02-d593: the step's command without its suffix ("GitOpsCommit"). */
+  command: string;
   label: string;
   look: ChainLook;
   seconds: number | null;
@@ -40,7 +42,7 @@ export function actSteps(t: T, rows: RunStepRow[]): ActStep[] {
     const look = stepLook(row);
     const label = LABELS[key] ? t(LABELS[key]) : row.displayName ?? row.stepName;
     const line = look === "running" ? t(RUNNING[key] ?? "pocs.act.step.running") : look === "bad" ? row.resultMessage : null;
-    return { key: `${row.stepIndex}-${key}`, label, look, seconds: look === "pending" ? null : row.durationSeconds, line };
+    return { key: `${row.stepIndex}-${key}`, command: key, label, look, seconds: look === "pending" ? null : row.durationSeconds, line };
   });
 }
 

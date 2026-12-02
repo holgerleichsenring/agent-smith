@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-cd21
+
+decisions:
+  - category: Architecture
+    chose: "One rule, AgentImageDefaults.Registry(layers): the first non-blank layer, trimmed, else DefaultRegistry; both image resolvers, the inherited projection, the config snapshot and DeploymentDefaultsApplier's unset test read it"
+    over: "Patching each resolver's own IsNullOrEmpty check, or a NamedRegistry helper beside it"
+    reason: "decider: operator (brief: one place decides it). Two resolvers each carried the same layering and the same bare-name branch; a second helper was only used once (spec review cut it)."
+  - category: Architecture
+    chose: "Read a stored blank as not set; the studio keeps storing what the text box holds"
+    over: "Normalising \"\" to null or to the default on save, or a migration rewriting stored blanks"
+    reason: "decider: claude. The readers are where the meaning lives; rows already stored blank are fixed with no migration, and a blank arriving by import or API is covered too. A save-side rewrite would be a second place deciding what blank means."
+  - category: Architecture
+    chose: "Never form an image reference without a registry"
+    over: "Keeping the bare-name branch for an explicitly empty registry"
+    reason: "decider: operator (brief: a bare image name is never produced for a pulled backend). docker.io/library holds no codeably image; the only thing pinning the old branch was its own test. A locally built carrier is used under the full ghcr.io name, as the compose example already builds it."
+  - category: Integration
+    chose: "The projection labels the built-in registry code-default whenever the effective value is DefaultRegistry (never stored, stored blank or stored as itself)"
+    over: "code-default only for a stored blank"
+    reason: "decider: claude (diff review finding). The label follows the meaning, not the storage, and matches DeploymentDefaultsApplier's reading of unset."
+  - category: Dashboard
+    chose: "The global Settings registry field shows the projection's process-wide registry as its placeholder, through a tolerant useInheritedSandbox hook"
+    over: "A dashboard copy of the default constant, or the strict useConfigCatalogContext hook"
+    reason: "decider: claude. The server is the one source of the effective value; the strict hook throws outside the provider, where the settings form is also rendered, and a placeholder is only a hint."
+  - category: Configuration
+    chose: "Whitespace is unset for agent_version (global and project), deployment.registry and deployment.version as well"
+    over: "Fixing only the registry"
+    reason: "decider: claude. The audit found no field where a saved \"\" overrides a default besides the registry: the timeouts keep their value when cleared, the bound and hold window clear to null, the trust list is empty-means-default, and an empty version already derived. A whitespace version, though, was pinned as a tag of spaces; same trap, same rule."
+  - category: Documentation
+    chose: "An upgrading.md Unreleased line"
+    over: "No line, as a pure bug fix"
+    reason: "decider: claude. An installation that ran a locally built carrier under the bare name with an empty registry now pulls the ghcr.io name; that is behaviour an operator could have relied on."
