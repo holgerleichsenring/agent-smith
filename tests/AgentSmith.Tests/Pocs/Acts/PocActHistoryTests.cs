@@ -90,6 +90,46 @@ public sealed class PocActHistoryTests(PocVariablesFixture fixture) : IClassFixt
         return entry;
     }
 
+    // 2026-12-02-765fa: the server answer is not why an act showed only after a refresh — the read that follows the act's
+    // 201 names its run live and lists it running.
+    [Fact]
+    public async Task Detail_AfterAnActsPost_NamesTheRunLiveAndListsItRunning()
+    {
+        var poc = await SeedAsync("follow-app");
+        await _client.ReadAsync(db => db.Set<Poc>().Where(p => p.Id == poc.Id)
+            .ExecuteUpdateAsync(set => set.SetProperty(p => p.Revision, 1).SetProperty(p => p.ImageDigest, "sha256:" + new string('a', 64))));
+        var post = await _client.CallAsync(Ann, HttpMethod.Post, $"/api/pocs/{poc.Id}/acts/apply", new { });
+        post.StatusCode.Should().Be(HttpStatusCode.Created, await post.Content.ReadAsStringAsync());
+        var runId = (await Json(post)).GetProperty("runId").GetString();
+
+        var detail = await Json(await _client.CallAsync(Ann, HttpMethod.Get, $"/api/pocs/{poc.Id}"));
+
+        detail.GetProperty("liveRunId").GetString().Should().Be(runId, detail.GetRawText());
+        detail.GetProperty("actRuns")[0].GetProperty("outcome").GetString().Should().Be("running", detail.GetRawText());
+    }
+
+    // 2026-12-02-765fa: a variables save's apply is followed the same way — the read after the PUT names its apply run.
+    [Fact]
+    public async Task Detail_AfterAVariablesSave_NamesTheApplyRunLiveAndListsItRunning()
+    {
+        var poc = await SeedAsync("follow-vars");
+        await _client.ReadAsync(db => db.Set<Poc>().Where(p => p.Id == poc.Id)
+            .ExecuteUpdateAsync(set => set.SetProperty(p => p.Revision, 1).SetProperty(p => p.ImageDigest, "sha256:" + new string('b', 64))));
+        var change = new { set = new[] { new { name = "LOG_LEVEL", secret = false, value = "debug" } } };
+        var put = await _client.CallAsync(Ann, HttpMethod.Put, $"/api/pocs/{poc.Id}/variables", change);
+        put.StatusCode.Should().Be(HttpStatusCode.OK, await put.Content.ReadAsStringAsync());
+        var applyRunId = (await Json(put)).GetProperty("applyRunId").GetString();
+        applyRunId.Should().NotBeNullOrEmpty();
+
+        var detail = await Json(await _client.CallAsync(Ann, HttpMethod.Get, $"/api/pocs/{poc.Id}"));
+
+        detail.GetProperty("liveRunId").GetString().Should().Be(applyRunId, detail.GetRawText());
+        var newest = detail.GetProperty("actRuns")[0];
+        newest.GetProperty("runId").GetString().Should().Be(applyRunId);
+        newest.GetProperty("act").GetString().Should().Be("apply");
+        newest.GetProperty("outcome").GetString().Should().Be("running", detail.GetRawText());
+    }
+
     private static async Task<JsonElement> Json(HttpResponseMessage response) =>
         JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
 

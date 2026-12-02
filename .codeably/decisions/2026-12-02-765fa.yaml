@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-765fa
+
+decisions:
+  - category: Scope
+    chose: "Treat the operator's report (an act's 'In the cluster' progress appeared only after a page refresh) as the trigger and fix the page, not the server"
+    over: "Changing how the server reports a queued run (liveRunId, actRuns) or making the run gate name a claimed run differently"
+    reason: "decider: agent. Detail_AfterAnActsPost_NamesTheRunLiveAndListsItRunning pins that the read after an act's 201 already names the run as liveRunId and lists it running. The cause is the page: any failed read set it to 'failed' and unmounted the view (the pending act was lost, polling stopped); reads carried no ordering, so an older read answering late overwrote a newer one and could stop polling; a variables save showed nothing in the cluster card until its PUT, which awaits the whole poc-variables run, returned. Which build and click path the operator used is not recorded, so all three are fixed."
+  - category: Implementation
+    chose: "Once loaded, a failed read keeps the last good answer and the view mounted, with one status line 'Could not refresh: <reason>. Trying again.'; the first load still shows the failure page"
+    over: "Retrying silently, or keeping today's failure page for every failed read"
+    reason: "decider: agent. A pending act lives in the view; unmounting it is what lost the progress. The line says the shown data may be old without hiding it."
+  - category: Implementation
+    chose: "The page reads again every ROLLOUT_POLL_INTERVAL_MS after each settled read while it follows a run (liveRunId, or a pending act holding its run id) OR while the last read failed, unless the server refused the caller (401, 403)"
+    over: "Polling only while following, as the spec's scope first worded it; or retrying every failure"
+    reason: "decider: agent, after review. The line promises 'Trying again'; without the stale clause a failed reread after Extend or a people change would never retry. A 401/403 will not heal by asking again every three seconds, so those end the retries."
+  - category: Implementation
+    chose: "Every page read goes through one latest-request-wins guard (a sequence number in a ref); leaving the page bumps it, so no read still under way lands"
+    over: "An AbortController per read, aborting the previous one"
+    reason: "decider: agent. Reads start from many places (mount, poll, every act's reread, variables, people, image); a sequence number needs no controller passed through each, and aborting would turn a late answer into a failed read with a stale line."
+  - category: Implementation
+    chose: "A pending act holding its run id is dropped when a page read answered after the run id arrived neither lists the run nor names it live; 'after' compares the request number of the read (numbered when it starts) with the newest request number when the run id arrived"
+    over: "Keeping the pending act until some read lists it (8d8d), comparing the PocDetail object, or counting answers committed"
+    reason: "decider: agent, after review. The server lists the run from the moment it answers the POST, so an answer to a read started later without it means the run is gone; keeping it would poll forever. Counting answers could let a read started before the POST, committing after it, drop the act; a request number cannot. The 8d8d test that let a non-listing read keep it pending now waits for the read instead."
+  - category: Implementation
+    chose: "Variables Save marks the cluster card pending as an apply at the click; the answer hands applyRunId over (progress.queued) and re-reads the page at once, an applyNote or a refusal drops it"
+    over: "Showing the apply only once the PUT returned, or a separate progress line in the variables box"
+    reason: "decider: agent. One cluster card follows every apply, whichever button started it; the PUT awaits the whole poc-variables run, so the card stayed empty and the act buttons enabled for that time. The page reread is started before the variables table re-reads, so no older page read answers after the hand-over. Save waits while an act is pending or running or another run is live, so its pending apply never replaces another act's and a refused PUT never drops one."

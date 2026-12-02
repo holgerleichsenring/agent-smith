@@ -11,10 +11,12 @@ import { pocRolloutPagePath } from "@/lib/pocRevisionPath";
 import { useShellScope } from "@/hooks/useShellScope";
 import { PocVariablesTable, variablesToSend, withoutSecretValues } from "../import/PocVariablesTable";
 import { actRefusal } from "./actRefusal";
+import type { ActProgress } from "./useActProgress";
 
 // 2026-11-23-c81ed: 933dg's variables table on the detail page. A secret's value is never read back: its row shows an
 // empty field, and an empty secret field keeps the stored value. Saving writes the change through a poc-variables run,
 // and the server queues an apply run at once — or says why it could not, in which case Apply or the next deploy does.
+// 2026-12-02-765fa: the cluster card shows that apply pending from the click; the answer hands its run over or drops it.
 
 export function rowsOf(views: PocVariableView[]): PocVariableInput[] {
   return views.map((view) => ({ name: view.name, secret: view.kind === "secret", value: view.value ?? "" }));
@@ -36,7 +38,25 @@ export function variablesChange(stored: PocVariableView[], rows: PocVariableInpu
 
 type Load = { status: "loading" } | { status: "failed"; message: string } | { status: "ok"; stored: PocVariableView[] };
 
-export function PocDetailVariables({ pocId, mayAct, onSaved }: { pocId: number; mayAct: boolean; onSaved: () => void }) {
+/** 2026-12-02-765fa: the cluster card's follow, so a save shows its apply from the click. */
+export type ApplyFollow = Pick<ActProgress, "begin" | "queued" | "drop">;
+
+interface PocDetailVariablesProps {
+  pocId: number;
+  mayAct: boolean;
+  onSaved: () => void;
+  apply: ApplyFollow;
+  /** An act or another run is under way: saving waits, so its apply never replaces that act's pending state. */
+  waits: boolean;
+}
+
+/** The answer hands its apply run to the cluster card, or — not applied at once — drops the pending apply. */
+function handOver(apply: ApplyFollow, answer: PocVariablesWritten) {
+  if (answer.applyRunId) apply.queued(answer.applyRunId);
+  else apply.drop();
+}
+
+export function PocDetailVariables({ pocId, mayAct, onSaved, apply, waits }: PocDetailVariablesProps) {
   const t = useT();
   const full = useShellScope() === "full"; // 2026-12-01-7cfbb: generic run pages only for a caller the whole shell is for
   const [load, setLoad] = useState<Load>({ status: "loading" });
@@ -80,13 +100,16 @@ export function PocDetailVariables({ pocId, mayAct, onSaved }: { pocId: number; 
     setBusy(true);
     setRefusal(null);
     setWritten(null);
+    apply.begin("apply");
     try {
       const answer = await putPocVariables(pocId, change);
+      handOver(apply, answer);
+      onSaved(); // at once: the page read that follows the hand-over is the newest, so no older one answers after it
       setRows(withoutSecretValues);
       setWritten(answer);
       await read();
-      onSaved();
     } catch (err) {
+      apply.drop();
       setRefusal(actRefusal(t, err));
     } finally {
       setBusy(false);
@@ -99,7 +122,7 @@ export function PocDetailVariables({ pocId, mayAct, onSaved }: { pocId: number; 
       <div className="poc-box poc-variables-save">
         <p className="poc-meta">{t("pocs.detail.variables.note")}</p>
         <div className="poc-bar">
-          <button type="button" className="btn primary" disabled={!mayAct || busy || !changed} data-testid="poc-detail-variables-save"
+          <button type="button" className="btn primary" disabled={!mayAct || busy || waits || !changed} data-testid="poc-detail-variables-save"
             onClick={() => void save()}>
             {busy ? t("pocs.detail.variables.saving") : t("pocs.detail.variables.save")}
           </button>

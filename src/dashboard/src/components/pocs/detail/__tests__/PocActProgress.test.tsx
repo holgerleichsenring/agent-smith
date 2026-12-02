@@ -1,10 +1,11 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiResponseError } from "@/lib/apiResponse";
 import type { PocActRun, PocDetail } from "@/lib/pocsApi";
 import type { RunStepRow } from "@/lib/runStepsApi";
 import { PocDetailPage } from "../PocDetailPage";
 import { ACT_DONE_SHOWN_MS } from "../PocActLive";
+import { useActProgress } from "../useActProgress";
 
 // 2026-12-02-8d8d: a cluster act shows its run at once and live in the cluster card — pending until the page read lists
 // the run, its own steps with their times and the running step's sentence, the other acts waiting; once done it stays
@@ -89,9 +90,10 @@ describe("PocActProgress", () => {
   });
 
   it("Click_StaysPendingUntilTheReadListsTheRun", async () => {
+    // 2026-12-02-765fa: until the read after the POST answers; a read that answers without the run drops it (below).
+    let answer: (value: PocDetail) => void = () => undefined;
     postAct.mockResolvedValue({ pocId: 4, act: "stop", runId: "r-20" });
-    getDetail.mockResolvedValueOnce(detail()).mockResolvedValueOnce(detail())
-      .mockResolvedValue(detail({ liveRunId: "r-20", lastRunId: "r-20", actRuns: [actRun({ act: "stop" })] }));
+    getDetail.mockResolvedValueOnce(detail()).mockReturnValueOnce(new Promise<PocDetail>((resolve) => { answer = resolve; }));
     await shown();
     fireEvent.click(screen.getByTestId("poc-detail-act-stop"));
 
@@ -100,6 +102,9 @@ describe("PocActProgress", () => {
     expect(screen.getByTestId("poc-detail-act-stop")).toBeDisabled();
     expect(postAct).toHaveBeenCalledWith(4, "stop", {});
     expect(screen.queryByTestId("poc-detail-acted")).not.toBeInTheDocument();
+
+    answer(detail({ liveRunId: "r-20", lastRunId: "r-20", actRuns: [actRun({ act: "stop" })] }));
+    await waitFor(() => expect(screen.getByTestId("poc-act-live")).toHaveAttribute("data-outcome", "running"));
   });
 
   it("ARefusedAct_DropsThePendingState_AndSaysWhy", async () => {
@@ -174,6 +179,102 @@ describe("PocActProgress", () => {
     expect(screen.getByTestId("poc-act-line")).toHaveTextContent("Stopped 2m ago");
     expect(screen.queryByTestId("poc-act-live")).not.toBeInTheDocument();
     expect(fetchSteps).not.toHaveBeenCalled();
+  });
+
+  // 2026-12-02-765fa: a failed read keeps the page and its pending act; the page reads again and shows the run.
+  it("TheReadAfterThePost_FailsOnce_TheNextReadShowsTheRunRunning", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      postAct.mockResolvedValue({ pocId: 4, act: "apply", runId: "r-20" });
+      getDetail.mockResolvedValueOnce(detail()).mockRejectedValueOnce(new Error("HTTP 502"))
+        .mockResolvedValue(detail({ liveRunId: "r-20", lastRunId: "r-20", actRuns: [actRun()] }));
+      await shown();
+      fireEvent.click(screen.getByTestId("poc-detail-act-apply"));
+
+      expect(await screen.findByTestId("poc-detail-stale")).toHaveTextContent("Could not refresh: HTTP 502. Trying again.");
+      expect(screen.getByTestId("poc-act-live")).toHaveAttribute("data-outcome", "pending");
+
+      await vi.advanceTimersByTimeAsync(3100);
+
+      await waitFor(() => expect(screen.getByTestId("poc-act-live")).toHaveAttribute("data-outcome", "running"));
+      expect(screen.queryByTestId("poc-detail-stale")).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("AnOlderRead_AnsweringAfterANewerOne_DoesNotOverwriteIt", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      let answerOld: (value: PocDetail) => void = () => undefined;
+      postAct.mockResolvedValue({ pocId: 4, act: "stop", runId: "r-20" });
+      getDetail.mockResolvedValueOnce(detail())
+        .mockReturnValueOnce(new Promise<PocDetail>((resolve) => { answerOld = resolve; }))
+        .mockResolvedValue(detail({ liveRunId: "r-20", lastRunId: "r-20", actRuns: [actRun({ act: "stop" })] }));
+      await shown();
+      fireEvent.click(screen.getByTestId("poc-detail-act-stop"));
+      await waitFor(() => expect(getDetail).toHaveBeenCalledTimes(2));
+
+      await vi.advanceTimersByTimeAsync(3100);
+      await waitFor(() => expect(screen.getByTestId("poc-act-live")).toHaveAttribute("data-outcome", "running"));
+      answerOld(detail());
+      await vi.advanceTimersByTimeAsync(10);
+
+      expect(screen.getByTestId("poc-act-live")).toHaveAttribute("data-outcome", "running");
+      expect(screen.getByTestId("poc-detail-act-stop")).toBeDisabled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("AFailedFirstRead_StillShowsTheFailurePage", async () => {
+    getDetail.mockRejectedValue(new Error("HTTP 502"));
+    render(<PocDetailPage pocId={4} />);
+    expect(await screen.findByTestId("poc-detail-failed")).toHaveTextContent("HTTP 502");
+  });
+
+  it("APendingRun_ThatAReadNeitherListsNorNamesLive_IsDropped", async () => {
+    postAct.mockResolvedValue({ pocId: 4, act: "apply", runId: "r-20" });
+    await shown();
+    fireEvent.click(screen.getByTestId("poc-detail-act-apply"));
+
+    await waitFor(() => expect(getDetail).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.queryByTestId("poc-act-live")).not.toBeInTheDocument());
+    expect(screen.getByTestId("poc-detail-act-apply")).toBeEnabled();
+  });
+
+  it("AReadStartedBeforeTheRunIdArrived_NeverDropsThePendingAct", () => {
+    let started = 2;
+    const { result, rerender } = renderHook(({ poc, request }) => useActProgress(poc, request, () => started),
+      { initialProps: { poc: detail(), request: 1 } });
+    act(() => result.current.begin("apply"));
+    act(() => result.current.queued("r-20"));
+
+    rerender({ poc: detail(), request: 2 });
+    expect(result.current.card).toMatchObject({ kind: "pending", act: "apply" });
+
+    started = 3;
+    rerender({ poc: detail(), request: 3 });
+    expect(result.current.card?.kind).not.toBe("pending");
+  });
+
+  it("ASignInRefusal_EndsTheRetries", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      postAct.mockResolvedValue({ pocId: 4, act: "apply", runId: "r-20" });
+      getDetail.mockResolvedValueOnce(detail())
+        .mockRejectedValue(new ApiResponseError("/api/pocs/4", 401, "HTTP 401", "you are signed out"));
+      await shown();
+      fireEvent.click(screen.getByTestId("poc-detail-act-apply"));
+      await screen.findByTestId("poc-detail-stale");
+      const calls = getDetail.mock.calls.length;
+
+      await vi.advanceTimersByTimeAsync(9500);
+
+      expect(getDetail.mock.calls.length).toBeLessThanOrEqual(calls + 1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("AFailedAct_StaysOpenInRed_WithTheReason_AndRetryPostsItAgain", async () => {

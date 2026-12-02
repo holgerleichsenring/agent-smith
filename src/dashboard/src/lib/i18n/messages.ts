@@ -2215,6 +2215,11 @@ export const coreMessages = {
     de: "Diesen PoC gibt es nicht, oder du darfst ihn nicht sehen.",
   },
   "pocs.detail.failed": { en: "The PoC could not be read: {message}", de: "Der PoC ließ sich nicht lesen: {message}" },
+  // 2026-12-02-765fa: a later read failed; the page keeps what it showed and reads again.
+  "pocs.detail.stale": {
+    en: "Could not refresh: {message}. Trying again.",
+    de: "Neu lesen ging nicht: {message}. Es wird gleich wieder versucht.",
+  },
   "pocs.detail.none": { en: "none", de: "keine" },
   "pocs.detail.deletePending": { en: "Delete pending", de: "Löschen ausstehend" },
   "pocs.detail.refusal.forbidden": {

@@ -472,6 +472,46 @@ describe("PocDetailPage", () => {
     expect(putVariables).toHaveBeenCalledWith(4, { set: [], delete: ["MODE"] });
   });
 
+  // 2026-12-02-765fa: a save shows its apply in the cluster card at the click, before the PUT awaits the variables run.
+  it("PocDetailPage_Variables_SaveShowsTheApplyPendingAtOnce_AnApplyNoteDropsIt", async () => {
+    getVariables.mockResolvedValue({ variables: [
+      { name: "MODE", kind: "plain", setBy: "Ann", setAt: "2026-11-23T10:00:00Z", value: "demo" },
+    ] });
+    let answer: (value: unknown) => void = () => undefined;
+    putVariables.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    await shown();
+    fireEvent.change(await screen.findByTestId("poc-detail-variables-table-row-0-value"), { target: { value: "live" } });
+    fireEvent.click(screen.getByTestId("poc-detail-variables-save"));
+
+    expect(screen.getByTestId("poc-act-live")).toHaveAttribute("data-outcome", "pending");
+    expect(screen.getByTestId("poc-act-live-head")).toHaveTextContent("Applying the current settings");
+    expect(screen.getByTestId("poc-detail-act-stop")).toBeDisabled();
+
+    answer({ runId: "r-30", line: "1 set", applyRunId: null, applyNote: "a run of todo is live" });
+    expect(await screen.findByTestId("poc-detail-variables-apply-note")).toHaveTextContent("a run of todo is live");
+    expect(screen.queryByTestId("poc-act-live")).not.toBeInTheDocument();
+  });
+
+  it("PocDetailPage_Variables_SaveWithAnApplyRun_StaysPendingUntilAReadListsIt", async () => {
+    getVariables.mockResolvedValue({ variables: [
+      { name: "MODE", kind: "plain", setBy: "Ann", setAt: "2026-11-23T10:00:00Z", value: "demo" },
+    ] });
+    putVariables.mockResolvedValue({ runId: "r-30", line: "1 set", applyRunId: "r-31", applyNote: null });
+    let listRun: (value: PocDetail) => void = () => undefined;
+    getDetail.mockResolvedValueOnce(detail()).mockReturnValueOnce(new Promise<PocDetail>((resolve) => { listRun = resolve; }));
+    await shown();
+    fireEvent.change(await screen.findByTestId("poc-detail-variables-table-row-0-value"), { target: { value: "live" } });
+    fireEvent.click(screen.getByTestId("poc-detail-variables-save"));
+
+    await waitFor(() => expect(getDetail).toHaveBeenCalledTimes(2));
+    expect(screen.getByTestId("poc-act-live")).toHaveAttribute("data-outcome", "pending");
+    listRun(detail({ liveRunId: "r-31", lastRunId: "r-31", actRuns: [{
+      runId: "r-31", act: "apply", actor: null, byYou: true, startedAt: new Date().toISOString(), finishedAt: null,
+      outcome: "running", reason: null, expiry: false,
+    }] }));
+    await waitFor(() => expect(screen.getByTestId("poc-act-live")).toHaveAttribute("data-outcome", "running"));
+  });
+
   it("PocDetailPage_Audit_ListsEntriesWithTheirRolloutLinks", async () => {
     await shown();
     expect(screen.getByTestId("poc-detail-audit-0")).toHaveTextContent("Imported");

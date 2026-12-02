@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-765fa
+goal: "An act or variables save started on a PoC's page shows in the cluster card at once, and a failed or late page read no longer stops the page following its run."
+
+applies_to: "dashboard (pocs/detail: PocDetailPage, useActProgress, PocDetailVariables); default (tests only: PocActHistoryTests)"
+
+requires: [2026-12-02-8d8d]
+
+upgrade_impact: "None. Dashboard only; no schema, config or API change."
+
+facts:
+  - claim: "The server lists the run right after the POST: the read that follows an act's 201 names it as liveRunId and as the newest actRuns entry, outcome running (pinned by a new HTTP test)."
+    evidence: "src/backend/AgentSmith.Infrastructure.Persistence/Repositories/PocRunGateRepository.cs:18-49, src/backend/AgentSmith.Server/Services/Pocs/Detail/PocActHistory.cs:19-44"
+  - claim: "Any failed read — the unsignaled reread after an act, or a poll — sets the page to 'failed', which unmounts PocDetailView: the pending act is lost, liveRunId reads false and polling stops until a manual refresh."
+    evidence: "src/dashboard/src/components/pocs/detail/PocDetailPage.tsx:57-66,75-88"
+  - claim: "reread() carries no abort signal and no ordering, so an older read that answers after a newer one overwrites it; a stale answer without liveRunId stops polling."
+    evidence: "src/dashboard/src/components/pocs/detail/PocDetailPage.tsx:57-66,88"
+  - claim: "A variables save PUT awaits the whole poc-variables run before the apply is claimed; meanwhile the cluster card is empty and the act buttons stay enabled."
+    evidence: "src/backend/AgentSmith.Server/Extensions/PocVariableEndpoints.cs:37-39, src/dashboard/src/components/pocs/detail/PocDetailVariables.tsx:79-94"
+  - claim: "Production data of 2 Dec (UTC): an apply was claimed at 11:44:56 and promoted to running at 11:45:20; 8d8d was merged at 10:50 UTC. Which build the operator's tab ran and which click path was used is not recorded."
+    evidence: "src/backend/AgentSmith.Infrastructure.Persistence/Services/QueuedRunProjection.cs:19-24"
+
+scope:
+  in: >
+    CAUSE: no defect in the server answer; the page ends its following on any failed read, lets an older read overwrite a
+    newer one, and a variables save shows nothing until its PUT returns.
+    READS: once the page has loaded, a failed read keeps the last good answer and the view mounted, shows one line
+    'Could not refresh: <reason>. Trying again.' and the page keeps reading every ROLLOUT_POLL_INTERVAL_MS while it
+    follows a run (liveRunId or a pending act with its run id) and after a failed read, except when the server refused
+    the caller (401, 403). Reads are numbered when they start; a pending run that the answer to a read started after its
+    run id arrived neither lists nor names live is dropped, so the polling ends. The first load still shows the failure
+    page. Every read goes through one 'latest request wins' guard, so an older answer is dropped.
+    VARIABLES: Save waits while an act is pending or running or another run is live; a click on Save marks the card
+    pending as an apply; the answer hands the apply run over
+    (progress.queued) or, with an applyNote or a refusal, drops it.
+    TESTS FIRST: the vitest cases below fail on main.
+  out: "The StartedAt rewrite at promotion (the elapsed time restarts once a queued run starts). Runs started elsewhere (another tab, the lifetime pass) still appear on the next poll only. Readiness gating moves with the tabs (2026-12-02-765fd)."
+
+steps:
+  - id: tests
+    action: "Failing vitest cases first; the HTTP pin of the server answer."
+  - id: reads
+    action: "PocDetailPage: keep last good data on a failed reread with a note; latest-request-wins guard; poll while liveRunId or a pending act."
+  - id: variables
+    action: "PocDetailVariables reports save start / apply run / no apply to the page; the page drives useActProgress."
+
+tests:
+  - "PocActProgress vitest: the read after an act's POST rejects once, the next read lists the run — the card shows it running without a refresh and the pending state survives"
+  - "PocActProgress vitest: an older read answering after a newer one does not overwrite it"
+  - "PocDetailPage vitest: clicking Save shows 'Applying the current settings' pending before the PUT answers; an applyNote answer drops it"
+  - "PocActHistoryTests (HTTP): the read after an act's POST names the run as liveRunId and lists it running"
+
+done:
+  - "Affected vitest and dotnet classes green, pnpm build green; full gate green at the spec commit."

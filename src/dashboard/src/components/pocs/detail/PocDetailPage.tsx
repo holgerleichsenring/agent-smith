@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/hooks/useT";
+import { ApiResponseError } from "@/lib/apiResponse";
 import { pocRolloutPagePath } from "@/lib/pocRevisionPath";
 import {
   getPocDetail, getPocRevisions, postPocAct, postPocExtend, postPocReminderSeen, retryPocRevision, type PocActed, type PocActBody,
@@ -40,52 +41,90 @@ import "@/styles/pocs.css";
 // run of the PoC under way (liveRunId), so the story advances without a reload; it stops once none is.
 // 2026-12-02-8d8d: a cluster act shows its run live in the cluster card (useActProgress, PocActLive) and as a row of the
 // story; a delete keeps the started notice.
+// 2026-12-02-765fa: a failed later read keeps the page and says so; every read goes through one latest-wins guard; the
+// page reads again while it follows a run — one the server names live or a pending act's — and a variables save shows
+// its apply in the cluster card from the click.
 
 const POCS_LIST_PATH = "/pocs";
+
+// 2026-12-02-765fa: once the page has loaded, a failed read keeps the last good answer (`stale` says why) and the view
+// stays mounted, so a pending act survives it.
+export interface PocReads {
+  /** Why the last read failed while the page shows the answer before it, or null. */
+  stale: string | null;
+  /** Reads settled so far, answered or failed: the next poll arms after either. */
+  settled: number;
+  /** The request number of the answer on the page: reads are numbered when they start. */
+  request: number;
+  /** Why the last read failed, as the server refused it: 401/403 end the retries. */
+  refused: boolean;
+}
 
 type Load =
   | { status: "loading" }
   | { status: "missing" }
   | { status: "failed"; message: string }
-  | { status: "ok"; poc: PocDetail; revisions: PocRevisionRow[] };
+  | { status: "ok"; poc: PocDetail; revisions: PocRevisionRow[]; reads: PocReads };
+
+function messageOf(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
+
+function isSignInRefusal(err: unknown): boolean {
+  return err instanceof ApiResponseError && (err.status === 401 || err.status === 403);
+}
+
+function afterFailure(was: Load, err: unknown): Load {
+  const message = messageOf(err);
+  if (was.status !== "ok") return { status: "failed", message };
+  return { ...was, reads: { ...was.reads, stale: message, refused: isSignInRefusal(err), settled: was.reads.settled + 1 } };
+}
+
+function afterAnswer(was: Load, poc: PocDetail | null, revisions: PocRevisionRow[], request: number): Load {
+  if (!poc) return { status: "missing" };
+  const settled = (was.status === "ok" ? was.reads.settled : 0) + 1;
+  return { status: "ok", poc, revisions, reads: { stale: null, refused: false, settled, request } };
+}
+
+/** Reads the PoC; the latest read wins — an answer to an older read, or to an aborted one, is dropped. */
+function usePocRead(pocId: number) {
+  const [load, setLoad] = useState<Load>({ status: "loading" });
+  const latest = useRef(0);
+  const read = useCallback(async (signal?: AbortSignal) => {
+    const mine = ++latest.current;
+    const current = () => mine === latest.current && !signal?.aborted;
+    try {
+      const [poc, list] = await Promise.all([getPocDetail(pocId, signal), getPocRevisions(pocId, signal)]);
+      if (current()) setLoad((was) => afterAnswer(was, poc, list?.revisions ?? [], mine));
+    } catch (err: unknown) {
+      if (current()) setLoad((was) => afterFailure(was, err));
+    }
+  }, [pocId]);
+  // Leaving the page (or another PoC) drops every read still under way.
+  const forget = useCallback(() => void (latest.current += 1), []);
+  /** The number of the newest read started so far. */
+  const issued = useCallback(() => latest.current, []);
+  return { load, read, forget, issued };
+}
 
 export function PocDetailPage({ pocId }: { pocId: number }) {
   const t = useT();
-  const [load, setLoad] = useState<Load>({ status: "loading" });
+  const { load, read, forget, issued } = usePocRead(pocId);
   const valid = Number.isInteger(pocId) && pocId > 0;
-
-  const read = useCallback(async (signal?: AbortSignal) => {
-    try {
-      const [poc, list] = await Promise.all([getPocDetail(pocId, signal), getPocRevisions(pocId, signal)]);
-      if (signal?.aborted) return;
-      setLoad(poc ? { status: "ok", poc, revisions: list?.revisions ?? [] } : { status: "missing" });
-    } catch (err: unknown) {
-      if (signal?.aborted) return;
-      setLoad({ status: "failed", message: err instanceof Error ? err.message : String(err) });
-    }
-  }, [pocId]);
 
   useEffect(() => {
     if (!valid) return;
     const abort = new AbortController();
     void read(abort.signal);
-    return () => abort.abort();
-  }, [read, valid]);
-
-  const live = load.status === "ok" && !!load.poc.liveRunId;
-  const version = load.status === "ok" ? load.poc : null;
-  useEffect(() => {
-    if (!live) return;
-    const abort = new AbortController();
-    const timer = setTimeout(() => void read(abort.signal), ROLLOUT_POLL_INTERVAL_MS);
     return () => {
       abort.abort();
-      clearTimeout(timer);
+      forget();
     };
-  }, [live, version, read]);
+  }, [read, forget, valid]);
+  const reread = useCallback(() => void read(), [read]);
 
   if (load.status === "ok") {
-    return <PocDetailView poc={load.poc} revisions={load.revisions} reread={() => void read()} />;
+    return <PocDetailView poc={load.poc} revisions={load.revisions} reread={reread} reads={load.reads} issued={issued} />;
   }
   const sentence = !valid || load.status === "missing" ? t("pocs.detail.notFound")
     : load.status === "failed" ? t("pocs.detail.failed", { message: load.message })
@@ -99,13 +138,32 @@ export function PocDetailPage({ pocId }: { pocId: number }) {
 }
 
 
-export function PocDetailView({ poc, revisions, reread }: { poc: PocDetail; revisions: PocRevisionRow[]; reread: () => void }) {
+/** 2026-12-02-765fa: reads the PoC again a moment after each settled read while a run is followed or the last read failed. */
+function useFollowReads(following: boolean, settled: number, reread: () => void) {
+  useEffect(() => {
+    if (!following) return;
+    const timer = setTimeout(reread, ROLLOUT_POLL_INTERVAL_MS);
+    return () => clearTimeout(timer);
+  }, [following, settled, reread]);
+}
+
+interface PocDetailViewProps {
+  poc: PocDetail;
+  revisions: PocRevisionRow[];
+  reread: () => void;
+  reads: PocReads;
+  issued: () => number;
+}
+
+export function PocDetailView({ poc, revisions, reread, reads, issued }: PocDetailViewProps) {
   const t = useT();
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
   // 2026-12-02-8d8d: the cluster card follows stop, start, rollback and apply; only a delete keeps the started notice.
   const [deleting, setDeleting] = useState<PocActed | null>(null);
-  const progress = useActProgress(poc);
+  const progress = useActProgress(poc, reads.request, issued);
+  const stale = reads.stale;
+  useFollowReads(!reads.refused && (progress.following || stale !== null), reads.settled, reread);
   const [extended, setExtended] = useState<PocExtended | null>(null);
   const [retried, setRetried] = useState<PocOverruled | null>(null);
   // The delete dialog opens where it was asked for: the danger zone or the expiry banner.
@@ -200,12 +258,14 @@ export function PocDetailView({ poc, revisions, reread }: { poc: PocDetail; revi
           onRetry={retry !== null ? () => void onRetry(retry) : undefined} />
       )}
       {refusal && <div className="poc-refusal" role="alert" data-testid="poc-detail-refusal">{refusal}</div>}
+      {stale !== null && <div className="poc-meta" role="status" data-testid="poc-detail-stale">{t("pocs.detail.stale", { message: stale })}</div>}
       {!poc.lastFailure && <ArgoRefusedNote pocId={poc.id} revisions={revisions} />}
       <div className="poc-cols poc-detail-cols">
         <div className="poc-col-main">
           <PocStory poc={poc} revisions={revisions} mayRollBack={poc.acts.rollback} busy={busy || !!progress.busyAct} onAct={onAct}
             onRetry={(revision) => void onRetry(revision)} />
-          <PocDetailVariables pocId={poc.id} mayAct={poc.mayAct} onSaved={reread} />
+          <PocDetailVariables pocId={poc.id} mayAct={poc.mayAct} onSaved={reread} apply={progress}
+            waits={busy || !!progress.busyAct || progress.otherRun} />
           <AuditList pocId={poc.id} audit={poc.audit} />
         </div>
         <div className="poc-col-side">
