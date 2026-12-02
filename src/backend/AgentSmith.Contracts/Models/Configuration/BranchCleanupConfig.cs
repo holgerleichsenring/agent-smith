@@ -1,7 +1,7 @@
 namespace AgentSmith.Contracts.Models.Configuration;
 
 /// <summary>
-/// 2026-11-17-713ec: how often the server starts a branch-cleanup run per project, from agentsmith.yml's top-level
+/// 2026-11-17-713ec: how often the server starts a branch-cleanup run per project, from codeably.yml's top-level
 /// <c>branch_cleanup:</c> block. A person's merge on GitHub or Azure Repos, and every closed pull request, leaves
 /// its agent-smith/ branch behind, and nothing reports either, so the interval is what notices them.
 /// </summary>

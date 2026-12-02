@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # RETIRED (p0349): this script used to regenerate the k8s ConfigMap from a full
-# config/agentsmith.yml. Since p0349 the ConfigMap carries ONLY the bootstrap
+# config/codeably.yml. Since p0349 the ConfigMap carries ONLY the bootstrap
 # slice (persistence + secrets) — the server ignores everything else in the
 # mounted file, and copying a full config here would leak agents/trackers/
 # projects into a ConfigMap where they are dead weight (and possibly sensitive).
@@ -19,8 +19,8 @@ What to do instead:
       reads from the mounted file.
   * Everything else (agents, trackers, repos, projects, triggers, settings):
       configure in the Config Studio (dashboard), or seed an empty DB once:
-        agentsmith config import <your-agentsmith.yml>
+        agentsmith config import <your-codeably.yml>
       Export the DB back to YAML for backup/DR:
-        agentsmith config export --output agentsmith.yml
+        agentsmith config export --output codeably.yml
 EOF
 exit 1

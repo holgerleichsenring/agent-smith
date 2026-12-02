@@ -10,18 +10,20 @@ For long-lived setups with webhooks, you want [docker-compose](docker-compose.md
 
 ## Where to put the config
 
-The CLI looks for `agentsmith.yml`:
+The CLI looks for `codeably.yml`:
 
-1. Path passed via `--config /path/to/agentsmith.yml`.
-2. `./.codeably/agentsmith.yml` in the current working directory.
-3. `./config/agentsmith.yml`.
-4. `~/.agentsmith/agentsmith.yml` in your home directory.
+1. Path passed via `--config /path/to/codeably.yml`.
+2. `./.codeably/codeably.yml` in the current working directory.
+3. `./config/codeably.yml`.
+4. `~/.codeably/codeably.yml` in your home directory.
 
-For a one-machine setup, just keep `agentsmith.yml` in a project directory and `cd` there before invoking. For a shared CLI install (system-wide on a build agent), pass `--config /etc/agent-smith/agentsmith.yml` explicitly in the wrapper script / unit file.
+Each place also takes the old name `agentsmith.yml` (and `~/.agentsmith/agentsmith.yml`) when `codeably.yml` is not there, and says so on the output; the old names are read until the first release on or after 2027-03-01.
+
+For a one-machine setup, just keep `codeably.yml` in a project directory and `cd` there before invoking. For a shared CLI install (system-wide on a build agent), pass `--config /etc/codeably/codeably.yml` explicitly in the wrapper script / unit file.
 
 ## Secrets
 
-Every `${VAR}` reference in `agentsmith.yml` resolves from the process environment at config-load time. Put your secrets in the shell:
+Every `${VAR}` reference in `codeably.yml` resolves from the process environment at config-load time. Put your secrets in the shell:
 
 ```bash
 export AZURE_OPENAI_API_KEY=...
@@ -33,7 +35,7 @@ For systemd-managed runs:
 ```ini
 [Service]
 EnvironmentFile=/etc/agent-smith/secrets.env
-ExecStart=/usr/local/bin/agent-smith code --ticket ${TICKET_ID} --project todolist --headless --config /etc/agent-smith/agentsmith.yml
+ExecStart=/usr/local/bin/agent-smith code --ticket ${TICKET_ID} --project todolist --headless --config /etc/codeably/codeably.yml
 ```
 
 For GitHub Actions / Azure Pipelines / GitLab CI, set them as masked CI secrets.
@@ -50,7 +52,7 @@ That's fine for single-repo work on a machine you trust. For per-repo toolchain 
 
 The run's plan and result are not written into any repository. A server run stores them with the run and shows them on the run page; a CLI run keeps them in memory for that process only. Older runs may have committed a `.codeably/runs/<run>/` directory; it stays where it is.
 
-A CLI run also records its facts to a database, the same way a server run does. It uses the `persistence:` block when that location can be written. The default points at `/var/lib/agentsmith/agentsmith.db`, the container path, which a laptop usually can't create; then the run falls back to `~/.agentsmith/runs.db` and says so on the output.
+A CLI run also records its facts to a database, the same way a server run does. It uses the `persistence:` block when that location can be written. The default points at `/var/lib/agentsmith/agentsmith.db`, the container path, which a laptop usually can't create; then the run falls back to `~/.codeably/runs.db` and says so on the output.
 
 ## Exit codes
 
@@ -64,7 +66,7 @@ Wrap in cron / CI accordingly.
 
 ## Updating
 
-The CLI binary is one file. Replace it; that's the upgrade. There is no sandbox-agent image to match, because the CLI never starts a container. Skills come embedded in the binary and upgrade with it; a `skills:` block in `agentsmith.yml` is only needed to override that (path to a working tree, mirror URL, or an explicit `version:` pin).
+The CLI binary is one file. Replace it; that's the upgrade. There is no sandbox-agent image to match, because the CLI never starts a container. Skills come embedded in the binary and upgrade with it; a `skills:` block in `codeably.yml` is only needed to override that (path to a working tree, mirror URL, or an explicit `version:` pin).
 
 ## Next
 

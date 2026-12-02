@@ -5,7 +5,7 @@ using AgentSmith.Contracts.Services;
 namespace AgentSmith.Application.Services.Preflight.Checks;
 
 /// <summary>
-/// p0324: agentsmith.yml parses, passes cross-cutting validation, and every
+/// p0324: codeably.yml parses, passes cross-cutting validation, and every
 /// ${SECRET} placeholder resolved to a non-empty value. The loader silently turns
 /// an unset environment variable into an empty string — which then fails much later
 /// as a cryptic 401 on a provider call; this check names the unset secret up front.
@@ -26,7 +26,7 @@ public sealed class ConfigSchemaCheck(
         var loaded = configSource.Resolve();
         if (loaded.Config is null)
             return PreflightCheckResult.Fail(
-                $"agentsmith.yml failed to load from '{loaded.ConfigPath}': {loaded.LoadError}",
+                $"codeably.yml failed to load from '{loaded.ConfigPath}': {loaded.LoadError}",
                 "Fix the YAML or schema error above — every other check depends on a loadable config.");
 
         var config = loaded.Config;
@@ -34,7 +34,7 @@ public sealed class ConfigSchemaCheck(
         if (errors.Count > 0)
             return PreflightCheckResult.Fail(
                 $"{errors.Count} validation error(s): {string.Join(" | ", errors)}",
-                "Fix the listed agentsmith.yml entries — the server refuses to start while these persist.");
+                "Fix the listed codeably.yml entries — the server refuses to start while these persist.");
 
         var emptySecrets = config.Secrets
             .Where(s => string.IsNullOrEmpty(s.Value))

@@ -26,7 +26,7 @@ public sealed class SandboxHomeWritableCheck(
     ILogger<SandboxHomeWritableCheck> logger) : IRunPreflightCheck
 {
     private const string HomeRoot = "/root";
-    private const string ProbePath = HomeRoot + "/.agentsmith-preflight";
+    private const string ProbePath = HomeRoot + "/.codeably-preflight";
     private const string Lever =
         "the toolchain's home is where feed credentials and git config are staged — "
         + "give the sandbox a writable /root (a writable volume, or HOME pointed at one) "

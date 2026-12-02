@@ -55,7 +55,7 @@ public sealed class SkillCatalogPromptCatalog : IPromptCatalog, IMasterCatalog
         throw new InvalidOperationException(
             $"Prompt '{name}' must come from the skill catalog's '{owner.MasterSkillName}' master, " +
             $"but the loaded catalog does not provide it. Pin a skills.version that includes it (the " +
-            $"embedded fallback was removed in p0205). Point agentsmith.yml's skills source at a " +
+            $"embedded fallback was removed in p0205). Point codeably.yml's skills source at a " +
             $"directory/version that has it.");
     }
 

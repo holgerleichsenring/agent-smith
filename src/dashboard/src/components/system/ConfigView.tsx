@@ -14,7 +14,7 @@ import type { T } from "@/lib/i18n/translate";
 
 // p0271: the System → Config view; p0343d: parity re-dress.
 // p0345c: the page now answers "is what RUNS what you CONFIGURED":
-//   1. a DRIFT banner when agentsmith.yml changed after the runtime's last read
+//   1. a DRIFT banner when codeably.yml changed after the runtime's last read
 //   2. per-project WIRING chips (the studio's .wire vocabulary) with a
 //      per-setting provenance summary (explicit vs default vs per-run) and a
 //      "read Xs ago" freshness line
@@ -57,7 +57,7 @@ export function ConfigView({ activity }: { activity: SubsystemActivity }) {
             <div className="b-title">{t("system.config.driftTitle")}</div>
             <div className="b-sub mono">
               {t("system.config.driftSub", {
-                path: config.configPath ?? "agentsmith.yml",
+                path: config.configPath ?? "codeably.yml",
                 modified: fmtInstant(config.fileModifiedAt),
                 read: fmtInstant(config.lastReadAt),
               })}

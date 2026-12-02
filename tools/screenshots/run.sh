@@ -20,11 +20,11 @@ echo "demo root: $DEMO_ROOT"
 mkdir -p "$DEMO_ROOT/config" "$DEMO_ROOT/repos" "$DEMO_ROOT/logs"
 TRACKER_PORT="${TRACKER_PORT:-5918}"
 sed -e "s#\${DEMO_ROOT}#$DEMO_ROOT#g" -e "s#\${TRACKER_URL}#http://127.0.0.1:$TRACKER_PORT#g" \
-  "$REPO/tools/demo-seed/demo-config.yml" > "$DEMO_ROOT/config/agentsmith.yml"
+  "$REPO/tools/demo-seed/demo-config.yml" > "$DEMO_ROOT/config/codeably.yml"
 # Real credentials in the caller's shell must never reach the rig.
 unset ANTHROPIC_API_KEY OPENAI_API_KEY GITHUB_TOKEN JIRA_TOKEN AZURE_DEVOPS_TOKEN GITLAB_TOKEN
 
-export CONFIG_PATH="$DEMO_ROOT/config/agentsmith.yml"
+export CONFIG_PATH="$DEMO_ROOT/config/codeably.yml"
 export GITHUB_TOKEN="demo-not-a-token"
 # A throwaway key for the stored-secret envelope; base64 of 32 random bytes.
 export AGENTSMITH_SECRET_MASTER_KEY="${AGENTSMITH_SECRET_MASTER_KEY:-$(openssl rand -base64 32)}"

@@ -1,11 +1,11 @@
-# agentsmith.yml reference
+# codeably.yml reference
 
 !!! note "Which surface reads this"
     This page documents the file format. A **server** reads only the bootstrap slice (`persistence:`, `secrets:`, `auth:`, `tool_runner:`) from it and keeps everything else in its database, edited in the [Config studio](../../configure-it/config-studio.md). The **CLI** reads the whole file. Same shape either way, and `agent-smith config import` takes exactly this document. See [Where configuration lives](../../configure-it/index.md).
 
 The file is a set of named **catalogs** (agents, trackers, connections, repos, MCP servers, secrets) plus **projects** that wire catalog entries together by name, plus a handful of global settings blocks. Names are matched without regard to case, so `TodoList` and `todolist` are the same project; two entries of one catalog that differ only in case are refused.
 
-The annotated `config/agentsmith.example.yml` in the repo is the fullest worked example, and `config/agentsmith.schema.json` gives your editor completion (see [agentsmith.yml](../../configure-it/yaml.md#editor-support)).
+The annotated `config/codeably.example.yml` in the repo is the fullest worked example, and `config/agentsmith.schema.json` gives your editor completion (see [codeably.yml](../../configure-it/yaml.md#editor-support)).
 
 The loader ignores a key it doesn't know, so an older file keeps loading after an upgrade. The schema is therefore where a misspelt key is caught: it declares exactly the keys the loader reads, and every block refuses any other. The one exception is a retired block kept so an older file still validates: `pipeline_storage` is declared, marked deprecated, and ignored. `agent-smith config import` names each key of the file it doesn't store, with the reason: retired, bootstrap-only, or no such setting. A retired key in a loaded configuration is also reported as an advisory startup finding.
 
@@ -178,7 +178,7 @@ A discovery scope: host, org and auth once, and repos found under it by the prov
 | `auth` | name of an entry in `secrets:` |
 | `default_branch` | fallback only, used when the platform can't say what a repo's default branch is |
 
-A project references a connection's repos as `<connection>/<repo>`: exactly (`acme/todolist-api`) or by wildcard rule (`acme/todolist-*`, `"!acme/todolist-legacy"`). [agentsmith.yml schema](agentsmith-yml-schema.md#repos-entry-forms) has how each form resolves. GitLab repos found under a group are named by their path relative to it (`team-platform/todolist-api`).
+A project references a connection's repos as `<connection>/<repo>`: exactly (`acme/todolist-api`) or by wildcard rule (`acme/todolist-*`, `"!acme/todolist-legacy"`). [codeably.yml schema](agentsmith-yml-schema.md#repos-entry-forms) has how each form resolves. GitLab repos found under a group are named by their path relative to it (`team-platform/todolist-api`).
 
 ## repos
 

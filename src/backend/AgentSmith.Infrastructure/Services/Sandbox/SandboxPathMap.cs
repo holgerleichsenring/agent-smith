@@ -45,7 +45,7 @@ public sealed class SandboxPathMap
     /// </summary>
     public static string CacheDir { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-        ".agentsmith", "pkgcache");
+        ".codeably", "pkgcache"); // 2026-12-02-ab71b: a cache, so the old ~/.agentsmith/pkgcache is simply left cold
 
     public string Resolve(string raw)
     {

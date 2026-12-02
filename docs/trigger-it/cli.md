@@ -8,7 +8,7 @@ The explicit, no-webhook way. Useful for testing the config, for dev iteration, 
 agent-smith code --ticket 54 --project todolist
 ```
 
-Reads `agentsmith.yml` from the current directory, looks up `todolist` under `projects:`, fetches ticket `54` from that project's tracker, runs the [`code` pipeline](../reference/pipelines/fix-and-feature.md). Output streams to stdout; the exit code is zero on success and one on failure.
+Reads `codeably.yml` from the current directory, looks up `todolist` under `projects:`, fetches ticket `54` from that project's tracker, runs the [`code` pipeline](../reference/pipelines/fix-and-feature.md). Output streams to stdout; the exit code is zero on success and one on failure.
 
 `agent-smith fix` and `agent-smith feature` are deprecated aliases of `code`: they print a notice and run the same pipeline. The retired pipeline names `fix-bug`, `fix-no-test`, `add-feature` and `phase-execution` are not verbs and don't resolve in a configuration either; write `code`.
 
@@ -55,10 +55,10 @@ agent-smith api-scan --agent claude-parallel --source-path . \
 ## Pass an explicit config path
 
 ```bash
-agent-smith code --ticket 54 --project todolist --config /etc/agentsmith.yml
+agent-smith code --ticket 54 --project todolist --config /etc/codeably.yml
 ```
 
-Without `--config`, the CLI searches `./agentsmith.yml`, then `./config/agentsmith.yml`, then `~/agentsmith.yml`.
+Without `--config`, the CLI searches `./codeably.yml`, then `./config/codeably.yml`, then `~/codeably.yml`.
 
 ## Headless
 

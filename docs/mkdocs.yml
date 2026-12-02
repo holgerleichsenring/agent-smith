@@ -123,7 +123,7 @@ nav:
     - Deployment templates:      configure-it/deployment-templates.md
     - Settings:                  configure-it/settings.md
     - Design sources (Figma):    configure-it/design-sources.md
-    - agentsmith.yml:            configure-it/yaml.md
+    - codeably.yml:            configure-it/yaml.md
 
   - Connect your stuff:
     - 'Tracker: Azure DevOps':    connect-your-stuff/tracker-azure-devops.md
@@ -178,8 +178,8 @@ nav:
       - MAD discussion:        reference/pipelines/mad-discussion.md
     - Configuration:
       - reference/configuration/index.md
-      - agentsmith.yml reference: reference/configuration/agentsmith-yml.md
-      - agentsmith.yml schema:    reference/configuration/agentsmith-yml-schema.md
+      - codeably.yml reference: reference/configuration/agentsmith-yml.md
+      - codeably.yml schema:    reference/configuration/agentsmith-yml-schema.md
       - Concept vocabulary:       reference/configuration/concept-vocabulary.md
       - Project resolution:       reference/configuration/project-resolution.md
       - Pipeline cost cap:        reference/configuration/pipeline-cost-cap.md

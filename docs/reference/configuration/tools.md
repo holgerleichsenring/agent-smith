@@ -1,7 +1,7 @@
 # Tool Configuration
 
 !!! note "Where these files live"
-    `nuclei.yaml` and `spectral.yaml` are files in the `config/` directory, and the `tool_runner:` block is read from `config/agentsmith.yml` under the working directory, on a server and in the CLI alike. None of it is stored in the database or edited in the Config studio. See [Where configuration lives](../../configure-it/index.md).
+    `nuclei.yaml` and `spectral.yaml` are files in the `config/` directory, and the `tool_runner:` block is read from `config/codeably.yml` under the working directory, on a server and in the CLI alike. None of it is stored in the database or edited in the Config studio. See [Where configuration lives](../../configure-it/index.md).
 
 codeably's **api-scan** pipeline uses external security tools running in containers. Their behavior is controlled by YAML config files in the `config/` directory.
 
@@ -185,7 +185,7 @@ patterns:
 
 ## Container Runtime
 
-Both tools run inside containers managed by the `tool_runner` section in `agentsmith.yml`:
+Both tools run inside containers managed by the `tool_runner` section in `codeably.yml`:
 
 ```yaml
 tool_runner:

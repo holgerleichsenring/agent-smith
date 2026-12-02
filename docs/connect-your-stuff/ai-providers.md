@@ -6,7 +6,7 @@ An agent is a provider, a catalog of the models it may call, and a pick from tha
 
 Where you create it depends on how you run codeably. On a server it's the **Agents** catalog in the [Config studio](../configure-it/config-studio.md): New agent, pick the provider, and the form asks for exactly the fields that provider needs. The provider list comes from the server's own registry, so anything you can pick is something the runtime can actually construct.
 
-For the CLI, and for `agent-smith config import`, the same thing is an entry under `agents:` in `agentsmith.yml`. Every block below is that YAML form. The drawer has four tabs, Models, Activities, Provider and Tuning; [The Config studio](../configure-it/config-studio.md#agents) walks through them.
+For the CLI, and for `agent-smith config import`, the same thing is an entry under `agents:` in `codeably.yml`. Every block below is that YAML form. The drawer has four tabs, Models, Activities, Provider and Tuning; [The Config studio](../configure-it/config-studio.md#agents) walks through them.
 
 ## Model roles
 
@@ -302,7 +302,7 @@ Whichever provider you pick, every run records token usage and dollar cost (from
 
 ## Recording what the model was told
 
-The numbers of a run are always recorded. The conversation itself is not, because it gets big fast. Switch it on under **Settings → Trace** in the Config studio (`trace.enabled: true` in `agentsmith.yml` for the CLI or an import), or with `AGENTSMITH_TRACE=true` in the environment. The environment wins over the stored setting in both directions (handy for a compose service or a k8s Job whose config is a read-only mount).
+The numbers of a run are always recorded. The conversation itself is not, because it gets big fast. Switch it on under **Settings → Trace** in the Config studio (`trace.enabled: true` in `codeably.yml` for the CLI or an import), or with `AGENTSMITH_TRACE=true` in the environment. The environment wins over the stored setting in both directions (handy for a compose service or a k8s Job whose config is a read-only mount).
 
 A traced run stores every model call's prompt as sent, the answer with its tool calls, and every tool result as the model received it. The entries go to the database next to the run's record, not to the container's filesystem, and every entry passes the secret masker first. Recording never fails a run.
 

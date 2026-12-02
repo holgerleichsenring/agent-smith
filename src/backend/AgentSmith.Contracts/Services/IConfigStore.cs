@@ -4,7 +4,7 @@ namespace AgentSmith.Contracts.Services;
 
 /// <summary>
 /// Storage-agnostic port over the canonical, editable configuration catalog.
-/// FileConfigStore keeps the CLI/pipelines running purely from agentsmith.yml
+/// FileConfigStore keeps the CLI/pipelines running purely from codeably.yml
 /// with zero DB dependency; DbConfigStore is the server/UI adapter. Every
 /// mutation is attributed and recorded as a revertible audit row, and any
 /// project reference that is not present in the catalog is rejected at
@@ -18,7 +18,7 @@ public interface IConfigStore
     /// <summary>The current in-memory catalog.</summary>
     ConfigCatalog Catalog { get; }
 
-    /// <summary>Serialize the canonical model to an agentsmith.yml that round-trips through the real loader.</summary>
+    /// <summary>Serialize the canonical model to an codeably.yml that round-trips through the real loader.</summary>
     string ExportYaml();
 
     IReadOnlyList<AgentEntity> GetAgents();

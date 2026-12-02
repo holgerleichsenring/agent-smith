@@ -7,7 +7,7 @@ namespace AgentSmith.Contracts.Models.Configuration;
 /// runs use neither. Provider is its own field (sqlite | postgresql | mysql |
 /// sqlserver) so EF calls the matching Use{Sqlite|Npgsql|MySql|SqlServer}; the
 /// default is a SQLite file (no service, no secrets → lives plainly in
-/// agentsmith.yml, durable on a volume).
+/// codeably.yml, durable on a volume).
 /// <para>
 /// 2026-09-04-102b: a server-based connection string carries its credential inline, and
 /// a ${name} placeholder inside it is expanded by NOTHING — this block is the bootstrap

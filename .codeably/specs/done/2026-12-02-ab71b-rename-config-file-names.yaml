@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-02-ab71b
+goal: "codeably.yml and ~/.codeably are the names codeably looks for and creates; agentsmith.yml and ~/.agentsmith are read when the new one is missing, with a warning naming the new name."
+
+applies_to: "default (RenamedPath resolver in Contracts, ServerHostFactory, DatabaseMigrateMode, EnvConfigStoreLocation, ConfigFileProbe, DispatcherDefaults, ToolRunnerSetup, LlmIntentParser, SandboxHomeWritableCheck, CLI ConfigDiscovery, CliRunStoreLocation, DemoConfigFile, CopilotRuntime, SandboxPathMap, ReferenceSetMaterialiser, config/, deploy/, docs, dashboard export file name)"
+
+requires: [2026-11-30-de1eb]
+
+upgrade_impact: "Nothing breaks: a mounted /app/config/agentsmith.yml is still read and the server logs one warning naming /app/config/codeably.yml. Rename the file (or the ConfigMap key) when convenient; the fallback ends with 2026-12-02-ab71g."
+
+facts:
+  - claim: "The server, database migrate and the file config store default to /app/config/agentsmith.yml unless CONFIG_PATH is set."
+    evidence: "src/backend/AgentSmith.Server/Services/Startup/ServerHostFactory.cs:25; src/backend/AgentSmith.Server/Services/Startup/DatabaseMigrateMode.cs:16; src/backend/AgentSmith.Infrastructure.Core/Services/Configuration/Studio/EnvConfigStoreLocation.cs:12"
+  - claim: "The CLI looks for .codeably/agentsmith.yml, config/agentsmith.yml, then ~/.agentsmith/agentsmith.yml; its local run store is ~/.agentsmith/runs.db; the demo writes <workspace>.agentsmith.yml."
+    evidence: "src/backend/AgentSmith.Cli/ConfigDiscovery.cs:9; src/backend/AgentSmith.Cli/Services/CliRunStoreLocation.cs:65; src/backend/AgentSmith.Cli/Services/Demo/DemoConfigFile.cs:49"
+  - claim: "The methodology directory is .codeably/ only since de1eb: init moves .agentsmith/, a run on an unmoved repo is refused; that was the operator's 2026-11-30 decision (no compatibility read)."
+    evidence: "src/backend/AgentSmith.Contracts/Services/ProjectMetaPaths.cs:19"
+  - claim: "A held sandbox marks a copied reference set with .agentsmith-reference; the upload directory is already .codeably/reference."
+    evidence: "src/backend/AgentSmith.Application/Services/Sandbox/ReferenceSetMaterialiser.cs:24; src/backend/AgentSmith.Sandbox.Wire/ReferenceDirectory.cs:11"
+  - claim: "Operator 2026-12-02: new name first, old as fallback with a one-line warning naming the new; both present: new wins, warning says the old is ignored; write paths new; no startup rewriting."
+    evidence: "observed: 2026-12-02, operator brief of series 2026-12-02-ab71"
+
+scope:
+  in: >
+    ONE RESOLVER: Contracts/Naming/RenamedPath.Resolve(current, retired[], exists) -> (Path, Warning?): current when it
+    exists (warning 'X is ignored' when a retired one exists too), else the first retired that exists (warning 'X is read;
+    rename it to Y'), else current with no warning. Files and directories alike (the exists probe is passed in).
+    SERVER: default /app/config/codeably.yml with /app/config/agentsmith.yml as fallback, used by ServerHostFactory,
+    DatabaseMigrateMode and EnvConfigStoreLocation; CONFIG_PATH set wins and is never second-guessed; the warning is one
+    startup log line. ConfigFileProbe names codeably.yml.
+    RELATIVE: DispatcherDefaults.ConfigPath, ToolRunnerSetup and LlmIntentParser resolve config/codeably.yml with
+    config/agentsmith.yml as fallback (ToolRunnerSetup silently defaulted when the file was missing).
+    CLI: discovery .codeably/codeably.yml, config/codeably.yml, ~/.codeably/codeably.yml, each with its old name as
+    fallback (.codeably/agentsmith.yml, config/agentsmith.yml, ~/.agentsmith/agentsmith.yml), warning on stderr. Run store ~/.codeably/runs.db, ~/.agentsmith/runs.db as fallback. Demo config
+    <workspace>.codeably.yml, the old file reused when present.
+    CACHES (no data worth keeping, new name only): ~/.codeably/copilot, ~/.codeably/pkgcache; the reference marker
+    .codeably-reference (a held sandbox with the old marker copies its set once more); PocFolderReplace removes both.
+    NAMES SHOWN: preflight/CLI/error texts and the dashboard's export file and labels say codeably.yml;
+    config/agentsmith.example.yml renamed codeably.example.yml; .gitignore ignores config/codeably.yml beside the old
+    name; deploy examples, ConfigMap keys and --config args name /app/config/codeably.yml; docs.
+  out: >
+    .agentsmith/ as methodology directory (de1eb: init moves it, no compatibility read — operator 2026-11-30; a fallback
+    would be the second path that decision refused). /var/lib/agentsmith and /tmp/agentsmith inside images and the
+    agentsmith OS user (volume ownership in existing installs). config/agentsmith.schema.json keeps its name: every
+    operator's yaml-language-server header points at its raw URL. .agentsmith/agentsmith.yml in the CLI's working
+    directory (de1eb). Rewriting or moving any file at startup.
+
+steps:
+  - id: resolver
+    action: "RenamedPath in Contracts with tests."
+  - id: server
+    action: "Server/migrate/file-store default and the warning log line; probe text."
+  - id: cli
+    action: "Discovery, run store, demo config with stderr warning."
+  - id: caches
+    action: "Copilot dir, pkgcache, reference marker."
+  - id: names
+    action: "Texts, dashboard, config/ renames, deploy examples, docs."
+
+tests:
+  - "RenamedPathTests: OnlyCurrent_NoWarning; OnlyRetired_ReadWithRenameWarning; Both_CurrentWins_IgnoredWarning; Neither_Current"
+  - "ProductConfigFileTests: ConfigPathSet_Wins; RetiredMounted_Read; RelativeRetired_Read"
+  - "ConfigDiscoveryTests: RetiredOnly_Found"
+  - "DemoConfigFileTests: ExistingRetired_Reused; New_WritesCodeably"
+
+done:
+  - given: "a server whose ConfigMap mounts only /app/config/agentsmith.yml"
+    when: "it starts"
+    then: "it loads that file and logs one warning naming /app/config/codeably.yml"
+  - given: "both files mounted"
+    when: "it starts"
+    then: "codeably.yml is loaded and the warning says agentsmith.yml is ignored"
+  - "dotnet build, the full suite, the dashboard tests and the spec gate are green."

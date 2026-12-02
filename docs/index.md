@@ -6,7 +6,7 @@ description: codeably is the open source agentic software factory. A ticket goes
 # codeably
 
 !!! info "Formerly Agent Smith"
-    codeably was called Agent Smith until November 2026. The CLI, the config file `agentsmith.yml` and the images still carry that name; their rename follows.
+    codeably was called Agent Smith until November 2026. The CLI, the config file `codeably.yml` and the images still carry that name; their rename follows.
 
 From ticket to PR: codeably is an open source agentic software factory, a project led by its creator, Holger Leichsenring. You drop a ticket into your tracker; it becomes a spec, the spec gets built and verified, and a PR shows up on your repo, with the ticket already updated to point at it. Every run writes down what it cost in tokens and dollars, and every change it made comes with the reasoning the agent followed. That's the whole loop.
 
@@ -81,7 +81,7 @@ In the repository, the specs are the written record of that set: planned ones un
 
 See [Connect your AI provider](connect-your-stuff/ai-providers.md) for the config blocks.
 
-**Skills** — the masters that drive each pipeline and the rules they follow are developed in a separate repo, `github.com/codeably-ai/codeably-skills`, and every release ships with its catalog embedded: the binary you download already carries the exact skills it was tested with. Nothing to pin, nothing to fetch on first run. A `skills:` block in `agentsmith.yml` is only for overriding that — skills development, air-gap mirrors. See [Skills catalog](how-it-works/skills-catalog.md).
+**Skills** — the masters that drive each pipeline and the rules they follow are developed in a separate repo, `github.com/codeably-ai/codeably-skills`, and every release ships with its catalog embedded: the binary you download already carries the exact skills it was tested with. Nothing to pin, nothing to fetch on first run. A `skills:` block in `codeably.yml` is only for overriding that — skills development, air-gap mirrors. See [Skills catalog](how-it-works/skills-catalog.md).
 
 ## Get running today
 
@@ -105,7 +105,7 @@ Then [pick a trigger mode](trigger-it/webhooks.md) (webhook is what you want for
 - [CI loop and merge policy](how-it-works/ci-loop.md), [Stacked start](how-it-works/stacked-start.md) and [Series run](how-it-works/series-run.md): what happens after the pull request.
 - [Methodology](how-it-works/methodology.md): spec first, then code, then an account of what got delivered, and why.
 
-Everything else lives in Reference: the per-pipeline pages, the full [agentsmith.yml schema](reference/configuration/agentsmith-yml-schema.md), the [architecture deep-dives](reference/architecture/index.md) and the historical run logs.
+Everything else lives in Reference: the per-pipeline pages, the full [codeably.yml schema](reference/configuration/agentsmith-yml-schema.md), the [architecture deep-dives](reference/architecture/index.md) and the historical run logs.
 
 ## Who is behind it
 

@@ -11,7 +11,7 @@ namespace AgentSmith.Tests.Providers.Source;
 /// <summary>
 /// p0500: these tests previously pinned the OPPOSITE contract — "a configured
 /// default_branch wins, without calling the Azure DevOps API" — which is the defect,
-/// not a feature. config/agentsmith.example.yml says the branch comes from each
+/// not a feature. config/codeably.example.yml says the branch comes from each
 /// discovered repo and the connection value is only a fallback, and reading a repo on
 /// a branch it does not have makes every read fail (TF401175), so discovery sees an
 /// empty repository and init-project opens no pull request.

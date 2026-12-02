@@ -89,7 +89,7 @@ public sealed class SpecDialogReadOnlyScopesTests
         await using var db = store.Context();
         var sets = new ReferenceSetRepository(db);
         var set = await sets.AddAsync("s-1", [Css("app/a.css"), Css("app/b.css"), Binary("app/logo.png")], CancellationToken.None);
-        await new ReferenceReadRepository(db).AddAsync("s-1", set.SetId, ["app/a.css", ".agentsmith-reference", "app/logo.png"], default);
+        await new ReferenceReadRepository(db).AddAsync("s-1", set.SetId, ["app/a.css", ".codeably-reference", "app/logo.png"], default);
         var references = new Mock<IReferenceSetSandboxFactory>();
         ReferenceCoverage? handed = null;
         references.Setup(f => f.Create(

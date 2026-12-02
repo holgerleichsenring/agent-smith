@@ -8,7 +8,7 @@ using YamlDotNet.Serialization.NamingConventions;
 namespace AgentSmith.Infrastructure.Core.Services.Configuration;
 
 /// <summary>
-/// Loads agentsmith.yml: deserializes into a raw shape, resolves environment
+/// Loads codeably.yml: deserializes into a raw shape, resolves environment
 /// variable placeholders in secrets, normalizes per-project pipeline declarations
 /// (legacy single-pipeline shim + default-pipeline validation), then materializes
 /// catalog references via <see cref="ConfigCatalogResolver"/>.

@@ -24,7 +24,7 @@ public static class ProjectMetaPaths
 
     public const string ContextYaml = Root + "/context.yaml";
     public const string Principles = Root + "/" + PrinciplesFile;
-    public const string ConfigYaml = Root + "/agentsmith.yml";
+    public const string ConfigYaml = Root + "/" + Naming.ProductConfigFile.Name;
     public const string Runs = Root + "/runs";
     public const string Wiki = Root + "/wiki";
     public const string Security = Root + "/security";

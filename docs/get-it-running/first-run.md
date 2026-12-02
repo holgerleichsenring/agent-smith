@@ -13,9 +13,9 @@ export OPENAI_API_KEY=sk-...        # or ANTHROPIC_API_KEY=sk-ant-...
 agent-smith demo
 ```
 
-When no config is found, the demo writes one agent for the key you set next to its workspace (`<workspace>.agentsmith.yml`), prints the path and runs on it. With `OPENAI_API_KEY` that is gpt-4.1 with gpt-4.1-mini for the cheap roles; with only `ANTHROPIC_API_KEY` it is claude-sonnet-4-6 with claude-haiku-4-5. The agent reads its key from the environment; no `secrets:` entry is needed.
+When no config is found, the demo writes one agent for the key you set next to its workspace (`<workspace>.codeably.yml`), prints the path and runs on it. With `OPENAI_API_KEY` that is gpt-4.1 with gpt-4.1-mini for the cheap roles; with only `ANTHROPIC_API_KEY` it is claude-sonnet-4-6 with claude-haiku-4-5. The agent reads its key from the environment; no `secrets:` entry is needed.
 
-The CLI looks for a config in this order: `./.codeably/agentsmith.yml`, `./config/agentsmith.yml`, `~/.agentsmith/agentsmith.yml`, or the file `--config` names. If you already have one, the demo uses its first agent (`--agent NAME` picks another). A `--config` that points at a missing file is an error, never replaced by a generated one.
+The CLI looks for a config in this order: `./.codeably/codeably.yml`, `./config/codeably.yml`, `~/.codeably/codeably.yml`, or the file `--config` names. If you already have one, the demo uses its first agent (`--agent NAME` picks another). A `--config` that points at a missing file is an error, never replaced by a generated one.
 
 What happens, in order:
 
@@ -41,7 +41,7 @@ About ten minutes of your time.
 
 ### Write the config
 
-This walkthrough runs from the CLI, which reads its whole configuration from a file. Put it at `config/agentsmith.yml` in the working directory (or `.codeably/agentsmith.yml`, `~/.agentsmith/agentsmith.yml`, or pass `--config`):
+This walkthrough runs from the CLI, which reads its whole configuration from a file. Put it at `config/codeably.yml` in the working directory (or `.codeably/codeably.yml`, `~/.codeably/codeably.yml`, or pass `--config`):
 
 ```yaml
 # yaml-language-server: $schema=https://raw.githubusercontent.com/codeably-ai/codeably/main/config/agentsmith.schema.json
@@ -79,7 +79,7 @@ secrets:
 
 The shape is catalog-first: top-level `agents:` / `repos:` / `trackers:` define what exists, `projects:` wires them together by name. See [Repos: mono-repo](../connect-your-stuff/repos-mono.md) for the smallest viable shape, [Repos: multi-repo](../connect-your-stuff/repos-multi.md) for the version with three or four sibling repos.
 
-Once you move to a long running server, this same wiring moves into the database and you edit it in the dashboard instead, and the file shrinks to `persistence:` plus `secrets:`. You don't have to redo it by hand: `agent-smith config import ./agentsmith.yml` takes exactly this file. [Where configuration lives](../configure-it/index.md) explains the split.
+Once you move to a long running server, this same wiring moves into the database and you edit it in the dashboard instead, and the file shrinks to `persistence:` plus `secrets:`. You don't have to redo it by hand: `agent-smith config import ./codeably.yml` takes exactly this file. [Where configuration lives](../configure-it/index.md) explains the split.
 
 ### Set the secrets
 
@@ -88,7 +88,7 @@ export OPENAI_API_KEY=sk-...
 export GITHUB_TOKEN=ghp_...
 ```
 
-The `${...}` references in `agentsmith.yml` resolve from the environment, and each agent reads its provider key from the environment on its own (see [API keys](../connect-your-stuff/ai-providers.md#api-keys)). Don't paste keys into the YAML.
+The `${...}` references in `codeably.yml` resolve from the environment, and each agent reads its provider key from the environment on its own (see [API keys](../connect-your-stuff/ai-providers.md#api-keys)). Don't paste keys into the YAML.
 
 ### Check the wiring, then run
 

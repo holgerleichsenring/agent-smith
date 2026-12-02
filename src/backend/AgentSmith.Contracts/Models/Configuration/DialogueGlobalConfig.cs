@@ -1,7 +1,7 @@
 namespace AgentSmith.Contracts.Models.Configuration;
 
 /// <summary>
-/// p0327: hybrid-wait tuning for human dialogue, loaded from agentsmith.yml's
+/// p0327: hybrid-wait tuning for human dialogue, loaded from codeably.yml's
 /// top-level <c>dialogue:</c> block. Below <see cref="HotWaitSeconds"/> a
 /// DialogQuestion is awaited hot in-memory (cheap and latency-free for an
 /// operator at the dashboard); past it an eligible ticket run checkpoints,

@@ -1,4 +1,4 @@
-# `agentsmith.yml` schema
+# `codeably.yml` schema
 
 The configuration file is split into **named catalogs** (agents,
 connections, repos, trackers, MCP servers, secrets) and **projects** that
@@ -8,8 +8,8 @@ case.
 
 The canonical machine-readable form is `config/agentsmith.schema.json`
 (loaded automatically by editors via the `yaml-language-server` header).
-A complete worked example is in `config/agentsmith.example.yml`, and every
-key is listed in the [agentsmith.yml reference](agentsmith-yml.md).
+A complete worked example is in `config/codeably.example.yml`, and every
+key is listed in the [codeably.yml reference](agentsmith-yml.md).
 
 ---
 

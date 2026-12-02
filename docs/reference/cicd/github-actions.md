@@ -1,6 +1,6 @@
 # GitHub Actions
 
-The examples assume the repository carries `ci/agentsmith.yml` with an agent named `ci-scan`, as described on the [CI/CD overview](index.md#what-a-ci-run-needs).
+The examples assume the repository carries `ci/codeably.yml` with an agent named `ci-scan`, as described on the [CI/CD overview](index.md#what-a-ci-run-needs).
 
 ## Security scan with SARIF upload
 
@@ -39,7 +39,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           ./agent-smith security-scan \
-            --config ci/agentsmith.yml \
+            --config ci/codeably.yml \
             --agent ci-scan \
             --source-path . \
             --output console,sarif,markdown \
@@ -87,7 +87,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           ./agent-smith api-scan \
-            --config ci/agentsmith.yml \
+            --config ci/codeably.yml \
             --agent ci-scan \
             --swagger https://api.staging.example.com/swagger/v1/swagger.json \
             --target https://api.staging.example.com \

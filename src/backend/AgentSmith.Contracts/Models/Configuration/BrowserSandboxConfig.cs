@@ -3,7 +3,7 @@ using AgentSmith.Contracts.Sandbox;
 namespace AgentSmith.Contracts.Models.Configuration;
 
 /// <summary>
-/// 2026-10-01-283de: the browser sandbox's own sizing, <c>sandbox.browser</c> in agentsmith.yml.
+/// 2026-10-01-283de: the browser sandbox's own sizing, <c>sandbox.browser</c> in codeably.yml.
 /// A Chromium render needs more than the light profile a read-only scope gets and none of the
 /// build sizing a coding sandbox gets, so it has a profile of its own.
 /// </summary>

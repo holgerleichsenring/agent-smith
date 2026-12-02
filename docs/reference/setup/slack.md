@@ -197,7 +197,7 @@ list tickets in my-project
 fix #1 in my-project
 ```
 
-The project name must match a key in your `agentsmith.yml` configuration. Use the ticket id the way your tracker writes it: `#1` for GitHub, GitLab and Azure DevOps, the issue key for Jira (`fix PROJ-12 in my-project`).
+The project name must match a key in your `codeably.yml` configuration. Use the ticket id the way your tracker writes it: `#1` for GitHub, GitLab and Azure DevOps, the issue key for Jira (`fix PROJ-12 in my-project`).
 
 The bot answers in the thread of your message with the id of the run it queued, and with a link to the run when `dialogue.dashboard_url` is set. The run executes in the server like a run the poller started, and it reports back to that thread:
 
@@ -243,10 +243,10 @@ running, or the Event Subscriptions URL in Slack is outdated.
 ### "Project X not found in configuration"
 
 The project name in your Slack command must exactly match a key in your
-`agentsmith.yml`. Check what projects are configured:
+`codeably.yml`. Check what projects are configured:
 
 ```bash
-grep "^  [a-z]" config/agentsmith.yml
+grep "^  [a-z]" config/codeably.yml
 ```
 
 ### URL verification fails (no green checkmark)

@@ -37,7 +37,7 @@ spec:
           # store has not had, each once and recorded, then exits; the server itself never migrates.
           image: holgerleichsenring/agent-smith-server:0.248.0  # x-release-please-version
           imagePullPolicy: IfNotPresent
-          command: ["dotnet", "AgentSmith.Server.dll", "database", "migrate", "--config", "/app/config/agentsmith.yml"]
+          command: ["dotnet", "AgentSmith.Server.dll", "database", "migrate"]
           # 2026-09-04-102b: the database, for an installation that keeps it out of the
           # shared ConfigMap. THE SAME PAIR MUST BE ON THE SERVER BELOW — this container
           # migrates whatever it is pointed at, and a pair set here alone would migrate a

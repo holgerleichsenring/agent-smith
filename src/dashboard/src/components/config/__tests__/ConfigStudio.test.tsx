@@ -286,7 +286,7 @@ describe("ConfigStudio", () => {
       render(<ConfigCatalogProvider><ConfigStudio section="agents" /></ConfigCatalogProvider>);
       const input = await screen.findByTestId("config-import-file");
       // jsdom's File has no text(); the handler reads the file through it.
-      const file = Object.assign(new File(["agents: []"], "agentsmith.yml"), { text: async () => "agents: []" });
+      const file = Object.assign(new File(["agents: []"], "codeably.yml"), { text: async () => "agents: []" });
       Object.defineProperty(input, "files", { value: [file], configurable: true });
       fireEvent.change(input);
     }

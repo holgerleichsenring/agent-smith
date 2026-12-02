@@ -1,7 +1,7 @@
 # Onboarding: First-Run Bootstrap
 
 !!! note "Which surface reads this"
-    The YAML on this page is the file format. On a server the same values live in the database and are edited in the [Config studio](../../configure-it/config-studio.md); the CLI reads them from `agentsmith.yml`. `agent-smith config import` moves one into the other. See [Where configuration lives](../../configure-it/index.md).
+    The YAML on this page is the file format. On a server the same values live in the database and are edited in the [Config studio](../../configure-it/config-studio.md); the CLI reads them from `codeably.yml`. `agent-smith config import` moves one into the other. See [Where configuration lives](../../configure-it/index.md).
 
 Before codeably can run a code-touching pipeline (`code`, `security-scan`, `api-security-scan`) against a repository, the repo needs two files per component it holds:
 
@@ -29,8 +29,8 @@ The rest of this page walks the ticket-labelled path, which works the same on Gi
 ## Prerequisites
 
 - codeably deployed and reachable from your platform (or polling enabled — see [Trigger: polling](../../trigger-it/polling.md)).
-- The target repository connected as a project in `agentsmith.yml` (catalog-first shape: a `repos:`/`connections:` entry, a `trackers:` entry, a `projects:` entry wiring them). See the [agentsmith.yml reference](../configuration/agentsmith-yml.md).
-- A `pipeline_from_label` map on that project's tracker containing `codeably:init: init-project`, or no map there, so the global `pipeline_triggers` map applies. That global entry is already in the bundled `agentsmith.yml` example. See [Trigger: labels](../../trigger-it/labels.md) for the config shape.
+- The target repository connected as a project in `codeably.yml` (catalog-first shape: a `repos:`/`connections:` entry, a `trackers:` entry, a `projects:` entry wiring them). See the [codeably.yml reference](../configuration/agentsmith-yml.md).
+- A `pipeline_from_label` map on that project's tracker containing `codeably:init: init-project`, or no map there, so the global `pipeline_triggers` map applies. That global entry is already in the bundled `codeably.yml` example. See [Trigger: labels](../../trigger-it/labels.md) for the config shape.
 
 ## Step 1 — Verify the trigger config
 
@@ -208,6 +208,6 @@ See [Repos: multi-repo](../../connect-your-stuff/repos-multi.md) for the multi-r
 
 - [Trigger: labels](../../trigger-it/labels.md) — full reference for `pipeline_from_label` config and matching rules.
 - [Ticket Lifecycle](../concepts/ticket-lifecycle.md) — how codeably claims tickets and transitions their state.
-- [agentsmith.yml Reference](../configuration/agentsmith-yml.md) — complete config schema.
+- [codeably.yml Reference](../configuration/agentsmith-yml.md) — complete config schema.
 - [Repos: multi-repo](../../connect-your-stuff/repos-multi.md) — fan-out behaviour and the parallel-isolation model.
 - [Project Resolution Strategies](../configuration/project-resolution.md) — `tag`, `area-path`, `repo`, `to_address`.

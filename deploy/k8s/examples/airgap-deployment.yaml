@@ -25,7 +25,7 @@ metadata:
   namespace: agentsmith
 data:
   # Bootstrap slice — the ONLY part the server reads at boot (p0349).
-  agentsmith.yml: |
+  codeably.yml: |
     persistence:
       provider: sqlite
       connection_string: "Data Source=/var/lib/agentsmith/agentsmith.db"
@@ -68,7 +68,7 @@ spec:
           # 2026-11-22-747db: the server image runs `database migrate` — one image for both containers.
           image: holgerleichsenring/agent-smith-server:0.248.0  # x-release-please-version
           imagePullPolicy: IfNotPresent
-          command: ["dotnet", "AgentSmith.Server.dll", "database", "migrate", "--config", "/app/config/agentsmith.yml"]
+          command: ["dotnet", "AgentSmith.Server.dll", "database", "migrate"]
           volumeMounts:
             - name: config
               mountPath: /app/config

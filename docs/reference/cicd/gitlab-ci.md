@@ -1,6 +1,6 @@
 # GitLab CI/CD
 
-The examples assume the repository carries `ci/agentsmith.yml` with an agent named `ci-scan`, as described on the [CI/CD overview](index.md#what-a-ci-run-needs).
+The examples assume the repository carries `ci/codeably.yml` with an agent named `ci-scan`, as described on the [CI/CD overview](index.md#what-a-ci-run-needs).
 
 ## Security scan (code analysis)
 
@@ -23,7 +23,7 @@ security-scan:
     - chmod +x /usr/local/bin/agent-smith
   script:
     - agent-smith security-scan
-        --config ci/agentsmith.yml
+        --config ci/codeably.yml
         --agent ci-scan
         --source-path $CI_PROJECT_DIR
         --output console,sarif,markdown
@@ -64,7 +64,7 @@ api-scan:
     - chmod +x /usr/local/bin/agent-smith
   script:
     - agent-smith api-scan
-        --config ci/agentsmith.yml
+        --config ci/codeably.yml
         --agent ci-scan
         --swagger https://api.staging.example.com/swagger/v1/swagger.json
         --target https://api.staging.example.com
@@ -101,7 +101,7 @@ api-scan-docker:
         -v $CI_PROJECT_DIR/results:/output
         -v /var/run/docker.sock:/var/run/docker.sock
         holgerleichsenring/agent-smith-cli:latest
-        api-scan --config /repo/ci/agentsmith.yml --agent ci-scan
+        api-scan --config /repo/ci/codeably.yml --agent ci-scan
           --swagger https://api.staging.example.com/swagger/v1/swagger.json
           --target https://api.staging.example.com
           --output console,sarif --output-dir /output

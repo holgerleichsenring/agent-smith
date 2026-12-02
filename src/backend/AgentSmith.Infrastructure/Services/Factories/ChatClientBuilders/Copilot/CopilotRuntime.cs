@@ -82,7 +82,7 @@ public sealed class CopilotRuntime : ICopilotRuntime, IAsyncDisposable, IDisposa
     {
         var home = Environment.GetEnvironmentVariable("HOME")
             ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        return Directory.CreateDirectory(Path.Combine(home, ".agentsmith", "copilot")).FullName;
+        return Directory.CreateDirectory(Path.Combine(home, ".codeably", "copilot")).FullName;
     }
 
     public async ValueTask DisposeAsync()

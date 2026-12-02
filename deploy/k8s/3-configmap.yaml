@@ -12,7 +12,7 @@
 #
 # There is NO auto-seed: a fresh (empty) DB boots UNCONFIGURED — pipelines and
 # pollers stay idle while the Config Studio is reachable to enter configuration.
-# Edit this ConfigMap by hand; it is small on purpose. A full agentsmith.yml
+# Edit this ConfigMap by hand; it is small on purpose. A full codeably.yml
 # pasted in here would be silently ignored beyond the two sections above.
 apiVersion: v1
 kind: ConfigMap
@@ -23,7 +23,7 @@ metadata:
     app.kubernetes.io/name: agentsmith
     app.kubernetes.io/component: config
 data:
-  agentsmith.yml: |
+  codeably.yml: |
     # Bootstrap slice — the server reads ONLY persistence: + secrets: from this
     # file. All other configuration lives in the DB (Config Studio / config import).
 

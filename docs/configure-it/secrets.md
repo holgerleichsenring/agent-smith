@@ -29,7 +29,7 @@ What stays environment-only is what the server needs before it can open the data
 
 ### Which variable a secret reads
 
-A secret you create in the studio reads the environment variable of exactly its name, case included: a secret `GITHUB_TOKEN` reads `GITHUB_TOKEN`, and a secret `github_token` reads a variable called `github_token`. So name it after the variable. A secret that came in through **Import agentsmith.yml** keeps the reference its file gave it, so `github_token: ${GITHUB_TOKEN}` reads `GITHUB_TOKEN`. An entry of the same name in the `secrets:` block of the server's own `agentsmith.yml` wins over both, on every load ([what a server reads from the file](index.md#what-a-server-reads-from-the-file)).
+A secret you create in the studio reads the environment variable of exactly its name, case included: a secret `GITHUB_TOKEN` reads `GITHUB_TOKEN`, and a secret `github_token` reads a variable called `github_token`. So name it after the variable. A secret that came in through **Import codeably.yml** keeps the reference its file gave it, so `github_token: ${GITHUB_TOKEN}` reads `GITHUB_TOKEN`. An entry of the same name in the `secrets:` block of the server's own `codeably.yml` wins over both, on every load ([what a server reads from the file](index.md#what-a-server-reads-from-the-file)).
 
 An agent's key secret is looked up by name, ignoring case: the agent reads the environment variable its `api_key_secret` spells, and if that is empty, the catalog secret of that name with its stored value. `api_key_secret: ANTHROPIC_API_KEY` finds a secret named `anthropic_api_key`. The fallback variables per provider are on [AI providers](../connect-your-stuff/ai-providers.md#api-keys).
 

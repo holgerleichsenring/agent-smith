@@ -1107,10 +1107,10 @@ export const configMessages = {
   "config.import.keep": { en: "Keep current", de: "Aktuelle behalten" },
   "config.import.failed": { en: "import failed: {message}", de: "Import fehlgeschlagen: {message}" },
   "config.import.running": { en: "Importing…", de: "Wird importiert…" },
-  "config.import.button": { en: "Import agentsmith.yml ↥", de: "agentsmith.yml importieren ↥" },
+  "config.import.button": { en: "Import codeably.yml ↥", de: "codeably.yml importieren ↥" },
   "config.export.failed": { en: "export failed: {message}", de: "Export fehlgeschlagen: {message}" },
   "config.export.running": { en: "Exporting…", de: "Wird exportiert…" },
-  "config.export.button": { en: "Export agentsmith.yml ↧", de: "agentsmith.yml exportieren ↧" },
+  "config.export.button": { en: "Export codeably.yml ↧", de: "codeably.yml exportieren ↧" },
   "config.repos.discovered.title": { en: "Discovered per connection", de: "Pro Verbindung gefunden" },
   "config.repos.discovered.sub": {
     en: "what the discovery cache actually found — wire these as conn/Name",

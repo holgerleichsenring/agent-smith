@@ -1,7 +1,7 @@
 # Webhook Configuration
 
 !!! note "Which surface reads this"
-    The YAML on this page is the file format. On a server the same values live in the database and are edited in the [Config studio](../../configure-it/config-studio.md); the CLI reads them from `agentsmith.yml`. `agent-smith config import` moves one into the other. See [Where configuration lives](../../configure-it/index.md).
+    The YAML on this page is the file format. On a server the same values live in the database and are edited in the [Config studio](../../configure-it/config-studio.md); the CLI reads them from `codeably.yml`. `agent-smith config import` moves one into the other. See [Where configuration lives](../../configure-it/index.md).
 
 codeably receives platform events via webhooks. Two distinct flows go through the receiver:
 
@@ -53,7 +53,7 @@ The HTTP response says what the receiver did with the delivery, not how the run 
 
 ## Webhook Secrets
 
-Webhook secrets are **environment variables on the server process** — there is no `webhooks:` block in `agentsmith.yml`:
+Webhook secrets are **environment variables on the server process** — there is no `webhooks:` block in `codeably.yml`:
 
 | Env var | Platform | Verification |
 |---------|----------|--------------|
@@ -92,7 +92,7 @@ On the generic `/webhook` endpoint, the `X-GitHub-Event`, `X-Gitlab-Event`, etc.
 
 ## Trigger Configuration
 
-The trigger config (`pipeline_from_label`, `default_pipeline`, `done_status`, ...) lives on the tracker and holds for every project routed to it; a project only says which tickets are its own, with `resolution:` (see [Project resolution](project-resolution.md)). See [Label-Based Triggers](../../trigger-it/labels.md) for the full shape and per-platform examples, and the [agentsmith.yml reference](agentsmith-yml.md#trackers) for every key.
+The trigger config (`pipeline_from_label`, `default_pipeline`, `done_status`, ...) lives on the tracker and holds for every project routed to it; a project only says which tickets are its own, with `resolution:` (see [Project resolution](project-resolution.md)). See [Label-Based Triggers](../../trigger-it/labels.md) for the full shape and per-platform examples, and the [codeably.yml reference](agentsmith-yml.md#trackers) for every key.
 
 ## Pull request review label
 

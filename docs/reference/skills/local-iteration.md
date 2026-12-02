@@ -10,7 +10,7 @@ binary, without releasing a new version of `codeably-skills`.
 git clone https://github.com/codeably-ai/codeably-skills /path/to/codeably-skills
 
 # Point your local config at it
-# agentsmith.yml:
+# codeably.yml:
 skills:
   source: path
   path: /path/to/codeably-skills
@@ -45,7 +45,7 @@ services:
       AGENTSMITH_SKILLS_DIR: /var/lib/agentsmith/skills
 ```
 
-Together with `skills.source: path` in `agentsmith.yml`, this lets you edit
+Together with `skills.source: path` in `codeably.yml`, this lets you edit
 SKILL.md on your host and have the container pick up the change immediately.
 
 ## Test runs

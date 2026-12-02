@@ -50,7 +50,7 @@ echo "AGENTSMITH_SECRET_MASTER_KEY=$(openssl rand -base64 32)" >> .env   # keep 
 
 An environment variable still wins over a stored value. See [Secrets](../configure-it/secrets.md).
 
-Your `agentsmith.yml` is bind-mounted at `/app/config/agentsmith.yml`, and for a server that file is the bootstrap slice. `persistence:` and `secrets:`, nothing more:
+Your `codeably.yml` is bind-mounted at `/app/config/codeably.yml`, and for a server that file is the bootstrap slice. `persistence:` and `secrets:`, nothing more:
 
 ```yaml
 persistence:
@@ -65,7 +65,7 @@ The provider keys don't need a `secrets:` entry; every agent reads its key strai
 
 A `${…}` placeholder inside `connection_string` is not expanded; this block is read before any secret exists. To keep a database password out of the file, set `AGENTSMITH_PERSISTENCE_PROVIDER` and `AGENTSMITH_PERSISTENCE_CONNECTION` in `.env` instead. Both `migrate` and `server` read that file, and the pair replaces the `persistence:` block. Setting only one of the two is refused with a startup finding.
 
-The catalog (agents, trackers, repos, projects) lives in the database and gets edited in the dashboard. A big `agentsmith.yml` mounted here is not an error, it is just ignored past those two blocks, which is a confusing way to spend an afternoon. See [Where configuration lives](../configure-it/index.md).
+The catalog (agents, trackers, repos, projects) lives in the database and gets edited in the dashboard. A big `codeably.yml` mounted here is not an error, it is just ignored past those two blocks, which is a confusing way to spend an afternoon. See [Where configuration lives](../configure-it/index.md).
 
 Bring it up:
 
@@ -163,11 +163,11 @@ docker compose -f deploy/docker-compose.yml pull
 docker compose -f deploy/docker-compose.yml up -d
 ```
 
-That one number is the upgrade. The sandbox-agent tag is derived from the release the running server is, so the server and the agent it injects into sandboxes cannot drift apart by being forgotten. You only name a tag in `agentsmith.yml` when you want a different one on purpose, for example an air-gapped mirror that carries a single release:
+That one number is the upgrade. The sandbox-agent tag is derived from the release the running server is, so the server and the agent it injects into sandboxes cannot drift apart by being forgotten. You only name a tag in `codeably.yml` when you want a different one on purpose, for example an air-gapped mirror that carries a single release:
 
 <!-- x-release-please-start-version -->
 ```yaml
-# agentsmith.yml, optional
+# codeably.yml, optional
 deployment:
   registry: my-mirror.example/agent-smith
   version: 0.248.0       # fills sandbox.agent_version where it is unset

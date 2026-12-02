@@ -61,7 +61,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IConfigurationLoader, YamlConfigurationLoader>();
         // p0345/p0349: config studio — the catalog behind IConfigStore. The
         // read-only file store keeps the CLI/pipelines running purely from
-        // agentsmith.yml with zero DB; the server swaps in DbConfigStore.
+        // codeably.yml with zero DB; the server swaps in DbConfigStore.
         services.AddSingleton<IConfigStoreLocation, EnvConfigStoreLocation>();
         services.AddSingleton<IConfigStore, FileConfigStore>();
         // p0349: the type<->model assembly map, shared by DbConfigStore + the

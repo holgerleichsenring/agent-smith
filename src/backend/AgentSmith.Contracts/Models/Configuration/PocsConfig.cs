@@ -1,7 +1,7 @@
 namespace AgentSmith.Contracts.Models.Configuration;
 
 /// <summary>
-/// 2026-11-23-933da: PoCs — uploaded apps hosted on a target — from agentsmith.yml's top-level <c>pocs:</c> block. Off
+/// 2026-11-23-933da: PoCs — uploaded apps hosted on a target — from codeably.yml's top-level <c>pocs:</c> block. Off
 /// by default: while <see cref="Enabled"/> is false the PoC routes answer 404 and no PoC hosted service acts. Every
 /// provisioned poc- project names <see cref="ProjectAgent"/> and <see cref="ProjectTracker"/>, because a project
 /// without either does not resolve.

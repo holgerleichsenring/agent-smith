@@ -120,6 +120,6 @@ public sealed class SpectralSpawner(
             return path;
 
         throw new FileNotFoundException(
-            "Spectral ruleset not found. Place spectral.yaml next to agentsmith.yml or in config/.");
+            "Spectral ruleset not found. Place spectral.yaml next to codeably.yml or in config/.");
     }
 }

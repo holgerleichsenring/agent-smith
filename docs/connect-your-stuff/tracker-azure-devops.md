@@ -37,7 +37,7 @@ That's the whole wiring. Two environment variables and codeably can claim a work
 
 ## The same thing as YAML
 
-The CLI reads this shape directly, and a server takes it through `agent-smith config import`. It's also what **Export agentsmith.yml** gives you back.
+The CLI reads this shape directly, and a server takes it through `agent-smith config import`. It's also what **Export codeably.yml** gives you back.
 
 <details>
 <summary>The full config for the example above</summary>

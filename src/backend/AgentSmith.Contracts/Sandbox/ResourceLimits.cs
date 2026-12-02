@@ -8,7 +8,7 @@ namespace AgentSmith.Contracts.Sandbox;
 /// Strings are passed through to Kubernetes verbatim (e.g. "250m", "512Mi");
 /// Docker spawners parse them to bytes / nanoCpus at container-spec build time.
 /// Settable properties (not a positional record) so YamlDotNet can deserialize
-/// per-project blocks from agentsmith.yml under projects.&lt;name&gt;.sandbox.resources.
+/// per-project blocks from codeably.yml under projects.&lt;name&gt;.sandbox.resources.
 /// </summary>
 public sealed record ResourceLimits
 {

@@ -1,7 +1,7 @@
 # First API Scan
 
 !!! note "Which surface reads this"
-    The YAML on this page is the file format. On a server the same values live in the database and are edited in the [Config studio](../../configure-it/config-studio.md); the CLI reads them from `agentsmith.yml`. `agent-smith config import` moves one into the other. See [Where configuration lives](../../configure-it/index.md).
+    The YAML on this page is the file format. On a server the same values live in the database and are edited in the [Config studio](../../configure-it/config-studio.md); the CLI reads them from `codeably.yml`. `agent-smith config import` moves one into the other. See [Where configuration lives](../../configure-it/index.md).
 
 Scan a running API for security vulnerabilities.
 
@@ -60,11 +60,11 @@ Run with `--project` instead and the scan uses the project's first repository, a
 
 ## With a config file
 
-For recurring scans, keep an `agentsmith.yml` and the scanner settings side by side:
+For recurring scans, keep an `codeably.yml` and the scanner settings side by side:
 
 ```
 .codeably/
-├── agentsmith.yml
+├── codeably.yml
 ├── nuclei.yaml          # Nuclei tags, rate limit, time limit
 ├── spectral.yaml        # Spectral ruleset
 └── zap.yaml             # ZAP time limit
@@ -75,7 +75,7 @@ agent-smith api-scan \
   --agent claude-scan \
   --swagger https://your-api.com/swagger.json \
   --target https://your-api.com \
-  --config .codeably/agentsmith.yml \
+  --config .codeably/codeably.yml \
   --output console,markdown
 ```
 

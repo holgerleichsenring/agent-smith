@@ -42,8 +42,8 @@ codeably/
 │   └── AgentSmith.Tests.Fixtures/  # sample repositories used by tests
 │
 ├── config/                         # Configuration schema and examples
-│   ├── agentsmith.schema.json      #   JSON schema for agentsmith.yml
-│   ├── agentsmith.example.yml      #   annotated example configuration
+│   ├── agentsmith.schema.json      #   JSON schema for codeably.yml
+│   ├── codeably.example.yml      #   annotated example configuration
 │   ├── nuclei.yaml, spectral.yaml  #   api-scan tool settings (+ .example variants)
 │   └── docs-writing-skill.md       #   writing guide for these docs
 │
@@ -109,7 +109,7 @@ codeably/
 | File | Purpose |
 |------|---------|
 | `src/backend/AgentSmith.Cli/Program.cs` | CLI verb definitions |
-| `src/backend/AgentSmith.Cli/ConfigDiscovery.cs` | Where the CLI looks for `agentsmith.yml` |
+| `src/backend/AgentSmith.Cli/ConfigDiscovery.cs` | Where the CLI looks for `codeably.yml` |
 | `src/backend/AgentSmith.Application/Services/ExecutePipelineUseCase.cs` | Top-level run orchestration |
 | `src/backend/AgentSmith.Application/Services/PipelineExecutor.cs` | Runs the ordered command list |
 | `src/backend/AgentSmith.Contracts/Commands/PipelinePresets*.cs` | The step list of every pipeline, one file per preset |

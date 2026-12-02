@@ -108,7 +108,7 @@ public class YamlConfigurationLoaderTests
     [Fact]
     public void LoadConfig_BundledExample_LoadsAndBindsEnumsAcrossAllCanonicalForms()
     {
-        var config = _loader.LoadConfig(TestDataPath("agentsmith.example.yml"));
+        var config = _loader.LoadConfig(TestDataPath("codeably.example.yml"));
 
         config.Should().NotBeNull();
         config.Repos.Values.Select(r => r.Type).Should().Contain(

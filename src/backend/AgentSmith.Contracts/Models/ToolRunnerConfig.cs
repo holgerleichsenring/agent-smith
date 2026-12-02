@@ -1,14 +1,14 @@
 namespace AgentSmith.Contracts.Models;
 
 /// <summary>
-/// Configuration for the tool runner. Loaded from agentsmith.yml tool_runner section.
+/// Configuration for the tool runner. Loaded from codeably.yml tool_runner section.
 /// </summary>
 public sealed class ToolRunnerConfig
 {
     public string Type { get; set; } = "auto";
     public string? Socket { get; set; }
     /// <summary>
-    /// Scanner images the tool runner starts, overridable per key from agentsmith.yml.
+    /// Scanner images the tool runner starts, overridable per key from codeably.yml.
     /// <para>
     /// 2026-08-25-014d: these sit OUTSIDE <c>sandbox.allowed_registries</c>, on purpose.
     /// That boundary exists because a sandbox toolchain image is named at run time by a

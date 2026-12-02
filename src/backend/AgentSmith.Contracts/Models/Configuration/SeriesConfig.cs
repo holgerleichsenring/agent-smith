@@ -3,7 +3,7 @@ using AgentSmith.Contracts.Pipeline;
 namespace AgentSmith.Contracts.Models.Configuration;
 
 /// <summary>
-/// 2026-10-13-8762u: a ticket's spec series, from agentsmith.yml's top-level <c>series:</c> block — how many
+/// 2026-10-13-8762u: a ticket's spec series, from codeably.yml's top-level <c>series:</c> block — how many
 /// specs one series may hold, how many one attempt runs, and the measured seconds of one whole spec block
 /// (master, premise, verify, review, fix pass and record) the attempt is sized against the run wall clock by.
 /// Global by design: one value for every project; a larger repository's block shrinks every attempt, which is

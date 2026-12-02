@@ -9,7 +9,7 @@ Each box is one step. Green means a model runs there, and it names which one and
 ![The control flow of a codeably run, generated from the pipeline presets: the code pipeline's steps in order, the ones that call a model, a table of what each model call is asked for and what is expected back, one row per shipped pipeline with its master and step count, and a closing note on what the diagram cannot show.](../../assets/control-flow.svg)
 
 !!! note "Which surface reads this"
-    The YAML on this page is the file format. On a server the same values live in the database and are edited in the [Config studio](../../configure-it/config-studio.md); the CLI reads them from `agentsmith.yml`. `agent-smith config import` moves one into the other. See [Where configuration lives](../../configure-it/index.md).
+    The YAML on this page is the file format. On a server the same values live in the database and are edited in the [Config studio](../../configure-it/config-studio.md); the CLI reads them from `codeably.yml`. `agent-smith config import` moves one into the other. See [Where configuration lives](../../configure-it/index.md).
 
 codeably ships eight pipeline presets. Each one is a fixed list of steps defined in code, and each one that needs judgement hands it to a single master skill at its `AgenticMaster` step.
 
@@ -88,7 +88,7 @@ projects:
         coding_principles_path: .codeably/security-principles.md
 ```
 
-The step lists themselves are not configurable. There is no way to define a custom pipeline in `agentsmith.yml`; the presets are defined in code.
+The step lists themselves are not configurable. There is no way to define a custom pipeline in `codeably.yml`; the presets are defined in code.
 
 ## Pipeline types
 

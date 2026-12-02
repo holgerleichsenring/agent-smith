@@ -43,7 +43,7 @@ public sealed class AgentVersionResolver(
         new("The sandbox agent version is normally derived from the release this server is, "
             + $"but this build carries no {BuildIdentity.VersionVariable} — it was not built by "
             + "the publish workflow. Set 'deployment.version' (or 'sandbox.agent_version', or "
-            + "projects.<name>.sandbox.agent_version) in agentsmith.yml to name a published "
+            + "projects.<name>.sandbox.agent_version) in codeably.yml to name a published "
             + "tag explicitly.");
 
     private static string? FirstNonEmpty(string? a, string? b) =>

@@ -5,7 +5,7 @@ namespace AgentSmith.Application.Models;
 /// <summary>
 /// Global default CPU + memory request/limit values applied to every spawned
 /// sandbox toolchain container when a project does not declare its own
-/// projects.&lt;name&gt;.sandbox.resources block in agentsmith.yml.
+/// projects.&lt;name&gt;.sandbox.resources block in codeably.yml.
 /// Bound via IOptions&lt;SandboxOptions&gt; from configuration section "Sandbox"
 /// (appsettings.json, environment variables with the Sandbox__ prefix, or any
 /// other IConfiguration source).

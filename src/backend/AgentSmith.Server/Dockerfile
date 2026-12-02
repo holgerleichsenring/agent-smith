@@ -81,8 +81,8 @@ ARG AGENTSMITH_RELEASE_VERSION
 ENV AGENTSMITH_BUILD_REVISION=$AGENTSMITH_BUILD_REVISION
 ENV AGENTSMITH_RELEASE_VERSION=$AGENTSMITH_RELEASE_VERSION
 
-# Config is NOT baked into the image (p0107a). Mount agentsmith.yml at
-# /app/config/agentsmith.yml via a K8s ConfigMap volume or a Docker bind-mount.
+# Config is NOT baked into the image (p0107a). Mount codeably.yml at
+# /app/config/codeably.yml (agentsmith.yml there is still read) via a K8s ConfigMap volume or a Docker bind-mount.
 # If the file is missing, Server fails fast at startup with a clear error.
 # 2026-11-22-747db: /var/lib/agentsmith too — this image also runs `database migrate`, and a fresh named
 # volume mounted there takes the directory's owner.

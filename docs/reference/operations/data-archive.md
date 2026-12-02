@@ -9,14 +9,14 @@ case is an installation whose server will not start.
 
 ```bash
 # 1. take the archive from the old store
-agentsmith archive export store.zip --config /etc/agentsmith/agentsmith.yml
+agentsmith archive export store.zip --config /etc/agentsmith/codeably.yml
 
 # 2. point persistence.provider / persistence.connection_string at the NEW database,
 #    then create its schema
-agentsmith database migrate --config /etc/agentsmith/agentsmith.yml
+agentsmith database migrate --config /etc/agentsmith/codeably.yml
 
 # 3. write the archive into it
-agentsmith archive import store.zip --config /etc/agentsmith/agentsmith.yml
+agentsmith archive import store.zip --config /etc/agentsmith/codeably.yml
 ```
 
 ## From the dashboard

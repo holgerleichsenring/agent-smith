@@ -14,7 +14,7 @@ internal static class ConfigSchemaFile
 
     public static string Path { get; } = System.IO.Path.Combine(ConfigRoot, "agentsmith.schema.json");
 
-    public static string ExamplePath { get; } = System.IO.Path.Combine(ConfigRoot, "agentsmith.example.yml");
+    public static string ExamplePath { get; } = System.IO.Path.Combine(ConfigRoot, "codeably.example.yml");
 
     private static string Text { get; } = File.ReadAllText(Path);
 

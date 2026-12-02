@@ -1,3 +1,5 @@
+using AgentSmith.Contracts.Naming;
+
 namespace AgentSmith.Server.Services;
 
 /// <summary>
@@ -21,7 +23,7 @@ internal static class DispatcherDefaults
     public const string PlatformDashboard = "dashboard";
 
     // --- Config ---
-    public const string ConfigPath = "config/agentsmith.yml";
+    public static string ConfigPath => ProductConfigFile.Relative().Path; // 2026-12-02-ab71b
 
     // --- Slack API ---
     public const string SlackTimestampHeader = "X-Slack-Request-Timestamp";

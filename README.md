@@ -4,7 +4,7 @@
 
 ### Make work programmable. Open source, on your infrastructure.
 
-codeably was called Agent Smith until November 2026. The CLI, the config file `agentsmith.yml` and the images still carry that name; their rename follows.
+codeably was called Agent Smith until November 2026. The CLI, the config file `codeably.yml` and the images still carry that name; their rename follows.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-dfb317.svg)](LICENSE)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512bd4.svg)](https://dotnet.microsoft.com)
@@ -117,7 +117,7 @@ agent-smith demo
 
 That materializes a small sample project with a seeded bug, runs the real `code` pipeline against it, and leaves you a local commit plus the diff. No tracker, no Docker, no Redis — if this works, the loop works.
 
-For your real systems, put a `config/agentsmith.yml` in a working directory (or pass `--config`):
+For your real systems, put a `config/codeably.yml` in a working directory (or pass `--config`):
 
 ```yaml
 agents:

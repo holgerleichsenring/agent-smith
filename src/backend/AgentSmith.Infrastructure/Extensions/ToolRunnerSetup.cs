@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
+using AgentSmith.Contracts.Naming;
 
 namespace AgentSmith.Infrastructure;
 
@@ -52,7 +53,7 @@ internal static class ToolRunnerSetup
 
     internal static ToolRunnerConfig LoadToolRunnerConfig()
     {
-        var path = Path.Combine("config", "agentsmith.yml");
+        var path = ProductConfigFile.Relative().Path; // 2026-12-02-ab71b: codeably.yml, else agentsmith.yml
         if (!File.Exists(path))
             return new ToolRunnerConfig();
 

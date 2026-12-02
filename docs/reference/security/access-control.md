@@ -67,7 +67,7 @@ taken from the connection handshake.
 Authentication is two halves, and they are configured in two places.
 
 **The server** validates tokens. Its `auth:` block is bootstrap configuration, read from
-`agentsmith.yml` and the environment before the config store exists:
+`codeably.yml` and the environment before the config store exists:
 
 ```yaml
 auth:

@@ -51,7 +51,7 @@ public sealed class EmbeddedSourceHandler(
         {
             throw new InvalidOperationException(
                 $"Cannot write to skill catalog directory '{cacheDir}'. " +
-                "Set 'skills.cache_dir' in agentsmith.yml to a writable path " +
+                "Set 'skills.cache_dir' in codeably.yml to a writable path " +
                 "(default per-user is $HOME/.cache/agentsmith/skills); the " +
                 "configured directory needs write permission for the running user.",
                 ex);

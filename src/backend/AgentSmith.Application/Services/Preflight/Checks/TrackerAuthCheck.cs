@@ -32,7 +32,7 @@ public sealed class TrackerAuthCheck(
     {
         var config = configSource.Resolve().Config;
         if (config is null)
-            return PreflightCheckResult.Skip("agentsmith.yml failed to load — see config-schema");
+            return PreflightCheckResult.Skip("codeably.yml failed to load — see config-schema");
         if (config.Trackers.Count == 0)
             return PreflightCheckResult.Skip("no trackers configured");
 

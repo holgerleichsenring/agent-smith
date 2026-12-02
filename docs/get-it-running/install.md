@@ -1,7 +1,7 @@
 # Install
 
 !!! info "Formerly Agent Smith"
-    codeably was called Agent Smith until November 2026. The CLI, the config file `agentsmith.yml` and the images still carry that name; their rename follows.
+    codeably was called Agent Smith until November 2026. The CLI, the config file `codeably.yml` and the images still carry that name; their rename follows.
 
 <p class="cb-lead">Three ways to get codeably on a machine. Pick the one that matches how you plan to run it. The current release is <strong>0.248.0</strong><!-- x-release-please-version -->.</p>
 
@@ -28,7 +28,7 @@ agent-smith --help
 ```
 <!-- x-release-please-end -->
 
-The CLI reads its whole configuration from `agentsmith.yml`. It looks for `./.codeably/agentsmith.yml`, then `./config/agentsmith.yml`, then `~/.agentsmith/agentsmith.yml`, and `--config /path/to/agentsmith.yml` overrides all of it. (A *server* is different. It keeps its configuration in the database and reads only two blocks from this file, as [Where configuration lives](../configure-it/index.md) explains. For the CLI, the file is everything.) Minimal shape, and the [first run](first-run.md) page walks you through it:
+The CLI reads its whole configuration from `codeably.yml`. It looks for `./.codeably/codeably.yml`, then `./config/codeably.yml`, then `~/.codeably/codeably.yml`, and `--config /path/to/codeably.yml` overrides all of it. (A *server* is different. It keeps its configuration in the database and reads only two blocks from this file, as [Where configuration lives](../configure-it/index.md) explains. For the CLI, the file is everything.) Minimal shape, and the [first run](first-run.md) page walks you through it:
 
 ```yaml
 # yaml-language-server: $schema=https://raw.githubusercontent.com/codeably-ai/codeably/main/config/agentsmith.schema.json
@@ -89,10 +89,10 @@ docker pull redis:7-alpine
 ```
 <!-- x-release-please-end -->
 
-The full compose walkthrough is on the [docker-compose host page](../host-it/docker-compose.md). The `agentsmith.yml` you put next to the compose file is the bootstrap slice, so `persistence:` and `secrets:` and nothing else. Set the secret env vars, `docker compose up -d`, then open the dashboard on port 3000 and build the catalog in the [Config studio](../configure-it/config-studio.md).
+The full compose walkthrough is on the [docker-compose host page](../host-it/docker-compose.md). The `codeably.yml` you put next to the compose file is the bootstrap slice, so `persistence:` and `secrets:` and nothing else. Set the secret env vars, `docker compose up -d`, then open the dashboard on port 3000 and build the catalog in the [Config studio](../configure-it/config-studio.md).
 
 !!! tip "Set a master key now"
-    To store tokens in the studio instead of the environment, the server needs a master key: `openssl rand -base64 32`, set as `AGENTSMITH_SECRET_MASTER_KEY` in the `.env` file. Keep a copy; without it stored values can't be opened. See [Secrets](../configure-it/secrets.md). If you already have a full config file from a CLI setup, `agent-smith config import ./agentsmith.yml` seeds the database from it in one go.
+    To store tokens in the studio instead of the environment, the server needs a master key: `openssl rand -base64 32`, set as `AGENTSMITH_SECRET_MASTER_KEY` in the `.env` file. Keep a copy; without it stored values can't be opened. See [Secrets](../configure-it/secrets.md). If you already have a full config file from a CLI setup, `agent-smith config import ./codeably.yml` seeds the database from it in one go.
 
 ## Kubernetes
 
@@ -102,7 +102,7 @@ The server needs:
 - A `ServiceAccount` with permission to create / delete pods in the same namespace (the sandbox pods).
 - A `Service` of type `ClusterIP` (you'll front it with whatever ingress your cluster uses).
 - A `Secret` with your AI provider key and your tracker token, and `AGENTSMITH_SECRET_MASTER_KEY` if admins should store tokens in the studio ([Secrets](../configure-it/secrets.md)).
-- A `ConfigMap` mounted at `/app/config/agentsmith.yml`, carrying the bootstrap slice (`persistence:` and `secrets:`). The catalog lives in the database.
+- A `ConfigMap` mounted at `/app/config/codeably.yml`, carrying the bootstrap slice (`persistence:` and `secrets:`). The catalog lives in the database.
 - An init-container (the server image) running `database migrate` — the server never migrates its own database on startup, by design.
 
 ## Pinning versions

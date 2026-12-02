@@ -2,7 +2,7 @@ namespace AgentSmith.Contracts.Models.Configuration;
 
 /// <summary>
 /// 2026-11-23-31dci: how long a ticket may wait on nobody — for its model place, for sandbox capacity, for the restart
-/// after a stopped server — before its hold becomes an admin's, from agentsmith.yml's top-level <c>holds:</c> block. A
+/// after a stopped server — before its hold becomes an admin's, from codeably.yml's top-level <c>holds:</c> block. A
 /// wait that long means something outside the run is wrong. Read when a hold is read; nothing runs in the background.
 /// </summary>
 public sealed class HoldsConfig

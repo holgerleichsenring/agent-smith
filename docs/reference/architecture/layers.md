@@ -76,7 +76,7 @@ Infrastructure that needs no external service.
 
 | Service | Purpose |
 |---------|---------|
-| `YamlConfigurationLoader` | Loads and validates `agentsmith.yml` |
+| `YamlConfigurationLoader` | Loads and validates `codeably.yml` |
 | `DbConfigStore` | Serves the configuration from the database on a server |
 | `SecretsProvider` | Resolves secrets from environment variables |
 | `YamlSkillLoader` | Loads skill definitions from the catalog |
@@ -124,7 +124,7 @@ The relational store behind run records, projections, the configuration and the 
 
 **Project:** `AgentSmith.Cli` | **References:** Application, Infrastructure, Infrastructure.Persistence(.SqlServer, .Postgresql), Infrastructure.Migration
 
-The console tool: one run, then exit. It reads its whole configuration from `agentsmith.yml` and runs its sandbox in-process.
+The console tool: one run, then exit. It reads its whole configuration from `codeably.yml` and runs its sandbox in-process.
 
 | Verb | Purpose |
 |------|---------|

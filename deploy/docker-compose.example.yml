@@ -31,12 +31,12 @@
 #
 # Two things to set before this template runs:
 #   1. The bind-mount target for /app/config below — replace the placeholder
-#      with the absolute path to the directory containing your agentsmith.yml.
+#      with the absolute path to the directory containing your codeably.yml.
 #      p0349: for the SERVER this file is the BOOTSTRAP slice only — it reads
 #      just `persistence:` + `secrets:` from it. Real configuration (agents,
 #      trackers, repos, projects, triggers, settings) lives in the DB: edit it
 #      in the Config Studio (dashboard profile below), or seed an empty DB once:
-#        docker compose -f deploy/docker-compose.yml run --rm agentsmith config import /app/config/agentsmith.yml
+#        docker compose -f deploy/docker-compose.yml run --rm agentsmith config import /app/config/codeably.yml
 #      (The one-shot CLI pipelines keep reading the full file directly.)
 #   2. AGENTSMITH_VERSION in your .env (or shell) — ONE knob pins every image
 #      tag below to a released agent-smith version (default is the current
@@ -65,7 +65,7 @@ services:
     env_file:
       - ../.env
     volumes:
-      - /path/to/your/agentsmith/config:/app/config   # REPLACE — directory containing your agentsmith.yml
+      - /path/to/your/agentsmith/config:/app/config   # REPLACE — directory containing your codeably.yml
       - ${SSH_KEY_PATH:-~/.ssh}:/home/agentsmith/.ssh:ro
       - /var/run/docker.sock:/var/run/docker.sock    # for Nuclei/Spectral tool containers
       - agentsmith-db:/var/lib/agentsmith            # so `config import/export` and `database migrate` hit the server's DB
@@ -127,7 +127,7 @@ services:
   # the agentsmith-db volume, so it migrates the SQLite file the server then reads.
   # Migrating on app startup is bad practice; this is the single explicit step.
   # For an external DB (Postgres/SQLServer), point persistence.connection_string
-  # in agentsmith.yml at it — this same job migrates it.
+  # in codeably.yml at it — this same job migrates it.
   migrate:
     # Mirrors the server build: without its own build block, `up --build` would
     # run a stale pinned image against a newer schema. 2026-11-22-747db: the
@@ -148,7 +148,7 @@ services:
       # server together — set as a pair they replace the config file's persistence
       # block, and one without the other is refused with a startup finding.
       - ../.env
-    command: ["database", "migrate", "--config", "/app/config/agentsmith.yml"]  # the server image's ENTRYPOINT is `dotnet AgentSmith.Server.dll`
+    command: ["database", "migrate"]  # the server image's ENTRYPOINT is `dotnet AgentSmith.Server.dll`
     volumes:
       - /path/to/your/agentsmith/config:/app/config   # REPLACE — same path as the agentsmith service above
       - agentsmith-db:/var/lib/agentsmith

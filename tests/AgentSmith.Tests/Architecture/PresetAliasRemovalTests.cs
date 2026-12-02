@@ -51,13 +51,13 @@ public sealed class PresetAliasRemovalTests
     {
         // The sample is what an operator copies, so a retired name in it is a configuration
         // that fails at its first ticket — and the spec that deletes the name owns the sample.
-        var sample = Path.Combine(ArchitectureSources.RepositoryRoot, "config", "agentsmith.example.yml");
+        var sample = Path.Combine(ArchitectureSources.RepositoryRoot, "config", "codeably.example.yml");
         var offenders = File.ReadAllLines(sample)
             .Select((line, i) => (Line: line, Number: i + 1))
             .Where(l => !l.Line.TrimStart().StartsWith('#'))
             .Where(l => RetiredPipelineNames.Replacements.Keys.Any(
                 retired => Regex.IsMatch(l.Line, $"(?<![A-Za-z0-9-]){Regex.Escape(retired)}(?![A-Za-z0-9-])")))
-            .Select(l => $"agentsmith.example.yml:{l.Number}: {l.Line.Trim()}")
+            .Select(l => $"codeably.example.yml:{l.Number}: {l.Line.Trim()}")
             .ToList();
 
         offenders.Should().BeEmpty("\n  " + string.Join("\n  ", offenders));
