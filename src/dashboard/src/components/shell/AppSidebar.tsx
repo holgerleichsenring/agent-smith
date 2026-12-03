@@ -245,7 +245,7 @@ function ThemeBrand({ theme, collapsed }: { theme: ThemeAnswer; collapsed: boole
   const logo = themeLogoUrl(theme);
   return (
     <>
-      <span className="sb-logo" data-testid="sidebar-theme-logo" aria-hidden="true">
+      <span className={logo ? "sb-logo has-image" : "sb-logo"} data-testid="sidebar-theme-logo" aria-hidden="true">
         {logo ? <img src={logo} alt="" /> : name.slice(0, 1).toUpperCase()}
       </span>
       {!collapsed && (

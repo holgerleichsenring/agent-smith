@@ -14,7 +14,7 @@ import { useT } from "@/hooks/useT";
 import { useSetting } from "./useSetting";
 import { SETTING_ICON } from "./settings";
 import { TOKEN_LABEL, VARIANT_LABEL, downloadDesignMd } from "./appearanceLabels";
-import { ThemeFromScreenshots } from "./ThemeFromScreenshots";
+import { storedThemeRead, ThemeFromScreenshots } from "./ThemeFromScreenshots";
 
 // 2026-12-03-2ab4c: Config Studio → Appearance, under This installation. The installation's theme by hand: name,
 // subtitle, logo, sidebar, and per variant the nine colours, the font and the radius. The pickers write only their own
@@ -44,6 +44,13 @@ export function AppearancePage() {
   const [raw, setRaw] = useState(false);
   const [tab, setTab] = useState<AppearanceTab>("hand");
   const [shotsOpened, setShotsOpened] = useState(false);
+  // A read started before leaving the page reopens on its own tab (storedThemeRead) — after mount, as storage is the
+  // browser's and the first render must match the server's.
+  useEffect(() => {
+    if (storedThemeRead() === null) return;
+    setTab("shots");
+    setShotsOpened(true);
+  }, []);
   const [problems, setProblems] = useState<string[] | null>(null);
   const [checkError, setCheckError] = useState<string | null>(null);
   const [states, setStates] = useState<Record<string, string>>({});
