@@ -71,6 +71,7 @@ public static class EventTypeResolver
         EventType.PocDeployed => typeof(PocDeployedEvent), // 2026-11-23-c81eb
         EventType.PocActed => typeof(PocActedEvent), // 2026-11-23-c81ed
         EventType.BranchPushed => typeof(BranchPushedEvent), // 2026-11-25-098f
+        EventType.ThemeDraftRead => typeof(ThemeDraftReadEvent), // 2026-12-03-2ab4d
         _ => null
     };
 

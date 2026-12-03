@@ -1365,6 +1365,18 @@ export async function checkThemeDraft(draft: ThemeSetting, signal?: AbortSignal)
   return answer.problems;
 }
 
+export const THEME_READ_PATH = "/api/config/theme/read";
+
+/** 2026-12-03-2ab4d: screenshots of a target UI start a theme-read run on the installation (config.write). The answer
+ *  is the run's id at once; the draft arrives as that run's ThemeDraftRead event. A refusal throws with the server's
+ *  sentence as its reason. */
+export async function readThemeFromScreenshots(files: File[], signal?: AbortSignal): Promise<string> {
+  const form = new FormData();
+  for (const file of files) form.append("images", file, file.name);
+  const res = await apiFetch(THEME_READ_PATH, { method: "POST", body: form, signal });
+  return (await readJson<{ runId: string }>(res, THEME_READ_PATH)).runId;
+}
+
 /** Maps each settings key to its wire shape. */
 export interface SettingShapes {
   orchestrator: OrchestratorSetting;

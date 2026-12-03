@@ -17,4 +17,7 @@ public static partial class CommandNames
 
     /// <summary>2026-11-29-c7c2f: applies one confirmed admin repair — a queue entry, a series or a transcript.</summary>
     public const string ApplyRepair = "ApplyRepairCommand";
+
+    /// <summary>2026-12-03-2ab4d: drafts a theme DESIGN.md from screenshots on the admin agent, checked by the theme rule.</summary>
+    public const string ReadThemeFromImages = "ReadThemeFromImagesCommand";
 }

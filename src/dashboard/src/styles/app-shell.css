@@ -230,6 +230,18 @@
 .mock-config .ap-checks li.warn .ap-mark { color: var(--run); }
 .mock-config .ap-note { font-size: 12.5px; color: var(--ink-3); margin: 10px 0 0; }
 .mock-config .ap-error { font-size: 13px; color: var(--bad); margin: 10px 0 0; overflow-wrap: anywhere; }
+/* 2026-12-03-2ab4d: the From screenshots tab — drop zone, the browser's own thumbnails, the drafted tokens. */
+.mock-config .ap-tabs { margin-bottom: 14px; }
+.mock-config .ap-drop { display: flex; flex-direction: column; gap: 4px; align-items: center; border: 1.5px dashed var(--line); border-radius: 10px; padding: 18px; text-align: center; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+.mock-config .ap-drop small { color: var(--ink-3); font-size: 12px; }
+.mock-config .ap-drop:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
+.mock-config .ap-shots { display: flex; gap: 10px; margin: 12px 0 0; }
+.mock-config .ap-shot { flex: 1; min-width: 0; height: 70px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+.mock-config .ap-extract { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+.mock-config .ap-extract td { padding: 6px 4px; border-top: 1px solid var(--line-2); color: var(--ink); }
+.mock-config .ap-extract td:last-child { text-align: right; white-space: nowrap; }
+.mock-config .ap-extract code { font: 12.5px var(--mono); }
+.mock-config .ap-sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; border: 1px solid var(--line); }
 @media (max-width: 820px) {
   .mock-config .ap-grid { grid-template-columns: minmax(0, 1fr); }
 }

@@ -537,6 +537,37 @@ export const configMessages = {
 
   // --- 2026-12-03-2ab4c: Config Studio → Appearance ---
   "config.appearance.byHand": { en: "By hand", de: "Von Hand" },
+  // 2026-12-03-2ab4d: the From screenshots tab.
+  "config.appearance.tabs": { en: "How to set the theme", de: "Wie das Theme entsteht" },
+  "config.appearance.fromShots": { en: "From screenshots", de: "Aus Screenshots" },
+  "config.appearance.shots.drop": {
+    en: "Drop 1 to {max} screenshots of the target UI here, or choose them",
+    de: "1 bis {max} Screenshots der Ziel-Oberfläche hier ablegen oder auswählen",
+  },
+  "config.appearance.shots.dropHint": { en: "PNG, JPEG or WebP, up to 5 MB each", de: "PNG, JPEG oder WebP, je bis 5 MB" },
+  "config.appearance.shots.private": {
+    en: "A run on this installation shows them to the admin agent's model; they are not stored.",
+    de: "Ein Lauf auf dieser Installation zeigt sie dem Modell des Admin-Agenten; gespeichert werden sie nicht.",
+  },
+  "config.appearance.shots.refused": { en: "The screenshots were not read: {reason}", de: "Die Screenshots wurden nicht gelesen: {reason}" },
+  "config.appearance.shots.reading": {
+    en: "Reading the screenshots ({count}) in a run…",
+    de: "Die Screenshots ({count}) werden in einem Lauf gelesen…",
+  },
+  "config.appearance.shots.finished": {
+    en: "Run finished: DESIGN.md drafted from the screenshots ({count}). Review, then apply.",
+    de: "Lauf beendet: DESIGN.md aus den Screenshots ({count}) entworfen. Prüfen, dann übernehmen.",
+  },
+  "config.appearance.shots.failed": {
+    en: "The run ended without a draft: {reason}",
+    de: "Der Lauf endete ohne Entwurf: {reason}",
+  },
+  "config.appearance.shots.run": { en: "Open the run", de: "Lauf öffnen" },
+  "config.appearance.shots.problems": {
+    en: "The theme check still names these after one retry. Fix them in the form after applying.",
+    de: "Die Theme-Prüfung nennt nach einem zweiten Versuch noch diese Punkte. Nach dem Übernehmen im Formular beheben.",
+  },
+  "config.appearance.shots.apply": { en: "Apply to the form", de: "Ins Formular übernehmen" },
   "config.appearance.productName": { en: "Product name", de: "Produktname" },
   "config.appearance.subtitle": { en: "Subtitle", de: "Untertitel" },
   "config.appearance.logo": { en: "Logo (PNG, JPEG or WebP, square)", de: "Logo (PNG, JPEG oder WebP, quadratisch)" },

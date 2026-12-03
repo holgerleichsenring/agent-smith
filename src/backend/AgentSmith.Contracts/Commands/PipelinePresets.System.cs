@@ -31,6 +31,7 @@ public static partial class PipelinePresets
         [AdminTurnName] = PipelineOrigin.Work, [ConfigName] = PipelineOrigin.Work, [SecretName] = PipelineOrigin.Work, [RepairName] = PipelineOrigin.Work,
         [ProjectSecretsName] = PipelineOrigin.Work, // 2026-11-30-9f35a
         [PocTargetInstallName] = PipelineOrigin.Work,
+        [ThemeReadName] = PipelineOrigin.Work, // 2026-12-03-2ab4d
 
         [SeriesRunName] = PipelineOrigin.System, [SeriesVerifyName] = PipelineOrigin.System,
         [RefreshBaseName] = PipelineOrigin.System, [BranchCleanupName] = PipelineOrigin.System,

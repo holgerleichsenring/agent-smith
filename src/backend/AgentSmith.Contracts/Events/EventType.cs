@@ -22,9 +22,8 @@ public enum EventType
     // p0184: ticket detail event (L1Run tier): title, description, state, labels, attachment
     // count — fills the Fetch-ticket step body and feeds RunSnapshot.TicketTitle.
     TicketFetched = 26,
-    // p0205: per-run catalog binding (version/source/url/counts/from-cache),
-    // emitted by the visible LoadCatalog step. Distinct from the system-scoped
-    // SkillCatalogLoadedEvent on the System page.
+    // p0205: per-run catalog binding (version/source/url/counts/from-cache), emitted by the visible LoadCatalog step.
+    // Distinct from the system-scoped SkillCatalogLoadedEvent on the System page.
     CatalogLoaded = 27,
     // p0223: per-repo outcome of the commit/PR step — opened (with URL),
     // no-changes (benign, no PR needed), or a genuine failure (with reason).
@@ -110,11 +109,12 @@ public enum EventType
     // 2026-11-17-d6fbc: one verify pass as data — stages per repository, stale derivations; 3863f: a deploy's pull request or pipeline run, followed by the server.
     VerifyPassRecorded = 91,
     DeployDelivered = 92,
-    // 2026-11-22-e812: the run rewrote its ticket's text from the approved specs; 933db: a poc-deploy run validated a PoC revision; 933dc: one lifted a block; c81eb: one committed it to the deploy folder; c81ed: a lifecycle act committed; 098f: a run pushed a head (BranchPushed).
+    // 2026-11-22-e812: the run rewrote its ticket's text from the approved specs; 933db: a poc-deploy run validated a PoC revision; 933dc: one lifted a block; c81eb: one committed it to the deploy folder; c81ed: a lifecycle act committed; 098f: a run pushed a head (BranchPushed); 2ab4d: a theme-read run drafted a DESIGN.md (ThemeDraftRead).
     TicketTextRewritten = 93,
     PocImported = 94,
     PocOverruled = 95,
     PocDeployed = 96,
     PocActed = 97,
     BranchPushed = 98,
+    ThemeDraftRead = 99,
 }

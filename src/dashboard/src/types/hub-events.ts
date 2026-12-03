@@ -63,6 +63,8 @@ export enum EventType {
   PocActed = 97,
   // 2026-11-25-098f: a run pushed a head of its branch.
   BranchPushed = 98,
+  // 2026-12-03-2ab4d: a theme-read run drafted a DESIGN.md from screenshots.
+  ThemeDraftRead = 99,
 }
 
 interface RunEventBase {
@@ -894,6 +896,14 @@ export interface BranchPushedEvent extends RunEventBase {
   sha: string;
 }
 
+/** 2026-12-03-2ab4d: a theme-read run drafted a theme DESIGN.md from screenshots; problems are what the theme rule still
+ *  names after the one retry, empty when it passes. Nothing is saved. Mirrors C# ThemeDraftReadEvent. */
+export interface ThemeDraftReadEvent extends RunEventBase {
+  type: EventType.ThemeDraftRead;
+  designMd: string;
+  problems: string[];
+}
+
 /** 2026-11-18-3863f: a deploy delivered — its pull request, or the pipeline run it started (null id: the host did
  *  not name it). Mirrors C# DeployDeliveredEvent. */
 export interface DeployDeliveredEvent extends RunEventBase {
@@ -1008,7 +1018,8 @@ export type RunEvent =
   | PocOverruledEvent
   | PocDeployedEvent
   | PocActedEvent
-  | BranchPushedEvent;
+  | BranchPushedEvent
+  | ThemeDraftReadEvent;
 
 /** p0327: the pending question of a status="waiting_for_input" run, joined
  *  from its checkpoint row at query time (REST detail only). */

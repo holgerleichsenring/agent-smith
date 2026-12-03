@@ -9,11 +9,12 @@ import {
   BRAND_TOKENS, STATE_TOKENS, SURFACE_TOKENS, THEME_VARIANTS, brandNearState, colourEdit, editFrontmatter,
   previewStyleText, readDraft, readPalette, REQUIRED_TOKENS, shipsVariant, tokenKey, variantEdits, type FrontmatterEdit,
 } from "@/lib/themeDraft";
-import type { TextKey } from "@/lib/i18n/translate";
 import { RefusalSurface } from "@/components/shell/RefusalSurface";
 import { useT } from "@/hooks/useT";
 import { useSetting } from "./useSetting";
 import { SETTING_ICON } from "./settings";
+import { TOKEN_LABEL, VARIANT_LABEL, downloadDesignMd } from "./appearanceLabels";
+import { ThemeFromScreenshots } from "./ThemeFromScreenshots";
 
 // 2026-12-03-2ab4c: Config Studio → Appearance, under This installation. The installation's theme by hand: name,
 // subtitle, logo, sidebar, and per variant the nine colours, the font and the radius. The pickers write only their own
@@ -22,28 +23,12 @@ import { SETTING_ICON } from "./settings";
 // own: a brand that looks like a state colour. Save is the settings PUT; 'Back to codeably' saves an empty DESIGN.md.
 
 export const PREVIEW_STYLE_ID = "theme-preview";
+type AppearanceTab = "hand" | "shots";
+const TABS: { key: AppearanceTab; label: "config.appearance.byHand" | "config.appearance.fromShots" }[] = [
+  { key: "hand", label: "config.appearance.byHand" },
+  { key: "shots", label: "config.appearance.fromShots" },
+];
 const CHECK_DELAY_MS = 400;
-
-const TOKEN_LABEL: Record<string, TextKey> = {
-  "app-brand": "config.appearance.token.brand",
-  "app-on-brand": "config.appearance.token.onBrand",
-  "app-ground": "config.appearance.token.ground",
-  "app-side": "config.appearance.token.side",
-  "app-panel": "config.appearance.token.panel",
-  "app-line": "config.appearance.token.line",
-  "app-text": "config.appearance.token.text",
-  "app-text-soft": "config.appearance.token.textSoft",
-  "app-mute": "config.appearance.token.mute",
-  "app-needs": "config.appearance.token.needs",
-  "app-proven": "config.appearance.token.proven",
-  "app-stopped": "config.appearance.token.stopped",
-  "app-person": "config.appearance.token.person",
-};
-
-const VARIANT_LABEL: Record<ThemeVariantName, TextKey> = {
-  dark: "config.appearance.variant.dark",
-  light: "config.appearance.variant.light",
-};
 
 /** The logo's media type from its first base64 characters (PNG, JPEG, WebP — what the server accepts). */
 function logoDataUrl(base64: string): string {
@@ -57,6 +42,7 @@ export function AppearancePage() {
   const [draft, setDraft] = useState<ThemeSetting | null>(null);
   const [variant, setVariant] = useState<ThemeVariantName>(() => resolvedAppearance());
   const [raw, setRaw] = useState(false);
+  const [tab, setTab] = useState<AppearanceTab>("hand");
   const [problems, setProblems] = useState<string[] | null>(null);
   const [checkError, setCheckError] = useState<string | null>(null);
   const [states, setStates] = useState<Record<string, string>>({});
@@ -160,12 +146,12 @@ export function AppearancePage() {
     reader.readAsDataURL(file);
   };
 
-  const download = () => {
-    if (typeof URL.createObjectURL !== "function") return;
-    const url = URL.createObjectURL(new Blob([draft.designMd], { type: "text/markdown" }));
-    const link = Object.assign(document.createElement("a"), { href: url, download: "DESIGN.md" });
-    link.click();
-    URL.revokeObjectURL(url);
+  const download = () => downloadDesignMd(draft.designMd);
+
+  // 2026-12-03-2ab4d: a draft read from screenshots replaces the form's DESIGN.md — no request; the operator saves it.
+  const applyRead = (designMd: string) => {
+    patch({ designMd });
+    setTab("hand");
   };
 
   const onSave = async (next: ThemeSetting) => {
@@ -199,7 +185,20 @@ export function AppearancePage() {
       <main className="main">
         {header}
         <div className="ap-grid">
-          <section className="ap-card" aria-label={t("config.appearance.byHand")}>
+          <section className="ap-card" aria-label={t(tab === "hand" ? "config.appearance.byHand" : "config.appearance.fromShots")}>
+            <div className="dtabs ap-tabs" role="tablist" aria-label={t("config.appearance.tabs")}>
+              {TABS.map(({ key, label }) => (
+                <button
+                  key={key} type="button" role="tab" aria-selected={tab === key}
+                  className={tab === key ? "dtab on" : "dtab"}
+                  onClick={() => setTab(key)}
+                  data-testid={`appearance-tab-${key}`}
+                >
+                  {t(label)}
+                </button>
+              ))}
+            </div>
+            {tab === "shots" ? <ThemeFromScreenshots onApply={applyRead} /> : <>
             <div className="ap-fields">
               <label className="ap-field">
                 {t("config.appearance.productName")}
@@ -295,6 +294,7 @@ export function AppearancePage() {
                 data-testid="appearance-raw"
               />
             )}
+            </>}
           </section>
 
           <section className="ap-card" aria-labelledby="appearance-checks">

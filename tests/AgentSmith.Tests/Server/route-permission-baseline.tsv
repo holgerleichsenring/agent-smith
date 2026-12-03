@@ -170,6 +170,7 @@ POST	/api/config/repos	config.write	-
 POST	/api/config/secret-values/rewrap	secrets.write	-
 POST	/api/config/secrets	secrets.write	-
 POST	/api/config/settings/theme/check	config.read	-
+POST	/api/config/theme/read	config.write	-
 POST	/api/config/trackers	config.write	-
 POST	/api/config/trackers/check	config.write,diagnostics.probe	-
 POST	/api/config/trackers/validate	config.write	-
