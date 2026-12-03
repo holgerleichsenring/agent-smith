@@ -53,6 +53,11 @@ export const coreMessages = {
   "shell.profile.appearanceSystem": { en: "System", de: "System" },
   "shell.profile.appearanceLight": { en: "Light", de: "Hell" },
   "shell.profile.appearanceDark": { en: "Dark", de: "Dunkel" },
+  // 2026-12-03-2ab4c: the sidebar foot under an installation theme; the product name stays as written.
+  "shell.poweredBy": { en: "powered by", de: "powered by" },
+  "shell.poweredByLabel": { en: "powered by codeably.ai", de: "powered by codeably.ai" },
+  // 2026-12-03-2ab4c: an installation theme with one variant fixes it for everyone.
+  "shell.profile.appearancePinned": { en: "{variant}, set by this installation", de: "{variant}, von dieser Installation festgelegt" },
 
   // --- system: model quota on the connection check (2026-11-22-66e4a) ---
   "quota.title": { en: "Model quota", de: "Modell-Kontingent" },

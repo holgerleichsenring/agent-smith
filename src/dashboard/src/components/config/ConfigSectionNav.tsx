@@ -66,6 +66,8 @@ export function ConfigSectionNav() {
       <SectionNavGroup label={t("config.nav.thisInstallation")} />
       <SectionNavItem label={t("config.nav.installation")} href="/config/installation" icon="⬡" active={at("/config/installation")} />
       <SectionNavItem label={t("config.nav.connectionCheck")} href="/config/connection-check" icon="◳" active={at("/config/connection-check")} />
+      {/* 2026-12-03-2ab4c: how this installation looks — not a limit or a cadence, so not under the settings. */}
+      <SectionNavItem label={t("config.nav.appearance")} href="/config/appearance" icon="◐" active={at("/config/appearance")} />
       <SectionNavItem
         label={t("config.nav.changes")}
         href="/config/changes"

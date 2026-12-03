@@ -31,6 +31,8 @@ import { POCS_HOME } from "@/lib/pocAccess";
 import { useShellScope } from "@/hooks/useShellScope";
 import { sidebarItems, type SidebarItemId } from "./sidebarItems";
 import { ProfileMenu } from "./ProfileMenu";
+import { useInstallationTheme } from "./InstallationThemeProvider";
+import { themeLogoUrl, type ThemeAnswer } from "@/lib/installationTheme";
 import { SidebarGroup, SidebarItem } from "./SidebarItem";
 
 // 2026-11-16-0440c: the approved flat sidebar. New work on top, then the work itself (Your move,
@@ -65,6 +67,7 @@ export function AppSidebar() {
   const openPrs = useOpenPrCount(full);
   const runningSeries = useSeriesRunCount(pathname, full); // 2026-11-23-31dcc
   const t = useT();
+  const theme = useInstallationTheme(); // 2026-12-03-2ab4c
   const recent = useRecentPlaces(pathname);
   // 2026-11-23-933da: what this caller sees — sidebarItems decides, from the known identity and GET /api/pocs.
   // 2026-12-01-7cfba: and the shell scope: nothing while it is unknown or the caller holds nothing yet.
@@ -96,17 +99,24 @@ export function AppSidebar() {
   };
 
   return (
-    <nav aria-label={t("shell.nav.main")} data-testid="app-sidebar" data-collapsed={collapsed ? "true" : "false"} className={cn("app-sidebar", collapsed && "collapsed")}>
+    <nav
+      aria-label={t("shell.nav.main")}
+      data-testid="app-sidebar"
+      data-collapsed={collapsed ? "true" : "false"}
+      className={cn("app-sidebar", collapsed && "collapsed", theme?.sidebar === "brand" && "brand")}
+    >
       <div className="sb-brand">
         {/* 2026-11-18-73ca: the brand is the way back to home. 2026-11-30-a950: the codeably.ai wordmark; collapsed (or on a
             narrow screen) the icon. */}
         <Link href={scope === "pocs" ? POCS_HOME : "/"} className="sb-brand-link" aria-label={t("shell.nav.home")} data-testid="sidebar-home">
-          <Terminal size={20} strokeWidth={2} aria-hidden="true" className="sb-brand-icon" />
-          {!collapsed && (
-            <span className="sb-brand-name" data-testid="sidebar-wordmark">
-              <span className="wm-code">code</span><span className="wm-ably">ably</span><span className="wm-ai">.ai</span>
-            </span>
-          )}
+          {theme ? <ThemeBrand theme={theme} collapsed={collapsed} /> : <>
+            <Terminal size={20} strokeWidth={2} aria-hidden="true" className="sb-brand-icon" />
+            {!collapsed && (
+              <span className="sb-brand-name" data-testid="sidebar-wordmark">
+                <span className="wm-code">code</span><span className="wm-ably">ably</span><span className="wm-ai">.ai</span>
+              </span>
+            )}
+          </>}
         </Link>
         {!ownBar && <button
           type="button"
@@ -223,6 +233,55 @@ export function AppSidebar() {
       ))}
 
       <ProfileMenu collapsed={collapsed} />
+      {theme && <PoweredBy collapsed={collapsed} />}
     </nav>
+  );
+}
+
+// 2026-12-03-2ab4c: an installation's theme names the product in the brand row — its logo (else the name's initial),
+// its name and subtitle; collapsed or narrow, the logo alone.
+function ThemeBrand({ theme, collapsed }: { theme: ThemeAnswer; collapsed: boolean }) {
+  const name = theme.productName ?? "";
+  const logo = themeLogoUrl(theme);
+  return (
+    <>
+      <span className="sb-logo" data-testid="sidebar-theme-logo" aria-hidden="true">
+        {logo ? <img src={logo} alt="" /> : name.slice(0, 1).toUpperCase()}
+      </span>
+      {!collapsed && (
+        <span className="sb-pname" data-testid="sidebar-theme-name">
+          {name}
+          {theme.subtitle && <small data-testid="sidebar-theme-subtitle">{theme.subtitle}</small>}
+        </span>
+      )}
+    </>
+  );
+}
+
+const CODEABLY_URL = "https://codeably.ai";
+
+// 2026-12-03-2ab4c: whenever a theme is active the foot says what it runs on, linking to codeably.ai; no setting hides
+// it. Collapsed (or narrow) a small codeably mark carries the same link.
+function PoweredBy({ collapsed }: { collapsed: boolean }) {
+  const t = useT();
+  return (
+    <div className={cn("sb-powered", collapsed && "collapsed")} data-testid="sidebar-powered-by">
+      {!collapsed && (
+        <span className="sb-powered-text">
+          {t("shell.poweredBy")} <a href={CODEABLY_URL} target="_blank" rel="noopener noreferrer" data-testid="sidebar-powered-by-link">codeably.ai</a>
+        </span>
+      )}
+      <a
+        href={CODEABLY_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="sb-powered-mark"
+        aria-label={t("shell.poweredByLabel")}
+        title={t("shell.poweredByLabel")}
+        data-testid="sidebar-powered-by-mark"
+      >
+        <Terminal size={14} strokeWidth={2} aria-hidden="true" />
+      </a>
+    </div>
   );
 }

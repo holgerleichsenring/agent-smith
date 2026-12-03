@@ -228,25 +228,35 @@ function LanguageSwitch() {
   );
 }
 
-/** 2026-12-03-2ab4a: light, dark or system for this browser, beside the language; the one chosen is checked. */
+/** 2026-12-03-2ab4a: light, dark or system for this browser, beside the language; the one chosen is checked.
+ *  2026-12-03-2ab4c: an installation theme that ships one variant fixes it — that variant is checked, the switch is
+ *  disabled and a line says the installation set it. */
 function AppearanceSwitch() {
   const t = useT();
-  const { choice } = useAppearance();
+  const { choice, pinned } = useAppearance();
   return (
-    <div className="sb-menu-lang" role="group" aria-label={t("shell.profile.appearance")} data-testid="profile-appearance">
-      {APPEARANCE_CHOICES.map((option) => (
-        <button
-          key={option}
-          type="button"
-          role="menuitemradio"
-          aria-checked={option === choice}
-          data-testid={`profile-appearance-${option}`}
-          onClick={() => chooseAppearance(option)}
-        >
-          {t(APPEARANCE_LABELS[option])}
-        </button>
-      ))}
-    </div>
+    <>
+      <div className="sb-menu-lang" role="group" aria-label={t("shell.profile.appearance")} data-testid="profile-appearance">
+        {APPEARANCE_CHOICES.map((option) => (
+          <button
+            key={option}
+            type="button"
+            role="menuitemradio"
+            aria-checked={option === (pinned ?? choice)}
+            disabled={pinned !== null}
+            data-testid={`profile-appearance-${option}`}
+            onClick={() => chooseAppearance(option)}
+          >
+            {t(APPEARANCE_LABELS[option])}
+          </button>
+        ))}
+      </div>
+      {pinned && (
+        <p className="sb-menu-note" data-testid="profile-appearance-pinned">
+          {t("shell.profile.appearancePinned", { variant: t(APPEARANCE_LABELS[pinned]) })}
+        </p>
+      )}
+    </>
   );
 }
 

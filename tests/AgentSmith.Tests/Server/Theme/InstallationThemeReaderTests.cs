@@ -52,6 +52,9 @@ public sealed class InstallationThemeReaderTests
         block[BrandSidebar.Side].Should().Be("#ff7a3d");
         block[BrandSidebar.Text].Should().Be("#090c12");
         block[BrandSidebar.Focus].Should().Be("#090c12");
+        block[BrandSidebar.TextSoft].Should().Be("#090c12");
+        block[BrandSidebar.Mute].Should().Be("#090c12");
+        block[BrandSidebar.Faint].Should().Be("#090c12");
         block[BrandSidebar.Hover].Should().Be(HexColor.Parse("#090c12")!.Value.Mix(14, HexColor.Parse("#ff7a3d")!.Value).ToString());
     }
 

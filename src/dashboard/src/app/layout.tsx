@@ -7,6 +7,7 @@ import { DegradedBanner } from "@/components/shell/DegradedBanner";
 import { BuildMismatchBanner } from "@/components/shell/BuildMismatchBanner";
 import { AuthMisconfigurationBanner } from "@/components/shell/AuthMisconfigurationBanner";
 import { SignInGate } from "@/components/shell/SignInGate";
+import { InstallationThemeProvider } from "@/components/shell/InstallationThemeProvider";
 import { ShellScopeGate } from "@/components/shell/ShellScopeGate";
 import { ShellScopeProvider } from "@/components/shell/ShellScopeProvider";
 import { ConfigCatalogProvider } from "@/components/config/ConfigCatalogProvider";
@@ -70,6 +71,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   document. Each gets its own boundary. */}
                 {/* 2026-11-16-0440c: the flat sidebar runs the full height on the left;
                   the top bar and the scrolling main share the column beside it. */}
+                {/* 2026-12-03-2ab4c: the installation's theme, above SignInGate and outside the routes' boundary: the
+                  shell shows it before anyone signs in. */}
+                <InstallationThemeProvider>
                 <div className="app-shell">
                   <RenderBoundary surface="shell.surface.sidebar">
                     <AppSidebar />
@@ -106,6 +110,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     </main>
                   </div>
                 </div>
+                </InstallationThemeProvider>
                 </TicketListProvider>
                 </TicketBucketFilterProvider>
               </RunBucketFilterProvider>

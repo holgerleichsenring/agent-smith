@@ -5,7 +5,7 @@ import { RuntimeSettingsProvider } from "@/lib/runtimeSettings/RuntimeSettingsPr
 import { DEFAULT_RUNTIME_SETTINGS } from "@/lib/runtimeSettings/runtimeSettings";
 import { __resetAccessTokenStoreForTests, getAccessTokenStore } from "@/lib/auth/AccessTokenStore";
 import type { CallerIdentity } from "@/lib/identityApi";
-import { resetAppearance } from "@/lib/appearance";
+import { pinAppearance, resetAppearance } from "@/lib/appearance";
 
 // 2026-11-16-0440c: the profile at the sidebar's foot. It holds every setting the sidebar does
 // not (configuration, access, installation, system) and the account, keeping the two properties
@@ -212,5 +212,16 @@ describe("ProfileMenu", () => {
     expect(screen.getByTestId("profile-appearance-light")).toHaveAttribute("aria-checked", "true");
     fireEvent.click(screen.getByTestId("profile-appearance-dark"));
     expect(document.documentElement.getAttribute("data-appearance")).toBe("dark");
+  });
+
+  // 2026-12-03-2ab4c: a theme that ships one variant fixes it — the switch shows that one, disabled, and says who set it.
+  it("Profile_AppearanceSwitch_PinnedByTheInstallation_IsDisabledAndSaysSo", () => {
+    resetAppearance();
+    pinAppearance("light");
+    renderProfile("");
+    open();
+    expect(screen.getByTestId("profile-appearance-light")).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByTestId("profile-appearance-dark")).toBeDisabled();
+    expect(screen.getByTestId("profile-appearance-pinned")).toHaveTextContent("Light, set by this installation");
   });
 });

@@ -69,16 +69,30 @@ public sealed class ThemeRuleTests
     }
 
     [Fact]
-    public void Problems_BrandSidebar_ChecksOnBrandOnBrand_AndTheBlocksText()
+    public void Problems_BrandSidebar_ChecksOnBrandOnBrand_Once()
     {
         var dark = ThemeSamples.Dark();
         (dark["app-brand"], dark["app-on-brand"]) = ("#ffd400", "#ffffff");
 
         var problems = ThemeRule.Problems(Theme(dark, ThemeConfig.SidebarBrand));
 
-        problems.Should().Contain(p => p.Contains("app-on-brand #ffffff on app-brand #ffd400"));
-        problems.Should().Contain(p => p.Contains("the brand sidebar's text-soft") && p.Contains("on app-brand #ffd400"));
+        problems.Should().ContainSingle(p => p.Contains("on app-brand #ffd400"))
+            .Which.Should().Contain("app-on-brand #ffffff on app-brand #ffd400");
     }
+
+    [Fact]
+    public void Problems_TheRepoLightVariant_WithTheBrandSidebar_IsLegible()
+    {
+        // 2026-12-03-2ab4c: #ffffff on #c84a12 is 4.73:1 — any mix of the on-brand toward the brand fell below 4.5.
+        var theme = new ThemeConfig { DesignMd = ThemeSamples.Design(light: ThemeSamples.Light()), Sidebar = ThemeConfig.SidebarBrand };
+
+        ThemeRule.Problems(theme).Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Problems_TheRepoDesignMd_WithTheBrandSidebar_IsLegible() =>
+        ThemeRule.Problems(new ThemeConfig { DesignMd = ThemeSamples.RepoDesignMd(), Sidebar = ThemeConfig.SidebarBrand })
+            .Should().BeEmpty();
 
     [Fact]
     public void Problems_BrandSidebar_DoesNotJudgeTheNeutralSidebar()

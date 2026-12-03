@@ -1003,7 +1003,8 @@ export type SettingKey =
   | "branch_cleanup"
   | "tickets"
   | "holds"
-  | "pocs";
+  | "pocs"
+  | "theme";
 
 export interface OrchestratorSetting {
   maxRunWallTimeSeconds: number;
@@ -1347,6 +1348,23 @@ export interface BranchCleanupSetting {
   intervalSeconds: number;
 }
 
+/** 2026-12-03-2ab4c: the installation theme (codeably.yml theme:, 2026-12-03-2ab4b). An empty designMd is no theme;
+ *  logo is the image's bytes in base64. Edited on the Appearance page, not in the settings rail. */
+export interface ThemeSetting {
+  designMd: string;
+  productName: string | null;
+  subtitle: string | null;
+  sidebar: string;
+  logo: string | null;
+  logoMaxKb: number;
+}
+
+/** 2026-12-03-2ab4c: what the theme rule finds in a draft, without saving it — the rule a save runs (config.read). */
+export async function checkThemeDraft(draft: ThemeSetting, signal?: AbortSignal): Promise<string[]> {
+  const answer = await sendJson<{ problems: string[] }>("POST", "/api/config/settings/theme/check", draft, signal);
+  return answer.problems;
+}
+
 /** Maps each settings key to its wire shape. */
 export interface SettingShapes {
   orchestrator: OrchestratorSetting;
@@ -1367,6 +1385,7 @@ export interface SettingShapes {
   tickets: TicketsSetting;
   holds: HoldsSetting;
   pocs: PocsSetting;
+  theme: ThemeSetting;
 }
 
 export type SettingValue = SettingShapes[SettingKey];

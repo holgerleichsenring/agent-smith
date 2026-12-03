@@ -33,9 +33,12 @@ beforeEach(async () => {
 beforeEach(async () => {
   try {
     window.localStorage.removeItem("codeably.appearance");
+    window.localStorage.removeItem("codeably.theme"); // 2026-12-03-2ab4c: and no cached installation theme
   } catch {
     /* no storage in this environment */
   }
+  document.getElementById("installation-theme")?.remove();
+  document.getElementById("theme-preview")?.remove();
   const appearance = await import("@/lib/appearance");
   appearance.resetAppearance();
 });

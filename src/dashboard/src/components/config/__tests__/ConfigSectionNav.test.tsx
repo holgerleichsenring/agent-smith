@@ -155,6 +155,17 @@ describe("ConfigSectionNav", () => {
     );
   });
 
+  // 2026-12-03-2ab4c: how this installation looks sits with the installation, not with the settings.
+  it("ConfigNav_Appearance_IsUnderThisInstallation_AndActiveOnItsPath", async () => {
+    usePathname.mockReturnValue("/config/appearance");
+    renderNav();
+    const item = screen.getByTestId("section-nav-item-Appearance");
+    expect(item).toHaveAttribute("href", "/config/appearance");
+    expect(item).toHaveAttribute("data-active", "true");
+    const items = [...screen.getByTestId("config-nav").querySelectorAll("[data-testid^='section-nav-']")].map((e) => e.getAttribute("data-testid"));
+    expect(items.indexOf("section-nav-item-Appearance")).toBeGreaterThan(items.indexOf("section-nav-group-This installation"));
+  });
+
   it("ConfigNav_ConfigMode_NamesTheAccessEntryPermissions", async () => {
     renderNav();
     expect(screen.getByTestId("section-nav-item-Permissions")).toHaveAttribute(

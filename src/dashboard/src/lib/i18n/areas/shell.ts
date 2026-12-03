@@ -40,6 +40,7 @@ export const shellMessages = {
   "shell.place.changes": { en: "Changes", de: "Änderungen" },
   "shell.place.installation": { en: "Installation", de: "Installation" },
   "shell.place.connectionCheck": { en: "Connection check", de: "Verbindungstest" },
+  "shell.place.appearance": { en: "Appearance", de: "Erscheinungsbild" }, // 2026-12-03-2ab4c
   "shell.runsPage.sub": {
     en: "Tickets picked up from your trackers, worked as jobs.",
     de: "Tickets aus deinen Trackern, als Jobs abgearbeitet.",

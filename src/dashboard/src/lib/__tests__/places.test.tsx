@@ -88,7 +88,7 @@ describe("Places", () => {
     for (const href of [
       "/runs", "/tickets", "/tickets?bucket=needs-you", "/pull-requests", "/spec-dialog", "/overview", "/delivery",
       "/system/tracker", "/system/webhooks", "/system/chat", "/system/config", "/system/catalog",
-      "/config", "/config/projects", "/config/access", "/config/installation", "/config/connection-check",
+      "/config", "/config/projects", "/config/access", "/config/installation", "/config/connection-check", "/config/appearance",
       "/config/changes", "/config/settings/runs", "/system",
     ]) {
       expect(hrefs, href).toContain(href);
@@ -164,5 +164,6 @@ describe("Places", () => {
     expect(placeForPath("/config/settings/tickets")).toBe("Ticket limits");
     expect(placeForPath("/config/access")).toBe("Permissions");
     expect(placeForPath("/config/connection-check")).toBe("Connection check");
+    expect(placeForPath("/config/appearance")).toBe("Appearance"); // 2026-12-03-2ab4c
   });
 });

@@ -11,6 +11,8 @@ export type Appearance = "light" | "dark";
 export const APPEARANCE_CHOICES: readonly AppearanceChoice[] = ["system", "light", "dark"];
 
 const KEY = "codeably.appearance";
+/** 2026-12-03-2ab4c: the installation theme's last answer, kept by lib/installationTheme.ts: its style text and pin. */
+export const THEME_CACHE_KEY = "codeably.theme";
 const SYSTEM_LIGHT = "(prefers-color-scheme: light)";
 
 /**
@@ -18,15 +20,21 @@ const SYSTEM_LIGHT = "(prefers-color-scheme: light)";
  * in plain ES5 because nothing is bundled yet when it runs; the server-rendered dark stays when it cannot decide.
  * One plain string with the key and query written out: the production build dropped part of an interpolated
  * template here (`")}catch(e){}` after the key), so nothing is interpolated; appearance.test.ts runs this text.
+ * 2026-12-03-2ab4c: it also applies the installation theme cached under codeably.theme — its style element and, for a
+ * theme that ships one variant, that variant over the person's choice; the theme's read reconciles after mount.
  */
 export const APPEARANCE_BOOT_SCRIPT =
-  '(function(){var c=null;try{c=window.localStorage.getItem("codeably.appearance")}catch(e){}'
+  '(function(){var p=null;try{var t=JSON.parse(window.localStorage.getItem("codeably.theme")||"null");'
+  + 'if(t){if(typeof t.style==="string"){var s=document.createElement("style");s.id="installation-theme";'
+  + 's.textContent=t.style;document.head.appendChild(s)}if(t.pin==="light"||t.pin==="dark")p=t.pin}}catch(e){}'
+  + 'var c=null;try{c=window.localStorage.getItem("codeably.appearance")}catch(e){}'
   + 'if(c!=="light"&&c!=="dark"){var m=null;'
   + 'try{m=typeof window.matchMedia==="function"?window.matchMedia("(prefers-color-scheme: light)"):null}catch(e){}'
-  + 'c=m&&m.matches?"light":"dark"}document.documentElement.setAttribute("data-appearance",c)})();';
+  + 'c=m&&m.matches?"light":"dark"}if(p)c=p;document.documentElement.setAttribute("data-appearance",c)})();';
 
 let choice: AppearanceChoice | null = null;
-let pinned: Appearance | null = null;
+// undefined until first read: then the cached theme's pin, so the first render already agrees with the boot script.
+let pinned: Appearance | null | undefined;
 let watched: MediaQueryList | null = null;
 const listeners = new Set<() => void>();
 
@@ -51,6 +59,21 @@ function systemQuery(): MediaQueryList | null {
   }
 }
 
+function cachedPin(): Appearance | null {
+  try {
+    const pin = (JSON.parse(window.localStorage.getItem(THEME_CACHE_KEY) ?? "null") as { pin?: unknown } | null)?.pin;
+    return pin === "light" || pin === "dark" ? pin : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 2026-12-03-2ab4c: the variant an installation theme fixed, or null when the person's choice decides. */
+export function pinnedAppearance(): Appearance | null {
+  if (pinned === undefined) pinned = typeof window === "undefined" ? null : cachedPin();
+  return pinned;
+}
+
 /** The variant the operating system asks for; dark when the browser cannot say. */
 export function systemAppearance(): Appearance {
   return systemQuery()?.matches ? "light" : "dark";
@@ -64,7 +87,8 @@ export function currentAppearanceChoice(): AppearanceChoice {
 
 /** The variant in force: a pin, else the choice, with system resolved against the operating system. */
 export function resolvedAppearance(): Appearance {
-  if (pinned) return pinned;
+  const pin = pinnedAppearance();
+  if (pin) return pin;
   const chosen = currentAppearanceChoice();
   return chosen === "system" ? systemAppearance() : chosen;
 }
@@ -117,9 +141,10 @@ export function subscribeAppearance(listener: () => void): () => void {
   };
 }
 
-/** Tests: start from `next`, or re-read storage on the next read when none is given; any pin is released. */
+/** Tests: start from `next`, or re-read storage on the next read when none is given; any pin is released (and the
+ *  cached theme's pin re-read on the next read). */
 export function resetAppearance(next?: AppearanceChoice): void {
   choice = next ?? null;
-  pinned = null;
+  pinned = undefined;
   listeners.forEach((listener) => listener());
 }
