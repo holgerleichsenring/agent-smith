@@ -6,21 +6,25 @@ using Microsoft.Extensions.Logging;
 namespace AgentSmith.Server.Services.Theme;
 
 /// <summary>
-/// 2026-12-03-2ab4b: the stored theme, for the two anonymous reads. A store that cannot be read answers no theme: the
-/// shell then renders as it ships, which is what a sign-in page in front of a broken database should look like.
+/// 2026-12-03-2ab4b: the stored theme, for the two anonymous reads. A store that cannot be read says so rather than
+/// answering no theme: an inactive answer would make every browser drop its cached theme during a database hiccup,
+/// while an outage answer leaves the cache — or the shell's own look — in place (review of 2ab4b).
 /// </summary>
 public sealed class InstallationThemeReader(IConfigStore store, ILogger<InstallationThemeReader> logger)
 {
-    public ThemeConfig? Current()
+    /// <summary>False when the store could not be read; <paramref name="theme"/> is null then, and when none is saved.</summary>
+    public bool TryRead(out ThemeConfig? theme)
     {
         try
         {
-            return store.GetSetting(ConfigDocTypes.Theme) as ThemeConfig;
+            theme = store.GetSetting(ConfigDocTypes.Theme) as ThemeConfig;
+            return true;
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "The installation theme could not be read; the dashboard shows its own look");
-            return null;
+            logger.LogWarning(ex, "The installation theme could not be read; the theme reads answer 503");
+            theme = null;
+            return false;
         }
     }
 }

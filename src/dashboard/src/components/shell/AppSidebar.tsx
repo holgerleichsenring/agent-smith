@@ -108,7 +108,7 @@ export function AppSidebar() {
       <div className="sb-brand">
         {/* 2026-11-18-73ca: the brand is the way back to home. 2026-11-30-a950: the codeably.ai wordmark; collapsed (or on a
             narrow screen) the icon. */}
-        <Link href={scope === "pocs" ? POCS_HOME : "/"} className="sb-brand-link" aria-label={t("shell.nav.home")} data-testid="sidebar-home">
+        <Link href={scope === "pocs" ? POCS_HOME : "/"} className={cn("sb-brand-link", !theme && "codeably")} aria-label={t("shell.nav.home")} data-testid="sidebar-home">
           {theme ? <ThemeBrand theme={theme} collapsed={collapsed} /> : <>
             <Terminal size={20} strokeWidth={2} aria-hidden="true" className="sb-brand-icon" />
             {!collapsed && (

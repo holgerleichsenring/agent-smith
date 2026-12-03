@@ -4,6 +4,8 @@ import {
   chooseAppearance,
   currentAppearanceChoice,
   pinAppearance,
+  pinnedAppearance,
+  previewAppearance,
   resetAppearance,
   resolvedAppearance,
   subscribeAppearance,
@@ -105,6 +107,19 @@ describe("appearance", () => {
     expect(backing.get(KEY)).toBe("dark");
     pinAppearance(null);
     expect(onHtml()).toBe("dark");
+  });
+
+  // Review of 2ab4c: the Appearance page's preview is no pin — a re-pin leaves it, and it is never reported as one.
+  it("Appearance_Preview_WinsOverAPin_IsNoPin_AndEnds", () => {
+    pinAppearance("dark");
+    previewAppearance("light");
+    expect(resolvedAppearance()).toBe("light");
+    expect(pinnedAppearance()).toBe("dark");
+    pinAppearance(null);
+    expect(resolvedAppearance()).toBe("light");
+    expect(onHtml()).toBe("light");
+    previewAppearance(null);
+    expect(resolvedAppearance()).toBe("dark");
   });
 
   it("Appearance_BlockedStorage_KeepsTheChoiceForThePage", () => {

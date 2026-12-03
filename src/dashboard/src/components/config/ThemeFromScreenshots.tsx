@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type DragEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import Link from "next/link";
 import { readThemeFromScreenshots } from "@/lib/configApi";
 import { ApiResponseError } from "@/lib/apiResponse";
@@ -39,6 +39,9 @@ export function ThemeFromScreenshots({ onApply }: { onApply: (designMd: string) 
   const [files, setFiles] = useState<File[]>([]);
   const [runId, setRunId] = useState<string | null>(null);
   const [refusal, setRefusal] = useState<string | null>(null);
+  // Review of 2ab4c: each start takes a token; only the latest start's answer lands, so a late first POST cannot
+  // overwrite a second.
+  const latest = useRef(0);
   const events = useRunEvents(runId);
   const draft = draftOf(events);
   const end = endOf(events);
@@ -53,7 +56,11 @@ export function ThemeFromScreenshots({ onApply }: { onApply: (designMd: string) 
     setFiles(chosen);
     setRunId(null);
     setRefusal(null);
-    readThemeFromScreenshots(chosen).then(setRunId, (err: unknown) => setRefusal(reasonOf(err)));
+    const token = ++latest.current;
+    readThemeFromScreenshots(chosen).then(
+      (id) => { if (token === latest.current) setRunId(id); },
+      (err: unknown) => { if (token === latest.current) setRefusal(reasonOf(err)); },
+    );
   };
 
   const onDrop = (event: DragEvent<HTMLLabelElement>) => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { useSystemBacklog } from "@/hooks/useSubsystemEvents";
 import { onSettingSaved } from "@/lib/settingSaved";
@@ -52,8 +52,14 @@ export function InstallationThemeProvider({ children }: { children: ReactNode })
   }, []);
 
   // The cached answer first, so the shell agrees with what the boot script painted; then the read reconciles.
-  useEffect(() => {
+  // Review of 2ab4c: in a layout effect, so the brand row replaces the wordmark before the hydrated shell paints. Not a
+  // lazy useState: the sidebar is server-rendered with no theme, and a first client render from the cache would not
+  // hydrate. Until then the boot script's <html> marks paint the brand sidebar and hide the wordmark.
+  useLayoutEffect(() => {
     setAnswer(readCachedTheme()?.answer ?? null);
+  }, []);
+
+  useEffect(() => {
     void read();
     const onFocus = () => void read();
     window.addEventListener("focus", onFocus);

@@ -40,9 +40,9 @@ export const THEME_PATH = "/api/theme";
 const VARIANTS: readonly ThemeVariantName[] = ["dark", "light"];
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const TOKEN = /^app-[a-z-]+$/;
-// The server allows font names, commas, quotes, spaces, hyphens and dots only (2026-12-03-2ab4b); held again here
-// because the text lands inside a <style>.
-const FONT = /^[A-Za-z0-9 ,.'"-]+$/;
+// The server's FontShape (ThemeTokens.cs, 2026-12-03-2ab4b) is the source of truth: font names, commas, quotes, spaces,
+// underscores, hyphens and dots. Held again here, with the same class, because the text lands inside a <style>.
+export const FONT = /^[A-Za-z0-9 ,'"._-]+$/;
 
 /** Declarations from `values`, each kept only when its name and value are what a theme can hold. */
 function declarations(values: Record<string, string>): string {
@@ -106,7 +106,8 @@ export function styleText(parts: StyleParts, root: string): string {
   return blocks.join("\n");
 }
 
-/** The installation theme's style text: both variant blocks, the brand sidebar, the radius and the font. */
+/** The installation theme's style text: both variant blocks, the brand sidebar, the radius and the font. The sidebar's
+ *  block is written only for sidebar=brand, onto any .app-sidebar, so the server-rendered sidebar takes it at once. */
 export function themeStyleText(answer: ThemeAnswer): string {
   if (!answer.active) return "";
   const colors: StyleParts["colors"] = {};
@@ -118,7 +119,7 @@ export function themeStyleText(answer: ThemeAnswer): string {
     if (resolved.brandSidebar) sidebar[variant] = brandSidebarVariables(resolved.brandSidebar);
   }
   return styleText(
-    { colors, sidebar, sidebarSelector: ".app-sidebar.brand", fontFamily: answer.fontFamily, radiusPx: answer.radiusPx },
+    { colors, sidebar, sidebarSelector: ".app-sidebar", fontFamily: answer.fontFamily, radiusPx: answer.radiusPx },
     "html:root",
   );
 }
@@ -166,11 +167,24 @@ function cache(value: CachedTheme | null): void {
   }
 }
 
-/** Applies an answer: the style element, the pin, and the cache the boot script reads. An inactive answer removes all. */
+/** Review of 2ab4c: the marks the boot script sets on <html> from the cache — data-theme-active and
+ *  data-theme-sidebar="brand" — kept to `answer`; app-shell.css keys the brand sidebar and the wordmark on them. */
+export function markHtml(answer: ThemeAnswer | null): void {
+  if (typeof document === "undefined") return;
+  const html = document.documentElement;
+  if (answer?.active) html.setAttribute("data-theme-active", "true");
+  else html.removeAttribute("data-theme-active");
+  if (answer?.active && answer.sidebar === "brand") html.setAttribute("data-theme-sidebar", "brand");
+  else html.removeAttribute("data-theme-sidebar");
+}
+
+/** Applies an answer: the style element, the marks on <html>, the pin, and the cache the boot script reads. An inactive
+ *  answer removes all. */
 export function applyTheme(answer: ThemeAnswer | null): void {
   const active = answer?.active ? answer : null;
   const style = active ? themeStyleText(active) : "";
   writeStyle(THEME_STYLE_ID, style);
+  markHtml(active);
   const pin = themePin(active);
   if (pinnedAppearance() !== pin) pinAppearance(pin);
   cache(active ? { style, pin, answer: active } : null);

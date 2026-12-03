@@ -47,7 +47,8 @@ scope:
     text-soft and mute on app-brand) at 4.5; app-brand/app-ground and each of the four state colours on app-ground at 3. Each names both keys, colours and
     the ratio. READ: GET /api/theme → {active, product_name, subtitle, sidebar, variants: {dark?, light?} each holding every
     app-* variable resolved with its four states, font_family, radius_px, has_logo, version}; version = first 16 hex of
-    SHA-256 over the stored doc; Cache-Control no-cache with ETag version; a store that throws answers active false.
+    SHA-256 over the stored doc and the derivation version (review); Cache-Control no-cache with ETag version; a store
+    that throws answers 503 (review: an inactive 200 cleared every browser's cached theme).
     GET /api/theme/logo → the bytes with the media type read from them, nosniff, CSP sandbox, the same ETag, 404
     without a logo. Both .Anonymous, mapped in MapDashboardApi. CHECK: POST /api/config/settings/theme/check
     (config.read) answers ThemeRule's problems for a draft doc without saving — the Appearance page asks the server
@@ -93,7 +94,7 @@ tests:
   - "WcagContrastTests: #000/#fff is 21:1, equal colours 1:1, #777/#fff is 4.48:1."
   - "ThemeRuleTests: each contrast check fails alone with keys, colours and ratio; sidebar=brand checks app-on-brand on app-brand; a logo over the bound names theme.logo_max_kb; gif bytes and bad base64 are refused; logo_max_kb 0 and 6000 are refused."
   - "ThemeStatesTests: both sets equal DESIGN.md's app-* state keys; every light state passes 3:1 on #ffffff, every dark one on #0f0f10."
-  - "ThemeEndpointTests (booted): no theme → active false; a saved light-only theme → variants.light with light states and no dark; logo bytes typed from bytes with nosniff; the ETag is stable for an unchanged doc and moves with a new logo; a throwing store → active false; both answer without a caller."
+  - "ThemeEndpointTests (booted): no theme → active false; a saved light-only theme → variants.light with light states and no dark; logo bytes typed from bytes with nosniff; the ETag is stable for an unchanged doc and moves with a new logo; a throwing store → 503 (review); both answer without a caller."
   - "Settings PUT with app-text #777 on app-ground #ffffff is a 400 naming both keys and 4.48:1; a YAML import with the same doc is refused through Validate."
   - "SettingsRoundTripTests and ConfigSchemaCoverageTests include theme."
   - "ThemeCheckRouteTests: an illegible draft answers its problems and saves nothing; a caller without config.read is 403."

@@ -9,7 +9,8 @@ namespace AgentSmith.Infrastructure.Core.Services.Configuration.Theme;
 /// </summary>
 public static class ThemeTokens
 {
-    // Font names, commas, quotes, spaces, hyphens and dots: the value is written into the page's style.
+    // Font names, commas, quotes, spaces, underscores, hyphens and dots: the value is written into the page's style.
+    // The single source of truth for the shape; the dashboard holds the same class in lib/installationTheme.ts FONT.
     private static readonly Regex FontShape = new(@"^[A-Za-z0-9 ,'""._-]+$", RegexOptions.CultureInvariant);
     private static readonly Regex RadiusShape = new(@"^(\d{1,3})px$", RegexOptions.CultureInvariant);
 

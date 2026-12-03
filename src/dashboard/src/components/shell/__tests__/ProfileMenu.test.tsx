@@ -5,7 +5,7 @@ import { RuntimeSettingsProvider } from "@/lib/runtimeSettings/RuntimeSettingsPr
 import { DEFAULT_RUNTIME_SETTINGS } from "@/lib/runtimeSettings/runtimeSettings";
 import { __resetAccessTokenStoreForTests, getAccessTokenStore } from "@/lib/auth/AccessTokenStore";
 import type { CallerIdentity } from "@/lib/identityApi";
-import { pinAppearance, resetAppearance } from "@/lib/appearance";
+import { pinAppearance, previewAppearance, resetAppearance } from "@/lib/appearance";
 
 // 2026-11-16-0440c: the profile at the sidebar's foot. It holds every setting the sidebar does
 // not (configuration, access, installation, system) and the account, keeping the two properties
@@ -223,5 +223,16 @@ describe("ProfileMenu", () => {
     expect(screen.getByTestId("profile-appearance-light")).toHaveAttribute("aria-checked", "true");
     expect(screen.getByTestId("profile-appearance-dark")).toBeDisabled();
     expect(screen.getByTestId("profile-appearance-pinned")).toHaveTextContent("Light, set by this installation");
+  });
+
+  // Review of 2ab4c: a page's variant preview is not the installation's pin — the switch stays the person's.
+  it("Profile_AppearanceSwitch_APagePreview_IsNotDisabled_NorSaidToBeTheInstallations", () => {
+    resetAppearance();
+    previewAppearance("light");
+    renderProfile("");
+    open();
+    expect(screen.getByTestId("profile-appearance-dark")).not.toBeDisabled();
+    expect(screen.queryByTestId("profile-appearance-pinned")).toBeNull();
+    resetAppearance();
   });
 });

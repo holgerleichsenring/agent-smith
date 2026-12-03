@@ -34,3 +34,7 @@ decisions:
     chose: "The token and variant labels and the DESIGN.md download move from AppearancePage into appearanceLabels.ts"
     over: "A second copy in the new tab"
     reason: "decider: claude. Both tabs name a token the same way; AppearancePage imports the tab, so the tab cannot import from it."
+  - category: Implementation
+    chose: "Review: ThemeReadRun takes IServiceScopeFactory and resolves IActRun from a fresh async scope inside the background task, as SpecDialogEndpoints.Dispatch does"
+    over: "Holding the request-scoped IActRun in the task"
+    reason: "decider: claude (review). The act run is scoped and resolves the run lifecycle from its provider when it runs; after the 202 the request scope is disposed and the run failed with ObjectDisposedException. The endpoint tests' singleton HeldActRun hid it; ThemeReadRunScopeTests composes a scoped one."

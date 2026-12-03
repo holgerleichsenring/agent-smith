@@ -1,30 +1,33 @@
 using AgentSmith.Contracts.Models.Configuration;
 using AgentSmith.Contracts.Services;
 using AgentSmith.Infrastructure.Core.Services.Configuration.Theme;
+using AgentSmith.Server.Extensions;
 using AgentSmith.Server.Services.Theme;
 using AgentSmith.Tests.Configuration.Theme;
 using FluentAssertions;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 
 namespace AgentSmith.Tests.Server.Theme;
 
 /// <summary>
-/// 2026-12-03-2ab4b: what the anonymous theme read answers — nothing from a store that throws, both variants of a
+/// 2026-12-03-2ab4b: what the anonymous theme read answers — 503 from a store that throws (review), both variants of a
 /// theme that ships both, and the brand sidebar's block only with sidebar=brand.
 /// </summary>
 public sealed class InstallationThemeReaderTests
 {
     [Fact]
-    public void Current_AStoreThatThrows_AnswersNoTheme_AndTheComposerInactive()
+    public void TryRead_AStoreThatThrows_SaysSo_AndTheThemeReadsAnswer503()
     {
-        var store = new Mock<IConfigStore>();
-        store.Setup(s => s.GetSetting("theme")).Throws(new InvalidOperationException("database down"));
+        var reader = new InstallationThemeReader(ThrowingStore(), NullLogger<InstallationThemeReader>.Instance);
 
-        var theme = new InstallationThemeReader(store.Object, NullLogger<InstallationThemeReader>.Instance).Current();
-
+        reader.TryRead(out var theme).Should().BeFalse();
         theme.Should().BeNull();
-        ResolvedThemeComposer.Compose(theme).Active.Should().BeFalse();
+        var http = new DefaultHttpContext();
+        ((IStatusCodeHttpResult)ThemeEndpoints.Theme(http, reader)).StatusCode.Should().Be(StatusCodes.Status503ServiceUnavailable);
+        ((IStatusCodeHttpResult)ThemeEndpoints.Logo(http, reader)).StatusCode.Should().Be(StatusCodes.Status503ServiceUnavailable);
+        http.Response.Headers.ETag.Should().BeEmpty("an outage is no version of the theme");
     }
 
     [Fact]
@@ -65,5 +68,22 @@ public sealed class InstallationThemeReaderTests
 
         ThemeVersion.Of(theme).Should().Be(ThemeVersion.Of(new ThemeConfig { DesignMd = "x" }));
         ThemeVersion.Of(theme).Should().NotBe(ThemeVersion.Of(new ThemeConfig { DesignMd = "x", Logo = "AA==" }));
+    }
+
+    [Fact]
+    public void Version_MovesWithTheDerivation_ForTheSameDoc()
+    {
+        var theme = new ThemeConfig { DesignMd = ThemeSamples.RepoDesignMd() };
+
+        ThemeVersion.Of(theme).Should().Be(ThemeVersion.Of(theme, ThemeVersion.Derivation));
+        ThemeVersion.Of(theme, "2").Should().NotBe(ThemeVersion.Of(theme, "1"));
+        ResolvedThemeComposer.Compose(theme).Version.Should().Be(ThemeVersion.Of(theme, ThemeVersion.Derivation));
+    }
+
+    private static IConfigStore ThrowingStore()
+    {
+        var store = new Mock<IConfigStore>();
+        store.Setup(s => s.GetSetting("theme")).Throws(new InvalidOperationException("database down"));
+        return store.Object;
     }
 }

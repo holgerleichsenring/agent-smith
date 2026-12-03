@@ -46,3 +46,11 @@ decisions:
     chose: "ConfigChangeView shows a theme's logo as 'changed (n KB)' and DESIGN.md as '+a -r lines' (a multiset line diff)"
     over: "Hiding both fields"
     reason: "decider: claude (spec). The Changes view still says that and how much changed without carrying kilobytes of base64 or the whole DESIGN.md."
+  - category: Implementation
+    chose: "Review: the theme version hashes the stored doc together with ThemeVersion.Derivation, a constant bumped with any change to what ThemeTokens, ThemeStates, ThemeDerivation or BrandSidebar resolve"
+    over: "Hashing the doc alone; the build's informational version"
+    reason: "decider: claude (review). The answer depends on code as well as the doc, so a doc-only ETag kept answering 304 with an old derivation; the build carries no version of its own (no Version property is set anywhere), so an explicit constant is the only key that moves."
+  - category: Implementation
+    chose: "Review: a theme store that cannot be read answers 503 on GET /api/theme and /api/theme/logo (no-store, no ETag); InstallationThemeReader.TryRead says whether the store was read"
+    over: "Answering active false (the spec's first wording); serving a stale in-memory copy"
+    reason: "decider: claude (review). An inactive 200 made every browser clear its cached theme during a database hiccup; on a 503 the client's catch keeps the cache and the shell renders from it or from its own look, which is what the inactive answer was meant to give."

@@ -77,11 +77,16 @@
 .sb-powered.collapsed .sb-powered-mark { display: flex; justify-content: center; text-decoration: none; }
 
 /* 2026-12-03-2ab4c: the brand sidebar (theme sidebar=brand). The installation theme's style sets its colours on it; all
-   of its text is the on-brand, so the hierarchy is weight and size. New work turns into on-brand on brand. */
-.app-sidebar.brand { border-right-color: transparent; }
-.app-sidebar.brand .sb-group { font-weight: 700; }
-.app-sidebar.brand .sb-item.on { font-weight: 600; }
-.app-sidebar.brand .sb-new:hover, .app-sidebar.brand .sb-new.on { background: color-mix(in srgb, var(--brand) 86%, var(--brand-ink)); }
+   of its text is the on-brand, so the hierarchy is weight and size. New work turns into on-brand on brand.
+   Review of 2ab4c: keyed on <html data-theme-sidebar>, which the boot script sets from the cached theme, so the
+   server-rendered sidebar is the brand one at the first paint. */
+html[data-theme-sidebar="brand"] .app-sidebar { border-right-color: transparent; }
+html[data-theme-sidebar="brand"] .app-sidebar .sb-group { font-weight: 700; }
+html[data-theme-sidebar="brand"] .app-sidebar .sb-item.on { font-weight: 600; }
+html[data-theme-sidebar="brand"] .app-sidebar .sb-new:hover,
+html[data-theme-sidebar="brand"] .app-sidebar .sb-new.on { background: color-mix(in srgb, var(--brand) 86%, var(--brand-ink)); }
+/* With a cached active theme, the codeably wordmark the server rendered stays hidden until the theme's row replaces it. */
+html[data-theme-active="true"] .sb-brand-link.codeably { visibility: hidden; }
 
 /* the profile at the sidebar's foot, and the menu it opens upward */
 .sb-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--color-app-line); position: relative; }

@@ -14,6 +14,8 @@ vi.mock("@/lib/auth/session", async (importOriginal) => ({
 }));
 
 import { AppearancePage, PREVIEW_STYLE_ID } from "../AppearancePage";
+import { resetAppearance } from "@/lib/appearance";
+import { applyTheme, type ThemeAnswer } from "@/lib/installationTheme";
 
 const designMd = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "..", "..", "DESIGN.md"), "utf8");
 const STORED = { designMd, productName: "Fleet Console", subtitle: null, sidebar: "neutral", logo: null, logoMaxKb: 64 };
@@ -45,6 +47,8 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  applyTheme(null);
+  resetAppearance();
 });
 
 async function open() {
@@ -88,5 +92,22 @@ describe("AppearancePage", () => {
     await waitFor(() => expect(document.getElementById(PREVIEW_STYLE_ID)?.textContent).toContain("--color-app-brand:#0011cc;"));
     view.unmount();
     expect(document.getElementById(PREVIEW_STYLE_ID)).toBeNull();
+  });
+
+  // Review of 2ab4c: the variant preview survives the theme's re-read on focus or save, and ends with the page.
+  it("VariantPreview_ATwoVariantThemeReRead_KeepsIt_AndUnmountEndsIt", async () => {
+    resetAppearance("dark");
+    const view = await open();
+    fireEvent.change(screen.getByTestId("appearance-variant"), { target: { value: "light" } });
+    expect(document.documentElement.getAttribute("data-appearance")).toBe("light");
+    const both: ThemeAnswer = {
+      active: true, productName: "Fleet Console", subtitle: null, sidebar: "neutral",
+      variants: { dark: { colors: {}, brandSidebar: null }, light: { colors: {}, brandSidebar: null } },
+      fontFamily: null, radiusPx: null, hasLogo: false, version: "0123456789abcdef",
+    };
+    act(() => applyTheme(both));
+    expect(document.documentElement.getAttribute("data-appearance")).toBe("light");
+    view.unmount();
+    expect(document.documentElement.getAttribute("data-appearance")).toBe("dark");
   });
 });

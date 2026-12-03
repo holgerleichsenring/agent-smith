@@ -12,9 +12,11 @@ namespace AgentSmith.Server.Services.Theme;
 /// without awaiting it — a vision call and a retry outlive the dashboard's proxy, so the page follows the run's events.
 /// The run is off the request: no caller's token reaches it and no ambient context flows into it; how it ended is
 /// logged, and the started task is handed to <see cref="IDispatchedWork"/> where one is registered.
+/// <para>The run resolves <see cref="IActRun"/> from a FRESH async scope inside the task, the way the spec-dialog
+/// route dispatches: the act run is scoped, and the request's scope is disposed once the 202 is written.</para>
 /// </summary>
 public sealed class ThemeReadRun(
-    IActRun runs, TimeProvider clock, ILogger<ThemeReadRun> logger, IDispatchedWork? observed = null)
+    IServiceScopeFactory scopes, TimeProvider clock, ILogger<ThemeReadRun> logger, IDispatchedWork? observed = null)
 {
     public string Start(IReadOnlyList<DialogImage> images)
     {
@@ -32,7 +34,9 @@ public sealed class ThemeReadRun(
     {
         try
         {
-            var result = await runs.RunAsync(InstallationScope.Name, PipelinePresets.ThemeReadName,
+            await using var scope = scopes.CreateAsyncScope();
+            var result = await scope.ServiceProvider.GetRequiredService<IActRun>().RunAsync(
+                InstallationScope.Name, PipelinePresets.ThemeReadName,
                 new Dictionary<string, object> { [ContextKeys.ThemeReadImages] = images }, runId: runId);
             logger.LogInformation("Theme-read run {RunId} ended: {Success} {Message}", runId, result.IsSuccess, result.Message);
         }

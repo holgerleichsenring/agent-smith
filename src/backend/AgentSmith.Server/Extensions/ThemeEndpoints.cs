@@ -11,26 +11,17 @@ namespace AgentSmith.Server.Extensions;
 /// <summary>
 /// 2026-12-03-2ab4b: the installation's theme. The two reads are anonymous because the shell renders before anyone
 /// signs in; they answer the resolved colours and the logo, never the DESIGN.md. Both carry the theme's version as
-/// ETag with no-cache, so a repeat costs a 304. The check judges a draft by the rule a save runs, saving nothing.
+/// ETag with no-cache, so a repeat costs a 304; a store that cannot be read answers 503. The check judges a draft by
+/// the rule a save runs, saving nothing.
 /// </summary>
 internal static class ThemeEndpoints
 {
     internal static WebApplication MapThemeEndpoints(this WebApplication app)
     {
-        app.MapGet("/api/theme", (HttpContext http, [FromServices] InstallationThemeReader reader) =>
-        {
-            var answer = ResolvedThemeComposer.Compose(reader.Current());
-            return Revalidated(http, answer.Version, () => Results.Ok(answer));
-        }).Anonymous("the shell renders the installation's look before anyone signs in");
-
-        app.MapGet("/api/theme/logo", (HttpContext http, [FromServices] InstallationThemeReader reader) =>
-        {
-            var theme = reader.Current();
-            if (theme is null || !theme.IsActive() || ThemeLogo.Of(theme) is not { } logo) return Results.NotFound();
-            http.Response.Headers.XContentTypeOptions = "nosniff";
-            http.Response.Headers.ContentSecurityPolicy = "sandbox";
-            return Revalidated(http, ThemeVersion.Of(theme), () => Results.File(logo.Bytes, logo.MediaType));
-        }).Anonymous("the shell shows the installation's logo before anyone signs in");
+        app.MapGet("/api/theme", Theme)
+            .Anonymous("the shell renders the installation's look before anyone signs in");
+        app.MapGet("/api/theme/logo", Logo)
+            .Anonymous("the shell shows the installation's logo before anyone signs in");
 
         app.MapPost("/api/config/settings/theme/check", ([FromBody] JsonElement doc) =>
         {
@@ -42,6 +33,29 @@ internal static class ThemeEndpoints
                 : Results.Ok(new { problems = ThemeRule.Problems(draft) });
         }).Needs(Permissions.ConfigRead);
         return app;
+    }
+
+    /// <summary>A store that cannot be read answers 503: the browser keeps the theme it cached (review of 2ab4b).</summary>
+    internal static IResult Theme(HttpContext http, [FromServices] InstallationThemeReader reader)
+    {
+        if (!reader.TryRead(out var theme)) return Unavailable(http);
+        var answer = ResolvedThemeComposer.Compose(theme);
+        return Revalidated(http, answer.Version, () => Results.Ok(answer));
+    }
+
+    internal static IResult Logo(HttpContext http, [FromServices] InstallationThemeReader reader)
+    {
+        if (!reader.TryRead(out var theme)) return Unavailable(http);
+        if (theme is null || !theme.IsActive() || ThemeLogo.Of(theme) is not { } logo) return Results.NotFound();
+        http.Response.Headers.XContentTypeOptions = "nosniff";
+        http.Response.Headers.ContentSecurityPolicy = "sandbox";
+        return Revalidated(http, ThemeVersion.Of(theme), () => Results.File(logo.Bytes, logo.MediaType));
+    }
+
+    private static IResult Unavailable(HttpContext http)
+    {
+        http.Response.Headers.CacheControl = "no-store";
+        return Results.Problem("The installation theme could not be read.", statusCode: StatusCodes.Status503ServiceUnavailable);
     }
 
     private static IResult Revalidated(HttpContext http, string? version, Func<IResult> answer)

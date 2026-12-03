@@ -38,3 +38,19 @@ decisions:
     chose: "A variant switched on is seeded from the colours the page shows for it (readPalette switches <html> for one synchronous read)"
     over: "A hard-coded default palette in TypeScript"
     reason: "decider: claude. The seed is then the installation's current look or the dashboard's own palette, always as globals.css or the theme defines it, without a third copy of DESIGN.md's values."
+  - category: Implementation
+    chose: "Review: the Appearance page previews a variant through previewAppearance(), which wins in resolvedAppearance() and is never reported by pinnedAppearance()"
+    over: "Pinning the previewed variant (undone by applyTheme's re-pin on focus, epoch or save, and shown by the profile menu as set by the installation)"
+    reason: "decider: claude (review). A preview is the page's, a pin the installation's; one slot for both let each overwrite the other."
+  - category: Implementation
+    chose: "Review: the boot script marks <html> with data-theme-active and data-theme-sidebar=brand from the cached answer; app-shell.css keys the brand sidebar on the attribute and hides the codeably wordmark while a theme is cached and not yet rendered; applyTheme keeps both marks; the provider sets its cached answer in a layout effect"
+    over: "A lazy useState initialiser from the cache; the brand sidebar keyed on a React-set class"
+    reason: "decider: claude (review). The sidebar is server-rendered with no theme, so a first client render from the cache would not hydrate; marks set before the first paint give the brand sidebar at once, and the layout effect puts the product's row in before the hydrated shell paints. The theme style writes the brand block on .app-sidebar, emitted only for sidebar=brand."
+  - category: Implementation
+    chose: "Review: the client's font check is FONT = /^[A-Za-z0-9 ,'\"._-]+$/, the class of the server's FontShape, which stays the source of truth"
+    over: "Keeping the client narrower than the server"
+    reason: "decider: claude (review). A font the save accepted with an underscore was silently dropped by the dashboard."
+  - category: Implementation
+    chose: "Review: the From screenshots tab stays mounted (hidden) once opened, and each upload takes a request token so only the latest POST's run id or refusal lands"
+    over: "Unmounting the tab on a switch; accepting whichever POST answers last"
+    reason: "decider: claude (review). A tab switch lost the run being followed, and a slow first POST could overwrite the second upload's run. Mounted only once opened, so a page that never reads screenshots subscribes to no run."

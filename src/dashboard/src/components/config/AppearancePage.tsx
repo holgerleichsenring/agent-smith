@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import { checkThemeDraft, type ThemeSetting } from "@/lib/configApi";
 import { refusalIn } from "@/lib/apiResponse";
-import { pinAppearance, resolvedAppearance } from "@/lib/appearance";
-import { readCachedTheme, themePin, writeStyle, type ThemeVariantName } from "@/lib/installationTheme";
+import { previewAppearance, resolvedAppearance } from "@/lib/appearance";
+import { writeStyle, type ThemeVariantName } from "@/lib/installationTheme";
 import {
   BRAND_TOKENS, STATE_TOKENS, SURFACE_TOKENS, THEME_VARIANTS, brandNearState, colourEdit, editFrontmatter,
   previewStyleText, readDraft, readPalette, REQUIRED_TOKENS, shipsVariant, tokenKey, variantEdits, type FrontmatterEdit,
@@ -43,10 +43,10 @@ export function AppearancePage() {
   const [variant, setVariant] = useState<ThemeVariantName>(() => resolvedAppearance());
   const [raw, setRaw] = useState(false);
   const [tab, setTab] = useState<AppearanceTab>("hand");
+  const [shotsOpened, setShotsOpened] = useState(false);
   const [problems, setProblems] = useState<string[] | null>(null);
   const [checkError, setCheckError] = useState<string | null>(null);
   const [states, setStates] = useState<Record<string, string>>({});
-  const previewPinned = useRef(false);
 
   useEffect(() => setDraft(value), [value]);
 
@@ -59,10 +59,9 @@ export function AppearancePage() {
   }, [draft, dirty, tokens]);
   useEffect(() => () => writeStyle(PREVIEW_STYLE_ID, ""), []);
 
-  // Previewing a variant pins it while the page is open; leaving gives the pin back to the installation's theme.
-  useEffect(() => () => {
-    if (previewPinned.current) pinAppearance(themePin(readCachedTheme()?.answer ?? null));
-  }, []);
+  // Previewing a variant shows it while the page is open — a preview, not a pin (review of 2ab4c): a theme re-read on
+  // focus or save leaves it, and the profile menu's switch stays the person's. Leaving ends it.
+  useEffect(() => () => previewAppearance(null), []);
 
   // The state colours are fixed: read from what the page shows for the variant being edited.
   useEffect(() => setStates(readPalette(variant, STATE_TOKENS)), [variant]);
@@ -132,8 +131,7 @@ export function AppearancePage() {
 
   const chooseVariant = (next: ThemeVariantName) => {
     setVariant(next);
-    previewPinned.current = true;
-    pinAppearance(next);
+    previewAppearance(next);
   };
 
   const toggleVariant = (on: boolean) => edit(variantEdits(on, variant, on ? readPalette(variant, REQUIRED_TOKENS) : {}));
@@ -191,14 +189,19 @@ export function AppearancePage() {
                 <button
                   key={key} type="button" role="tab" aria-selected={tab === key}
                   className={tab === key ? "dtab on" : "dtab"}
-                  onClick={() => setTab(key)}
+                  onClick={() => {
+                    setTab(key);
+                    if (key === "shots") setShotsOpened(true);
+                  }}
                   data-testid={`appearance-tab-${key}`}
                 >
                   {t(label)}
                 </button>
               ))}
             </div>
-            {tab === "shots" ? <ThemeFromScreenshots onApply={applyRead} /> : <>
+            {/* Review of 2ab4c: once opened, kept mounted and hidden on the other tab, so a read keeps its run. */}
+            {shotsOpened && <div hidden={tab !== "shots"}><ThemeFromScreenshots onApply={applyRead} /></div>}
+            {tab === "hand" && <>
             <div className="ap-fields">
               <label className="ap-field">
                 {t("config.appearance.productName")}

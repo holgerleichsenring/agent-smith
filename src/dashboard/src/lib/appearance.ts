@@ -22,19 +22,27 @@ const SYSTEM_LIGHT = "(prefers-color-scheme: light)";
  * template here (`")}catch(e){}` after the key), so nothing is interpolated; appearance.test.ts runs this text.
  * 2026-12-03-2ab4c: it also applies the installation theme cached under codeably.theme — its style element and, for a
  * theme that ships one variant, that variant over the person's choice; the theme's read reconciles after mount.
+ * Review of 2ab4c: and it marks <html> from the cached answer — data-theme-active for an active theme, and
+ * data-theme-sidebar="brand" for its brand sidebar — so the server-rendered shell paints the brand sidebar and hides
+ * the codeably wordmark before React has read anything (lib/installationTheme.ts keeps both marks after mount).
  */
 export const APPEARANCE_BOOT_SCRIPT =
-  '(function(){var p=null;try{var t=JSON.parse(window.localStorage.getItem("codeably.theme")||"null");'
+  '(function(){var p=null,h=document.documentElement;try{var t=JSON.parse(window.localStorage.getItem("codeably.theme")||"null");'
   + 'if(t){if(typeof t.style==="string"){var s=document.createElement("style");s.id="installation-theme";'
-  + 's.textContent=t.style;document.head.appendChild(s)}if(t.pin==="light"||t.pin==="dark")p=t.pin}}catch(e){}'
+  + 's.textContent=t.style;document.head.appendChild(s)}if(t.pin==="light"||t.pin==="dark")p=t.pin;'
+  + 'if(t.answer&&t.answer.active===true){h.setAttribute("data-theme-active","true");'
+  + 'if(t.answer.sidebar==="brand")h.setAttribute("data-theme-sidebar","brand")}}}catch(e){}'
   + 'var c=null;try{c=window.localStorage.getItem("codeably.appearance")}catch(e){}'
   + 'if(c!=="light"&&c!=="dark"){var m=null;'
   + 'try{m=typeof window.matchMedia==="function"?window.matchMedia("(prefers-color-scheme: light)"):null}catch(e){}'
-  + 'c=m&&m.matches?"light":"dark"}if(p)c=p;document.documentElement.setAttribute("data-appearance",c)})();';
+  + 'c=m&&m.matches?"light":"dark"}if(p)c=p;h.setAttribute("data-appearance",c)})();';
 
 let choice: AppearanceChoice | null = null;
 // undefined until first read: then the cached theme's pin, so the first render already agrees with the boot script.
 let pinned: Appearance | null | undefined;
+// Review of 2ab4c: the Appearance page's variant preview — wins over a pin and the choice, and is no pin: the switch
+// in the profile menu stays the person's, and the installation theme's re-pin on a re-read leaves it in place.
+let previewed: Appearance | null = null;
 let watched: MediaQueryList | null = null;
 const listeners = new Set<() => void>();
 
@@ -85,8 +93,10 @@ export function currentAppearanceChoice(): AppearanceChoice {
   return choice;
 }
 
-/** The variant in force: a pin, else the choice, with system resolved against the operating system. */
+/** The variant in force: a page's preview, else a pin, else the choice, with system resolved against the operating
+ *  system. */
 export function resolvedAppearance(): Appearance {
+  if (previewed) return previewed;
   const pin = pinnedAppearance();
   if (pin) return pin;
   const chosen = currentAppearanceChoice();
@@ -121,6 +131,14 @@ export function pinAppearance(variant: Appearance | null): void {
   changed();
 }
 
+/** Review of 2ab4c: shows `variant` while a page previews it, or ends the preview with null. Neither the stored choice
+ *  nor the installation's pin is touched, and pinnedAppearance() never reports a preview. */
+export function previewAppearance(variant: Appearance | null): void {
+  if (previewed === variant) return;
+  previewed = variant;
+  changed();
+}
+
 // The operating system is watched only while someone reads the store, so nothing outlives the page's last reader.
 function watchSystem(): void {
   watched = systemQuery();
@@ -141,10 +159,11 @@ export function subscribeAppearance(listener: () => void): () => void {
   };
 }
 
-/** Tests: start from `next`, or re-read storage on the next read when none is given; any pin is released (and the
- *  cached theme's pin re-read on the next read). */
+/** Tests: start from `next`, or re-read storage on the next read when none is given; any pin and preview is released
+ *  (and the cached theme's pin re-read on the next read). */
 export function resetAppearance(next?: AppearanceChoice): void {
   choice = next ?? null;
   pinned = undefined;
+  previewed = null;
   listeners.forEach((listener) => listener());
 }

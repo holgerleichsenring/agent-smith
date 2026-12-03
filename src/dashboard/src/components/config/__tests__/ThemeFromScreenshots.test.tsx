@@ -121,4 +121,35 @@ describe("ThemeFromScreenshots", () => {
     expect(await screen.findByTestId("appearance-shots-state")).toHaveTextContent("supports_vision is false");
     expect(screen.queryByTestId("appearance-shots-apply")).toBeNull();
   });
+
+  // Review of 2ab4c: the tab is kept mounted, so switching away and back keeps the run being followed.
+  it("TabSwitch_AwayAndBack_KeepsTheRun", async () => {
+    await upload();
+    fireEvent.click(screen.getByTestId("appearance-tab-hand"));
+    fireEvent.click(screen.getByTestId("appearance-tab-shots"));
+    expect(screen.getByTestId("appearance-shots-run")).toHaveAttribute("href", `/jobs/${RUN_ID}`);
+  });
+
+  // Review of 2ab4c: only the latest upload's answer lands; a first POST answering late does not overwrite it.
+  it("TwoUploads_TheFirstAnswersLast_TheSecondsRunStays", async () => {
+    const answers: ((runId: string) => void)[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.endsWith("/api/config/theme/read")) return new Promise<Response>((resolve) => answers.push((runId) => resolve(json(202, { runId }))));
+      if (url.endsWith("/api/config/settings/theme/check")) return json(200, { problems: [] });
+      if (url.endsWith("/api/config/settings/theme") && (init?.method ?? "GET") === "GET") return json(200, STORED);
+      return json(404, {});
+    }));
+    render(<AppearancePage />);
+    await screen.findByTestId("appearance-product-name");
+    fireEvent.click(screen.getByTestId("appearance-tab-shots"));
+    const shot = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], "console.png", { type: "image/png" });
+    const input = screen.getByTestId("appearance-shots-input");
+    await act(async () => fireEvent.change(input, { target: { files: [shot] } }));
+    await act(async () => fireEvent.change(input, { target: { files: [shot, shot] } }));
+    await waitFor(() => expect(answers).toHaveLength(2));
+    await act(async () => answers[1]("run-second"));
+    await act(async () => answers[0]("run-first"));
+    expect(screen.getByTestId("appearance-shots-run")).toHaveAttribute("href", "/jobs/run-second");
+  });
 });

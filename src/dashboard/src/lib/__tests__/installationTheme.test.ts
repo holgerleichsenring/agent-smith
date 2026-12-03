@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { APPEARANCE_BOOT_SCRIPT, chooseAppearance, pinnedAppearance, resetAppearance, resolvedAppearance, THEME_CACHE_KEY } from "../appearance";
-import { applyTheme, readCachedTheme, THEME_STYLE_ID, themePin, themeStyleText, type ThemeAnswer } from "../installationTheme";
+import { applyTheme, FONT, readCachedTheme, THEME_STYLE_ID, themePin, themeStyleText, type ThemeAnswer } from "../installationTheme";
 
 // 2026-12-03-2ab4c: the installation theme as CSS — both variant blocks, the brand sidebar, the radius on every
 // .mock-shell, the pin of a one-variant theme, nothing for an inactive one — and the cache the boot script applies
@@ -43,6 +43,8 @@ describe("installationTheme", () => {
   beforeEach(() => {
     stubStorage();
     document.documentElement.setAttribute("data-appearance", "dark");
+    document.documentElement.removeAttribute("data-theme-active");
+    document.documentElement.removeAttribute("data-theme-sidebar");
     resetAppearance();
   });
 
@@ -89,7 +91,7 @@ describe("installationTheme", () => {
   it("StyleText_BrandSidebar_SetsItsBlockOnTheBrandSidebar", () => {
     const block = { side: "#0011cc", text: "#ffffff", "text-soft": "#ffffff", mute: "#ffffff", faint: "#ffffff", hover: "#2435d1", line: "#3848d4", focus: "#ffffff" };
     const css = themeStyleText(answer({ sidebar: "brand", variants: { light: { colors: LIGHT, brandSidebar: block } } }));
-    expect(css).toContain('html:root[data-appearance="light"] .app-sidebar.brand{--color-app-side:#0011cc;');
+    expect(css).toContain('html:root[data-appearance="light"] .app-sidebar{--color-app-side:#0011cc;');
     expect(css).toContain("--ink-3:#ffffff;");
   });
 
@@ -107,5 +109,36 @@ describe("installationTheme", () => {
     // The store reads the same pin on its first read, so the first render agrees with the paint.
     resetAppearance();
     expect(pinnedAppearance()).toBe("light");
+  });
+
+  // Review of 2ab4c: the server-rendered shell paints the brand sidebar and hides the wordmark from the cache alone.
+  it("BootScript_ACachedBrandTheme_MarksHtmlActiveAndBrandSidebar", () => {
+    backing.set(THEME_CACHE_KEY, JSON.stringify({ style: "", pin: null, answer: answer({ sidebar: "brand" }) }));
+    new Function(APPEARANCE_BOOT_SCRIPT)();
+    expect(document.documentElement.getAttribute("data-theme-active")).toBe("true");
+    expect(document.documentElement.getAttribute("data-theme-sidebar")).toBe("brand");
+  });
+
+  it("BootScript_ACachedNeutralTheme_MarksActiveOnly_AndNoCacheMarksNothing", () => {
+    new Function(APPEARANCE_BOOT_SCRIPT)();
+    expect(document.documentElement.hasAttribute("data-theme-active")).toBe(false);
+    backing.set(THEME_CACHE_KEY, JSON.stringify({ style: "", pin: null, answer: answer() }));
+    new Function(APPEARANCE_BOOT_SCRIPT)();
+    expect(document.documentElement.getAttribute("data-theme-active")).toBe("true");
+    expect(document.documentElement.hasAttribute("data-theme-sidebar")).toBe(false);
+  });
+
+  it("Apply_KeepsTheHtmlMarksToTheAnswer", () => {
+    applyTheme(answer({ sidebar: "brand" }));
+    expect(document.documentElement.getAttribute("data-theme-sidebar")).toBe("brand");
+    applyTheme({ ...answer(), active: false });
+    expect(document.documentElement.hasAttribute("data-theme-active")).toBe(false);
+    expect(document.documentElement.hasAttribute("data-theme-sidebar")).toBe(false);
+  });
+
+  // Review of 2ab4c: the server's FontShape (ThemeTokens.cs) allows the underscore; the client held a narrower class.
+  it("Font_AnUnderscoredName_TheServerAllows_IsWritten", () => {
+    expect(FONT.test("Acme_Sans, sans-serif")).toBe(true);
+    expect(themeStyleText(answer({ fontFamily: "Acme_Sans, sans-serif" }))).toContain("--font-sans:Acme_Sans, sans-serif;");
   });
 });
