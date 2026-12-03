@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-02-5301
+
+decisions:
+  - category: Scope
+    chose: "The PoC list card shows the state only; the last run's failure message is removed from the card"
+    over: "Keeping the failure box on the card; shortening it to one line"
+    reason: "decider: operator. On the list the status is enough; the full message doubled the card height and stays on the PoC's own page and its run and rollout pages."
+  - category: Architecture
+    chose: "Leave lastFailure in the server's list answer (GET /api/pocs)"
+    over: "Dropping LastFailure from PocListItem now that the card no longer reads it"
+    reason: "decider: operator (leave the contract alone unless something else reads it). The card was its only dashboard reader; no MCP, CLI or skill code reads it, but it is a public API field with its own server test (PocAdminViewTests), and the last run is still read for the shown state, so keeping the field costs nothing."
+  - category: Scope
+    chose: "No CSS change to pin card footers to the bottom"
+    over: "Adding margin-top: auto to the card foot so every footer lines up"
+    reason: "decider: claude. The operator said not to change other card content; cards already stretch to the row height and the failure box was the large difference. Remaining small differences (the Why blocked link, wrapped badges) are left as they were."

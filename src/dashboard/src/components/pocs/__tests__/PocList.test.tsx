@@ -4,6 +4,7 @@ import type { PocLifetime, PocList as PocListAnswer, PocRow } from "@/lib/pocsAp
 import { PocList } from "../PocList";
 import { PocCard } from "../PocCard";
 import { ShellScopeContext } from "@/components/shell/ShellScopeProvider";
+import { runPath } from "@/lib/runPath";
 
 // 2026-11-23-933da: the PoCs list — the empty state, the target strip with its settings link for config readers, the
 // cards and the state pills that narrow them.
@@ -115,20 +116,20 @@ describe("PocList", () => {
     expect(screen.queryByTestId("pocs-target-main")).not.toBeInTheDocument();
   });
 
-  // 2026-12-01-b518b: a failed last run is said on the card with the run's sentence; a deploy links its Rollout page.
-  it("PocCard_ALastFailure_SaysTheSentence_AndLinksTheDeploysSteps", () => {
+  // 2026-12-02-5301: the list says the state only — a failed last run shows no failure text on the card (the PoC's own
+  // page says it), and the status line and the Last run link stay.
+  it("PocCard_AFailedLastRun_ShowsNoFailureText_KeepsStatusAndLastRun", () => {
     const failed = { ...poc(5, "todo", "failed", "r-5"), lastFailure: { runId: "r-5", pipeline: "poc-deploy", sentence: "Cloning failed", at: "2026-12-01T10:00:00Z" } };
-    const view = render(<PocCard poc={failed} />);
-    expect(screen.getByTestId("poc-card-5-failure")).toHaveTextContent("The last run failed: Cloning failed");
-    expect(screen.getByTestId("poc-card-5-failure-steps")).toHaveAttribute("href", "/pocs/5/rollouts/r-5");
-    view.unmount();
-    const stop = { ...failed, lastFailure: { ...failed.lastFailure, pipeline: "poc-stop", sentence: null } };
-    const again = render(<PocCard poc={stop} />);
-    expect(screen.getByTestId("poc-card-5-failure")).toHaveTextContent("The last run failed.");
+    const { container } = render(<PocCard poc={failed} />);
+    expect(screen.queryByTestId("poc-card-5-failure")).not.toBeInTheDocument();
     expect(screen.queryByTestId("poc-card-5-failure-steps")).not.toBeInTheDocument();
-    again.unmount();
-    render(<PocCard poc={poc(6, "fine", "ready")} />);
-    expect(screen.queryByTestId("poc-card-6-failure")).not.toBeInTheDocument();
+    expect(screen.getByTestId("poc-card-5")).not.toHaveTextContent("The last run failed");
+    expect(screen.getByTestId("poc-card-5")).not.toHaveTextContent("Cloning failed");
+    expect(screen.getByTestId("poc-card-5")).toHaveAttribute("data-state", "failed");
+    expect(container.querySelector(".poc-state .poc-dot.bad")).not.toBeNull();
+    expect(container.querySelector(".poc-state")).toHaveTextContent("Failed");
+    expect(container.querySelector(".poc-state")).toHaveTextContent("by Ann");
+    expect(screen.getByTestId("poc-card-5-run")).toHaveAttribute("href", runPath("r-5"));
   });
 
   // 2026-12-01-b518c: a card without a picture shows the built-in app icon, never the grey placeholder block.
