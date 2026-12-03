@@ -207,9 +207,6 @@ html[data-theme-active="true"] .sb-brand-link.codeably { visibility: hidden; }
 /* ===== Config Studio → Appearance (2026-12-03-2ab4c) ========================= */
 /* The approved theme mock: fields on the left, the checks beside them; stacked on a narrow screen. */
 .mock-config .ap-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px; margin-top: 16px; align-items: start; }
-/* The two cards sit side by side: the studio's stacked-section gap (section + section, mock-parity.css) would push
-   the checks card down by its 26px. */
-.mock-config .ap-grid > .ap-card { margin-top: 0; }
 .mock-config .ap-card { border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); padding: 18px; min-width: 0; }
 .mock-config .ap-card h2 { margin: 0 0 12px; font-size: 15px; font-weight: 640; }
 .mock-config .ap-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(11em, 1fr)); gap: 12px 16px; }
