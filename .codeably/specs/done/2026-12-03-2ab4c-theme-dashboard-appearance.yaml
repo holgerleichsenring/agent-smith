@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-03-2ab4c
+goal: "The dashboard renders the installation's theme (colours per variant, logo, name, brand sidebar, 'powered by codeably.ai'); a Config Studio Appearance page edits, checks and saves it."
+
+applies_to: "dashboard (layout, AppSidebar, ProfileMenu, Config Studio)"
+
+requires: [2026-12-03-2ab4a, 2026-12-03-2ab4b]
+
+# mock: https://claude.ai/artifact/33tDsrPxTXiru19EJQm17X (v1 approved 2026-12-03, v2 adds the person's switch)
+ratified_mock: 2
+
+upgrade_impact: "None until an operator saves a theme. Then every page shows its logo and name, and the sidebar foot shows 'powered by codeably.ai'."
+
+facts:
+  - claim: "The sidebar brand is a hard-coded Terminal icon plus the code/ably/.ai wordmark; the foot is the ProfileMenu; metadata.title is 'codeably.ai'; the favicon is app/icon.svg."
+    evidence: "src/dashboard/src/components/shell/AppSidebar.tsx:100-109,225; src/dashboard/src/app/layout.tsx:36-39"
+  - claim: "Config Studio's 'This installation' group lists Installation, Connection check and Changes; settings singletons are typed in SettingKey and listed in SETTING_KEYS."
+    evidence: "src/dashboard/src/components/config/ConfigSectionNav.tsx:66-75; src/dashboard/src/lib/configApi.ts:988; src/dashboard/src/components/config/settings.ts:13"
+  - claim: "The dashboard already depends on the yaml package."
+    evidence: "src/dashboard/package.json:35"
+  - claim: "A config save publishes ConfigChangedEvent on the hub."
+    evidence: "src/backend/AgentSmith.Server/Extensions/ConfigSettingsEndpoints.cs:22-27; src/dashboard/src/types/system-events.ts:144"
+
+scope:
+  in: >
+    RENDER: InstallationThemeProvider, mounted in layout above SignInGate and outside the route RenderBoundary, reads
+    GET /api/theme on mount, on window focus and on ConfigChangedEvent (which only diagnostics readers receive; the
+    ETag keeps repeats cheap). It writes one <style id="installation-theme"> with :root[data-appearance=dark] and
+    [data-appearance=light] blocks of the variants' app-* values, the brand-sidebar block on .app-sidebar.brand
+    (2026-12-03-2ab4b), --font-sans, and --r plus --radius-md on ':root, .mock-shell'. It keeps the last answer (style
+    text, pinned variant, name, logo version) in localStorage codeably.theme; 2ab4a's boot script applies it before
+    first paint and the fetch reconciles. A theme with one variant pins it through the appearance store, and the
+    profile switch shows it as set by the installation. SHELL: with an active theme the brand row is the logo
+    (/api/theme/logo?v=version, else the product name's initial) plus product_name and subtitle; collapsed or narrow,
+    the logo alone. sidebar=brand adds .brand to the sidebar. The foot shows 'powered by codeably.ai' linking
+    https://codeably.ai whenever a theme is active, with no setting to hide it; collapsed, a small codeably mark with
+    the same link and an aria-label. document.title and the icon link follow the theme, re-applied on pathname change.
+    APPEARANCE: /config/appearance in 'This installation' (config.read to see, config.write to save); page.tsx gains
+    its branch, places.ts both maps. Fields: product name, subtitle, logo upload (base64 in the browser), sidebar,
+    then per variant (dark, light, each switchable on/off) pickers for the nine required tokens, font and radius. The
+    pickers set only their keys via yaml parseDocument + setIn + toString({lineWidth: 0}); 'Edit DESIGN.md' opens the
+    raw text. Preview: the draft goes into its own <style id="theme-preview"> removed on unmount or discard, with a
+    dark/light toggle on the page to preview either variant. Checks: POST /api/config/settings/theme/check (debounced)
+    renders the server's problems; the browser adds only the ΔE76 < 20 brand/state hint. Save is the settings PUT,
+    a 400 shown verbatim; 'Download DESIGN.md'; 'Back to codeably' saves an empty design_md. SettingKey gains theme
+    with its SETTING_LABEL/SETTING_ICON entries; SETTING_KEYS leaves it out. i18n en/de in areas/config.ts and
+    messages.ts.
+  out: >
+    The 'From screenshots' tab — 2026-12-03-2ab4d. Web fonts. Per-project themes.
+
+decisions:
+  - "'powered by codeably.ai' is not configurable: the product is open source under MIT, which does not require it; it is a product decision by the operator (2026-12-03)."
+  - "No imprint or privacy links: the product is not codeably.ai's website, and an installation's legal pages belong to whoever runs it."
+  - "The browser holds no copy of the rule: it asks POST .../theme/check, as project drafts are validated, so the page and the save cannot disagree."
+  - "Live where the hub reaches (diagnostics readers), on focus or load for everyone else: a theme change is rare and the ETag read is cheap."
+  - "Appearance sits under 'This installation', not settings: it is how this installation looks, not a limit or cadence."
+  - "AMENDMENT (operator, 2026-12-03, at start of work): the brand sidebar's text-soft, mute and faint are app-on-brand itself, not mixes; the hierarchy is weight and size; hover and line stay mixes, focus = on-brand. An on-brand just above 4.5:1 (#ffffff on #c84a12 = 4.73) fell below it with any mix, so 2026-12-03-2ab4b refused a valid theme. BrandSidebar (Infrastructure.Core) and its tests change; the brand sidebar's own text check folds into the on-brand pair."
+
+steps:
+  - id: provider
+    action: "lib/installationTheme.ts (fetch, style text, cache) + InstallationThemeProvider in layout; boot script applies codeably.theme; pin through the appearance store."
+  - id: shell
+    action: "AppSidebar brand row, .brand sidebar, PoweredBy (wide and collapsed); title and icon on pathname change."
+  - id: page
+    action: "ConfigSectionNav entry, page.tsx branch, places.ts; AppearancePage: fields, variant pickers, frontmatter writer, raw editor, preview style + variant toggle, server checks, ΔE hint, save/download/reset; configApi theme types and SettingKey maps."
+  - id: i18n
+    action: "en/de keys in areas/config.ts and messages.ts."
+
+tests:
+  - "installationTheme.test.ts: a two-variant answer yields both blocks; a light-only answer pins light; inactive yields no style; --r and --radius-md reach a .mock-shell element; the cached answer is applied by the boot script before mount."
+  - "AppSidebar.test.tsx (extended): active theme shows logo, name, subtitle and 'powered by codeably.ai' linking https://codeably.ai, collapsed the mark with the same link; inactive keeps the pinned wordmark and no line; sidebar=brand sets the class."
+  - "frontmatter writer test: on the repo's DESIGN.md, changing app-brand changes that line only, byte-for-byte elsewhere."
+  - "AppearancePage test: a check answer's problems render; save sends PUT /api/config/settings/theme; a 400 shows the server's sentence; reset saves an empty design_md; unmount removes the preview style."
+  - "title/icon test: after a pathname change the themed title and icon remain."
+  - "ConfigSectionNav.test.tsx and places.test.tsx cover the Appearance entry."
+  - "ThemeRuleTests (amendment): the repo's light variant with sidebar=brand is legible; an illegible on-brand is named once."
+
+done:
+  - "A saved theme shows on every page — live for diagnostics readers, on focus or load for everyone else — in both variants or the one it ships, with the powered-by line; the Appearance page edits, checks and saves it; the gate is green."

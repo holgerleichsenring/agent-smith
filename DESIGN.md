@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: codeably-design-system
-description: codeably's design language — workflow-automation aesthetics tuned for a self-hosted developer-infrastructure tool. Warm-cream canvas (`{colors.canvas}` `#fffefb`), deep coffee ink (`{colors.ink}` `#201515`), and a single saturated brand-green (`{colors.primary}` `#22c55e`) as the sole CTA accent. Typography ladders Inter exclusively — display weight 500 at hero scale, 400 / 500 / 600 / 700 for everything else. Mono surfaces use IBM Plex Mono. Buttons and cards share `{rounded.md}` (12 px) — neither pills nor squares. A polarity-flipped dark variant ships in-system: every hero, card, and pricing tier has a `*-dark` sibling so dark surfaces are content choices, not separate-stylesheet contortions. Plus one codeably-specific component the source pattern doesn't carry — `card-terminal-panel`, a dark-ink monospace panel for CLI output, YAML snippets, and code samples that the rest of the system passes over silently.
+description: "codeably's design language — workflow-automation aesthetics tuned for a self-hosted developer-infrastructure tool. Warm-cream canvas (`{colors.canvas}` `#fffefb`), deep coffee ink (`{colors.ink}` `#201515`), and a single saturated brand-green (`{colors.primary}` `#22c55e`) as the sole CTA accent. Typography ladders Inter exclusively — display weight 500 at hero scale, 400 / 500 / 600 / 700 for everything else. Mono surfaces use IBM Plex Mono. Buttons and cards share `{rounded.md}` (12 px) — neither pills nor squares. A polarity-flipped dark variant ships in-system: every hero, card, and pricing tier has a `*-dark` sibling so dark surfaces are content choices, not separate-stylesheet contortions. Plus one codeably-specific component the source pattern doesn't carry — `card-terminal-panel`, a dark-ink monospace panel for CLI output, YAML snippets, and code samples that the rest of the system passes over silently."
 
 colors:
   primary: "#22c55e"
@@ -57,6 +57,27 @@ colors:
   app-stopped: "#ef7b6c"
   app-brand: "#ff7a3d"
   app-on-brand: "#090c12"
+  app-directory: "#b4a5f5"
+  app-ground-light: "#fbfaf8"
+  app-side-light: "#f3f2ee"
+  app-panel-light: "#ffffff"
+  app-raised-light: "#f6f5f2"
+  app-hover-light: "#e9e7e2"
+  app-line-light: "#e2dfd8"
+  app-line-strong-light: "#cfcbc2"
+  app-text-light: "#1c1b19"
+  app-text-soft-light: "#47453f"
+  app-mute-light: "#646159"
+  app-faint-light: "#6e6b63"
+  app-bright-light: "#1c1b19"
+  app-on-bright-light: "#fbfaf8"
+  app-needs-light: "#946200"
+  app-person-light: "#1f5fbf"
+  app-proven-light: "#18773a"
+  app-stopped-light: "#bf3020"
+  app-brand-light: "#c84a12"
+  app-on-brand-light: "#ffffff"
+  app-directory-light: "#6e52cc"
   stage-accent: "#ff7a3d"
 
 typography:
@@ -622,11 +643,13 @@ The marketing site (codeably.ai) runs on a dark stage of its own, and the docs d
 
 ## Dashboard
 
-The operator dashboard is dark and text-first. People read it for hours, so it stays quiet: neutral greys, hairlines, no decoration.
+The operator dashboard is dark by default and text-first. People read it for hours, so it stays quiet: neutral greys, hairlines, no decoration.
 
 - **Ground**: `{colors.app-ground}` `#0f0f10`, sidebar `{colors.app-side}`, panels `{colors.app-panel}` and `{colors.app-raised}`, hover and the selected item `{colors.app-hover}`. Hairlines `{colors.app-line}`, field and card borders `{colors.app-line-strong}`.
 - **Text**: `{colors.app-text}` for titles and rows, `{colors.app-text-soft}` for running text, `{colors.app-mute}` for meta lines, `{colors.app-faint}` for group labels. Each passes 4.5:1 on every ground above except the hover fill, where only text and soft are used.
-- **Brand**: `{colors.app-brand}` `#ff7a3d`, the website's `{colors.stage-accent}`, is the dashboard's one brand colour, and it goes in four places only: the wordmark at the top of the sidebar ("code" in `{colors.app-text}`, "ably" in the brand, ".ai" in `{colors.app-mute}`, IBM Plex Mono 700, tracking -0.04 em; the collapsed sidebar keeps an icon), the primary button (New work at the top of the sidebar, and a page's own one primary such as Save changes or Merge it; `{colors.app-on-brand}` text on it, 7.5:1), the 2 px left edge of the active nav item, and the focus ring. It never marks state: no dot, badge or state word is orange. The dashboard has no light theme; if one comes, the brand is mixed 68 % with black there, as in the docs.
+- **Brand**: `{colors.app-brand}` `#ff7a3d`, the website's `{colors.stage-accent}`, is the dashboard's one brand colour, and it goes in four places only: the wordmark at the top of the sidebar ("code" in `{colors.app-text}`, "ably" in the brand, ".ai" in `{colors.app-mute}`, IBM Plex Mono 700, tracking -0.04 em; the collapsed sidebar keeps an icon), the primary button (New work at the top of the sidebar, and a page's own one primary such as Save changes or Merge it; `{colors.app-on-brand}` text on it, 7.5:1), the 2 px left edge of the active nav item, and the focus ring. It never marks state: no dot, badge or state word is orange. In the light variant the brand is `{colors.app-brand-light}` `#c84a12` under `{colors.app-on-brand-light}` white text.
+- **Light variant** (2026-12-03-2ab4a): every `app-*` colour has an `app-*-light` sibling, and each person picks light, dark or system in the profile menu, remembered per browser. Ground `{colors.app-ground-light}` `#fbfaf8`, panels `{colors.app-panel-light}` white, text `{colors.app-text-light}` `#1c1b19`; the state colours are darker hues of the same four (`{colors.app-needs-light}`, `{colors.app-person-light}`, `{colors.app-proven-light}`, `{colors.app-stopped-light}`). The same AA test holds both sets. Every other dashboard colour is mixed from these, so it follows the variant; the terminal panel stays dark in both.
+- **Directory**: `{colors.app-directory}` violet (light `{colors.app-directory-light}`) marks a permission granted by a directory group. It is not a state.
 - **One primary button per page**, filled in the brand, beside New work in the sidebar. A button repeated per row (a list's act) or a second action stays the neutral bright or outlined. `{colors.app-bright}` stays the neutral accent for a selection, a pressed filter or the next step in a graph.
 - **Colour means state**, never decoration: `{colors.app-needs}` amber for what needs a person's answer, `{colors.app-person}` blue for in review or waiting on a person, `{colors.app-proven}` green for passed (muted, so it reads as a state beside the orange), `{colors.app-stopped}` red for stopped or failed. Washes are these mixed into the ground.
 - **State marks**: a ticket tile (the series graph's nodes) keeps a neutral `{colors.app-line-strong}` border and shows its state twice: a "● word" line in the state colour and a 2 px bottom edge in it. No tile has a full coloured outline. Lists (the series list, ticket lists) keep a dot on the left and a thin bar.

@@ -6,6 +6,7 @@ import { InstallationIdentityView } from "@/components/system/InstallationIdenti
 import { DataArchiveView } from "@/components/system/DataArchiveView";
 import { ConfigStudio, type StudioSection } from "@/components/config/ConfigStudio";
 import { SettingsStudio } from "@/components/config/SettingsStudio";
+import { AppearancePage } from "@/components/config/AppearancePage";
 import { isConfigEntityKind } from "@/components/config/entities";
 import { SettingsGroupStudio } from "@/components/config/SettingsGroupStudio";
 import {
@@ -67,6 +68,8 @@ export default function ConfigPage({ params, searchParams }: PageProps) {
       </DiagnosticPage>
     );
   }
+  // 2026-12-03-2ab4c: /config/appearance → the installation's theme (config.read to see, config.write to save).
+  if (slug?.[0] === "appearance") return <AppearancePage />;
   if (slug?.[0] === "settings") return <SettingsPage segment={slug[1]} open={query.open} />;
   return <ConfigStudio section={sectionFromSlug(slug)} />;
 }

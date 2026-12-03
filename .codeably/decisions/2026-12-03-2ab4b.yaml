@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-03-2ab4b
+
+decisions:
+  - category: Architecture
+    chose: "The theme is a settings singleton (taxonomy type 'theme', ThemeConfig on the config root), checked by ThemeRule dispatched from SettingsBlockRule"
+    over: "A table of its own; a rule beside the settings path"
+    reason: "decider: operator (spec). Versioning, attribution, revert, export and the live epoch come with the singleton, and the save and the YAML import run the same rule (no second path)."
+  - category: Architecture
+    chose: "The dashboard's app-* names are the token vocabulary: dark = app-*, light = app-*-light"
+    over: "A neutral vocabulary mapped onto the dashboard's names"
+    reason: "decider: operator (spec). The repo's own DESIGN.md is then a valid theme; ThemeTokensTests reads DESIGN.md and globals.css from the repo and holds both resolved variants equal to globals.css's dark and light app-* values."
+  - category: Implementation
+    chose: "The repo's DESIGN.md frontmatter description is quoted"
+    over: "A lenient frontmatter reader that skips unreadable keys"
+    reason: "decider: claude. The plain description held 'in-system: every', which is not valid YAML, so a YAML reader refused the whole frontmatter. Quoting keeps the text byte for byte; a lenient reader would be a heuristic around a malformed file, and an operator's DESIGN.md is read by the same strict reader."
+  - category: Implementation
+    chose: "GET /api/theme answers camelCase (active, productName, subtitle, sidebar, variants.{dark,light}.{colors,brandSidebar}, fontFamily, radiusPx, hasLogo, version); colour keys are the token names (app-ground ... app-directory)"
+    over: "The snake_case names the spec's scope line spells (product_name, font_family, radius_px, has_logo)"
+    reason: "decider: claude. Every HTTP answer of this server is camelCase (ASP.NET web defaults) and the settings GET of the same doc is too; the spec's names are the config keys' spelling. Dictionary keys are not renamed, so the colour keys stay app-*."
+  - category: Implementation
+    chose: "Each variant carries its brand-sidebar block (side, text, text-soft, mute, faint, hover, line, focus) only when sidebar=brand; null otherwise"
+    over: "Always resolving the block"
+    reason: "decider: claude. The block exists for sidebar=brand (spec); a null says the neutral sidebar applies without the client checking the sidebar field twice."
+  - category: Security
+    chose: "typography.body-sm.fontFamily may hold font names, commas, quotes, spaces, hyphens and dots only; anything else is a problem"
+    over: "Serving the font text as written"
+    reason: "decider: claude. The anonymous read hands the font to a page that writes it into a <style> (2026-12-03-2ab4c); the colours are #rrggbb by the rule and the radius a px integer, so the font was the one free text reaching CSS."
+  - category: Implementation
+    chose: "theme.sidebar outside neutral|brand is a problem naming the key"
+    over: "Treating an unknown value as neutral"
+    reason: "decider: claude. The rule refuses rather than clamps, as every other settings rule does."
+  - category: Implementation
+    chose: "A stored theme whose DESIGN.md reads with problems answers active false"
+    over: "Serving the variants that do resolve"
+    reason: "decider: claude. A stored theme passed the rule; one that does not now (a file-loaded config the store never judged) is shown as no theme rather than half applied."
+  - category: Implementation
+    chose: "GET /api/theme and /api/theme/logo answer 304 for a matching If-None-Match"
+    over: "Sending the ETag without honouring it"
+    reason: "decider: claude. 2026-12-03-2ab4c re-reads on focus and on every config change; the ETag is what keeps that cheap (spec: no-cache with ETag version)."
+  - category: Implementation
+    chose: "ThemeStates, ThemeTokenNames and ThemeTokens join NoStaticStateRuleTests' DataTableHolders"
+    over: "DI services for literal colour tables, name lists and two regexes"
+    reason: "decider: claude. They are immutable data, the kind the list exists for; ThemeRule must stay static because SettingsBlockRule, which dispatches to it, is."
+  - category: Implementation
+    chose: "ConfigChangeView shows a theme's logo as 'changed (n KB)' and DESIGN.md as '+a -r lines' (a multiset line diff)"
+    over: "Hiding both fields"
+    reason: "decider: claude (spec). The Changes view still says that and how much changed without carrying kilobytes of base64 or the whole DESIGN.md."
+  - category: Implementation
+    chose: "Review: the theme version hashes the stored doc together with ThemeVersion.Derivation, a constant bumped with any change to what ThemeTokens, ThemeStates, ThemeDerivation or BrandSidebar resolve"
+    over: "Hashing the doc alone; the build's informational version"
+    reason: "decider: claude (review). The answer depends on code as well as the doc, so a doc-only ETag kept answering 304 with an old derivation; the build carries no version of its own (no Version property is set anywhere), so an explicit constant is the only key that moves."
+  - category: Implementation
+    chose: "Review: a theme store that cannot be read answers 503 on GET /api/theme and /api/theme/logo (no-store, no ETag); InstallationThemeReader.TryRead says whether the store was read"
+    over: "Answering active false (the spec's first wording); serving a stale in-memory copy"
+    reason: "decider: claude (review). An inactive 200 made every browser clear its cached theme during a database hiccup; on a 503 the client's catch keeps the cache and the shell renders from it or from its own look, which is what the inactive answer was meant to give."

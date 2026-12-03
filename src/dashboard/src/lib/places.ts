@@ -68,6 +68,7 @@ const FIXED_PLACES: Record<string, string> = {
   "/config/changes": "Changes",
   "/config/installation": "Installation",
   "/config/connection-check": "Connection check",
+  "/config/appearance": "Appearance", // 2026-12-03-2ab4c
   "/config/settings": settingsNavName(SETTINGS_NAV[0]),
 };
 
@@ -111,6 +112,7 @@ export const PLACE_KEYS: Readonly<Record<string, TextKey>> = {
   "/config/changes": "shell.place.changes",
   "/config/installation": "shell.place.installation",
   "/config/connection-check": "shell.place.connectionCheck",
+  "/config/appearance": "shell.place.appearance",
   "/config": ENTITY_LABEL_KEY[ENTITY_KINDS[0]],
   "/config/settings": settingsNavLabel(SETTINGS_NAV[0]),
   ...Object.fromEntries(ENTITY_KINDS.map((kind) => [`/config/${kind}`, ENTITY_LABEL_KEY[kind]])),

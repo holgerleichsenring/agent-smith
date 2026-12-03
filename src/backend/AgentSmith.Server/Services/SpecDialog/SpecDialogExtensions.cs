@@ -89,7 +89,7 @@ internal static class SpecDialogExtensions
         services.AddScoped<ISpecDialogConversationDeleter, SpecDialogConversationDeleter>();
         // 2026-09-20-3af8: the images an operator attaches — bounded before the body is read,
         // read for their kind, stored against the conversation, and seeded into its next turn.
-        services.AddSingleton<SpecDialogImageBody>().AddSingleton<ImageKindFromBytes>();
+        services.AddSingleton<SpecDialogImageBody>().AddSingleton<Infrastructure.Core.Services.Images.ImageKindFromBytes>();
         services.AddScoped<SpecDialogConversationResolver>();
         services.AddScoped<SpecDialogTurnImages>().AddScoped<SpecDialogTurnScope>().AddScoped<SpecDialogTurnEnding>() // d854c
             .AddScoped<SpecDialogTurnRunLink>().AddScoped<SpecDialogTurnProposalStore>();

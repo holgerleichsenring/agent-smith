@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-03-2ab4d
+goal: "An operator uploads up to four screenshots of a target UI; a run on the installation drafts a theme DESIGN.md, checked by the theme rule, and the Appearance form takes the draft for review."
+
+applies_to: "default (installation presets, IActRun, admin agent, run events; Server theme read route) + dashboard (Appearance: From screenshots)"
+
+requires: [2026-12-03-2ab4b, 2026-12-03-2ab4c]
+
+upgrade_impact: "One installation preset 'theme-read' and one POST route under config.write. It costs model tokens on the agent dialogue.admin_agent names; with none, or one with supports_vision false, the route answers why. No config key, no migration."
+
+facts:
+  - claim: "A server-started installation run is IActRun.RunAsync(InstallationScope.Name, preset, seeds, runId) with the run id minted by the caller."
+    evidence: "src/backend/AgentSmith.Server/Services/Admin/Repairs/RepairRun.cs:15-27; src/backend/AgentSmith.Contracts/Commands/PipelinePresets.Installation.cs:50-60"
+  - claim: "Installation runs take new AgentConfig() unless the preset is the admin turn; AdminAgent throws a ConfigurationException naming dialogue.admin_agent when it names none."
+    evidence: "src/backend/AgentSmith.Application/Services/Admin/InstallationProject.cs:20-21,35-39"
+  - claim: "Images reach a model as DataContent, gated by AgentConfig.SupportsVision where the parts are built; a one-shot call takes IChatClientFactory.Create(agent, TaskType.Planning), a BeginCallScope and PipelineCostTracker.Track."
+    evidence: "src/backend/AgentSmith.Application/Services/Prompts/DialogImageParts.cs:28,47; src/backend/AgentSmith.Application/Services/Scope/RepoScopeClassifier.cs:40-49"
+  - claim: "Multipart uploads are read with ReadFormAsync under MultipartBodyLengthLimit plus a framing allowance; the image bound is TicketImageAttachment.MaxSizeBytes and the estate's per-question image ceiling is DialogImageParts.MaxImages (4)."
+    evidence: "src/backend/AgentSmith.Server/Services/References/ReferenceUploadBody.cs:33; src/backend/AgentSmith.Server/Services/SpecDialog/SpecDialogImageBody.cs:25; src/backend/AgentSmith.Application/Services/Prompts/DialogImageParts.cs:13-17,28"
+  - claim: "A RunEvent is kept in the run's record and reaches the dashboard through useRunEvents(runId)."
+    evidence: "src/backend/AgentSmith.Contracts/Events/PocImportedEvent.cs; src/dashboard/src/hooks/useRunEvents.ts"
+  - claim: "A recorded call keeps an image part as media type, size and sha256, not its bytes."
+    evidence: "src/backend/AgentSmith.Infrastructure/Services/Events/PromptBlocks.cs:85"
+  - claim: "The dashboard reaches the backend through Next rewrites, whose proxy times out long requests, so a model call cannot be awaited by the request."
+    evidence: "src/dashboard/next.config.ts:21-25"
+
+scope:
+  in: >
+    ROUTE: POST /api/config/theme/read (config.write), multipart, 1..DialogImageParts.MaxImages parts, the body bounded
+    at parts × TicketImageAttachment.MaxSizeBytes plus framing, each part typed by ImageKindFromBytes with gif refused.
+    It resolves the admin agent first (a missing one or supports_vision false is a 400 naming the agent and
+    dialogue.admin_agent), mints the run id, starts the run without awaiting it and answers 202 {run_id}. RUN: preset
+    theme-read = [ReadThemeFromImages]; InstallationProject gives it the admin agent. The handler builds the image
+    parts only when the agent supports vision, sends them with a system prompt naming the frontmatter keys of
+    2026-12-03-2ab4b and asking for a whole DESIGN.md (frontmatter plus a short prose of what was seen) holding the
+    variant the screenshots show — light keys for a light UI, dark keys for a dark one; mixed screenshots may fill
+    both — and checks the answer through IThemeCheck. On problems it asks once more in the same conversation (images,
+    first answer, quoted problems); each call has its own call scope and is tracked. It publishes ThemeDraftReadEvent
+    (RunId, Timestamp, DesignMd, Problems) — the draft and any problems left after the retry — and nothing is saved.
+    DASHBOARD: the From screenshots tab of the approved mock — drop, the run's progress through useRunEvents, the
+    extracted tokens with swatches, problems, 'Apply to the form' (fills the draft, no PUT), the run link. i18n en/de
+    in areas/config.ts.
+  out: >
+    Saving from the run (a save stays the operator's act). Reading a live URL. Fonts beyond a family stack. Logos cut
+    out of a screenshot.
+
+decisions:
+  - "A run, not an endpoint calling the model: the call is audited, costed and listed with the installation's runs."
+  - "The admin agent, not a new agent key: the installation already names the model it talks to; no second path."
+  - "Started, not awaited: a vision call plus a retry outlives the dashboard proxy; the draft travels as a run event the page follows, the way runs report everywhere else."
+  - "Four images, the estate's per-question ceiling (DialogImageParts.MaxImages), not a new limit."
+  - "One retry with the problems quoted, then hand the draft over: the operator edits a near-miss faster than a third call."
+  - "Images are not stored: a screenshot of a customer UI is the customer's; the record holds the draft, and recorded calls keep only an image's hash."
+
+steps:
+  - id: preset
+    action: "PipelinePresets: ThemeReadName/ThemeRead, InstallationSteps, Origins (System.cs: Work), Masters map entry; CommandNames.ReadThemeFromImages; InstallationProject: admin agent for theme-read."
+  - id: plumbing
+    action: "ContextKeys (images, nothing else), ReadThemeFromImagesContext + builder (ContextBuildersExtensions), ThemeReadDataFlow (PipelineExecutionExtensions + PipelineDataFlowsCoverageTests lists), CommandModelUse.Map, CommandStepClasses.Map, CommandDisplayNames.Labels, CommandProgressLabels, CommandBeats.OutcomeMap, handler registration in AdminPipelineExtensions, ScanFailurePersistGuardTests rows."
+  - id: handler
+    action: "ReadThemeFromImagesHandler + ThemeReadPrompt; EventType.ThemeDraftRead + ThemeDraftReadEvent; hub-events mirror."
+  - id: route
+    action: "ThemeReadEndpoints + ThemeReadBody (multipart) + ThemeReadRun (start, 202); route-permission-baseline.tsv row."
+  - id: ui
+    action: "Appearance 'From screenshots' tab: upload, run progress, token table, Apply to the form, problems, run link."
+  - id: upgrading
+    action: "docs/host-it/upgrading.md Unreleased: preset theme-read, route, admin agent needs vision and pays the tokens."
+
+tests:
+  - "ReadThemeFromImagesHandlerTests: a valid answer publishes one event after one call; an invalid then valid answer calls twice, the second carrying the images, the first answer and the quoted problems, and tracks cost twice; two invalid answers publish the draft with its problems; a non-vision agent makes no call."
+  - "ThemeReadEndpointTests (booted): no parts, five parts, a gif and an over-bound part are 400s with the reason; an unset admin agent is a 400 naming dialogue.admin_agent; a caller without config.write is 403; a valid upload answers 202 with a run id before the run ends."
+  - "Coverage tests for presets, model use, step classes, labels, beats and data flows include theme-read."
+  - "Appearance screenshots tab test: a ThemeDraftRead event renders swatches; Apply makes the form's design_md equal the draft and sends no request; problems are listed."
+
+done:
+  - "Screenshots in, a checked DESIGN.md draft out as a run event, applied to the form and saved only by the operator; the gate is green."

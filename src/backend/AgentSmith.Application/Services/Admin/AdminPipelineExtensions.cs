@@ -42,6 +42,8 @@ public static class AdminPipelineExtensions
             .AddScoped<Repairs.IRepairKind, Repairs.SeriesStopRepair>().AddScoped<Repairs.IRepairKind, Repairs.SeriesDeleteRepair>()
             .AddScoped<Repairs.IRepairKind, Repairs.TranscriptCleanRepair>().AddScoped<Repairs.RepairPlanner>()
             .AddTransient<ICommandHandler<ApplyRepairContext>, ApplyRepairHandler>();
+        // 2026-12-03-2ab4d: the theme-read run — one vision call on the admin agent, checked by the theme rule.
+        services.AddTransient<Theme.ThemeDraftCall>().AddTransient<ICommandHandler<ReadThemeFromImagesContext>, ReadThemeFromImagesHandler>();
         return services;
     }
 }

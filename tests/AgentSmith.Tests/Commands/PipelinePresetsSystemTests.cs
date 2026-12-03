@@ -43,6 +43,7 @@ public sealed class PipelinePresetsSystemTests
     [InlineData(PipelinePresets.SpecDialogName)]
     [InlineData(PipelinePresets.CloseName)]
     [InlineData("security-scan")]
+    [InlineData(PipelinePresets.ThemeReadName)] // 2026-12-03-2ab4d: an operator starts it from the Appearance page
     public void PersonChosenPreset_IsWork(string preset)
     {
         PipelinePresets.IsSystem(preset).Should().BeFalse();

@@ -39,5 +39,6 @@ public sealed class ResolvedConfigComposer
             Tickets = raw.Tickets, // 2026-11-17-f9b0d
             Holds = raw.Holds, // 2026-11-23-31dci
             Pocs = raw.Pocs, // 2026-11-23-933da
+            Theme = raw.Theme, // 2026-12-03-2ab4b
         };
 }

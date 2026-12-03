@@ -46,11 +46,19 @@ public static partial class PipelinePresets
 
     public static readonly IReadOnlyList<string> PocUploadPurge = [CommandNames.PurgePocUploads];
 
+    /// <summary>2026-12-03-2ab4d: the run on the installation that drafts a theme DESIGN.md from screenshots on the admin
+    /// agent, started by the Appearance page and followed through its events. It saves nothing. Declared above the
+    /// dictionary for the same reason.</summary>
+    public const string ThemeReadName = "theme-read";
+
+    public static readonly IReadOnlyList<string> ThemeRead = [CommandNames.ReadThemeFromImages];
+
     // The runs on the installation, launched by the server with a transcript or a request only it supplies.
     private static readonly Dictionary<string, IReadOnlyList<string>> InstallationSteps = new(StringComparer.OrdinalIgnoreCase)
     {
         [AdminTurnName] = AdminTurn, [ConfigName] = Config, [SecretName] = Secret, [RepairName] = Repair, // c7c2f
         [PocTargetInstallName] = PocTargetInstall, [PocUploadPurgeName] = PocUploadPurge, // 2026-11-23-933dd, c81ee
+        [ThemeReadName] = ThemeRead, // 2026-12-03-2ab4d
     };
 
     private const string InstallationReason = "it runs on the installation itself with a conversation or a request "

@@ -70,6 +70,8 @@ internal static class ServerEndpointExtensions
         app.MapCatalogEndpoints();
         app.MapConfigQueryEndpoints();
         app.MapConfigStudioEndpoints(); // p0345: config studio CRUD + audit/revert
+        app.MapThemeEndpoints(); // 2026-12-03-2ab4b: the installation theme, read before sign-in
+        app.MapThemeReadEndpoints(); // 2026-12-03-2ab4d: a theme drafted from screenshots in a run
         app.MapProjectInitEndpoints(); // p0489: start init-project for a configured project
         app.MapDeploymentEndpoints(); // 2026-11-18-3863c: deploy a context to an environment
         app.MapDeploymentsPageEndpoints(); // 2026-11-23-8df6a: merged pull requests and deploy runs

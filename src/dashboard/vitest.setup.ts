@@ -28,3 +28,17 @@ beforeEach(async () => {
   const language = await import("@/lib/i18n/language");
   language.resetLanguage("en");
 });
+
+// 2026-12-03-2ab4a: every test starts from the system appearance with nothing stored and no pin.
+beforeEach(async () => {
+  try {
+    window.localStorage.removeItem("codeably.appearance");
+    window.localStorage.removeItem("codeably.theme"); // 2026-12-03-2ab4c: and no cached installation theme
+  } catch {
+    /* no storage in this environment */
+  }
+  document.getElementById("installation-theme")?.remove();
+  document.getElementById("theme-preview")?.remove();
+  const appearance = await import("@/lib/appearance");
+  appearance.resetAppearance();
+});

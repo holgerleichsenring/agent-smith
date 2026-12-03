@@ -1003,7 +1003,8 @@ export type SettingKey =
   | "branch_cleanup"
   | "tickets"
   | "holds"
-  | "pocs";
+  | "pocs"
+  | "theme";
 
 export interface OrchestratorSetting {
   maxRunWallTimeSeconds: number;
@@ -1347,6 +1348,35 @@ export interface BranchCleanupSetting {
   intervalSeconds: number;
 }
 
+/** 2026-12-03-2ab4c: the installation theme (codeably.yml theme:, 2026-12-03-2ab4b). An empty designMd is no theme;
+ *  logo is the image's bytes in base64. Edited on the Appearance page, not in the settings rail. */
+export interface ThemeSetting {
+  designMd: string;
+  productName: string | null;
+  subtitle: string | null;
+  sidebar: string;
+  logo: string | null;
+  logoMaxKb: number;
+}
+
+/** 2026-12-03-2ab4c: what the theme rule finds in a draft, without saving it — the rule a save runs (config.read). */
+export async function checkThemeDraft(draft: ThemeSetting, signal?: AbortSignal): Promise<string[]> {
+  const answer = await sendJson<{ problems: string[] }>("POST", "/api/config/settings/theme/check", draft, signal);
+  return answer.problems;
+}
+
+export const THEME_READ_PATH = "/api/config/theme/read";
+
+/** 2026-12-03-2ab4d: screenshots of a target UI start a theme-read run on the installation (config.write). The answer
+ *  is the run's id at once; the draft arrives as that run's ThemeDraftRead event. A refusal throws with the server's
+ *  sentence as its reason. */
+export async function readThemeFromScreenshots(files: File[], signal?: AbortSignal): Promise<string> {
+  const form = new FormData();
+  for (const file of files) form.append("images", file, file.name);
+  const res = await apiFetch(THEME_READ_PATH, { method: "POST", body: form, signal });
+  return (await readJson<{ runId: string }>(res, THEME_READ_PATH)).runId;
+}
+
 /** Maps each settings key to its wire shape. */
 export interface SettingShapes {
   orchestrator: OrchestratorSetting;
@@ -1367,6 +1397,7 @@ export interface SettingShapes {
   tickets: TicketsSetting;
   holds: HoldsSetting;
   pocs: PocsSetting;
+  theme: ThemeSetting;
 }
 
 export type SettingValue = SettingShapes[SettingKey];

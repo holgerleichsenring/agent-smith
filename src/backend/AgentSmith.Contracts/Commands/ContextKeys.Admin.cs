@@ -33,4 +33,8 @@ public static partial class ContextKeys
 
     /// <summary>2026-11-29-c7c2f: a repair run's report slot.</summary>
     public const string RepairReport = "RepairReport";
+
+    /// <summary>2026-12-03-2ab4d: a theme-read run's screenshots (IReadOnlyList&lt;DialogImage&gt;) — in memory only, never
+    /// checkpointed, removed once read.</summary>
+    public const string ThemeReadImages = "ThemeReadImages";
 }

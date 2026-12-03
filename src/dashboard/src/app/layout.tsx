@@ -7,6 +7,7 @@ import { DegradedBanner } from "@/components/shell/DegradedBanner";
 import { BuildMismatchBanner } from "@/components/shell/BuildMismatchBanner";
 import { AuthMisconfigurationBanner } from "@/components/shell/AuthMisconfigurationBanner";
 import { SignInGate } from "@/components/shell/SignInGate";
+import { InstallationThemeProvider } from "@/components/shell/InstallationThemeProvider";
 import { ShellScopeGate } from "@/components/shell/ShellScopeGate";
 import { ShellScopeProvider } from "@/components/shell/ShellScopeProvider";
 import { ConfigCatalogProvider } from "@/components/config/ConfigCatalogProvider";
@@ -15,6 +16,7 @@ import { RunBucketFilterProvider } from "@/lib/RunBucketFilter";
 import { TicketBucketFilterProvider } from "@/lib/TicketBucketFilter";
 import { TicketListProvider } from "@/lib/tickets/TicketListProvider";
 import { RuntimeSettingsProvider } from "@/lib/runtimeSettings/RuntimeSettingsProvider";
+import { APPEARANCE_BOOT_SCRIPT } from "@/lib/appearance";
 import "./globals.css";
 
 // p0174: Inter is the DESIGN.md primary typography — load via next/font
@@ -40,7 +42,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${plexMono.variable}`}>
+    // 2026-12-03-2ab4a: dark is the no-JS default; the head script replaces it with the browser's resolved variant
+    // before the first paint, so the attribute differs from the server's by design.
+    <html lang="en" className={`${inter.variable} ${plexMono.variable}`} data-appearance="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_BOOT_SCRIPT }} />
+      </head>
       <body className="bg-[var(--color-canvas)] text-[var(--color-ink)] font-sans">
         {/* p0218: the shared EventStore lives above every route so the system
             backlog survives navigation and one subscription feeds all views. */}
@@ -64,6 +71,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   document. Each gets its own boundary. */}
                 {/* 2026-11-16-0440c: the flat sidebar runs the full height on the left;
                   the top bar and the scrolling main share the column beside it. */}
+                {/* 2026-12-03-2ab4c: the installation's theme, above SignInGate and outside the routes' boundary: the
+                  shell shows it before anyone signs in. */}
+                <InstallationThemeProvider>
                 <div className="app-shell">
                   <RenderBoundary surface="shell.surface.sidebar">
                     <AppSidebar />
@@ -100,6 +110,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     </main>
                   </div>
                 </div>
+                </InstallationThemeProvider>
                 </TicketListProvider>
                 </TicketBucketFilterProvider>
               </RunBucketFilterProvider>

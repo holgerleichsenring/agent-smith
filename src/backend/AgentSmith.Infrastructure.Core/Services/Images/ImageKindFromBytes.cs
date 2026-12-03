@@ -1,6 +1,6 @@
 using AgentSmith.Contracts.Models;
 
-namespace AgentSmith.Server.Services.SpecDialog;
+namespace AgentSmith.Infrastructure.Core.Services.Images;
 
 /// <summary>
 /// 2026-09-20-3af8: the media type an upload's LEADING BYTES say it is.

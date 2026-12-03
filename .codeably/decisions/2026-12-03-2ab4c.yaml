@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-03-2ab4c
+
+decisions:
+  - category: Scope
+    chose: "The shell and the Appearance page as in the theme mock: brand row with logo, name and subtitle, 'powered by codeably.ai' at the sidebar foot, Appearance under This installation with fields, colour pickers with hex, locked state colours, a checks panel, Save theme and Back to codeably"
+    over: "Another layout for the Appearance page"
+    reason: "decider: operator. Mock approved 2026-12-03 (https://claude.ai/artifact/33tDsrPxTXiru19EJQm17X). The 'From screenshots' tab is 2026-12-03-2ab4d; this spec renders the By-hand content only and adds no tab strip yet."
+  - category: Architecture
+    chose: "The brand sidebar's text-soft, mute and faint are app-on-brand itself; the hierarchy is weight and size; hover and line stay mixes of on-brand into brand; focus = on-brand. ThemeContrastRule drops the block's own text pairs, which the on-brand/brand pair now covers"
+    over: "The 2026-12-03-2ab4b mixes (text-soft 85 %, mute and faint 72 % of on-brand into brand)"
+    reason: "decider: operator (coordinator decision, 2026-12-03). An on-brand just above 4.5:1 on the brand — the repo's own light variant, #ffffff on #c84a12 = 4.73 — falls below 4.5 with any mix toward the brand (text-soft 3.84, mute 3.17), so 2ab4b refused a valid theme. ThemeRuleTests now holds the repo's light variant and the repo DESIGN.md with sidebar=brand legible."
+  - category: Scope
+    chose: "'powered by codeably.ai' shows whenever a theme is active, with no setting to hide it"
+    over: "A setting to hide it"
+    reason: "decider: operator. The product is MIT-licensed and MIT does not require it; it is the operator's product decision (2026-12-03)."
+  - category: Implementation
+    chose: "The installation theme's style writes html:root[data-appearance=…] and 'html:root, html .mock-shell'; the page preview writes html:root:root"
+    over: "Relying on the order of the style elements in <head>"
+    reason: "decider: claude. The boot script appends the cached style while <head> is still parsing, before or after Next's stylesheets; a selector one step stronger than globals.css's :root[data-appearance] and mock-parity's '.mock-shell' wins regardless of order, and the preview one step stronger again wins over the installation's."
+  - category: Implementation
+    chose: "The appearance store reads the cached theme's pin on its first read (THEME_CACHE_KEY in lib/appearance.ts)"
+    over: "Pinning from the provider after mount"
+    reason: "decider: claude. Effects run child-first, so the profile menu's applyAppearance would have flipped <html> to the person's choice before the provider pinned it back; reading the same cache the boot script read makes the first render agree with the first paint."
+  - category: Implementation
+    chose: "The brand sidebar's block sets the sidebar's app colours and the shell's short names (--ink, --ink-2, --ink-3, --brand, --brand-ink, --focus) on .app-sidebar.brand"
+    over: "Setting only the --color-app-* names"
+    reason: "decider: claude. The short names are declared on :root and inherit as computed values, so redefining --color-app-* on the sidebar alone does not reach them; inside the brand sidebar --brand is the on-brand, so New work, the active edge and the logo tile turn into on-brand on brand as in the mock."
+  - category: TradeOff
+    chose: "The checks panel shows the server's problems (one ✕ row per sentence, which names both colours and the ratio) or one ✓ row when there are none, plus the browser's brand/state hint"
+    over: "A ✓/✕ row for every pair as the mock draws it"
+    reason: "decider: claude (spec decision 'the browser holds no copy of the rule'). The check endpoint answers only problems; a ✓ row per passing pair would need the rule's pair list and thresholds in the browser."
+  - category: Implementation
+    chose: "The page previews a variant by pinning it while open and gives the pin back to the installation's theme on leaving; the preview style is written only while the draft differs from what is saved"
+    over: "A preview frame of its own"
+    reason: "decider: claude. The draft then shows on the real shell — sidebar, buttons, this page — and the locked state colours are read from what the page shows for the variant being edited, so no state colour is copied into TypeScript."
+  - category: Implementation
+    chose: "A variant switched on is seeded from the colours the page shows for it (readPalette switches <html> for one synchronous read)"
+    over: "A hard-coded default palette in TypeScript"
+    reason: "decider: claude. The seed is then the installation's current look or the dashboard's own palette, always as globals.css or the theme defines it, without a third copy of DESIGN.md's values."
+  - category: Implementation
+    chose: "Review: the Appearance page previews a variant through previewAppearance(), which wins in resolvedAppearance() and is never reported by pinnedAppearance()"
+    over: "Pinning the previewed variant (undone by applyTheme's re-pin on focus, epoch or save, and shown by the profile menu as set by the installation)"
+    reason: "decider: claude (review). A preview is the page's, a pin the installation's; one slot for both let each overwrite the other."
+  - category: Implementation
+    chose: "Review: the boot script marks <html> with data-theme-active and data-theme-sidebar=brand from the cached answer; app-shell.css keys the brand sidebar on the attribute and hides the codeably wordmark while a theme is cached and not yet rendered; applyTheme keeps both marks; the provider sets its cached answer in a layout effect"
+    over: "A lazy useState initialiser from the cache; the brand sidebar keyed on a React-set class"
+    reason: "decider: claude (review). The sidebar is server-rendered with no theme, so a first client render from the cache would not hydrate; marks set before the first paint give the brand sidebar at once, and the layout effect puts the product's row in before the hydrated shell paints. The theme style writes the brand block on .app-sidebar, emitted only for sidebar=brand."
+  - category: Implementation
+    chose: "Review: the client's font check is FONT = /^[A-Za-z0-9 ,'\"._-]+$/, the class of the server's FontShape, which stays the source of truth"
+    over: "Keeping the client narrower than the server"
+    reason: "decider: claude (review). A font the save accepted with an underscore was silently dropped by the dashboard."
+  - category: Implementation
+    chose: "Review: the From screenshots tab stays mounted (hidden) once opened, and each upload takes a request token so only the latest POST's run id or refusal lands"
+    over: "Unmounting the tab on a switch; accepting whichever POST answers last"
+    reason: "decider: claude (review). A tab switch lost the run being followed, and a slow first POST could overwrite the second upload's run. Mounted only once opened, so a page that never reads screenshots subscribes to no run."

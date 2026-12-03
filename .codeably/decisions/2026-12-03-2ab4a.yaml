@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-03-2ab4a
+
+decisions:
+  - category: Scope
+    chose: "The profile-menu switch System / Light / Dark beside the language, as in the mock"
+    over: "A setting on a config page; a toggle in the top bar"
+    reason: "decider: operator. Mock approved by operator 2026-12-03 (https://claude.ai/artifact/33tDsrPxTXiru19EJQm17X, v2)."
+  - category: Architecture
+    chose: "The choice is kept per browser in localStorage (codeably.appearance), the language store's shape"
+    over: "A preference stored per account on the server"
+    reason: "decider: operator (spec). There is no per-account preference store; one for a single value would be a second storage location, and the language is already per browser."
+  - category: Architecture
+    chose: "data-appearance on <html> always holds the resolved light or dark; an inline head script sets it before the first paint, dark is the server-rendered no-JS default"
+    over: "Setting the attribute after hydration; writing 'system' into the attribute and switching in CSS with a media query"
+    reason: "decider: operator (spec). One attribute switches every variable in one place, the first paint is already right, and 2026-12-03-2ab4c can rely on a resolved value. The store keeps the choice and the resolved variant apart and pin() fixes the resolved one without touching storage."
+  - category: Implementation
+    chose: "Every derived colour is a var() or color-mix() of the app set: the stone ladder, violet (now app-directory), primary-pressed, --idle, --line-strong, --ink-mid, --scrim, --lift and the rule shadows"
+    over: "A second block of hand-picked light values for each derived colour"
+    reason: "decider: claude. An installation theme that only sets --color-app-* then reaches all of them, and the light block stays the 20 DESIGN.md keys."
+  - category: TradeOff
+    chose: "Each derived dark colour uses the mix of two app colours closest to its former literal, not always the spec's text-into-panel source"
+    over: "Mixing app-text into app-panel for stone 100-300 as the spec words it"
+    reason: "decider: claude, from the operator's instruction to keep dark visually identical. The dark literals carry a cool tint the neutral text cannot give: text-into-panel misses stone-300 by 4 units of blue. Chosen: 100 = panel 50.5% / hover (exact), 200 = panel 31.5% / line-strong (exact), 300 = line 82% / mute (#353539 for #34343a), 700 = text-soft 60% / text (#cacacd for #c9c9ce), 800 = text-soft 28% / text (#dcdcdd for #dcdce0), --idle = line-strong 69% / mute (#4b4b51 for #4a4a52), --line-strong = line-strong 86% / faint (exact). Light results: #f4f3f1, #dedbd5, #cbc8c1, #363430, #282724, #aeaaa1, #c1beb5. theme-tokens.test.ts holds each within 3 units of the old literal."
+  - category: TradeOff
+    chose: "stone-950 is the text itself, and the running-text link's hover keeps the text colour (its underline still turns solid)"
+    over: "Keeping #f5f5f7 and #ffffff as literals"
+    reason: "decider: claude. color-mix cannot go beyond its two ends and no app colour is brighter than the text in dark, so 950 (#f5f5f7) and the hover (#ffffff) become #ececec. stone-950 is used by no component; the link hover is the one visible dark change. A literal would stay white in light, where it would vanish."
+  - category: TradeOff
+    chose: "--color-primary-pressed = brand 77% into the text"
+    over: "brand 80% into #ffffff, as before"
+    reason: "decider: claude (spec). Toward the text it lightens on dark and darkens on light. 77% is the closest to the old #ff9564: #fb9465 (red 4 units lower). Light gives #a03f14, white on it 6.53:1."
+  - category: Implementation
+    chose: "--shade = the ground 40% into black; the scrim, --lift and the three rule shadows are --shade at their old alpha"
+    over: "Black literals; separate light values for scrim and shadows"
+    reason: "decider: claude. Dark gives #060606 (the scrim was rgb(6 6 7), the shadows black: imperceptible on a dark ground). On light the shade is a grey (#646463), so the scrim and shadows soften instead of stamping black onto a white page."
+  - category: Implementation
+    chose: "The running bar's highlight stripe stays white, as a --stripe definition"
+    over: "Mixing it from an app colour"
+    reason: "decider: claude. It sits on the state fill, mid-tone in both variants, and no app colour is white in both. The literal test accepts colours in custom-property definitions only."
+  - category: Implementation
+    chose: "app-directory-light #6e52cc"
+    over: "Keeping one violet for both variants"
+    reason: "decider: claude. #b4a5f5 reads at 2.18:1 on white. #6e52cc keeps the hue and passes on every light ground: 5.38 ground, 5.01 side, 5.61 panel, 5.15 raised. app-directory joins the AA text set in theme-tokens.test.ts."
+  - category: Implementation
+    chose: "The boot script is one plain string, with the storage key and the media query written out"
+    over: "A template literal interpolating the key and query constants"
+    reason: "decider: claude. The production build of the interpolated template dropped `\")}catch(e){}` after the key in the prerendered HTML, which broke the script, even though the unit test passed. The plain string survives the build. appearance.test.ts runs it against the same key."
+  - category: Implementation
+    chose: "The terminal panel (--t-*, --color-terminal-*) stays dark in both variants"
+    over: "A light terminal"
+    reason: "decider: operator (spec). It shows CLI output and is dark on the website and in the docs as well."

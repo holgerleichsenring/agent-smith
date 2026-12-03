@@ -6,9 +6,12 @@
 /* 2026-11-16-0440: the dark app's shell and state pills, in the same plain-CSS vocabulary. */
 @import "../styles/app-shell.css";
 
-/* The dashboard is dark. The app-* colours mirror DESIGN.md's frontmatter (theme-tokens.test.ts
+/* The dashboard is dark by default. The app-* colours mirror DESIGN.md's frontmatter (theme-tokens.test.ts
    holds the two equal); every other colour below is defined in their terms. `static` emits every
-   variable, because the mock-parity layer and inline styles read them by name. */
+   variable, because the mock-parity layer and inline styles read them by name.
+   2026-12-03-2ab4a: the light variant below swaps the app-* set only. Everything else is a var() or color-mix() of
+   it, resolved on <html> after the swap, so it follows the variant — and an installation theme that sets nothing
+   but --color-app-* reaches every derived colour too. */
 @theme static {
   --color-app-ground: #0f0f10;
   --color-app-side: #131314;
@@ -31,11 +34,16 @@
      nav edge and focus only; never a state. */
   --color-app-brand: #ff7a3d;
   --color-app-on-brand: #090c12;
+  /* 2026-12-03-2ab4a: violet marks a permission granted by a directory group. It is not a state, but it has a
+     light sibling, so it is an app colour like the rest. */
+  --color-app-directory: #b4a5f5;
 
   /* The light system's role names, pointed at the dark set, so every component that reads
      them follows without a change of its own. */
   --color-primary: var(--color-app-brand);
-  --color-primary-pressed: color-mix(in srgb, var(--color-app-brand) 80%, #ffffff);
+  /* 2026-12-03-2ab4a: pressed leans toward the text — lighter on dark, darker on light. 77 % is the closest
+     mix to the former brand-into-white #ff9564 (#fb9465). */
+  --color-primary-pressed: color-mix(in srgb, var(--color-app-brand) 77%, var(--color-app-text));
   --color-primary-deep: var(--color-app-proven);
   --color-on-primary: var(--color-app-on-brand);
   --color-ink: var(--color-app-text);
@@ -54,19 +62,22 @@
   /* Tailwind's palette, remapped so the raw classes components still carry read dark. White is a
      surface. Neutral families are inverted: 50-300 are surfaces and lines, 400-950 text from faint
      to bright. State families: 50-300 are washes and borders mixed into the ground, 400-700 the
-     state colour, 800-950 lighter text for a wash. */
+     state colour, 800-950 lighter text for a wash.
+     2026-12-03-2ab4a: the neutral steps that were literals are mixes of app colours, chosen per step as the mix
+     closest to the former dark literal (100 and 200 exact, 300 and 700 one unit off, 800 three units of blue);
+     950 has no brighter source than the text, so it is the text. */
   --color-white: var(--color-app-panel);
   --color-stone-50: var(--color-app-panel);
-  --color-stone-100: #1c1c1f;
-  --color-stone-200: #26262a;
-  --color-stone-300: #34343a;
+  --color-stone-100: color-mix(in srgb, var(--color-app-panel) 50.5%, var(--color-app-hover));
+  --color-stone-200: color-mix(in srgb, var(--color-app-panel) 31.5%, var(--color-app-line-strong));
+  --color-stone-300: color-mix(in srgb, var(--color-app-line) 82%, var(--color-app-mute));
   --color-stone-400: var(--color-app-faint);
   --color-stone-500: var(--color-app-mute);
   --color-stone-600: var(--color-app-text-soft);
-  --color-stone-700: #c9c9ce;
-  --color-stone-800: #dcdce0;
+  --color-stone-700: color-mix(in srgb, var(--color-app-text-soft) 60%, var(--color-app-text));
+  --color-stone-800: color-mix(in srgb, var(--color-app-text-soft) 28%, var(--color-app-text));
   --color-stone-900: var(--color-app-text);
-  --color-stone-950: #f5f5f7;
+  --color-stone-950: var(--color-app-text);
   --color-slate-50: var(--color-stone-50); --color-slate-100: var(--color-stone-100); --color-slate-200: var(--color-stone-200); --color-slate-300: var(--color-stone-300); --color-slate-400: var(--color-stone-400); --color-slate-500: var(--color-stone-500); --color-slate-600: var(--color-stone-600); --color-slate-700: var(--color-stone-700); --color-slate-800: var(--color-stone-800); --color-slate-900: var(--color-stone-900); --color-slate-950: var(--color-stone-950);
   --color-gray-50: var(--color-stone-50); --color-gray-100: var(--color-stone-100); --color-gray-200: var(--color-stone-200); --color-gray-300: var(--color-stone-300); --color-gray-400: var(--color-stone-400); --color-gray-500: var(--color-stone-500); --color-gray-600: var(--color-stone-600); --color-gray-700: var(--color-stone-700); --color-gray-800: var(--color-stone-800); --color-gray-900: var(--color-stone-900); --color-gray-950: var(--color-stone-950);
   --color-zinc-50: var(--color-stone-50); --color-zinc-100: var(--color-stone-100); --color-zinc-200: var(--color-stone-200); --color-zinc-300: var(--color-stone-300); --color-zinc-400: var(--color-stone-400); --color-zinc-500: var(--color-stone-500); --color-zinc-600: var(--color-stone-600); --color-zinc-700: var(--color-stone-700); --color-zinc-800: var(--color-stone-800); --color-zinc-900: var(--color-stone-900); --color-zinc-950: var(--color-stone-950);
@@ -116,19 +127,18 @@
   --color-sky-800: color-mix(in srgb, var(--color-app-person) 70%, var(--color-app-text));
   --color-sky-900: color-mix(in srgb, var(--color-app-person) 55%, var(--color-app-text));
   --color-sky-950: color-mix(in srgb, var(--color-app-person) 40%, var(--color-app-text));
-  /* Violet marks a permission granted by a directory group. It is not a state, so its one
-     value is a literal here rather than an app token. */
-  --color-violet-50: color-mix(in srgb, #b4a5f5 9%, var(--color-app-ground));
-  --color-violet-100: color-mix(in srgb, #b4a5f5 14%, var(--color-app-ground));
-  --color-violet-200: color-mix(in srgb, #b4a5f5 22%, var(--color-app-ground));
-  --color-violet-300: color-mix(in srgb, #b4a5f5 36%, var(--color-app-ground));
-  --color-violet-400: #b4a5f5;
-  --color-violet-500: #b4a5f5;
-  --color-violet-600: #b4a5f5;
-  --color-violet-700: #b4a5f5;
-  --color-violet-800: color-mix(in srgb, #b4a5f5 70%, var(--color-app-text));
-  --color-violet-900: color-mix(in srgb, #b4a5f5 55%, var(--color-app-text));
-  --color-violet-950: color-mix(in srgb, #b4a5f5 40%, var(--color-app-text));
+  /* Violet marks a permission granted by a directory group: the app directory colour. */
+  --color-violet-50: color-mix(in srgb, var(--color-app-directory) 9%, var(--color-app-ground));
+  --color-violet-100: color-mix(in srgb, var(--color-app-directory) 14%, var(--color-app-ground));
+  --color-violet-200: color-mix(in srgb, var(--color-app-directory) 22%, var(--color-app-ground));
+  --color-violet-300: color-mix(in srgb, var(--color-app-directory) 36%, var(--color-app-ground));
+  --color-violet-400: var(--color-app-directory);
+  --color-violet-500: var(--color-app-directory);
+  --color-violet-600: var(--color-app-directory);
+  --color-violet-700: var(--color-app-directory);
+  --color-violet-800: color-mix(in srgb, var(--color-app-directory) 70%, var(--color-app-text));
+  --color-violet-900: color-mix(in srgb, var(--color-app-directory) 55%, var(--color-app-text));
+  --color-violet-950: color-mix(in srgb, var(--color-app-directory) 40%, var(--color-app-text));
   --color-yellow-50: var(--color-amber-50); --color-yellow-100: var(--color-amber-100); --color-yellow-200: var(--color-amber-200); --color-yellow-300: var(--color-amber-300); --color-yellow-400: var(--color-amber-400); --color-yellow-500: var(--color-amber-500); --color-yellow-600: var(--color-amber-600); --color-yellow-700: var(--color-amber-700); --color-yellow-800: var(--color-amber-800); --color-yellow-900: var(--color-amber-900); --color-yellow-950: var(--color-amber-950);
   --color-orange-50: var(--color-amber-50); --color-orange-100: var(--color-amber-100); --color-orange-200: var(--color-amber-200); --color-orange-300: var(--color-amber-300); --color-orange-400: var(--color-amber-400); --color-orange-500: var(--color-amber-500); --color-orange-600: var(--color-amber-600); --color-orange-700: var(--color-amber-700); --color-orange-800: var(--color-amber-800); --color-orange-900: var(--color-amber-900); --color-orange-950: var(--color-amber-950);
   --color-red-50: var(--color-rose-50); --color-red-100: var(--color-rose-100); --color-red-200: var(--color-rose-200); --color-red-300: var(--color-rose-300); --color-red-400: var(--color-rose-400); --color-red-500: var(--color-rose-500); --color-red-600: var(--color-rose-600); --color-red-700: var(--color-rose-700); --color-red-800: var(--color-rose-800); --color-red-900: var(--color-rose-900); --color-red-950: var(--color-rose-950);
@@ -158,6 +168,33 @@
   --radius-full: 9999px;
 }
 
+/* 2026-12-03-2ab4a: the light variant — DESIGN.md's app-*-light keys (theme-tokens.test.ts holds the two equal).
+   lib/appearance.ts sets data-appearance on <html> to the resolved variant before the first paint; dark is the
+   @theme above and the no-JS default. Unlayered, so it wins over the theme layer. */
+:root[data-appearance="light"] {
+  color-scheme: light;
+  --color-app-ground: #fbfaf8;
+  --color-app-side: #f3f2ee;
+  --color-app-panel: #ffffff;
+  --color-app-raised: #f6f5f2;
+  --color-app-hover: #e9e7e2;
+  --color-app-line: #e2dfd8;
+  --color-app-line-strong: #cfcbc2;
+  --color-app-text: #1c1b19;
+  --color-app-text-soft: #47453f;
+  --color-app-mute: #646159;
+  --color-app-faint: #6e6b63;
+  --color-app-bright: #1c1b19;
+  --color-app-on-bright: #fbfaf8;
+  --color-app-needs: #946200;
+  --color-app-person: #1f5fbf;
+  --color-app-proven: #18773a;
+  --color-app-stopped: #bf3020;
+  --color-app-brand: #c84a12;
+  --color-app-on-brand: #ffffff;
+  --color-app-directory: #6e52cc;
+}
+
 /* 2026-08-27-1ed6: the shell's header row height. Read by the layout's scroll container
    and by the rail's full height, so the three can never disagree by a few pixels. */
 :root {
@@ -175,7 +212,7 @@
 
 @layer base {
   html {
-    /* Native controls, scrollbars and <dialog> follow the dark ground. */
+    /* Native controls, scrollbars and <dialog> follow the dark ground; the light variant sets light. */
     color-scheme: dark;
     background: var(--color-canvas);
     color: var(--color-ink);

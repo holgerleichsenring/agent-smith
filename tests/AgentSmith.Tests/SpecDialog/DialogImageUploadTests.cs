@@ -1,3 +1,4 @@
+using AgentSmith.Infrastructure.Core.Services.Images;
 using System.Security.Claims;
 using System.Text;
 using AgentSmith.Application.Services.SpecDialog;

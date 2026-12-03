@@ -1,3 +1,4 @@
+using AgentSmith.Infrastructure.Core.Services.Images;
 using System.Security.Claims;
 using AgentSmith.Infrastructure.Persistence.Entities;
 using AgentSmith.Infrastructure.Persistence.Extensions;

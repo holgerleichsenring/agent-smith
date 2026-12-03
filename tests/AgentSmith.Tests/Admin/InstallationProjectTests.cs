@@ -23,6 +23,16 @@ public sealed class InstallationProjectTests
     }
 
     [Fact]
+    public void Build_ThemeRead_RunsOnTheAdminAgent_AndIsNoRoutablePreset()
+    {
+        var config = Config("ops");
+
+        InstallationProject.Build(config, PipelinePresets.ThemeReadName).Agent.Should().BeSameAs(config.Agents["ops"]);
+        PipelinePresets.RunsOnInstallation(PipelinePresets.ThemeReadName).Should().BeTrue();
+        PipelinePresets.Routable.Should().NotContain(PipelinePresets.ThemeReadName);
+    }
+
+    [Fact]
     public void Build_AMasterlessInstallationRun_NeedsNoAdminAgent()
     {
         var project = InstallationProject.Build(Config(null), "config");

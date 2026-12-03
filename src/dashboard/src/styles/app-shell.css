@@ -23,10 +23,19 @@
 .sb-brand-name .wm-ably { color: var(--brand); }
 .sb-brand-name .wm-ai { color: var(--color-app-mute); }
 .app-sidebar:not(.collapsed) .sb-brand-icon { display: none; }
+/* 2026-12-03-2ab4c: an installation theme's brand row — its logo (else the name's initial), name and subtitle; the
+   collapsed (or narrow) sidebar shows the logo alone. */
+.sb-logo {
+  flex: none; width: 28px; height: 28px; border-radius: 7px; overflow: hidden; display: grid; place-items: center;
+  background: var(--brand); color: var(--brand-ink); font-weight: 700; font-size: 14px;
+}
+.sb-logo img { width: 100%; height: 100%; object-fit: contain; }
+.sb-pname { flex: 1; min-width: 0; font-weight: 700; font-size: 15px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-pname small { display: block; font-weight: 400; font-size: 12px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; }
 /* 2026-11-30-a950: a running-text link (Markdown's and a tracker text's anchors): ink, underlined in a subtle line —
    never green, never the brand. */
 .text-link { color: var(--ink); text-decoration: underline; text-decoration-color: var(--link-line); text-underline-offset: 3px; }
-.text-link:hover { color: #ffffff; text-decoration-color: currentColor; }
+.text-link:hover { color: var(--color-stone-950); text-decoration-color: currentColor; }
 .sb-toggle {
   flex: none; width: 26px; height: 26px; border-radius: 6px; border: 0; background: transparent; color: var(--ink-3);
   display: flex; align-items: center; justify-content: center; cursor: pointer; margin-left: auto;
@@ -58,6 +67,26 @@
 .app-sidebar.collapsed .sb-item { justify-content: center; padding: 0; }
 .sb-group { padding: 18px 8px 6px; font-size: 11px; font-weight: 500; letter-spacing: 0.8px; text-transform: uppercase; color: var(--color-app-faint); }
 .sb-rule { margin: 12px 8px 6px; height: 1px; background: var(--color-app-line); }
+
+/* 2026-12-03-2ab4c: under an installation theme the foot says what it runs on; collapsed, a small mark. */
+.sb-powered { margin-top: 8px; padding: 10px 8px 2px; border-top: 1px solid var(--color-app-line); font-size: 12px; color: var(--ink-3); }
+.sb-powered a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.sb-powered a:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.sb-powered-mark { display: none; }
+.sb-powered.collapsed { padding: 10px 0 2px; }
+.sb-powered.collapsed .sb-powered-mark { display: flex; justify-content: center; text-decoration: none; }
+
+/* 2026-12-03-2ab4c: the brand sidebar (theme sidebar=brand). The installation theme's style sets its colours on it; all
+   of its text is the on-brand, so the hierarchy is weight and size. New work turns into on-brand on brand.
+   Review of 2ab4c: keyed on <html data-theme-sidebar>, which the boot script sets from the cached theme, so the
+   server-rendered sidebar is the brand one at the first paint. */
+html[data-theme-sidebar="brand"] .app-sidebar { border-right-color: transparent; }
+html[data-theme-sidebar="brand"] .app-sidebar .sb-group { font-weight: 700; }
+html[data-theme-sidebar="brand"] .app-sidebar .sb-item.on { font-weight: 600; }
+html[data-theme-sidebar="brand"] .app-sidebar .sb-new:hover,
+html[data-theme-sidebar="brand"] .app-sidebar .sb-new.on { background: color-mix(in srgb, var(--brand) 86%, var(--brand-ink)); }
+/* With a cached active theme, the codeably wordmark the server rendered stays hidden until the theme's row replaces it. */
+html[data-theme-active="true"] .sb-brand-link.codeably { visibility: hidden; }
 
 /* the profile at the sidebar's foot, and the menu it opens upward */
 .sb-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--color-app-line); position: relative; }
@@ -92,10 +121,14 @@
 .sb-who { position: relative; }
 .sb-who .sb-dot { top: 4px; left: 26px; right: auto; }
 .sb-menu-rule { height: 1px; margin: 4px 6px; background: var(--color-app-line-strong); }
-/* 2026-11-22-5485a: the language switch, one flag per language side by side; the one in force reads in ink */
+/* 2026-11-22-5485a: the language switch, one flag per language side by side; the one in force reads in ink.
+   2026-12-03-2ab4a: the appearance switch beside it (system, light, dark) is the same row. */
 .sb-menu-lang { display: flex; gap: 2px; }
 .sb-menu-lang button { flex: 1; gap: 6px; }
 .sb-menu-lang button[aria-checked="true"] { color: var(--ink); font-weight: 600; background: var(--color-app-hover); }
+/* 2026-12-03-2ab4c: a variant the installation fixed — the switch is disabled and a line says who set it. */
+.sb-menu-lang button:disabled { cursor: default; }
+.sb-menu-note { margin: 2px 10px 4px; font-size: 12px; color: var(--ink-3); }
 
 /* the top bar: one search field and the bell */
 .app-topbar {
@@ -136,6 +169,9 @@
   .app-sidebar .sb-brand { flex-direction: column; gap: 8px; }
   .app-sidebar:not(.collapsed) .sb-brand-icon { display: block; }
   .app-sidebar .sb-toggle { display: none; }
+  .app-sidebar .sb-pname, .app-sidebar .sb-powered-text { display: none; }
+  .app-sidebar .sb-powered { padding: 10px 0 2px; }
+  .app-sidebar .sb-powered-mark { display: flex; justify-content: center; text-decoration: none; }
   .app-topbar { padding: 0 16px; }
   .with-section-nav { flex-direction: column; }
   .mock-shell.section-nav { position: static; flex-basis: auto; width: 100%; max-height: none; border-right: 0; border-bottom: 1px solid var(--color-app-line); }
@@ -155,7 +191,7 @@
 }
 .st-pill:hover { color: var(--ink); border-color: var(--color-app-line-strong); }
 .st-pill:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.st-pill.on { background: var(--color-app-hover); border-color: #3a3a40; color: var(--ink); }
+.st-pill.on { background: var(--color-app-hover); border-color: var(--line-strong); color: var(--ink); }
 .st-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--idle); flex: none; }
 .st-n { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ink-3); }
 .st-dot.needs, .st-n.needs { --tone: var(--run); }
@@ -164,3 +200,53 @@
 .st-dot.stopped, .st-n.stopped { --tone: var(--bad); }
 .st-dot.needs, .st-dot.person, .st-dot.proven, .st-dot.stopped { background: var(--tone); }
 .st-n.needs, .st-n.person, .st-n.proven, .st-n.stopped { color: var(--tone); }
+
+/* ===== Config Studio → Appearance (2026-12-03-2ab4c) ========================= */
+/* The approved theme mock: fields on the left, the checks beside them; stacked on a narrow screen. */
+.mock-config .ap-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px; margin-top: 16px; align-items: start; }
+.mock-config .ap-card { border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); padding: 18px; min-width: 0; }
+.mock-config .ap-card h2 { margin: 0 0 12px; font-size: 15px; font-weight: 640; }
+.mock-config .ap-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(11em, 1fr)); gap: 12px 16px; }
+.mock-config .ap-field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--ink-2); min-width: 0; }
+.mock-config .ap-field input[type="text"], .mock-config .ap-field input[type="number"], .mock-config .ap-field select {
+  font: inherit; font-size: 13.5px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); width: 100%;
+}
+.mock-config .ap-field input:focus-visible, .mock-config .ap-field select:focus-visible, .mock-config .ap-raw:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.mock-config .ap-col { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 4px 8px; min-height: 40px; min-width: 0; }
+.mock-config .ap-col input[type="color"] { width: 30px; height: 30px; border: 0; padding: 0; background: none; cursor: pointer; flex: none; }
+.mock-config .ap-col input[type="file"] { font-size: 12px; min-width: 0; color: var(--ink-2); }
+.mock-config .ap-col code { font: 12.5px var(--mono); color: var(--ink); }
+.mock-config .ap-col .btn { padding: 4px 10px; font-size: 12px; }
+.mock-config .ap-logo { width: 26px; height: 26px; border-radius: 6px; object-fit: contain; flex: none; background: var(--panel-2); }
+.mock-config .ap-swatch { width: 22px; height: 22px; border-radius: 5px; flex: none; border: 1px solid var(--line); }
+.mock-config .ap-fields.locked { opacity: 0.75; }
+.mock-config .ap-fields.locked .ap-col { background: transparent; }
+.mock-config .ap-sub { font-size: 13px; font-weight: 600; color: var(--ink); margin: 16px 0 8px; }
+.mock-config .ap-ship { display: flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 13px; font-weight: 600; color: var(--ink); }
+.mock-config .ap-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.mock-config .ap-raw { display: block; width: 100%; min-height: 320px; margin-top: 12px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 12.5px/1.5 var(--mono); resize: vertical; }
+.mock-config .ap-checks { list-style: none; margin: 0; padding: 0; }
+.mock-config .ap-checks li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px 0; border-top: 1px solid var(--line-2); font-size: 13px; color: var(--ink); overflow-wrap: anywhere; }
+.mock-config .ap-checks li:first-child { border-top: 0; }
+.mock-config .ap-checks li small { display: block; color: var(--ink-3); font-size: 12px; margin-top: 2px; }
+.mock-config .ap-mark { font-weight: 700; width: 1em; text-align: center; }
+.mock-config .ap-checks li.ok .ap-mark { color: var(--ok); }
+.mock-config .ap-checks li.bad .ap-mark { color: var(--bad); }
+.mock-config .ap-checks li.warn .ap-mark { color: var(--run); }
+.mock-config .ap-note { font-size: 12.5px; color: var(--ink-3); margin: 10px 0 0; }
+.mock-config .ap-error { font-size: 13px; color: var(--bad); margin: 10px 0 0; overflow-wrap: anywhere; }
+/* 2026-12-03-2ab4d: the From screenshots tab — drop zone, the browser's own thumbnails, the drafted tokens. */
+.mock-config .ap-tabs { margin-bottom: 14px; }
+.mock-config .ap-drop { display: flex; flex-direction: column; gap: 4px; align-items: center; border: 1.5px dashed var(--line); border-radius: 10px; padding: 18px; text-align: center; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+.mock-config .ap-drop small { color: var(--ink-3); font-size: 12px; }
+.mock-config .ap-drop:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
+.mock-config .ap-shots { display: flex; gap: 10px; margin: 12px 0 0; }
+.mock-config .ap-shot { flex: 1; min-width: 0; height: 70px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+.mock-config .ap-extract { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+.mock-config .ap-extract td { padding: 6px 4px; border-top: 1px solid var(--line-2); color: var(--ink); }
+.mock-config .ap-extract td:last-child { text-align: right; white-space: nowrap; }
+.mock-config .ap-extract code { font: 12.5px var(--mono); }
+.mock-config .ap-sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; border: 1px solid var(--line); }
+@media (max-width: 820px) {
+  .mock-config .ap-grid { grid-template-columns: minmax(0, 1fr); }
+}

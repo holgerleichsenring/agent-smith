@@ -1,6 +1,6 @@
+using AgentSmith.Infrastructure.Core.Services.Images;
 using AgentSmith.Contracts.Models.Configuration;
 using AgentSmith.Server.Services.Pocs.Images;
-using AgentSmith.Server.Services.SpecDialog;
 using FluentAssertions;
 
 namespace AgentSmith.Tests.Pocs.Images;

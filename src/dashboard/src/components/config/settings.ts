@@ -50,6 +50,7 @@ export const SETTING_LABEL: Record<SettingKey, string> = {
   skills: "Skills",
   pipeline_data_flow: "Pipeline data flow",
   trace: "Trace",
+  theme: "Appearance", // 2026-12-03-2ab4c: its own page under This installation, not in SETTING_KEYS
 };
 
 // 2026-11-23-5669d: the same names as dictionary keys, for what the studio renders. SETTING_LABEL stays for the
@@ -73,6 +74,7 @@ export const SETTING_LABEL_KEY = {
   skills: "config.setting.skills",
   pipeline_data_flow: "config.setting.pipelineDataFlow",
   trace: "config.setting.trace",
+  theme: "config.setting.theme",
 } as const satisfies Record<SettingKey, TextKey>;
 
 // The one-line subtitle under each settings title in the studio content area.
@@ -95,6 +97,7 @@ export const SETTING_SUBTITLE = {
   skills: "config.setting.skills.sub",
   pipeline_data_flow: "config.setting.pipelineDataFlow.sub",
   trace: "config.setting.trace.sub",
+  theme: "config.setting.theme.sub",
 } as const satisfies Record<SettingKey, TextKey>;
 
 // The rail / header glyph per settings key.
@@ -117,6 +120,7 @@ export const SETTING_ICON: Record<SettingKey, string> = {
   skills: "✧",
   pipeline_data_flow: "⇢",
   trace: "⌁",
+  theme: "◐",
 };
 
 export function isSettingKey(value: string | undefined): value is SettingKey {

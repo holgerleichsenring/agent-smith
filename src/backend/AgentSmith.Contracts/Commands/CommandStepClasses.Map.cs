@@ -24,7 +24,7 @@ public static partial class CommandStepClasses
         ["GeneratePlanCommand"] = Milestone,     // retired p0394a; old records still classify
         ["ApprovalCommand"] = Milestone, // retired 2026-11-28-34d9c; old records still read
         [CommandNames.AgenticExecute] = Milestone,
-        [CommandNames.AgenticMaster] = Milestone, [CommandNames.AdminAssistantTurn] = Milestone, [CommandNames.ApplyConfigChanges] = Milestone, [CommandNames.WriteSecret] = Milestone, [CommandNames.WriteProjectSecrets] = Milestone, [CommandNames.ApplyRepair] = Milestone, // f3a8a, c, d, c7c2f
+        [CommandNames.AgenticMaster] = Milestone, [CommandNames.AdminAssistantTurn] = Milestone, [CommandNames.ApplyConfigChanges] = Milestone, [CommandNames.WriteSecret] = Milestone, [CommandNames.WriteProjectSecrets] = Milestone, [CommandNames.ApplyRepair] = Milestone, [CommandNames.ReadThemeFromImages] = Milestone, // f3a8a, c, d, c7c2f, 2ab4d
         [CommandNames.CommitSpecWork] = Milestone, // p0437
         [CommandNames.CheckSpecPremises] = Milestone, // 2026-09-17-0e79c: it can stop a spec
         [CommandNames.VerifySpec] = Milestone,

@@ -77,4 +77,30 @@ public sealed class ConfigChangeViewTests
         view.EntityKind.Should().Be("connections");
         view.Fields.Should().BeEmpty();
     }
+
+    // 2026-12-03-2ab4b: a theme save shows the logo by its size and DESIGN.md by line counts, never as their text.
+    [Fact]
+    public void Theme_ANewLogo_ShowsItsSize_NotItsBase64()
+    {
+        var logo = Convert.ToBase64String(new byte[3 * 1024]);
+        var view = ConfigChangeView.From(Theme(before: """{"Logo":null}""", after: $$"""{"Logo":"{{logo}}"}"""));
+
+        view.Fields.Should().ContainSingle().Which.Should().BeEquivalentTo(new ConfigChangeFieldView("Logo", null, "changed (3 KB)"));
+    }
+
+    [Fact]
+    public void Theme_ADesignMdEdit_ShowsLineCounts_NotTheText()
+    {
+        var view = ConfigChangeView.From(Theme(
+            before: """{"DesignMd":"---\ncolors:\n  app-brand: \"#ff7a3d\"\n---"}""",
+            after: """{"DesignMd":"---\ncolors:\n  app-brand: \"#c84a12\"\n---\n# Prose"}"""));
+
+        var field = view.Fields.Should().ContainSingle().Which;
+        field.Before.Should().Be("4 lines");
+        field.After.Should().Be("changed (+2 -1 lines, 5 lines)");
+    }
+
+    private static ConfigChange Theme(string before, string after) => new(
+        "c3", 3, DateTimeOffset.UtcNow, "operator", ConfigEntityType.Settings, "theme",
+        ConfigChangeOperation.Update, before, after, Reverted: false);
 }

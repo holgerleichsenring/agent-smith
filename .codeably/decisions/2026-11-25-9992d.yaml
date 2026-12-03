@@ -34,3 +34,7 @@ decisions:
     chose: "No git worktree per sub-agent in this series"
     over: "A worktree per writing sub-agent and repository"
     reason: "The ticket run stays the unit, so parallel tickets already get separate workspaces; sub-agents share the master's tree by design (p0177), and checkpoint, restart and delivery see only that tree. It becomes its own spec when a real run shows sub-agents colliding."
+  - category: Testing
+    chose: "AgentDumpabilityTests reads the flag back with prctl(PR_GET_DUMPABLE) (2026-12-03, during PR #1098)"
+    over: "Searching /proc/self/status for 'Dumpable:\t0'"
+    reason: "/proc/<pid>/status has no dumpable line (its CoreDumping field says whether a dump is in progress), so the test was red on every pull request since this spec; run in a Linux container, Disable() does leave the process non-dumpable."

@@ -35,6 +35,12 @@ public sealed class NoStaticStateRuleTests
     private static readonly Type[] DataTableHolders =
     [
         typeof(MasterPromptTokens),
+        // 2026-12-03-2ab4b: the state colours a theme cannot set, dark and light — literals copied from DESIGN.md and
+        // held equal to it by ThemeStatesTests.
+        typeof(AgentSmith.Infrastructure.Core.Services.Configuration.Theme.ThemeStates),
+        // 2026-12-03-2ab4b: the token names a theme variant requires and may carry, and the shapes of its font and radius.
+        typeof(AgentSmith.Infrastructure.Core.Services.Configuration.Theme.ThemeTokenNames),
+        typeof(AgentSmith.Infrastructure.Core.Services.Configuration.Theme.ThemeTokens),
         // 2026-10-14-da5ef: the read tools a dialog turn's child may have, and the tools the ticket steward's
         // surface leaves out — fixed name sets, so the composition and its tests cannot spell them differently.
         typeof(AgentSmith.Application.Services.Tools.SpecDialogChildTools),

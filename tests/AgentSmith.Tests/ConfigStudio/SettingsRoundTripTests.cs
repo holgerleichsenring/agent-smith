@@ -37,6 +37,7 @@ public sealed class SettingsRoundTripTests
             "tickets", // 2026-11-17-f9b0d
             "holds", // 2026-11-23-31dci
             "pocs", // 2026-11-23-933da
+            "theme", // 2026-12-03-2ab4b
         });
         h.Store.SettingTypes.Should().NotContain("persistence").And.NotContain("secret").And.NotContain("registries");
     }
@@ -320,6 +321,29 @@ public sealed class SettingsRoundTripTests
         h.Store.SettingTypes.Should().NotContain("persistence");
         var act = () => h.Store.SaveSetting("persistence", Doc("{}"), new ChangeAttribution("op"));
         act.Should().Throw<ConfigurationException>();
+    }
+
+    // 2026-12-03-2ab4b: a theme saves through the settings path and the runtime reads it; an illegible one is refused
+    // on save and on import alike, naming both keys and the ratio.
+    [Fact]
+    public void SaveSetting_Theme_RoundTrips_AndAnIllegibleOneIsRefusedOnSaveAndImport()
+    {
+        using var h = new DbConfigTestHarness();
+        var legible = Configuration.Theme.ThemeSamples.Design(Configuration.Theme.ThemeSamples.Dark());
+
+        h.Store.SaveSetting("theme", JsonSerializer.SerializeToElement(new { designMd = legible, productName = "Works" }),
+            new ChangeAttribution("op"));
+
+        h.Assembler.Assemble(h.DocStore.LoadAll()).Theme.ProductName.Should().Be("Works");
+        var light = Configuration.Theme.ThemeSamples.Light();
+        (light["app-ground"], light["app-text"]) = ("#ffffff", "#777777");
+        var illegible = new ThemeConfig { DesignMd = Configuration.Theme.ThemeSamples.Design(light: light) };
+        var save = () => h.Store.SaveSetting("theme", JsonSerializer.SerializeToElement(illegible), new ChangeAttribution("op"));
+        save.Should().Throw<ConfigurationException>().WithMessage("*app-text-light #777777 on app-ground-light #ffffff is 4.48:1*");
+        var import = () => AgentSmith.Infrastructure.Core.Services.Configuration.Studio.SettingsBlockRule.Validate(
+            new RawAgentSmithConfig { Theme = illegible });
+        import.Should().Throw<ConfigurationException>().WithMessage("*4.48:1*");
+        Wire(h.Store.GetSetting("theme")).GetProperty("productName").GetString().Should().Be("Works");
     }
 
     private static JsonElement Doc(string json) => JsonDocument.Parse(json).RootElement.Clone();

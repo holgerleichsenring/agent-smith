@@ -34,6 +34,8 @@ vi.mock("@/lib/pocsApi", () => ({ fetchPocs: (...a: unknown[]) => access.pocs(..
 vi.mock("@/hooks/useKnownIdentity", () => ({ useKnownIdentity: () => access.identity }));
 
 import { AppSidebar } from "../AppSidebar";
+import { InstallationThemeContext } from "../InstallationThemeProvider";
+import type { ThemeAnswer } from "@/lib/installationTheme";
 import { TicketBucketFilterProvider } from "@/lib/TicketBucketFilter";
 import { RunBucketFilterProvider } from "@/lib/RunBucketFilter";
 import { chooseShowSystemRuns, resetShowSystemRuns } from "@/lib/runs/showSystemRuns";
@@ -61,16 +63,27 @@ function stubStorage(): void {
   });
 }
 
-function renderAt(pathname: string, search = "") {
+function renderAt(pathname: string, search = "", theme: ThemeAnswer | null = null) {
   hoisted.pathname = pathname;
   window.history.replaceState(null, "", `${pathname}${search}`);
   return render(
-    <RunBucketFilterProvider>
-      <TicketBucketFilterProvider>
-        <AppSidebar />
-      </TicketBucketFilterProvider>
-    </RunBucketFilterProvider>,
+    <InstallationThemeContext.Provider value={theme}>
+      <RunBucketFilterProvider>
+        <TicketBucketFilterProvider>
+          <AppSidebar />
+        </TicketBucketFilterProvider>
+      </RunBucketFilterProvider>
+    </InstallationThemeContext.Provider>,
   );
+}
+
+// 2026-12-03-2ab4c: an installation theme of a made-up brand.
+function theme(over: Partial<ThemeAnswer> = {}): ThemeAnswer {
+  return {
+    active: true, productName: "Fleet Console", subtitle: "Delivery automation", sidebar: "neutral",
+    variants: { dark: { colors: {}, brandSidebar: null } }, fontFamily: null, radiusPx: null, hasLogo: true,
+    version: "0123456789abcdef", ...over,
+  };
 }
 
 beforeEach(() => {
@@ -256,6 +269,41 @@ describe("AppSidebar", () => {
     fireEvent.click(screen.getByTestId("sidebar-toggle"));
     expect(screen.queryByTestId("sidebar-wordmark")).toBeNull();
     expect(screen.getByTestId("sidebar-home").querySelector("svg.sb-brand-icon")).not.toBeNull();
+  });
+
+  // 2026-12-03-2ab4c: a theme names the product — logo, name, subtitle — and the foot says what it runs on.
+  it("Sidebar_ActiveTheme_ShowsLogoNameSubtitle_AndPoweredByLinkingCodeably", () => {
+    renderAt("/overview", "", theme());
+    expect(screen.queryByTestId("sidebar-wordmark")).toBeNull();
+    expect(screen.getByTestId("sidebar-theme-logo").querySelector("img")).toHaveAttribute("src", "/api/theme/logo?v=0123456789abcdef");
+    expect(screen.getByTestId("sidebar-theme-name")).toHaveTextContent("Fleet Console");
+    expect(screen.getByTestId("sidebar-theme-subtitle")).toHaveTextContent("Delivery automation");
+    expect(screen.getByTestId("sidebar-powered-by")).toHaveTextContent("powered by codeably.ai");
+    expect(screen.getByTestId("sidebar-powered-by-link")).toHaveAttribute("href", "https://codeably.ai");
+    expect(screen.getByTestId("app-sidebar")).not.toHaveClass("brand");
+  });
+
+  it("Sidebar_ActiveTheme_Collapsed_ShowsTheLogoAlone_AndTheMarkWithTheSameLink", () => {
+    renderAt("/overview", "", theme({ hasLogo: false }));
+    fireEvent.click(screen.getByTestId("sidebar-toggle"));
+    expect(screen.getByTestId("sidebar-theme-logo")).toHaveTextContent("F");
+    expect(screen.queryByTestId("sidebar-theme-name")).toBeNull();
+    expect(screen.queryByTestId("sidebar-powered-by-link")).toBeNull();
+    const mark = screen.getByTestId("sidebar-powered-by-mark");
+    expect(mark).toHaveAttribute("href", "https://codeably.ai");
+    expect(mark).toHaveAttribute("aria-label", "powered by codeably.ai");
+  });
+
+  it("Sidebar_NoTheme_KeepsTheWordmark_AndNoPoweredByLine", () => {
+    renderAt("/overview");
+    expect(screen.getByTestId("sidebar-wordmark")).toBeInTheDocument();
+    expect(screen.queryByTestId("sidebar-powered-by")).toBeNull();
+    expect(screen.getByTestId("app-sidebar")).not.toHaveClass("brand");
+  });
+
+  it("Sidebar_BrandSidebarTheme_SetsTheBrandClass", () => {
+    renderAt("/overview", "", theme({ sidebar: "brand" }));
+    expect(screen.getByTestId("app-sidebar")).toHaveClass("app-sidebar", "brand");
   });
 
   it("Sidebar_YourMoveFromAnotherPage_NavigatesToTheNeedsYouBucket", () => {

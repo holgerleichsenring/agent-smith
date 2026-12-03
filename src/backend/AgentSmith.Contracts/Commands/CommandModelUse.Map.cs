@@ -53,6 +53,9 @@ public static partial class CommandModelUse
         // one read-only call over the declared consumer checkouts.
         [CommandNames.AccountSurfaceDifference] = new(
             ModelUse.Call, "client call-site prompt", "per call site: the operation and the properties it sends and reads"),
+        // 2026-12-03-2ab4d: one vision call on the admin agent, asked once more with the theme rule's problems quoted.
+        [CommandNames.ReadThemeFromImages] = new(
+            ModelUse.Call, "theme read prompt", "a whole DESIGN.md whose frontmatter holds the screenshots' app-* colours"),
     };
 
     // Everything else a preset can execute. Listed by name rather than assumed, so a new

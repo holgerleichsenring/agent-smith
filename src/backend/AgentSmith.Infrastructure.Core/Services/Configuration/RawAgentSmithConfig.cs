@@ -71,4 +71,5 @@ public sealed class RawAgentSmithConfig
     public TicketsConfig Tickets { get; set; } = new(); // 2026-11-17-f9b0d
     public HoldsConfig Holds { get; set; } = new(); // 2026-11-23-31dci
     public PocsConfig Pocs { get; set; } = new(); // 2026-11-23-933da
+    public ThemeConfig Theme { get; set; } = new(); // 2026-12-03-2ab4b
 }
