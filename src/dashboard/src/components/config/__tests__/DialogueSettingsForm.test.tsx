@@ -1,5 +1,12 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
+// 2026-12-03-2ab4d: the catalog the admin-agent picker reads; empty unless a test sets agents.
+let catalogAgents: string[] = [];
+vi.mock("../ConfigCatalogProvider", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../ConfigCatalogProvider")>()),
+  useOptionalConfigCatalog: () => ({ agents: catalogAgents.map((id) => ({ id })) }),
+}));
+
 import { SettingsForm } from "../SettingsForm";
 import type { DialogueSetting } from "@/lib/configApi";
 
@@ -33,5 +40,36 @@ describe("Dialogue settings", () => {
 
     expect(screen.getByText(/On by default\..*Key: dialogue\.question_default_enabled/)).toBeTruthy();
     expect(screen.getByText(/120 by default\..*does not hold the series up.*Key: dialogue\.question_default_minutes/)).toBeTruthy();
+  });
+});
+
+// 2026-12-03-2ab4d: the admin agent is a pick from the configured agents.
+describe("Dialogue settings — admin agent", () => {
+  it("offers the catalog's agents and stores the chosen name", () => {
+    catalogAgents = ["azure-default", "azure-medium"];
+    const onChange = vi.fn();
+    render(<SettingsForm settingKey="dialogue" value={dialogue} onChange={onChange} capabilities={null} />);
+    catalogAgents = [];
+
+    const select = screen.getByTestId("setting-dialogue-admin-agent") as HTMLSelectElement;
+    expect([...select.options].map((o) => o.value)).toEqual(["", "azure-default", "azure-medium"]);
+    fireEvent.change(select, { target: { value: "azure-medium" } });
+    expect(onChange.mock.calls.at(-1)![0]).toMatchObject({ adminAgent: "azure-medium" });
+  });
+
+  it("keeps a stored name that is no longer configured, marked as such", () => {
+    render(<SettingsForm settingKey="dialogue" value={{ ...dialogue, adminAgent: "gone" }} onChange={vi.fn()} capabilities={null} />);
+
+    const select = screen.getByTestId("setting-dialogue-admin-agent") as HTMLSelectElement;
+    expect(select.value).toBe("gone");
+    expect(select.selectedOptions[0].textContent).toMatch(/gone — not configured/);
+  });
+
+  it("stores nothing for the empty choice", () => {
+    const onChange = vi.fn();
+    render(<SettingsForm settingKey="dialogue" value={{ ...dialogue, adminAgent: "gone" }} onChange={onChange} capabilities={null} />);
+
+    fireEvent.change(screen.getByTestId("setting-dialogue-admin-agent"), { target: { value: "" } });
+    expect(onChange.mock.calls.at(-1)![0]).toMatchObject({ adminAgent: null });
   });
 });

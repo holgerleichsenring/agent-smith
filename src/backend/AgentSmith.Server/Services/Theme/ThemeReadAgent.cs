@@ -20,7 +20,7 @@ public sealed class ThemeReadAgent(IConfigurationLoader configLoader, ServerCont
             var agent = InstallationProject.AdminAgent(config);
             return agent.SupportsVision ? null
                 : $"The theme is read on the agent dialogue.admin_agent names, '{config.Dialogue.AdminAgent}', and its "
-                  + "supports_vision is false. Pick an agent that reads images in Settings > Dialogue.";
+                  + "supports_vision is false. Pick an agent that reads images in Settings > Workflow > Dialogue.";
         }
         catch (ConfigurationException ex)
         {

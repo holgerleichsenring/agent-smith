@@ -85,3 +85,8 @@ export function useConfigCatalogContext(): ConfigCatalogContextValue {
 export function useInheritedSandbox(): UseConfigCatalog["inheritedSandbox"] {
   return useContext(ConfigCatalogContext)?.inheritedSandbox ?? null;
 }
+
+/** 2026-12-03-2ab4d: the catalog where a provider is mounted, else null — for a form that also renders outside the studio. */
+export function useOptionalConfigCatalog(): ConfigCatalogContextValue["catalog"] | null {
+  return useContext(ConfigCatalogContext)?.catalog ?? null;
+}
