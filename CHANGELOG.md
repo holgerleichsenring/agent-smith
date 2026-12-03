@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.254.0](https://github.com/codeably-ai/codeably/compare/v0.253.1...v0.254.0) (2026-12-03)
+
+
+### Features
+
+* installation theme and light/dark appearance (2026-12-03-2ab4a..d) ([#1098](https://github.com/codeably-ai/codeably/issues/1098)) ([371cc1c](https://github.com/codeably-ai/codeably/commit/371cc1cb44569cc0453baead686a2607d94e815a))
+
 ## [0.253.1](https://github.com/codeably-ai/codeably/compare/v0.253.0...v0.253.1) (2026-12-03)
 
 
