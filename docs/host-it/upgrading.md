@@ -85,6 +85,8 @@ The keys `pocs.targets[].argo.namespace`, `destination_server`, `repo_url`, `ins
 
 **Defaults.** The server now masks sandbox output lines and a failed command's last lines before they reach the live drawer and the run trail. Before, only the trace and model calls were masked.
 
+**The dashboard follows the system's light or dark setting.** Each person now picks System, Light or Dark in the profile menu, kept per browser (2026-12-03-2ab4a). Nothing to configure, but a browser with no choice stored follows the operating system, so someone whose system is light sees the light dashboard on the first load after the upgrade.
+
 ## 0.236.1
 
 - **Migrations:** none.

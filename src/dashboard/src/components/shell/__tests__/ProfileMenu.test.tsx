@@ -5,6 +5,7 @@ import { RuntimeSettingsProvider } from "@/lib/runtimeSettings/RuntimeSettingsPr
 import { DEFAULT_RUNTIME_SETTINGS } from "@/lib/runtimeSettings/runtimeSettings";
 import { __resetAccessTokenStoreForTests, getAccessTokenStore } from "@/lib/auth/AccessTokenStore";
 import type { CallerIdentity } from "@/lib/identityApi";
+import { resetAppearance } from "@/lib/appearance";
 
 // 2026-11-16-0440c: the profile at the sidebar's foot. It holds every setting the sidebar does
 // not (configuration, access, installation, system) and the account, keeping the two properties
@@ -187,5 +188,29 @@ describe("ProfileMenu", () => {
     expect(screen.getByTestId("profile-language-de")).toHaveAttribute("aria-checked", "true");
     fireEvent.click(screen.getByTestId("profile-language-en"));
     expect(screen.getByTestId("profile-name")).toHaveTextContent("This installation");
+  });
+
+  // 2026-12-03-2ab4a: the appearance switch beside the language — system, light, dark; a pick sets the resolved variant
+  // on <html> and is kept for this browser, on the Foot path (no authority) and on the Account path alike.
+  it.each([
+    ["Foot", ""],
+    ["Account", "https://login.example/realm"],
+  ])("Profile_AppearanceSwitch_LightPicked_SetsHtmlAndIsRemembered_%s", (_path, authority) => {
+    const backing = new Map<string, string>();
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      value: { getItem: (k: string) => backing.get(k) ?? null, setItem: (k: string, v: string) => void backing.set(k, v), removeItem: (k: string) => void backing.delete(k) },
+    });
+    resetAppearance();
+    renderProfile(authority);
+    open();
+    expect(screen.getByTestId("profile-appearance-system")).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(screen.getByTestId("profile-appearance-light"));
+    expect(document.documentElement.getAttribute("data-appearance")).toBe("light");
+    expect(backing.get("codeably.appearance")).toBe("light");
+    open();
+    expect(screen.getByTestId("profile-appearance-light")).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(screen.getByTestId("profile-appearance-dark"));
+    expect(document.documentElement.getAttribute("data-appearance")).toBe("dark");
   });
 });

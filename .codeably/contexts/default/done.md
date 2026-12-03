@@ -3,6 +3,7 @@
 One line per finished spec, newest first: `- {id}: {what shipped, in what area} -> {pointer to the spec}`.
 Search it for the area you touch; never read it front to back. Merged with merge=union (.gitattributes):
 add or replace your own line, never reorder the others.
+- 2026-12-03-2ab4a: dashboard appearance — light variant as DESIGN.md app-*-light keys, every derived colour mixed from app-*, data-appearance set before first paint, System/Light/Dark in the profile menu per browser -> .codeably/specs/done/2026-12-03-2ab4a-appearance-light-dark.yaml
 - 2026-12-02-5301: PoC list — the card no longer shows the last run's failure message (state, dot, owner and Last run link stay); the PoC's own page still says it; the list answer keeps lastFailure -> .codeably/specs/done/2026-12-02-5301-poc-list-status-only.yaml
 - 2026-12-02-b4ac: auth finding lifted the moment the token handler's backchannel gets an answer from the authority (a pass begun earlier records no failure); StartupFindings raises Changed, FindingsChanged hub nudge; dashboard degraded banner rereads on it and on reconnect -> .codeably/specs/done/2026-12-02-b4ac-degraded-banner-clears-live.yaml
 - 2026-12-02-cd21: sandbox registry — a blank agent_registry (global, project, deployment.registry) resolves to ghcr.io/codeably-ai through one rule (AgentImageDefaults.Registry) for both images and the projection; no bare image name; whitespace version unset; Settings field shows the default -> .codeably/specs/done/2026-12-02-cd21-sandbox-registry-empty-default.yaml

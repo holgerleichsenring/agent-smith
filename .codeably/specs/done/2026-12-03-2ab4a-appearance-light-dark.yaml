@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-03-2ab4a
+goal: "The dashboard gets a light variant of its palette, declared in DESIGN.md as app-*-light keys, and each person picks light, dark or system in the profile menu, remembered per browser."
+
+applies_to: "dashboard (globals.css, mock-parity.css, app-shell.css, ProfileMenu, layout) + DESIGN.md"
+
+requires: []
+
+# The ratified mock, v2 (profile-menu switch System/Light/Dark, codeably light): https://claude.ai/artifact/33tDsrPxTXiru19EJQm17X
+ratified_mock: 2
+
+upgrade_impact: "None to configure. A browser with no stored choice follows the system setting, so a person whose system is light sees the light variant on first load after the upgrade."
+
+facts:
+  - claim: "The dashboard's colours are the app-* block of DESIGN.md, copied one to one into globals.css's @theme static and pinned equal by theme-tokens.test.ts, which also holds every text colour on every ground at AA."
+    evidence: "DESIGN.md:39-60; src/dashboard/src/app/globals.css:11-40; src/dashboard/src/__tests__/theme-tokens.test.ts:20-60"
+  - claim: "Everything else is derived from the app-* variables except: the stone ladder steps 100-300, 700, 800, 950, the violet hue and --color-primary-pressed's literal #ffffff (globals.css); color-scheme: dark in the base layer; --idle/--scrim/--lift declared on ':root, .mock-shell' and --line-strong/--ink-mid/--directory on .mock-access (mock-parity.css), which re-declare inside those elements; and 7 literal colours in rules (app-shell.css:29,158; mock-parity.css:975,1117 rgb(),1935,1968)."
+    evidence: "src/dashboard/src/app/globals.css:38-69,179; src/dashboard/src/styles/mock-parity.css:54,82,88-89,1469-1472"
+  - claim: "No .tsx/.ts file outside tests carries a literal colour."
+    evidence: "grep -rEn 'rgba?\\(|#[0-9a-fA-F]{6}' over components app hooks lib, excluding __tests__: 0 hits"
+  - claim: "Per-browser person choices live in localStorage under codeably.* keys; the language choice is a module-level store with subscribe, chosen in the profile menu."
+    evidence: "src/dashboard/src/lib/i18n/language.ts; src/dashboard/src/hooks/useSidebarCollapsed.ts; src/dashboard/src/components/shell/ProfileMenu.tsx:52-60,208"
+
+scope:
+  in: >
+    TOKENS: DESIGN.md gains app-*-light for every app-* key (light: ground #fbfaf8, side #f3f2ee, panel #ffffff, raised
+    #f6f5f2, hover #e9e7e2, line #e2dfd8, line-strong #cfcbc2, text #1c1b19, text-soft #47453f, mute #646159, faint
+    #6e6b63, bright #1c1b19, on-bright #fbfaf8, needs #946200, person #1f5fbf, proven #18773a, stopped #bf3020, brand
+    #c84a12, on-brand #ffffff). CSS: :root[data-appearance=light] in globals.css sets every --color-app-* to its
+    -light value and color-scheme: light. Everything else becomes DERIVED from app-* in both variants, so an
+    installation theme (2026-12-03-2ab4c) reaches it too: the stone ladder as color-mix of app-text into app-panel
+    (100-300) and app-text-soft toward app-text (700, 800, 950); violet and --directory one --color-app-directory pair
+    (dark #b4a5f5, light -light); --color-primary-pressed mixes app-brand toward app-text instead of #ffffff; --idle,
+    --scrim, --lift, --line-strong, --ink-mid as mixes of app-* in their existing ':root, .mock-shell' / .mock-access
+    rules (they inherit the switched app-* from <html>); the 7 literals become variables. The terminal panel (--t-*,
+    --color-terminal-*) stays dark in both. CONTRACT for 2026-12-03-2ab4c: data-appearance on <html> always holds the
+    resolved 'dark' or 'light', never 'system' or nothing; the server-rendered <html> carries dark as the no-JS
+    default. CHOICE: lib/appearance.ts — system|light|dark under
+    codeably.appearance, the language store's shape (current, choose, subscribe, reset); 'system' follows
+    prefers-color-scheme live; the store exposes the CHOICE and the RESOLVED variant apart, and pin(variant|null) lets
+    2ab4c fix the resolved one without touching storage. lib/appearance.ts exports APPEARANCE_BOOT_SCRIPT; layout puts
+    it in <head> (html suppressHydrationWarning), so the first paint is right; both guard a missing matchMedia.
+    ProfileMenu: a three-way control beside the language on both paths (Foot without an authority, Account). i18n en/de
+    in lib/i18n/messages.ts.
+  out: >
+    A choice kept on the server per account (per browser, as the language is). Installation themes and their variants
+    — 2026-12-03-2ab4b/c. Light terminal panels.
+
+decisions:
+  - "Per browser in localStorage, the language's mechanism: there is no per-account preference store, and adding one for one value would be a second storage location."
+  - "The light palette lives in DESIGN.md beside the dark one, so the one source stays one and the AA test covers both."
+  - "data-appearance on <html>, set by an inline head script: CSS variables switch in one place and the first paint is already right."
+  - "System is the default: a person who never chose sees what their OS asks for."
+  - "The terminal panel stays dark: it renders CLI output and is dark in the website and docs too."
+
+steps:
+  - id: tokens
+    action: "DESIGN.md app-*-light keys and app-directory(-light). build-tokens.mjs unchanged: its tailwind output is unread under Tailwind v4, and the website/docs tokens.css only gain variables."
+  - id: css
+    action: "globals.css light block and derived ladder/violet/pressed; mock-parity.css and app-shell.css derived variables, literals to variables."
+  - id: choice
+    action: "lib/appearance.ts + useAppearance hook; layout.tsx head script; ProfileMenu control; en/de keys."
+  - id: tests
+    action: "theme-tokens.test.ts: the DESIGN.md reader splits app-* from app-*-light, the globals reader splits @theme static from the light block; AA over both; the literal-colour test."
+
+tests:
+  - "theme-tokens.test.ts: GlobalsMirrorDesignMd for dark and for light, and a light key missing on either side fails; EveryTextColourOnEveryGround_MeetsAa for both; brand, bright and primary-pressed under app-on-brand at AA for both; stone 700/800/950 on app-panel at AA for both (resolved from their mixes)."
+  - "styles literal test: after stripping /* */ comments, #[0-9a-fA-F]{3,8} or rgba?( outside a --var definition fails, naming file and line; the mask gradient at mock-parity.css:642 is the one allowlisted line."
+  - "appearance.test.ts: stored light wins over a dark system; system follows a media change; pin overrides the resolved variant without writing storage; blocked storage keeps the choice for the page; no matchMedia resolves dark."
+  - "ProfileMenu test: choosing Light sets data-appearance=light on <html> and stores it, on the Foot and the Account path."
+  - "APPEARANCE_BOOT_SCRIPT test: run in jsdom with a stubbed matchMedia, stored dark on a light system yields data-appearance=dark; nothing stored on a light system yields light."
+
+done:
+  - "Light, dark and system switch the whole dashboard with no literal colour left in its stylesheets, both palettes pass AA, the gate is green."

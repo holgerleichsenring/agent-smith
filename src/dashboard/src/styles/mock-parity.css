@@ -79,14 +79,22 @@
   --ok-wash: color-mix(in srgb, var(--ok) 12%, var(--bg));
   --bad: var(--color-app-stopped);
   --bad-wash: color-mix(in srgb, var(--bad) 13%, var(--bg));
-  --idle: #4a4a52;
+  /* 2026-12-03-2ab4a: the greys, the scrim and the shadows are mixes of the app colours, so they follow the light
+     variant and an installation theme. Each is the closest mix to its former dark literal: --idle #4b4b51 for
+     #4a4a52, --line-strong exact, --shade #060606 (the ground 40 % into black) for the black of the shadows and
+     the scrim's rgb(6 6 7). */
+  --idle: color-mix(in srgb, var(--color-app-line-strong) 69%, var(--color-app-mute));
+  --line-strong: color-mix(in srgb, var(--color-app-line-strong) 86%, var(--color-app-faint));
+  --shade: color-mix(in srgb, var(--color-app-ground) 40%, #000000);
+  /* A highlight stripe over a filled state bar: white in both variants, the bars are mid-tone in both. */
+  --stripe: rgb(255 255 255 / 0.28);
   --r: 12px;
   --r-s: 6px;
   --mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   --shadow: none;
-  --scrim: rgba(6, 6, 7, 0.62);
-  --lift: 0 18px 44px rgba(0, 0, 0, 0.55);
+  --scrim: color-mix(in srgb, var(--shade) 62%, transparent);
+  --lift: 0 18px 44px color-mix(in srgb, var(--shade) 55%, transparent);
   --person: var(--color-app-person);
   --person-wash: color-mix(in srgb, var(--person) 13%, var(--bg));
   --t-bg: #1c1e22;
@@ -972,7 +980,7 @@
 /* attention banner */
 
 /* drawer */
-.mock-viewer .drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(560px, 94vw); background: var(--panel); border-left: 1px solid var(--line); transform: translateX(100%); transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1); z-index: 41; display: flex; flex-direction: column; box-shadow: -20px 0 50px -20px rgba(0, 0, 0, 0.4); }
+.mock-viewer .drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(560px, 94vw); background: var(--panel); border-left: 1px solid var(--line); transform: translateX(100%); transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1); z-index: 41; display: flex; flex-direction: column; box-shadow: -20px 0 50px -20px color-mix(in srgb, var(--shade) 40%, transparent); }
 .mock-viewer .drawer.open { transform: translateX(0); }
 @media (prefers-reduced-motion: reduce) { .mock-viewer .drawer { transition: none; } }
 .mock-viewer .tline { display: grid; grid-template-columns: 60px 1fr auto; gap: 12px; padding: 8px 18px; font-family: var(--mono); font-size: 11.5px; align-items: center; border-top: 1px solid var(--line-2); }
@@ -1114,7 +1122,7 @@
 .mock-config .infotip-i { width: 16px; height: 16px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink-3); font-size: 10px; font-style: italic; font-weight: 600; line-height: 1; cursor: help; display: grid; place-items: center; }
 .mock-config .infotip-i:hover, .mock-config .infotip-i[aria-expanded="true"] { color: var(--ink); border-color: var(--ink-3); }
 .mock-config .infotip-i:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.mock-config .infotip-text { position: absolute; left: 0; top: calc(100% + 6px); z-index: 20; width: max-content; max-width: 320px; padding: 8px 10px; border-radius: var(--r-s); border: 1px solid var(--line); background: var(--panel); color: var(--ink-2); font-size: 12px; font-weight: 400; line-height: 1.45; white-space: normal; box-shadow: 0 4px 16px rgb(0 0 0 / 0.18); }
+.mock-config .infotip-text { position: absolute; left: 0; top: calc(100% + 6px); z-index: 20; width: max-content; max-width: 320px; padding: 8px 10px; border-radius: var(--r-s); border: 1px solid var(--line); background: var(--panel); color: var(--ink-2); font-size: 12px; font-weight: 400; line-height: 1.45; white-space: normal; box-shadow: 0 4px 16px color-mix(in srgb, var(--shade) 18%, transparent); }
 .mock-config .infotip-text[hidden] { display: none; }
 /* 2026-11-30-a950: a finding that names a working choice, not a fault — one muted line, no box, a link to where it is set. */
 .mock-config .finding-info { display: flex; align-items: baseline; gap: 8px; margin: 0; padding-top: 10px; border-top: 1px solid var(--line-2); font-size: 12px; color: var(--ink-3); }
@@ -1464,12 +1472,12 @@
 /* ===== access surface (2026-08-26-7a51) ==================================== */
 /* Ported from design/mockups/access.html. Tokens the shell already carries are
    reused verbatim (--bg, --panel, --line, --accent, --ink-2/3, --idle all match
-   the mock's hexes); the four the mock adds are declared here. */
+   the mock's hexes); the ones the mock adds are declared here, --line-strong with the shared tokens
+   (2026-12-03-2ab4a: the shell's selected pill borders in it too). */
 .mock-access {
-  --line-strong: #3a3a40;
-  --ink-mid: #c9c9ce;
+  --ink-mid: var(--color-stone-700);
   --primary-deep: var(--color-primary-deep);
-  --directory: #b4a5f5;
+  --directory: var(--color-app-directory);
   --directory-wash: color-mix(in srgb, var(--directory) 13%, var(--bg));
 }
 .mock-access .legend { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: 0 0 22px; font-size: 12.5px; color: var(--ink-3); }
@@ -1932,7 +1940,7 @@
 .mock-delivery .bar.failed, .mock-delivery .legend i.failed { background: var(--bad); }
 .mock-delivery .bar.cancelled, .mock-delivery .legend i.cancelled { background: var(--idle); }
 .mock-delivery .bar.waiting, .mock-delivery .legend i.waiting { background: var(--person); }
-.mock-delivery .bar.running, .mock-delivery .bar.queued, .mock-delivery .legend i.running { background: var(--run); background-image: repeating-linear-gradient(45deg, transparent 0 5px, rgba(255, 255, 255, 0.28) 5px 10px); }
+.mock-delivery .bar.running, .mock-delivery .bar.queued, .mock-delivery .legend i.running { background: var(--run); background-image: repeating-linear-gradient(45deg, transparent 0 5px, var(--stripe) 5px 10px); }
 .mock-delivery .bar.rework::after { content: ""; position: absolute; left: -4px; top: -4px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); border: 2px solid var(--bg); }
 .mock-delivery .mergemark { position: absolute; top: 6px; width: 2px; height: 22px; background: var(--ok); }
 .mock-delivery .mergemark::after { content: "\25C6"; position: absolute; top: -8px; left: -4px; font-size: 9px; color: var(--ok); }
@@ -1965,7 +1973,7 @@
 .mock-delivery .pill.person { background: var(--person-wash); color: var(--person); }
 .mock-delivery .did { color: var(--ink-2); font-size: 12px; max-width: 44ch; }
 
-.mock-delivery .tip { position: fixed; z-index: 10; pointer-events: none; background: var(--ink); color: var(--bg); border-radius: 8px; padding: 9px 11px; font-size: 12px; line-height: 1.45; max-width: 300px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); }
+.mock-delivery .tip { position: fixed; z-index: 10; pointer-events: none; background: var(--ink); color: var(--bg); border-radius: 8px; padding: 9px 11px; font-size: 12px; line-height: 1.45; max-width: 300px; box-shadow: 0 6px 24px color-mix(in srgb, var(--shade) 18%, transparent); }
 .mock-delivery .tip b { font-weight: 600; }
 .mock-delivery .tip .m { font-family: var(--mono); font-size: 11px; opacity: 0.8; }
 @media (max-width: 560px) { .mock-delivery .axis, .mock-delivery .trow { grid-template-columns: 170px 1fr; } }

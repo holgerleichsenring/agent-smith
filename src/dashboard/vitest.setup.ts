@@ -28,3 +28,14 @@ beforeEach(async () => {
   const language = await import("@/lib/i18n/language");
   language.resetLanguage("en");
 });
+
+// 2026-12-03-2ab4a: every test starts from the system appearance with nothing stored and no pin.
+beforeEach(async () => {
+  try {
+    window.localStorage.removeItem("codeably.appearance");
+  } catch {
+    /* no storage in this environment */
+  }
+  const appearance = await import("@/lib/appearance");
+  appearance.resetAppearance();
+});

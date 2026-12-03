@@ -15,6 +15,7 @@ import { RunBucketFilterProvider } from "@/lib/RunBucketFilter";
 import { TicketBucketFilterProvider } from "@/lib/TicketBucketFilter";
 import { TicketListProvider } from "@/lib/tickets/TicketListProvider";
 import { RuntimeSettingsProvider } from "@/lib/runtimeSettings/RuntimeSettingsProvider";
+import { APPEARANCE_BOOT_SCRIPT } from "@/lib/appearance";
 import "./globals.css";
 
 // p0174: Inter is the DESIGN.md primary typography — load via next/font
@@ -40,7 +41,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${plexMono.variable}`}>
+    // 2026-12-03-2ab4a: dark is the no-JS default; the head script replaces it with the browser's resolved variant
+    // before the first paint, so the attribute differs from the server's by design.
+    <html lang="en" className={`${inter.variable} ${plexMono.variable}`} data-appearance="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_BOOT_SCRIPT }} />
+      </head>
       <body className="bg-[var(--color-canvas)] text-[var(--color-ink)] font-sans">
         {/* p0218: the shared EventStore lives above every route so the system
             backlog survives navigation and one subscription feeds all views. */}

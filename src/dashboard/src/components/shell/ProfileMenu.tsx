@@ -12,6 +12,8 @@ import { useCallerIdentity } from "@/hooks/useCallerIdentity";
 import { useShellScope } from "@/hooks/useShellScope";
 import { useLanguage, useT } from "@/hooks/useT";
 import { chooseLanguage } from "@/lib/i18n/language";
+import { useAppearance } from "@/hooks/useAppearance";
+import { APPEARANCE_CHOICES, chooseAppearance, type AppearanceChoice } from "@/lib/appearance";
 import { LANGUAGES, type Language, type TextKey } from "@/lib/i18n/translate";
 import type { SessionEndReason } from "@/lib/auth/AccessTokenStore";
 import { useRuntimeSettings } from "@/lib/runtimeSettings/RuntimeSettingsProvider";
@@ -47,6 +49,13 @@ const LANGUAGE_CHOICES: Record<Language, { flag: string; name: string }> = {
   de: { flag: "\u{1F1E9}\u{1F1EA}", name: "Deutsch" },
 };
 
+// 2026-12-03-2ab4a: the appearance choices, worded in the language in force.
+const APPEARANCE_LABELS: Record<AppearanceChoice, TextKey> = {
+  system: "shell.profile.appearanceSystem",
+  light: "shell.profile.appearanceLight",
+  dark: "shell.profile.appearanceDark",
+};
+
 export function ProfileMenu({ collapsed }: { collapsed: boolean }) {
   const t = useT();
   const language = useLanguage();
@@ -54,6 +63,9 @@ export function ProfileMenu({ collapsed }: { collapsed: boolean }) {
   const full = useShellScope() === "full";
   const { connectionState } = useJobsHub(full);
   const connected = full ? connectionState === HubConnectionState.Connected : null;
+  // 2026-12-03-2ab4a: read here, where the shell always mounts it, so a "system" choice follows the operating system
+  // while the menu is closed too.
+  useAppearance();
   // The document says which language it is in, so a screen reader speaks it in that voice.
   useEffect(() => {
     document.documentElement.lang = language;
@@ -158,6 +170,7 @@ function Foot({ collapsed, name, role, connected, note, children }: FootProps) {
           ))}
           {connected !== null && <div className="sb-menu-rule" role="separator" />}
           <LanguageSwitch />
+          <AppearanceSwitch />
           {children && <div className="sb-menu-rule" role="separator" />}
           {children}
         </div>,
@@ -209,6 +222,28 @@ function LanguageSwitch() {
         >
           <span aria-hidden="true">{LANGUAGE_CHOICES[choice].flag}</span>
           {LANGUAGE_CHOICES[choice].name}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** 2026-12-03-2ab4a: light, dark or system for this browser, beside the language; the one chosen is checked. */
+function AppearanceSwitch() {
+  const t = useT();
+  const { choice } = useAppearance();
+  return (
+    <div className="sb-menu-lang" role="group" aria-label={t("shell.profile.appearance")} data-testid="profile-appearance">
+      {APPEARANCE_CHOICES.map((option) => (
+        <button
+          key={option}
+          type="button"
+          role="menuitemradio"
+          aria-checked={option === choice}
+          data-testid={`profile-appearance-${option}`}
+          onClick={() => chooseAppearance(option)}
+        >
+          {t(APPEARANCE_LABELS[option])}
         </button>
       ))}
     </div>

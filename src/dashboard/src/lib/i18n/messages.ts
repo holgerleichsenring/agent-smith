@@ -49,6 +49,10 @@ export const coreMessages = {
   "shell.profile.offline": { en: "Offline", de: "Offline" },
   "shell.profile.menuLabel": { en: "{name}, settings and account", de: "{name}, Einstellungen und Konto" },
   "shell.profile.language": { en: "Language", de: "Sprache" },
+  "shell.profile.appearance": { en: "Appearance", de: "Darstellung" },
+  "shell.profile.appearanceSystem": { en: "System", de: "System" },
+  "shell.profile.appearanceLight": { en: "Light", de: "Hell" },
+  "shell.profile.appearanceDark": { en: "Dark", de: "Dunkel" },
 
   // --- system: model quota on the connection check (2026-11-22-66e4a) ---
   "quota.title": { en: "Model quota", de: "Modell-Kontingent" },
