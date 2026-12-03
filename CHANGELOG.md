@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.253.1](https://github.com/codeably-ai/codeably/compare/v0.253.0...v0.253.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **pocs:** the PoC list card says the state only, without the last run's failure message (2026-12-02-5301) ([9e442c7](https://github.com/codeably-ai/codeably/commit/9e442c7855265e8063dd192cf90d1a2c5aa20493))
+* **pocs:** the PoC list card shows the state only (2026-12-02-5301) ([c13c1ff](https://github.com/codeably-ai/codeably/commit/c13c1ff1713edece85dfcfb07d196994f8f09311))
+
 ## [0.253.0](https://github.com/codeably-ai/codeably/compare/v0.252.0...v0.253.0) (2026-12-02)
 
 
