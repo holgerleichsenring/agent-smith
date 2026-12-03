@@ -36,7 +36,7 @@ public static class InstallationProject
         if (!string.IsNullOrWhiteSpace(name) && config.Agents.TryGetValue(name, out var agent)) return agent;
         throw new ConfigurationException(string.IsNullOrWhiteSpace(name)
             ? "The admin assistant runs on the agent dialogue.admin_agent names, and it names none. "
-              + $"Pick one of [{string.Join(", ", config.Agents.Keys)}] in Settings > Dialogue."
+              + $"Pick one of [{string.Join(", ", config.Agents.Keys)}] in Settings > Workflow > Dialogue."
             : $"dialogue.admin_agent names the agent '{name}', which is not configured. "
               + $"Known agents: [{string.Join(", ", config.Agents.Keys)}].");
     }

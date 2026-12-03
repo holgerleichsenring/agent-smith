@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  brandNearState, colourEdit, deltaE76, editFrontmatter, previewStyleText, readDraft, shipsVariant, variantEdits,
+  brandNearState, colourEdit, deltaE76, editFrontmatter, previewStyleText, readDraft, shipsVariant, variantEdits, variantToEdit,
 } from "../themeDraft";
 
 // 2026-12-03-2ab4c: the Appearance page's frontmatter writer keeps every line it does not set, byte for byte, on the
@@ -71,5 +71,27 @@ describe("themeDraft", () => {
     const states = { "app-proven": "#5fbf8a", "app-stopped": "#ef7b6c" };
     expect(brandNearState("#5cbf88", states)?.state).toBe("app-proven");
     expect(brandNearState("#0011cc", states)).toBeNull();
+  });
+});
+
+// 2026-12-03-2ab4d: a draft read from screenshots opens on the variant it ships.
+describe("variantToEdit", () => {
+  const lightOnly = [
+    "---", "colors:",
+    ...["app-ground", "app-side", "app-panel", "app-line", "app-text", "app-text-soft", "app-mute", "app-brand", "app-on-brand"]
+      .map((key, i) => `  ${key}-light: "#${String(i).repeat(6)}"`),
+    "---", "",
+  ].join("\n");
+
+  it("moves to the variant a light-only draft ships", () => {
+    expect(variantToEdit(readDraft(lightOnly), "dark")).toBe("light");
+  });
+
+  it("keeps the current variant when the draft ships it", () => {
+    expect(variantToEdit(readDraft(lightOnly), "light")).toBe("light");
+  });
+
+  it("keeps the current variant when the draft ships neither", () => {
+    expect(variantToEdit(readDraft("---\ncolors: {}\n---\n"), "dark")).toBe("dark");
   });
 });

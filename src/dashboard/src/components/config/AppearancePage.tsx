@@ -7,7 +7,7 @@ import { previewAppearance, resolvedAppearance } from "@/lib/appearance";
 import { writeStyle, type ThemeVariantName } from "@/lib/installationTheme";
 import {
   BRAND_TOKENS, STATE_TOKENS, SURFACE_TOKENS, THEME_VARIANTS, brandNearState, colourEdit, editFrontmatter,
-  previewStyleText, readDraft, readPalette, REQUIRED_TOKENS, shipsVariant, tokenKey, variantEdits, type FrontmatterEdit,
+  previewStyleText, readDraft, readPalette, REQUIRED_TOKENS, shipsVariant, tokenKey, variantEdits, variantToEdit, type FrontmatterEdit,
 } from "@/lib/themeDraft";
 import { RefusalSurface } from "@/components/shell/RefusalSurface";
 import { useT } from "@/hooks/useT";
@@ -149,6 +149,8 @@ export function AppearancePage() {
   // 2026-12-03-2ab4d: a draft read from screenshots replaces the form's DESIGN.md — no request; the operator saves it.
   const applyRead = (designMd: string) => {
     patch({ designMd });
+    const next = variantToEdit(readDraft(designMd), variant);
+    if (next !== variant) chooseVariant(next);
     setTab("hand");
   };
 

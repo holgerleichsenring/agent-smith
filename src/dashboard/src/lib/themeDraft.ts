@@ -90,6 +90,13 @@ export function shipsVariant(tokens: DraftTokens, variant: ThemeVariantName): bo
   return REQUIRED_TOKENS.some((token) => tokenKey(token, variant) in tokens.colors);
 }
 
+/** 2026-12-03-2ab4d: the variant to edit after a draft arrives — the current one when the draft ships it, else the
+ *  one it does ship, so a light-only draft read from screenshots opens on its own pickers instead of an empty variant. */
+export function variantToEdit(tokens: DraftTokens, current: ThemeVariantName): ThemeVariantName {
+  const other: ThemeVariantName = current === "dark" ? "light" : "dark";
+  return !shipsVariant(tokens, current) && shipsVariant(tokens, other) ? other : current;
+}
+
 /** The edits that switch a variant on (seeded from `seed`) or off (its required and optional keys removed). */
 export function variantEdits(on: boolean, variant: ThemeVariantName, seed: Record<string, string>): FrontmatterEdit[] {
   if (!on) return [...REQUIRED_TOKENS, ...OPTIONAL_TOKENS].map((token) => ({ path: ["colors", tokenKey(token, variant)], value: null }));

@@ -104,6 +104,47 @@ export function RefSelect({
   );
 }
 
+// 2026-12-03-2ab4d: a picker over catalog names for a setting that stores a name (dialogue.admin_agent). The empty
+// option stores nothing; a stored name no longer in the catalog stays selectable and says so, so opening the form
+// never silently drops it.
+export function NameSelect({
+  label,
+  help,
+  value,
+  names,
+  onChange,
+  placeholder,
+  testId,
+}: {
+  label: string;
+  help?: string;
+  value: string;
+  names: string[];
+  onChange: (v: string) => void;
+  placeholder: string;
+  testId?: string;
+}) {
+  const t = useT();
+  const stale = value !== "" && !names.includes(value);
+  return (
+    <div className="field">
+      <label>
+        {label}
+        {help && <span className="help">{help}</span>}
+      </label>
+      <select data-testid={testId} value={value} onChange={(e) => onChange(e.target.value)} className="mono">
+        <option value="">{placeholder}</option>
+        {names.map((name) => (
+          <option key={name} value={name}>
+            {name}
+          </option>
+        ))}
+        {stale && <option value={value}>{`${value} — ${t("config.notConfigured")}`}</option>}
+      </select>
+    </div>
+  );
+}
+
 // A FK-set picker rendered as the mock's .picks toggle chips — a chosen id is
 // added/removed from the set. No free-text path exists.
 export function MultiRefSelect({
