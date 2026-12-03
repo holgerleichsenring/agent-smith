@@ -67,6 +67,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  window.sessionStorage.clear();
 });
 
 async function upload() {
@@ -151,5 +152,25 @@ describe("ThemeFromScreenshots", () => {
     await act(async () => answers[1]("run-second"));
     await act(async () => answers[0]("run-first"));
     expect(screen.getByTestId("appearance-shots-run")).toHaveAttribute("href", "/jobs/run-second");
+  });
+
+  // Operator feedback: following the run link must not lose the read.
+  it("RunLink_OpensInANewTab", async () => {
+    runEvents = [];
+    await upload();
+    const link = await screen.findByTestId("appearance-shots-run");
+    expect(link).toHaveAttribute("target", "_blank");
+  });
+
+  it("Resume_ALeftPage_ReopensOnTheScreenshotsTab_AndFollowsTheSameRun", async () => {
+    runEvents = [drafted([])];
+    const first = await upload();
+    first.unmount();
+    runIdsAsked.length = 0;
+
+    render(<AppearancePage />);
+    await screen.findByTestId("appearance-shots-apply");
+    expect(runIdsAsked).toContain(RUN_ID);
+    expect(calls.filter((c) => c.url.endsWith("/api/config/theme/read"))).toHaveLength(1);
   });
 });
