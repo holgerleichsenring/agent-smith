@@ -36,7 +36,7 @@ The env vars that matter on the server:
 REDIS_PASSWORD=…              # required; the server's REDIS_URL is redis:6379,password=${REDIS_PASSWORD}
 SANDBOX_TYPE=docker           # create each run's sandboxes as Docker containers on this host
 SERVER_PORT=8081              # published webhook/API port
-CODEABLY_VERSION=0.253.1    # image tag pin for all agent-smith images
+CODEABLY_VERSION=0.254.0    # image tag pin for all agent-smith images
 ```
 <!-- x-release-please-end -->
 
@@ -154,7 +154,7 @@ What each release changes for you (migrations, permissions, configuration keys, 
 <!-- x-release-please-start-version -->
 ```bash
 # .env
-CODEABLY_VERSION=0.253.1
+CODEABLY_VERSION=0.254.0
 ```
 <!-- x-release-please-end -->
 
@@ -170,7 +170,7 @@ That one number is the upgrade. The sandbox-agent tag is derived from the releas
 # codeably.yml, optional
 deployment:
   registry: my-mirror.example/agent-smith
-  version: 0.253.1       # fills sandbox.agent_version where it is unset
+  version: 0.254.0       # fills sandbox.agent_version where it is unset
 ```
 <!-- x-release-please-end -->
 
