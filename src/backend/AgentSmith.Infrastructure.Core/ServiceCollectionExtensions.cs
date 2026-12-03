@@ -70,6 +70,7 @@ public static class ServiceCollectionExtensions
         // p0392: what the server would say about an unsaved studio draft, from the
         // server's own rule objects.
         services.AddSingleton<Services.Configuration.Studio.ConfigDraftRules>();
+        services.AddSingleton<IThemeCheck, Services.Configuration.Theme.ThemeCheck>(); // 2026-12-03-2ab4b
         services.AddSingleton<ConfigDocumentAssembler>();
         services.AddTransient<StoredKeyDiff>();
         services.AddTransient<ConfigImportPlanner>();

@@ -473,6 +473,19 @@
         }
       }
     },
+    "theme": {
+      "type": "object",
+      "description": "How this installation looks: a DESIGN.md whose frontmatter colors carry the dashboard's app-* tokens (dark) and/or their -light siblings, the name and subtitle the shell shows, the sidebar style and a logo. An empty design_md is no theme. Checked on save: readable tokens and WCAG 2.1 contrast. Global.",
+      "additionalProperties": false,
+      "properties": {
+        "design_md": { "type": "string", "description": "The DESIGN.md text. Required per variant: app-ground, app-side, app-panel, app-line, app-text, app-text-soft, app-mute, app-brand, app-on-brand (dark), or the same keys ending in -light (light). The state colours are not themeable." },
+        "product_name": { "type": "string", "description": "The name the dashboard shows beside the logo." },
+        "subtitle": { "type": "string", "description": "The line under the product name." },
+        "sidebar": { "type": "string", "enum": ["neutral", "brand"], "description": "neutral (the ground's tone) or brand (the brand colour as the sidebar's ground). Default neutral." },
+        "logo": { "type": "string", "description": "The logo, base64: PNG, JPEG or WebP." },
+        "logo_max_kb": { "type": "integer", "minimum": 1, "maximum": 5120, "description": "The largest logo in KB: every page load, signed in or not, fetches it. 1 to 5120 (the image bound). Default 64." }
+      }
+    },
     "holds": {
       "type": "object",
       "description": "How long a ticket may wait on nobody - for its model place, for sandbox capacity, for the restart after a stopped server - before its hold is reported to the admin. Read when a hold is read; nothing runs in the background. Global.",

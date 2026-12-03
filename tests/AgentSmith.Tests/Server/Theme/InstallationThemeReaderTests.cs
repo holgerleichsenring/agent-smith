@@ -1,0 +1,66 @@
+using AgentSmith.Contracts.Models.Configuration;
+using AgentSmith.Contracts.Services;
+using AgentSmith.Infrastructure.Core.Services.Configuration.Theme;
+using AgentSmith.Server.Services.Theme;
+using AgentSmith.Tests.Configuration.Theme;
+using FluentAssertions;
+using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
+
+namespace AgentSmith.Tests.Server.Theme;
+
+/// <summary>
+/// 2026-12-03-2ab4b: what the anonymous theme read answers — nothing from a store that throws, both variants of a
+/// theme that ships both, and the brand sidebar's block only with sidebar=brand.
+/// </summary>
+public sealed class InstallationThemeReaderTests
+{
+    [Fact]
+    public void Current_AStoreThatThrows_AnswersNoTheme_AndTheComposerInactive()
+    {
+        var store = new Mock<IConfigStore>();
+        store.Setup(s => s.GetSetting("theme")).Throws(new InvalidOperationException("database down"));
+
+        var theme = new InstallationThemeReader(store.Object, NullLogger<InstallationThemeReader>.Instance).Current();
+
+        theme.Should().BeNull();
+        ResolvedThemeComposer.Compose(theme).Active.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Compose_TheRepoDesignMd_AnswersBothVariants_WithoutABrandSidebar()
+    {
+        var theme = new ThemeConfig { DesignMd = ThemeSamples.RepoDesignMd(), ProductName = "Works" };
+
+        var answer = ResolvedThemeComposer.Compose(theme);
+
+        answer.Active.Should().BeTrue();
+        answer.Variants.Keys.Should().BeEquivalentTo("dark", "light");
+        answer.Variants["dark"].Colors.Should().BeEquivalentTo(ThemeSamples.GlobalsCss("dark"));
+        answer.Variants["light"].BrandSidebar.Should().BeNull();
+        answer.HasLogo.Should().BeFalse();
+        answer.Version.Should().Be(ThemeVersion.Of(theme)).And.HaveLength(16);
+    }
+
+    [Fact]
+    public void Compose_BrandSidebar_ResolvesItsBlockFromBrandAndOnBrand()
+    {
+        var theme = new ThemeConfig { DesignMd = ThemeSamples.Design(ThemeSamples.Dark()), Sidebar = ThemeConfig.SidebarBrand };
+
+        var block = ResolvedThemeComposer.Compose(theme).Variants["dark"].BrandSidebar!;
+
+        block[BrandSidebar.Side].Should().Be("#ff7a3d");
+        block[BrandSidebar.Text].Should().Be("#090c12");
+        block[BrandSidebar.Focus].Should().Be("#090c12");
+        block[BrandSidebar.Hover].Should().Be(HexColor.Parse("#090c12")!.Value.Mix(14, HexColor.Parse("#ff7a3d")!.Value).ToString());
+    }
+
+    [Fact]
+    public void Version_MovesWithTheDoc_AndStaysForAnUnchangedOne()
+    {
+        var theme = new ThemeConfig { DesignMd = "x" };
+
+        ThemeVersion.Of(theme).Should().Be(ThemeVersion.Of(new ThemeConfig { DesignMd = "x" }));
+        ThemeVersion.Of(theme).Should().NotBe(ThemeVersion.Of(new ThemeConfig { DesignMd = "x", Logo = "AA==" }));
+    }
+}

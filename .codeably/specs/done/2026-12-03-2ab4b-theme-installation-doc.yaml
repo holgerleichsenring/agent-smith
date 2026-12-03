@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-03-2ab4b
+goal: "An installation's theme — DESIGN.md with dark and/or light app-* tokens, name, subtitle, sidebar style, logo — is a settings singleton checked at save and read anonymously."
+
+applies_to: "default (config settings singletons, SettingsBlockRule, anonymous routes; Server theme endpoints)"
+
+requires: [2026-12-03-2ab4a]
+
+upgrade_impact: "One new settings type 'theme', empty by default: an installation without one looks as before. One config key, theme.logo_max_kb (default 64, 1..5120). Two anonymous GET routes, mapped with the dashboard API. No migration — a settings singleton is a ConfigEntity row."
+
+facts:
+  - claim: "A settings singleton is one taxonomy line plus a property on the config root; GET/PUT /api/config/settings/{type} serve every singleton with ConfigRead/ConfigWrite, versioned, attributed, revertible, live."
+    evidence: "src/backend/AgentSmith.Infrastructure.Core/Services/Configuration/Studio/ConfigDocumentTaxonomy.cs:46 (Trace); src/backend/AgentSmith.Server/Extensions/ConfigSettingsEndpoints.cs:27-52"
+  - claim: "A save is refused as a 400 when SettingsBlockRule.Problems names anything (ConfigSettingsAccess.Normalize); Validate(raw) runs the same rule on a YAML import (ConfigImportPlanner)."
+    evidence: "src/backend/AgentSmith.Infrastructure.Core/Services/Configuration/Studio/ConfigSettingsAccess.cs:45; src/backend/AgentSmith.Infrastructure.Core/Services/Configuration/Studio/SettingsBlockRule.cs"
+  - claim: "The dashboard's colours are the app-* block of DESIGN.md's frontmatter, copied one to one into globals.css and pinned by theme-tokens.test.ts; the rest of the palette is derived from them."
+    evidence: "DESIGN.md:39-60; src/dashboard/src/app/globals.css:13-33; src/dashboard/src/__tests__/theme-tokens.test.ts"
+  - claim: "A bounded image setting carries a key constant and a ceiling, and names both in its problem."
+    evidence: "src/backend/AgentSmith.Contracts/Models/Configuration/PocDisplayConfig.cs:10-31"
+  - claim: "The image kind is decided from the bytes by ImageKindFromBytes, which 2026-12-03-2ab4b moved to Infrastructure.Core; GIF is a kind, SVG is none."
+    evidence: "src/backend/AgentSmith.Infrastructure.Core/Services/Images/ImageKindFromBytes.cs:15-27"
+  - claim: "The anonymous set is pinned twice: route-permission-baseline.tsv and RouteGuard_TheAnonymousRoutes_AreExactlyTheDeclaredSet."
+    evidence: "tests/AgentSmith.Tests/Server/RoutePermissionGuardTests.cs:260-276; tests/AgentSmith.Tests/Server/Auth/AnonymousRoutes.cs"
+  - claim: "The shell renders before sign-in, so a theme read must not need a caller."
+    evidence: "src/dashboard/src/components/shell/SignInGate.tsx:51-60; src/dashboard/src/components/shell/AppSidebar.tsx:100-109"
+
+scope:
+  in: >
+    DOC: ThemeConfig {design_md, product_name, subtitle, sidebar: neutral|brand, logo (base64)?, logo_max_kb=64},
+    taxonomy type 'theme', config schema entry. An empty design_md is no theme. TOKENS from the frontmatter's colors,
+    the dashboard's own names, in two VARIANTS: dark = the app-* keys, light = the same keys suffixed -light (the
+    shape 2026-12-03-2ab4a gives the repo's DESIGN.md). A theme carries at least one complete variant; each present
+    variant is resolved and checked on its own. Required per variant: app-ground, app-side, app-panel, app-line, app-text, app-text-soft, app-mute,
+    app-brand, app-on-brand. Optional, derived when absent: app-raised = mix(app-text 3%, app-panel), app-hover =
+    mix(app-text 8%, app-panel), app-line-strong = mix(app-text 10%, app-line), app-faint = app-mute, app-bright =
+    app-text, app-on-bright = app-ground. Font: typography.body-sm.fontFamily (optional); radius: rounded.md (optional).
+    Every other key and the prose are kept and ignored. A variant is complete when every required key is present;
+    a partial variant is a problem naming its missing keys. STATES are not themeable: ThemeStates holds the dark and
+    light state sets of the repo's DESIGN.md (app-needs/proven/stopped/person and their -light keys); each variant
+    takes its own; app-directory (a categorical hue, 2026-12-03-2ab4a) is fixed the same way. BRAND SIDEBAR
+    (sidebar=brand) resolves its own block: side = app-brand, text = app-on-brand, text-soft = mix(app-on-brand 85%,
+    app-brand), mute and faint = mix(app-on-brand 72%, app-brand), hover = mix(app-on-brand 14%, app-brand), line =
+    mix(app-on-brand 22%, app-brand), focus = app-on-brand. RULE (ThemeRule, dispatched from SettingsBlockRule): unparseable frontmatter, a missing required or
+    non-#rrggbb key, invalid base64, a logo whose bytes are not png/jpeg/webp or exceed logo_max_kb, and logo_max_kb
+    outside 1..5120 are problems naming the key. Contrast (WCAG 2.1): app-text/app-ground, app-mute/app-panel,
+    app-on-brand/app-brand, sidebar text (app-text-soft and app-mute on app-side; with sidebar=brand the block's
+    text-soft and mute on app-brand) at 4.5; app-brand/app-ground and each of the four state colours on app-ground at 3. Each names both keys, colours and
+    the ratio. READ: GET /api/theme → {active, product_name, subtitle, sidebar, variants: {dark?, light?} each holding every
+    app-* variable resolved with its four states, font_family, radius_px, has_logo, version}; version = first 16 hex of
+    SHA-256 over the stored doc; Cache-Control no-cache with ETag version; a store that throws answers active false.
+    GET /api/theme/logo → the bytes with the media type read from them, nosniff, CSP sandbox, the same ETag, 404
+    without a logo. Both .Anonymous, mapped in MapDashboardApi. CHECK: POST /api/config/settings/theme/check
+    (config.read) answers ThemeRule's problems for a draft doc without saving — the Appearance page asks the server
+    instead of holding a copy of the rule (the validateProjectDraft precedent). SEAM: IThemeCheck in Contracts
+    (Problems(design_md): tokens and contrast only, no logo) implemented in Infrastructure.Core and registered in DI,
+    for the screenshot run in Application (2026-12-03-2ab4d). CHANGES VIEW: ConfigChangeView shows a theme's logo as
+    'changed (n KB)' and design_md as changed line counts, never the full text.
+  out: >
+    Rendering, the Appearance form, the dashboard SettingKey/SETTING_KEYS lists and the brand/state closeness hint
+    (client-side beside the picker) — 2026-12-03-2ab4c. Filling a DESIGN.md from screenshots — 2026-12-03-2ab4d.
+    Loading web fonts. SVG logos. Writing a DESIGN.md into a repository: a repo-root DESIGN.md already grounds runs
+    (2026-10-01-283dg).
+
+decisions:
+  - "The theme is a settings singleton, not a table: versioning, attribution, revert, export and the live epoch come with it (no second path)."
+  - "The dashboard's app-* names are the token vocabulary, so the repo's own DESIGN.md is a valid theme and resolves to globals.css exactly."
+  - "The logo lives base64 in the doc, so a revert restores logo and colours together. logo_max_kb (ceiling 5120 = the estate's image bound) exists because every page load, signed in or not, fetches the logo."
+  - "design_md is not bounded: only config.write holders save it, the anonymous read never serves it, and the request body is already bounded by the host."
+  - "ImageKindFromBytes moves from Server to Infrastructure.Core unchanged, so ThemeRule decides the logo's type from its bytes as PocImageRules does; no declared media type is stored."
+  - "WCAG 4.5/3 are the accessibility standard's thresholds, not operational limits: constants beside the rule, named in every problem."
+  - "Anonymous read: the shell renders before sign-in. product_name tells an unauthenticated caller whose installation this is; accepted, the sign-in redirect already shows the authority."
+  - "Two variants, not one polarity: each person picks light or dark (2026-12-03-2ab4a); a theme that ships one variant fixes it for everyone, one that ships both follows the person."
+  - "The state colours come from the repo's DESIGN.md (both sets, 2026-12-03-2ab4a); ThemeStatesTests pins the C# copy against it."
+
+steps:
+  - id: model
+    action: "ThemeConfig (+ Key, LogoMaxKbKey, LogoMaxKbCeiling), AgentSmithConfig.Theme, ConfigDocTypes.Theme, taxonomy line, config/agentsmith.schema.json."
+  - id: move
+    action: "ImageKindFromBytes to Infrastructure.Core; callers' usings follow."
+  - id: tokens
+    action: "ThemeTokens.Read(design_md) via YamlDotNet into dark/light variants; ThemeDerivation; ThemeStates; WcagContrast."
+  - id: rule
+    action: "ThemeRule.Problems(ThemeConfig); SettingsBlockRule.Problems dispatches ThemeConfig, Validate includes raw.Theme."
+  - id: seam
+    action: "IThemeCheck (Contracts) + ThemeCheck (Infrastructure.Core, DI); POST /api/config/settings/theme/check; ConfigChangeView elision for theme."
+  - id: read
+    action: "ThemeEndpoints (GET /api/theme, /api/theme/logo) + ResolvedTheme in MapDashboardApi; route-permission-baseline.tsv and the anonymous-set test."
+  - id: upgrading
+    action: "docs/host-it/upgrading.md Unreleased: settings type theme, theme.logo_max_kb, two anonymous routes."
+
+tests:
+  - "ThemeTokensTests: the repo's DESIGN.md resolves both variants to exactly globals.css's dark and light values; a dark-only and a light-only theme each resolve one variant; a partial light variant names its missing keys; each missing required key and a non-hex value is named; unparseable YAML is one problem; absent optional keys derive."
+  - "WcagContrastTests: #000/#fff is 21:1, equal colours 1:1, #777/#fff is 4.48:1."
+  - "ThemeRuleTests: each contrast check fails alone with keys, colours and ratio; sidebar=brand checks app-on-brand on app-brand; a logo over the bound names theme.logo_max_kb; gif bytes and bad base64 are refused; logo_max_kb 0 and 6000 are refused."
+  - "ThemeStatesTests: both sets equal DESIGN.md's app-* state keys; every light state passes 3:1 on #ffffff, every dark one on #0f0f10."
+  - "ThemeEndpointTests (booted): no theme → active false; a saved light-only theme → variants.light with light states and no dark; logo bytes typed from bytes with nosniff; the ETag is stable for an unchanged doc and moves with a new logo; a throwing store → active false; both answer without a caller."
+  - "Settings PUT with app-text #777 on app-ground #ffffff is a 400 naming both keys and 4.48:1; a YAML import with the same doc is refused through Validate."
+  - "SettingsRoundTripTests and ConfigSchemaCoverageTests include theme."
+  - "ThemeCheckRouteTests: an illegible draft answers its problems and saves nothing; a caller without config.read is 403."
+  - "ConfigChangeViewTests: a theme save with a new logo shows 'changed (n KB)', a DESIGN.md edit shows line counts."
+  - "ThemeRuleTests: sidebar=brand with on-brand #ffffff on brand #ffd400 fails the block's text-soft check."
+
+done:
+  - "A theme saves through the existing settings PUT and import, is refused with a named reason when unreadable or illegible, both anonymous reads answer; the gate is green."

@@ -1,3 +1,4 @@
+using AgentSmith.Contracts.Models.Configuration;
 using System.Text.Json;
 using AgentSmith.Contracts.Models.ConfigStudio;
 
@@ -23,7 +24,12 @@ public sealed record ConfigChangeView(
 {
     public static ConfigChangeView From(ConfigChange c) => new(
         c.Id, c.Actor, c.Timestamp, KindOf(c.EntityType), c.EntityId,
-        ActionOf(c.Operation), DiffFields(c.BeforeJson, c.AfterJson), c.Reverted);
+        ActionOf(c.Operation), Elided(c, DiffFields(c.BeforeJson, c.AfterJson)), c.Reverted);
+
+    // 2026-12-03-2ab4b: a theme's logo and DESIGN.md are shown by size, never as their text.
+    private static IReadOnlyList<ConfigChangeFieldView> Elided(ConfigChange c, IReadOnlyList<ConfigChangeFieldView> fields) =>
+        c.EntityType == ConfigEntityType.Settings && c.EntityId == ThemeConfig.Key
+            ? [.. fields.Select(ThemeChangeElision.Elide)] : fields;
 
     // The studio addresses kinds route-style (plural), matching the client's ConfigEntityKind.
     private static string KindOf(ConfigEntityType type) => type switch

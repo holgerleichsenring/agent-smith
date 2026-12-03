@@ -727,6 +727,24 @@ branch_cleanup:
 holds:
   escalate_after_minutes: 60
 
+# 2026-12-03-2ab4b: how this installation looks - usually set on the Config Studio's Appearance page.
+# design_md is a DESIGN.md whose frontmatter colors carry the dashboard's app-* tokens (dark) and/or
+# the same keys ending in -light (light); every variant it carries needs app-ground, app-side,
+# app-panel, app-line, app-text, app-text-soft, app-mute, app-brand and app-on-brand, and must pass
+# WCAG 2.1 contrast. An empty design_md is no theme. logo is base64 (PNG, JPEG or WebP), at most
+# logo_max_kb KB because every page load fetches it.
+# theme:
+#   product_name: Example Works
+#   subtitle: Delivery
+#   sidebar: neutral   # or brand
+#   logo_max_kb: 64
+#   design_md: |
+#     ---
+#     colors:
+#       app-ground: "#0f0f10"
+#       ...
+#     ---
+
 # 2026-11-23-933da: PoCs - small uploaded apps hosted on a target. Off by default: off means no
 # sidebar item and every PoC route answers 404. Every person gets a poc-<person> project naming
 # project_agent and project_tracker. A target's source_repo is one exact repo ref (no glob); a PoC's

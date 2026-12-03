@@ -1,5 +1,5 @@
+using AgentSmith.Infrastructure.Core.Services.Images;
 using AgentSmith.Contracts.Models.Configuration;
-using AgentSmith.Server.Services.SpecDialog;
 
 namespace AgentSmith.Server.Services.Pocs.Images;
 

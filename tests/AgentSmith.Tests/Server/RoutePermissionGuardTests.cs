@@ -274,6 +274,8 @@ public sealed class RoutePermissionGuardTests
             "/webhook", "/webhook/github", "/webhook/gitlab", "/webhook/jira",
             // 2026-11-29-c7c2b: where an MCP client signs in, read before it holds a token.
             "/api/mcp/oauth-protected-resource",
+            // 2026-12-03-2ab4b: the installation's look and logo, read by the shell before sign-in.
+            "/api/theme", "/api/theme/logo",
         ]);
         anonymous.Should().OnlyContain(fact => fact.AnonymousReason!.Length > 0);
         anonymous.Should().OnlyContain(fact => fact.Permissions.Count == 0);
