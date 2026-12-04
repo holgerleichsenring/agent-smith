@@ -94,7 +94,7 @@ spec:
       emptyDir: {}
   initContainers:
     - name: inject-agent
-      image: ghcr.io/codeably-ai/codeably-sandbox-agent:0.254.0   # derived from the server's release
+      image: ghcr.io/codeably-ai/codeably-sandbox-agent:0.255.0   # derived from the server's release
       volumeMounts:
         - name: shared
           mountPath: /shared
