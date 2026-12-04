@@ -15,8 +15,9 @@ public static class ThemeReadPrompt
           app-line (borders), app-text (body text), app-text-soft (secondary text), app-mute (muted text, labels),
           app-brand (the accent: primary buttons, active items), app-on-brand (text on app-brand);
         - optional: app-raised, app-hover, app-line-strong, app-faint, app-bright, app-on-bright.
-        Write the variant the screenshots show: the keys as named for a dark UI, the same keys with the suffix -light
-        (app-ground-light, app-brand-light, ...) for a light UI. Screenshots that show both may fill both variants.
+        First judge the page background: light (white, pale grey) or dark. Write the variant the screenshots show: the
+        keys as named for a dark UI, the same keys with the suffix -light (app-ground-light, app-brand-light, ...) for a
+        light UI — a white page is written only in the -light keys. Screenshots that show both may fill both variants.
         Optional: `typography: { body-sm: { fontFamily: "<font stack>" } }` naming the font family the UI uses, and
         `rounded: { md: "<n>px" }` for the corner radius of cards and buttons.
 

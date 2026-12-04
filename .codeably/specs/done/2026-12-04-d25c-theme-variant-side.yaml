@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-04-d25c
+goal: "The theme rule names a variant whose ground is on the wrong side (a dark variant lighter than its text, a light one darker), so a read of light screenshots retries into -light keys."
+
+applies_to: "default (theme rule, theme read)"
+
+requires: [2026-12-03-2ab4d]
+
+upgrade_impact: "None: themes ship unreleased. A theme whose dark variant is light (or the reverse) is refused on save with the key to rename."
+
+facts:
+  - claim: "ThemeRule.DesignProblems runs the token read and each variant's contrast; the theme read retries once quoting its problems."
+    evidence: "src/backend/AgentSmith.Infrastructure.Core/Services/Configuration/Theme/ThemeRule.cs:22-27; src/backend/AgentSmith.Application/Services/Handlers/ReadThemeFromImagesHandler.cs:38-48"
+  - claim: "A light screenshot read with the dark keys produced a 'dark' variant with a white ground (operator, 2026-12-04)."
+    evidence: "operator report 2026-12-04"
+
+scope:
+  in: >
+    ThemeVariantSideRule: the dark variant's app-ground must be darker than its app-text, the light variant's lighter
+    (relative luminance); else one problem naming both colours and the keys to use. ThemeRule.DesignProblems runs it
+    before contrast. ThemeReadPrompt asks the model to judge the ground first. The Appearance page already opens a
+    draft on the variant it ships (2ab4d variantToEdit).
+  out: >
+    Rewriting the model's keys in code: the rule is the one judge and the retry its one correction.
+
+decisions:
+  - "The rule, not a relabel in the handler: hand edits and imports get the same sentence, and the read stays one path (draft, check, one retry)."
+
+steps:
+  - id: rule
+    action: "WcagContrast.Luminance public; ThemeVariantSideRule; ThemeRule.DesignProblems; prompt line."
+  - id: tests
+    action: "ThemeRuleTests: light colours in the dark keys and dark in the -light keys each name the side once; the repo DESIGN.md stays clean; the handler's existing retry tests cover quoting any problem."
+
+tests:
+  - "ThemeRuleTests (extended): wrong side named for both variants."
+
+done:
+  - "Light screenshots read while the page is on dark come back as the light variant (via the retry when the model mislabels); the gate is green."
