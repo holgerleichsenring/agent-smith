@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -240,13 +240,48 @@ export function AppSidebar() {
 
 // 2026-12-03-2ab4c: an installation's theme names the product in the brand row — its logo (else the name's initial),
 // its name and subtitle; collapsed or narrow, the logo alone.
+/** 2026-12-04-ffcb: a logo at least this many times as wide as high is a wordmark — it carries the name itself. */
+export const WIDE_LOGO_RATIO = 2;
+
+/** The logo's width/height once it has loaded, or null while it has not (or there is none). */
+export function useLogoRatio(src: string | null): number | null {
+  const [ratio, setRatio] = useState<{ src: string; value: number } | null>(null);
+  useEffect(() => {
+    if (!src) return;
+    let live = true;
+    const image = new Image();
+    image.onload = () => {
+      if (live && image.naturalWidth > 0 && image.naturalHeight > 0) setRatio({ src, value: image.naturalWidth / image.naturalHeight });
+    };
+    image.src = src;
+    return () => { live = false; };
+  }, [src]);
+  return ratio && ratio.src === src ? ratio.value : null;
+}
+
 function ThemeBrand({ theme, collapsed }: { theme: ThemeAnswer; collapsed: boolean }) {
   const name = theme.productName ?? "";
   const logo = themeLogoUrl(theme);
+  const ratio = useLogoRatio(logo);
+  const initial = name.slice(0, 1).toUpperCase();
+  // 2026-12-04-ffcb: a wordmark fills the brand row and the name does not repeat beside it; collapsed (or narrow,
+  // by CSS) the name's initial stands in — a wordmark squeezed into the tile would be unreadable.
+  if (logo && ratio !== null && ratio >= WIDE_LOGO_RATIO) {
+    return (
+      <>
+        <span className="sb-logo sb-logo-initial" data-testid="sidebar-theme-logo" aria-hidden="true">
+          {initial}
+        </span>
+        {!collapsed && (
+          <span className="sb-logo-wide" data-testid="sidebar-theme-logo-wide"><img src={logo} alt={name} /></span>
+        )}
+      </>
+    );
+  }
   return (
     <>
-      <span className="sb-logo" data-testid="sidebar-theme-logo" aria-hidden="true">
-        {logo ? <img src={logo} alt="" /> : name.slice(0, 1).toUpperCase()}
+      <span className={logo ? "sb-logo has-image" : "sb-logo"} data-testid="sidebar-theme-logo" aria-hidden="true">
+        {logo ? <img src={logo} alt="" /> : initial}
       </span>
       {!collapsed && (
         <span className="sb-pname" data-testid="sidebar-theme-name">

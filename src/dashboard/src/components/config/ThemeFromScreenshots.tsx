@@ -34,10 +34,37 @@ function reasonOf(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
+// Operator feedback on 2026-12-03-2ab4d: a read survives leaving the page — the run id and the screenshot count are
+// kept for this tab's session, so coming back follows the same run (its events are kept by the server) instead of
+// asking for the screenshots again. A new start replaces it; blocked storage keeps it for the page only.
+const READ_KEY = "codeably.theme-read";
+
+interface StoredRead { runId: string; count: number }
+
+/** The read this browser tab last started, or null. */
+export function storedThemeRead(): StoredRead | null {
+  try {
+    const value = JSON.parse(window.sessionStorage.getItem(READ_KEY) ?? "null") as StoredRead | null;
+    return value && typeof value.runId === "string" && typeof value.count === "number" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberRead(read: StoredRead | null): void {
+  try {
+    if (read) window.sessionStorage.setItem(READ_KEY, JSON.stringify(read));
+    else window.sessionStorage.removeItem(READ_KEY);
+  } catch {
+    /* kept for this page only */
+  }
+}
+
 export function ThemeFromScreenshots({ onApply }: { onApply: (designMd: string) => void }) {
   const t = useT();
   const [files, setFiles] = useState<File[]>([]);
-  const [runId, setRunId] = useState<string | null>(null);
+  const [resumed] = useState(() => storedThemeRead());
+  const [runId, setRunId] = useState<string | null>(resumed?.runId ?? null);
   const [refusal, setRefusal] = useState<string | null>(null);
   // Review of 2ab4c: each start takes a token; only the latest start's answer lands, so a late first POST cannot
   // overwrite a second.
@@ -56,9 +83,14 @@ export function ThemeFromScreenshots({ onApply }: { onApply: (designMd: string) 
     setFiles(chosen);
     setRunId(null);
     setRefusal(null);
+    rememberRead(null);
     const token = ++latest.current;
     readThemeFromScreenshots(chosen).then(
-      (id) => { if (token === latest.current) setRunId(id); },
+      (id) => {
+        if (token !== latest.current) return;
+        setRunId(id);
+        rememberRead({ runId: id, count: chosen.length });
+      },
       (err: unknown) => { if (token === latest.current) setRefusal(reasonOf(err)); },
     );
   };
@@ -84,7 +116,7 @@ export function ThemeFromScreenshots({ onApply }: { onApply: (designMd: string) 
       )}
       <p className="ap-note">{t("config.appearance.shots.private")}</p>
       {refusal && <p className="ap-error" role="alert" data-testid="appearance-shots-refused">{t("config.appearance.shots.refused", { reason: refusal })}</p>}
-      {runId && <RunState runId={runId} draft={draft} end={end} count={files.length} />}
+      {runId && <RunState runId={runId} draft={draft} end={end} count={files.length || resumed?.count || 0} />}
       {draft && <DraftTable draft={draft} />}
       {draft && (
         <div className="ap-actions">
@@ -108,7 +140,7 @@ function RunState({ runId, draft, end, count }: { runId: string; draft: ThemeDra
   return (
     <p className={!draft && end ? "ap-error" : "ap-note"} data-testid="appearance-shots-state">
       {line}{" "}
-      <Link href={runPath(runId)} data-testid="appearance-shots-run">{t("config.appearance.shots.run")}</Link>
+      <Link href={runPath(runId)} target="_blank" rel="noopener" data-testid="appearance-shots-run">{t("config.appearance.shots.run")}</Link>
     </p>
   );
 }

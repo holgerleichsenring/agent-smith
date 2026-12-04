@@ -276,6 +276,8 @@ describe("AppSidebar", () => {
     renderAt("/overview", "", theme());
     expect(screen.queryByTestId("sidebar-wordmark")).toBeNull();
     expect(screen.getByTestId("sidebar-theme-logo").querySelector("img")).toHaveAttribute("src", "/api/theme/logo?v=0123456789abcdef");
+    // Operator feedback: a logo gets no brand tile behind it — a brand-coloured logo would vanish into it.
+    expect(screen.getByTestId("sidebar-theme-logo")).toHaveClass("has-image");
     expect(screen.getByTestId("sidebar-theme-name")).toHaveTextContent("Fleet Console");
     expect(screen.getByTestId("sidebar-theme-subtitle")).toHaveTextContent("Delivery automation");
     expect(screen.getByTestId("sidebar-powered-by")).toHaveTextContent("powered by codeably.ai");
@@ -287,6 +289,7 @@ describe("AppSidebar", () => {
     renderAt("/overview", "", theme({ hasLogo: false }));
     fireEvent.click(screen.getByTestId("sidebar-toggle"));
     expect(screen.getByTestId("sidebar-theme-logo")).toHaveTextContent("F");
+    expect(screen.getByTestId("sidebar-theme-logo")).not.toHaveClass("has-image");
     expect(screen.queryByTestId("sidebar-theme-name")).toBeNull();
     expect(screen.queryByTestId("sidebar-powered-by-link")).toBeNull();
     const mark = screen.getByTestId("sidebar-powered-by-mark");
@@ -304,6 +307,49 @@ describe("AppSidebar", () => {
   it("Sidebar_BrandSidebarTheme_SetsTheBrandClass", () => {
     renderAt("/overview", "", theme({ sidebar: "brand" }));
     expect(screen.getByTestId("app-sidebar")).toHaveClass("app-sidebar", "brand");
+  });
+
+  // 2026-12-04-ffcb: a wordmark logo (2:1 or wider) is the brand row itself; the name does not repeat beside it.
+  function stubLogoSize(width: number, height: number) {
+    class SizedImage {
+      naturalWidth = width;
+      naturalHeight = height;
+      onload: (() => void) | null = null;
+      set src(_: string) { queueMicrotask(() => this.onload?.()); }
+    }
+    vi.stubGlobal("Image", SizedImage);
+  }
+
+  it("Sidebar_WideLogo_FillsTheBrandRow_WithoutTheName", async () => {
+    stubLogoSize(1355, 319);
+    renderAt("/overview", "", theme());
+    const wide = await screen.findByTestId("sidebar-theme-logo-wide");
+    expect(wide.querySelector("img")).toHaveAttribute("src", "/api/theme/logo?v=0123456789abcdef");
+    expect(wide.querySelector("img")).toHaveAttribute("alt", "Fleet Console");
+    expect(screen.queryByTestId("sidebar-theme-name")).toBeNull();
+    expect(screen.getByTestId("sidebar-theme-logo")).toHaveClass("sb-logo-initial");
+    vi.unstubAllGlobals();
+  });
+
+  it("Sidebar_WideLogo_Collapsed_ShowsTheInitialTile", async () => {
+    stubLogoSize(1355, 319);
+    renderAt("/overview", "", theme());
+    await screen.findByTestId("sidebar-theme-logo-wide");
+    fireEvent.click(screen.getByTestId("sidebar-toggle"));
+    expect(screen.queryByTestId("sidebar-theme-logo-wide")).toBeNull();
+    expect(screen.getByTestId("sidebar-theme-logo")).toHaveTextContent("F");
+    expect(screen.getByTestId("sidebar-theme-logo").querySelector("img")).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it("Sidebar_SquareLogo_KeepsTheTileAndTheName", async () => {
+    stubLogoSize(64, 64);
+    renderAt("/overview", "", theme());
+    await act(async () => { await Promise.resolve(); });
+    expect(screen.queryByTestId("sidebar-theme-logo-wide")).toBeNull();
+    expect(screen.getByTestId("sidebar-theme-logo")).toHaveClass("has-image");
+    expect(screen.getByTestId("sidebar-theme-name")).toHaveTextContent("Fleet Console");
+    vi.unstubAllGlobals();
   });
 
   it("Sidebar_YourMoveFromAnotherPage_NavigatesToTheNeedsYouBucket", () => {

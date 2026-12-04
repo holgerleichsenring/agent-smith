@@ -24,13 +24,13 @@ import type {
   HoldsSetting,
   PocsSetting,
 } from "@/lib/configApi";
-import { CheckField, DrawerSection, NumberField, TextField, keep, patcher } from "./formFields";
+import { CheckField, DrawerSection, NameSelect, NumberField, TextField, keep, patcher } from "./formFields";
 import { SeriesForm, SpecReviewForm } from "./SeriesSettingsForms";
 import { BranchCleanupForm, HoldsForm, PreconditionsForm } from "./SweepSettingsForms";
 import { TicketsForm } from "./TicketsSettingsForm";
 import { SandboxImageTrustFields } from "./SandboxImageTrustFields";
 import { PocsSettingsForm } from "./PocsSettingsForm";
-import { useConfigCatalogContext, useInheritedSandbox } from "./ConfigCatalogProvider";
+import { useConfigCatalogContext, useInheritedSandbox, useOptionalConfigCatalog } from "./ConfigCatalogProvider";
 import { useT } from "@/hooks/useT";
 import type { TextKey } from "@/lib/i18n/translate";
 
@@ -461,6 +461,8 @@ function QueueForm({ value, onChange }: { value: QueueSetting; onChange: (v: Set
 function DialogueForm({ value, onChange }: { value: DialogueSetting; onChange: (v: SettingValue) => void }) {
   const set = patcher(value, onChange);
   const t = useT();
+  // 2026-12-03-2ab4d: the admin agent is picked from the configured agents, not typed.
+  const catalog = useOptionalConfigCatalog();
   return (
     <>
       <NumberField label={t("config.dialogue.hotWait.label")} value={value.hotWaitSeconds}
@@ -471,8 +473,10 @@ function DialogueForm({ value, onChange }: { value: DialogueSetting; onChange: (
         help={t("config.dialogue.approval.help")} />
       <TextField label={t("config.dialogue.dashboardUrl.label")} value={value.dashboardUrl ?? ""} onChange={(v) => set({ dashboardUrl: v || null })}
         mono testId="setting-dialogue-dashboard-url" help={t("config.dialogue.dashboardUrl.help")} />
-      <TextField label={t("config.dialogue.adminAgent.label")} value={value.adminAgent ?? ""} onChange={(v) => set({ adminAgent: v || null })}
-        mono testId="setting-dialogue-admin-agent" help={t("config.dialogue.adminAgent.help")} />
+      <NameSelect label={t("config.dialogue.adminAgent.label")} value={value.adminAgent ?? ""}
+        names={(catalog?.agents ?? []).map((agent) => agent.id)} placeholder={t("config.dialogue.adminAgent.none")}
+        onChange={(v) => set({ adminAgent: v || null })} testId="setting-dialogue-admin-agent"
+        help={t("config.dialogue.adminAgent.help")} />
       <NumberField label={t("config.dialogue.adminReadLimit.label")} value={value.adminReadLimit ?? 50}
         onChange={(v) => set({ adminReadLimit: keep(v, value.adminReadLimit ?? 50) })} testId="setting-dialogue-admin-read-limit"
         help={t("config.dialogue.adminReadLimit.help")} />

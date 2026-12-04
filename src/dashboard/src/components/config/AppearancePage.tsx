@@ -7,14 +7,14 @@ import { previewAppearance, resolvedAppearance } from "@/lib/appearance";
 import { writeStyle, type ThemeVariantName } from "@/lib/installationTheme";
 import {
   BRAND_TOKENS, STATE_TOKENS, SURFACE_TOKENS, THEME_VARIANTS, brandNearState, colourEdit, editFrontmatter,
-  previewStyleText, readDraft, readPalette, REQUIRED_TOKENS, shipsVariant, tokenKey, variantEdits, type FrontmatterEdit,
+  previewStyleText, readDraft, readPalette, REQUIRED_TOKENS, shipsVariant, tokenKey, variantEdits, variantToEdit, type FrontmatterEdit,
 } from "@/lib/themeDraft";
 import { RefusalSurface } from "@/components/shell/RefusalSurface";
 import { useT } from "@/hooks/useT";
 import { useSetting } from "./useSetting";
 import { SETTING_ICON } from "./settings";
 import { TOKEN_LABEL, VARIANT_LABEL, downloadDesignMd } from "./appearanceLabels";
-import { ThemeFromScreenshots } from "./ThemeFromScreenshots";
+import { storedThemeRead, ThemeFromScreenshots } from "./ThemeFromScreenshots";
 
 // 2026-12-03-2ab4c: Config Studio → Appearance, under This installation. The installation's theme by hand: name,
 // subtitle, logo, sidebar, and per variant the nine colours, the font and the radius. The pickers write only their own
@@ -44,6 +44,13 @@ export function AppearancePage() {
   const [raw, setRaw] = useState(false);
   const [tab, setTab] = useState<AppearanceTab>("hand");
   const [shotsOpened, setShotsOpened] = useState(false);
+  // A read started before leaving the page reopens on its own tab (storedThemeRead) — after mount, as storage is the
+  // browser's and the first render must match the server's.
+  useEffect(() => {
+    if (storedThemeRead() === null) return;
+    setTab("shots");
+    setShotsOpened(true);
+  }, []);
   const [problems, setProblems] = useState<string[] | null>(null);
   const [checkError, setCheckError] = useState<string | null>(null);
   const [states, setStates] = useState<Record<string, string>>({});
@@ -149,6 +156,8 @@ export function AppearancePage() {
   // 2026-12-03-2ab4d: a draft read from screenshots replaces the form's DESIGN.md — no request; the operator saves it.
   const applyRead = (designMd: string) => {
     patch({ designMd });
+    const next = variantToEdit(readDraft(designMd), variant);
+    if (next !== variant) chooseVariant(next);
     setTab("hand");
   };
 

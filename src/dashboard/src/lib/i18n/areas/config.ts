@@ -232,6 +232,7 @@ export const configMessages = {
 
   // --- shared within the studio ---
   "config.pick": { en: "— pick —", de: "— auswählen —" },
+  "config.notConfigured": { en: "not configured", de: "nicht eingerichtet" },
   "config.remove": { en: "Remove", de: "Entfernen" },
 
   // --- project sandbox: secrets injected into the pod ---
@@ -1536,6 +1537,7 @@ export const configMessages = {
     de: "ein Ticket-Kommentar, der eine Frage stellt, verlinkt hierher auf den Run",
   },
   "config.dialogue.adminAgent.label": { en: "Admin assistant agent", de: "Agent des Admin-Assistenten" },
+  "config.dialogue.adminAgent.none": { en: "— none —", de: "— keiner —" },
   "config.dialogue.adminAgent.help": {
     en: "the configured agent the codeably conversation runs on",
     de: "der eingerichtete Agent, auf dem das codeably-Gespräch läuft",
