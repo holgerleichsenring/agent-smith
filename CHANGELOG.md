@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.255.0](https://github.com/codeably-ai/codeably/compare/v0.254.0...v0.255.0) (2026-12-04)
+
+
+### Features
+
+* **theme:** wide logo, admin agent picker, screenshot read survives leaving the page (2026-12-04-ffcb) ([#1100](https://github.com/codeably-ai/codeably/issues/1100)) ([d537379](https://github.com/codeably-ai/codeably/commit/d537379d7985b0e0a3339ebe816303b783c2c4f6))
+
 ## [0.254.0](https://github.com/codeably-ai/codeably/compare/v0.253.1...v0.254.0) (2026-12-03)
 
 
