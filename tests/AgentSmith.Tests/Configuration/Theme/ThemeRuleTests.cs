@@ -19,6 +19,25 @@ public sealed class ThemeRuleTests
     public void Problems_TheRepoDesignMd_IsALegibleTheme() =>
         ThemeRule.Problems(new ThemeConfig { DesignMd = ThemeSamples.RepoDesignMd() }).Should().BeEmpty();
 
+    // 2026-12-04-d25c: a variant is the side its name says.
+    [Fact]
+    public void Problems_ALightUiInTheDarkKeys_IsNamedOnce_WithTheLightKeys()
+    {
+        var problems = ThemeRule.Problems(new ThemeConfig { DesignMd = ThemeSamples.Design(dark: ThemeSamples.Light()) });
+
+        problems.Should().ContainSingle(p => p.Contains("(dark): app-ground #fbfaf8 is lighter than app-text #1c1b19"))
+            .Which.Should().Contain("a light UI").And.Contain("app-ground-light");
+    }
+
+    [Fact]
+    public void Problems_ADarkUiInTheLightKeys_IsNamedOnce_WithTheDarkKeys()
+    {
+        var problems = ThemeRule.Problems(new ThemeConfig { DesignMd = ThemeSamples.Design(light: ThemeSamples.Dark()) });
+
+        problems.Should().ContainSingle(p => p.Contains("(light): app-ground-light #0f0f10 is darker than app-text-light #ececec"))
+            .Which.Should().Contain("a dark UI");
+    }
+
     [Fact]
     public void Problems_NoTheme_IsNoProblem() => ThemeRule.Problems(new ThemeConfig()).Should().BeEmpty();
 

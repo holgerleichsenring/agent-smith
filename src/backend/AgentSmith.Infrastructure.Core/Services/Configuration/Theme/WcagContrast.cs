@@ -21,7 +21,8 @@ public static class WcagContrast
     public static string Format(double ratio) =>
         Math.Round(ratio, 2, MidpointRounding.AwayFromZero).ToString("0.##", CultureInfo.InvariantCulture) + ":1";
 
-    private static double Luminance(HexColor c) =>
+    /// <summary>The WCAG relative luminance, 0 (black) to 1 (white).</summary>
+    public static double Luminance(HexColor c) =>
         0.2126 * Linear(c.R) + 0.7152 * Linear(c.G) + 0.0722 * Linear(c.B);
 
     private static double Linear(byte channel)

@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-04-d25c
+
+decisions:
+  - category: Architecture
+    chose: "A rule in the one theme rule: a variant's ground is on the side its name says (luminance against its text); the theme read's existing retry quotes it"
+    over: "Relabelling the model's keys in the handler when the ground is light"
+    reason: "decider: operator asked for it to work automatically (2026-12-04). The rule judges hand edits and imports with the same sentence, and the read keeps one path: draft, check, one retry."

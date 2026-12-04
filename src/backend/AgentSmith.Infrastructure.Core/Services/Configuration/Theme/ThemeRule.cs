@@ -19,10 +19,11 @@ public static class ThemeRule
         return problems;
     }
 
-    /// <summary>The DESIGN.md's own problems: its tokens, then each complete variant's contrast.</summary>
+    /// <summary>The DESIGN.md's own problems: its tokens, then each complete variant's side (2026-12-04-d25c) and contrast.</summary>
     public static IReadOnlyList<string> DesignProblems(string designMd, string sidebar)
     {
         var read = ThemeTokens.Read(designMd);
-        return [.. read.Problems, .. read.Variants.SelectMany(variant => ThemeContrastRule.Problems(variant, sidebar))];
+        return [.. read.Problems, .. read.Variants.SelectMany(variant => ThemeVariantSideRule.Problems(variant)),
+            .. read.Variants.SelectMany(variant => ThemeContrastRule.Problems(variant, sidebar))];
     }
 }
