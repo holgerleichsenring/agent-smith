@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../decision.schema.json
+spec: 2026-12-04-ffcb
+
+decisions:
+  - category: Architecture
+    chose: "The logo's own aspect ratio (2:1 or wider, measured in the browser) switches the brand row to the logo alone"
+    over: "A layout setting on the Appearance page (icon or wordmark)"
+    reason: "decider: operator (2026-12-04: the logo must not shrink, the text may go). A wordmark already carries the name; deriving it leaves nothing to set wrong."
+  - category: Scope
+    chose: "Collapsed or narrow, the product name's initial in the brand tile"
+    over: "A second upload for the collapsed icon"
+    reason: "decider: operator (chose option a, 2026-12-04). A wordmark squeezed into 28px is unreadable."
