@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../../spec.schema.json
+spec: 2026-12-04-ffcb
+goal: "A wide theme logo (a wordmark, at least 2:1) fills the expanded sidebar's brand row in place of the product name; collapsed or narrow, the name's initial tile stands in."
+
+applies_to: "dashboard (AppSidebar brand row)"
+
+requires: [2026-12-03-2ab4c]
+
+upgrade_impact: "None for square logos. An installation whose logo is at least twice as wide as high sees it full width in the sidebar and no name beside it."
+
+facts:
+  - claim: "ThemeBrand renders the logo in a 28px .sb-logo tile plus the product name and subtitle in .sb-pname; collapsed, the tile alone."
+    evidence: "src/dashboard/src/components/shell/AppSidebar.tsx:243-259; src/dashboard/src/styles/app-shell.css:28-37"
+  - claim: "Below 760px the sidebar is 62px wide and hides .sb-pname by CSS, whatever the collapsed state."
+    evidence: "src/dashboard/src/styles/app-shell.css:167-175"
+
+scope:
+  in: >
+    ThemeBrand measures the logo's natural size once (an Image preload). At a width/height ratio of 2 or more the
+    expanded row shows the logo alone, 32px high and up to the row's width (object-fit contain, left-aligned, alt =
+    product name); name and subtitle are not rendered beside it. Collapsed, the product name's initial in the brand
+    tile. Narrow (CSS), the wide logo hides and the initial tile shows. A square logo, or one not yet measured, keeps
+    2ab4c's tile plus name.
+  out: >
+    A second upload for the collapsed icon (operator chose the initial tile, 2026-12-04). A layout setting.
+
+decisions:
+  - "The logo's aspect ratio decides, not a setting: nothing to set wrong, and a wordmark already carries the name (operator, 2026-12-04: the logo must not shrink, the text may go)."
+  - "Collapsed shows the initial tile, not the wordmark squeezed into 28px (operator chose option a, 2026-12-04)."
+
+steps:
+  - id: brand
+    action: "AppSidebar ThemeBrand: useLogoRatio(logo) via Image preload; wide branch; app-shell.css .sb-logo-wide and the narrow-viewport swap."
+  - id: tests
+    action: "AppSidebar.test.tsx: a wide logo hides the name and renders the wide image with the product name as alt; collapsed, the initial tile; a square logo keeps the name."
+
+tests:
+  - "AppSidebar.test.tsx (extended): wide logo expanded → sidebar-theme-logo-wide, no sidebar-theme-name; collapsed → initial tile; square → tile + name."
+
+done:
+  - "A wide logo fills the brand row without the name beside it; collapsed, the initial tile; square logos unchanged; the gate is green."

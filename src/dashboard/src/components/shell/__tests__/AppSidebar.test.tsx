@@ -309,6 +309,49 @@ describe("AppSidebar", () => {
     expect(screen.getByTestId("app-sidebar")).toHaveClass("app-sidebar", "brand");
   });
 
+  // 2026-12-04-ffcb: a wordmark logo (2:1 or wider) is the brand row itself; the name does not repeat beside it.
+  function stubLogoSize(width: number, height: number) {
+    class SizedImage {
+      naturalWidth = width;
+      naturalHeight = height;
+      onload: (() => void) | null = null;
+      set src(_: string) { queueMicrotask(() => this.onload?.()); }
+    }
+    vi.stubGlobal("Image", SizedImage);
+  }
+
+  it("Sidebar_WideLogo_FillsTheBrandRow_WithoutTheName", async () => {
+    stubLogoSize(1355, 319);
+    renderAt("/overview", "", theme());
+    const wide = await screen.findByTestId("sidebar-theme-logo-wide");
+    expect(wide.querySelector("img")).toHaveAttribute("src", "/api/theme/logo?v=0123456789abcdef");
+    expect(wide.querySelector("img")).toHaveAttribute("alt", "Fleet Console");
+    expect(screen.queryByTestId("sidebar-theme-name")).toBeNull();
+    expect(screen.getByTestId("sidebar-theme-logo")).toHaveClass("sb-logo-initial");
+    vi.unstubAllGlobals();
+  });
+
+  it("Sidebar_WideLogo_Collapsed_ShowsTheInitialTile", async () => {
+    stubLogoSize(1355, 319);
+    renderAt("/overview", "", theme());
+    await screen.findByTestId("sidebar-theme-logo-wide");
+    fireEvent.click(screen.getByTestId("sidebar-toggle"));
+    expect(screen.queryByTestId("sidebar-theme-logo-wide")).toBeNull();
+    expect(screen.getByTestId("sidebar-theme-logo")).toHaveTextContent("F");
+    expect(screen.getByTestId("sidebar-theme-logo").querySelector("img")).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it("Sidebar_SquareLogo_KeepsTheTileAndTheName", async () => {
+    stubLogoSize(64, 64);
+    renderAt("/overview", "", theme());
+    await act(async () => { await Promise.resolve(); });
+    expect(screen.queryByTestId("sidebar-theme-logo-wide")).toBeNull();
+    expect(screen.getByTestId("sidebar-theme-logo")).toHaveClass("has-image");
+    expect(screen.getByTestId("sidebar-theme-name")).toHaveTextContent("Fleet Console");
+    vi.unstubAllGlobals();
+  });
+
   it("Sidebar_YourMoveFromAnotherPage_NavigatesToTheNeedsYouBucket", () => {
     renderAt("/overview");
     fireEvent.click(screen.getByTestId("sidebar-your-move"));
